@@ -1,0 +1,56 @@
+{
+  "id": "spartan-hoplite",
+  "name": "Spartan Hoplite",
+  "era": "5th century BC",
+  "origin": "Sparta, Greece",
+  "blurb": "Raised from age seven in the agoge, the Spartan was a full-time soldier in a world of part-time farmers. Bronze, spear and shield, and no plan to retreat.",
+  "stats": {
+    "strength": 75,
+    "speed": 55,
+    "endurance": 85,
+    "training": 95,
+    "armor": 70,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Dory (spear)",
+      "range": "mid",
+      "damage": 70,
+      "accuracy": 75,
+      "speed": 60,
+      "armorPiercing": 40,
+      "notes": "2–3 m thrusting spear, used overhand over the shield rim."
+    },
+    {
+      "name": "Xiphos (short sword)",
+      "range": "short",
+      "damage": 60,
+      "accuracy": 70,
+      "speed": 70,
+      "armorPiercing": 30,
+      "notes": "Backup leaf-bladed sword once the spear breaks or the fight gets close."
+    },
+    {
+      "name": "Aspis shield bash",
+      "range": "short",
+      "damage": 30,
+      "accuracy": 80,
+      "speed": 55,
+      "armorPiercing": 10,
+      "notes": "Big bronze-faced round shield, as much a weapon as protection."
+    }
+  ],
+  "xFactors": [
+    { "name": "Agoge training", "effect": "defense", "value": 10 },
+    { "name": "Never retreat", "effect": "morale", "value": 10 }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Hoplite",
+    "https://en.wikipedia.org/wiki/Spartan_army",
+    "https://en.wikipedia.org/wiki/Agoge"
+  ],
+  "addedBy": "claude",
+  "notes": "Hand-made seed warrior. Training is near max because Spartans were professional soldiers from childhood. Armor 70 for bronze helmet, cuirass or linothorax, greaves and the aspis. Speed is middling because of the heavy kit. The dory is the main weapon; the aspis bash is a low-damage, high-accuracy filler."
+}

@@ -1,0 +1,18 @@
+# Clash of Ages — project conventions
+
+A fun historical warrior/army battle simulator. Vite + TypeScript, no backend. See `HANDOFF.md` for the full plan and milestones.
+
+## Commands
+- `npm run dev` — run the app locally
+- `npm run validate [file ...]` — zod-validate warrior/army JSON (all files if none given)
+- `npm run typecheck` / `npm run build`
+
+## Rules
+- TypeScript strict mode. Small files. No over-engineering.
+- All balance numbers live in `src/sim/balance.ts` with plain-English comments. The owner is not a math person: explain formulas in words.
+- Sims must be deterministic from a seed (`src/sim/rng.ts`). Rendering only replays sim output and never changes outcomes.
+- Every new warrior/army file must pass `npm run validate` and include `confidence`, `sources` and `notes`. Use `/add-warrior` and `/add-army`.
+- The file name must equal the `id` inside it.
+- Bad data files must show a clear error in the UI, never crash the app.
+- Original branding only. Don't use the TV show's name, logos, graphics or audio anywhere in the UI.
+- After each milestone: update the README "What works now" section and commit.

@@ -1,0 +1,56 @@
+{
+  "id": "samurai",
+  "name": "Samurai",
+  "era": "16th century (Sengoku period)",
+  "origin": "Japan",
+  "blurb": "A hereditary warrior of Japan's century of civil war, trained from boyhood in bow, spear and sword and clad in laced, lacquered iron plates.",
+  "stats": {
+    "strength": 70,
+    "speed": 70,
+    "endurance": 80,
+    "training": 90,
+    "armor": 65,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Yumi (longbow)",
+      "range": "long",
+      "damage": 55,
+      "accuracy": 70,
+      "speed": 50,
+      "armorPiercing": 45,
+      "notes": "Tall asymmetric bow; archery was the core samurai skill for centuries."
+    },
+    {
+      "name": "Yari (spear)",
+      "range": "mid",
+      "damage": 70,
+      "accuracy": 75,
+      "speed": 65,
+      "armorPiercing": 50,
+      "notes": "The most common battlefield weapon of the Sengoku period, with a double-edged steel tip."
+    },
+    {
+      "name": "Katana (long sword)",
+      "range": "short",
+      "damage": 80,
+      "accuracy": 80,
+      "speed": 75,
+      "armorPiercing": 30,
+      "notes": "Razor-sharp curved blade. Devastating cuts on soft targets, but slashing edges struggle against plate or mail."
+    }
+  ],
+  "xFactors": [
+    { "name": "Bushido resolve", "effect": "morale", "value": 10 },
+    { "name": "Lifelong weapons mastery", "effect": "accuracy", "value": 6 }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.vam.ac.uk/articles/samurai-japanese-arms-armour",
+    "https://ebsco.com/research-starters/military-history-and-science/medieval-japanese-warfare",
+    "https://en.wikipedia.org/wiki/Japanese_armour"
+  ],
+  "addedBy": "claude",
+  "notes": "Modelled as a Sengoku-era samurai fighting on foot, when the yari had become the main battlefield weapon (EBSCO). Armor 65 for lamellar iron plates and a full helmet but no shield, a little below the hoplite and legionary. Speed 70 is higher than the shield-and-armor Mediterranean infantry because the armor was built to be flexible. Training 90 to match other lifelong professionals; the katana has top damage and accuracy but low armor-piercing because it is a slashing blade."
+}

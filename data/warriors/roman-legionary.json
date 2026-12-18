@@ -1,0 +1,56 @@
+{
+  "id": "roman-legionary",
+  "name": "Roman Legionary",
+  "era": "1st century AD",
+  "origin": "Roman Empire",
+  "blurb": "A long-service professional who marched 30 km a day, built a fort every night and fought as part of the most organised army of the ancient world.",
+  "stats": {
+    "strength": 70,
+    "speed": 55,
+    "endurance": 90,
+    "training": 90,
+    "armor": 75,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Pilum (javelin)",
+      "range": "long",
+      "damage": 65,
+      "accuracy": 60,
+      "speed": 40,
+      "armorPiercing": 70,
+      "notes": "Heavy javelin with a long iron shank built to punch through shields. Thrown once or twice before closing."
+    },
+    {
+      "name": "Gladius (short sword)",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 80,
+      "speed": 75,
+      "armorPiercing": 40,
+      "notes": "Drilled for quick thrusts from behind the shield."
+    },
+    {
+      "name": "Scutum shield bash",
+      "range": "short",
+      "damage": 30,
+      "accuracy": 80,
+      "speed": 50,
+      "armorPiercing": 10,
+      "notes": "Large curved rectangular shield with an iron boss."
+    }
+  ],
+  "xFactors": [
+    { "name": "Drilled discipline", "effect": "defense", "value": 8 },
+    { "name": "Marching fitness", "effect": "stamina", "value": 8 }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Roman_legionary",
+    "https://en.wikipedia.org/wiki/Gladius",
+    "https://en.wikipedia.org/wiki/Pilum"
+  ],
+  "addedBy": "claude",
+  "notes": "Hand-made seed warrior. Endurance is the standout because of the long marches and fort-building. Armor 75 for lorica segmentata or mail, galea helmet and the large scutum. The pilum gives a real long-range opening, and the gladius is fast and accurate at close range."
+}
