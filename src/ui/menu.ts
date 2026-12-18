@@ -1,12 +1,12 @@
 import type { Roster } from "../data/loader";
 import type { Warrior } from "../data/schemas";
-import { aiEnabled, scout } from "./ai";
+import { aiEnabled, scout, showLoading } from "./ai";
 import { el } from "./dom";
 
 const MODES = [
   { label: "Duel", sub: "1v1 · 1,000-run simulation", ready: true },
   { label: "Battle", sub: "army vs army · 3D field", ready: true },
-  { label: "Add a Warrior", sub: "run /add-warrior in Claude Code", ready: true },
+  { label: "Add a Warrior", sub: "AI scouts one from the web", ready: true },
   { label: "Archive", sub: "past results", ready: false },
 ];
 
@@ -74,13 +74,10 @@ export function renderMenu(root: HTMLElement, roster: Roster) {
       "section",
       { class: "howto", hidden: "" },
       el("h2", {}, "ADD A WARRIOR"),
-      el("p", {}, "Open this project in Claude Code and run:"),
-      el("pre", {}, '/add-warrior Viking Berserker\n/add-army Hannibal\'s Carthaginians'),
-      el("p", { class: "hint" }, "Claude researches the fighter, writes data/warriors/<id>.json, validates it and balance-checks it. Reload this page to see them."),
+      el("p", { class: "hint scout-off" }, "AI scouting needs Claude Code installed and `npm run dev` running."),
       el(
         "div",
         { class: "scout", hidden: "" },
-        el("h2", {}, "OR SCOUT ONE WITH AI"),
         el("p", {}, "Type a warrior. The AI searches the web, fills in the stats and saves the file (about 1–2 minutes)."),
         el("form", {}, el("input", { name: "name", placeholder: "e.g. Persian Immortal", maxlength: "60" }), el("button", { class: "back", type: "submit" }, "🔍 SCOUT")),
         el("p", { class: "ai-text scout-status" }),
@@ -112,7 +109,10 @@ function bindScout(root: HTMLElement) {
   const form = box?.querySelector("form");
   const status = box?.querySelector<HTMLElement>(".scout-status");
   if (!box || !form || !status) return;
-  aiEnabled().then((on) => (box.hidden = !on));
+  aiEnabled().then((on) => {
+    box.hidden = !on;
+    root.querySelector<HTMLElement>(".scout-off")!.hidden = on;
+  });
 
   // A new data file makes the dev server reload the page, so the result is shown after that.
   const done = sessionStorage.getItem(SCOUTED);
@@ -129,9 +129,16 @@ function bindScout(root: HTMLElement) {
     const name = input.value.trim();
     if (!name) return;
     submit.disabled = true;
-    status.textContent = `Scouting ${name}… searching sources and guessing stats.`;
+    const stop = showLoading(status, [
+      `Scouting ${name}…`,
+      "Searching historical sources…",
+      "Reading up on weapons and armor…",
+      "Comparing against the current roster…",
+      "Guessing stats on the 0–100 scale…",
+      "Writing and checking the data file…",
+    ]);
     try {
-      const r = await scout(name);
+      const r = await scout(name).finally(stop);
       const msg = `✔ Added ${r.warrior.name} (confidence ${r.warrior.confidence}) as ${r.file}. Check its numbers before trusting the results.`;
       sessionStorage.setItem(SCOUTED, msg);
       status.textContent = msg;

@@ -1,7 +1,7 @@
 import type { Warrior } from "../../data/schemas";
 import type { BatchSummary } from "../../sim/batch";
 import type { DuelEvent } from "../../sim/duel";
-import { aiEnabled, getCommentary } from "../ai";
+import { aiEnabled, getCommentary, showLoading } from "../ai";
 import { el } from "../dom";
 
 const pct = (n: number, runs: number) => `${((n / runs) * 100).toFixed(1)}%`;
@@ -95,9 +95,14 @@ function commentaryPanel(s: BatchSummary, a: Warrior, b: Warrior, log: string[])
   const panel = el("section", { class: "ai", hidden: "" }, el("h2", {}, "RINGSIDE COMMENTARY"), button, out);
   button.addEventListener("click", async () => {
     button.disabled = true;
-    out.textContent = "The commentator is reviewing the tape… (about 10–30 s)";
+    const stop = showLoading(out, [
+      "The commentator is reviewing the tape…",
+      "Counting the wounds…",
+      "Checking the replay from every angle…",
+      "Warming up the microphone…",
+    ]);
     try {
-      out.textContent = await getCommentary(aiSummary(s, a, b, log));
+      out.textContent = await getCommentary(aiSummary(s, a, b, log)).finally(stop);
       button.remove();
     } catch (err) {
       out.textContent = `Commentary failed: ${(err as Error).message}`;

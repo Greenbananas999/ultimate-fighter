@@ -25,3 +25,38 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 export const getCommentary = (summary: string) => post<{ text: string }>("commentary", { summary }).then((j) => j.text);
 export const scout = (name: string) => post<{ warrior: Warrior; file: string }>("scout", { name });
+
+/**
+ * Show a "working" animation in `box`: a sweeping radar, a progress bar that
+ * keeps moving, rotating status lines and an elapsed-seconds counter.
+ * Returns a function that stops it.
+ */
+export function showLoading(box: HTMLElement, lines: string[]): () => void {
+  const status = document.createElement("span");
+  const clock = document.createElement("span");
+  clock.className = "ai-clock";
+  const wrap = document.createElement("div");
+  wrap.className = "ai-loading";
+  wrap.innerHTML = '<div class="radar"><div class="sweep"></div><div class="blip"></div></div>';
+  const text = document.createElement("div");
+  text.className = "ai-loading-text";
+  const bar = document.createElement("div");
+  bar.className = "ai-bar";
+  bar.innerHTML = "<div></div>";
+  text.append(status, clock, bar);
+  wrap.append(text);
+  box.replaceChildren(wrap);
+
+  const start = Date.now();
+  let i = 0;
+  status.textContent = lines[0];
+  const tick = setInterval(() => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    clock.textContent = ` ${s}s`;
+    if (s > 0 && s % 6 === 0) status.textContent = lines[++i % lines.length];
+  }, 1000);
+  return () => {
+    clearInterval(tick);
+    wrap.remove();
+  };
+}

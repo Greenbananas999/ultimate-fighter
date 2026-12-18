@@ -207,3 +207,16 @@ body.battle-mode::before { display: none; }
 .ai-text { white-space: pre-wrap; line-height: 1.5; }
 .scout form { display: flex; gap: 8px; flex-wrap: wrap; }
 .scout input { flex: 1; min-width: 200px; background: #050b07; color: var(--amber); border: 1px solid var(--line); padding: 8px; font: inherit; }
+.ai-loading { display: flex; align-items: center; gap: 16px; margin: 12px 0; }
+.ai-loading .radar { position: relative; width: 56px; height: 56px; flex: none; border-radius: 50%; border: 1px solid var(--amber); overflow: hidden;
+  background: repeating-radial-gradient(circle, transparent 0 9px, rgba(255, 176, 0, 0.18) 9px 10px); }
+.ai-loading .sweep { position: absolute; inset: 0; border-radius: 50%; animation: ai-spin 1.6s linear infinite;
+  background: conic-gradient(from 0deg, rgba(255, 176, 0, 0.55), transparent 70deg); }
+.ai-loading .blip { position: absolute; width: 6px; height: 6px; left: 34px; top: 14px; border-radius: 50%; background: var(--amber); animation: ai-blip 1.6s ease-out infinite; }
+.ai-loading-text { flex: 1; color: var(--amber); }
+.ai-clock { opacity: 0.7; }
+.ai-bar { height: 4px; margin-top: 8px; background: #050b07; border: 1px solid var(--line); overflow: hidden; }
+.ai-bar div { width: 30%; height: 100%; background: var(--amber); animation: ai-slide 1.4s ease-in-out infinite; }
+@keyframes ai-spin { to { transform: rotate(360deg); } }
+@keyframes ai-blip { 0%, 30% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ai-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
