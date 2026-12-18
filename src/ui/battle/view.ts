@@ -1,0 +1,156 @@
+import type { Army } from "../../data/schemas";
+import { simulateBattle, type BattleResult, type RegState } from "../../sim/battle";
+import { BattleScene, regimentAt, SIDE_COLORS } from "../../render/battleScene";
+import { el } from "../dom";
+
+const STATE_LABEL: Record<RegState, string> = {
+  idle: "HOLDING", moving: "ADVANCING", charging: "CHARGING!", engaged: "ENGAGED", shooting: "SHOOTING",
+  routing: "ROUTING", destroyed: "DESTROYED", fled: "FLED",
+};
+const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+/** Full-screen 3D battle with HUD. Returns a cleanup function. */
+export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back: () => void; again: () => void }) {
+  const seed = (Math.random() * 2 ** 32) >>> 0;
+  const result: BattleResult = simulateBattle(a, b, seed, true);
+  const armies = [a, b];
+  const endTime = (result.snapshots.length - 1) * 0.5;
+
+  const stage = el("div", { class: "stage" });
+  const clock = el("span", { class: "clock" }, "0:00");
+  const strength = [0, 1].map((s) => el("div", { class: "fill", style: `background:${SIDE_COLORS[s]}` }));
+  const strengthText = [0, 1].map(() => el("span", {}));
+  const feed = el("div", { class: "feed-box" });
+  const panels = [el("div", { class: "reg-panel left" }), el("div", { class: "reg-panel right" })];
+  const endBox = el("div", { class: "end-box", hidden: "" });
+  let speed = 1;
+  let time = 0;
+
+  const speedBtns = [0, 1, 2, 4, 8].map((s) => {
+    const btn = el("button", { class: s === 1 ? "on" : "" }, s === 0 ? "❚❚" : `${s}×`);
+    btn.addEventListener("click", () => {
+      speed = s;
+      speedBtns.forEach((x) => x.classList.toggle("on", x === btn));
+    });
+    return btn;
+  });
+  const restart = el("button", {}, "↺");
+  restart.title = "Replay from the start";
+  restart.addEventListener("click", () => {
+    time = 0;
+    scene.reset();
+    endBox.hidden = true;
+  });
+  const backBtn = el("button", {}, "◀ EXIT");
+  backBtn.addEventListener("click", () => {
+    cleanup();
+    go.back();
+  });
+
+  // Regiment cards (one per regiment, updated each frame).
+  const cards = result.regiments.map((r) => {
+    const morale = el("div", { class: "fill" });
+    const men = el("span", { class: "reg-men" });
+    const state = el("span", { class: "reg-state" });
+    const card = el("div", { class: "reg-card" }, el("div", { class: "reg-top" }, el("strong", {}, `${r.isGeneral ? "★ " : ""}${r.name}`), state), el("div", { class: "bar thin" }, morale), men);
+    panels[r.side].append(card);
+    return { card, morale, men, state };
+  });
+
+  root.replaceChildren(
+    el(
+      "div",
+      { class: "battle-wrap" },
+      stage,
+      el(
+        "div",
+        { class: "hud-top" },
+        el("div", { class: "army-bar" }, el("strong", { style: `color:${SIDE_COLORS[0]}` }, a.general.name), el("div", { class: "bar" }, strength[0]), strengthText[0]),
+        el("div", { class: "hud-mid" }, clock, el("div", { class: "speed" }, ...speedBtns, restart, backBtn)),
+        el("div", { class: "army-bar right" }, el("strong", { style: `color:${SIDE_COLORS[1]}` }, b.general.name), el("div", { class: "bar" }, strength[1]), strengthText[1]),
+      ),
+      panels[0],
+      panels[1],
+      feed,
+      el("p", { class: "hud-hint" }, "DRAG TO ROTATE · RIGHT-DRAG TO PAN · SCROLL TO ZOOM"),
+      endBox,
+    ),
+  );
+
+  const scene = new BattleScene(stage, result);
+  let last = performance.now();
+  let frameId = 0;
+  let fpsFrames = 0, fpsT = last, renderMs = 0;
+  const fpsEl = el("span", { class: "fps" });
+  root.querySelector(".hud-mid")!.append(fpsEl);
+
+  function showEnd() {
+    const w = result.winner;
+    const title = w === null ? "STALEMATE" : `${armies[w].general.name.toUpperCase()} WINS`;
+    endBox.replaceChildren(
+      el("h2", {}, "BATTLE OVER"),
+      el("div", { class: `banner ${w === 1 ? "amber" : "green"}`, style: w === null ? "" : `color:${SIDE_COLORS[w]}` }, title),
+      el("p", {}, `${fmtTime(result.duration)} of fighting · seed ${result.seed}`),
+      el("p", {}, `${a.general.name}: ${result.casualties[0].toLocaleString()} of ${result.starting[0].toLocaleString()} lost · ${result.routed[0]} regiments routed${result.generalFell[0] ? " · general lost" : ""}`),
+      el("p", {}, `${b.general.name}: ${result.casualties[1].toLocaleString()} of ${result.starting[1].toLocaleString()} lost · ${result.routed[1]} regiments routed${result.generalFell[1] ? " · general lost" : ""}`),
+      el("div", { class: "actions" }, btn("↺ WATCH AGAIN", () => restart.click()), btn("⚔ FIGHT AGAIN (NEW SEED)", () => { cleanup(); go.again(); }), btn("◀ ARMY SELECT", () => { cleanup(); go.back(); })),
+    );
+    endBox.hidden = false;
+  }
+  function btn(label: string, fn: () => void) {
+    const x = el("button", { class: "back" }, label);
+    x.addEventListener("click", fn);
+    return x;
+  }
+
+  let hudTimer = 0;
+  function frame(now: number) {
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+    last = now;
+    const wasEnded = time >= endTime;
+    time = Math.min(endTime, time + dt * speed);
+    const t0 = performance.now();
+    scene.render(time);
+    renderMs += performance.now() - t0;
+
+    hudTimer += dt;
+    if (hudTimer > 0.15) {
+      hudTimer = 0;
+      clock.textContent = fmtTime(time);
+      const alive = [0, 0];
+      result.regiments.forEach((r, i) => {
+        const s = regimentAt(result, i, time);
+        alive[r.side] += s.state === "destroyed" ? 0 : s.alive;
+        const c = cards[i];
+        c.morale.style.width = `${Math.max(0, Math.min(100, s.morale))}%`;
+        c.morale.style.background = s.morale > 50 ? "var(--green)" : s.morale > 25 ? "var(--amber)" : "var(--red)";
+        c.men.textContent = `${Math.round(s.alive).toLocaleString()} / ${r.start.toLocaleString()}`;
+        c.state.textContent = STATE_LABEL[s.state];
+        c.card.className = `reg-card st-${s.state}`;
+      });
+      [0, 1].forEach((s) => {
+        strength[s].style.width = `${(alive[s] / result.starting[s]) * 100}%`;
+        strengthText[s].textContent = `${Math.round(alive[s]).toLocaleString()} / ${result.starting[s].toLocaleString()}`;
+      });
+      const recent = result.events.filter((e) => e.t <= time && e.kind !== "volley").slice(-7);
+      feed.replaceChildren(...recent.map((e) => el("div", { class: `feed-line k-${e.kind}`, style: `border-color:${SIDE_COLORS[e.side]}` }, `${fmtTime(e.t)}  ${e.text}`)));
+    }
+    if (!wasEnded && time >= endTime) showEnd();
+
+    fpsFrames++;
+    if (now - fpsT > 1000) {
+      fpsEl.textContent = `${fpsFrames} FPS · ${(renderMs / Math.max(1, fpsFrames)).toFixed(1)} MS/FRAME`;
+      fpsFrames = 0;
+      renderMs = 0;
+      fpsT = now;
+    }
+    frameId = requestAnimationFrame(frame);
+  }
+  frameId = requestAnimationFrame(frame);
+
+  function cleanup() {
+    cancelAnimationFrame(frameId);
+    scene.dispose();
+  }
+  return cleanup;
+}

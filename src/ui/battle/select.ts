@@ -1,0 +1,108 @@
+import type { Army } from "../../data/schemas";
+import type { BattleOdds } from "../../sim/battleBatch";
+import type { OddsMessage, OddsRequest } from "../../sim/battleWorker";
+import { el } from "../dom";
+
+export interface BattlePick { a: Army | null; b: Army | null }
+
+function armyCard(army: Army) {
+  const men = army.regiments.reduce((s, r) => s + r.count, 0);
+  const cav = army.regiments.filter((r) => r.type === "cavalry").reduce((s, r) => s + r.count, 0);
+  return el(
+    "button",
+    { class: "pick-card army-card" },
+    el("strong", {}, army.general.name),
+    el("span", { class: "meta" }, army.era),
+    el("span", { class: "pick-origin" }, army.name),
+    el("span", { class: "pick-origin" }, `${men.toLocaleString()} men · ${army.regiments.length} regiments · ${Math.round((cav / men) * 100)}% cavalry`),
+    el("span", { class: "pick-origin" }, `LEADERSHIP ${army.general.leadership} · TACTICS ${army.general.tactics}`),
+    el("span", { class: `badge conf-${army.confidence}` }, `CONF: ${army.confidence.toUpperCase()}`),
+  );
+}
+
+function runOdds(req: OddsRequest, onProgress: (n: number) => void): Promise<BattleOdds> {
+  const w = new Worker(new URL("../../sim/battleWorker.ts", import.meta.url), { type: "module" });
+  return new Promise((resolve, reject) => {
+    w.onmessage = (e: MessageEvent<OddsMessage>) => {
+      if (e.data.type === "progress") onProgress(e.data.done);
+      else {
+        resolve(e.data.odds);
+        w.terminate();
+      }
+    };
+    w.onerror = (err) => {
+      reject(err);
+      w.terminate();
+    };
+    w.postMessage(req);
+  });
+}
+
+export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: BattlePick, go: { back: () => void; fight: () => void }) {
+  const slotA = el("div", { class: "slot slot-a" });
+  const slotB = el("div", { class: "slot slot-b" });
+  const fight = el("button", { class: "mode run big" }, el("strong", {}, "⚔ DEPLOY ARMIES"));
+  const oddsBtn = el("button", { class: "back" }, "⚄ RUN 100 BATTLES FOR THE ODDS");
+  const oddsOut = el("div", { class: "odds" });
+  const cards = new Map<string, HTMLElement>();
+
+  const refresh = () => {
+    slotA.replaceChildren(el("span", {}, "BLUE ARMY"), el("strong", {}, pick.a?.general.name ?? "— select —"));
+    slotB.replaceChildren(el("span", {}, "RED ARMY"), el("strong", {}, pick.b?.general.name ?? "— select —"));
+    for (const [id, c] of cards) {
+      c.classList.toggle("picked-a", pick.a?.id === id);
+      c.classList.toggle("picked-b", pick.b?.id === id);
+    }
+    fight.disabled = oddsBtn.disabled = !(pick.a && pick.b);
+    oddsOut.replaceChildren();
+  };
+  for (const army of armies) {
+    const c = armyCard(army);
+    c.addEventListener("click", () => {
+      if (pick.a?.id === army.id) pick.a = null;
+      else if (pick.b?.id === army.id) pick.b = null;
+      else if (!pick.a) pick.a = army;
+      else pick.b = army;
+      refresh();
+    });
+    cards.set(army.id, c);
+  }
+
+  oddsBtn.addEventListener("click", async () => {
+    const a = pick.a!, b = pick.b!;
+    oddsBtn.disabled = true;
+    const bar = el("div", { class: "fill" });
+    const label = el("span", { class: "counter" }, "0 / 100");
+    oddsOut.replaceChildren(el("div", { class: "progress" }, el("div", { class: "bar" }, bar), label));
+    const odds = await runOdds({ a, b, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
+      bar.style.width = `${n}%`;
+      label.textContent = `${n} / 100`;
+    });
+    oddsBtn.disabled = false;
+    oddsOut.replaceChildren(
+      el("div", { class: "split" },
+        el("div", { class: "split-a", style: `width:${odds.wins[0]}%` }),
+        el("div", { class: "split-d", style: `width:${odds.draws}%` }),
+        el("div", { class: "split-b", style: `width:${odds.wins[1]}%` })),
+      el("div", { class: "split-labels" },
+        el("span", { class: "side-a-text" }, `${a.general.name} ${odds.wins[0]}%`),
+        el("span", {}, odds.draws ? `draws ${odds.draws}%` : ""),
+        el("span", { class: "side-b-text" }, `${odds.wins[1]}% ${b.general.name}`)),
+      el("p", { class: "meta" }, `AVERAGE BATTLE ${Math.round(odds.avgDuration / 60)} MIN · AVERAGE LOSSES ${Math.round(odds.avgCasualties[0]).toLocaleString()} vs ${Math.round(odds.avgCasualties[1]).toLocaleString()} · ${odds.ms.toFixed(0)} MS`),
+    );
+  });
+
+  const back = el("button", { class: "back" }, "◀ MAIN MENU");
+  back.addEventListener("click", go.back);
+  fight.addEventListener("click", go.fight);
+  root.replaceChildren(
+    el("header", { class: "title" }, el("h1", {}, "BATTLE"), el("p", {}, "// SELECT TWO ARMIES. CLICK AGAIN TO REMOVE.")),
+    back,
+    el("div", { class: "versus slots" }, slotA, el("span", { class: "vs" }, "VS"), slotB),
+    el("div", { class: "pick-grid" }, ...cards.values()),
+    oddsBtn,
+    oddsOut,
+    fight,
+  );
+  refresh();
+}

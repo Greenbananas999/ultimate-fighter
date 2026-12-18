@@ -1,0 +1,186 @@
+{
+  "id": "alexander-macedon",
+  "name": "Alexander the Great's Macedonian Army",
+  "general": {
+    "name": "Alexander the Great",
+    "leadership": 98,
+    "tactics": 96
+  },
+  "era": "4th century BC (331 BC, Gaugamela)",
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Companion Cavalry",
+      "count": 2000,
+      "attack": 82,
+      "defense": 65,
+      "charge": 95,
+      "speed": 80,
+      "morale": 92,
+      "ranged": null
+    },
+    {
+      "type": "infantry",
+      "name": "Hypaspists",
+      "count": 3000,
+      "attack": 75,
+      "defense": 75,
+      "charge": 45,
+      "speed": 50,
+      "morale": 90,
+      "ranged": null
+    },
+    {
+      "type": "spear",
+      "name": "Phalanx — Taxis of Coenus",
+      "count": 3000,
+      "attack": 70,
+      "defense": 88,
+      "charge": 30,
+      "speed": 35,
+      "morale": 82,
+      "ranged": null
+    },
+    {
+      "type": "spear",
+      "name": "Phalanx — Taxis of Perdiccas",
+      "count": 3000,
+      "attack": 70,
+      "defense": 88,
+      "charge": 30,
+      "speed": 35,
+      "morale": 82,
+      "ranged": null
+    },
+    {
+      "type": "spear",
+      "name": "Phalanx — Taxis of Meleager",
+      "count": 3000,
+      "attack": 70,
+      "defense": 88,
+      "charge": 30,
+      "speed": 35,
+      "morale": 82,
+      "ranged": null
+    },
+    {
+      "type": "spear",
+      "name": "Phalanx — Taxis of Craterus",
+      "count": 3000,
+      "attack": 70,
+      "defense": 88,
+      "charge": 30,
+      "speed": 35,
+      "morale": 82,
+      "ranged": null
+    },
+    {
+      "type": "cavalry",
+      "name": "Thessalian Cavalry",
+      "count": 2000,
+      "attack": 75,
+      "defense": 65,
+      "charge": 85,
+      "speed": 78,
+      "morale": 85,
+      "ranged": null
+    },
+    {
+      "type": "cavalry",
+      "name": "Greek Allied Cavalry",
+      "count": 1500,
+      "attack": 65,
+      "defense": 55,
+      "charge": 75,
+      "speed": 75,
+      "morale": 70,
+      "ranged": null
+    },
+    {
+      "type": "cavalry",
+      "name": "Prodromoi Scouts",
+      "count": 1500,
+      "attack": 60,
+      "defense": 45,
+      "charge": 70,
+      "speed": 90,
+      "morale": 75,
+      "ranged": null
+    },
+    {
+      "type": "spear",
+      "name": "Greek Allied Hoplites",
+      "count": 8000,
+      "attack": 60,
+      "defense": 75,
+      "charge": 35,
+      "speed": 35,
+      "morale": 65,
+      "ranged": null
+    },
+    {
+      "type": "spear",
+      "name": "Mercenary Hoplites",
+      "count": 8000,
+      "attack": 62,
+      "defense": 75,
+      "charge": 35,
+      "speed": 35,
+      "morale": 70,
+      "ranged": null
+    },
+    {
+      "type": "skirmisher",
+      "name": "Agrianian Javelinmen",
+      "count": 1000,
+      "attack": 50,
+      "defense": 35,
+      "charge": 30,
+      "speed": 65,
+      "morale": 85,
+      "ranged": {
+        "range": 35,
+        "damage": 40,
+        "ammo": 6
+      }
+    },
+    {
+      "type": "archer",
+      "name": "Cretan Archers",
+      "count": 1000,
+      "attack": 25,
+      "defense": 25,
+      "charge": 5,
+      "speed": 50,
+      "morale": 65,
+      "ranged": {
+        "range": 180,
+        "damage": 40,
+        "ammo": 25
+      }
+    },
+    {
+      "type": "skirmisher",
+      "name": "Thracian & Illyrian Peltasts",
+      "count": 7000,
+      "attack": 45,
+      "defense": 35,
+      "charge": 30,
+      "speed": 60,
+      "morale": 65,
+      "ranged": {
+        "range": 35,
+        "damage": 35,
+        "ammo": 6
+      }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Gaugamela",
+    "https://en.wikipedia.org/wiki/Companion_cavalry",
+    "https://en.wikipedia.org/wiki/Macedonian_phalanx"
+  ],
+  "addedBy": "claude",
+  "notes": "Modelled on Gaugamela (331 BC): about 47,000 men, 7,000 cavalry and 40,000 infantry (31,000 heavy, 9,000 light) per the commonly cited split. Ancient sources don't give every unit's size, so the breakdown is my estimate: four phalanx taxeis of 3,000, 3,000 hypaspists, 16,000 allied and mercenary hoplites, and 9,000 light troops. The Companions are the hammer: the biggest charge and highest cavalry morale in the game. Phalanx has top defense and low charge, as a pike wall should."
+}

@@ -1,5 +1,6 @@
 import { loadRoster } from "./data/loader";
 import { runBoot } from "./ui/boot";
+import { startBattle } from "./ui/battle/flow";
 import { startDuel } from "./ui/duel/flow";
 import { bindMenu, renderMenu } from "./ui/menu";
 
@@ -8,7 +9,7 @@ const roster = loadRoster();
 
 function showMenu() {
   renderMenu(app, roster);
-  bindMenu(app, { duel: () => startDuel(app, roster.warriors, showMenu) });
+  bindMenu(app, { duel: () => startDuel(app, roster.warriors, showMenu), battle: () => startBattle(app, roster.armies, showMenu) });
 }
 
 // Boot sequence once per browser tab, then the menu.

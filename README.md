@@ -36,4 +36,12 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Rematch, change conditions or pick a new matchup from the results.
 - Spear fighters now back off to keep their point out front, and closing past a spear is slow, so spears soften opponents before the sword fight.
 
+**Milestone 4 — battle mode (3D capsules)**
+- Main menu → Battle: pick two armies (Alexander, Caesar, Hannibal), optionally "Run 100 battles" for win odds, then deploy.
+- Regiment-level battle engine (`src/sim/battle.ts`): light troops screen the front, cavalry on the wings waits for the lines to lock and then hits flanks and rears, spears punish cavalry, archers and slingers shoot until approached, legions throw a pilum volley before contact. Morale drops from losses, flank and rear attacks, nearby routs and losing the general; regiments break and run.
+- Three.js battlefield (`src/render/battleScene.ts`): one capsule per 10 men in InstancedMeshes, mounted troops as horse-and-rider capsules, banners (gold for the general), cosmetic hills, arrows in flight, corpses left on the field, routing regiments scatter.
+- HUD: pause/1×/2×/4×/8×, replay, army strength bars, live regiment cards with morale and state, kill feed, end-of-battle summary.
+- Headless: `npx tsx scripts/battle.ts <army> <army> [runs] [--log]`.
+- Known balance: Caesar's legions currently beat Alexander about 19 times in 20. All numbers are in `src/sim/balance.ts`.
+
 See `HANDOFF.md` for the full plan and next milestones.

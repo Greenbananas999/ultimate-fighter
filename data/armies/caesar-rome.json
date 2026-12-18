@@ -1,0 +1,237 @@
+{
+  "id": "caesar-rome",
+  "name": "Julius Caesar's Gallic War Legions",
+  "general": {
+    "name": "Julius Caesar",
+    "leadership": 96,
+    "tactics": 94
+  },
+  "era": "1st century BC (52 BC, Gallic Wars)",
+  "regiments": [
+    {
+      "type": "infantry",
+      "name": "Legio X Equestris",
+      "count": 3500,
+      "attack": 80,
+      "defense": 78,
+      "charge": 50,
+      "speed": 45,
+      "morale": 92,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio VII",
+      "count": 3500,
+      "attack": 80,
+      "defense": 78,
+      "charge": 50,
+      "speed": 45,
+      "morale": 92,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio VIII",
+      "count": 3500,
+      "attack": 76,
+      "defense": 75,
+      "charge": 45,
+      "speed": 45,
+      "morale": 85,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio IX",
+      "count": 3500,
+      "attack": 80,
+      "defense": 78,
+      "charge": 50,
+      "speed": 45,
+      "morale": 92,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio XI",
+      "count": 3500,
+      "attack": 76,
+      "defense": 75,
+      "charge": 45,
+      "speed": 45,
+      "morale": 85,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio XII",
+      "count": 3500,
+      "attack": 76,
+      "defense": 75,
+      "charge": 45,
+      "speed": 45,
+      "morale": 85,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio XIII",
+      "count": 3500,
+      "attack": 76,
+      "defense": 75,
+      "charge": 45,
+      "speed": 45,
+      "morale": 85,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio XIV",
+      "count": 3500,
+      "attack": 76,
+      "defense": 75,
+      "charge": 45,
+      "speed": 45,
+      "morale": 85,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio XV",
+      "count": 3500,
+      "attack": 76,
+      "defense": 75,
+      "charge": 45,
+      "speed": 45,
+      "morale": 85,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio VI",
+      "count": 3500,
+      "attack": 76,
+      "defense": 75,
+      "charge": 45,
+      "speed": 45,
+      "morale": 85,
+      "ranged": {
+        "range": 25,
+        "damage": 45,
+        "ammo": 2
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Germanic Cavalry",
+      "count": 1000,
+      "attack": 75,
+      "defense": 55,
+      "charge": 85,
+      "speed": 80,
+      "morale": 85,
+      "ranged": null
+    },
+    {
+      "type": "cavalry",
+      "name": "Gallic Allied Cavalry",
+      "count": 3000,
+      "attack": 65,
+      "defense": 50,
+      "charge": 75,
+      "speed": 75,
+      "morale": 65,
+      "ranged": null
+    },
+    {
+      "type": "archer",
+      "name": "Cretan Archers",
+      "count": 1000,
+      "attack": 25,
+      "defense": 25,
+      "charge": 5,
+      "speed": 50,
+      "morale": 65,
+      "ranged": {
+        "range": 180,
+        "damage": 40,
+        "ammo": 25
+      }
+    },
+    {
+      "type": "skirmisher",
+      "name": "Balearic Slingers",
+      "count": 1000,
+      "attack": 25,
+      "defense": 20,
+      "charge": 5,
+      "speed": 60,
+      "morale": 60,
+      "ranged": {
+        "range": 150,
+        "damage": 35,
+        "ammo": 25
+      }
+    },
+    {
+      "type": "skirmisher",
+      "name": "Auxiliary Light Infantry",
+      "count": 3000,
+      "attack": 45,
+      "defense": 40,
+      "charge": 30,
+      "speed": 55,
+      "morale": 60,
+      "ranged": {
+        "range": 30,
+        "damage": 30,
+        "ammo": 6
+      }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Alesia",
+    "https://en.wikipedia.org/wiki/Roman_legion",
+    "https://en.wikipedia.org/wiki/Pilum"
+  ],
+  "addedBy": "claude",
+  "notes": "Modelled on Caesar's army at the end of the Gallic Wars (Alesia, 52 BC): 10 legions plus about 10,000 auxiliaries. Legions are about 3,500 men each, a typical under-strength campaign size after years of fighting; Alesia estimates range 30,000–50,000 legionaries. Every legion throws a pilum volley (2 throws) just before contact. Veteran legions (X, VII, IX) get a little more attack and morale. Caesar's cavalry was small and largely allied, with Germanic horse as the elite. About 44,000 men in total, roughly even with Alexander's 47,000."
+}

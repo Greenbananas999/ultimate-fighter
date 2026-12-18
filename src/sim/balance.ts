@@ -3,7 +3,7 @@
  * Every stat in the data files is on a 0–100 scale.
  * Change a number, reload, and re-run the sim to see the effect.
  */
-import type { Warrior, Weapon } from "../data/schemas";
+import type { Regiment, Warrior, Weapon } from "../data/schemas";
 import type { DuelSliders, Terrain, Weather } from "./sliders";
 
 // ── Time ────────────────────────────────────────────────────────────────
@@ -171,3 +171,100 @@ export const RETREAT_SPEED_FACTOR = 0.3;
  * to sword range, while the other fighter holds a spear, moves at only this share of normal speed.
  */
 export const PUSH_PAST_SPEAR_SPEED = 0.3;
+
+// ═══════════════════════════════════════════════════════════════════════
+// BATTLE MODE (army vs army)
+// Distances are in "field units" (roughly metres). Time is in seconds.
+// ═══════════════════════════════════════════════════════════════════════
+type UnitType = Regiment["type"];
+
+/** The battle sim moves forward in steps of this many seconds. */
+export const BATTLE_TICK = 0.5;
+/** If neither army breaks by then, the side with more fighting men left wins. */
+export const BATTLE_MAX_SECONDS = 900;
+/** Each army starts this far from the centre line. */
+export const DEPLOY_DISTANCE = 220;
+/** Regiments that run past this edge have left the battle. */
+export const FIELD_HALF_WIDTH = 650;
+export const FIELD_HALF_DEPTH = 450;
+
+/** One capsule on screen stands for this many soldiers. */
+export const MEN_PER_CAPSULE = 10;
+
+/** Marching speed: speed-0 troops move 1.5 units/s, speed-100 troops 6 units/s. Cavalry also gets ×1.6. */
+export function regimentSpeed(type: UnitType, speedStat: number): number {
+  const base = 1.5 + (speedStat / 100) * 4.5;
+  return type === "cavalry" ? base * 1.6 : type === "elephant" ? base * 1.2 : base;
+}
+/** Charging troops speed up for the last stretch. */
+export const CHARGE_SPEED = 1.6;
+/** Distance from the target at which a regiment starts its charge. */
+export function chargeDistance(type: UnitType): number {
+  return type === "cavalry" || type === "elephant" ? 110 : 45;
+}
+/** Routing troops run this much faster than they march (panic). */
+export const ROUT_SPEED = 1.3;
+
+/**
+ * Who beats whom. Read as: ROW attacking COLUMN does this many times normal damage.
+ * Spears wreck cavalry; cavalry rides down archers and skirmishers; elephants terrify horses.
+ */
+export const MATCHUP: Record<UnitType, Record<UnitType, number>> = {
+  infantry:   { infantry: 1.0, spear: 0.75, cavalry: 1.0, archer: 1.4, skirmisher: 1.3, elephant: 0.8, artillery: 1.5 },
+  spear:      { infantry: 1.0, spear: 1.0, cavalry: 1.8, archer: 1.2, skirmisher: 1.1, elephant: 1.3, artillery: 1.5 },
+  cavalry:    { infantry: 1.0, spear: 0.5, cavalry: 1.0, archer: 2.0, skirmisher: 1.7, elephant: 0.5, artillery: 2.0 },
+  archer:     { infantry: 0.5, spear: 0.5, cavalry: 0.4, archer: 1.0, skirmisher: 0.8, elephant: 0.4, artillery: 1.0 },
+  skirmisher: { infantry: 0.6, spear: 0.6, cavalry: 0.5, archer: 1.1, skirmisher: 1.0, elephant: 0.7, artillery: 1.2 },
+  elephant:   { infantry: 1.6, spear: 0.9, cavalry: 2.0, archer: 1.8, skirmisher: 1.2, elephant: 1.0, artillery: 1.8 },
+  artillery:  { infantry: 0.3, spear: 0.3, cavalry: 0.3, archer: 0.3, skirmisher: 0.3, elephant: 0.3, artillery: 0.3 },
+};
+
+/**
+ * Melee: men killed per second = fighting men × KILL_RATE × (attack ÷ (attack + defense)).
+ * Only the front of a regiment fights: the first FIGHTING_RANKS rows of capsules.
+ * So a wide regiment brings more swords to bear than a deep one.
+ */
+export const KILL_RATE = 0.03;
+export const FIGHTING_RANKS = 2;
+/** On first contact a charge hits harder: up to +150% for a charge stat of 100, fading over CHARGE_BONUS_SECONDS. */
+export const CHARGE_POWER = 1.5;
+export const CHARGE_BONUS_SECONDS = 6;
+/** Hitting the side or back of a regiment is much deadlier. */
+export const FLANK_DAMAGE = 1.6;
+export const REAR_DAMAGE = 2.2;
+/** Routing troops barely fight back. */
+export const ROUTING_DEFENSE = 0.25;
+
+/** Ranged: men killed per volley = shooters × damage/100 × RANGED_KILL_RATE, less vs heavily defended targets. */
+export const RANGED_KILL_RATE = 0.035;
+/** Seconds between volleys. */
+export const VOLLEY_SECONDS = 5;
+/** Skirmishers and archers fall back if enemy melee troops get this close. */
+export const EVADE_DISTANCE = 60;
+
+// ── Morale ──────────────────────────────────────────────────────────────
+/** Losing 10% of the regiment in one go costs this × 10 morale. */
+export const CASUALTY_MORALE = 1.6;
+/** Morale lost per second while attacked from the side / from behind. */
+export const FLANK_MORALE_PER_SEC = 1.2;
+export const REAR_MORALE_PER_SEC = 2.5;
+/** Morale lost per second while losing the fight in front of you. */
+export const LOSING_MORALE_PER_SEC = 0.3;
+/** Morale hit when a friendly regiment nearby breaks and runs. */
+export const NEARBY_ROUT_MORALE = 6;
+export const NEARBY_ROUT_DISTANCE = 140;
+/** Morale hit to the whole army when its general falls or flees. */
+export const GENERAL_LOST_MORALE = 12;
+/** Regiments near the general recover morale (scaled by leadership). */
+export const GENERAL_AURA = 160;
+export const GENERAL_RALLY_PER_SEC = 0.6;
+/** Chance per second that a general fighting in melee is killed. */
+export const GENERAL_DEATH_RISK = 0.0015;
+/** Break and run below this morale. */
+export const ROUT_MORALE = 15;
+/** A regiment with fewer than this share of its men left is destroyed. */
+export const DESTROYED_SHARE = 0.05;
+/** Tactics 50 = no bonus; tactics 100 = +10% damage. */
+export function tacticsBonus(tactics: number): number {
+  return 1 + (tactics - 50) / 500;
+}
