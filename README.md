@@ -24,4 +24,10 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - 1 army: Hannibal's Carthaginian Army (added with `/add-army`).
 - `/add-warrior` and `/add-army` slash commands in `.claude/commands/`.
 
+**Milestone 2 — duel sim (text only)**
+- Main menu → Duel: pick two warriors, set terrain, weather, start distance, randomness, X-factor weight and number of runs.
+- Runs 1,000 duels in a Web Worker (about 0.1 s), then shows win %, kills by weapon, average fight length and a play-by-play of a representative fight.
+- Duel engine is tick-based and deterministic from a seed (`src/sim/duel.ts`). Every balance number is in `src/sim/balance.ts` with plain-English comments.
+- Command-line checks: `npx tsx scripts/duel.ts <id> <id> [runs]` for one matchup, `npx tsx scripts/matrix.ts` for every pair.
+
 See `HANDOFF.md` for the full plan and next milestones.

@@ -5,6 +5,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend. S
 ## Commands
 - `npm run dev` — run the app locally
 - `npm run validate [file ...]` — zod-validate warrior/army JSON (all files if none given)
+- `npx tsx scripts/duel.ts <id> <id> [runs]` — headless test duel; `npx tsx scripts/matrix.ts` — win rates for every pair
 - `npm run typecheck` / `npm run build`
 
 ## Rules

@@ -3,7 +3,7 @@ import type { Warrior } from "../data/schemas";
 import { el } from "./dom";
 
 const MODES = [
-  { label: "Duel", sub: "1v1 · 1,000-run simulation", ready: false },
+  { label: "Duel", sub: "1v1 · 1,000-run simulation", ready: true },
   { label: "Battle", sub: "army vs army · 3D field", ready: false },
   { label: "Add a Warrior", sub: "run /add-warrior in Claude Code", ready: true },
   { label: "Archive", sub: "past results", ready: false },
@@ -87,7 +87,8 @@ export function renderMenu(root: HTMLElement, roster: Roster) {
 }
 
 // Wire up the one live menu button.
-export function bindMenu(root: HTMLElement) {
+export function bindMenu(root: HTMLElement, go: { duel: () => void }) {
+  root.querySelector('[data-mode="Duel"]')?.addEventListener("click", go.duel);
   const btn = root.querySelector<HTMLButtonElement>('[data-mode="Add a Warrior"]');
   const panel = root.querySelector<HTMLElement>(".howto");
   btn?.addEventListener("click", () => panel && (panel.hidden = !panel.hidden));
