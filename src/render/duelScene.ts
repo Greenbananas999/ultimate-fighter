@@ -13,6 +13,7 @@ import { seeded } from "./battleWorld";
 import { buildArena, type Arena } from "./duelArena";
 import { DuelCamera } from "./duelCamera";
 import { BLOW_DELAY, Choreo, type Beat } from "./duelChoreo";
+import { Contacts } from "./duelContact";
 import { Fighter } from "./duelFighter";
 import { Trail } from "./duelFx";
 import { lookFor } from "./duelLook";
@@ -43,6 +44,7 @@ export class DuelScene {
   private camera = new THREE.PerspectiveCamera(38, 1, 0.1, 600);
   private arena: Arena;
   private fighters: [Fighter, Fighter];
+  private contacts: Contacts;
   private trails: [Trail, Trail];
   private particles = new Particles();
   private missiles = new Map<Beat, THREE.Group>();
@@ -69,6 +71,8 @@ export class DuelScene {
     this.choreo = new Choreo(fight, [a, b], looks);
     this.arena = buildArena(this.scene, fight.seed, this.choreo.startReach);
     this.fighters = [new Fighter(0, a, FIGHTER_COLORS[0], this.choreo, looks[0]), new Fighter(1, b, FIGHTER_COLORS[1], this.choreo, looks[1])];
+    this.contacts = new Contacts(this.fighters, this.choreo);
+    this.contacts.rehearse();
     this.trails = [new Trail("#ffffff"), new Trail("#ffffff")];
     for (const f of this.fighters) this.scene.add(f.figure.root);
     for (const t of this.trails) this.scene.add(t.mesh);
@@ -159,6 +163,10 @@ export class DuelScene {
       const flourish = time < 0 ? time + INTRO_SECONDS - i * half - 0.25 : -1;
       f.update(time, dt, stances[i], v.hp[i] / f.warrior.stats.health, v.stamina[i] / 100, flourish);
       f.chest(this.chests[i]);
+    });
+    // Solid objects: steer blows onto shields, blades and bodies, and keep weapons from passing through them.
+    if (time > 0) this.contacts.apply(time);
+    this.fighters.forEach((f, i) => {
       if (f.swinging) {
         f.edge(this.v1, this.v2);
         this.trails[i].update(time, this.v1, this.v2);
@@ -189,7 +197,12 @@ export class DuelScene {
   /** Sparks, blood, dust, camera shake and the damage number for one landed (or stopped) blow. */
   private onImpact(b: Beat) {
     const foe = b.actor === 0 ? 1 : 0;
+    // Where it touched: the contact point for hand weapons, the shield for a blocked missile, else the chest.
     const at = this.v1.copy(this.chests[foe]);
+    const touched = this.contacts.pointOf(b);
+    const stopped = !b.hit && isStopped(b.reaction);
+    if (touched) at.copy(touched);
+    else if (stopped) this.fighters[foe].shieldPoint(at);
     const from = this.chests[b.actor];
     const dx = at.x - from.x, dz = at.z - from.z, d = Math.hypot(dx, dz) || 1;
     const rand = this.rand, p = this.particles;
@@ -202,10 +215,10 @@ export class DuelScene {
       }
       this.cam.addShake(b.kill ? 1 : b.crit ? 0.8 : 0.4);
       this.onPopup?.(at.clone().setY(at.y + 0.9), `-${b.damage}${b.crit ? " CRIT" : ""}`, b.crit);
-    } else if (isStopped(b.reaction)) {
-      // Steel on steel (or on a shield): a burst of sparks between them.
-      const sx = at.x - (dx / d) * 0.45, sz = at.z - (dz / d) * 0.45;
-      for (let i = 0; i < 14; i++) p.spawn(sx, at.y + 0.1, sz, (rand() - 0.5) * 6, rand() * 4, (rand() - 0.5) * 6, 0.12 + rand() * 0.2, 0.06, 0, 1, 0.85, 0.5, 1);
+    } else if (stopped) {
+      // Steel on steel (or on a shield): a burst of sparks right where they met.
+      const sx = touched || b.ranged ? at.x : at.x - (dx / d) * 0.45, sz = touched || b.ranged ? at.z : at.z - (dz / d) * 0.45;
+      for (let i = 0; i < 14; i++) p.spawn(sx, at.y + (touched ? 0 : 0.1), sz, (rand() - 0.5) * 6, rand() * 4, (rand() - 0.5) * 6, 0.12 + rand() * 0.2, 0.06, 0, 1, 0.85, 0.5, 1);
       this.cam.addShake(0.25);
     }
     if (!b.ranged) this.puffAt({ x: at.x, z: at.z, yaw: 0 }, 3);
@@ -238,9 +251,11 @@ export class DuelScene {
       m.userData.to = to;
     }
     const a = m.userData.from as THREE.Vector3, to = m.userData.to as THREE.Vector3;
-    const full = b.hit ? flight : flight * (a.distanceTo(to) / Math.max(1, a.distanceTo(this.chests[foe])));
+    // A missile caught on a shield homes on the shield as it comes up, and stops there.
+    const caught = !b.hit && isStopped(b.reaction) && this.fighters[foe].shieldPoint(to);
+    const full = b.hit || caught ? flight : flight * (a.distanceTo(to) / Math.max(1, a.distanceTo(this.chests[foe])));
     const u = Math.min(1, (time - b.release) / full);
-    m.visible = !(b.hit && u >= 1);
+    m.visible = !((b.hit || caught) && u >= 1);
     const arc = a.distanceTo(to) * 0.07;
     const point = (uu: number, out: THREE.Vector3) => out.copy(a).lerp(to, uu).setY(a.y + (to.y - a.y) * uu + Math.sin(uu * Math.PI) * arc);
     point(u, m.position);

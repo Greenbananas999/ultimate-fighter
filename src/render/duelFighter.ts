@@ -7,8 +7,8 @@ import type { Warrior } from "../data/schemas";
 import { ANKLE, Figure, type Pose } from "./duelFigure";
 import type { Beat, Choreo, Stance } from "./duelChoreo";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
-import { ATTACKS, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, isStopped, mix, playClip, REACTIONS, STAND, STOPPED, VICTORY } from "./duelPose";
-import { buildWeapon, type WeaponModel } from "./duelWeapons";
+import { ATTACKS, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, isStopped, LANDED, mix, playClip, REACTIONS, STAND, STOPPED, VICTORY } from "./duelPose";
+import { buildWeapon, SHIELD_SIZE, type WeaponModel } from "./duelWeapons";
 
 interface Foot {
   x: number;
@@ -48,6 +48,10 @@ export class Fighter {
   private a: Pose = { ...STAND };
   private b: Pose = { ...STAND };
   private tmp = new THREE.Vector3();
+  private q1 = new THREE.Quaternion();
+  private q2 = new THREE.Quaternion();
+  /** True when the left hand should be holding the weapon's shaft this frame. */
+  private bothHands = false;
 
   constructor(readonly who: 0 | 1, readonly warrior: Warrior, sideColor: string, private choreo: Choreo, look?: Look) {
     this.look = look ?? lookFor(warrior);
@@ -96,6 +100,54 @@ export class Fighter {
     const o = this.weapon.object;
     o.localToWorld(base.set(0, this.weapon.edge[0], 0));
     o.localToWorld(tip.set(0, this.weapon.edge[1], 0));
+  }
+
+  /** A point on the weapon in world space: 0 = where the striking part starts, 1 = the very tip. */
+  strikePoint(out: THREE.Vector3, along = 1) {
+    const [from, to] = this.weapon.edge;
+    return this.weapon.object.localToWorld(out.set(0, from + (to - from) * along, 0));
+  }
+  /** Halfway up the weapon from the hand: where a parry catches a blow. */
+  parryPoint(out: THREE.Vector3) {
+    return this.weapon.object.localToWorld(out.set(0, this.weapon.edge[1] * 0.5, 0));
+  }
+  /** World position of the weapon hand. */
+  hand(out: THREE.Vector3) {
+    return this.figure.gripR.getWorldPosition(out);
+  }
+  /** True when the weapon is in the right hand and can be steered (a bow sits in the left). */
+  get steerable() {
+    return this.kind !== "bow" && this.weapon.object.visible;
+  }
+  /** A point on the face of his shield (x, y measured across the face from its centre). False if he has none. */
+  shieldPoint(out: THREE.Vector3, x = 0, y = 0): boolean {
+    const sh = this.figure.shieldObject;
+    if (!sh || this.look.shield === "none") return false;
+    sh.localToWorld(out.set(x, y, SHIELD_SIZE[this.look.shield].front + 0.02));
+    return true;
+  }
+
+  /** Shift the weapon hand by `delta` (world metres), bending the arm to suit; the weapon keeps pointing the same way. */
+  moveWeapon(delta: THREE.Vector3) {
+    const fig = this.figure;
+    fig.gripR.getWorldQuaternion(this.q1);
+    fig.reach(fig.armR, fig.armR.end.getWorldPosition(this.tmp).add(delta));
+    fig.armR.upper.updateMatrixWorld(true);
+    fig.gripR.quaternion.copy(fig.armR.end.getWorldQuaternion(this.q2).invert().multiply(this.q1));
+    fig.gripR.updateMatrixWorld(true);
+  }
+  /** Turn the weapon in the hand by a world-space rotation (the hand stays where it is). */
+  turnWeapon(turn: THREE.Quaternion) {
+    const fig = this.figure;
+    fig.gripR.getWorldQuaternion(this.q1).premultiply(turn);
+    fig.gripR.quaternion.copy(fig.armR.end.getWorldQuaternion(this.q2).invert().multiply(this.q1));
+    fig.gripR.updateMatrixWorld(true);
+  }
+  /** After the weapon has been moved: put the second hand back on a two-handed weapon. */
+  regrip() {
+    if (!this.bothHands) return;
+    this.figure.reachLeft(this.weapon.object.localToWorld(this.tmp.set(0, this.weapon.offhand, 0)));
+    this.figure.armL.upper.updateMatrixWorld(true);
   }
 
   /** World position of the chest (camera target, popups, missile aim). */
@@ -170,7 +222,8 @@ export class Fighter {
           Object.assign(base, pose);
           // A blow that is blocked or parried bounces off instead of following through.
           const stopped = !beat.hit && !beat.ranged && isStopped(beat.reaction);
-          if (playClip((stopped ? STOPPED : ATTACKS)[beat.clip], at, base, out)) Object.assign(pose, out);
+          // One that lands bites and is pulled back. Only a clean miss swings all the way through.
+          if (playClip((stopped ? STOPPED : beat.hit ? LANDED : ATTACKS)[beat.clip], at, base, out)) Object.assign(pose, out);
           if (!beat.ranged && at > -0.1 && at < 0.12) this.swinging = true;
           if (beat.clip === "throw" && at > 0 && at < 0.7) hidden = true; // the javelin has left his hand
         }
@@ -200,6 +253,15 @@ export class Fighter {
             Object.assign(pose, out);
           }
           if (beat.hit && at >= 0) flush = Math.max(flush, 1 - at / 0.35);
+        }
+        if (beat.hit && shield && !beat.ranged && at > -0.26 && at < 0.75) {
+          // The blow that lands is the one that got past his shield: it is caught wide of the body, a moment late,
+          // and stays wide until the weapon has been pulled back out.
+          const open = at < -0.03 ? (at + 0.26) / 0.23 : at < 0.33 ? 1 : 1 - (at - 0.33) / 0.42;
+          const wide = open * open * (3 - 2 * open);
+          pose.lOut += 0.8 * wide;
+          pose.lRaise -= 0.25 * wide;
+          pose.shieldTurn += 1.0 * wide;
         }
       }
     }
@@ -238,7 +300,8 @@ export class Fighter {
     });
 
     // ── Two-handed weapons: the left hand finds the shaft; the bow hand is already set by the pose ──
-    if (this.twoHanded && !dead && !showing && this.weapon.object.visible) {
+    this.bothHands = this.twoHanded && !dead && !showing && this.weapon.object.visible;
+    if (this.bothHands) {
       fig.root.updateMatrixWorld(true);
       fig.reachLeft(this.weapon.object.localToWorld(this.tmp.set(0, this.weapon.offhand, 0)));
     }

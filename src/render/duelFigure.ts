@@ -301,13 +301,23 @@ export class Figure {
 
   /** Bring the left hand onto a point in the world (the shaft of a two-handed weapon). */
   reachLeft(world: THREE.Vector3) {
-    const p = this.chest.worldToLocal(this.tmp.copy(world)).sub(this.armL.upper.position);
+    this.reach(this.armL, world);
+  }
+
+  /** Bend an arm so its hand lands on a point in the world (or as near as the arm can stretch). */
+  reach(arm: Limb, world: THREE.Vector3) {
+    const p = this.chest.worldToLocal(this.tmp.copy(world)).sub(arm.upper.position);
     const d = Math.max(0.12, Math.min(UPPER_ARM + FOREARM - 0.002, p.length()));
     const forward = Math.atan2(p.z, -p.y);
     const inner = Math.acos((UPPER_ARM * UPPER_ARM + d * d - FOREARM * FOREARM) / (2 * UPPER_ARM * d));
     const elbow = Math.PI - Math.acos((UPPER_ARM * UPPER_ARM + FOREARM * FOREARM - d * d) / (2 * UPPER_ARM * FOREARM));
-    this.armL.upper.rotation.set(-(forward - inner), 0, Math.asin(Math.max(-1, Math.min(1, p.x / d))));
-    this.armL.lower.rotation.set(-elbow, 0, 0);
+    arm.upper.rotation.set(-(forward - inner), 0, Math.asin(Math.max(-1, Math.min(1, p.x / d))));
+    arm.lower.rotation.set(-elbow, 0, 0);
+  }
+
+  /** The shield on his arm, if he carries one (for collision checks). */
+  get shieldObject(): THREE.Object3D | null {
+    return this.shield;
   }
 
   /**

@@ -138,6 +138,17 @@ export function buildMissile(kind: WeaponKind): THREE.Group {
 }
 
 /** A shield with its face towards +Z and its centre at the origin. */
+/**
+ * How big each shield is for collision purposes, in its own frame: half its width, half its height,
+ * and how far its face sits in front of the strap (metres). `round` says whether it is an oval or a rectangle.
+ */
+export const SHIELD_SIZE: Record<Exclude<Shield, "none">, { hw: number; hh: number; front: number; round: boolean }> = {
+  round: { hw: 0.42, hh: 0.42, front: 0.11, round: true },
+  tower: { hw: 0.31, hh: 0.53, front: 0.05, round: false },
+  kite: { hw: 0.28, hh: 0.52, front: 0.04, round: true },
+  oval: { hw: 0.28, hh: 0.58, front: 0.02, round: true },
+};
+
 export function buildShield(kind: Shield, color: string, trim: string): THREE.Group {
   const g = new THREE.Group();
   const face = new THREE.MeshPhongMaterial({ color, specular: "#554433", shininess: 25, side: THREE.DoubleSide });

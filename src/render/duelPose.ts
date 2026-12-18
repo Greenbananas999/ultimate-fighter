@@ -130,6 +130,18 @@ function stoppedVersion(clip: Clip): Clip {
 }
 export const STOPPED = Object.fromEntries(Object.entries(ATTACKS).map(([name, clip]) => [name, stoppedVersion(clip)])) as Record<AttackClip, Clip>;
 
+/**
+ * And the same strikes when they land on the man: the weapon bites, sticks for an instant and is
+ * dragged back out, rather than sweeping on through him as if he were not there.
+ */
+function landedVersion(clip: Clip): Clip {
+  const upToImpact = clip.filter(([t]) => t <= 0);
+  const hit = upToImpact[upToImpact.length - 1][1];
+  if (hit.rRaise === undefined) return clip;
+  return [...upToImpact, [0.1, { ...hit }], [0.24, { ...hit, rElbow: (hit.rElbow ?? 0.2) + 0.55, hipsZ: (hit.hipsZ ?? 0) - 0.08, lean: (hit.lean ?? 0.3) - 0.12 }], [0.62, {}]];
+}
+export const LANDED = Object.fromEntries(Object.entries(ATTACKS).map(([name, clip]) => [name, landedVersion(clip)])) as Record<AttackClip, Clip>;
+
 export type Reaction = "wound" | "gut" | "parry" | "parrySide" | "block" | "blockHigh" | "dodge" | "duck" | "sidestep";
 /** True when the defender stops the blow with shield or steel (as opposed to getting out of its way). */
 export const isStopped = (r: Reaction) => r === "block" || r === "blockHigh" || r === "parry" || r === "parrySide";

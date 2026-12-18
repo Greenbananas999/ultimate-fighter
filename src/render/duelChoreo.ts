@@ -14,6 +14,7 @@ import type { DuelResult } from "../sim/duel";
 import { weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { attackFor, isStopped, type AttackClip, type Reaction } from "./duelPose";
 import { hash, Tempo } from "./duelTempo";
+import { buildWeapon } from "./duelWeapons";
 
 export interface Beat {
   /** Who attacks. */
@@ -33,6 +34,12 @@ export interface Beat {
   reaction: Reaction;
   /** A steady pseudo-random number for this beat (which way to dodge, and so on). */
   pick: number;
+  /**
+   * How far apart the two must stand when this blow lands for the weapon's point to arrive on its
+   * target (the body, the shield or the parrying blade) with the arm comfortably extended.
+   * 0 = leave the distance alone (missiles, shield bashes, clean misses).
+   */
+  spacing: number;
 }
 
 /** A fake attack during a breather: a step in and a half-swing to test the other man. Purely for show. */
@@ -52,6 +59,8 @@ export interface Stance {
 // ── Acting room (metres). None of this feeds back into the fight. ──
 /** Extra space between the two so limbs and weapons don't overlap at the sim's 1 metre clinch. */
 const ELBOW_ROOM = 0.5;
+/** A little more when both carry shields, so the two shields don't end up inside each other. */
+const SHIELD_ROOM = 0.2;
 /** How far each fighter hangs back between blows. */
 const HANG_BACK = 0.32;
 /** How much further each backs off (on average) during a breather between exchanges. */
@@ -67,6 +76,13 @@ const PROWL = 0.75;
 /** How far the attacker steps in past his waiting spot (hand weapons / long weapons). */
 const STEP_IN = 0.3;
 const STEP_IN_LONG = 0.5;
+// Striking distance = how far a striking body carries the shoulder forward + a comfortably extended arm
+// + the weapon from hand to point + how far in front of the other man the thing being hit is.
+const LUNGE = 0.42;
+const ARM = 0.45;
+const COVER_BODY = 0.22;
+const COVER_SHIELD = 0.55;
+const COVER_BLADE = 0.4;
 /** Seconds a hand-to-hand blow takes to land after the sim logs it. */
 export const BLOW_DELAY = 0.12;
 /** Arrow and javelin speed, metres per second. */
@@ -93,12 +109,20 @@ export class Choreo {
   private angles: Float32Array;
   private origin: number;
   private phase: number;
+  private room: number;
+  /** The blows that set their own striking distance, widest first. */
+  private spaced: Beat[] = [];
 
   constructor(private fight: DuelResult, private warriors: [Warrior, Warrior], looks: [Look, Look]) {
+    this.room = ELBOW_ROOM + (looks[0].shield !== "none" && looks[1].shield !== "none" ? SHIELD_ROOM : 0);
     const ev = fight.events;
     const isRanged = (actor: 0 | 1, weapon?: string) => warriors[actor].weapons.find((w) => w.name === weapon)?.range === "long";
     this.tempo = new Tempo(ev.filter((e) => e.action === "attack" && !isRanged(e.actor, e.weapon)).map((e) => e.t), fight.seed);
     this.end = this.tempo.toStage(fight.duration);
+
+    // How long each weapon is from the hand to its point (measured off the same model the fighter carries).
+    const lengths = new Map<string, number>();
+    const lengthOf = (kind: WeaponKind, name: string) => lengths.get(name) ?? lengths.set(name, buildWeapon(kind, name).edge[1]).get(name)!;
 
     ev.forEach((e, i) => {
       if (e.action !== "attack") return;
@@ -121,19 +145,28 @@ export class Choreo {
       if (outcome.action === "hit") reaction = clip === "thrust" || clip === "bash" ? "gut" : "wound";
       else if (ranged) reaction = shield ? (pick % 3 ? block : "sidestep") : pick % 2 ? "sidestep" : "duck";
       else reaction = shield ? ([block, block, "dodge", parry] as Reaction[])[pick % 4] : ([parry, "dodge", "duck", "sidestep", parry] as Reaction[])[pick % 5];
-      this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, reaction, pick });
+      let spacing = 0;
+      if (!ranged && clip !== "bash" && (outcome.action === "hit" || isStopped(reaction))) {
+        const length = lengthOf(kind, e.weapon ?? "");
+        spacing = LUNGE + ARM + (outcome.action === "hit" ? length + COVER_BODY : reaction === parry ? length * 0.75 + COVER_BLADE : length + COVER_SHIELD);
+      }
+      this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, reaction, pick, spacing });
     });
     // A defender who is busy striking can't also parry: he slips the blow instead.
     for (const b of this.beats) {
       if (b.hit || b.ranged) continue;
       const busy = this.beats.some((o) => o.actor !== b.actor && Math.abs(o.impact - b.impact) < 0.4);
-      if (busy && isStopped(b.reaction)) b.reaction = "dodge";
+      if (busy && isStopped(b.reaction)) {
+        b.reaction = "dodge";
+        b.spacing = 0;
+      }
     }
     const killer = this.beats.find((b) => b.kill);
     if (killer) {
       this.killTime = killer.impact;
       this.loser = killer.actor === 0 ? 1 : 0;
     }
+    this.respace();
     this.clashes = this.beats.filter((b) => !b.ranged).map((b) => b.impact).sort((x, y) => x - y);
 
     // Feints: in most of the longer breathers one fighter tests the other with a fake attack.
@@ -254,6 +287,11 @@ export class Choreo {
     return { along, across };
   }
 
+  /** Call after changing any blow's `spacing`. */
+  respace() {
+    this.spaced = this.beats.filter((b) => b.spacing > 0).sort((x, y) => y.spacing - x.spacing);
+  }
+
   /** Where each fighter stands and which way he faces at a moment. */
   place(time: number): [Stance, Stance] {
     const t = Math.max(0, time);
@@ -261,8 +299,17 @@ export class Choreo {
     const mid = (a + b) / 2 - this.origin;
     const f0 = this.footwork(0, t), f1 = this.footwork(1, t);
     // Each fighter's own distance from the middle, so a lunge moves the man who lunges and nobody else.
-    const base = (Math.abs(b - a) + ELBOW_ROOM) / 2;
+    const base = (Math.abs(b - a) + this.room) / 2;
     let h0 = base - f0.along, h1 = base - f1.along;
+    // As a blow comes in, the attacker judges his distance so the point arrives on its target, not short of it or through it.
+    // (When two blows land together the closer distance wins: a long weapon can be drawn back, a short one can't be stretched.)
+    for (const beat of this.spaced) {
+      if (t < beat.impact - 0.35 || t > beat.impact + 0.6) continue;
+      const judged = smoothstep(beat.impact - 0.35, beat.impact - 0.03, t) * (1 - smoothstep(beat.impact + 0.12, beat.impact + 0.6, t));
+      const shift = (beat.spacing - (h0 + h1)) * judged;
+      if (beat.actor === 0) h0 += shift;
+      else h1 += shift;
+    }
     const squeeze = Math.max(0, 0.7 - (h0 + h1)) / 2; // never closer than chest to chest
     h0 += squeeze;
     h1 += squeeze;
