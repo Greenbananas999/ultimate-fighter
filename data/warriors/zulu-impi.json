@@ -1,0 +1,63 @@
+{
+  "id": "zulu-impi",
+  "name": "Zulu Impi Warrior",
+  "era": "Early 19th century",
+  "origin": "Zulu Kingdom, southern Africa",
+  "blurb": "A warrior of Shaka's regiments: barefoot, drilled on fifty-mile forced marches, and trained to close fast and stab with the short iklwa behind a huge oxhide shield.",
+  "stats": {
+    "strength": 72,
+    "speed": 85,
+    "endurance": 95,
+    "training": 80,
+    "armor": 25,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Throwing assegai",
+      "range": "long",
+      "damage": 50,
+      "accuracy": 60,
+      "speed": 60,
+      "armorPiercing": 35,
+      "notes": "Longer, lighter spear thrown just before contact."
+    },
+    {
+      "name": "Iklwa (stabbing spear)",
+      "range": "short",
+      "damage": 75,
+      "accuracy": 80,
+      "speed": 80,
+      "armorPiercing": 55,
+      "notes": "Short spear with a broad blade, made for close-in stabbing. It was forbidden to throw it."
+    },
+    {
+      "name": "Knobkerrie",
+      "range": "short",
+      "damage": 55,
+      "accuracy": 70,
+      "speed": 70,
+      "armorPiercing": 30,
+      "notes": "Hardwood club, swung like a mace."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Fifty-mile forced marches",
+      "effect": "stamina",
+      "value": 10
+    },
+    {
+      "name": "Isihlangu shield",
+      "effect": "defense",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Impi",
+    "https://the-past.com/military-history/108/objects/all-you-need-to-know-about-iklwas/"
+  ],
+  "addedBy": "claude",
+  "notes": "Speed 85 and endurance 95 are the roster's highest: Shaka discarded sandals for speed and drilled forced marches of over fifty miles a day. Armor is only 25 because there was no body armor, just the big oxhide isihlangu shield (also a small defense X-factor). The iklwa is fast and accurate with good armor-piercing for a stabbing blade. Training 80: drilled regiments, though less lifelong weapon specialisation than samurai or knights."
+}

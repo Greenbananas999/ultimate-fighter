@@ -49,4 +49,10 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Low-poly fighters (capsule body, sphere head, helmet) carry a shape for their current weapon: spear, sword, axe, bow or shield. They walk in, thrust, swing, bash, shoot arrows or throw javelins, flash red and stagger when hit, sidestep misses, and fall on the killing blow.
 - Health and stamina bars, floating damage numbers (gold for criticals), a live play-by-play, pause/0.5×/1×/2× and replay.
 
+**Milestone 6 — content pass**
+- Full starter roster: 8 warriors (Spartan Hoplite, Roman Legionary, Samurai, Viking Berserker, Mongol Horse Archer, Medieval English Knight, Aztec Jaguar Warrior, Zulu Impi Warrior) and 4 armies (Alexander, Caesar, Hannibal, Genghis Khan). Each has sources, a confidence rating and notes on how the numbers were picked.
+- Heavy armor now blocks up to 80% of leftover damage (was 70%), so plate and bronze matter more.
+- In battles, horse archers (cavalry with 10+ volleys) stand off and shoot until their arrows run out, then fight as cavalry; evading skirmishers run at charge speed.
+- Known balance issues are tracked in `BACKLOG.md`.
+
 See `HANDOFF.md` for the full plan and next milestones.

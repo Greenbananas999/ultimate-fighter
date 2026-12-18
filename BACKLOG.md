@@ -12,10 +12,13 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 ## Duel balance
 - [ ] Spears, bows and javelins soften opponents but almost never land the kill; most fights are decided at sword range.
 - [ ] Viking Berserker loses ~90/10 to armored professionals (no mail + lower training).
+- [ ] Aztec Jaguar Warrior loses 95/5 or worse to steel-armored fighters (obsidian vs metal); defensible, but harsh for a demo.
 
 ## Battle balance
 - [ ] Caesar beats Alexander ~95% of the time (wider line of legions wraps Alexander's flanks; Alexander's cavalry gets ground down and his flight shakes the whole army).
-- [ ] Hannibal loses to every other army.
+- [ ] Hannibal loses to every army except the Mongols.
+- [ ] Genghis Khan's Mongols (26,000, all cavalry) lose most battles, often on points at the 15-minute limit: horse archers now skirmish, but arrows don't kill enough to make up for the smaller army.
+- [ ] Time-limit result compares men left standing, which favors bigger armies.
 - Note: the 3D battle scene itself is being improved separately; keep balance changes to `src/sim/balance.ts`, `src/sim/battle.ts` and army data.
 
 ## Small gaps
