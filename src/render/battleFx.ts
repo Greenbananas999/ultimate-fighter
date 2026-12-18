@@ -113,7 +113,7 @@ export class Particles {
 
 const ARROWS = 2400;
 const FLIGHT = 1.6; // seconds in the air
-const STUCK = 25; // seconds an arrow stays planted in the ground
+const STUCK = 12; // seconds an arrow stays planted in the ground
 
 /** Arrows fly in an arc, then stay stuck in the ground where they landed. */
 export class Arrows {

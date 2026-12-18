@@ -501,7 +501,7 @@ export class BattleScene {
         v.lastVolley = volley;
         const tgt = states[s.target], tf = this.views[s.target].form;
         const ts = Math.sin(tgt.facing), tc = Math.cos(tgt.facing);
-        const shots = Math.min(45, Math.ceil(living * 0.3));
+        const shots = Math.min(30, Math.ceil(living * 0.2));
         for (let n = 0; n < shots; n++) {
           const k = Math.floor(rand() * living);
           const ax = (rand() - 0.5) * tf.width * 1.1, az = (rand() - 0.5) * (tf.depth + 8);
