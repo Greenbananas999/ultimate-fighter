@@ -198,3 +198,9 @@ body.battle-mode::before { display: none; }
 .popup.crit { color: #ffd84d; font-size: 26px; }
 @keyframes rise { to { transform: translate(-50%, -160%); opacity: 0; } }
 .back.watch { color: var(--amber); border-color: var(--amber); }
+
+/* Optional AI extras */
+.ai { background: var(--panel); border: 1px solid var(--amber); padding: 4px 16px 14px; margin: 24px 0; }
+.ai-text { white-space: pre-wrap; line-height: 1.5; }
+.scout form { display: flex; gap: 8px; flex-wrap: wrap; }
+.scout input { flex: 1; min-width: 200px; background: #050b07; color: var(--amber); border: 1px solid var(--line); padding: 8px; font: inherit; }

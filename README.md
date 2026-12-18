@@ -55,4 +55,19 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - In battles, horse archers (cavalry with 10+ volleys) stand off and shoot until their arrows run out, then fight as cavalry; evading skirmishers run at charge speed.
 - Known balance issues are tracked in `BACKLOG.md`.
 
+**Milestone 7 — optional AI extras (needs an Anthropic API key)**
+- **AI commentary**: on the duel verdict screen, "🎙 AI COMMENTARY" writes a play-by-play of the representative fight and a short "why it went this way".
+- **Scout a warrior**: on the menu, "Add a Warrior" → type a name → the AI searches the web, fills in the stats, checks the file against the same rules as `npm run validate`, and saves `data/warriors/<id>.json`. Always eyeball the numbers after.
+- Both use Claude Opus 5.5 through a tiny server built into `npm run dev` (`server/`). The key stays on your computer and is never sent to the browser. With no key, the AI buttons simply don't show.
+- If the main model declines a request, the API automatically retries it on a fallback model (server-side fallbacks).
+- Usage is billed to your Anthropic account: roughly a few cents per commentary, more for scouting because of web searches.
+
+### Turning the AI extras on (Windows PowerShell)
+1. Get a key at https://platform.claude.com (Settings → API keys). If you have the `ant` CLI, `ant auth login` works instead of a key.
+2. In the project folder, create the `.env` file (it is git-ignored, so it never gets pushed):
+   ```powershell
+   Set-Content .env "ANTHROPIC_API_KEY=paste-your-key-here"
+   ```
+3. Restart the app with `npm run dev`. The AI buttons appear. They only work in `npm run dev`, not in a static build.
+
 See `HANDOFF.md` for the full plan and next milestones.
