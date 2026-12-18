@@ -182,6 +182,9 @@ body.battle-mode::before { display: none; }
 .feed-line { background: rgba(6,14,9,.85); border-left: 3px solid; padding: 3px 8px; font-size: 12px; }
 .feed-line.k-rout, .feed-line.k-general { color: var(--red); font-weight: bold; }
 .feed-line.k-charge { color: var(--amber); }
+.reg-card { cursor: pointer; } .reg-card:hover { border-color: var(--green); }
+.moment-caption { position: absolute; top: 132px; left: 50%; transform: translateX(-50%); max-width: 50vw; text-align: center; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px #000, 0 0 3px #000; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.moment-caption.show { opacity: 1; }
 .hud-hint { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 10px; color: rgba(255,255,255,.6); margin: 0; }
 .end-box { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(4,10,6,.94); border: 1px solid var(--green); padding: 10px 30px 20px; text-align: center; min-width: 520px; }
 .end-box .actions { justify-content: center; }

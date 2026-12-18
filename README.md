@@ -44,6 +44,17 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Headless: `npx tsx scripts/battle.ts <army> <army> [runs] [--log]`.
 - Known balance: Caesar's legions currently beat Alexander about 19 times in 20. All numbers are in `src/sim/balance.ts`.
 
+**Battle visuals pass — realistic first, with a little drama**
+- Soldiers are low-poly men with heads, shields and weapons (swordsmen, spearmen, bowmen, horse and rider) instead of plain capsules, lit by a low warm sun with real shadows, on a meadow ringed by woods under a hazy sky. Shadows switch themselves off on slow computers.
+- Each man chases his own place in the ranks, so formations march, wheel and close up like people rather than sliding blocks. Shaken regiments visibly stand looser before they break.
+- Charges lean in, speed up and kick up dust. On impact the shock ripples back through the ranks and the camera trembles slightly if you are close.
+- Melee has a proper battle line: the two sides press against each other instead of passing through, front ranks strike in their own rhythm, steel glints, the fallen topple over where the fighting is.
+- Routs: men go pale, turn and run their own way, the banner goes down.
+- Archers loose in volleys; arrows arc and stay stuck in the ground.
+- Coloured ground markings under every regiment (front edge glows while fighting, a wedge points at the target while charging) so you can read the battle from far away.
+- Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
+- All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
+
 **Milestone 5 — 3D duel replay**
 - "Watch the fight in 3D" on the verdict screen replays the representative fight from its event log (`src/render/duelScene.ts`).
 - Low-poly fighters (capsule body, sphere head, helmet) carry a shape for their current weapon: spear, sword, axe, bow or shield. They walk in, thrust, swing, bash, shoot arrows or throw javelins, flash red and stagger when hit, sidestep misses, and fall on the killing blow.

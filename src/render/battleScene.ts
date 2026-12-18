@@ -1,35 +1,78 @@
 /**
  * 3D battlefield. Replays a BattleResult's snapshots; never changes the outcome.
- * Every soldier is a capsule in an InstancedMesh so thousands stay fast.
+ * The sim only knows regiments. Everything about individual men here (jostling, lunging,
+ * falling, scattering) is acting: it is driven by the regiment's recorded state and nothing else.
  */
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { MEN_PER_CAPSULE, BATTLE_TICK, FIELD_HALF_DEPTH, FIELD_HALF_WIDTH } from "../sim/balance";
+import { MEN_PER_CAPSULE, BATTLE_TICK, VOLLEY_SECONDS } from "../sim/balance";
 import { SNAP_FIELDS, STATE_CODES, type BattleResult, type RegState } from "../sim/battle";
 import { formationFor, type Formation } from "../sim/formation";
 import { groundHeight } from "./terrain";
+import { CameraRig } from "./battleCamera";
+import { Arrows, Particles } from "./battleFx";
+import { Markers } from "./battleMarkers";
+import { findMoments, momentAt, slowMotion, type Moment } from "./battleMoments";
+import { corpseGeometry, kindOf, soldierGeometry, SOLDIER_KINDS, type SoldierKind } from "./battleSoldiers";
+import { aimSun, buildGround, buildLights, buildTrees, buildSky, HORIZON, seeded } from "./battleWorld";
 
 export const SIDE_COLORS = ["#3d7bff", "#e0412f"];
-const TYPE_SHADE: Record<string, number> = { infantry: 0, spear: -0.12, cavalry: 0.12, archer: 0.22, skirmisher: 0.18, elephant: -0.2, artillery: -0.25 };
+const TYPE_SHADE: Record<string, number> = { infantry: 0, spear: -0.1, cavalry: 0.1, archer: 0.2, skirmisher: 0.16, elephant: -0.16, artillery: -0.2 };
+
+// ── Feel knobs (looks only; none of these touch the result) ──
+/** How quickly a soldier closes on his place in the ranks. Higher = stiffer, more drilled. */
+const KEEP_RANK = 4;
+/** Fleeing men react slowly and individually, so the block dissolves instead of sliding away. */
+const FLEE_RANK = 1.1;
+/** Seconds for a struck man to fall. */
+const FALL_SECONDS = 0.6;
+/** Seconds a charge's shock ripples through the ranks after impact. */
+const SHOCK_SECONDS = 1.6;
 
 interface RegView {
   form: Formation;
   mounted: boolean;
   scale: number;
-  firstInstance: number;
+  mesh: THREE.InstancedMesh;
+  dead: THREE.InstancedMesh;
+  first: number;
   banner: THREE.Group;
-  flag: THREE.Mesh;
-  routStart: number;
-  corpses: number;
-  // Seeded per-soldier randomness (jitter phase, scatter direction).
+  base: THREE.Color;
+  deadColor: THREE.Color;
+  // Where each soldier actually is right now (they chase their slot in the formation).
+  px: Float32Array;
+  pz: Float32Array;
+  heading: Float32Array;
+  // Fixed per-soldier randomness so each man has his own rhythm.
   phase: Float32Array;
   scatter: Float32Array;
+  snap: boolean;
+  prev: RegState;
+  routStart: number;
+  engageStart: number;
+  charged: boolean;
+  corpses: number;
+  lastVolley: number;
+  dustDebt: number;
+  glintDebt: number;
+}
+
+interface Fall {
+  mesh: THREE.InstancedMesh;
+  slot: number;
+  born: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  scale: number;
 }
 
 export interface FrameState {
   x: number;
   z: number;
+  /** Speed across the ground, units per second. */
+  vx: number;
+  vz: number;
   facing: number;
   alive: number;
   morale: number;
@@ -50,6 +93,8 @@ export function regimentAt(result: BattleResult, i: number, time: number): Frame
   return {
     x: a[o] + (b[o] - a[o]) * u,
     z: a[o + 1] + (b[o + 1] - a[o + 1]) * u,
+    vx: (b[o] - a[o]) / BATTLE_TICK,
+    vz: (b[o + 1] - a[o + 1]) / BATTLE_TICK,
     facing: a[o + 2] + df * u,
     alive: a[o + 3] + (b[o + 3] - a[o + 3]) * u,
     morale: a[o + 4] + (b[o + 4] - a[o + 4]) * u,
@@ -58,90 +103,81 @@ export function regimentAt(result: BattleResult, i: number, time: number): Frame
   };
 }
 
-function seeded(seed: number) {
-  let s = seed >>> 0;
-  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-}
+const NO_LINES: number[] = [];
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 export class BattleScene {
   readonly renderer: THREE.WebGLRenderer;
+  readonly rig: CameraRig;
+  /** Slow motion and close-ups on big moments. */
+  cinematic = true;
   private scene = new THREE.Scene();
   private camera: THREE.PerspectiveCamera;
-  private controls: OrbitControls;
-  private foot: THREE.InstancedMesh;
-  private horse: THREE.InstancedMesh;
+  private sun: THREE.DirectionalLight;
+  private live = {} as Record<SoldierKind, THREE.InstancedMesh>;
   private footDead: THREE.InstancedMesh;
   private horseDead: THREE.InstancedMesh;
-  private arrows: THREE.LineSegments;
-  private arrowData: { sx: number; sy: number; sz: number; tx: number; ty: number; tz: number; born: number }[] = [];
+  private particles = new Particles();
+  private arrows = new Arrows();
+  private markers: Markers;
+  private moments: Moment[];
+  private shot: Moment | null = null;
   private views: RegView[] = [];
+  private falls: Fall[] = [];
   private tmp = new THREE.Object3D();
+  private lookAt = new THREE.Vector3();
+  private white = new THREE.Color("#ffffff");
+  private markerColor = new THREE.Color();
+  private rand = seeded(2024); // for decoration only (which man kicks up dust, where an arrow lands)
   private lastTime = 0;
+  private lastReal = performance.now();
+  private focus = -1;
+  private highlight = -1;
+  private slowFrames = 0;
+  private reach = 150;
   private resizeObs: ResizeObserver;
 
   constructor(private container: HTMLElement, private result: BattleResult) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.append(this.renderer.domElement);
 
-    this.scene.background = new THREE.Color("#9fb8c9");
-    this.scene.fog = new THREE.Fog("#9fb8c9", 900, 2600);
-    this.camera = new THREE.PerspectiveCamera(50, 1, 1, 4000);
-    this.camera.position.set(-230, 170, -330);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.target.set(0, 0, 0);
-    this.controls.maxPolarAngle = Math.PI * 0.47;
-    this.controls.minDistance = 30;
-    this.controls.maxDistance = 1600;
-    this.controls.enableDamping = true;
+    this.scene.fog = new THREE.Fog(HORIZON, 700, 2300);
+    this.camera = new THREE.PerspectiveCamera(42, 1, 2, 5000);
+    this.rig = new CameraRig(this.camera, this.renderer.domElement);
+    this.sun = buildLights(this.scene);
+    this.scene.add(buildSky(), buildGround(), buildTrees());
+    this.moments = findMoments(result);
 
-    this.scene.add(new THREE.HemisphereLight("#dfefff", "#4a6b33", 1.6));
-    const sun = new THREE.DirectionalLight("#fff4dd", 1.8);
-    sun.position.set(300, 500, 200);
-    this.scene.add(sun);
-    this.buildGround();
-
-    // Soldier geometry: foot = upright capsule; horse = long body + small rider.
-    const footGeo = new THREE.CapsuleGeometry(0.35, 1.0, 3, 6).translate(0, 0.85, 0);
-    const body = new THREE.CapsuleGeometry(0.5, 1.5, 3, 6).rotateX(Math.PI / 2).translate(0, 1.0, 0);
-    const rider = new THREE.CapsuleGeometry(0.3, 0.7, 3, 6).translate(0, 2.0, -0.1);
-    const horseGeo = mergeGeometries([body, rider])!;
-    const mat = new THREE.MeshLambertMaterial();
-
-    let footCount = 0, horseCount = 0;
-    result.regiments.forEach((r) => {
-      const n = formationFor({ type: r.type, count: r.start }).capsules;
-      if (r.type === "cavalry" || r.type === "elephant") horseCount += n;
-      else footCount += n;
-    });
-    this.foot = new THREE.InstancedMesh(footGeo, mat, Math.max(1, footCount));
-    this.horse = new THREE.InstancedMesh(horseGeo, mat, Math.max(1, horseCount));
-    this.footDead = new THREE.InstancedMesh(footGeo, mat, Math.max(1, footCount));
-    this.horseDead = new THREE.InstancedMesh(horseGeo, mat, Math.max(1, horseCount));
-    for (const m of [this.foot, this.horse, this.footDead, this.horseDead]) {
+    // One instanced mesh per troop kind, big enough for every regiment of that kind.
+    const forms = result.regiments.map((r) => formationFor({ type: r.type, count: r.start }));
+    const counts: Record<SoldierKind, number> = { sword: 0, spear: 0, bow: 0, horse: 0 };
+    result.regiments.forEach((r, i) => (counts[kindOf(r.type)] += forms[i].capsules));
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    for (const kind of SOLDIER_KINDS) {
+      const m = new THREE.InstancedMesh(soldierGeometry(kind), mat, Math.max(1, counts[kind]));
+      m.castShadow = true;
+      this.live[kind] = m;
+    }
+    const deadMat = new THREE.MeshLambertMaterial();
+    this.footDead = new THREE.InstancedMesh(corpseGeometry(false), deadMat, Math.max(1, counts.sword + counts.spear + counts.bow));
+    this.horseDead = new THREE.InstancedMesh(corpseGeometry(true), deadMat, Math.max(1, counts.horse));
+    for (const m of [...Object.values(this.live), this.footDead, this.horseDead]) {
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       m.frustumCulled = false;
       this.scene.add(m);
     }
 
-    // Per-regiment setup: colors, banners, random seeds.
-    let fi = 0, hi = 0;
-    const color = new THREE.Color();
+    const used: Record<SoldierKind, number> = { sword: 0, spear: 0, bow: 0, horse: 0 };
     result.regiments.forEach((r, idx) => {
-      const form = formationFor({ type: r.type, count: r.start });
-      const mounted = r.type === "cavalry" || r.type === "elephant";
-      const first = mounted ? hi : fi;
-      color.set(SIDE_COLORS[r.side]).offsetHSL(0, 0, TYPE_SHADE[r.type] ?? 0);
-      const mesh = mounted ? this.horse : this.foot;
-      const dead = mounted ? this.horseDead : this.footDead;
-      const deadColor = color.clone().multiplyScalar(0.45);
-      for (let k = 0; k < form.capsules; k++) {
-        mesh.setColorAt(first + k, color);
-        dead.setColorAt(first + k, deadColor);
-      }
-      if (mounted) hi += form.capsules;
-      else fi += form.capsules;
-
+      const form = forms[idx];
+      const kind = kindOf(r.type);
+      const mounted = kind === "horse";
+      const first = used[kind];
+      used[kind] += form.capsules;
+      const base = new THREE.Color(SIDE_COLORS[r.side]).offsetHSL(0, 0, TYPE_SHADE[r.type] ?? 0);
       const rand = seeded(idx * 7919 + 17);
       const phase = new Float32Array(form.capsules);
       const scatter = new Float32Array(form.capsules * 2);
@@ -150,54 +186,56 @@ export class BattleScene {
         scatter[k * 2] = rand() * 2 - 1;
         scatter[k * 2 + 1] = rand();
       }
-      const { banner, flag } = this.makeBanner(r.side, r.isGeneral);
+      const banner = this.makeBanner(r.side, r.isGeneral);
       this.scene.add(banner);
-      this.views.push({ form, mounted, scale: r.type === "elephant" ? 2.2 : 1, firstInstance: first, banner, flag, routStart: -1, corpses: 0, phase, scatter });
+      this.views.push({
+        form, mounted, scale: r.type === "elephant" ? 2.2 : 1, mesh: this.live[kind], dead: mounted ? this.horseDead : this.footDead, first, banner,
+        base, deadColor: base.clone().multiplyScalar(0.4),
+        px: new Float32Array(form.capsules), pz: new Float32Array(form.capsules), heading: new Float32Array(form.capsules), phase, scatter,
+        snap: true, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0,
+      });
     });
-    for (const m of [this.foot, this.horse, this.footDead, this.horseDead]) if (m.instanceColor) m.instanceColor.needsUpdate = true;
     this.footDead.count = 0;
     this.horseDead.count = 0;
+    this.paintAll();
 
-    // Arrows: a pool of short line segments.
-    const arrowGeo = new THREE.BufferGeometry();
-    arrowGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(1500 * 6), 3));
-    this.arrows = new THREE.LineSegments(arrowGeo, new THREE.LineBasicMaterial({ color: "#2b1d0e" }));
-    this.arrows.frustumCulled = false;
-    this.scene.add(this.arrows);
+    this.markers = new Markers(result.regiments.length);
+    this.scene.add(this.markers.mesh, this.arrows.lines, this.particles.points);
+
+    // Opening view: both armies in frame, from behind the first army's left shoulder.
+    let reach = this.reach;
+    result.regiments.forEach((_, i) => {
+      const s = regimentAt(result, i, 0);
+      reach = Math.max(reach, Math.hypot(s.x, s.z) + forms[i].width / 2);
+    });
+    this.reach = reach;
+    this.rig.place(new THREE.Vector3(0, 2, 0), reach * 1.75, 1.08, -2.6);
 
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();
   }
 
-  private buildGround() {
-    const w = FIELD_HALF_WIDTH * 2 + 900, d = FIELD_HALF_DEPTH * 2 + 900;
-    const geo = new THREE.PlaneGeometry(w, d, 120, 90).rotateX(-Math.PI / 2);
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    const colors = new Float32Array(pos.count * 3);
-    const c = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) {
-      const h = groundHeight(pos.getX(i), pos.getZ(i));
-      pos.setY(i, h);
-      c.set("#5f8f3e").offsetHSL(0, 0, h * 0.006 + (Math.sin(pos.getX(i) * 0.05) * Math.cos(pos.getZ(i) * 0.04)) * 0.02);
-      colors.set([c.r, c.g, c.b], i * 3);
-    }
-    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    geo.computeVertexNormals();
-    this.scene.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })));
-  }
-
   private makeBanner(side: 0 | 1, general: boolean) {
     const banner = new THREE.Group();
     const h = general ? 16 : 11;
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, h, 5).translate(0, h / 2, 0), new THREE.MeshLambertMaterial({ color: "#3b2a1a" }));
-    const flagColor = new THREE.Color(SIDE_COLORS[side]);
     const flag = new THREE.Mesh(
       new THREE.PlaneGeometry(general ? 6 : 4, general ? 3.5 : 2.5).translate(general ? 3 : 2, h - (general ? 1.75 : 1.25), 0),
-      new THREE.MeshLambertMaterial({ color: general ? new THREE.Color("#ffcc33") : flagColor, side: THREE.DoubleSide }),
+      new THREE.MeshLambertMaterial({ color: general ? "#ffcc33" : SIDE_COLORS[side], side: THREE.DoubleSide }),
     );
+    pole.castShadow = flag.castShadow = true;
     banner.add(pole, flag);
-    return { banner, flag };
+    return banner;
+  }
+
+  /** Give every soldier his regiment's colour (fleeing regiments are repainted paler later). */
+  private paintAll() {
+    for (const v of this.views) this.paint(v, v.base);
+  }
+  private paint(v: RegView, color: THREE.Color) {
+    for (let k = 0; k < v.form.capsules; k++) v.mesh.setColorAt(v.first + k, color);
+    v.mesh.instanceColor!.needsUpdate = true;
   }
 
   resize() {
@@ -205,143 +243,334 @@ export class BattleScene {
     this.renderer.setSize(w, h);
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
+    this.particles.setScale(h * this.renderer.getPixelRatio(), this.camera.fov);
   }
 
-  /** Reset corpses and routs (for a replay from the start). */
+  /** Clear everything that builds up over a battle (for a replay from the start). */
   reset() {
     for (const v of this.views) {
-      v.corpses = 0;
-      v.routStart = -1;
+      Object.assign(v, { snap: true, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0 });
     }
+    this.paintAll();
     this.footDead.count = 0;
     this.horseDead.count = 0;
-    this.arrowData = [];
+    this.falls = [];
+    this.arrows.clear();
+    this.particles.clear();
+    this.shot = null;
     this.lastTime = 0;
+  }
+
+  // ── What the HUD can ask for ──
+  /** Playback speed multiplier right now (below 1 during a slow-motion moment). */
+  pace(time: number): number {
+    return this.cinematic ? slowMotion(this.moments, time) : 1;
+  }
+  /** Caption for the big moment happening now, if any. */
+  caption(time: number): string | null {
+    return this.cinematic ? (momentAt(this.moments, time)?.caption ?? null) : null;
+  }
+  /** Follow one regiment (or -1 to follow the fighting in general). */
+  watch(regiment: number) {
+    this.focus = regiment;
+    this.rig.setFollow(true);
+    if (regiment >= 0) this.rig.glideTo(Math.max(95, Math.min(260, this.views[regiment].form.width * 1.5)), null);
+  }
+  /** Pull back to see the whole field. */
+  overview() {
+    this.focus = -1;
+    this.rig.setFollow(true);
+    this.rig.glideTo(this.reach * 1.75, 1.08);
+  }
+  setHighlight(regiment: number) {
+    this.highlight = regiment;
   }
 
   /** Draw the battle as it was at `time` seconds. */
   render(time: number) {
+    const nowReal = performance.now();
+    const realDt = Math.min(0.1, (nowReal - this.lastReal) / 1000);
+    this.lastReal = nowReal;
+    if (time < this.lastTime || time - this.lastTime > 4) this.reset(); // jumped: start the acting afresh
     const dt = Math.max(0, time - this.lastTime);
     this.lastTime = time;
-    const tmp = this.tmp;
     const states = this.result.regiments.map((_, i) => regimentAt(this.result, i, time));
 
+    let actX = 0, actZ = 0, actW = 0;
     this.result.regiments.forEach((info, i) => {
-      const v = this.views[i];
-      const s = states[i];
-      const mesh = v.mounted ? this.horse : this.foot;
-      const dead = v.mounted ? this.horseDead : this.footDead;
-      const { cols, spacing, capsules } = v.form;
-      const gone = s.state === "fled" || s.state === "destroyed";
-      const living = gone ? 0 : Math.min(capsules, Math.ceil(s.alive / MEN_PER_CAPSULE));
-      const sin = Math.sin(s.facing), cos = Math.cos(s.facing);
-      if (s.state === "routing" && v.routStart < 0) v.routStart = time;
-      const routT = v.routStart >= 0 ? time - v.routStart : 0;
-      const engaged = s.state === "engaged";
-      const moving = s.state === "moving" || s.state === "charging" || s.state === "routing";
-      const rows = Math.ceil(living / cols);
-
-      // Living soldiers, packed from the front rank backwards.
-      for (let k = 0; k < capsules; k++) {
-        const inst = v.firstInstance + k;
-        if (k >= living) {
-          tmp.position.set(0, -50, 0);
-          tmp.scale.setScalar(0.001);
-          tmp.updateMatrix();
-          mesh.setMatrixAt(inst, tmp.matrix);
-          continue;
-        }
-        const row = Math.floor(k / cols), col = k % cols;
-        const ph = v.phase[k];
-        let lx = (col - (cols - 1) / 2) * spacing + Math.sin(time * 1.3 + ph) * 0.15;
-        let lz = (rows / 2 - row) * spacing + Math.cos(time * 1.1 + ph) * 0.15;
-        if (engaged && row < 2) lz += 0.8 + Math.sin(time * 4 + ph) * 0.6; // front ranks surge into the enemy
-        if (routT > 0) {
-          // Scatter: spread sideways and string out as they flee.
-          const spread = Math.min(1, routT / 4);
-          lx += v.scatter[k * 2] * 30 * spread;
-          lz += (v.scatter[k * 2 + 1] - 0.5) * 50 * spread;
-        }
-        const wx = s.x + lx * cos + lz * sin;
-        const wz = s.z - lx * sin + lz * cos;
-        const bob = moving ? Math.abs(Math.sin(time * (v.mounted ? 9 : 7) + ph)) * (v.mounted ? 0.35 : 0.2) : 0;
-        tmp.position.set(wx, groundHeight(wx, wz) + bob, wz);
-        tmp.rotation.set(0, s.facing + (engaged && row < 2 ? Math.sin(time * 5 + ph) * 0.3 : 0), 0);
-        tmp.scale.setScalar(v.scale);
-        tmp.updateMatrix();
-        mesh.setMatrixAt(inst, tmp.matrix);
-      }
-
-      // Corpses: one per 10 men lost, left lying where the fighting is (the front, or anywhere if shot).
-      const corpseTarget = Math.min(capsules, Math.floor((info.start - s.alive) / MEN_PER_CAPSULE));
-      while (v.corpses < corpseTarget) {
-        const k = v.corpses++;
-        const ph = v.phase[k];
-        const col = Math.floor(((Math.sin(ph * 13.7) + 1) / 2) * cols);
-        const lx = (col - (cols - 1) / 2) * spacing + Math.cos(ph * 7) * 0.8;
-        const lz = (engaged ? rows / 2 + 0.5 : (Math.sin(ph * 3) * rows) / 2) * spacing + Math.sin(ph * 5) * 1.5;
-        const wx = s.x + lx * cos + lz * sin;
-        const wz = s.z - lx * sin + lz * cos;
-        tmp.position.set(wx, groundHeight(wx, wz) + 0.3, wz);
-        tmp.rotation.set(Math.PI / 2, ph * 3, 0, "YXZ");
-        tmp.scale.setScalar(v.scale);
-        tmp.updateMatrix();
-        const n = dead.count;
-        dead.setMatrixAt(n, tmp.matrix);
-        dead.setColorAt(n, (mesh.instanceColor ? new THREE.Color().fromBufferAttribute(mesh.instanceColor, v.firstInstance) : new THREE.Color("#333")).multiplyScalar(0.45));
-        dead.count = n + 1;
-        dead.instanceMatrix.needsUpdate = true;
-        if (dead.instanceColor) dead.instanceColor.needsUpdate = true;
-      }
-
-      // Banner above the regiment; it droops when they run.
-      v.banner.visible = !gone && living > 0;
-      const back = (rows / 2) * spacing * 0.3;
-      const bx = s.x - sin * back, bz = s.z - cos * back;
-      v.banner.position.set(bx, groundHeight(bx, bz) + 1, bz);
-      v.banner.rotation.set(routT > 0 ? 0.9 : Math.sin(time * 2 + i) * 0.05, s.facing + Math.PI / 2, 0, "YXZ");
-
-      // Archers and slingers send arrows at their target.
-      if (s.state === "shooting" && s.target >= 0 && living > 0 && dt > 0) {
-        const tgt = states[s.target];
-        const shots = Math.min(6, Math.round(living / 20)) * dt * 6;
-        for (let n = 0; n < shots; n++) {
-          if (this.arrowData.length >= 1500) break;
-          const k = Math.floor(Math.random() * living);
-          const row = Math.floor(k / cols), col = k % cols;
-          const lx = (col - (cols - 1) / 2) * spacing, lz = (rows / 2 - row) * spacing;
-          const sx = s.x + lx * cos + lz * sin, sz = s.z - lx * sin + lz * cos;
-          const tx = tgt.x + (Math.random() - 0.5) * 30, tz = tgt.z + (Math.random() - 0.5) * 12;
-          this.arrowData.push({ sx, sy: groundHeight(sx, sz) + 1.6, sz, tx, ty: groundHeight(tx, tz) + 0.5, tz, born: time });
-        }
-      }
+      const v = this.views[i], s = states[i];
+      this.drawRegiment(i, info.start, v, s, states, time, dt);
+      // The "centre of the action" the camera drifts towards.
+      const w = (s.state === "engaged" ? 4 : s.state === "charging" ? 3 : s.state === "moving" || s.state === "shooting" ? 1 : s.state === "idle" ? 0.3 : 0) * Math.sqrt(s.alive);
+      actX += s.x * w;
+      actZ += s.z * w;
+      actW += w;
     });
+    this.updateFalls(time);
+    this.markers.commit();
+    this.arrows.update(time);
+    this.particles.update(dt);
+    for (const m of Object.values(this.live)) m.instanceMatrix.needsUpdate = true;
 
-    // Fly arrows along an arc.
-    const FLIGHT = 1.4;
-    this.arrowData = this.arrowData.filter((a) => time - a.born < FLIGHT && time >= a.born);
-    const arr = (this.arrows.geometry.attributes.position as THREE.BufferAttribute).array as Float32Array;
-    this.arrowData.forEach((a, n) => {
-      const u = (time - a.born) / FLIGHT;
-      const u2 = Math.min(1, u + 0.04);
-      const p = (uu: number) => {
-        const arc = Math.hypot(a.tx - a.sx, a.tz - a.sz) * 0.25;
-        return [a.sx + (a.tx - a.sx) * uu, a.sy + (a.ty - a.sy) * uu + Math.sin(uu * Math.PI) * arc, a.sz + (a.tz - a.sz) * uu];
-      };
-      arr.set([...p(u), ...p(u2)], n * 6);
-    });
-    this.arrows.geometry.setDrawRange(0, this.arrowData.length * 2);
-    (this.arrows.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-
-    this.foot.instanceMatrix.needsUpdate = true;
-    this.horse.instanceMatrix.needsUpdate = true;
-    this.controls.update();
+    this.directCamera(states, time, realDt, actW > 0 ? { x: actX / actW, z: actZ / actW } : null);
+    aimSun(this.sun, this.rig.controls.target, this.rig.distance);
+    this.watchFrameRate(realDt);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  private drawRegiment(i: number, startMen: number, v: RegView, s: FrameState, states: FrameState[], time: number, dt: number) {
+    const tmp = this.tmp, rand = this.rand;
+    const { cols, spacing, capsules } = v.form;
+    const gone = s.state === "fled" || s.state === "destroyed";
+    const living = gone ? 0 : Math.min(capsules, Math.ceil(s.alive / MEN_PER_CAPSULE));
+    const rows = Math.max(1, Math.ceil(living / cols));
+    const sin = Math.sin(s.facing), cos = Math.cos(s.facing);
+    const front = (rows / 2) * spacing;
+
+    // ── State changes: the cues for impacts and routs ──
+    if (s.state !== v.prev) {
+      if (s.state === "engaged") {
+        v.engageStart = time;
+        v.charged = v.prev === "charging";
+        if (dt > 0) {
+          // The crash: a wall of dust along the line, and the ground trembles if we are close.
+          const puffs = Math.min(70, cols * 0.5) * (v.charged ? 1 : 0.4);
+          for (let n = 0; n < puffs; n++) {
+            const lx = (rand() - 0.5) * cols * spacing, wx = s.x + lx * cos + front * sin, wz = s.z - lx * sin + front * cos;
+            this.particles.dust(wx, groundHeight(wx, wz), wz, v.mounted ? 2 : 1.4, rand);
+          }
+          const t = this.rig.controls.target;
+          if (v.charged && Math.hypot(s.x - t.x, s.z - t.z) < this.rig.distance * 0.7) this.rig.addShake(v.mounted ? 1 : 0.5);
+        }
+      }
+      if (s.state === "routing" && v.routStart < 0) {
+        v.routStart = time;
+        this.paint(v, v.base.clone().lerp(this.white, 0.5)); // men who have broken go pale
+      }
+      v.prev = s.state;
+    }
+    const routT = v.routStart >= 0 ? time - v.routStart : -1;
+    const routing = routT >= 0;
+    const engaged = s.state === "engaged";
+    const charging = s.state === "charging";
+    const moving = s.state === "moving" || charging || routing;
+    const shock = engaged ? time - v.engageStart : 99;
+    // Shaken regiments stand looser: you can see a line waver before it breaks.
+    const loose = 0.12 + 0.45 * clamp01((55 - s.morale) / 55) + (charging ? 0.25 : 0);
+    const stride = (v.mounted ? 9 : 7) * (charging || routing ? 1.4 : 1);
+    const lean = routing ? 0.22 : charging ? (v.mounted ? 0.12 : 0.28) : 0;
+    const turn = Math.min(1, dt * 7);
+    const lines = engaged ? this.battleLines(i, s, states) : NO_LINES;
+
+    for (let k = 0; k < capsules; k++) {
+      const inst = v.first + k;
+      if (k >= living) {
+        tmp.position.set(0, -50, 0);
+        tmp.scale.setScalar(0.001);
+        tmp.updateMatrix();
+        v.mesh.setMatrixAt(inst, tmp.matrix);
+        continue;
+      }
+      const row = Math.floor(k / cols), col = k % cols;
+      const ph = v.phase[k], sa = v.scatter[k * 2], sb = v.scatter[k * 2 + 1];
+      // His place in the ranks (front rank first), nudged so no line is ruler-straight.
+      let lx = (col - (cols - 1) / 2) * spacing + sa * spacing * loose;
+      let lz = front - row * spacing + (sb - 0.5) * 2 * spacing * loose;
+      if (engaged) {
+        lz = front - (front - lz) * 0.84 + Math.sin(time * 0.6 + i * 1.7) * 0.5; // ranks press up; the line heaves to and fro
+        if (shock < SHOCK_SECONDS) {
+          // Shock of impact travels back through the ranks: chargers pile in, defenders are driven back a step.
+          const wave = Math.sin(Math.max(0, Math.min(Math.PI, shock * 4 - row * 0.3))) * Math.exp(-shock * 1.5);
+          lz += v.charged ? wave * 1.8 : -wave * 1.5;
+        }
+      }
+      if (routing) {
+        const spread = Math.min(1, routT / 4);
+        lx += sa * 30 * spread;
+        lz += (sb - 0.5) * 50 * spread;
+      }
+      const rate = (routing ? FLEE_RANK : KEEP_RANK) * (0.7 + 0.6 * sb);
+      // Aim slightly ahead of the slot while marching so the men keep up instead of trailing.
+      const lead = routing ? 0 : 1 / rate;
+      let tx = s.x + lx * cos + lz * sin + s.vx * lead;
+      let tz = s.z - lx * sin + lz * cos + s.vz * lead;
+      // Men can't walk through the enemy: anyone past a battle line is packed back against it.
+      for (let n = 0; n < lines.length; n += 4) {
+        const over = (tx - lines[n]) * lines[n + 2] + (tz - lines[n + 1]) * lines[n + 3] + 0.6;
+        if (over > 0) {
+          tx -= lines[n + 2] * over * (1.05 + sb * 0.5);
+          tz -= lines[n + 3] * over * (1.05 + sb * 0.5);
+        }
+      }
+
+      let face = s.facing;
+      if (v.snap) {
+        v.px[k] = tx;
+        v.pz[k] = tz;
+        v.heading[k] = face;
+      } else if (dt > 0) {
+        const a = 1 - Math.exp(-dt * rate);
+        const mx = (tx - v.px[k]) * a, mz = (tz - v.pz[k]) * a;
+        v.px[k] += mx;
+        v.pz[k] += mz;
+        if (routing && mx * mx + mz * mz > 1e-5) face = Math.atan2(mx, mz); // each man runs his own way
+        let d = face - v.heading[k];
+        d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
+        v.heading[k] += d * turn;
+      }
+
+      let x = v.px[k], z = v.pz[k], y = 0, tilt = lean, yaw = v.heading[k];
+      if (moving) {
+        y = Math.abs(Math.sin(time * stride + ph)) * (v.mounted ? 0.3 : 0.16);
+        if (v.mounted) tilt += Math.sin(time * stride + ph) * 0.07; // gallop rock
+      } else if (engaged) {
+        if (row < 2) {
+          // Front-rank fighting: each man strikes in his own rhythm, then recovers behind his shield.
+          const cyc = (time * 0.55 + ph * 0.159) % 1;
+          if (cyc < 0.24) {
+            const hit = Math.sin((cyc / 0.24) * Math.PI);
+            x += Math.sin(yaw) * hit * 0.8;
+            z += Math.cos(yaw) * hit * 0.8;
+            tilt += hit * 0.4;
+          }
+          yaw += Math.sin(time * 2.3 + ph) * 0.25;
+        } else y = Math.abs(Math.sin(time * 3 + ph)) * 0.05; // rear ranks shove and shuffle
+      }
+      tmp.position.set(x, groundHeight(x, z) + y, z);
+      tmp.rotation.set(tilt, yaw, 0, "YXZ");
+      tmp.scale.setScalar(v.scale);
+      tmp.updateMatrix();
+      v.mesh.setMatrixAt(inst, tmp.matrix);
+    }
+    v.snap = false;
+
+    // ── The fallen: one body per 10 men lost, dropping where the fighting is ──
+    const corpseTarget = Math.min(capsules, Math.floor((startMen - s.alive) / MEN_PER_CAPSULE));
+    while (v.corpses < corpseTarget) {
+      const ph = v.phase[v.corpses++];
+      const col = Math.floor(((Math.sin(ph * 13.7) + 1) / 2) * cols);
+      const lx = (col - (cols - 1) / 2) * spacing + Math.cos(ph * 7) * 0.8;
+      const lz = (engaged ? rows / 2 + 0.3 : (Math.sin(ph * 3) * rows) / 2) * spacing + Math.sin(ph * 5) * 1.5;
+      const wx = s.x + lx * cos + lz * sin, wz = s.z - lx * sin + lz * cos;
+      const slot = v.dead.count;
+      v.dead.count = slot + 1;
+      v.dead.setColorAt(slot, v.deadColor);
+      v.dead.instanceColor!.needsUpdate = true;
+      this.falls.push({ mesh: v.dead, slot, born: time, x: wx, y: groundHeight(wx, wz), z: wz, yaw: s.facing + Math.sin(ph * 9) * 1.2, scale: v.scale });
+    }
+
+    // ── Banner: stands with the regiment, goes down when they break ──
+    v.banner.visible = living > 0 && (!routing || routT < 2.5);
+    const bx = s.x - sin * front * 0.3, bz = s.z - cos * front * 0.3;
+    v.banner.position.set(bx, groundHeight(bx, bz) + 1, bz);
+    v.banner.rotation.set(routing ? Math.min(1.45, routT * 0.9) : Math.sin(time * 2 + i) * 0.05, s.facing + Math.PI / 2, 0, "YXZ");
+
+    // ── Ground marking ──
+    this.markers.set(i, {
+      x: s.x, z: s.z, facing: s.facing, width: Math.min(living, cols) * spacing, depth: rows * spacing,
+      color: this.markerColor.copy(v.base).lerp(this.white, routing ? 0.7 : 0),
+      alpha: living === 0 ? 0 : routing ? Math.max(0, 1 - routT / 3) : 1,
+      heat: engaged ? 0.55 + 0.35 * Math.sin(time * 5 + i) : 0,
+      aim: charging && s.target >= 0 ? states[s.target] : null,
+      highlight: i === this.highlight || i === this.focus,
+    }, time);
+
+    if (dt <= 0 || living === 0) return;
+
+    // ── Dust from marching feet and hooves, glints and haze along a fighting line ──
+    if (moving) {
+      v.dustDebt += Math.min(30, living * 0.04) * (charging ? 2.5 : 1) * (v.mounted ? 1.8 : 1) * dt;
+      for (; v.dustDebt >= 1; v.dustDebt--) {
+        const k = Math.floor(rand() * living);
+        this.particles.dust(v.px[k], groundHeight(v.px[k], v.pz[k]), v.pz[k], v.mounted ? 1.3 : 1, rand);
+      }
+    } else if (engaged) {
+      v.glintDebt += Math.min(22, cols * 0.22) * dt;
+      for (; v.glintDebt >= 1; v.glintDebt--) {
+        const k = Math.floor(rand() * Math.min(living, cols));
+        const gx = v.px[k] + sin * 0.9, gz = v.pz[k] + cos * 0.9;
+        if (rand() < 0.75) this.particles.glint(gx, groundHeight(gx, gz) + 1.5 + rand() * 0.5, gz, rand);
+        else this.particles.dust(gx, groundHeight(gx, gz), gz, 1.1, rand);
+      }
+    }
+
+    // ── Volleys: the whole regiment looses together, every few seconds ──
+    if (s.state === "shooting" && s.target >= 0) {
+      const volley = Math.floor((time + i * 1.3) / VOLLEY_SECONDS);
+      if (volley !== v.lastVolley) {
+        v.lastVolley = volley;
+        const tgt = states[s.target], tf = this.views[s.target].form;
+        const ts = Math.sin(tgt.facing), tc = Math.cos(tgt.facing);
+        const shots = Math.min(45, Math.ceil(living * 0.3));
+        for (let n = 0; n < shots; n++) {
+          const k = Math.floor(rand() * living);
+          const ax = (rand() - 0.5) * tf.width * 1.1, az = (rand() - 0.5) * (tf.depth + 8);
+          const hx = tgt.x + ax * tc + az * ts, hz = tgt.z - ax * ts + az * tc;
+          this.arrows.loose(v.px[k], groundHeight(v.px[k], v.pz[k]) + 1.7, v.pz[k], hx, groundHeight(hx, hz) + 0.2, hz, time + rand() * 0.5);
+        }
+      }
+    }
+  }
+
+  /**
+   * The sim lets two fighting regiments overlap (it only tracks their centres). On screen we draw a
+   * battle line halfway between them and keep each side's men on their own side of it.
+   * Returns [point x, point z, direction x, direction z] for every enemy this regiment is locked with.
+   */
+  private battleLines(i: number, s: FrameState, states: FrameState[]): number[] {
+    const side = this.result.regiments[i].side;
+    const lines: number[] = [];
+    states.forEach((f, j) => {
+      if (f.state !== "engaged" || this.result.regiments[j].side === side || (f.target !== i && s.target !== j)) return;
+      const dx = f.x - s.x, dz = f.z - s.z, d = Math.hypot(dx, dz);
+      if (d > 1) lines.push(s.x + dx / 2, s.z + dz / 2, dx / d, dz / d);
+    });
+    return lines;
+  }
+
+  /** Men who were just struck topple over, then lie still. */
+  private updateFalls(time: number) {
+    if (!this.falls.length) return;
+    const tmp = this.tmp;
+    for (const f of this.falls) {
+      const u = clamp01((time - f.born) / FALL_SECONDS);
+      tmp.position.set(f.x, f.y + 0.3 * u, f.z);
+      tmp.rotation.set((Math.PI / 2) * u * u, f.yaw, 0, "YXZ");
+      tmp.scale.setScalar(f.scale);
+      tmp.updateMatrix();
+      f.mesh.setMatrixAt(f.slot, tmp.matrix);
+    }
+    this.footDead.instanceMatrix.needsUpdate = true;
+    this.horseDead.instanceMatrix.needsUpdate = true;
+    this.falls = this.falls.filter((f) => time - f.born < FALL_SECONDS);
+  }
+
+  /** Decide where a following camera should look, and run close-ups for big moments. */
+  private directCamera(states: FrameState[], time: number, realDt: number, action: { x: number; z: number } | null) {
+    const rig = this.rig;
+    const moment = this.cinematic && rig.follow ? momentAt(this.moments, time) : null;
+    if (moment !== this.shot) {
+      if (moment) rig.beginShot(Math.max(85, Math.min(170, this.views[moment.reg].form.width * 1.1)), 1.28);
+      else rig.endShot();
+      this.shot = moment;
+    }
+    const watched = moment ? moment.reg : this.focus;
+    let spot = action;
+    if (watched >= 0 && states[watched].state !== "fled" && states[watched].state !== "destroyed") spot = states[watched];
+    else if (watched >= 0 && !moment) this.focus = -1;
+    rig.update(realDt, spot ? this.lookAt.set(spot.x, groundHeight(spot.x, spot.z) + 2, spot.z) : null);
+  }
+
+  /** If the computer can't keep up, drop the shadows (the most expensive nicety) and carry on. */
+  private watchFrameRate(realDt: number) {
+    if (!this.sun.castShadow) return;
+    this.slowFrames = realDt > 1 / 22 ? this.slowFrames + 1 : 0;
+    if (this.slowFrames > 90) this.sun.castShadow = false;
   }
 
   dispose() {
     this.resizeObs.disconnect();
-    this.controls.dispose();
+    this.rig.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
