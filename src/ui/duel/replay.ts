@@ -1,0 +1,124 @@
+import type { Warrior } from "../../data/schemas";
+import type { DuelEvent, DuelResult } from "../../sim/duel";
+import { DuelScene, FIGHTER_COLORS } from "../../render/duelScene";
+import { el } from "../dom";
+
+function line(e: DuelEvent, names: [string, string]): string | null {
+  const who = names[e.actor], foe = names[e.actor === 0 ? 1 : 0];
+  switch (e.action) {
+    case "switchWeapon": return `${who} readies the ${e.weapon}.`;
+    case "hit": return `${who} hits ${foe} with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
+    case "miss": return `${who}'s ${e.weapon} misses.`;
+    case "kill": return `☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()}!`;
+    case "retreat": return `${who} backs off to keep the spear point out front.`;
+    default: return null;
+  }
+}
+
+/** Full-screen 3D replay of one duel. */
+export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b: Warrior, onBack: () => void) {
+  document.body.classList.add("battle-mode");
+  const names: [string, string] = [a.name, b.name];
+  const stage = el("div", { class: "stage" });
+  const popups = el("div", { class: "popups" });
+  const hp = [0, 1].map((s) => el("div", { class: "fill", style: `background:${FIGHTER_COLORS[s]}` }));
+  const st = [0, 1].map(() => el("div", { class: "fill stam" }));
+  const hpText = [0, 1].map(() => el("span", {}));
+  const clock = el("span", { class: "clock" }, "0.0 s");
+  const pbp = el("div", { class: "feed-box" });
+  const endBox = el("div", { class: "end-box", hidden: "" });
+  let speed = 1, time = 0;
+
+  const fighterBar = (s: 0 | 1, w: Warrior) =>
+    el("div", { class: `fighter-bar ${s ? "right" : ""}` },
+      el("strong", { style: `color:${FIGHTER_COLORS[s]}` }, w.name),
+      el("div", { class: "bar" }, hp[s]),
+      el("div", { class: "bar thin" }, st[s]),
+      hpText[s]);
+
+  const speedBtns = [0, 0.5, 1, 2].map((v) => {
+    const btn = el("button", { class: v === 1 ? "on" : "" }, v === 0 ? "❚❚" : `${v}×`);
+    btn.addEventListener("click", () => {
+      speed = v;
+      speedBtns.forEach((x) => x.classList.toggle("on", x === btn));
+    });
+    return btn;
+  });
+  const restart = el("button", {}, "↺");
+  restart.addEventListener("click", () => {
+    time = 0;
+    endBox.hidden = true;
+    popups.replaceChildren();
+  });
+  const back = el("button", {}, "◀ RESULTS");
+  back.addEventListener("click", () => close());
+
+  root.replaceChildren(
+    el("div", { class: "battle-wrap" },
+      stage,
+      popups,
+      el("div", { class: "hud-top" },
+        fighterBar(0, a),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `REPLAY · SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back)),
+        fighterBar(1, b)),
+      pbp,
+      el("p", { class: "hud-hint" }, "DRAG TO ROTATE · SCROLL TO ZOOM"),
+      endBox),
+  );
+
+  const scene = new DuelScene(stage, fight, a, b);
+  scene.onPopup = (pos, text, crit) => {
+    const p = scene.project(pos);
+    const n = el("div", { class: `popup ${crit ? "crit" : ""}`, style: `left:${p.x}px;top:${p.y}px` }, text);
+    popups.append(n);
+    setTimeout(() => n.remove(), 1200);
+  };
+
+  let last = performance.now(), frameId = 0, shownEvents = -1;
+  const frame = (now: number) => {
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+    last = now;
+    const end = fight.duration + 2;
+    const wasEnd = time >= end;
+    time = Math.min(end, time + dt * speed);
+    scene.render(time);
+    clock.textContent = `${Math.min(time, fight.duration).toFixed(1)} s`;
+    const v = scene.vitals(time);
+    [0, 1].forEach((s) => {
+      const max = s ? b.stats.health : a.stats.health;
+      hp[s].style.width = `${(v.hp[s] / max) * 100}%`;
+      st[s].style.width = `${v.stamina[s]}%`;
+      hpText[s].textContent = `HP ${Math.ceil(v.hp[s])} · STAMINA ${v.stamina[s]}`;
+    });
+    const evs = scene.eventsUntil(time);
+    if (evs.length !== shownEvents) {
+      shownEvents = evs.length;
+      const lines = evs.map((e) => ({ e, text: line(e, names) })).filter((x) => x.text).slice(-5);
+      pbp.replaceChildren(...lines.map(({ e, text }) => el("div", { class: `feed-line ${e.action === "kill" ? "k-rout" : e.crit ? "k-charge" : ""}`, style: `border-color:${FIGHTER_COLORS[e.actor]}` }, `${e.t.toFixed(1).padStart(5)}s  ${text}`)));
+    }
+    if (!wasEnd && time >= end) {
+      const w = fight.winner;
+      endBox.replaceChildren(
+        el("h2", {}, "FIGHT OVER"),
+        el("div", { class: "banner", style: w === null ? "" : `color:${FIGHTER_COLORS[w]}` }, w === null ? "DRAW" : `${names[w].toUpperCase()} WINS`),
+        el("p", {}, w === null ? "Time ran out with both still standing." : `Killing blow: ${fight.killWeapon} after ${fight.duration.toFixed(1)} s`),
+        el("div", { class: "actions" }, btnEl("↺ WATCH AGAIN", () => restart.click()), btnEl("◀ BACK TO RESULTS", () => close())),
+      );
+      endBox.hidden = false;
+    }
+    frameId = requestAnimationFrame(frame);
+  };
+  frameId = requestAnimationFrame(frame);
+
+  function btnEl(label: string, fn: () => void) {
+    const x = el("button", { class: "back" }, label);
+    x.addEventListener("click", fn);
+    return x;
+  }
+  function close() {
+    cancelAnimationFrame(frameId);
+    scene.dispose();
+    document.body.classList.remove("battle-mode");
+    onBack();
+  }
+}

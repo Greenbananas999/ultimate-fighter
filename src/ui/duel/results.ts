@@ -79,7 +79,7 @@ export function renderResults(
   s: BatchSummary,
   a: Warrior,
   b: Warrior,
-  go: { rematch: () => void; settings: () => void; newMatch: () => void; menu: () => void },
+  go: { rematch: () => void; settings: () => void; newMatch: () => void; menu: () => void; watch: () => void },
 ) {
   const names: [string, string] = [a.name, b.name];
   const winner = s.wins[0] === s.wins[1] ? null : s.wins[0] > s.wins[1] ? 0 : 1;
@@ -92,7 +92,7 @@ export function renderResults(
     x.addEventListener("click", fn);
     return x;
   };
-  const watch = el("button", { class: "back", disabled: "", title: "3D replay arrives in Milestone 5" }, "▶ WATCH THE FIGHT (3D · COMING SOON)");
+  const watch = btn("▶ WATCH THE FIGHT IN 3D", go.watch, "back watch");
 
   root.replaceChildren(
     el("header", { class: "title" }, el("h1", {}, "VERDICT"), el("p", {}, `// ${s.runs.toLocaleString()} SIMULATIONS COMPLETE · ${s.ms.toFixed(0)} MS COMPUTE`)),

@@ -44,4 +44,9 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Headless: `npx tsx scripts/battle.ts <army> <army> [runs] [--log]`.
 - Known balance: Caesar's legions currently beat Alexander about 19 times in 20. All numbers are in `src/sim/balance.ts`.
 
+**Milestone 5 — 3D duel replay**
+- "Watch the fight in 3D" on the verdict screen replays the representative fight from its event log (`src/render/duelScene.ts`).
+- Low-poly fighters (capsule body, sphere head, helmet) carry a shape for their current weapon: spear, sword, axe, bow or shield. They walk in, thrust, swing, bash, shoot arrows or throw javelins, flash red and stagger when hit, sidestep misses, and fall on the killing blow.
+- Health and stamina bars, floating damage numbers (gold for criticals), a live play-by-play, pause/0.5×/1×/2× and replay.
+
 See `HANDOFF.md` for the full plan and next milestones.

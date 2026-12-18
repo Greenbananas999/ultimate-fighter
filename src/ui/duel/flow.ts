@@ -1,4 +1,6 @@
 import type { Warrior } from "../../data/schemas";
+import type { BatchSummary } from "../../sim/batch";
+import { renderReplay } from "./replay";
 import { renderResults } from "./results";
 import { renderRunning } from "./running";
 import { renderSelect } from "./select";
@@ -15,12 +17,22 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
     window.scrollTo(0, 0);
     try {
       const summary = await renderRunning(root, state);
-      renderResults(root, summary, state.a!, state.b!, { rematch: run, settings: tape, newMatch: select, menu: toMenu });
+      showResults(summary);
     } catch (err) {
       root.replaceChildren(
         Object.assign(document.createElement("pre"), { className: "errors", textContent: `SIMULATION FAILED\n${String(err)}` }),
       );
     }
+    window.scrollTo(0, 0);
+  }
+  function showResults(summary: BatchSummary) {
+    renderResults(root, summary, state.a!, state.b!, {
+      rematch: run,
+      settings: tape,
+      newMatch: select,
+      menu: toMenu,
+      watch: () => renderReplay(root, summary.representative, state.a!, state.b!, () => showResults(summary)),
+    });
     window.scrollTo(0, 0);
   }
   select();
