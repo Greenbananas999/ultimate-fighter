@@ -1,6 +1,7 @@
 import type { Warrior } from "../../data/schemas";
 import type { BatchSummary } from "../../sim/batch";
 import type { DuelEvent } from "../../sim/duel";
+import { aiEnabled, getCommentary } from "../ai";
 import { el } from "../dom";
 
 const pct = (n: number, runs: number) => `${((n / runs) * 100).toFixed(1)}%`;
@@ -74,6 +75,39 @@ function describe(e: DuelEvent, names: [string, string]): string | null {
   }
 }
 
+/** Plain-text summary of the batch for the AI commentator. */
+function aiSummary(s: BatchSummary, a: Warrior, b: Warrior, log: string[]): string {
+  const side = (w: Warrior, i: 0 | 1) =>
+    `${w.name} (${w.era}, ${w.origin}): wins ${pct(s.wins[i], s.runs)}. Stats STR ${w.stats.strength} SPD ${w.stats.speed} END ${w.stats.endurance} TRN ${w.stats.training} ARM ${w.stats.armor}. ` +
+    `Weapons: ${w.weapons.map((x) => `${x.name} [${x.range}]`).join(", ")}. Kills by weapon: ${JSON.stringify(s.killsByWeapon[i])}.`;
+  return [
+    `${s.runs} simulated duels. Draws ${pct(s.draws, s.runs)}. Average fight ${s.avgDuration.toFixed(1)} s.`,
+    side(a, 0),
+    side(b, 1),
+    `Representative fight log:`,
+    ...log,
+  ].join("\n");
+}
+
+function commentaryPanel(s: BatchSummary, a: Warrior, b: Warrior, log: string[]) {
+  const out = el("div", { class: "ai-text" });
+  const button = el("button", { class: "back" }, "🎙 AI COMMENTARY");
+  const panel = el("section", { class: "ai", hidden: "" }, el("h2", {}, "RINGSIDE COMMENTARY"), button, out);
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    out.textContent = "The commentator is reviewing the tape… (about 10–30 s)";
+    try {
+      out.textContent = await getCommentary(aiSummary(s, a, b, log));
+      button.remove();
+    } catch (err) {
+      out.textContent = `Commentary failed: ${(err as Error).message}`;
+      button.disabled = false;
+    }
+  });
+  aiEnabled().then((on) => (panel.hidden = !on));
+  return panel;
+}
+
 export function renderResults(
   root: HTMLElement,
   s: BatchSummary,
@@ -125,6 +159,7 @@ export function renderResults(
       lengthChart(s.durationBuckets),
     ),
     el("div", { class: "actions" }, watch, btn("↻ REMATCH", go.rematch), btn("⚙ CHANGE CONDITIONS", go.settings), btn("⇄ NEW MATCHUP", go.newMatch), btn("◀ MAIN MENU", go.menu)),
+    commentaryPanel(s, a, b, log),
     el("h2", {}, `REPRESENTATIVE FIGHT · SEED ${rep.seed} · ${rep.duration.toFixed(1)} S`),
     el("p", { class: "hint" }, `A typical win for ${winner === null ? "the leading side" : names[winner]}, using their most common killing weapon.`),
     el("pre", { class: "log" }, log.join("\n")),

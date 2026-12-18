@@ -1,0 +1,63 @@
+{
+  "id": "english-knight",
+  "name": "Medieval English Knight",
+  "era": "14th century (Hundred Years' War)",
+  "origin": "England",
+  "blurb": "A noble warrior in a full harness of steel plate, trained since boyhood to fight on horse and on foot. In the 1300s English knights often dismounted to fight.",
+  "stats": {
+    "strength": 80,
+    "speed": 45,
+    "endurance": 75,
+    "training": 90,
+    "armor": 90,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Poleaxe",
+      "range": "mid",
+      "damage": 85,
+      "accuracy": 65,
+      "speed": 50,
+      "armorPiercing": 80,
+      "notes": "Axe blade, hammer and spike on a staff. Built to beat plate armor."
+    },
+    {
+      "name": "Longsword",
+      "range": "short",
+      "damage": 75,
+      "accuracy": 75,
+      "speed": 65,
+      "armorPiercing": 45,
+      "notes": "Two-handed sword that could cut and thrust; half-swording helped against armor."
+    },
+    {
+      "name": "Mace",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 70,
+      "speed": 60,
+      "armorPiercing": 70,
+      "notes": "Steel-headed mace for crushing through armor when dismounted."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Full harness of plate",
+      "effect": "stamina",
+      "value": -6
+    },
+    {
+      "name": "Chivalric pride",
+      "effect": "morale",
+      "value": 8
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.worldhistory.org/article/1238/the-weapons-of-an-english-medieval-knight/",
+    "https://www.worldhistory.org/article/1244/the-armour-of-an-english-medieval-knight/"
+  ],
+  "addedBy": "claude",
+  "notes": "Fighting on foot, as English knights often did in the 14th century. Armor 90 is the highest in the roster (full plate), and speed 45 the lowest, with a small stamina penalty for the weight. His weapons all have high armor-piercing because that era's weapons evolved to beat plate (poleaxe, mace). Training 90 matches the other lifelong professionals. No ranged weapon: knights left that to archers."
+}

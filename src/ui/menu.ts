@@ -1,5 +1,6 @@
 import type { Roster } from "../data/loader";
 import type { Warrior } from "../data/schemas";
+import { aiEnabled, scout } from "./ai";
 import { el } from "./dom";
 
 const MODES = [
@@ -76,6 +77,14 @@ export function renderMenu(root: HTMLElement, roster: Roster) {
       el("p", {}, "Open this project in Claude Code and run:"),
       el("pre", {}, '/add-warrior Viking Berserker\n/add-army Hannibal\'s Carthaginians'),
       el("p", { class: "hint" }, "Claude researches the fighter, writes data/warriors/<id>.json, validates it and balance-checks it. Reload this page to see them."),
+      el(
+        "div",
+        { class: "scout", hidden: "" },
+        el("h2", {}, "OR SCOUT ONE WITH AI"),
+        el("p", {}, "Type a warrior. The AI searches the web, fills in the stats and saves the file (about 1–2 minutes)."),
+        el("form", {}, el("input", { name: "name", placeholder: "e.g. Persian Immortal", maxlength: "60" }), el("button", { class: "back", type: "submit" }, "🔍 SCOUT")),
+        el("p", { class: "ai-text scout-status" }),
+      ),
     ),
     el(
       "section",
@@ -93,4 +102,43 @@ export function bindMenu(root: HTMLElement, go: { duel: () => void; battle: () =
   const btn = root.querySelector<HTMLButtonElement>('[data-mode="Add a Warrior"]');
   const panel = root.querySelector<HTMLElement>(".howto");
   btn?.addEventListener("click", () => panel && (panel.hidden = !panel.hidden));
+  bindScout(root);
+}
+
+const SCOUTED = "scouted";
+
+function bindScout(root: HTMLElement) {
+  const box = root.querySelector<HTMLElement>(".scout");
+  const form = box?.querySelector("form");
+  const status = box?.querySelector<HTMLElement>(".scout-status");
+  if (!box || !form || !status) return;
+  aiEnabled().then((on) => (box.hidden = !on));
+
+  // A new data file makes the dev server reload the page, so the result is shown after that.
+  const done = sessionStorage.getItem(SCOUTED);
+  if (done) {
+    sessionStorage.removeItem(SCOUTED);
+    status.textContent = done;
+    root.querySelector<HTMLElement>(".howto")!.hidden = false;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = form.querySelector("input")!;
+    const submit = form.querySelector("button")!;
+    const name = input.value.trim();
+    if (!name) return;
+    submit.disabled = true;
+    status.textContent = `Scouting ${name}… searching sources and guessing stats.`;
+    try {
+      const r = await scout(name);
+      const msg = `✔ Added ${r.warrior.name} (confidence ${r.warrior.confidence}) as ${r.file}. Check its numbers before trusting the results.`;
+      sessionStorage.setItem(SCOUTED, msg);
+      status.textContent = msg;
+      setTimeout(() => location.reload(), 1500);
+    } catch (err) {
+      status.textContent = `Scouting failed: ${(err as Error).message}`;
+      submit.disabled = false;
+    }
+  });
 }

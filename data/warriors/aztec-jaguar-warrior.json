@@ -1,0 +1,63 @@
+{
+  "id": "aztec-jaguar-warrior",
+  "name": "Aztec Jaguar Warrior",
+  "era": "15th–16th century",
+  "origin": "Tenochtitlan, Mexico",
+  "blurb": "An elite of the Aztec army who earned the jaguar skin by taking captives in battle. Fast, fierce and armed with obsidian-edged weapons.",
+  "stats": {
+    "strength": 70,
+    "speed": 75,
+    "endurance": 80,
+    "training": 85,
+    "armor": 35,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Atlatl and darts",
+      "range": "long",
+      "damage": 50,
+      "accuracy": 65,
+      "speed": 55,
+      "armorPiercing": 35,
+      "notes": "Spear-thrower that hurls darts and javelins from a distance."
+    },
+    {
+      "name": "Tepoztopilli",
+      "range": "mid",
+      "damage": 60,
+      "accuracy": 65,
+      "speed": 55,
+      "armorPiercing": 30,
+      "notes": "Thrusting spear with an obsidian-lined head."
+    },
+    {
+      "name": "Macuahuitl",
+      "range": "short",
+      "damage": 80,
+      "accuracy": 70,
+      "speed": 60,
+      "armorPiercing": 20,
+      "notes": "Wooden club-sword edged with obsidian blades. Horrific cuts on flesh, but obsidian shatters on metal."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Jaguar ferocity",
+      "effect": "morale",
+      "value": 10
+    },
+    {
+      "name": "Fights to capture, not kill",
+      "effect": "attack",
+      "value": -5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.worldhistory.org/aztec_warfare/",
+    "https://en.wikipedia.org/wiki/Jaguar_warrior"
+  ],
+  "addedBy": "claude",
+  "notes": "Armor 35 for quilted, salt-stiffened cotton (ichcahuipilli) and a wood-and-reed shield. The macuahuitl has top-tier damage but the lowest armor-piercing in the roster because obsidian is brittle against metal. Training 85: boys trained from a young age in military compounds and jaguar rank was earned by taking captives. The -5 attack X-factor reflects that Aztec warriors aimed to capture enemies alive for sacrifice."
+}

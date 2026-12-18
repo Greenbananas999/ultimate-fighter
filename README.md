@@ -60,4 +60,20 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Low-poly fighters (capsule body, sphere head, helmet) carry a shape for their current weapon: spear, sword, axe, bow or shield. They walk in, thrust, swing, bash, shoot arrows or throw javelins, flash red and stagger when hit, sidestep misses, and fall on the killing blow.
 - Health and stamina bars, floating damage numbers (gold for criticals), a live play-by-play, pause/0.5×/1×/2× and replay.
 
+**Milestone 6 — content pass**
+- Full starter roster: 8 warriors (Spartan Hoplite, Roman Legionary, Samurai, Viking Berserker, Mongol Horse Archer, Medieval English Knight, Aztec Jaguar Warrior, Zulu Impi Warrior) and 4 armies (Alexander, Caesar, Hannibal, Genghis Khan). Each has sources, a confidence rating and notes on how the numbers were picked.
+- Heavy armor now blocks up to 80% of leftover damage (was 70%), so plate and bronze matter more.
+- In battles, horse archers (cavalry with 10+ volleys) stand off and shoot until their arrows run out, then fight as cavalry; evading skirmishers run at charge speed.
+- Known balance issues are tracked in `BACKLOG.md`.
+
+**Milestone 7 — optional AI extras**
+- **AI commentary**: on the duel verdict screen, "🎙 AI COMMENTARY" writes a play-by-play of the representative fight and a short "why it went this way".
+- **Scout a warrior**: on the menu, "Add a Warrior" → type a name → the AI searches the web, fills in the stats, checks the file against the same rules as `npm run validate`, and saves `data/warriors/<id>.json`. Always eyeball the numbers after.
+- Both run through a tiny server built into `npm run dev` (`server/`), so they only work there, not in a static build. If no AI is set up, the buttons simply don't show.
+
+### How the AI is reached
+1. **Claude Code (default).** If the `claude` command is installed and logged in, the app uses it, so requests count against your Claude plan's usage. No API key needed. Check with `claude --version` in PowerShell; if it's not logged in, run `claude` once and sign in.
+2. **API key (optional).** If Claude Code isn't installed, put `ANTHROPIC_API_KEY=...` in `.env` (git-ignored). That uses Claude Opus 5.5 and is billed to your Anthropic API account.
+- To force one, add `AI_BACKEND=claude-code` or `AI_BACKEND=api` to `.env`. Restart `npm run dev` after any change.
+
 See `HANDOFF.md` for the full plan and next milestones.

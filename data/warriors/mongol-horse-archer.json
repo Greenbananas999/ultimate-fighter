@@ -1,0 +1,63 @@
+{
+  "id": "mongol-horse-archer",
+  "name": "Mongol Horse Archer",
+  "era": "13th century",
+  "origin": "Mongolian steppe",
+  "blurb": "A steppe nomad who learned to ride before he could walk and could put an arrow through a man at full gallop. Here he fights on foot, still bow-first.",
+  "stats": {
+    "strength": 65,
+    "speed": 75,
+    "endurance": 90,
+    "training": 85,
+    "armor": 40,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Composite bow",
+      "range": "long",
+      "damage": 60,
+      "accuracy": 80,
+      "speed": 70,
+      "armorPiercing": 55,
+      "notes": "Layered horn, wood and sinew recurve bow; carried with about 60 arrows, half of them heavy armor-piercers."
+    },
+    {
+      "name": "Hooked lance",
+      "range": "mid",
+      "damage": 55,
+      "accuracy": 60,
+      "speed": 55,
+      "armorPiercing": 45,
+      "notes": "Light lance with a hook for dragging riders from the saddle."
+    },
+    {
+      "name": "Light sabre",
+      "range": "short",
+      "damage": 60,
+      "accuracy": 70,
+      "speed": 75,
+      "armorPiercing": 25,
+      "notes": "Short, light single-edged sword."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Archery from childhood",
+      "effect": "accuracy",
+      "value": 8
+    },
+    {
+      "name": "Hit and run",
+      "effect": "speed",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.worldhistory.org/Mongol_Warfare/",
+    "https://en.wikipedia.org/wiki/Military_of_the_Mongol_Empire"
+  ],
+  "addedBy": "claude",
+  "notes": "Fought on foot for duels, as the handoff asks, so speed is high but not cavalry-fast. The composite bow is the best ranged weapon in the roster (top accuracy and armor-piercing for heavy arrows). Armor 40 for quilted felt or leather, sometimes with metal strips (World History Encyclopedia). Endurance 90 reflects campaigns of extreme distance; training 85 for lifelong hunting and the decimal-unit drills."
+}

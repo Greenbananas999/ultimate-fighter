@@ -96,9 +96,9 @@ export function strengthMultiplier(strength: number): number {
 }
 /**
  * How much of the damage armor soaks up (0–1).
- * Armor-piercing cancels out armor first. Leftover armor of 100 blocks 70%.
+ * Armor-piercing cancels out armor first. Leftover armor of 100 blocks 80%.
  */
-export const MAX_ARMOR_BLOCK = 0.7;
+export const MAX_ARMOR_BLOCK = 0.8;
 export function armorBlock(armor: number, armorPiercing: number): number {
   const leftover = Math.max(0, armor - armorPiercing * 0.8);
   return (leftover / 100) * MAX_ARMOR_BLOCK;

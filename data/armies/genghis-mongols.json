@@ -1,0 +1,154 @@
+{
+  "id": "genghis-mongols",
+  "name": "Genghis Khan's Mongol Army",
+  "general": {
+    "name": "Genghis Khan",
+    "leadership": 97,
+    "tactics": 98
+  },
+  "era": "Early 13th century",
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Kheshig Bodyguard",
+      "count": 2000,
+      "attack": 80,
+      "defense": 70,
+      "charge": 90,
+      "speed": 80,
+      "morale": 95,
+      "ranged": {
+        "range": 150,
+        "damage": 40,
+        "ammo": 20
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Heavy Lancers (Right)",
+      "count": 3000,
+      "attack": 75,
+      "defense": 65,
+      "charge": 90,
+      "speed": 75,
+      "morale": 88,
+      "ranged": {
+        "range": 150,
+        "damage": 30,
+        "ammo": 6
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Heavy Lancers (Left)",
+      "count": 3000,
+      "attack": 75,
+      "defense": 65,
+      "charge": 90,
+      "speed": 75,
+      "morale": 88,
+      "ranged": {
+        "range": 150,
+        "damage": 30,
+        "ammo": 6
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Horse Archers — Minghan 1",
+      "count": 3000,
+      "attack": 62,
+      "defense": 50,
+      "charge": 65,
+      "speed": 90,
+      "morale": 82,
+      "ranged": {
+        "range": 150,
+        "damage": 40,
+        "ammo": 30
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Horse Archers — Minghan 2",
+      "count": 3000,
+      "attack": 62,
+      "defense": 50,
+      "charge": 65,
+      "speed": 90,
+      "morale": 82,
+      "ranged": {
+        "range": 150,
+        "damage": 40,
+        "ammo": 30
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Horse Archers — Minghan 3",
+      "count": 3000,
+      "attack": 62,
+      "defense": 50,
+      "charge": 65,
+      "speed": 90,
+      "morale": 82,
+      "ranged": {
+        "range": 150,
+        "damage": 40,
+        "ammo": 30
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Horse Archers — Minghan 4",
+      "count": 3000,
+      "attack": 62,
+      "defense": 50,
+      "charge": 65,
+      "speed": 90,
+      "morale": 82,
+      "ranged": {
+        "range": 150,
+        "damage": 40,
+        "ammo": 30
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Horse Archers — Minghan 5",
+      "count": 3000,
+      "attack": 62,
+      "defense": 50,
+      "charge": 65,
+      "speed": 90,
+      "morale": 82,
+      "ranged": {
+        "range": 150,
+        "damage": 40,
+        "ammo": 30
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Horse Archers — Minghan 6",
+      "count": 3000,
+      "attack": 62,
+      "defense": 50,
+      "charge": 65,
+      "speed": 90,
+      "morale": 82,
+      "ranged": {
+        "range": 150,
+        "damage": 40,
+        "ammo": 30
+      }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.worldhistory.org/Mongol_Warfare/",
+    "https://en.wikipedia.org/wiki/Military_of_the_Mongol_Empire"
+  ],
+  "addedBy": "claude",
+  "notes": "An all-cavalry field army of about 26,000, organised in minghans of about 1,000 (here grouped by 3,000). World History Encyclopedia notes Mongol cavalry rarely exceeded 10,000 riders in one place and big campaigns used about three tumens, so this is a large but plausible force. Two-thirds are light horse archers with plenty of arrows; heavy lancers and the Kheshig bodyguard (Genghis's guard, here the general's unit) are the shock troops that finish the enemy. Smaller than the other armies on purpose: speed and arrows have to make up the difference."
+}

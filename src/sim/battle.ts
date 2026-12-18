@@ -71,7 +71,10 @@ interface Reg {
 const dist = (a: Reg, b: Reg) => Math.hypot(a.x - b.x, a.z - b.z);
 const active = (r: Reg) => r.state !== "routing" && r.state !== "destroyed" && r.state !== "fled";
 const onField = (r: Reg) => r.state !== "destroyed" && r.state !== "fled";
-const isRanged = (r: Reg) => r.data.type === "archer" || r.data.type === "skirmisher" || r.data.type === "artillery";
+/** Troops that stand off and shoot. Horse archers (cavalry with 10+ volleys) count while their arrows last. */
+const isRanged = (r: Reg) =>
+  r.data.type === "archer" || r.data.type === "skirmisher" || r.data.type === "artillery" ||
+  (r.data.type === "cavalry" && (r.data.ranged?.ammo ?? 0) >= 10 && r.ammo > 0);
 
 /** Lay out one army: light troops in front, foot in the centre, horse on the wings. */
 function deploy(army: Army, side: Side, startIndex: number): Reg[] {
@@ -295,8 +298,9 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         (r.data.type === "cavalry" && nearestFoot && nearest.state !== "engaged");
       if (evades && active(nearest) && dist(r, nearest) < B.EVADE_DISTANCE + (r.data.type === "cavalry" ? 20 : 0)) {
         const d = dist(r, nearest) || 1;
-        r.x += ((r.x - nearest.x) / d) * r.speed * dt;
-        r.z += ((r.z - nearest.z) / d) * r.speed * dt;
+        const flee = r.speed * B.CHARGE_SPEED * dt; // running for it, as fast as a charge
+        r.x += ((r.x - nearest.x) / d) * flee;
+        r.z += ((r.z - nearest.z) / d) * flee;
         r.z = Math.max(-B.FIELD_HALF_DEPTH + 20, Math.min(B.FIELD_HALF_DEPTH - 20, r.z));
         r.state = "moving";
         r.target = nearest.i;
