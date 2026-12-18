@@ -165,9 +165,9 @@ export function weaponScore(weapon: Weapon): number {
 export const PREFERRED_MID_DISTANCE = 2.5;
 export const PREFERRED_SHORT_DISTANCE = 1.0;
 /** Backing away is slower than charging forward. */
-export const RETREAT_SPEED_FACTOR = 0.5;
+export const RETREAT_SPEED_FACTOR = 0.3;
 /**
  * Getting past a spear point is hard. A fighter pushing in from spear range
  * to sword range, while the other fighter holds a spear, moves at only this share of normal speed.
  */
-export const PUSH_PAST_SPEAR_SPEED = 0.2;
+export const PUSH_PAST_SPEAR_SPEED = 0.3;

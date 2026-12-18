@@ -30,4 +30,10 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Duel engine is tick-based and deterministic from a seed (`src/sim/duel.ts`). Every balance number is in `src/sim/balance.ts` with plain-English comments.
 - Command-line checks: `npx tsx scripts/duel.ts <id> <id> [runs]` for one matchup, `npx tsx scripts/matrix.ts` for every pair.
 
+**Milestone 3 — lab UI**
+- Skippable fake boot sequence (once per browser tab).
+- Duel flow: pick fighters from cards → tale of the tape (side-by-side stats, weapons by range, X-factors, confidence and notes) with battle-condition sliders → dramatic running screen with a big counter and a live feed of real run results → verdict screen with win split, kills by weapon, fight-length chart and a play-by-play.
+- Rematch, change conditions or pick a new matchup from the results.
+- Spear fighters now back off to keep their point out front, and closing past a spear is slow, so spears soften opponents before the sword fight.
+
 See `HANDOFF.md` for the full plan and next milestones.

@@ -3,6 +3,14 @@ import type { Warrior } from "../data/schemas";
 import { simulateDuel, type DuelResult } from "./duel";
 import type { DuelSliders } from "./sliders";
 
+/** One finished run, sent with progress updates so the running screen can show real results. */
+export interface RunSample {
+  run: number;
+  winner: 0 | 1 | null;
+  killWeapon: string | null;
+  duration: number;
+}
+
 export interface BatchSummary {
   runs: number;
   wins: [number, number];
@@ -10,6 +18,8 @@ export interface BatchSummary {
   /** Kills by weapon name, per side. */
   killsByWeapon: [Record<string, number>, Record<string, number>];
   avgDuration: number;
+  /** How many fights ended in each 10-second bucket (0–10 s, 10–20 s, …). */
+  durationBuckets: number[];
   baseSeed: number;
   /** A fight that shows the typical outcome, with its full event log. */
   representative: DuelResult;
@@ -22,7 +32,7 @@ export function runBatch(
   sliders: DuelSliders,
   runs: number,
   baseSeed: number,
-  onProgress?: (done: number) => void,
+  onProgress?: (done: number, sample: RunSample) => void,
 ): BatchSummary {
   const start = performance.now();
   const wins: [number, number] = [0, 0];
@@ -42,9 +52,11 @@ export function runBatch(
       const k = kills[r.winner];
       k[r.killWeapon!] = (k[r.killWeapon!] ?? 0) + 1;
     }
-    if (onProgress && (i + 1) % 25 === 0) onProgress(i + 1);
+    if (onProgress && (i + 1) % 25 === 0) onProgress(i + 1, { run: i + 1, winner: r.winner, killWeapon: r.killWeapon, duration: r.duration });
   }
   const avgDuration = totalDuration / runs;
+  const durationBuckets = new Array(12).fill(0);
+  for (const r of results) durationBuckets[Math.min(11, Math.floor(r.duration / 10))]++;
 
   // Representative fight: won by the overall winner, with their most common killing weapon,
   // and a length close to the average. Re-run it with the event log switched on.
@@ -55,5 +67,5 @@ export function runBatch(
   const pick = pool.reduce((best, r) => (Math.abs(r.duration - avgDuration) < Math.abs(best.duration - avgDuration) ? r : best));
   const representative = simulateDuel(a, b, sliders, pick.seed, true);
 
-  return { runs, wins, draws, killsByWeapon: kills, avgDuration, baseSeed, representative, ms: performance.now() - start };
+  return { runs, wins, draws, killsByWeapon: kills, avgDuration, durationBuckets, baseSeed, representative, ms: performance.now() - start };
 }

@@ -1,0 +1,125 @@
+import type { Warrior } from "../../data/schemas";
+import type { DuelSliders, Terrain, Weather } from "../../sim/sliders";
+import { el } from "../dom";
+import type { DuelState } from "./state";
+
+const STATS: [keyof Warrior["stats"], string][] = [
+  ["strength", "STRENGTH"],
+  ["speed", "SPEED"],
+  ["endurance", "ENDURANCE"],
+  ["training", "TRAINING"],
+  ["armor", "ARMOR"],
+  ["health", "HEALTH"],
+];
+const RANGES = ["long", "mid", "short", "special"] as const;
+
+/** One row of the tape: A's bar grows left, B's grows right, winner of the row highlighted. */
+function tapeRow(label: string, a: number, b: number) {
+  const cls = (x: number, y: number) => (x > y ? "lead" : "");
+  return el(
+    "div",
+    { class: "tape-row" },
+    el("span", { class: `tape-val ${cls(a, b)}` }, String(a)),
+    el("div", { class: "bar rev" }, el("div", { class: "fill side-0", style: `width:${a}%` })),
+    el("span", { class: "tape-label" }, label),
+    el("div", { class: "bar" }, el("div", { class: "fill side-1", style: `width:${b}%` })),
+    el("span", { class: `tape-val ${cls(b, a)}` }, String(b)),
+  );
+}
+
+function arsenal(w: Warrior) {
+  return el(
+    "div",
+    { class: "arsenal" },
+    ...RANGES.flatMap((r) => {
+      const ws = w.weapons.filter((x) => x.range === r);
+      if (!ws.length) return [];
+      return [
+        el("h4", {}, `${r.toUpperCase()} RANGE`),
+        ...ws.map((x) =>
+          el(
+            "div",
+            { class: "weapon", title: x.notes ?? "" },
+            el("strong", {}, x.name),
+            el("span", {}, `DMG ${x.damage} · ACC ${x.accuracy} · SPD ${x.speed} · AP ${x.armorPiercing}`),
+          ),
+        ),
+      ];
+    }),
+    el("h4", {}, "X-FACTORS"),
+    ...(w.xFactors.length
+      ? w.xFactors.map((x) => el("div", { class: "weapon" }, el("strong", {}, x.name), el("span", {}, `${x.effect.toUpperCase()} ${x.value > 0 ? "+" : ""}${x.value}`)))
+      : [el("div", { class: "weapon" }, el("span", {}, "none"))]),
+    el("p", { class: "tape-notes" }, el("span", { class: `badge conf-${w.confidence}` }, `CONFIDENCE: ${w.confidence.toUpperCase()}`), " ", w.notes),
+  );
+}
+
+function select(options: [string, string][], value: string, onChange: (v: string) => void) {
+  const s = el("select", {});
+  for (const [v, label] of options) {
+    const o = el("option", { value: v }, label);
+    if (v === value) o.selected = true;
+    s.append(o);
+  }
+  s.addEventListener("change", () => onChange(s.value));
+  return s;
+}
+function range(min: number, max: number, step: number, value: number, fmt: (v: number) => string, onChange: (v: number) => void) {
+  const input = el("input", { type: "range", min: String(min), max: String(max), step: String(step), value: String(value) });
+  const out = el("output", {}, fmt(value));
+  input.addEventListener("input", () => {
+    out.textContent = fmt(Number(input.value));
+    onChange(Number(input.value));
+  });
+  return el("div", { class: "range" }, input, out);
+}
+const field = (label: string, control: HTMLElement, hint: string) =>
+  el("label", { class: "field", title: hint }, el("span", {}, label), control, el("small", {}, hint));
+
+function sliders(state: DuelState) {
+  const s: DuelSliders = state.sliders;
+  return el(
+    "section",
+    { class: "sliders-panel" },
+    el("h2", {}, "BATTLE CONDITIONS"),
+    el(
+      "div",
+      { class: "sliders" },
+      field("TERRAIN", select([["open", "Open field"], ["forest", "Forest"], ["hills", "Hills"], ["mud", "Mud"]], s.terrain, (v) => (s.terrain = v as Terrain)), "Forest blocks arrows; mud slows everyone."),
+      field("WEATHER", select([["clear", "Clear"], ["rain", "Rain"], ["fog", "Fog"], ["heat", "Heat"]], s.weather, (v) => (s.weather = v as Weather)), "Rain and fog hurt ranged weapons; heat drains stamina."),
+      field("START DISTANCE", range(5, 45, 1, s.distance, (v) => `${v} m`, (v) => (s.distance = v)), "Further apart = more time for bows and javelins."),
+      field("RANDOMNESS", range(0, 100, 5, s.randomness, String, (v) => (s.randomness = v)), "Higher = more upsets."),
+      field("X-FACTOR WEIGHT", range(0, 2, 0.1, s.xFactorWeight, (v) => `×${v.toFixed(1)}`, (v) => (s.xFactorWeight = v)), "How much special traits count."),
+      field("SIMULATIONS", select([["100", "100"], ["1000", "1,000"], ["5000", "5,000"], ["10000", "10,000"]], String(state.runs), (v) => (state.runs = Number(v))), "More runs = steadier odds."),
+    ),
+  );
+}
+
+export function renderTape(root: HTMLElement, state: DuelState, go: { back: () => void; run: () => void }) {
+  const a = state.a!;
+  const b = state.b!;
+  const back = el("button", { class: "back" }, "◀ CHANGE FIGHTERS");
+  back.addEventListener("click", go.back);
+  const run = el("button", { class: "mode run big" }, el("strong", {}, "▶ BEGIN SIMULATION"));
+  run.addEventListener("click", go.run);
+
+  root.replaceChildren(
+    el("header", { class: "title" }, el("h1", {}, "TALE OF THE TAPE"), el("p", {}, "// SUBJECT COMPARISON")),
+    back,
+    el(
+      "section",
+      { class: "tape" },
+      el(
+        "div",
+        { class: "tape-head" },
+        el("div", { class: "tape-name side-a" }, el("strong", {}, a.name), el("span", {}, `${a.era} · ${a.origin}`)),
+        el("span", { class: "vs" }, "VS"),
+        el("div", { class: "tape-name side-b" }, el("strong", {}, b.name), el("span", {}, `${b.era} · ${b.origin}`)),
+      ),
+      ...STATS.map(([k, label]) => tapeRow(label, a.stats[k], b.stats[k])),
+      el("div", { class: "tape-arsenals" }, arsenal(a), arsenal(b)),
+    ),
+    sliders(state),
+    run,
+  );
+}

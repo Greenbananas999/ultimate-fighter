@@ -178,7 +178,9 @@ export function simulateDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed:
         const d = Math.min(step * (pushingPast ? B.PUSH_PAST_SPEAR_SPEED : 1), distance - me.preferredDistance);
         me.pos += dir * d;
         move = "advance";
-      } else if (distance < me.preferredDistance - 0.4 && !(choice && !choice.offRange)) {
+      } else if (distance < me.preferredDistance - 0.4 && distance > B.SHORT_RANGE_MAX) {
+        // Spear fighters step back to keep their point between them and the enemy.
+        // Once the enemy is inside sword range, they're stuck in the clinch.
         me.pos -= dir * step * B.RETREAT_SPEED_FACTOR;
         move = "retreat";
       }
