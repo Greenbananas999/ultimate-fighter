@@ -1,6 +1,6 @@
 import type { Roster } from "../data/loader";
 import type { Warrior } from "../data/schemas";
-import { aiEnabled, scout } from "./ai";
+import { aiEnabled, scout, showLoading } from "./ai";
 import { el } from "./dom";
 
 const MODES = [
@@ -129,9 +129,16 @@ function bindScout(root: HTMLElement) {
     const name = input.value.trim();
     if (!name) return;
     submit.disabled = true;
-    status.textContent = `Scouting ${name}… searching sources and guessing stats.`;
+    const stop = showLoading(status, [
+      `Scouting ${name}…`,
+      "Searching historical sources…",
+      "Reading up on weapons and armor…",
+      "Comparing against the current roster…",
+      "Guessing stats on the 0–100 scale…",
+      "Writing and checking the data file…",
+    ]);
     try {
-      const r = await scout(name);
+      const r = await scout(name).finally(stop);
       const msg = `✔ Added ${r.warrior.name} (confidence ${r.warrior.confidence}) as ${r.file}. Check its numbers before trusting the results.`;
       sessionStorage.setItem(SCOUTED, msg);
       status.textContent = msg;
