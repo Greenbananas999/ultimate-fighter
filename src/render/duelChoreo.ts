@@ -1,15 +1,19 @@
 /**
  * Fight choreography. Reads a finished duel and plans how to act it out:
  *  - turns each attack in the log into a "beat" (wind-up, impact, and how the defender reacts),
- *  - makes the pair circle each other and step in and out instead of standing toe to toe.
- * It only reads the result. Who hits whom, when, and for how much is exactly what the sim decided;
- * the distance between the fighters is the sim's distance plus a little acting room.
+ *  - groups the blows into exchanges with breathers in between (see duelTempo), where the two
+ *    break apart, circle, and sometimes feint,
+ *  - makes each fighter step in to strike and give ground when struck or shoved.
+ * It only reads the result. Who hits whom, in what order, and for how much is exactly what the sim
+ * decided; the distance between the fighters is the sim's distance plus acting room.
+ * Every time in here is in "stage seconds" (the replay clock) unless it says fight seconds.
  */
 import type { Warrior } from "../data/schemas";
 import { TICK_SECONDS } from "../sim/balance";
 import type { DuelResult } from "../sim/duel";
 import { weaponKind, type Look, type WeaponKind } from "./duelLook";
-import { attackFor, type AttackClip, type Reaction } from "./duelPose";
+import { attackFor, isStopped, type AttackClip, type Reaction } from "./duelPose";
+import { hash, Tempo } from "./duelTempo";
 
 export interface Beat {
   /** Who attacks. */
@@ -31,6 +35,13 @@ export interface Beat {
   pick: number;
 }
 
+/** A fake attack during a breather: a step in and a half-swing to test the other man. Purely for show. */
+export interface Feint {
+  actor: 0 | 1;
+  at: number;
+  pick: number;
+}
+
 export interface Stance {
   x: number;
   z: number;
@@ -41,8 +52,18 @@ export interface Stance {
 // ── Acting room (metres). None of this feeds back into the fight. ──
 /** Extra space between the two so limbs and weapons don't overlap at the sim's 1 metre clinch. */
 const ELBOW_ROOM = 0.5;
-/** How far each fighter hangs back between exchanges. */
+/** How far each fighter hangs back between blows. */
 const HANG_BACK = 0.32;
+/** How much further each backs off (on average) during a breather between exchanges. */
+const REST_BACK = 0.5;
+/** How far a feint steps in, and how far the other man gives way. */
+const FEINT_STEP = 0.75;
+const FLINCH_STEP = 0.22;
+/** How far a blocked attacker is shoved back, and how far a shield-bearer steps into his block. */
+const SHOVE = 0.28;
+const BLOCK_STEP = 0.1;
+/** Extra circling speed during a breather (radians per second; 1 radian is about a sixth of a full circle). */
+const PROWL = 0.75;
 /** How far the attacker steps in past his waiting spot (hand weapons / long weapons). */
 const STEP_IN = 0.3;
 const STEP_IN_LONG = 0.5;
@@ -58,24 +79,27 @@ const smoothstep = (a: number, b: number, v: number) => {
 /** A bump that rises from `start` to full at `peak`, then fades out by `end`. */
 const bump = (t: number, start: number, peak: number, end: number) => (t <= start || t >= end ? 0 : t < peak ? smoothstep(start, peak, t) : 1 - smoothstep(peak, end, t));
 
-function hash(n: number): number {
-  let h = (n ^ 0x9e3779b9) >>> 0;
-  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return (h ^ (h >>> 16)) >>> 0;
-}
-
 export class Choreo {
   readonly beats: Beat[] = [];
+  readonly feints: Feint[] = [];
   /** When the killing blow lands, or null if nobody died. */
   readonly killTime: number | null = null;
   readonly loser: 0 | 1 | null = null;
+  /** When the replay clock reaches the end of the fight. */
+  readonly end: number;
+  private tempo: Tempo;
+  /** When each hand-to-hand blow lands, in order. */
+  private clashes: number[] = [];
   private angles: Float32Array;
   private origin: number;
   private phase: number;
 
   constructor(private fight: DuelResult, private warriors: [Warrior, Warrior], looks: [Look, Look]) {
     const ev = fight.events;
+    const isRanged = (actor: 0 | 1, weapon?: string) => warriors[actor].weapons.find((w) => w.name === weapon)?.range === "long";
+    this.tempo = new Tempo(ev.filter((e) => e.action === "attack" && !isRanged(e.actor, e.weapon)).map((e) => e.t), fight.seed);
+    this.end = this.tempo.toStage(fight.duration);
+
     ev.forEach((e, i) => {
       if (e.action !== "attack") return;
       const outcome = ev.slice(i + 1, i + 4).find((o) => o.actor === e.actor && o.t === e.t && (o.action === "hit" || o.action === "miss"));
@@ -87,25 +111,36 @@ export class Choreo {
       const pick = hash(fight.seed + i * 7919);
       const foe = e.actor === 0 ? 1 : 0;
       const shield = looks[foe].shield !== "none";
-      const release = ranged ? e.t : e.t + BLOW_DELAY;
-      const impact = ranged ? e.t + Math.max(0.25, Math.min(1.1, this.gap(e.t) / MISSILE_SPEED)) : release;
+      const release = this.tempo.toStage(e.t) + (ranged ? 0 : BLOW_DELAY);
+      const impact = ranged ? release + Math.max(0.25, Math.min(1.1, this.simGap(e.t) / MISSILE_SPEED)) : release;
       const clip = attackFor(kind, looks[e.actor].shield !== "none", pick);
+      // A blow coming down from above is met high; a thrust or a rising cut is met in front and knocked aside.
+      const high = clip === "slash" || clip === "heavy" || clip === "overarm" || clip === "throw";
+      const block: Reaction = high ? "blockHigh" : "block", parry: Reaction = high ? "parry" : "parrySide";
       let reaction: Reaction;
       if (outcome.action === "hit") reaction = clip === "thrust" || clip === "bash" ? "gut" : "wound";
-      else if (ranged) reaction = shield ? (pick % 3 ? "block" : "sidestep") : pick % 2 ? "sidestep" : "duck";
-      else reaction = shield ? (["block", "block", "dodge", "parry"] as const)[pick % 4] : (["parry", "dodge", "duck", "sidestep", "parry"] as const)[pick % 5];
+      else if (ranged) reaction = shield ? (pick % 3 ? block : "sidestep") : pick % 2 ? "sidestep" : "duck";
+      else reaction = shield ? ([block, block, "dodge", parry] as Reaction[])[pick % 4] : ([parry, "dodge", "duck", "sidestep", parry] as Reaction[])[pick % 5];
       this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, reaction, pick });
     });
     // A defender who is busy striking can't also parry: he slips the blow instead.
     for (const b of this.beats) {
       if (b.hit || b.ranged) continue;
       const busy = this.beats.some((o) => o.actor !== b.actor && Math.abs(o.impact - b.impact) < 0.4);
-      if (busy && (b.reaction === "parry" || b.reaction === "block")) b.reaction = "dodge";
+      if (busy && isStopped(b.reaction)) b.reaction = "dodge";
     }
     const killer = this.beats.find((b) => b.kill);
     if (killer) {
       this.killTime = killer.impact;
       this.loser = killer.actor === 0 ? 1 : 0;
+    }
+    this.clashes = this.beats.filter((b) => !b.ranged).map((b) => b.impact).sort((x, y) => x - y);
+
+    // Feints: in most of the longer breathers one fighter tests the other with a fake attack.
+    for (let k = 0; k < this.clashes.length - 1; k++) {
+      const span = this.clashes[k + 1] - this.clashes[k];
+      const pick = hash(fight.seed + k * 977 + 5);
+      if (span >= 2.3 && pick % 10 < 7) this.feints.push({ actor: (pick >>> 4) % 2 ? 1 : 0, at: this.clashes[k] + span * 0.5, pick });
     }
 
     // Centre the arena on where the fight ends up, so the close fighting happens in the middle.
@@ -113,25 +148,39 @@ export class Choreo {
     this.origin = last ? (last.pos[0] + last.pos[1]) / 2 : 0;
     this.phase = (fight.seed % 1000) / 159;
 
-    // Circling: work out, tick by tick, how far round the pair has turned. They only circle when close.
-    const n = fight.frames.length + 1;
+    // Circling: work out, tick by tick, how far round the pair has turned. They only circle when close:
+    // a restless shuffle while trading blows, a steady prowl in one direction during a breather.
+    const n = Math.ceil(this.end / TICK_SECONDS) + 2;
     this.angles = new Float32Array(n);
     for (let k = 1; k < n; k++) {
       const t = k * TICK_SECONDS;
-      const close = this.closeness(t);
-      const turnRate = 0.6 * Math.sin(t * 0.9 + this.phase) + 0.4 * Math.sin(t * 0.37 + this.phase * 2.1) + 0.25;
+      const lull = this.lull(t);
+      const shuffle = 0.6 * Math.sin(t * 0.9 + this.phase) + 0.4 * Math.sin(t * 0.37 + this.phase * 2.1) + 0.25;
+      const prowl = (hash(fight.seed + lull.k * 613) % 2 ? 1 : -1) * PROWL;
       const alive = this.killTime === null || t < this.killTime ? 1 : 0;
-      this.angles[k] = this.angles[k - 1] + close * alive * turnRate * TICK_SECONDS;
+      this.angles[k] = this.angles[k - 1] + this.closeness(t) * alive * (shuffle * (1 - 0.6 * lull.rest) + prowl * lull.rest) * TICK_SECONDS;
     }
   }
 
-  /** Both fighters' sim positions at a time (interpolated between ticks). */
-  private simPos(time: number): [number, number] {
+  /** Replay clock → fight seconds (for the health bars, the play-by-play and the clock on screen). */
+  toFight(time: number): number {
+    return this.tempo.toFight(Math.max(0, time));
+  }
+  toStage(fightTime: number): number {
+    return this.tempo.toStage(fightTime);
+  }
+
+  /** Both fighters' sim positions at a fight-seconds time (interpolated between ticks). */
+  private simPos(fightTime: number): [number, number] {
     const fr = this.fight.frames;
     if (!fr.length) return [-2, 2];
-    const f = Math.max(0, Math.min(fr.length - 1, time / TICK_SECONDS));
+    const f = Math.max(0, Math.min(fr.length - 1, fightTime / TICK_SECONDS));
     const k = Math.floor(f), k2 = Math.min(fr.length - 1, k + 1), u = f - k;
     return [fr[k].pos[0] + (fr[k2].pos[0] - fr[k].pos[0]) * u, fr[k].pos[1] + (fr[k2].pos[1] - fr[k].pos[1]) * u];
+  }
+  private simGap(fightTime: number): number {
+    const [a, b] = this.simPos(fightTime);
+    return Math.abs(b - a);
   }
   /** How far from the centre of the arena the fighters start. */
   get startReach(): number {
@@ -140,12 +189,27 @@ export class Choreo {
   }
   /** Distance between the fighters according to the sim. */
   gap(time: number): number {
-    const [a, b] = this.simPos(time);
-    return Math.abs(b - a);
+    return this.simGap(this.toFight(time));
   }
   /** 0 while they are far apart, 1 once they are within striking distance. */
   closeness(time: number): number {
     return 1 - smoothstep(3.2, 6, this.gap(time));
+  }
+  /**
+   * Are they trading blows or taking a breather? `rest` is 0 around every blow and rises to 1 when
+   * the last blow is over a second old and the next is most of a second away. `k` numbers the breather.
+   */
+  private lull(time: number): { rest: number; k: number } {
+    const c = this.clashes;
+    let k = -1;
+    while (k + 1 < c.length && c[k + 1] <= time) k++;
+    if (this.killTime !== null && time >= this.killTime) return { rest: 0, k };
+    const since = k >= 0 ? time - c[k] : 9, until = k + 1 < c.length ? c[k + 1] - time : 9;
+    return { rest: Math.min(smoothstep(0.45, 1.05, since), smoothstep(0.35, 0.85, until)), k };
+  }
+  /** 0 while trading blows, 1 while broken apart between exchanges (and only once they have closed in). */
+  rest(time: number): number {
+    return this.lull(time).rest * this.closeness(time);
   }
   private angle(time: number): number {
     const f = Math.max(0, Math.min(this.angles.length - 1, time / TICK_SECONDS));
@@ -156,14 +220,21 @@ export class Choreo {
   /** How far a fighter has stepped towards (+) or away from (-) his opponent, and sideways, right now. */
   private footwork(who: 0 | 1, time: number): { along: number; across: number } {
     const close = this.closeness(time);
-    // Hang back out of reach, with a restless in-and-out rhythm.
-    let along = -close * (HANG_BACK + 0.1 * Math.sin(time * 2.1 + this.phase + who * 2.4));
+    const lull = this.lull(time);
+    // In each breather one of them gives more ground than the other (0.6 to 1.4 times the average).
+    const share = 0.6 + (hash(this.fight.seed + lull.k * 977) % 100) / 125;
+    // Hang back out of reach, with a restless in-and-out rhythm; further back during a breather.
+    // Spear and polearm fights already stand well apart, so they back off less.
+    const room = 1 - 0.45 * smoothstep(1.2, 2.4, this.gap(time));
+    let along = -close * (HANG_BACK + 0.08 * Math.sin(time * 2.1 + this.phase + who * 2.4) + REST_BACK * room * lull.rest * (who === 0 ? share : 2 - share));
     let across = 0;
     for (const b of this.beats) {
       const dt = time - b.impact;
       if (dt < -0.6 || (dt > 1.2 && !b.kill)) continue;
+      const stopped = !b.hit && !b.ranged && isStopped(b.reaction);
       if (b.actor === who) {
         if (!b.ranged) along += (HANG_BACK + (b.kind === "spear" || b.kind === "polearm" ? STEP_IN_LONG : STEP_IN)) * bump(time, b.impact - 0.34, b.impact, b.impact + 0.55);
+        if (stopped) along -= SHOVE * bump(time, b.impact, b.impact + 0.2, b.impact + 0.9); // his blow is turned and he is shoved off
         if (b.kill) along -= 0.5 * smoothstep(b.impact + 0.7, b.impact + 2, time); // the winner steps back from the body
         continue;
       }
@@ -172,7 +243,13 @@ export class Choreo {
       else if (b.hit) along -= (b.crit ? 0.6 : 0.35) * bump(time, b.impact, b.impact + 0.16, b.impact + 0.95);
       else if (b.reaction === "dodge") along -= 0.5 * bump(time, b.impact - 0.22, b.impact, b.impact + 0.7);
       else if (b.reaction === "sidestep") across += side * 0.6 * bump(time, b.impact - 0.24, b.impact, b.impact + 0.8);
-      else if (b.reaction === "block" || b.reaction === "parry") along -= 0.12 * bump(time, b.impact, b.impact + 0.1, b.impact + 0.5);
+      else if (b.reaction === "block" || b.reaction === "blockHigh") along += (b.ranged ? 0 : BLOCK_STEP) * bump(time, b.impact - 0.2, b.impact + 0.05, b.impact + 0.5); // meets the blow with the shield
+      else if (stopped) along -= 0.12 * bump(time, b.impact, b.impact + 0.1, b.impact + 0.5);
+    }
+    for (const f of this.feints) {
+      if (time < f.at - 0.5 || time > f.at + 0.8) continue;
+      if (f.actor === who) along += FEINT_STEP * bump(time, f.at - 0.42, f.at, f.at + 0.5);
+      else along -= FLINCH_STEP * bump(time, f.at - 0.12, f.at + 0.12, f.at + 0.7);
     }
     return { along, across };
   }
@@ -180,15 +257,20 @@ export class Choreo {
   /** Where each fighter stands and which way he faces at a moment. */
   place(time: number): [Stance, Stance] {
     const t = Math.max(0, time);
-    const [a, b] = this.simPos(t);
+    const [a, b] = this.simPos(this.toFight(t));
     const mid = (a + b) / 2 - this.origin;
     const f0 = this.footwork(0, t), f1 = this.footwork(1, t);
-    const half = Math.max(0.35, (Math.abs(b - a) + ELBOW_ROOM - f0.along - f1.along) / 2);
+    // Each fighter's own distance from the middle, so a lunge moves the man who lunges and nobody else.
+    const base = (Math.abs(b - a) + ELBOW_ROOM) / 2;
+    let h0 = base - f0.along, h1 = base - f1.along;
+    const squeeze = Math.max(0, 0.7 - (h0 + h1)) / 2; // never closer than chest to chest
+    h0 += squeeze;
+    h1 += squeeze;
     const turn = this.angle(t);
     const ax = Math.cos(turn), az = Math.sin(turn); // the line from fighter 0 to fighter 1
     const dir = b >= a ? 1 : -1;
-    const p0 = { x: mid - ax * half * dir - az * f0.across, z: -az * half * dir + ax * f0.across };
-    const p1 = { x: mid + ax * half * dir + az * f1.across, z: az * half * dir - ax * f1.across };
+    const p0 = { x: mid - ax * h0 * dir - az * f0.across, z: -az * h0 * dir + ax * f0.across };
+    const p1 = { x: mid + ax * h1 * dir + az * f1.across, z: az * h1 * dir - ax * f1.across };
     return [
       { ...p0, yaw: Math.atan2(p1.x - p0.x, p1.z - p0.z) },
       { ...p1, yaw: Math.atan2(p0.x - p1.x, p0.z - p1.z) },
@@ -198,9 +280,10 @@ export class Choreo {
   /** The weapon a fighter has in hand at a moment. */
   weaponAt(who: 0 | 1, time: number): string {
     const w = this.warriors[who].weapons;
+    const fightTime = this.toFight(time);
     let name = (w.find((x) => x.range === "long") ?? w[0]).name;
     for (const e of this.fight.events) {
-      if (e.t > time) break;
+      if (e.t > fightTime) break;
       if (e.actor === who && e.action === "switchWeapon" && e.weapon) name = e.weapon;
     }
     return name;

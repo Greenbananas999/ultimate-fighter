@@ -13,7 +13,7 @@ export type Clip = [number, Part][];
 
 export const STAND: Pose = {
   hipsY: 0.93, hipsZ: 0, hipsX: 0, lean: 0, bend: 0, twist: 0, headPitch: 0, headYaw: 0,
-  rRaise: 0.12, rSweep: 0, rOut: 0.12, rElbow: 0.3, lRaise: 0.1, lSweep: 0, lOut: 0.14, lElbow: 0.3, blade: 2.3, bladeRoll: 0,
+  rRaise: 0.12, rSweep: 0, rOut: 0.12, rElbow: 0.3, lRaise: 0.1, lSweep: 0, lOut: 0.14, lElbow: 0.3, blade: 2.3, bladeRoll: 0, shieldTilt: 0, shieldTurn: 0,
 };
 
 /** The ready stance for each kind of weapon. */
@@ -114,15 +114,78 @@ export function attackFor(kind: WeaponKind, shield: boolean, pick: number): Atta
   }
 }
 
-export type Reaction = "wound" | "gut" | "parry" | "block" | "dodge" | "duck" | "sidestep";
+/**
+ * The same strikes, but stopped dead by a shield or a blade: the wind-up and the blow are identical,
+ * then the weapon bounces up and off line and the attacker rocks back instead of following through.
+ */
+function stoppedVersion(clip: Clip): Clip {
+  const upToImpact = clip.filter(([t]) => t <= 0);
+  const hit = upToImpact[upToImpact.length - 1][1];
+  if (hit.rRaise === undefined) return clip; // a shield bash has no blade to bounce
+  const thrusting = Math.abs((hit.blade ?? 0) - 1.57) < 0.45 && (hit.rElbow ?? 1) < 0.5;
+  const bounce: Part = thrusting
+    ? { ...hit, rOut: 0.55, rElbow: 0.9, blade: 1.15, bladeRoll: -0.5, twist: (hit.twist ?? 0) * 0.3, lean: 0.14, hipsZ: 0.04 } // the point is knocked wide
+    : { ...hit, rRaise: hit.rRaise + 0.4, rOut: (hit.rOut ?? 0) + 0.4, rElbow: 1.05, blade: (hit.blade ?? 1.6) - 0.85, twist: (hit.twist ?? 0) * 0.3, lean: 0.1, hipsZ: 0.03 }; // the edge skips up off the guard
+  return [...upToImpact, [0.11, bounce], [0.26, { ...bounce, lean: 0.02, hipsZ: -0.06, hipsY: 0.86 }], [0.62, {}]];
+}
+export const STOPPED = Object.fromEntries(Object.entries(ATTACKS).map(([name, clip]) => [name, stoppedVersion(clip)])) as Record<AttackClip, Clip>;
+
+export type Reaction = "wound" | "gut" | "parry" | "parrySide" | "block" | "blockHigh" | "dodge" | "duck" | "sidestep";
+/** True when the defender stops the blow with shield or steel (as opposed to getting out of its way). */
+export const isStopped = (r: Reaction) => r === "block" || r === "blockHigh" || r === "parry" || r === "parrySide";
+
 export const REACTIONS: Record<Reaction, Clip> = {
   wound: [[-0.02, {}], [0.08, { lean: -0.42, twist: 0.5, headPitch: -0.4, hipsY: 0.87, hipsZ: -0.14, rOut: 0.7, lOut: 0.7, rElbow: 0.8, lElbow: 0.8 }], [0.3, { lean: 0.2, twist: 0.25, headPitch: 0.25, hipsY: 0.8 }], [0.7, {}]],
   gut: [[-0.02, {}], [0.08, { lean: 0.6, headPitch: 0.35, hipsY: 0.78, hipsZ: -0.24, rElbow: 1.3, lElbow: 1.6, lRaise: 0.5, lOut: -0.2 }], [0.35, { lean: 0.4, hipsY: 0.76, hipsZ: -0.12 }], [0.75, {}]],
-  parry: [[-0.16, {}], [0, { rRaise: 1.85, rOut: 0.15, rElbow: 1.45, blade: 0.25, bladeRoll: 0.9, twist: 0.3, lean: -0.06, hipsY: 0.82 }], [0.12, { rRaise: 1.7, rOut: 0.3, rElbow: 1.5, blade: 0.5, bladeRoll: 1.1, twist: 0.45 }], [0.42, {}]],
-  block: [[-0.18, {}], [0, { lRaise: 1.4, lOut: -0.2, lElbow: 1.2, twist: -0.6, lean: 0.22, hipsY: 0.78, headPitch: 0.15 }], [0.12, { lRaise: 1.3, lOut: -0.15, lElbow: 1.3, twist: -0.5, lean: 0.12, hipsY: 0.8, hipsZ: -0.08 }], [0.45, {}]],
+  // Blade against blade. High: the sword goes up flat over the head, catches the cut and throws it off to the side.
+  parry: [
+    [-0.3, {}],
+    [-0.16, { rRaise: 1.2, rOut: 0.3, rElbow: 1.7, blade: 0.5, hipsY: 0.8, lean: 0.08 }],
+    [0, { rRaise: 2.0, rOut: 0.1, rElbow: 1.35, blade: 0.2, bladeRoll: 1.15, twist: 0.3, lean: -0.08, hipsY: 0.8, headPitch: -0.12 }],
+    [0.16, { rRaise: 1.75, rOut: 0.75, rElbow: 1.1, blade: 0.75, bladeRoll: 0.8, twist: 0.6, lean: 0.06, hipsY: 0.82 }],
+    [0.5, {}],
+  ],
+  // Low: the blade drops across the body and beats the thrust out to one side.
+  parrySide: [
+    [-0.3, {}],
+    [-0.14, { rRaise: 0.9, rOut: 0.6, rElbow: 1.5, blade: 0.9, twist: -0.45, hipsY: 0.82 }],
+    [0, { rRaise: 0.95, rOut: -0.35, rElbow: 1.0, blade: 1.0, bladeRoll: -0.7, twist: 0.5, lean: 0.1, hipsY: 0.8, hipsX: 0.05 }],
+    [0.16, { rRaise: 0.85, rOut: -0.7, rElbow: 0.8, blade: 1.3, bladeRoll: -0.9, twist: 0.75, lean: 0.12, hipsY: 0.8, hipsX: 0.06 }],
+    [0.5, {}],
+  ],
+  // Shield work. Mid: tuck in behind it, punch it out to meet the blow, then sweep the weapon away to the left.
+  block: [
+    [-0.34, {}],
+    [-0.15, { lRaise: 0.9, lOut: 0.0, lElbow: 1.75, twist: -0.3, lean: 0.2, hipsY: 0.78, hipsZ: -0.05, headPitch: 0.15 }],
+    [0, { lRaise: 1.3, lOut: -0.25, lElbow: 0.65, twist: -0.85, lean: 0.3, hipsY: 0.77, hipsZ: 0.12, headPitch: 0.12 }],
+    [0.17, { lRaise: 1.25, lOut: 0.45, lElbow: 0.8, twist: -0.25, lean: 0.2, hipsY: 0.79, hipsZ: 0.08, shieldTurn: 0.85 }],
+    [0.55, {}],
+  ],
+  // High: crouch, throw the shield up over the head to catch the cut on its face, then heave it off.
+  blockHigh: [
+    [-0.34, {}],
+    [-0.15, { lRaise: 1.2, lOut: 0.0, lElbow: 1.8, twist: -0.4, lean: 0.16, hipsY: 0.76, headPitch: 0.2 }],
+    [0, { lRaise: 2.05, lOut: -0.2, lElbow: 1.15, twist: -0.6, lean: 0.12, hipsY: 0.72, headPitch: 0.25, shieldTilt: 0.85 }],
+    [0.17, { lRaise: 2.3, lOut: 0.35, lElbow: 0.7, twist: -0.3, lean: 0.0, hipsY: 0.82, headPitch: 0.05, shieldTilt: 0.6, shieldTurn: 0.6 }],
+    [0.55, {}],
+  ],
   dodge: [[-0.2, {}], [0, { lean: -0.5, hipsZ: -0.24, hipsY: 0.88, rOut: 0.55, lOut: 0.75, lRaise: 0.5, headPitch: -0.12 }], [0.14, { lean: -0.35, hipsZ: -0.2 }], [0.5, {}]],
   duck: [[-0.18, {}], [0, { hipsY: 0.56, lean: 0.6, headPitch: -0.35, lRaise: 1.0, lElbow: 1.6 }], [0.14, { hipsY: 0.6, lean: 0.5, headPitch: -0.3 }], [0.5, {}]],
   sidestep: [[-0.22, {}], [0, { bend: 0.32, hipsX: 0.08, hipsY: 0.8, twist: -0.3 }], [0.15, { bend: 0.2 }], [0.5, {}]],
+};
+
+/**
+ * Feints: a step in and half a blow, pulled before it commits. Times are from the moment he checks it.
+ * "cut" lifts the weapon as if to chop; "jab" pokes the point halfway out.
+ */
+export const FEINTS: Record<"cut" | "jab", Clip> = {
+  cut: [[-0.4, {}], [-0.08, { rRaise: 2.3, rOut: 0.4, rElbow: 1.7, blade: -0.4, twist: -0.65, lean: 0.02, hipsY: 0.86 }], [0.06, { rRaise: 1.9, rOut: 0.2, rElbow: 1.2, blade: 0.5, twist: 0.1, lean: 0.24, hipsY: 0.8, hipsZ: 0.12 }], [0.5, {}]],
+  jab: [[-0.36, {}], [-0.12, { rRaise: 0.1, rOut: 0.2, rElbow: 1.7, blade: 1.5, twist: -0.6, hipsZ: -0.08 }], [0.04, { rRaise: 1.2, rOut: 0, rElbow: 0.75, blade: 1.55, twist: 0.35, lean: 0.3, hipsY: 0.78, hipsZ: 0.18 }], [0.45, {}]],
+};
+/** How the other man answers a feint: the shield (or the blade) jerks up and he rocks back half a step. */
+export const FLINCH: Record<"shield" | "blade", Clip> = {
+  shield: [[-0.14, {}], [0.1, { lRaise: 1.25, lOut: -0.15, lElbow: 1.05, twist: -0.6, lean: 0.06, hipsY: 0.79, hipsZ: -0.1, headPitch: 0.12 }], [0.3, { lRaise: 1.15, lElbow: 1.15, twist: -0.5, hipsZ: -0.06 }], [0.65, {}]],
+  blade: [[-0.14, {}], [0.1, { rRaise: 1.35, rOut: 0.1, rElbow: 1.45, blade: 0.45, bladeRoll: 0.5, lean: -0.14, hipsY: 0.84, hipsZ: -0.12 }], [0.3, { rRaise: 1.2, rElbow: 1.45, blade: 0.55, lean: -0.08, hipsZ: -0.06 }], [0.65, {}]],
 };
 
 /** After the killing blow: stagger, sink to the knees, then go down. Times are from the blow. */

@@ -112,7 +112,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
     const wasEnd = time >= end;
     time = Math.min(end, time + dt * speed * scene.pace(time));
     scene.render(time);
-    clock.textContent = `${Math.max(0, Math.min(time, fight.duration)).toFixed(1)} s`;
+    clock.textContent = `${scene.fightClock(time).toFixed(1)} s`;
     // Intro name cards.
     const who = scene.presenting(time);
     if (who !== null) {

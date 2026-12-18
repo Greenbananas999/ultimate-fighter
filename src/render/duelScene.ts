@@ -1,6 +1,8 @@
 /**
  * 3D replay of one duel, staged like a film fight. Reads the fight's event log and per-tick
  * frames and acts them out; it never changes who hits, how hard, or who wins.
+ * `time` everywhere here is the replay clock: fight seconds plus the breathers the choreography
+ * adds between exchanges (see duelTempo). Use `fightClock` to turn it back into fight seconds.
  */
 import * as THREE from "three";
 import type { Warrior } from "../data/schemas";
@@ -14,6 +16,7 @@ import { BLOW_DELAY, Choreo, type Beat } from "./duelChoreo";
 import { Fighter } from "./duelFighter";
 import { Trail } from "./duelFx";
 import { lookFor } from "./duelLook";
+import { isStopped } from "./duelPose";
 import { buildMissile } from "./duelWeapons";
 
 export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
@@ -27,6 +30,8 @@ export const OUTRO_SECONDS = 4.5;
 const SLOW_HIT = 0.5;
 const SLOW_CRIT = 0.3;
 const SLOW_KILL = 0.16;
+/** A blocked or parried blow gets a short, gentle slow-down so the deflection can be seen. */
+const SLOW_BLOCK = 0.6;
 
 export class DuelScene {
   readonly renderer: THREE.WebGLRenderer;
@@ -89,12 +94,13 @@ export class DuelScene {
     this.particles.setScale(h * this.renderer.getPixelRatio(), this.camera.fov);
   }
 
-  get duration() {
-    return this.fight.duration;
-  }
   /** When the replay should stop: after the winner has had his moment. */
   get endTime() {
-    return (this.choreo.killTime ?? this.fight.duration) + OUTRO_SECONDS;
+    return (this.choreo.killTime ?? this.choreo.end) + OUTRO_SECONDS;
+  }
+  /** The fight's own clock (sim seconds) at a replay time. It runs slow during breathers. */
+  fightClock(time: number) {
+    return Math.min(this.fight.duration, this.choreo.toFight(time));
   }
 
   reset() {
@@ -107,13 +113,13 @@ export class DuelScene {
   /** Health and stamina at a moment (shown a beat late so the bar drops as the blow lands). */
   vitals(time: number) {
     const fr = this.fight.frames;
-    const f = fr[Math.max(0, Math.min(fr.length - 1, Math.floor((time - BLOW_DELAY) / TICK_SECONDS)))];
+    const f = fr[Math.max(0, Math.min(fr.length - 1, Math.floor(this.choreo.toFight(time - BLOW_DELAY) / TICK_SECONDS)))];
     return time < BLOW_DELAY || !f ? { hp: [this.fighters[0].warrior.stats.health, this.fighters[1].warrior.stats.health], stamina: [100, 100] } : f;
   }
 
   /** Events that have happened by `time` (for the play-by-play). */
   eventsUntil(time: number): DuelEvent[] {
-    return this.fight.events.filter((e) => e.t + BLOW_DELAY <= time);
+    return this.fight.events.filter((e) => this.choreo.toStage(e.t) + BLOW_DELAY <= time);
   }
 
   /** Playback speed multiplier at this moment: eases down around heavy blows, most of all the kill. */
@@ -121,9 +127,10 @@ export class DuelScene {
     if (!this.slowMotion) return 1;
     let pace = 1;
     for (const b of this.choreo.beats) {
-      if (!b.hit) continue;
+      const stopped = !b.hit && !b.ranged && isStopped(b.reaction);
+      if (!b.hit && !stopped) continue;
       const dt = time - b.impact;
-      const [before, after, slow] = b.kill ? [0.3, 1.1, SLOW_KILL] : b.crit ? [0.14, 0.45, SLOW_CRIT] : [0.08, 0.22, SLOW_HIT];
+      const [before, after, slow] = stopped ? [0.07, 0.24, SLOW_BLOCK] : b.kill ? [0.3, 1.1, SLOW_KILL] : b.crit ? [0.14, 0.45, SLOW_CRIT] : [0.08, 0.22, SLOW_HIT];
       if (dt < -before || dt > after) continue;
       const u = dt < 0 ? 1 + dt / before : 1 - dt / after; // 0 at the edges, 1 on the blow
       pace = Math.min(pace, 1 - (1 - slow) * Math.min(1, u * 2.2));
@@ -195,7 +202,7 @@ export class DuelScene {
       }
       this.cam.addShake(b.kill ? 1 : b.crit ? 0.8 : 0.4);
       this.onPopup?.(at.clone().setY(at.y + 0.9), `-${b.damage}${b.crit ? " CRIT" : ""}`, b.crit);
-    } else if (b.reaction === "parry" || b.reaction === "block") {
+    } else if (isStopped(b.reaction)) {
       // Steel on steel (or on a shield): a burst of sparks between them.
       const sx = at.x - (dx / d) * 0.45, sz = at.z - (dz / d) * 0.45;
       for (let i = 0; i < 14; i++) p.spawn(sx, at.y + 0.1, sz, (rand() - 0.5) * 6, rand() * 4, (rand() - 0.5) * 6, 0.12 + rand() * 0.2, 0.06, 0, 1, 0.85, 0.5, 1);

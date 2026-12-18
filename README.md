@@ -62,6 +62,9 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The kill: slow motion, the loser staggers, sinks to his knees and falls; the camera holds on the winner over the body.
 - Director camera: a hero shot and name card for each fighter, over-the-shoulder shots while they close, a low circling two-shot for the fighting, push-ins on heavy hits. Drag the view to take the camera yourself; DIRECTOR hands it back. SLOW-MO can be switched off.
 - A duelling ground of standing stones with torches, embers, long shadows and one of four moods (dusk, moonlight, misty dawn, storm light) picked from the fight's seed.
+- Exchanges and breathers: the fighters trade two to four blows, break apart, prowl round each other, sometimes feint to test the other man, then close again. To make room for that the replay runs about 40% longer than the fight's own clock (the on-screen clock slows during a breather); the blows, their order and their results are untouched. The pacing knobs are at the top of `src/render/duelTempo.ts`.
+- Active defence: a shield is punched out to meet a thrust and sweeps it aside, or thrown up overhead to catch a cut; blades parry high or beat a thrust wide. A stopped blow bounces off, the attacker is shoved back, and the moment gets a touch of slow motion.
+- The director never changes shot more often than about once a second, and during the fighting the camera lets the pair circle in front of it instead of swinging round with every step.
 - Still replay-only: who hits, for how much and who wins come straight from the sim (`src/render/duel*.ts`).
 
 **Milestone 5 — 3D duel replay**

@@ -7,7 +7,7 @@ import type { Warrior } from "../data/schemas";
 import { ANKLE, Figure, type Pose } from "./duelFigure";
 import type { Beat, Choreo, Stance } from "./duelChoreo";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
-import { ATTACKS, DEATH, FALL, FLOURISH, guardPose, mix, playClip, REACTIONS, STAND, VICTORY } from "./duelPose";
+import { ATTACKS, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, isStopped, mix, playClip, REACTIONS, STAND, STOPPED, VICTORY } from "./duelPose";
 import { buildWeapon, type WeaponModel } from "./duelWeapons";
 
 interface Foot {
@@ -104,7 +104,7 @@ export class Fighter {
   }
 
   /**
-   * Act out this moment. `time` is fight seconds (negative during the intro), `dt` the seconds since
+   * Act out this moment. `time` is the replay clock (negative during the intro), `dt` the seconds since
    * the last frame, `hp` and `stamina` run 0 to 1.
    */
   update(time: number, dt: number, stance: Stance, hp: number, stamina: number, introFlourish: number) {
@@ -152,6 +152,12 @@ export class Fighter {
     pose.rRaise -= tired * 0.12;
     pose.bend += hurt * 0.08 * (this.who ? 1 : -1);
     pose.headPitch += hurt * 0.1;
+    // Between exchanges he straightens up a little and lets the guard ease, then sinks back in to engage.
+    const rest = time > 0 ? ch.rest(time) : 0;
+    pose.hipsY += 0.035 * rest;
+    pose.lean -= 0.05 * rest;
+    pose.lRaise -= (shield ? 0.12 : 0.08) * rest;
+    pose.rElbow -= 0.1 * rest;
 
     // ── Moves from the fight plan ──
     this.swinging = false;
@@ -162,7 +168,9 @@ export class Fighter {
         const at = time - beat.release;
         if (at > -0.8 && at < 0.8) {
           Object.assign(base, pose);
-          if (playClip(ATTACKS[beat.clip], at, base, out)) Object.assign(pose, out);
+          // A blow that is blocked or parried bounces off instead of following through.
+          const stopped = !beat.hit && !beat.ranged && isStopped(beat.reaction);
+          if (playClip((stopped ? STOPPED : ATTACKS)[beat.clip], at, base, out)) Object.assign(pose, out);
           if (!beat.ranged && at > -0.1 && at < 0.12) this.swinging = true;
           if (beat.clip === "throw" && at > 0 && at < 0.7) hidden = true; // the javelin has left his hand
         }
@@ -178,7 +186,7 @@ export class Fighter {
           playClip(DEATH, at, base, pose);
           fall = Math.max(0, Math.min(1, (at - FALL[0]) / (FALL[1] - FALL[0])));
           flush = Math.max(flush, 1 - at / 0.4);
-        } else if (at > -0.3 && at < 0.8) {
+        } else if (at > -0.4 && at < 0.8) {
           Object.assign(base, pose);
           if (playClip(REACTIONS[beat.reaction], at, base, out)) {
             // Mirror dodges so he doesn't always lean the same way; hit harder on a critical.
@@ -193,6 +201,17 @@ export class Fighter {
           }
           if (beat.hit && at >= 0) flush = Math.max(flush, 1 - at / 0.35);
         }
+      }
+    }
+    // Feints and flinches during the breathers (never while a real move is playing nearby).
+    if (!dead) {
+      for (const f of ch.feints) {
+        const at = time - f.at;
+        if (at < -0.45 || at > 0.7) continue;
+        Object.assign(base, pose);
+        const thrusts = this.kind === "spear" || this.kind === "shortspear" || this.kind === "polearm" || (this.kind === "shortsword" && f.pick % 2 === 0);
+        const clip = f.actor === this.who ? FEINTS[thrusts ? "jab" : "cut"] : FLINCH[shield ? "shield" : "blade"];
+        if (playClip(clip, at, base, out)) Object.assign(pose, out);
       }
     }
     fig.setFlush(Math.max(0, flush));
@@ -224,7 +243,7 @@ export class Fighter {
       fig.reachLeft(this.weapon.object.localToWorld(this.tmp.set(0, this.weapon.offhand, 0)));
     }
     fig.root.updateMatrixWorld(true);
-    fig.faceShield(stance.yaw, tip);
+    fig.faceShield(stance.yaw, tip, pose.shieldTilt, pose.shieldTurn);
     if (fig.cape) {
       const target = 0.08 + Math.min(0.85, this.speed * 0.17) + Math.sin(time * 2.2 + this.who) * 0.03 - pose.lean * 0.5;
       this.capeSwing += (target - this.capeSwing) * Math.min(1, dt * 6 + (this.snap ? 1 : 0));

@@ -45,9 +45,12 @@ export interface Pose {
   blade: number;
   /** Weapon rolled over sideways (for flat, horizontal cuts). */
   bladeRoll: number;
+  /** Shield tipped back to face upwards (+), and swung round to the fighter's left (+) to knock a blow aside. */
+  shieldTilt: number;
+  shieldTurn: number;
 }
 
-export const POSE_KEYS: (keyof Pose)[] = ["hipsY", "hipsZ", "hipsX", "lean", "bend", "twist", "headPitch", "headYaw", "rRaise", "rSweep", "rOut", "rElbow", "lRaise", "lSweep", "lOut", "lElbow", "blade", "bladeRoll"];
+export const POSE_KEYS: (keyof Pose)[] = ["hipsY", "hipsZ", "hipsX", "lean", "bend", "twist", "headPitch", "headYaw", "rRaise", "rSweep", "rOut", "rElbow", "lRaise", "lSweep", "lOut", "lElbow", "blade", "bladeRoll", "shieldTilt", "shieldTurn"];
 
 interface Limb {
   upper: THREE.Group;
@@ -309,12 +312,13 @@ export class Figure {
 
   /**
    * Keep the shield upright and facing the enemy however the arm holding it is bent
-   * (`yaw` is the way the fighter faces; `slack` lets it hang with the arm once he is down).
+   * (`yaw` is the way the fighter faces; `slack` lets it hang with the arm once he is down;
+   * `tilt` and `turn` angle it to catch a high blow or sweep one aside).
    */
-  faceShield(yaw: number, slack: number) {
+  faceShield(yaw: number, slack: number, tilt = 0, turn = 0) {
     if (!this.shield) return;
     this.armL.lower.getWorldQuaternion(this.q1).invert();
-    this.q2.setFromEuler(EULER.set(0.08, yaw + 0.3, 0, "YXZ"));
+    this.q2.setFromEuler(EULER.set(0.08 - tilt, yaw + 0.3 + turn, 0, "YXZ"));
     this.shield.quaternion.slerp(this.q1.multiply(this.q2), 1 - slack);
   }
 
