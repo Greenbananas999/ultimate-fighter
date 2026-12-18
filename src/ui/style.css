@@ -220,3 +220,12 @@ body.battle-mode::before { display: none; }
 @keyframes ai-spin { to { transform: rotate(360deg); } }
 @keyframes ai-blip { 0%, 30% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ai-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+/* ── Cinematic duel ── */
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, transparent 52%, rgba(0,0,0,.5) 100%); }
+.name-card { position: absolute; left: 7vw; bottom: 22vh; opacity: 0; transform: translateX(-24px); transition: opacity .5s, transform .7s; pointer-events: none; text-shadow: 0 2px 14px #000, 0 0 4px #000; }
+.name-card.right { left: auto; right: 7vw; text-align: right; transform: translateX(24px); }
+.name-card.show { opacity: 1; transform: none; }
+.card-name { font-size: clamp(30px, 5vw, 64px); font-weight: bold; letter-spacing: 4px; text-transform: uppercase; line-height: 1; }
+.card-sub { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: #e8e2d0; margin-top: 8px; }
+.feed-box.duel-feed { left: 16px; bottom: 34px; transform: none; width: min(430px, 38vw); opacity: .88; }
+.feed-box.duel-feed .feed-line { font-size: 11px; }

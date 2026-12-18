@@ -55,6 +55,15 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
 
+**Cinematic duels — the 1v1 replay staged like a film fight**
+- Fighters are jointed figures (hips, spine, head, two-part arms and legs) instead of capsules. Each warrior gets his own look worked out from the data he already has: colours, armour weight, helmet (Corinthian crest, kabuto, great helm, fur cap, jaguar hood…), shield, cape, beard and weapon models. A warrior file can override any of it with an optional `look` block; new warriors work with no extra effort (`src/render/duelLook.ts`).
+- They fight like people: circling, stepping in to strike and back out of reach, feet that plant and step, lunges, overhead cuts, thrusts, shield bashes, bow draws and javelin throws. The defender parries, blocks with his shield, ducks, sidesteps or leans away on a miss, and staggers on a hit. Tired fighters breathe hard and drop their guard; wounded ones hunch.
+- Temperament shows: drilled fighters salute and stand composed, wild ones roar and swing big, agile ones bounce on their toes. Each has a pre-fight flourish and a victory pose.
+- The kill: slow motion, the loser staggers, sinks to his knees and falls; the camera holds on the winner over the body.
+- Director camera: a hero shot and name card for each fighter, over-the-shoulder shots while they close, a low circling two-shot for the fighting, push-ins on heavy hits. Drag the view to take the camera yourself; DIRECTOR hands it back. SLOW-MO can be switched off.
+- A duelling ground of standing stones with torches, embers, long shadows and one of four moods (dusk, moonlight, misty dawn, storm light) picked from the fight's seed.
+- Still replay-only: who hits, for how much and who wins come straight from the sim (`src/render/duel*.ts`).
+
 **Milestone 5 — 3D duel replay**
 - "Watch the fight in 3D" on the verdict screen replays the representative fight from its event log (`src/render/duelScene.ts`).
 - Low-poly fighters (capsule body, sphere head, helmet) carry a shape for their current weapon: spear, sword, axe, bow or shield. They walk in, thrust, swing, bash, shoot arrows or throw javelins, flash red and stagger when hit, sidestep misses, and fall on the killing blow.

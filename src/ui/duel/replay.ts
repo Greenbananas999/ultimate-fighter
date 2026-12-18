@@ -1,6 +1,6 @@
 import type { Warrior } from "../../data/schemas";
 import type { DuelEvent, DuelResult } from "../../sim/duel";
-import { DuelScene, FIGHTER_COLORS } from "../../render/duelScene";
+import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
 import { el } from "../dom";
 
 function line(e: DuelEvent, names: [string, string]): string | null {
@@ -25,9 +25,13 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   const st = [0, 1].map(() => el("div", { class: "fill stam" }));
   const hpText = [0, 1].map(() => el("span", {}));
   const clock = el("span", { class: "clock" }, "0.0 s");
-  const pbp = el("div", { class: "feed-box" });
+  const pbp = el("div", { class: "feed-box duel-feed" });
   const endBox = el("div", { class: "end-box", hidden: "" });
-  let speed = 1, time = 0;
+  // Name card shown while the intro presents each fighter.
+  const cardName = el("div", { class: "card-name" });
+  const cardSub = el("div", { class: "card-sub" });
+  const card = el("div", { class: "name-card" }, cardName, cardSub);
+  let speed = 1, time = -INTRO_SECONDS;
 
   const fighterBar = (s: 0 | 1, w: Warrior) =>
     el("div", { class: `fighter-bar ${s ? "right" : ""}` },
@@ -45,10 +49,25 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
     return btn;
   });
   const restart = el("button", {}, "↺");
+  restart.title = "Replay from the start";
   restart.addEventListener("click", () => {
-    time = 0;
+    time = -INTRO_SECONDS;
     endBox.hidden = true;
     popups.replaceChildren();
+  });
+  // Director camera (film-style shots) and slow motion on the big blows. Dragging the view turns the director off.
+  const directorBtn = el("button", { class: "on" }, "🎬 DIRECTOR");
+  directorBtn.title = "The camera picks film-style shots by itself. Drag the view to take over.";
+  directorBtn.addEventListener("click", () => scene.cam.setAuto(!scene.cam.auto));
+  const slowBtn = el("button", { class: "on" }, "◷ SLOW-MO");
+  slowBtn.title = "Slow motion on heavy hits and the killing blow.";
+  slowBtn.addEventListener("click", () => {
+    scene.slowMotion = !scene.slowMotion;
+    slowBtn.classList.toggle("on", scene.slowMotion);
+  });
+  const skipBtn = el("button", {}, "SKIP INTRO ▶");
+  skipBtn.addEventListener("click", () => {
+    time = Math.max(time, -0.3);
   });
   const back = el("button", {}, "◀ RESULTS");
   back.addEventListener("click", () => close());
@@ -56,17 +75,28 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   root.replaceChildren(
     el("div", { class: "battle-wrap" },
       stage,
+      el("div", { class: "vignette" }),
       popups,
+      card,
       el("div", { class: "hud-top" },
         fighterBar(0, a),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `REPLAY · SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `REPLAY · SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back), el("div", { class: "speed" }, directorBtn, slowBtn, skipBtn)),
         fighterBar(1, b)),
       pbp,
-      el("p", { class: "hud-hint" }, "DRAG TO ROTATE · SCROLL TO ZOOM"),
+      el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"),
       endBox),
   );
 
   const scene = new DuelScene(stage, fight, a, b);
+  scene.cam.onAutoChange = (on) => directorBtn.classList.toggle("on", on);
+  let resumeSpeed = 1;
+  const onKey = (e: KeyboardEvent) => {
+    if (e.code !== "Space") return;
+    e.preventDefault();
+    if (speed > 0) resumeSpeed = speed;
+    speedBtns[[0, 0.5, 1, 2].indexOf(speed > 0 ? 0 : resumeSpeed)].click();
+  };
+  window.addEventListener("keydown", onKey);
   scene.onPopup = (pos, text, crit) => {
     const p = scene.project(pos);
     const n = el("div", { class: `popup ${crit ? "crit" : ""}`, style: `left:${p.x}px;top:${p.y}px` }, text);
@@ -78,11 +108,22 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   const frame = (now: number) => {
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
-    const end = fight.duration + 2;
+    const end = scene.endTime;
     const wasEnd = time >= end;
-    time = Math.min(end, time + dt * speed);
+    time = Math.min(end, time + dt * speed * scene.pace(time));
     scene.render(time);
-    clock.textContent = `${Math.min(time, fight.duration).toFixed(1)} s`;
+    clock.textContent = `${Math.max(0, Math.min(time, fight.duration)).toFixed(1)} s`;
+    // Intro name cards.
+    const who = scene.presenting(time);
+    if (who !== null) {
+      const w = who ? b : a;
+      cardName.textContent = w.name;
+      cardName.style.color = FIGHTER_COLORS[who];
+      cardSub.textContent = `${w.origin} · ${w.era}`;
+    }
+    card.classList.toggle("show", who !== null);
+    if (who !== null) card.classList.toggle("right", who === 1);
+    skipBtn.hidden = time >= 0;
     const v = scene.vitals(time);
     [0, 1].forEach((s) => {
       const max = s ? b.stats.health : a.stats.health;
@@ -117,6 +158,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   }
   function close() {
     cancelAnimationFrame(frameId);
+    window.removeEventListener("keydown", onKey);
     scene.dispose();
     document.body.classList.remove("battle-mode");
     onBack();

@@ -1,0 +1,280 @@
+/**
+ * One fighter on stage: his figure, his weapons, and the acting that turns the fight plan
+ * into movement (stance, strikes, reactions, footwork, death or victory).
+ */
+import * as THREE from "three";
+import type { Warrior } from "../data/schemas";
+import { ANKLE, Figure, type Pose } from "./duelFigure";
+import type { Beat, Choreo, Stance } from "./duelChoreo";
+import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
+import { ATTACKS, DEATH, FALL, FLOURISH, guardPose, mix, playClip, REACTIONS, STAND, VICTORY } from "./duelPose";
+import { buildWeapon, type WeaponModel } from "./duelWeapons";
+
+interface Foot {
+  x: number;
+  z: number;
+  // A step in progress: from → to over `dur` seconds, started at `t0`.
+  fx: number;
+  fz: number;
+  tx: number;
+  tz: number;
+  t0: number;
+  dur: number;
+  stepping: boolean;
+}
+const newFoot = (): Foot => ({ x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, t0: 0, dur: 0.2, stepping: false });
+
+/** Where the feet want to be, relative to the body: left foot leading. [sideways, forwards] */
+const STANCE_L = [0.17, 0.2], STANCE_R = [-0.17, -0.22];
+
+export class Fighter {
+  readonly figure: Figure;
+  readonly look: Look;
+  /** What is in hand right now, for the swing trail and missiles. */
+  weapon!: WeaponModel;
+  kind: WeaponKind = "sword";
+  /** True for the short moment a blade is actually cutting (the trail is drawn then). */
+  swinging = false;
+  private models = new Map<string, WeaponModel>();
+  private current = "";
+  private twoHanded = false;
+  private feet: [Foot, Foot] = [newFoot(), newFoot()]; // left, right
+  private snap = true;
+  private px = 0;
+  private pz = 0;
+  private speed = 0;
+  private capeSwing = 0.1;
+  private pose: Pose = { ...STAND };
+  private a: Pose = { ...STAND };
+  private b: Pose = { ...STAND };
+  private tmp = new THREE.Vector3();
+
+  constructor(readonly who: 0 | 1, readonly warrior: Warrior, sideColor: string, private choreo: Choreo, look?: Look) {
+    this.look = look ?? lookFor(warrior);
+    this.figure = new Figure(this.look, sideColor, warrior.stats.strength);
+    for (const w of warrior.weapons) this.models.set(w.name, buildWeapon(weaponKind(w.name, w.range), w.name));
+    // Start with something in hand even before the fight plan says which weapon.
+    this.arm((warrior.weapons.find((w) => weaponKind(w.name, w.range) !== "shield") ?? warrior.weapons[0]).name);
+    this.current = "";
+  }
+
+  reset() {
+    this.snap = true;
+  }
+
+  private arm(name: string) {
+    if (name === this.current) return;
+    this.current = name;
+    const def = this.warrior.weapons.find((w) => w.name === name);
+    let kind = weaponKind(name, def?.range ?? "short");
+    if (kind === "shield") {
+      // A shield bash: keep the sword (or whatever) in the right hand.
+      const other = this.warrior.weapons.find((w) => w.range === "short" && weaponKind(w.name, w.range) !== "shield");
+      if (!other) return;
+      name = other.name;
+      kind = weaponKind(other.name, other.range);
+    }
+    const model = this.models.get(name);
+    if (!model) return;
+    if (this.weapon) this.weapon.object.removeFromParent();
+    this.weapon = model;
+    this.kind = kind;
+    const fig = this.figure;
+    const hasShield = this.look.shield !== "none";
+    this.twoHanded = !hasShield && (TWO_HANDED.includes(kind) || /katana|longsword|claymore|two-hand|nodachi|zweih/i.test(name)) && kind !== "bow";
+    if (kind === "bow") {
+      model.object.rotation.set(0, Math.PI / 2, 0);
+      fig.gripL.add(model.object);
+    } else {
+      model.object.rotation.set(0, 0, 0);
+      fig.gripR.add(model.object);
+    }
+  }
+
+  /** The blade's two ends in world space (for the trail). */
+  edge(base: THREE.Vector3, tip: THREE.Vector3) {
+    const o = this.weapon.object;
+    o.localToWorld(base.set(0, this.weapon.edge[0], 0));
+    o.localToWorld(tip.set(0, this.weapon.edge[1], 0));
+  }
+
+  /** World position of the chest (camera target, popups, missile aim). */
+  chest(out: THREE.Vector3) {
+    return this.figure.chest.getWorldPosition(out);
+  }
+
+  /**
+   * Act out this moment. `time` is fight seconds (negative during the intro), `dt` the seconds since
+   * the last frame, `hp` and `stamina` run 0 to 1.
+   */
+  update(time: number, dt: number, stance: Stance, hp: number, stamina: number, introFlourish: number) {
+    const fig = this.figure, ch = this.choreo, style = this.look.style;
+    const shield = this.look.shield !== "none";
+    this.arm(ch.weaponAt(this.who, time + 0.5));
+
+    // How fast is he actually moving over the ground?
+    if (this.snap) {
+      this.px = stance.x;
+      this.pz = stance.z;
+      this.speed = 0;
+    } else if (dt > 0) {
+      const v = Math.hypot(stance.x - this.px, stance.z - this.pz) / dt;
+      this.speed += (v - this.speed) * Math.min(1, dt * 8);
+    }
+    const vx = dt > 0 ? (stance.x - this.px) / dt : 0, vz = dt > 0 ? (stance.z - this.pz) / dt : 0;
+    this.px = stance.x;
+    this.pz = stance.z;
+    fig.root.position.set(stance.x, 0, stance.z);
+    fig.root.rotation.y = stance.yaw;
+
+    // ── Base stance: standing tall before the fight, guard once it starts, a forward lean when running ──
+    const pose = this.pose;
+    const guard = guardPose(this.kind, shield, style);
+    const ready = time < 0 ? Math.max(0, 1 + time / 0.5) : 1; // drop into guard over the last half second of the intro
+    mix(STAND, guard, ready * ready * (3 - 2 * ready), pose);
+    let showing = time < 0 && introFlourish >= 0 && introFlourish < 1.8; // arms are busy with a flourish or a victory pose
+    if (showing) playClip(FLOURISH[style], introFlourish, { ...pose }, pose);
+    const run = Math.max(0, Math.min(1, (this.speed - 1.6) / 2.5)) * (1 - ch.closeness(time));
+    const beatRate = style === "agile" ? 5.2 : style === "wild" ? 3.4 : 2.6;
+    const tired = 1 - stamina, hurt = 1 - hp;
+    if (run > 0) {
+      const swing = Math.sin(time * 11 + this.who * 3);
+      pose.lean += 0.3 * run;
+      pose.rRaise += (0.2 + swing * 0.35 - pose.rRaise * 0.5) * run;
+      pose.lRaise += (0.3 - swing * 0.45 - pose.lRaise * 0.4) * run;
+      pose.hipsY += 0.04 * run;
+    }
+    // Breathing and readiness: lighter fighters bounce, tired ones heave, wounded ones hunch.
+    const breath = Math.sin(time * (2 + tired * 3) + this.who);
+    pose.hipsY += Math.sin(time * beatRate + this.who * 1.7) * (style === "agile" ? 0.022 : 0.01) * ready - hurt * 0.05 - tired * 0.02;
+    pose.lean += breath * (0.012 + tired * 0.05) + hurt * 0.16 + tired * 0.06;
+    pose.blade += Math.sin(time * 1.7 + this.who * 2) * 0.05 + tired * 0.25;
+    pose.rRaise -= tired * 0.12;
+    pose.bend += hurt * 0.08 * (this.who ? 1 : -1);
+    pose.headPitch += hurt * 0.1;
+
+    // ── Moves from the fight plan ──
+    this.swinging = false;
+    let dead = false, fall = 0, hidden = false, flush = 0;
+    const base = this.a, out = this.b;
+    for (const beat of ch.beats) {
+      if (beat.actor === this.who) {
+        const at = time - beat.release;
+        if (at > -0.8 && at < 0.8) {
+          Object.assign(base, pose);
+          if (playClip(ATTACKS[beat.clip], at, base, out)) Object.assign(pose, out);
+          if (!beat.ranged && at > -0.1 && at < 0.12) this.swinging = true;
+          if (beat.clip === "throw" && at > 0 && at < 0.7) hidden = true; // the javelin has left his hand
+        }
+        if (beat.kill && time - beat.impact > 0.5) {
+          this.victory(time - beat.impact, pose, base, out);
+          showing = true;
+        }
+      } else {
+        const at = time - beat.impact;
+        if (beat.kill && at >= 0) {
+          dead = true;
+          Object.assign(base, pose);
+          playClip(DEATH, at, base, pose);
+          fall = Math.max(0, Math.min(1, (at - FALL[0]) / (FALL[1] - FALL[0])));
+          flush = Math.max(flush, 1 - at / 0.4);
+        } else if (at > -0.3 && at < 0.8) {
+          Object.assign(base, pose);
+          if (playClip(REACTIONS[beat.reaction], at, base, out)) {
+            // Mirror dodges so he doesn't always lean the same way; hit harder on a critical.
+            const side = beat.pick % 2 ? 1 : -1;
+            if (beat.reaction === "sidestep" || beat.reaction === "wound") {
+              out.bend *= side;
+              out.hipsX *= side;
+              if (beat.reaction === "wound") out.twist = pose.twist + (out.twist - pose.twist) * side;
+            }
+            if (beat.hit && beat.crit) mix(pose, out, 1.35, out);
+            Object.assign(pose, out);
+          }
+          if (beat.hit && at >= 0) flush = Math.max(flush, 1 - at / 0.35);
+        }
+      }
+    }
+    fig.setFlush(Math.max(0, flush));
+    this.weapon.object.visible = !hidden;
+    fig.setPose(pose);
+
+    // ── Going down: tip the whole body over once the knees have given way ──
+    const tip = fall * fall * (3 - 2 * fall);
+    const backwards = (this.choreo.beats.find((b) => b.kill)?.pick ?? 0) % 2 === 0;
+    fig.body.rotation.x = (backwards ? -1 : 1) * tip * 1.42;
+    fig.body.position.y = tip * 0.06;
+
+    // ── Footwork ──
+    this.stepFeet(time, dt, stance, vx, vz, dead ? 0 : 1);
+    const lift = (f: Foot) => (f.stepping ? Math.sin(Math.min(1, (time - f.t0) / f.dur) * Math.PI) : 0);
+    const stepHeight = 0.07 + run * 0.14;
+    const cos = Math.cos(stance.yaw), sin = Math.sin(stance.yaw);
+    [fig.legL, fig.legR].forEach((leg, i) => {
+      const f = this.feet[i];
+      const dx = f.x - stance.x, dz = f.z - stance.z;
+      const up = lift(f);
+      fig.placeFoot(leg, dx * cos - dz * sin, ANKLE + up * stepHeight, dx * sin + dz * cos, up * 0.35);
+      if (tip > 0) fig.limpLeg(leg, i ? 0.15 : 0.5, i ? 0.3 : 0.9, tip);
+    });
+
+    // ── Two-handed weapons: the left hand finds the shaft; the bow hand is already set by the pose ──
+    if (this.twoHanded && !dead && !showing && this.weapon.object.visible) {
+      fig.root.updateMatrixWorld(true);
+      fig.reachLeft(this.weapon.object.localToWorld(this.tmp.set(0, this.weapon.offhand, 0)));
+    }
+    fig.root.updateMatrixWorld(true);
+    fig.faceShield(stance.yaw, tip);
+    if (fig.cape) {
+      const target = 0.08 + Math.min(0.85, this.speed * 0.17) + Math.sin(time * 2.2 + this.who) * 0.03 - pose.lean * 0.5;
+      this.capeSwing += (target - this.capeSwing) * Math.min(1, dt * 6 + (this.snap ? 1 : 0));
+      fig.setCape(this.capeSwing);
+    }
+    fig.root.updateMatrixWorld(true);
+    this.snap = false;
+  }
+
+  private victory(since: number, pose: Pose, base: Pose, out: Pose) {
+    if (since < 0.5) return;
+    Object.assign(base, pose);
+    if (playClip(VICTORY[this.look.style], since, base, out)) Object.assign(pose, out);
+  }
+
+  /**
+   * Feet stay planted until the body has moved far enough from them, then step, one at a time.
+   * That is what makes circling and lunging read as footwork rather than sliding.
+   */
+  private stepFeet(time: number, dt: number, stance: Stance, vx: number, vz: number, alive: number) {
+    const cos = Math.cos(stance.yaw), sin = Math.sin(stance.yaw);
+    const speed = Math.hypot(vx, vz);
+    const dur = Math.max(0.11, Math.min(0.26, 0.26 - speed * 0.025));
+    const reach = speed > 2 ? 0.42 : 0.2;
+    this.feet.forEach((f, i) => {
+      const [sx, sz] = i === 0 ? STANCE_L : STANCE_R;
+      const ix = stance.x + sx * cos + sz * sin, iz = stance.z - sx * sin + sz * cos;
+      if (this.snap) {
+        f.x = ix;
+        f.z = iz;
+        f.stepping = false;
+        return;
+      }
+      if (f.stepping) {
+        const u = Math.min(1, (time - f.t0) / f.dur);
+        const e = u * u * (3 - 2 * u);
+        f.x = f.fx + (f.tx - f.fx) * e;
+        f.z = f.fz + (f.tz - f.fz) * e;
+        if (u >= 1 || u < 0) f.stepping = false;
+        return;
+      }
+      if (dt <= 0 || !alive) return;
+      const off = Math.hypot(ix - f.x, iz - f.z);
+      const other = this.feet[1 - i];
+      if (off > reach && (!other.stepping || off > 0.8)) {
+        // Step to where the body will be by the time the foot lands.
+        Object.assign(f, { fx: f.x, fz: f.z, tx: ix + vx * dur * 1.3, tz: iz + vz * dur * 1.3, t0: time, dur, stepping: true });
+      }
+    });
+  }
+}
+
+export type { Beat };
