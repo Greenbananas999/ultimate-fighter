@@ -3,11 +3,11 @@
  *   GET  /api/ai/status      → { enabled }
  *   POST /api/ai/commentary  { summary } → { text }
  *   POST /api/ai/scout       { name }    → { warrior, file }
- * The key comes from .env (ANTHROPIC_API_KEY) and stays on this machine.
+ * Uses your installed Claude Code (your plan), or an API key from .env. Nothing leaves this machine except the AI request itself.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { loadEnv, type Plugin } from "vite";
-import { AiError, aiAvailable, commentary, scoutWarrior } from "./ai";
+import { AiError, commentary, pickBackend, scoutWarrior } from "./ai";
 
 function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
@@ -40,9 +40,12 @@ export function aiApi(): Plugin {
       const env = { ...loadEnv(server.config.mode, root, ""), ...process.env };
       server.middlewares.use("/api/ai", async (req, res) => {
         try {
-          if (req.method === "GET" && req.url === "/status") return send(res, 200, { enabled: aiAvailable(env) });
+          if (req.method === "GET" && req.url === "/status") {
+            const backend = pickBackend(env);
+            return send(res, 200, { enabled: backend !== null, backend });
+          }
           if (req.method !== "POST") return send(res, 404, { error: "Not found" });
-          if (!aiAvailable(env)) return send(res, 503, { error: "No API key. Add ANTHROPIC_API_KEY to .env and restart." });
+          if (!pickBackend(env)) return send(res, 503, { error: "AI isn't set up. Install Claude Code (or add ANTHROPIC_API_KEY to .env) and restart." });
           const body = await readBody(req);
           if (req.url === "/commentary") return send(res, 200, { text: await commentary(env, String(body.summary ?? "")) });
           if (req.url === "/scout") return send(res, 200, await scoutWarrior(env, String(body.name ?? ""), root));

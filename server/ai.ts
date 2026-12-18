@@ -1,11 +1,18 @@
 /**
  * Optional AI extras (Milestone 7). Runs ONLY on your computer, inside the
- * `npm run dev` server. The API key is read from `.env` and never reaches the
- * browser. If there is no key, the app hides the AI buttons and works as before.
+ * `npm run dev` server, and never sends credentials to the browser.
+ *
+ * Two ways to reach Claude, picked automatically:
+ *  1. Claude Code (default): runs your installed `claude` command, so it uses
+ *     your Claude plan's usage. No API key needed.
+ *  2. API key: if Claude Code isn't installed but ANTHROPIC_API_KEY is in .env.
+ * Set AI_BACKEND=api or AI_BACKEND=claude-code in .env to force one.
+ * If neither works, the app hides the AI buttons and works as before.
  */
 import Anthropic from "@anthropic-ai/sdk";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { WarriorSchema, type Warrior } from "../src/data/schemas";
 
@@ -18,12 +25,34 @@ const FALLBACK = () => ({
 
 export class AiError extends Error {}
 
-/** True when there is a key in .env / the environment, or an `ant auth login` profile. */
-export function aiAvailable(env: Record<string, string | undefined>): boolean {
-  return !!env.ANTHROPIC_API_KEY || existsSync(join(homedir(), ".config", "anthropic"));
+type Env = Record<string, string | undefined>;
+type Backend = "claude-code" | "api";
+
+const WIN = process.platform === "win32";
+let claudeInstalled: boolean | null = null;
+
+/** Is the `claude` command (Claude Code) installed on this computer? Checked once. */
+function hasClaudeCode(): boolean {
+  if (claudeInstalled === null) {
+    const r = spawnSync("claude", ["--version"], { shell: WIN, encoding: "utf8", timeout: 15000 });
+    claudeInstalled = r.status === 0;
+  }
+  return claudeInstalled;
 }
 
-function client(env: Record<string, string | undefined>) {
+const hasApiKey = (env: Env) => !!env.ANTHROPIC_API_KEY || existsSync(join(homedir(), ".config", "anthropic"));
+
+/** Which way to reach Claude, or null if none is set up. */
+export function pickBackend(env: Env): Backend | null {
+  if (env.AI_BACKEND === "api") return hasApiKey(env) ? "api" : null;
+  if (env.AI_BACKEND === "claude-code") return hasClaudeCode() ? "claude-code" : null;
+  if (hasClaudeCode()) return "claude-code";
+  return hasApiKey(env) ? "api" : null;
+}
+
+export const aiAvailable = (env: Env) => pickBackend(env) !== null;
+
+function client(env: Env) {
   return new Anthropic(env.ANTHROPIC_API_KEY ? { apiKey: env.ANTHROPIC_API_KEY } : {});
 }
 
@@ -45,6 +74,77 @@ function textOf(content: Anthropic.Beta.BetaContentBlock[]): string {
     .join("");
 }
 
+/**
+ * Ask Claude Code in print mode. The prompt goes in on stdin (no shell quoting
+ * problems on Windows). It runs in an empty temp folder, with only the web tools
+ * allowed when `web` is true. Your API key is removed from its environment so it
+ * uses your Claude plan login.
+ */
+function askClaudeCode(system: string, prompt: string, web: boolean): Promise<string> {
+  const dir = mkdtempSync(join(tmpdir(), "clash-ai-"));
+  const args = ["-p", "--output-format", "json", "--no-session-persistence", "--strict-mcp-config"];
+  args.push(...(web ? ["--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"] : ["--tools", "WebSearch"]));
+  const env = { ...process.env };
+  delete env.ANTHROPIC_API_KEY;
+
+  return new Promise((resolve, reject) => {
+    const child = spawn("claude", args, { cwd: dir, env, shell: WIN });
+    let out = "";
+    let err = "";
+    const timer = setTimeout(() => child.kill(), 5 * 60_000);
+    child.stdout.on("data", (c) => (out += c));
+    child.stderr.on("data", (c) => (err += c));
+    child.on("error", (e) => reject(new AiError(`Couldn't start Claude Code: ${e.message}`)));
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      rmSync(dir, { recursive: true, force: true });
+      let j: { result?: string; is_error?: boolean } = {};
+      try {
+        j = JSON.parse(out);
+      } catch {
+        /* handled below */
+      }
+      if (j.is_error || code !== 0 || typeof j.result !== "string") {
+        const why = (j.result || err || out || `exit code ${code}`).trim().slice(0, 300);
+        return reject(new AiError(`Claude Code failed: ${why}. Try running \`claude\` once in a terminal to check you're logged in.`));
+      }
+      resolve(j.result);
+    });
+    child.stdin.end(`${system}\n\n---\n\n${prompt}`);
+  });
+}
+
+/** Ask through the API with a key. Handles long web-search turns (pause_turn). */
+async function askApi(env: Env, system: string, prompt: string, web: boolean): Promise<string> {
+  const ai = client(env);
+  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: prompt }];
+  for (let step = 0; step < 4; step++) {
+    const res = await ai.beta.messages.create({
+      model: MODEL,
+      max_tokens: web ? 16000 : 4000,
+      ...FALLBACK(),
+      output_config: { effort: web ? "medium" : "low" },
+      system,
+      ...(web ? { tools: [{ type: "web_search_20260318" as const, name: "web_search" as const, max_uses: 5 }] } : {}),
+      messages,
+    });
+    if (res.stop_reason === "refusal") throw new AiError("The model declined this request.");
+    if (res.stop_reason !== "pause_turn") return textOf(res.content);
+    messages.push({ role: "assistant", content: res.content });
+  }
+  throw new AiError("The research took too many steps. Try again.");
+}
+
+async function ask(env: Env, system: string, prompt: string, web: boolean): Promise<string> {
+  const backend = pickBackend(env);
+  if (!backend) throw new AiError("AI isn't set up. Install Claude Code, or add ANTHROPIC_API_KEY to .env.");
+  try {
+    return backend === "claude-code" ? await askClaudeCode(system, prompt, web) : await askApi(env, system, prompt, web);
+  } catch (err) {
+    throw friendly(err);
+  }
+}
+
 // ---------------------------------------------------------------- commentary
 
 const COMMENTARY_SYSTEM = `You are the ringside commentator for "Clash of Ages", a historical combat simulator.
@@ -54,30 +154,17 @@ Write two parts, in plain text with no Markdown headings:
 2. WHY IT WENT THIS WAY: 2-4 short sentences explaining the overall win rate using the stats given (armor, reach, weapons, stamina, kills by weapon).
 Use only facts present in the input. Keep it fun but historically grounded.`;
 
-export async function commentary(env: Record<string, string | undefined>, summary: string): Promise<string> {
+export async function commentary(env: Env, summary: string): Promise<string> {
   if (!summary.trim()) throw new AiError("Nothing to comment on.");
-  try {
-    const res = await client(env).beta.messages.create({
-      model: MODEL,
-      max_tokens: 4000,
-      ...FALLBACK(),
-      output_config: { effort: "low" },
-      system: COMMENTARY_SYSTEM,
-      messages: [{ role: "user", content: summary.slice(0, 15000) }],
-    });
-    if (res.stop_reason === "refusal") throw new AiError("The model declined to write commentary for this fight.");
-    const text = textOf(res.content).trim();
-    if (!text) throw new AiError("The model returned no commentary.");
-    return text;
-  } catch (err) {
-    throw friendly(err);
-  }
+  const text = (await ask(env, COMMENTARY_SYSTEM, summary.slice(0, 15000), false)).trim();
+  if (!text) throw new AiError("The model returned no commentary.");
+  return text;
 }
 
 // ---------------------------------------------------------------- scouting
 
 const SCOUT_SYSTEM = `You research historical warrior types for "Clash of Ages", a combat simulator, and turn them into one JSON data file.
-Use the web_search tool to check the warrior's real arms, armor, training and battle record (2-5 searches is plenty).
+Use web search to check the warrior's real arms, armor, training and battle record (2-5 searches is plenty).
 Then reply with ONLY one JSON object in a \`\`\`json code block, matching the rules and example below exactly.
 
 Rules:
@@ -126,51 +213,25 @@ export interface ScoutResult {
 }
 
 /** Research a warrior on the web, validate it, and save data/warriors/<id>.json. */
-export async function scoutWarrior(env: Record<string, string | undefined>, name: string, root: string): Promise<ScoutResult> {
+export async function scoutWarrior(env: Env, name: string, root: string): Promise<ScoutResult> {
   const clean = name.replace(/[^\p{L}\p{N} '()-]/gu, "").trim().slice(0, 60);
   if (clean.length < 3) throw new AiError("Type a warrior name, e.g. Persian Immortal.");
   const dir = join(root, "data", "warriors");
   const roster = existingRoster(dir);
 
-  const messages: Anthropic.Beta.BetaMessageParam[] = [
-    {
-      role: "user",
-      content: `Warrior to add: ${clean}\n\nIds already taken: ${roster.ids.join(", ")}\n\nExisting warriors for scale:\n${roster.summary}\n\nExample file:\n\`\`\`json\n${roster.example}\n\`\`\``,
-    },
-  ];
+  const prompt = `Warrior to add: ${clean}\n\nIds already taken: ${roster.ids.join(", ")}\n\nExisting warriors for scale:\n${roster.summary}\n\nExample file:\n\`\`\`json\n${roster.example}\n\`\`\``;
 
-  try {
-    const ai = client(env);
-    // At most 6 requests: research (with pause_turn continues) plus one repair round.
-    for (let step = 0, repairs = 0; step < 6; step++) {
-      const res = await ai.beta.messages.create({
-        model: MODEL,
-        max_tokens: 16000,
-        ...FALLBACK(),
-        output_config: { effort: "medium" },
-        system: SCOUT_SYSTEM,
-        tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 5 }],
-        messages,
-      });
-      if (res.stop_reason === "refusal") throw new AiError("The model declined to research that warrior.");
-      messages.push({ role: "assistant", content: res.content });
-      if (res.stop_reason === "pause_turn") continue; // long search turn: send it back to carry on
-
-      const { warrior, problems } = check(textOf(res.content), roster.ids);
-      if (warrior) {
-        const file = join(dir, `${warrior.id}.json`);
-        if (existsSync(file)) throw new AiError(`data/warriors/${warrior.id}.json already exists.`);
-        writeFileSync(file, JSON.stringify({ ...warrior, addedBy: "ai-scout" }, null, 2) + "\n");
-        return { warrior, file: `data/warriors/${warrior.id}.json` };
-      }
-      if (repairs++ >= 1) throw new AiError(`The scouted file didn't pass validation: ${problems.slice(0, 3).join("; ")}`);
-      messages.push({
-        role: "user",
-        content: `That file failed validation:\n- ${problems.join("\n- ")}\nReply with the corrected JSON only, in a \`\`\`json block. No more searching needed.`,
-      });
-    }
-    throw new AiError("Scouting took too many steps. Try again.");
-  } catch (err) {
-    throw friendly(err);
+  let reply = await ask(env, SCOUT_SYSTEM, prompt, true);
+  let { warrior, problems } = check(reply, roster.ids);
+  if (!warrior) {
+    // One repair round: show the model its own file and what was wrong with it.
+    const fix = `${prompt}\n\nYour previous file:\n${reply.slice(-8000)}\n\nIt failed validation:\n- ${problems.join("\n- ")}\nReply with the corrected JSON only, in a \`\`\`json block. No more searching needed.`;
+    reply = await ask(env, SCOUT_SYSTEM, fix, false);
+    ({ warrior, problems } = check(reply, roster.ids));
   }
+  if (!warrior) throw new AiError(`The scouted file didn't pass validation: ${problems.slice(0, 3).join("; ")}`);
+  const file = join(dir, `${warrior.id}.json`);
+  if (existsSync(file)) throw new AiError(`data/warriors/${warrior.id}.json already exists.`);
+  writeFileSync(file, JSON.stringify({ ...warrior, addedBy: "ai-scout" }, null, 2) + "\n");
+  return { warrior, file: `data/warriors/${warrior.id}.json` };
 }

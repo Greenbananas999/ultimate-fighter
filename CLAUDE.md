@@ -1,6 +1,6 @@
 # Clash of Ages — project conventions
 
-A fun historical warrior/army battle simulator. Vite + TypeScript, no backend except the optional AI routes in `server/` (run inside `npm run dev`; key in `.env`, never in `src/`). See `HANDOFF.md` for the full plan and milestones.
+A fun historical warrior/army battle simulator. Vite + TypeScript, no backend except the optional AI routes in `server/` (run inside `npm run dev`; they call the local `claude` CLI, or an API key from `.env` that never goes in `src/`). See `HANDOFF.md` for the full plan and milestones.
 
 ## Commands
 - `npm run dev` — run the app locally
