@@ -1,0 +1,96 @@
+{
+  "id": "hannibal-carthage",
+  "name": "Hannibal's Carthaginian Army",
+  "general": { "name": "Hannibal Barca", "leadership": 97, "tactics": 99 },
+  "era": "Late 3rd century BC (Second Punic War)",
+  "regiments": [
+    {
+      "type": "infantry",
+      "name": "Libyan Veterans (left)",
+      "count": 4000,
+      "attack": 75, "defense": 75, "charge": 35,
+      "speed": 40, "morale": 88,
+      "ranged": null
+    },
+    {
+      "type": "infantry",
+      "name": "Libyan Veterans (right)",
+      "count": 4000,
+      "attack": 75, "defense": 75, "charge": 35,
+      "speed": 40, "morale": 88,
+      "ranged": null
+    },
+    {
+      "type": "infantry",
+      "name": "Gallic Swordsmen (Boii)",
+      "count": 5000,
+      "attack": 72, "defense": 45, "charge": 60,
+      "speed": 45, "morale": 60,
+      "ranged": null
+    },
+    {
+      "type": "infantry",
+      "name": "Gallic Swordsmen (Insubres)",
+      "count": 5000,
+      "attack": 72, "defense": 45, "charge": 60,
+      "speed": 45, "morale": 60,
+      "ranged": null
+    },
+    {
+      "type": "infantry",
+      "name": "Iberian & Celtiberian Infantry",
+      "count": 6000,
+      "attack": 68, "defense": 60, "charge": 45,
+      "speed": 45, "morale": 72,
+      "ranged": null
+    },
+    {
+      "type": "skirmisher",
+      "name": "Balearic Slingers",
+      "count": 2000,
+      "attack": 25, "defense": 20, "charge": 5,
+      "speed": 60, "morale": 55,
+      "ranged": { "range": 150, "damage": 35, "ammo": 25 }
+    },
+    {
+      "type": "skirmisher",
+      "name": "Javelin Skirmishers",
+      "count": 6000,
+      "attack": 35, "defense": 25, "charge": 15,
+      "speed": 60, "morale": 50,
+      "ranged": { "range": 30, "damage": 30, "ammo": 6 }
+    },
+    {
+      "type": "cavalry",
+      "name": "Iberian Heavy Cavalry",
+      "count": 2000,
+      "attack": 72, "defense": 60, "charge": 85,
+      "speed": 70, "morale": 82,
+      "ranged": null
+    },
+    {
+      "type": "cavalry",
+      "name": "Gallic Heavy Cavalry",
+      "count": 4000,
+      "attack": 70, "defense": 55, "charge": 85,
+      "speed": 70, "morale": 75,
+      "ranged": null
+    },
+    {
+      "type": "cavalry",
+      "name": "Numidian Light Cavalry",
+      "count": 4000,
+      "attack": 55, "defense": 35, "charge": 45,
+      "speed": 90, "morale": 75,
+      "ranged": { "range": 30, "damage": 25, "ammo": 6 }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Cannae",
+    "https://www.ebsco.com/research-starters/military-history-and-science/battle-cannae",
+    "https://warontherocks.com/2025/07/hannibals-double-envelopment-at-cannae/"
+  ],
+  "addedBy": "claude",
+  "notes": "Modelled on Hannibal's army at Cannae (216 BC), about 42,000 men. Ancient figures for the Carthaginian side are unreliable, so sizes are rounded middle estimates. The Libyan veterans are the elite, high-morale core that closed the trap on the flanks. The Gauls hit hard but have little armor and the lowest morale, which suits their role as the center that bent back. Heavy cavalry (Iberian and Gallic, 6,000) has a big charge, and the unarmored Numidians are the fastest unit in the game with javelins for harassment. Elephants are left out because almost none survived to Cannae."
+}

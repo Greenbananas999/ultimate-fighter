@@ -1,0 +1,57 @@
+{
+  "id": "viking-berserker",
+  "name": "Viking Berserker",
+  "era": "9th–11th century AD",
+  "origin": "Scandinavia",
+  "blurb": "A 'bear-shirt' warrior who threw off his mail and charged in a frenzy, biting his shield and ignoring wounds that would drop an ordinary man.",
+  "stats": {
+    "strength": 85,
+    "speed": 70,
+    "endurance": 70,
+    "training": 70,
+    "armor": 15,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Spear (thrown or thrust)",
+      "range": "mid",
+      "damage": 65,
+      "accuracy": 65,
+      "speed": 60,
+      "armorPiercing": 45,
+      "notes": "The most common Viking weapon. Could be thrown on the approach or used to stab."
+    },
+    {
+      "name": "Dane axe",
+      "range": "short",
+      "damage": 85,
+      "accuracy": 60,
+      "speed": 55,
+      "armorPiercing": 55,
+      "notes": "Long two-handed axe. Huge hits that can split shields and helmets, but slow and wild."
+    },
+    {
+      "name": "Double-edged sword",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 65,
+      "speed": 70,
+      "armorPiercing": 35,
+      "notes": "Expensive pattern-welded blade, used one-handed with a round shield."
+    }
+  ],
+  "xFactors": [
+    { "name": "Berserker frenzy", "effect": "attack", "value": 12 },
+    { "name": "Impervious to pain", "effect": "morale", "value": 12 },
+    { "name": "No mail, no caution", "effect": "defense", "value": -8 }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-viking-age/weapons/berserkers",
+    "https://www.nationalgeographic.com/history/article/vikings-fight-warfare-battle-weapons",
+    "https://en.wikipedia.org/wiki/Berserker"
+  ],
+  "addedBy": "claude",
+  "notes": "Confidence is low because, per the Danish National Museum, there is little archaeological evidence for berserkers, and most of what we know comes from sagas. Armor is only 15 because they are described as throwing off their mail and fighting without it; that is the lowest armor in the roster so far. Strength 85 and the frenzy X-factors make them the hardest hitters, but training 70 sits below the professional soldiers (90+) because they were raiders and warband fighters, not drilled troops. The negative defense X-factor reflects reckless all-out attacking."
+}
