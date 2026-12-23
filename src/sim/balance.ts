@@ -577,7 +577,7 @@ export function clashStamina(stamina: number, relief: number): number {
   return (180 + stamina * 5) * (0.75 + relief / 200);
 }
 /** Horses blow quickly in a mounted fight: they tire this many times faster. */
-export const HORSE_TIRES = 1.8;
+export const HORSE_TIRES = 1.2;
 /** Seconds to go from fresh to spent when running, marching, or loading and firing. */
 export const RUN_STAMINA = 500;
 export const MARCH_STAMINA = 5000;

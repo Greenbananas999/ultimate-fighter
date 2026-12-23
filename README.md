@@ -42,7 +42,6 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Three.js battlefield (`src/render/battleScene.ts`): one capsule per 10 men in InstancedMeshes, mounted troops as horse-and-rider capsules, banners (gold for the general), cosmetic hills, arrows in flight, corpses left on the field, routing regiments scatter.
 - HUD: pause/1×/2×/4×/8×, replay, army strength bars, live regiment cards with morale and state, kill feed, end-of-battle summary.
 - Headless: `npx tsx scripts/battle.ts <army> <army> [runs] [--log]`.
-- Known balance: Caesar's legions currently beat Alexander about 19 times in 20. All numbers are in `src/sim/balance.ts`.
 
 **Battle visuals pass — realistic first, with a little drama**
 - Soldiers are low-poly men with heads, shields and weapons (swordsmen, spearmen, bowmen, horse and rider) instead of plain capsules, lit by a low warm sun with real shadows, on a meadow ringed by woods under a hazy sky. Shadows switch themselves off on slow computers.
@@ -63,8 +62,19 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - It uses the same AI setup as the other extras (see "How the AI is reached"). Each battle asks twice, once per general. "Same plans, new luck" asks for nothing new. `GENERAL_EFFORT` in `server/ai.ts` sets how hard they think.
 - New battlefields: open plain, hills, river, woods, or all three, laid out fresh each time (`src/sim/field.ts`). High ground hits harder, climbing and wading are slow, fords are shallow, and woods ruin pikes and cavalry but shelter skirmishers. The numbers are in `src/sim/balance.ts` under BATTLEFIELD.
 
+**Battle rhythm — how men really fought**
+- Hand-to-hand fighting comes in bursts. Two lines clash, then draw apart a few metres to catch their breath, throw javelins and shout, then go in again. Within the front ranks only about a third of the men press forward at any moment; the rest guard themselves.
+- Every regiment tires: running, fighting and climbing wear it out, standing still brings some of it back. Tired men fight worse and break sooner. The blue bar on each card shows the energy left.
+- Armies trained for it (the Roman legions above all) swap a tired regiment for a fresh one behind it in mid-battle.
+- The dead stay where they fell, and fighting over them slows and disorders both sides. The wounded limp to the rear. The end screen counts the dead apart from everyone out of action.
+- Most of the killing now happens when a side runs, as it did in real battles. When enough of an army has broken, the rest leave the field and are chased.
+- Each regiment has four combat stats (0 to 100): **stamina**, **aggression**, **relief** (swapping tired for fresh) and **grit** (how much loss it takes before it shakes). They sit in a `combat` block in the army file. "Based on" says whether they rest on the unit's own record, on its people or army, or only on its type; hover a unit's name for the evidence.
+- `npm run history` fights many battles and prints the results beside the historical record. The ancient battles land close (winners lose about 5 to 10% dead, losers 11 to 18%). Monmouth is far too bloody, because the simulator always fights to a decision.
+- "Run 100 battles" now shares the work between processor cores, and there is a 16× speed.
+- The rules are in `src/sim/rhythm.ts`; the numbers are in `src/sim/balance.ts` under "The rhythm of close combat". The history behind them: https://claude.ai/artifact/S7RmmCZD6Wo9nau6xC6GSC
+
 **Troop movement — real speeds, real drill**
-- At 1× units move at real speeds: foot walks at about 1.2 metres a second, horse trots at about 3.7, and both go 1.8 times faster for the last rush. The two lines take a few minutes to meet, so use 2× or 4× for the approach. Battles can last up to 40 minutes.
+- At 1× units move at real speeds: foot walks at about 1.2 metres a second, horse trots at about 3.7, and both go 1.8 times faster for the last rush. The two lines take a few minutes to meet, so use 2× or 4× for the approach. Most battles last 15 to 25 minutes, and none longer than 90.
 - Every unit has three formation stats (0 to 100): **turning** (how smartly it wheels as one block), **flexibility** (how well it splits into smaller blocks) and **cohesion** (how well it keeps ranks and recovers from a scramble). They sit in a `formation` block in the army file; leave it out and the unit gets typical values for its type. The army select screen lists them.
 - A regiment turns like a gate, and the man on the outer end never goes faster than marching pace. Flexible units make big turns in pieces: blocks march to the new line one after another. The phalanx can't, so it is slow to turn.
 - Men can face about on the spot, but the unit is disordered for a while, and fights worse. The same goes for a unit caught halfway through changing front.

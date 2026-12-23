@@ -120,6 +120,8 @@ export interface Reg {
   /** Speed right now, after the ground has had its say (info.speed is the normal one). */
   speed: number;
   lastLogged: number;
+  /** The last charge the battle log mentioned, so it isn't repeated every time they start another rush. */
+  toldCharge: { target: number; t: number };
   // ── Gunpowder troops only (see line.ts) ──
   drill: number;
   volleys: number;
@@ -191,6 +193,7 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
       ridingOff: false,
       pressed: false,
       lastLogged: -1,
+      toldCharge: { target: -1, t: 0 },
       speed: B.regimentSpeed(data.type, data.speed),
       drill: data.drill ?? B.DEFAULT_DRILL,
       volleys: 0,
@@ -564,7 +567,10 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       }
       const lined = Math.abs(angleDiff(Math.atan2(next.x - r.x, next.z - r.z), r.facing)) < 0.7;
       const charging = d < B.chargeDistance(r.data.type) && lined;
-      if (charging && r.state !== "charging" && target.i !== r.lastLogged) log(t, r.info.side, "charge", `${r.info.name} CHARGE ${target.info.name}!`);
+      if (charging && r.state !== "charging" && target.i !== r.lastLogged && (target.i !== r.toldCharge.target || t - r.toldCharge.t > 60)) {
+        r.toldCharge = { target: target.i, t };
+        log(t, r.info.side, "charge", `${r.info.name} CHARGE ${target.info.name}!`);
+      }
       r.state = charging ? "charging" : "moving";
       const pace = charging ? B.CHARGE_SPEED : isFormedFoot(r) ? dressing(r, friends) : 1;
       marchTo(r, next.x, next.z, dt, pace);
