@@ -17,7 +17,8 @@
       "charge": 95,
       "speed": 80,
       "morale": 92,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 85, "flexibility": 80, "cohesion": 90 }
     },
     {
       "type": "infantry",
@@ -28,7 +29,8 @@
       "charge": 45,
       "speed": 50,
       "morale": 90,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 70, "flexibility": 55, "cohesion": 88 }
     },
     {
       "type": "spear",
@@ -39,7 +41,8 @@
       "charge": 30,
       "speed": 35,
       "morale": 82,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 }
     },
     {
       "type": "spear",
@@ -50,7 +53,8 @@
       "charge": 30,
       "speed": 35,
       "morale": 82,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 }
     },
     {
       "type": "spear",
@@ -61,7 +65,8 @@
       "charge": 30,
       "speed": 35,
       "morale": 82,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 }
     },
     {
       "type": "spear",
@@ -72,7 +77,8 @@
       "charge": 30,
       "speed": 35,
       "morale": 82,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 }
     },
     {
       "type": "cavalry",
@@ -83,7 +89,8 @@
       "charge": 85,
       "speed": 78,
       "morale": 85,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 82, "flexibility": 80, "cohesion": 82 }
     },
     {
       "type": "cavalry",
@@ -94,7 +101,8 @@
       "charge": 75,
       "speed": 75,
       "morale": 70,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 75, "flexibility": 70, "cohesion": 72 }
     },
     {
       "type": "cavalry",
@@ -105,7 +113,8 @@
       "charge": 70,
       "speed": 90,
       "morale": 75,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 88, "flexibility": 85, "cohesion": 70 }
     },
     {
       "type": "spear",
@@ -116,7 +125,8 @@
       "charge": 35,
       "speed": 35,
       "morale": 65,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 35, "flexibility": 15, "cohesion": 70 }
     },
     {
       "type": "spear",
@@ -127,7 +137,8 @@
       "charge": 35,
       "speed": 35,
       "morale": 70,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 35, "flexibility": 15, "cohesion": 70 }
     },
     {
       "type": "skirmisher",
@@ -142,7 +153,8 @@
         "range": 35,
         "damage": 40,
         "ammo": 6
-      }
+      },
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
     },
     {
       "type": "archer",
@@ -157,7 +169,8 @@
         "range": 180,
         "damage": 40,
         "ammo": 25
-      }
+      },
+      "formation": { "turning": 70, "flexibility": 60, "cohesion": 60 }
     },
     {
       "type": "skirmisher",
@@ -172,7 +185,8 @@
         "range": 35,
         "damage": 35,
         "ammo": 6
-      }
+      },
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
     }
   ],
   "confidence": "medium",

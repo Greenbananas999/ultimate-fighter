@@ -2,6 +2,7 @@ import type { Army } from "../../data/schemas";
 import type { BattleOdds } from "../../sim/battleBatch";
 import type { OddsMessage, OddsRequest } from "../../sim/battleWorker";
 import { el } from "../dom";
+import { unitTable } from "./units";
 
 export interface BattlePick { a: Army | null; b: Army | null }
 
@@ -44,6 +45,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
   const fight = el("button", { class: "mode run big" }, el("strong", {}, "⚔ DEPLOY ARMIES"));
   const oddsBtn = el("button", { class: "back" }, "⚄ RUN 100 BATTLES FOR THE ODDS");
   const oddsOut = el("div", { class: "odds" });
+  const units = el("div", { class: "unit-tables" });
   const cards = new Map<string, HTMLElement>();
 
   const refresh = () => {
@@ -55,6 +57,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     }
     fight.disabled = oddsBtn.disabled = !(pick.a && pick.b);
     oddsOut.replaceChildren();
+    units.replaceChildren(...[pick.a, pick.b].filter((x) => x !== null).map(unitTable));
   };
   for (const army of armies) {
     const c = armyCard(army);
@@ -103,6 +106,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     oddsBtn,
     oddsOut,
     fight,
+    units,
   );
   refresh();
 }

@@ -3,10 +3,11 @@
  * Pure and deterministic: same armies + seed => same battle.
  * The 3D view only replays the snapshots; it never decides anything.
  */
-import type { Army, Firearm, Regiment } from "../data/schemas";
+import type { Army, Firearm, FormationStats, Regiment } from "../data/schemas";
 import * as B from "./balance";
 import { formationFor } from "./formation";
-import { actLine, gunLoss, isSquare, LINE_CONTACT_GAP, lineAngle, reload, smokeAfter } from "./line";
+import { actLine, gunLoss, isSquare, lineAngle, reload, smokeAfter } from "./line";
+import { angleDiff, approach, breakReform, dressing, isFoot, isPressed, isStanding, keepApart, marchTo, nearestFront, pushAndGive, stepReform, touches, turnTo, wayPast, type Reform } from "./march";
 import { between, makeRng, type Rng } from "./rng";
 
 export type Side = 0 | 1;
@@ -22,6 +23,10 @@ export interface RegimentInfo {
   weapon?: Firearm;
   start: number;
   startMorale: number;
+  /** Marching speed, units per second. */
+  speed: number;
+  /** How it moves as a body: turning, flexibility, cohesion. */
+  formation: FormationStats;
   width: number;
   depth: number;
   /** Men who can fight at once (the front ranks). */
@@ -30,7 +35,7 @@ export interface RegimentInfo {
 }
 
 /** Numbers stored per regiment per snapshot, in this order. */
-export const SNAP_FIELDS = 8; // x, z, facing, alive, morale, stateCode, targetIndex, volleysFired
+export const SNAP_FIELDS = 11; // x, z, facing, alive, morale, stateCode, targetIndex, volleysFired, reformDone (0 = not changing front), reformTurn, disorder
 export interface BattleEvent {
   t: number;
   side: Side;
@@ -66,7 +71,23 @@ export interface Reg {
   ammo: number;
   volleyCooldown: number;
   chargeTimer: number;
-  lockedFacing: boolean;
+  /** Seconds spent so far turning about to face the other way. */
+  aboutFace: number;
+  form: FormationStats;
+  /** Set while the unit is changing front in pieces. */
+  reform: Reform | null;
+  /** 0 = neat ranks, 1 = a crowd. */
+  disorder: number;
+  /** Current gait: 1 = marching speed, CHARGE_SPEED = flat out. */
+  pace: number;
+  /** Did it march this step? (A unit that stops has to step off again from slow.) */
+  marched: boolean;
+  /** Seconds since it last marched. */
+  still: number;
+  /** An enemy is close: no splitting up to change front. */
+  pressed: boolean;
+  /** Horse archers: riding away to come round again. */
+  ridingOff: boolean;
   speed: number;
   lastLogged: number;
   // ── Gunpowder troops only (see line.ts) ──
@@ -92,7 +113,7 @@ export const isRanged = (r: Reg) =>
 
 const isGun = (r: Reg) => r.data.type === "artillery" && !!r.data.ranged?.weapon;
 /** Steady foot soldiers: the kind horsemen think twice about riding straight into. */
-const isFormedFoot = (r: Reg) => r.data.type === "infantry" || r.data.type === "spear" || r.data.type === "line";
+const isFormedFoot = isFoot;
 /** A line that is busy shooting and not (yet) in square is fair game for cavalry. */
 const isOpenLine = (r: Reg, t: number) => r.data.type === "line" && !isSquare(r, t) && (r.state === "shooting" || r.state === "square");
 
@@ -103,9 +124,10 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
   const general = army.regiments.reduce((best, r, i) => (r.morale > army.regiments[best].morale ? i : best), 0);
   const regs = army.regiments.map((data, k): Reg => {
     const f = formationFor(data);
+    const form = data.formation ?? B.FORMATION_DEFAULTS[data.type];
     return {
       i: startIndex + k,
-      info: { side, name: data.name, type: data.type, weapon: data.ranged?.weapon, start: data.count, startMorale: data.morale, width: f.width, depth: f.depth, frontage: f.cols * B.MEN_PER_CAPSULE * B.FIGHTING_RANKS, isGeneral: k === general },
+      info: { side, name: data.name, type: data.type, weapon: data.ranged?.weapon, start: data.count, startMorale: data.morale, speed: B.regimentSpeed(data.type, data.speed), formation: form, width: f.width, depth: f.depth, frontage: f.cols * B.MEN_PER_CAPSULE * B.FIGHTING_RANKS, isGeneral: k === general },
       data,
       x: 0,
       z: baseZ,
@@ -117,7 +139,15 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
       ammo: data.ranged?.ammo ?? 0,
       volleyCooldown: 0,
       chargeTimer: 0,
-      lockedFacing: false,
+      aboutFace: 0,
+      form,
+      reform: null,
+      disorder: 0,
+      pace: 0.5,
+      marched: false,
+      still: 0,
+      ridingOff: false,
+      pressed: false,
       lastLogged: -1,
       speed: B.regimentSpeed(data.type, data.speed),
       drill: data.drill ?? B.DEFAULT_DRILL,
@@ -163,28 +193,6 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
   return regs;
 }
 
-/** Are these two regiments touching? Rough box test in each regiment's own frame. */
-function inContact(a: Reg, b: Reg): boolean {
-  const thin = a.data.type === "line" || b.data.type === "line";
-  const test = (p: Reg, q: Reg) => {
-    const dx = q.x - p.x;
-    const dz = q.z - p.z;
-    const s = Math.sin(p.facing);
-    const c = Math.cos(p.facing);
-    const lx = dx * c - dz * s; // sideways
-    const lz = dx * s + dz * c; // forwards
-    if (thin) {
-      // A long thin line is badly described by a circle, so use its real outline as seen from p.
-      const turn = q.facing - p.facing, ts = Math.abs(Math.sin(turn)), tc = Math.abs(Math.cos(turn));
-      const halfW = (tc * q.info.width + ts * q.info.depth) / 2, halfD = (ts * q.info.width + tc * q.info.depth) / 2;
-      return Math.abs(lx) < p.info.width / 2 + halfW && Math.abs(lz) < p.info.depth / 2 + halfD + LINE_CONTACT_GAP;
-    }
-    const r = (q.info.width + q.info.depth) / 4;
-    return Math.abs(lx) < p.info.width / 2 + r * 0.8 && Math.abs(lz) < p.info.depth / 2 + r * 0.6 + 2;
-  };
-  return test(a, b) || test(b, a);
-}
-
 /** Where is the attacker relative to the defender's facing? */
 export function attackAngle(attacker: Reg, defender: Reg): "front" | "flank" | "rear" {
   if (defender.data.type === "line") return lineAngle(attacker, defender);
@@ -193,6 +201,13 @@ export function attackAngle(attacker: Reg, defender: Reg): "front" | "flank" | "
   const len = Math.hypot(vx, vz) || 1;
   const cos = (vx * Math.sin(defender.facing) + vz * Math.cos(defender.facing)) / len;
   return cos > 0.5 ? "front" : cos > -0.4 ? "flank" : "rear";
+}
+
+/** Turn towards a target. True once it is inside the firing arc. */
+export function aim(r: Reg, target: Reg, dt: number): boolean {
+  const way = Math.atan2(target.x - r.x, target.z - r.z);
+  turnTo(r, way, dt);
+  return Math.abs(angleDiff(way, r.facing)) < B.FIRING_ARC;
 }
 
 /** How attractive is an enemy as a target? Lower is better. */
@@ -247,7 +262,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
     if (!record) return;
     const s = new Float32Array(regs.length * B_SNAP);
     regs.forEach((r, k) => {
-      s.set([r.x, r.z, r.facing, r.alive, r.morale, STATE_CODES.indexOf(r.state), r.target, r.volleys], k * B_SNAP);
+      s.set([r.x, r.z, r.facing, r.alive, r.morale, STATE_CODES.indexOf(r.state), r.target, r.volleys, r.reform?.done ?? 0, r.reform?.turn ?? 0, r.disorder], k * B_SNAP);
     });
     snapshots.push(s);
   };
@@ -273,7 +288,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       for (let b = a + 1; b < regs.length; b++) {
         const ra = regs[a], rb = regs[b];
         if (ra.info.side === rb.info.side || !onField(ra) || !onField(rb)) continue;
-        if (inContact(ra, rb)) {
+        if (touches(ra, rb)) {
           contacts.get(ra)!.push(rb);
           contacts.get(rb)!.push(ra);
         }
@@ -286,8 +301,13 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       r.smoke = Math.max(0, r.smoke - B.SMOKE_CLEARS * dt);
       r.volleyCooldown = Math.max(0, r.volleyCooldown - dt);
       r.chargeTimer = Math.max(0, r.chargeTimer - dt);
+      r.disorder = Math.max(0, r.disorder - B.reorderRate(r.form.cohesion) * dt);
+      r.still = r.marched ? 0 : r.still + dt;
+      if (!r.marched) r.pace = 0.5;
+      r.marched = false;
 
       if (r.state === "routing") {
+        r.reform = null;
         // Run directly away from the nearest enemy.
         const foes = enemiesOf(r).filter(active);
         const near = foes.sort((p, q) => dist(r, p) - dist(r, q))[0];
@@ -298,19 +318,20 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
           az = (r.z - near.z) / d;
         }
         const sp = r.speed * B.ROUT_SPEED * dt;
-        r.x += ax * sp;
-        r.z += az * sp;
-        r.facing = Math.atan2(ax, az);
+        // Swerve rather than spin: a fleeing crowd still has to turn round.
+        const turn = angleDiff(Math.atan2(ax, az), r.facing);
+        r.facing = Math.abs(turn) > B.ABOUT_FACE_ANGLE ? Math.atan2(ax, az) : r.facing + Math.max(-B.MAX_TURN_RATE * dt, Math.min(B.MAX_TURN_RATE * dt, turn));
+        r.x += Math.sin(r.facing) * sp;
+        r.z += Math.cos(r.facing) * sp;
         r.target = -1;
         if (Math.abs(r.x) > B.FIELD_HALF_WIDTH || Math.abs(r.z) > B.FIELD_HALF_DEPTH) r.state = "fled";
         continue;
       }
 
       if (touching.length) {
+        if (r.reform) breakReform(r);
         if (r.state !== "engaged") {
           const main = touching.sort((p, q) => dist(r, p) - dist(r, q))[0];
-          if (!r.lockedFacing) r.facing = Math.atan2(main.x - r.x, main.z - r.z);
-          r.lockedFacing = true;
           r.target = main.i;
           if (r.state === "charging") r.chargeTimer = B.CHARGE_BONUS_SECONDS;
           if (main.i !== r.lastLogged) {
@@ -319,33 +340,46 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
           }
           r.state = "engaged";
         }
+        // Square up to a single opponent. With enemies on two sides there is no turning to face them all.
+        if (touching.length === 1 && r.squareAt < 0) {
+          const foe = touching[0], p = nearestFront(r, foe);
+          turnTo(r, Math.atan2(p.x - r.x, p.z - r.z), dt, 1, "melee");
+        }
         continue;
       }
-      r.lockedFacing = false;
+
+      if (r.reform) {
+        r.state = "moving"; // busy changing front: nobody shoots or charges until the line is formed
+        stepReform(r, dt);
+        continue;
+      }
 
       const foes = enemiesOf(r).filter((f) => f.state !== "fled");
       if (!foes.length) {
         r.state = "idle";
         continue;
       }
+      r.pressed = isPressed(r, foes);
       const nearest = [...foes].sort((p, q) => dist(r, p) - dist(r, q))[0];
 
       // Light troops back off from approaching melee troops.
       const nearestFoot = isFormedFoot(nearest) && !isOpenLine(nearest, t);
+      // With no foot of their own left (or, like the Mongols, none to begin with) nobody will pin the enemy for them, so they go in.
+      const alone = r.data.type === "cavalry" && !regs.some((f) => f.info.side === r.info.side && active(f) && isFormedFoot(f));
       const evades =
         (isRanged(r) && !isGun(r) && !isRanged(nearest)) ||
         // Horsemen ride clear of an approaching infantry block rather than meet it head-on.
-        (r.data.type === "cavalry" && nearestFoot && nearest.state !== "engaged");
+        (r.data.type === "cavalry" && !alone && nearestFoot && nearest.state !== "engaged");
       if (r.data.type === "line") {
         actLine(r, foes, regs, { t, dt, rng, log, shoot: (target) => fireGuns(r, target) });
         continue;
       }
+      if (r.data.type === "cavalry" && isRanged(r) && active(nearest)) {
+        rideAndShoot(r, nearest);
+        continue;
+      }
       if (evades && active(nearest) && dist(r, nearest) < B.EVADE_DISTANCE + (r.data.type === "cavalry" ? 20 : 0)) {
-        const d = dist(r, nearest) || 1;
-        const flee = r.speed * B.CHARGE_SPEED * dt; // running for it, as fast as a charge
-        r.x += ((r.x - nearest.x) / d) * flee;
-        r.z += ((r.z - nearest.z) / d) * flee;
-        r.z = Math.max(-B.FIELD_HALF_DEPTH + 20, Math.min(B.FIELD_HALF_DEPTH - 20, r.z));
+        rideOff(r, nearest);
         r.state = "moving";
         r.target = nearest.i;
         continue;
@@ -357,24 +391,20 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         // Guns and riflemen don't fire into a melee their own side is part of.
         const mark = foes.filter((f) => active(f) && f.state !== "engaged" && dist(r, f) <= range).sort((p, q) => dist(r, p) - dist(r, q))[0];
         if (mark) {
-          r.facing = Math.atan2(mark.x - r.x, mark.z - r.z);
+          const aimed = aim(r, mark, dt);
           r.target = mark.i;
-          if (r.volleyCooldown === 0) fireGuns(r, mark);
+          if (aimed && r.volleyCooldown === 0) fireGuns(r, mark);
         }
         if (isRanged(r) && (mark || isGun(r))) {
           r.state = mark ? "shooting" : "idle"; // guns stay put once unlimbered
           continue;
         }
       } else if (r.ammo > 0 && dist(r, nearest) <= range + nearest.info.depth / 2) {
-        r.facing = Math.atan2(nearest.x - r.x, nearest.z - r.z);
+        // Archers stop and turn to shoot; foot with javelins just throw them as they come on.
+        const aimed = !isRanged(r) || aim(r, nearest, dt);
         r.target = nearest.i;
-        if (r.volleyCooldown === 0) {
-          r.volleyCooldown = B.VOLLEY_SECONDS;
-          r.ammo--;
-          const falloff = 1 - 0.4 * (dist(r, nearest) / Math.max(1, range));
-          const defence = 1 - nearest.data.defense / 200;
-          const killed = Math.min(nearest.alive, r.alive * (r.data.ranged!.damage / 100) * B.RANGED_KILL_RATE * falloff * defence * between(rng, 0.7, 1.3));
-          applyLoss(nearest, killed);
+        if (aimed && r.volleyCooldown === 0) {
+          looseVolley(r, nearest);
           if (isRanged(r) && r.ammo % 5 === 0) log(t, r.info.side, "volley", `${r.info.name} loose a volley at ${nearest.info.name}.`);
         }
         if (isRanged(r)) {
@@ -394,24 +424,33 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       // then hits them in the flank or rear (the classic "hammer and anvil").
       // A musket line caught shooting is the exception: go for it before it can form square.
       const isFoot = isFormedFoot(target) && !isOpenLine(target, t);
-      if (r.data.type === "cavalry" && isFoot && target.state !== "engaged" && target.state !== "routing" && dist(r, target) > 40) {
+      if (r.data.type === "cavalry" && !alone && isFoot && target.state !== "engaged" && target.state !== "routing" && dist(r, target) > 40) {
         r.state = "idle";
         continue;
       }
-      let gx = target.x, gz = target.z;
+      let goal = { x: target.x, z: target.z };
+      const friends = regs.filter((f) => f.info.side === r.info.side && active(f));
+      // Skirmishers and evading horse slip through gaps, so only settled troops count as being in the way.
+      const inTheWay = friends.filter((f) => isStanding(f) && f.data.type !== "skirmisher");
       if (r.data.type === "cavalry" && (target.state === "engaged" || isOpenLine(target, t))) {
-        // Swing round to hit the target in the back.
-        gx = target.x - Math.sin(target.facing) * (target.info.depth / 2 + 15);
-        gz = target.z - Math.cos(target.facing) * (target.info.depth / 2 + 15);
+        // Swing round to hit the target in the back, riding round its end rather than through it.
+        goal = { x: target.x - Math.sin(target.facing) * (target.info.depth / 2 + 15), z: target.z - Math.cos(target.facing) * (target.info.depth / 2 + 15) };
+        inTheWay.push(target);
+      } else if (isFormedFoot(r)) goal = approach(r, nearestFront(r, target));
+      const d = Math.hypot(goal.x - r.x, goal.z - r.z) || 1;
+      const next = wayPast(r, goal.x, goal.z, inTheWay, friends);
+      if (!next) {
+        // Friends are fighting in front and there is no way round: stand in reserve behind them.
+        r.state = "idle";
+        turnTo(r, Math.atan2(goal.x - r.x, goal.z - r.z), dt);
+        continue;
       }
-      const d = Math.hypot(gx - r.x, gz - r.z) || 1;
-      const charging = d < B.chargeDistance(r.data.type);
+      const lined = Math.abs(angleDiff(Math.atan2(next.x - r.x, next.z - r.z), r.facing)) < 0.7;
+      const charging = d < B.chargeDistance(r.data.type) && lined;
       if (charging && r.state !== "charging" && target.i !== r.lastLogged) log(t, r.info.side, "charge", `${r.info.name} CHARGE ${target.info.name}!`);
       r.state = charging ? "charging" : "moving";
-      const step = Math.min(d, r.speed * (charging ? B.CHARGE_SPEED : 1) * dt);
-      r.x += ((gx - r.x) / d) * step;
-      r.z += ((gz - r.z) / d) * step;
-      r.facing = Math.atan2(gx - r.x, gz - r.z);
+      const pace = charging ? B.CHARGE_SPEED : isFormedFoot(r) ? dressing(r, friends) : 1;
+      marchTo(r, next.x, next.z, dt, pace);
     }
 
     // ── 3. Melee (simultaneous) ──
@@ -425,13 +464,13 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       const routing = r.state === "routing";
       for (const foe of touching) {
         const angle = attackAngle(r, foe);
-        let power = r.data.attack * B.MATCHUP[r.data.type][foe.data.type] * B.tacticsBonus(armies[r.info.side].general.tactics);
+        let power = r.data.attack * (1 - B.DISORDER_COST * r.disorder) * B.MATCHUP[r.data.type][foe.data.type] * B.tacticsBonus(armies[r.info.side].general.tactics);
         if (r.chargeTimer > 0) power *= 1 + (r.data.charge / 100) * B.CHARGE_POWER * (r.chargeTimer / B.CHARGE_BONUS_SECONDS);
         if (angle === "flank") power *= B.FLANK_DAMAGE;
         if (angle === "rear") power *= B.REAR_DAMAGE;
         if (routing) power *= B.ROUTING_DEFENSE;
         if (isSquare(foe, t) && r.data.type === "cavalry") power *= B.SQUARE_VS_CAVALRY;
-        const defence = foe.data.defense * (foe.state === "routing" ? B.ROUTING_DEFENSE : 1);
+        const defence = foe.data.defense * (1 - B.DISORDER_COST * foe.disorder) * (foe.state === "routing" ? B.ROUTING_DEFENSE : 1);
         const killed = fighters * B.KILL_RATE * dt * (power / (power + defence)) * between(rng, 0.8, 1.2);
         losses.set(foe, (losses.get(foe) ?? 0) + killed);
         dealt.set(r, (dealt.get(r) ?? 0) + killed);
@@ -445,6 +484,12 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       applyLoss(r, l);
       if (l > (dealt.get(r) ?? 0)) r.morale -= B.LOSING_MORALE_PER_SEC * dt;
     }
+    for (const r of regs) {
+      const foe = r.target >= 0 ? regs[r.target] : null;
+      if (r.state !== "engaged" || !foe || foe.state !== "engaged" || (foe.target === r.i && foe.i < r.i)) continue;
+      if ((t + r.i * 1.7) % B.PUSH_EVERY < B.PUSH_SECONDS) pushAndGive(r, foe, dealt.get(r) ?? 0, losses.get(r) ?? 0, dt);
+    }
+    keepApart(regs, dt);
 
     // ── 4. Generals ──
     for (const side of [0, 1] as Side[]) {
@@ -510,6 +555,35 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
     generalFell,
   };
 
+  /** Run or ride away from an enemy, bending along the edge of the field rather than off it. */
+  function rideOff(r: Reg, foe: Reg) {
+    const d = dist(r, foe) || 1;
+    const edge = B.FIELD_HALF_DEPTH - 20, side = B.FIELD_HALF_WIDTH - 20;
+    const x = Math.max(-side, Math.min(side, r.x + ((r.x - foe.x) / d) * 60));
+    const z = Math.max(-edge, Math.min(edge, r.z + ((r.z - foe.z) / d) * 60));
+    marchTo(r, x, z, dt, B.CHARGE_SPEED);
+  }
+  /** Horse archers: ride in shooting, turn away before contact, come round again. */
+  function rideAndShoot(r: Reg, nearest: Reg) {
+    const d = dist(r, nearest);
+    // Enemy horse can catch them, so they turn away from it sooner.
+    if (d < B.RIDE_IN + (nearest.data.type === "cavalry" ? 30 : 0) + nearest.info.depth / 2) r.ridingOff = true;
+    else if (d > B.RIDE_OUT) r.ridingOff = false;
+    r.target = nearest.i;
+    const inRange = d <= r.data.ranged!.range + nearest.info.depth / 2;
+    r.state = inRange ? "shooting" : "moving";
+    if (inRange && r.volleyCooldown === 0) looseVolley(r, nearest); // they shoot forwards riding in and over the shoulder riding off
+    if (r.ridingOff) rideOff(r, nearest);
+    else marchTo(r, nearest.x, nearest.z, dt, inRange ? B.CHARGE_SPEED : 1);
+  }
+  /** One volley of arrows, stones or javelins. */
+  function looseVolley(r: Reg, target: Reg) {
+    r.volleyCooldown = B.VOLLEY_SECONDS;
+    r.ammo--;
+    const falloff = 1 - 0.4 * Math.min(1, dist(r, target) / Math.max(1, r.data.ranged!.range));
+    const defence = 1 - target.data.defense / 200;
+    applyLoss(target, Math.min(target.alive, r.alive * (r.data.ranged!.damage / 100) * B.RANGED_KILL_RATE * falloff * defence * between(rng, 0.7, 1.3)));
+  }
   /** One volley from a gunpowder regiment. */
   function fireGuns(r: Reg, target: Reg) {
     const killed = Math.min(target.alive, gunLoss(r, target, t, rng));

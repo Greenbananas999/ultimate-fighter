@@ -21,6 +21,9 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Time-limit result compares men left standing, which favors bigger armies.
 - Note: the 3D battle scene itself is being improved separately; keep balance changes to `src/sim/balance.ts`, `src/sim/battle.ts` and army data.
 
+- [ ] After the troop movement changes: Clinton beats Washington every time (was about 2 in 3), Hannibal beats Genghis Khan about 17 in 20 (was close), and Hannibal now beats Alexander 4 in 5 (was the other way round). Retune once battle plans have settled.
+- [ ] Foot can chase archers round the field for minutes at the end of a battle without catching them.
+
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
 - [ ] No terrain in battles yet, so no stone walls, trenches or high ground to defend.

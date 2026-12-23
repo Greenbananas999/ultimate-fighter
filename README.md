@@ -55,6 +55,15 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
 
+**Troop movement — real speeds, real drill**
+- At 1× units move at real speeds: foot walks at about 1.2 metres a second, horse trots at about 3.7, and both go 1.8 times faster for the last rush. The two lines take a few minutes to meet, so use 2× or 4× for the approach. Battles can last up to 40 minutes.
+- Every unit has three formation stats (0 to 100): **turning** (how smartly it wheels as one block), **flexibility** (how well it splits into smaller blocks) and **cohesion** (how well it keeps ranks and recovers from a scramble). They sit in a `formation` block in the army file; leave it out and the unit gets typical values for its type. The army select screen lists them.
+- A regiment turns like a gate, and the man on the outer end never goes faster than marching pace. Flexible units make big turns in pieces: blocks march to the new line one after another. The phalanx can't, so it is slow to turn.
+- Men can face about on the spot, but the unit is disordered for a while, and fights worse. The same goes for a unit caught halfway through changing front.
+- The line stays level on the advance, units go round friends who are standing in the way, and the losing side of a melee gives ground a step or two at a time.
+- Horse archers ride in, shoot, and ride off again. Once their arrows are gone they charge.
+- The rules are in `src/sim/march.ts`; the numbers are in `src/sim/balance.ts` under "Moving in formation". The history behind them: https://claude.ai/artifact/CpZCjSnziGYF6sBKRnTRFm
+
 **Cinematic duels — the 1v1 replay staged like a film fight**
 - Fighters are jointed figures (hips, spine, head, two-part arms and legs) instead of capsules. Each warrior gets his own look worked out from the data he already has: colours, armour weight, helmet (Corinthian crest, kabuto, great helm, fur cap, jaguar hood…), shield, cape, beard and weapon models. A warrior file can override any of it with an optional `look` block; new warriors work with no extra effort (`src/render/duelLook.ts`).
 - They fight like people: circling, stepping in to strike and back out of reach, feet that plant and step, lunges, overhead cuts, thrusts, shield bashes, bow draws and javelin throws. The defender parries, blocks with his shield, ducks, sidesteps or leans away on a miss, and staggers on a hit. Tired fighters breathe hard and drop their guard; wounded ones hunch.
