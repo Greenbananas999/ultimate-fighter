@@ -2,7 +2,10 @@ import type { Army } from "../../data/schemas";
 import { simulateBattle, type BattleResult, type RegState } from "../../sim/battle";
 import { BattleScene, regimentAt, SIDE_COLORS } from "../../render/battleScene";
 import { BATTLE_TICK } from "../../sim/balance";
+import type { Field } from "../../sim/field";
 import { el } from "../dom";
+import type { Plans } from "./council";
+import { showPlans } from "./plans";
 
 const STATE_LABEL: Record<RegState, string> = {
   idle: "HOLDING", moving: "ADVANCING", charging: "CHARGING!", engaged: "ENGAGED", shooting: "SHOOTING",
@@ -11,9 +14,9 @@ const STATE_LABEL: Record<RegState, string> = {
 const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 /** Full-screen 3D battle with HUD. Returns a cleanup function. */
-export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back: () => void; again: () => void }) {
+export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { field: Field; plans: Plans }, go: { back: () => void; again: () => void; replan: () => void }) {
   const seed = (Math.random() * 2 ** 32) >>> 0;
-  const result: BattleResult = simulateBattle(a, b, seed, true);
+  const result: BattleResult = simulateBattle(a, b, seed, true, { field: setup.field, plans: [setup.plans[0].plan, setup.plans[1].plan] });
   const armies = [a, b];
   const endTime = (result.snapshots.length - 1) * BATTLE_TICK;
 
@@ -21,7 +24,6 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
   const clock = el("span", { class: "clock" }, "0:00");
   const strength = [0, 1].map((s) => el("div", { class: "fill", style: `background:${SIDE_COLORS[s]}` }));
   const strengthText = [0, 1].map(() => el("span", {}));
-  const feed = el("div", { class: "feed-box" });
   const panels = [el("div", { class: "reg-panel left" }), el("div", { class: "reg-panel right" })];
   const endBox = el("div", { class: "end-box", hidden: "" });
   const caption = el("div", { class: "moment-caption" });
@@ -58,6 +60,17 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
   });
   const wideBtn = el("button", {}, "⤢ WHOLE FIELD");
   wideBtn.addEventListener("click", () => scene.overview());
+  // The battle waits while the plans are open.
+  let closePlans: (() => void) | null = null;
+  const plansBtn = el("button", {}, "☰ BATTLE PLANS");
+  plansBtn.addEventListener("click", () => {
+    const before = speed;
+    speed = 0;
+    closePlans = showPlans([a, b], setup.field, setup.plans, () => {
+      speed = before;
+      closePlans = null;
+    });
+  });
   const backBtn = el("button", {}, "◀ EXIT");
   backBtn.addEventListener("click", () => {
     cleanup();
@@ -87,25 +100,24 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
       el(
         "div",
         { class: "hud-top" },
-        el("div", { class: "army-bar" }, el("strong", { style: `color:${SIDE_COLORS[0]}` }, a.general.name), el("div", { class: "bar" }, strength[0]), strengthText[0]),
-        el("div", { class: "hud-mid" }, clock, el("div", { class: "speed" }, ...speedBtns, restart, backBtn), el("div", { class: "speed" }, followBtn, cineBtn, wideBtn)),
-        el("div", { class: "army-bar right" }, el("strong", { style: `color:${SIDE_COLORS[1]}` }, b.general.name), el("div", { class: "bar" }, strength[1]), strengthText[1]),
+        el("div", { class: "army-bar" }, el("strong", { style: `color:${SIDE_COLORS[0]}` }, a.general.name), el("div", { class: "bar" }, strength[0]), strengthText[0], planName(0)),
+        el("div", { class: "hud-mid" }, clock, el("div", { class: "speed" }, ...speedBtns, restart, backBtn), el("div", { class: "speed" }, followBtn, cineBtn, wideBtn, plansBtn)),
+        el("div", { class: "army-bar right" }, el("strong", { style: `color:${SIDE_COLORS[1]}` }, b.general.name), el("div", { class: "bar" }, strength[1]), strengthText[1], planName(1)),
       ),
       panels[0],
       panels[1],
-      feed,
       caption,
       el("p", { class: "hud-hint" }, "DRAG TO ROTATE · RIGHT-DRAG TO PAN · SCROLL TO ZOOM · CLICK A REGIMENT CARD TO FOLLOW IT · SPACE TO PAUSE"),
       endBox,
     ),
   );
 
-  const scene = new BattleScene(stage, result);
+  const scene = new BattleScene(stage, result, setup.field);
   scene.rig.onFollowChange = (on) => followBtn.classList.toggle("on", on);
   // Space pauses and un-pauses.
   let resumeSpeed = 1;
   const onKey = (e: KeyboardEvent) => {
-    if (e.code !== "Space") return;
+    if (e.code !== "Space" || closePlans) return;
     e.preventDefault();
     if (speed > 0) resumeSpeed = speed;
     speedBtns[[0, 1, 2, 4, 8].indexOf(speed > 0 ? 0 : resumeSpeed)].click();
@@ -117,6 +129,15 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
   const fpsEl = el("span", { class: "fps" });
   root.querySelector(".hud-mid")!.append(fpsEl);
 
+  function planName(side: 0 | 1) {
+    const { plan } = setup.plans[side];
+    return el("span", { class: "plan-name", title: plan.idea }, `“${plan.name}”`);
+  }
+  function planCard(side: 0 | 1) {
+    const { plan, ai } = setup.plans[side];
+    return el("div", {}, el("strong", { style: `color:${SIDE_COLORS[side]}` }, `${armies[side].general.name}: “${plan.name}”`), el("p", {}, plan.idea), ai ? null : el("p", { class: "meta" }, "Standing orders, not an AI plan"));
+  }
+
   function showEnd() {
     const w = result.winner;
     const title = w === null ? "STALEMATE" : `${armies[w].general.name.toUpperCase()} WINS`;
@@ -126,7 +147,8 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
       el("p", {}, `${fmtTime(result.duration)} of fighting · seed ${result.seed}`),
       el("p", {}, `${a.general.name}: ${result.casualties[0].toLocaleString()} of ${result.starting[0].toLocaleString()} lost · ${result.routed[0]} regiments routed${result.generalFell[0] ? " · general lost" : ""}`),
       el("p", {}, `${b.general.name}: ${result.casualties[1].toLocaleString()} of ${result.starting[1].toLocaleString()} lost · ${result.routed[1]} regiments routed${result.generalFell[1] ? " · general lost" : ""}`),
-      el("div", { class: "actions" }, btn("↺ WATCH AGAIN", () => restart.click()), btn("⚔ FIGHT AGAIN (NEW SEED)", () => { cleanup(); go.again(); }), btn("◀ ARMY SELECT", () => { cleanup(); go.back(); })),
+      el("div", { class: "end-plans" }, planCard(0), planCard(1)),
+      el("div", { class: "actions" }, btn("☰ BATTLE PLANS", () => plansBtn.click()), btn("↺ WATCH AGAIN", () => restart.click()), btn("⚔ SAME PLANS, NEW LUCK", () => { cleanup(); go.again(); }), btn("✎ NEW PLANS", () => { cleanup(); go.replan(); }), btn("◀ ARMY SELECT", () => { cleanup(); go.back(); })),
     );
     endBox.hidden = false;
   }
@@ -170,8 +192,6 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
         strength[s].style.width = `${(alive[s] / result.starting[s]) * 100}%`;
         strengthText[s].textContent = `${Math.round(alive[s]).toLocaleString()} / ${result.starting[s].toLocaleString()}`;
       });
-      const recent = result.events.filter((e) => e.t <= time && e.kind !== "volley").slice(-7);
-      feed.replaceChildren(...recent.map((e) => el("div", { class: `feed-line k-${e.kind}`, style: `border-color:${SIDE_COLORS[e.side]}` }, `${fmtTime(e.t)}  ${e.text}`)));
     }
     if (!wasEnded && time >= endTime) showEnd();
 
@@ -189,6 +209,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
   function cleanup() {
     cancelAnimationFrame(frameId);
     window.removeEventListener("keydown", onKey);
+    closePlans?.();
     scene.dispose();
   }
   return cleanup;

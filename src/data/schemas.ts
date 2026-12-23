@@ -102,10 +102,23 @@ export const RegimentSchema = RegimentBase.superRefine((r, ctx) => {
     ctx.addIssue({ code: "custom", path: ["ranged", "weapon"], message: 'line infantry needs a firearm: set ranged.weapon to "musket" or "rifle"' });
 });
 
+/** How this general really fought. Feeds the AI general and picks the built-in plan used when no AI is available. */
+export const StyleSchema = z.object({
+  /** One or two sentences on temperament and habits. */
+  character: z.string().min(1),
+  /** Real methods, each with the battle it comes from. */
+  tactics: z.array(z.string().min(1)).min(1),
+  /** The built-in plan closest to his way of fighting (see src/sim/doctrine.ts). */
+  signature: z.enum(["hammer", "reserves", "envelop", "feint", "turn-flank", "defend", "sledgehammer"]),
+  /** Short thoughts in his voice for the war council screen. */
+  musings: z.array(z.string().min(1).max(90)).default([]),
+  sources: z.array(z.string()).min(1),
+});
+
 export const ArmySchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, "id must be lowercase-with-dashes"),
   name: z.string().min(1),
-  general: z.object({ name: z.string().min(1), leadership: stat, tactics: stat }),
+  general: z.object({ name: z.string().min(1), leadership: stat, tactics: stat, style: StyleSchema.optional() }),
   era: z.string().min(1),
   regiments: z.array(RegimentSchema).min(1),
   confidence,
@@ -119,3 +132,4 @@ export type Firearm = z.infer<typeof FirearmSchema>;
 export type Regiment = z.infer<typeof RegimentSchema>;
 export type FormationStats = NonNullable<Regiment["formation"]>;
 export type Army = z.infer<typeof ArmySchema>;
+export type Style = z.infer<typeof StyleSchema>;

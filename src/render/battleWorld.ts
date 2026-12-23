@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { FIELD_HALF_DEPTH, FIELD_HALF_WIDTH } from "../sim/balance";
-import { groundHeight } from "./terrain";
+import { groundAt, heightAt, riverAt, riverLine, type Field } from "../sim/field";
+import { groundHeight, landHeight, WATER_DROP } from "./terrain";
 
 export const HORIZON = "#c9cfc4";
 
@@ -52,19 +53,61 @@ function grassGrain(): THREE.Texture {
   return t;
 }
 
-export function buildGround(): THREE.Mesh {
+const HILLTOP = new THREE.Color("#c2ad66"), FOREST_FLOOR = new THREE.Color("#5b6236"), BANK = new THREE.Color("#7d6b48"), FORD_SAND = new THREE.Color("#cbb27c");
+/** Map -1..1 to the full ground, giving three quarters of it to the field itself. */
+function bunch(u: number, inner: number, outer: number) {
+  const a = Math.abs(u);
+  return Math.sign(u) * (a < 0.75 ? (a / 0.75) * inner : inner + ((a - 0.75) / 0.25) * (outer - inner));
+}
+
+/** A ribbon of water along each river. */
+export function buildRivers(field: Field): THREE.Mesh[] {
+  return field.features.flatMap((f) => {
+    if (f.kind !== "river") return [];
+    const pos: number[] = [], index: number[] = [], reach = 1500, side = f.width / 2 + 5;
+    let k = 0;
+    for (let a = -reach; a <= reach; a += 12, k++) {
+      const mid = riverLine(f, a);
+      for (const s of [-1, 1]) {
+        const [x, z] = f.run === "across" ? [a, mid + s * side] : [mid + s * side, a];
+        const [cx, cz] = f.run === "across" ? [a, mid] : [mid, a];
+        pos.push(x, landHeight(cx, cz) - WATER_DROP, z);
+      }
+      if (k) index.push(k * 2 - 2, k * 2 - 1, k * 2, k * 2 - 1, k * 2 + 1, k * 2);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(index);
+    geo.computeVertexNormals();
+    const water = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: "#3f7f9e", specular: "#ffe9c4", shininess: 90, transparent: true, opacity: 0.78, side: THREE.DoubleSide }));
+    water.receiveShadow = true;
+    return [water];
+  });
+}
+
+export function buildGround(field: Field): THREE.Mesh {
   const w = FIELD_HALF_WIDTH * 2 + 1800, d = FIELD_HALF_DEPTH * 2 + 1800;
-  const geo = new THREE.PlaneGeometry(w, d, 150, 120).rotateX(-Math.PI / 2);
+  const geo = new THREE.PlaneGeometry(w, d, 260, 210).rotateX(-Math.PI / 2);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const colors = new Float32Array(pos.count * 3);
   const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i);
+    // Finer squares inside the field, where river banks need them; coarse ones in the distance.
+    const x = bunch(pos.getX(i) / (w / 2), FIELD_HALF_WIDTH + 40, w / 2), z = bunch(pos.getZ(i) / (d / 2), FIELD_HALF_DEPTH + 40, d / 2);
+    pos.setX(i, x);
+    pos.setZ(i, z);
     const h = groundHeight(x, z);
     pos.setY(i, h);
     // Patchy meadow: big soft blotches of drier and greener grass.
     const patch = Math.sin(x * 0.011 + 1.3) * Math.cos(z * 0.014) + Math.sin(x * 0.031 + z * 0.027) * 0.5;
     c.set("#7fa650").offsetHSL(patch * 0.012, -0.05 + patch * 0.05, h * 0.005 + patch * 0.035);
+    c.lerp(HILLTOP, Math.min(0.55, heightAt(field, x, z) * 0.028)); // drier grass higher up, so hills read from far away
+    for (const f of field.features) {
+      if (f.kind === "wood") c.lerp(FOREST_FLOOR, 0.6 * Math.max(0, Math.min(1, (f.r + 12 - Math.hypot(x - f.x, z - f.z)) / 24)));
+      if (f.kind !== "river") continue;
+      const r = riverAt(f, x, z);
+      c.lerp(r.ford ? FORD_SAND : BANK, Math.max(0, Math.min(1, (f.width / 2 + (r.ford ? 16 : 9) - r.off) / 9)));
+    }
     colors.set([c.r, c.g, c.b], i * 3);
   }
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -74,8 +117,8 @@ export function buildGround(): THREE.Mesh {
   return mesh;
 }
 
-/** Trees outside the fighting area, so the field has edges and a sense of scale. */
-export function buildTrees(): THREE.InstancedMesh {
+/** Trees outside the fighting area, so the field has edges and a sense of scale, plus the woods the armies fight in. */
+export function buildTrees(field: Field): THREE.InstancedMesh {
   const trunk = new THREE.CylinderGeometry(0.5, 0.7, 5, 5).translate(0, 2.5, 0);
   const crown = new THREE.ConeGeometry(4.2, 13, 6).translate(0, 10.5, 0);
   const paint = (g: THREE.BufferGeometry, hex: string) => {
@@ -86,25 +129,37 @@ export function buildTrees(): THREE.InstancedMesh {
     return g;
   };
   const geo = mergeGeometries([paint(trunk, "#4a3524"), paint(crown, "#3d5f33")])!;
-  const count = 520;
+  const woods = field.features.filter((f) => f.kind === "wood");
+  const far = 520, each = (r: number) => Math.round((r * r) / 95);
+  const count = far + woods.reduce((s, w) => s + each(w.r), 0);
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }), count);
   const rand = seeded(4242);
   const o = new THREE.Object3D();
   const tint = new THREE.Color();
   let n = 0;
+  const plant = (x: number, z: number, size: number) => {
+    o.position.set(x, groundHeight(x, z), z);
+    o.rotation.y = rand() * 6.28;
+    o.scale.setScalar(size);
+    o.updateMatrix();
+    mesh.setMatrixAt(n, o.matrix);
+    mesh.setColorAt(n++, tint.setScalar(0.75 + rand() * 0.5));
+  };
+  // Woods on the field: spaced wide enough to see the men between the trunks.
+  for (const w of woods)
+    for (let k = each(w.r); k > 0; k--) {
+      const a = rand() * 6.28, d = Math.sqrt(rand()) * w.r;
+      const x = w.x + Math.cos(a) * d, z = w.z + Math.sin(a) * d;
+      plant(x, z, groundAt(field, x, z) === "wood" ? 0.7 + rand() * 0.6 : 0.001);
+    }
   while (n < count) {
     const x = (rand() * 2 - 1) * (FIELD_HALF_WIDTH + 800);
     const z = (rand() * 2 - 1) * (FIELD_HALF_DEPTH + 800);
     if (Math.abs(x) < FIELD_HALF_WIDTH + 30 && Math.abs(z) < FIELD_HALF_DEPTH + 30) continue;
     // Clump into woods rather than an even sprinkle.
     if (Math.sin(x * 0.012) * Math.cos(z * 0.015) + rand() * 0.6 < 0.25) continue;
-    o.position.set(x, groundHeight(x, z), z);
-    o.rotation.y = rand() * 6.28;
-    o.scale.setScalar(0.8 + rand() * 0.9);
-    o.updateMatrix();
-    mesh.setMatrixAt(n, o.matrix);
-    mesh.setColorAt(n, tint.setScalar(0.75 + rand() * 0.5));
-    n++;
+    if (field.features.some((f) => f.kind === "river" && riverAt(f, x, z).off < f.width)) continue;
+    plant(x, z, 0.8 + rand() * 0.9);
   }
   mesh.castShadow = true;
   return mesh;

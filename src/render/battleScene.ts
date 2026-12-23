@@ -8,13 +8,14 @@ import type { Firearm } from "../data/schemas";
 import { ABOUT_FACE_ANGLE, BATTLE_TICK, frontPieces, LINE_RANKS, MEN_PER_CAPSULE, PIECE_STAGGER, VOLLEY_SECONDS } from "../sim/balance";
 import { SNAP_FIELDS, STATE_CODES, type BattleResult, type RegState } from "../sim/battle";
 import { formationFor, type Formation } from "../sim/formation";
-import { groundHeight } from "./terrain";
+import type { Field } from "../sim/field";
+import { groundHeight, setGround } from "./terrain";
 import { CameraRig } from "./battleCamera";
 import { Arrows, Particles } from "./battleFx";
 import { Markers } from "./battleMarkers";
 import { findMoments, momentAt, slowMotion, type Moment } from "./battleMoments";
 import { corpseGeometry, kindOf, soldierGeometry, SOLDIER_KINDS, type SoldierKind } from "./battleSoldiers";
-import { aimSun, buildGround, buildLights, buildTrees, buildSky, HORIZON, seeded } from "./battleWorld";
+import { aimSun, buildGround, buildLights, buildRivers, buildTrees, buildSky, HORIZON, seeded } from "./battleWorld";
 
 export const SIDE_COLORS = ["#3d7bff", "#e0412f"];
 const TYPE_SHADE: Record<string, number> = { infantry: 0, spear: -0.1, line: 0, cavalry: 0.1, archer: 0.2, skirmisher: 0.16, elephant: -0.16, artillery: -0.2 };
@@ -180,7 +181,8 @@ export class BattleScene {
   private reach = 150;
   private resizeObs: ResizeObserver;
 
-  constructor(private container: HTMLElement, private result: BattleResult) {
+  constructor(private container: HTMLElement, private result: BattleResult, field: Field) {
+    setGround(field); // before anything asks how high the ground is
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -188,10 +190,10 @@ export class BattleScene {
     container.append(this.renderer.domElement);
 
     this.scene.fog = new THREE.Fog(HORIZON, 700, 2300);
-    this.camera = new THREE.PerspectiveCamera(42, 1, 2, 5000);
+    this.camera = new THREE.PerspectiveCamera(42, 1, 2, 7500);
     this.rig = new CameraRig(this.camera, this.renderer.domElement);
     this.sun = buildLights(this.scene);
-    this.scene.add(buildSky(), buildGround(), buildTrees());
+    this.scene.add(buildSky(), buildGround(field), buildTrees(field), ...buildRivers(field));
     this.moments = findMoments(result);
 
     // One instanced mesh per troop kind, big enough for every regiment of that kind.

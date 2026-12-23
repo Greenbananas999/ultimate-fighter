@@ -14,6 +14,8 @@ interface Turn {
   rng: Rng;
   log: (t: number, side: Side, kind: BattleEvent["kind"], text: string) => unknown;
   shoot: (target: Reg) => void;
+  /** The general wants this line to stay where it is: shoot, but don't advance. */
+  holding: boolean;
 }
 
 /** In a finished square (still forming doesn't count). */
@@ -126,7 +128,7 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
   const shaky = target.morale < B.bayonetTrigger(r.data.charge) && r.morale > target.morale + B.BAYONET_CONFIDENCE;
   const catchable = target.data.type !== "cavalry" && target.data.type !== "skirmisher";
   const helpFriend = target.state === "engaged"; // can't shoot into the scrum, so pile in
-  if (catchable && d <= stand && r.morale > B.BAYONET_FALTER && (shaky || helpFriend || r.ammo === 0)) {
+  if (catchable && d <= stand && r.morale > B.BAYONET_FALTER && ((shaky && !turn.holding) || helpFriend || r.ammo === 0)) {
     r.bayonet = target.i;
     r.state = "charging";
     log(t, r.info.side, "bayonet", `${r.info.name} FIX BAYONETS and charge ${target.info.name}!`);
@@ -142,8 +144,13 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
     if (r.volleyCooldown === 0 && Math.abs(angleDiff(way, r.facing)) < B.FIRING_ARC) turn.shoot(target);
     return;
   }
-  r.state = "moving";
   const p = nearestFront(r, target);
+  if (turn.holding) {
+    r.state = "idle";
+    if (d < 250) turnTo(r, Math.atan2(p.x - r.x, p.z - r.z), dt);
+    return;
+  }
+  r.state = "moving";
   const friends = regs.filter((f) => f.info.side === r.info.side && active(f));
   if (!advanceTo(r, p.x, p.z, friends, dt, dressing(r, friends))) r.state = "idle"; // no room to get past: wait in reserve
 }

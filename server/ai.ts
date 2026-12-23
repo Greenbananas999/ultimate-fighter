@@ -135,6 +135,89 @@ async function askApi(env: Env, system: string, prompt: string, web: boolean): P
   throw new AiError("The research took too many steps. Try again.");
 }
 
+/** How hard an AI general thinks. "low" keeps the wait short; "medium" or "high" plans more carefully. */
+const GENERAL_EFFORT = "low";
+const LIVE_TIMEOUT_MS = 3 * 60_000;
+
+/** Like askClaudeCode, but passes the text on while it is still being written. */
+function streamClaudeCode(system: string, prompt: string, onText: (sofar: string) => void, signal: AbortSignal, effort: boolean): Promise<void> {
+  const dir = mkdtempSync(join(tmpdir(), "clash-ai-"));
+  const args = ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--no-session-persistence", "--strict-mcp-config", "--tools", "WebSearch"];
+  if (effort) args.push("--effort", GENERAL_EFFORT);
+  const env = { ...process.env };
+  delete env.ANTHROPIC_API_KEY;
+
+  return new Promise((resolve, reject) => {
+    const child = spawn("claude", args, { cwd: dir, env, shell: WIN });
+    // On Windows the command runs inside a shell, so stop the whole family, not just the shell.
+    const stop = () => (WIN && child.pid ? spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"]) : child.kill());
+    const timer = setTimeout(stop, LIVE_TIMEOUT_MS);
+    signal.addEventListener("abort", stop, { once: true });
+    let pending = "", err = "", sofar = "";
+    let result: { result?: string; is_error?: boolean } | null = null;
+    const readLine = (line: string) => {
+      let j;
+      try {
+        j = JSON.parse(line);
+      } catch {
+        return; // not one of the JSON lines
+      }
+      if (j.type === "result") result = j;
+      else if (j.type === "stream_event" && j.event?.type === "content_block_delta" && j.event.delta?.type === "text_delta") {
+        sofar += j.event.delta.text;
+        onText(sofar);
+      }
+    };
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (c: string) => {
+      const lines = (pending + c).split("\n");
+      pending = lines.pop()!;
+      lines.forEach(readLine);
+    });
+    child.stderr.on("data", (c) => (err += c));
+    child.stdin.on("error", () => {}); // it quit before reading the question; "close" reports why
+    child.on("error", (e) => reject(new AiError(`Couldn't start Claude Code: ${e.message}`)));
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+      rmSync(dir, { recursive: true, force: true });
+      readLine(pending);
+      if (signal.aborted) return reject(new AiError("Cancelled."));
+      // Older versions of Claude Code don't know the effort setting: ask again without it.
+      if (effort && !result && /unknown option/i.test(err)) return resolve(streamClaudeCode(system, prompt, onText, signal, false));
+      if (!result || result.is_error || code !== 0) {
+        const why = (result?.result || err || `exit code ${code}`).trim().slice(0, 300);
+        return reject(new AiError(`Claude Code failed: ${why}. Try running \`claude\` once in a terminal to check you're logged in.`));
+      }
+      if (result.result && !sofar.includes("```")) onText(result.result);
+      resolve();
+    });
+    child.stdin.end(`${system}\n\n---\n\n${prompt}`);
+  });
+}
+
+async function streamApi(env: Env, system: string, prompt: string, onText: (sofar: string) => void, signal: AbortSignal): Promise<void> {
+  const stream = client(env).beta.messages.stream(
+    { model: MODEL, max_tokens: 16000, ...FALLBACK(), output_config: { effort: GENERAL_EFFORT }, system, messages: [{ role: "user", content: prompt }] },
+    { signal, timeout: LIVE_TIMEOUT_MS },
+  );
+  stream.on("text", (_, sofar) => onText(sofar));
+  const res = await stream.finalMessage();
+  if (res.stop_reason === "refusal") throw new AiError("The model declined this request.");
+  onText(textOf(res.content));
+}
+
+/** Ask, and pass the answer on as it is written. */
+export async function askLive(env: Env, system: string, prompt: string, onText: (sofar: string) => void, signal: AbortSignal): Promise<void> {
+  const backend = pickBackend(env);
+  if (!backend) throw new AiError("AI isn't set up. Install Claude Code, or add ANTHROPIC_API_KEY to .env.");
+  try {
+    await (backend === "claude-code" ? streamClaudeCode(system, prompt, onText, signal, true) : streamApi(env, system, prompt, onText, signal));
+  } catch (err) {
+    throw friendly(err);
+  }
+}
+
 async function ask(env: Env, system: string, prompt: string, web: boolean): Promise<string> {
   const backend = pickBackend(env);
   if (!backend) throw new AiError("AI isn't set up. Install Claude Code, or add ANTHROPIC_API_KEY to .env.");

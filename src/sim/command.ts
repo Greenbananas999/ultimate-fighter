@@ -1,0 +1,171 @@
+/**
+ * The chain of command during a battle: works out which step of the plan each regiment is on.
+ * The general made his plan beforehand; this only carries it out, plus a little common sense
+ * (nobody waits forever, and everyone joins in to finish a beaten enemy).
+ */
+import * as B from "./balance";
+import { active, dist, isRanged, type BattleEvent, type Reg, type Side } from "./battle";
+import { advanceTo, isFoot, isStanding, marchTo, wayPast } from "./march";
+import { compilePlan, type BattlePlan, type RegStep } from "./plan";
+import type { Army } from "../data/schemas";
+
+interface Post { steps: RegStep[]; at: number; since: number; lead: boolean; /** Where to stand while holding. */ x: number; z: number; /** How far away that was when the order came. */ far: number; free: boolean }
+type Log = (t: number, side: Side, kind: BattleEvent["kind"], text: string) => unknown;
+
+export class Command {
+  private posts = new Map<Reg, Post>();
+  private fallen = 0;
+  private quietSince = 0;
+  private freed: [boolean, boolean] = [false, false];
+
+  constructor(private armies: Army[], private plans: (BattlePlan | undefined)[], private regs: Reg[], private log: Log) {
+    for (const side of [0, 1] as Side[]) {
+      const plan = plans[side];
+      if (!plan) continue;
+      const orders = compilePlan(plan, armies[side], side);
+      const own = regs.filter((r) => r.info.side === side);
+      own.forEach((r, k) => {
+        const o = orders[k];
+        r.x = o.x;
+        r.z = o.z;
+        // The plan numbers enemy regiments from 1; the sim numbers everyone from 0.
+        const foeFirst = side ? 0 : armies[0].regiments.length, foes = armies[1 - side].regiments.length;
+        const steps = o.steps.map((s) => ({ ...s, target: s.target >= 1 && s.target <= foes ? foeFirst + s.target - 1 : -1 }));
+        this.posts.set(r, { steps, at: -1, since: 0, lead: o.lead, x: o.x, z: o.z, far: 0, free: false });
+      });
+    }
+  }
+
+  /** What this regiment should be doing right now, or null to use its own judgement. */
+  order(r: Reg): RegStep | null {
+    const p = this.posts.get(r);
+    return !p || p.free || p.at < 0 ? null : p.steps[p.at];
+  }
+  /** The spot a holding regiment should stand on. */
+  post(r: Reg) {
+    return this.posts.get(r)!;
+  }
+
+  /** Call once per tick, before anyone moves. */
+  update(t: number, dt: number) {
+    if (!this.posts.size) return;
+    const news = [0, 1].map((s) => this.situation(s as Side));
+    this.watchTheClock(t, news);
+    for (const [r, p] of this.posts) {
+      if (p.free || !active(r)) continue;
+      const own = news[r.info.side], foe = news[1 - r.info.side];
+      if (foe.share < B.FINISH_THEM) {
+        p.free = true;
+        continue;
+      }
+      const next = p.steps[p.at + 1];
+      if (next && this.ready(r, p, next, t, own, foe)) {
+        p.at++;
+        p.since = t;
+        // A hold or attack without a place of its own means "from where you are now".
+        p.x = next.x ?? r.x;
+        p.z = next.z ?? r.z;
+        p.far = Math.hypot(p.x - r.x, p.z - r.z);
+        r.lastLogged = -1;
+        if (p.lead && next.note && t > dt) this.log(t, r.info.side, "order", `${this.armies[r.info.side].general.name}: ${next.note}`);
+      }
+      const now = p.steps[p.at];
+      // The moment it was waiting for never came, and an attacker can't sit out the whole battle.
+      if (now?.do === "hold" && t - p.since > B.WAIT_LIMIT_SECONDS && this.plans[r.info.side]!.posture === "attack" && own.fighting) p.free = true;
+      if (now?.do === "hold" && r.state !== "engaged" && r.state !== "shooting" && r.alive < r.info.start * (1 - B.STAND_UNDER_FIRE) && !isRanged(r)) {
+        p.free = true; // being shot to pieces while standing still: go and get them
+      }
+    }
+  }
+
+  private ready(r: Reg, p: Post, s: RegStep, t: number, own: News, foe: News): boolean {
+    switch (s.when) {
+      case "start": return true;
+      case "time": return t >= s.value;
+      case "arrived": {
+        const d = Math.hypot(p.x - r.x, p.z - r.z);
+        // Blocked or slowed down? Don't keep trying for ever.
+        return d < B.ARRIVED + 6 || t - p.since > B.MARCH_GRACE_SECONDS + (p.far / r.info.speed) * B.MARCH_PATIENCE;
+      }
+      case "enemy_near": return this.regs.some((f) => f.info.side !== r.info.side && active(f) && dist(r, f) - f.info.depth / 2 < s.value + r.info.depth / 2);
+      case "battle_joined": return own.fighting > 0;
+      case "lines_locked": return own.locked >= B.LOCKED_SHARE;
+      case "enemy_shaken": return foe.broken > 0;
+      case "we_waver": return own.broken > 0;
+    }
+  }
+
+  private situation(side: Side): News {
+    const all = this.regs.filter((r) => r.info.side === side), up = all.filter(active);
+    const foot = up.filter(isFoot), line = foot.length ? foot : up;
+    const busy = (r: Reg) => r.state === "engaged" || (r.data.type === "line" && r.state === "shooting");
+    const men = (rs: Reg[]) => rs.reduce((s, r) => s + r.alive, 0);
+    return {
+      fighting: line.filter(busy).length,
+      locked: line.length ? line.filter(busy).length / line.length : 0,
+      broken: all.length - up.length,
+      share: men(up) / all.reduce((s, r) => s + r.info.start, 0),
+      men: men(up),
+    };
+  }
+
+  /** Two armies waiting for each other would stand there till dark: after a while, one of them goes. */
+  private watchTheClock(t: number, news: News[]) {
+    const fallen = this.regs.reduce((s, r) => s + r.info.start - r.alive, 0);
+    if (fallen > this.fallen + 60) {
+      this.fallen = fallen;
+      this.quietSince = t;
+    }
+    if (t - this.quietSince < B.PATIENCE_SECONDS || (this.freed[0] && this.freed[1])) return;
+    // Troops still marching to their places are not wasting time (up to a point).
+    const marching = [...this.posts].some(([r, p]) => active(r) && !p.free && r.state === "moving");
+    if (marching && t - this.quietSince < B.PATIENCE_SECONDS * 2) return;
+    const keen = (s: number) => (this.freed[s] || !this.plans[s] ? -1 : (this.plans[s]!.posture === "attack" ? 1e6 : 0) + news[s].men);
+    const side: Side = keen(0) >= keen(1) ? 0 : 1;
+    this.freed[side] = true;
+    this.quietSince = t;
+    for (const [r, p] of this.posts) if (r.info.side === side) p.free = true;
+    this.log(t, side, "order", `${this.armies[side].general.name} is done waiting and orders a general advance!`);
+  }
+}
+interface News { fighting: number; locked: number; broken: number; share: number; men: number }
+
+/**
+ * Carry out the marching part of an order. Returns true if that took care of this tick;
+ * false means "use your own judgement now" (shoot, hold or fight).
+ */
+export function obey(r: Reg, order: RegStep, post: { x: number; z: number }, foes: Reg[], regs: Reg[], dt: number): boolean {
+  if (order.do === "attack" || r.squareAt >= 0 || r.bayonet >= 0) return false;
+  const away = Math.hypot(post.x - r.x, post.z - r.z);
+  const near = Math.min(...foes.map((f) => dist(r, f) - (r.info.depth + f.info.depth) / 2));
+  const horse = r.data.type === "cavalry";
+
+  if (order.do === "withdraw") {
+    if (away < B.ARRIVED + 6) return false;
+    r.state = "moving";
+    marchTo(r, post.x, post.z, dt, horse || isRanged(r) ? B.CHARGE_SPEED : 1);
+    return true;
+  }
+  if (order.do === "hold" && order.x === null) {
+    // Hold where you are; drift back if a skirmish has pulled you away.
+    if (away < 25 || near < 150) return false;
+  } else {
+    if (away < B.ARRIVED + 1) return false;
+    // Trouble on the way: deal with it first.
+    const line = r.data.type === "line";
+    if (line && foes.some((f) => f.data.type === "cavalry" && f.target === r.i && dist(r, f) < B.SQUARE_ALARM)) return false;
+    const alarm = line ? B.openFireDistance(r.data.ranged!.weapon!, r.drill) : horse || isRanged(r) ? 0 : B.COUNTER_CHARGE;
+    if (near < alarm) return false;
+  }
+  const friends = regs.filter((f) => f.info.side === r.info.side && active(f));
+  if (horse) {
+    // Riders pick their way round the enemy's foot as well as their own.
+    const blocks = [...friends.filter(isStanding), ...foes.filter(isFoot)];
+    const next = wayPast(r, post.x, post.z, blocks, friends) ?? post;
+    r.state = "moving";
+    marchTo(r, next.x, next.z, dt);
+    return true;
+  }
+  r.state = advanceTo(r, post.x, post.z, friends, dt, 1, r.info.side ? Math.PI : 0) ? "moving" : "idle";
+  return true;
+}

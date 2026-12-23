@@ -26,6 +26,27 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 export const getCommentary = (summary: string) => post<{ text: string }>("commentary", { summary }).then((j) => j.text);
 export const scout = (name: string) => post<{ warrior: Warrior; file: string }>("scout", { name });
 
+/** Ask one AI general for his plan. `onText` gets everything he has written so far. Resolves with the full reply. */
+export async function askGeneral(brief: string, onText: (sofar: string) => void, signal: AbortSignal): Promise<string> {
+  const r = await fetch("/api/ai/general", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brief }), signal });
+  if (!r.ok || !r.body) throw new Error((await r.json().catch(() => null))?.error ?? `Server error ${r.status}`);
+  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = "", text = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) throw new Error("The line went dead before the plan arrived.");
+    const lines = (pending + value).split("\n");
+    pending = lines.pop()!;
+    for (const l of lines) {
+      const j = JSON.parse(l) as { add?: string; text?: string; done?: boolean; error?: string };
+      if (j.error) throw new Error(j.error);
+      if (j.done) return text;
+      text = j.text ?? text + (j.add ?? "");
+      onText(text);
+    }
+  }
+}
+
 /**
  * Show a "working" animation in `box`: a sweeping radar, a progress bar that
  * keeps moving, rotating status lines and an elapsed-seconds counter.

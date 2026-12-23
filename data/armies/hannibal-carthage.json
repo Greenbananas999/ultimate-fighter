@@ -1,7 +1,35 @@
 {
   "id": "hannibal-carthage",
   "name": "Hannibal's Carthaginian Army",
-  "general": { "name": "Hannibal Barca", "leadership": 97, "tactics": 99 },
+  "general": {
+    "name": "Hannibal Barca",
+    "leadership": 97,
+    "tactics": 99,
+    "style": {
+      "character": "Patient and cunning. Studies the other commander's temper and builds the trap around it.",
+      "tactics": [
+        "Double envelopment (Cannae): a weak centre pushed forward gives ground slowly while veterans on both ends turn inwards.",
+        "Heavy cavalry on one wing destroys the enemy horse there, then rides round to hit the rest from behind (Cannae).",
+        "Numidian light horse keep the other wing busy without getting caught.",
+        "Provokes the enemy into crossing a cold river and fighting with it at their backs (Trebia).",
+        "Hides troops in broken or wooded ground to strike the flank or rear (Trebia, Trasimene).",
+        "Uses a river to guard one flank (Cannae)."
+      ],
+      "signature": "envelop",
+      "musings": [
+        "Let the middle bend. Bend, not break.",
+        "He is eager. Good.",
+        "Give him something to chase.",
+        "The Libyans wait for my signal.",
+        "Behind them. That is where it ends."
+      ],
+      "sources": [
+        "https://warontherocks.com/2025/07/hannibals-double-envelopment-at-cannae/",
+        "https://en.wikipedia.org/wiki/Battle_of_the_Trebia",
+        "https://en.wikipedia.org/wiki/Battle_of_Lake_Trasimene"
+      ]
+    }
+  },
   "era": "Late 3rd century BC (Second Punic War)",
   "regiments": [
     {
