@@ -27,7 +27,7 @@ export const StepSchema = z.object({
   prefer: z.array(z.enum(TYPES)).optional().nullable().catch(null),
   /** Number of one enemy regiment to go for first. */
   target: z.number().int().optional().nullable().catch(null),
-  /** A few words for the battle log. */
+  /** A few words of command, shown with the plan and in the battle log. */
   note: text(70).optional().nullable(),
 });
 export const OrderSchema = z.object({
@@ -36,6 +36,8 @@ export const OrderSchema = z.object({
   /** Where the middle of this group forms up. */
   right: z.number(),
   forward: z.number(),
+  /** The general's reason for this, in his own words. Shown on the battle plans screen. */
+  why: text(200).optional().nullable().catch(null),
   steps: z.array(StepSchema).min(1),
 });
 export const PlanSchema = z.object({
@@ -70,13 +72,18 @@ export function parsePlan(raw: unknown, army: Army): { plan: BattlePlan | null; 
   return { plan, problem: "" };
 }
 
+/** The plan's orders, plus a reserve made of any regiments he forgot. */
+export function allOrders(plan: BattlePlan, army: Army): Order[] {
+  const given = new Set(plan.orders.flatMap((o) => o.units));
+  const spare = army.regiments.map((_, i) => i + 1).filter((u) => !given.has(u));
+  if (!spare.length) return plan.orders;
+  return [...plan.orders, { units: spare, right: 0, forward: -330, why: "Something in hand for whatever goes wrong.", steps: [{ when: "start", do: "hold" }, { when: "lines_locked", do: "attack", note: "the reserve goes in" }] }];
+}
+
 /** Work out every regiment's starting place and orders. Forgotten regiments form a reserve. */
 export function compilePlan(plan: BattlePlan, army: Army, side: 0 | 1): RegOrders[] {
   const size = army.regiments.map((r) => formationFor(r));
-  const given = new Set(plan.orders.flatMap((o) => o.units));
-  const spare = army.regiments.map((_, i) => i + 1).filter((u) => !given.has(u));
-  const orders: Order[] = [...plan.orders];
-  if (spare.length) orders.push({ units: spare, right: 0, forward: -330, steps: [{ when: "start", do: "hold" }, { when: "lines_locked", do: "attack", note: "the reserve goes in" }] });
+  const orders = allOrders(plan, army);
 
   // Own-frame positions first, so spreading them out is easy.
   const places: { right: number; forward: number; w: number; d: number }[] = [];
