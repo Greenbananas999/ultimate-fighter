@@ -20,6 +20,29 @@ export const XFactorSchema = z.object({
   value: z.number().min(-25).max(25),
 });
 
+/**
+ * Optional appearance overrides for the 3D duel. Everything here is cosmetic.
+ * Leave it out and the look is guessed from origin, armour and weapons (see src/render/duelLook.ts).
+ */
+export const LookSchema = z
+  .object({
+    cloth: z.string(),
+    trim: z.string(),
+    metal: z.string(),
+    skin: z.string(),
+    hair: z.string(),
+    helmet: z.enum(["none", "cap", "crested", "kabuto", "greathelm", "nasal", "furcap", "headdress", "headband"]),
+    crest: z.string().nullable(),
+    shield: z.enum(["none", "round", "tower", "kite", "oval"]),
+    shieldColor: z.string(),
+    cape: z.string().nullable(),
+    beard: z.boolean(),
+    trousers: z.boolean(),
+    armor: z.enum(["none", "light", "medium", "heavy"]),
+    style: z.enum(["disciplined", "wild", "agile"]),
+  })
+  .partial();
+
 export const WarriorSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, "id must be lowercase-with-dashes"),
   name: z.string().min(1),
@@ -40,6 +63,7 @@ export const WarriorSchema = z.object({
   sources: z.array(z.string()).min(1, "list at least one source"),
   addedBy: z.string().default("claude"),
   notes: z.string().min(1, "explain how the stats were guessed"),
+  look: LookSchema.optional(),
 });
 
 export const RegimentSchema = z.object({

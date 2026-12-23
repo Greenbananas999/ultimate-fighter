@@ -44,6 +44,30 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Headless: `npx tsx scripts/battle.ts <army> <army> [runs] [--log]`.
 - Known balance: Caesar's legions currently beat Alexander about 19 times in 20. All numbers are in `src/sim/balance.ts`.
 
+**Battle visuals pass — realistic first, with a little drama**
+- Soldiers are low-poly men with heads, shields and weapons (swordsmen, spearmen, bowmen, horse and rider) instead of plain capsules, lit by a low warm sun with real shadows, on a meadow ringed by woods under a hazy sky. Shadows switch themselves off on slow computers.
+- Each man chases his own place in the ranks, so formations march, wheel and close up like people rather than sliding blocks. Shaken regiments visibly stand looser before they break.
+- Charges lean in, speed up and kick up dust. On impact the shock ripples back through the ranks and the camera trembles slightly if you are close.
+- Melee has a proper battle line: the two sides press against each other instead of passing through, front ranks strike in their own rhythm, steel glints, the fallen topple over where the fighting is.
+- Routs: men go pale, turn and run their own way, the banner goes down.
+- Archers loose in volleys; arrows arc and stay stuck in the ground.
+- Coloured ground markings under every regiment (front edge glows while fighting, a wedge points at the target while charging) so you can read the battle from far away.
+- Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
+- All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
+
+**Cinematic duels — the 1v1 replay staged like a film fight**
+- Fighters are jointed figures (hips, spine, head, two-part arms and legs) instead of capsules. Each warrior gets his own look worked out from the data he already has: colours, armour weight, helmet (Corinthian crest, kabuto, great helm, fur cap, jaguar hood…), shield, cape, beard and weapon models. A warrior file can override any of it with an optional `look` block; new warriors work with no extra effort (`src/render/duelLook.ts`).
+- They fight like people: circling, stepping in to strike and back out of reach, feet that plant and step, lunges, overhead cuts, thrusts, shield bashes, bow draws and javelin throws. The defender parries, blocks with his shield, ducks, sidesteps or leans away on a miss, and staggers on a hit. Tired fighters breathe hard and drop their guard; wounded ones hunch.
+- Temperament shows: drilled fighters salute and stand composed, wild ones roar and swing big, agile ones bounce on their toes. Each has a pre-fight flourish and a victory pose.
+- The kill: slow motion, the loser staggers, sinks to his knees and falls; the camera holds on the winner over the body.
+- Director camera: a hero shot and name card for each fighter, over-the-shoulder shots while they close, a low circling two-shot for the fighting, push-ins on heavy hits. Drag the view to take the camera yourself; DIRECTOR hands it back. SLOW-MO can be switched off.
+- A duelling ground of standing stones with torches, embers, long shadows and one of four moods (dusk, moonlight, misty dawn, storm light) picked from the fight's seed.
+- Exchanges and breathers: the fighters trade two to four blows, break apart, prowl round each other, sometimes feint to test the other man, then close again. To make room for that the replay runs about 40% longer than the fight's own clock (the on-screen clock slows during a breather); the blows, their order and their results are untouched. The pacing knobs are at the top of `src/render/duelTempo.ts`.
+- Active defence: a shield is punched out to meet a thrust and sweeps it aside, or thrown up overhead to catch a cut; blades parry high or beat a thrust wide. A stopped blow bounces off, the attacker is shoved back, and the moment gets a touch of slow motion.
+- Solid objects: weapons no longer pass through shields, blades or bodies. Before the replay starts each blow is rehearsed, so the fighters stand at the right distance for that weapon (a spear strikes from spear distance, a short sword from close in). As the blow lands the weapon is steered so its point arrives exactly on the shield, the parrying blade or the body, the sparks and blood come from that spot, and a blow that lands bites and is pulled back instead of swinging through. A collision check then keeps any weapon from poking through the other man's shield or body (`src/render/duelContact.ts`). A blow that hits a shield-bearer is one that got past his shield, so the shield is caught wide. Javelins and arrows that are blocked stop on the shield.
+- The director never changes shot more often than about once a second, and during the fighting the camera lets the pair circle in front of it instead of swinging round with every step.
+- Still replay-only: who hits, for how much and who wins come straight from the sim (`src/render/duel*.ts`).
+
 **Milestone 5 — 3D duel replay**
 - "Watch the fight in 3D" on the verdict screen replays the representative fight from its event log (`src/render/duelScene.ts`).
 - Low-poly fighters (capsule body, sphere head, helmet) carry a shape for their current weapon: spear, sword, axe, bow or shield. They walk in, thrust, swing, bash, shoot arrows or throw javelins, flash red and stagger when hit, sidestep misses, and fall on the killing blow.

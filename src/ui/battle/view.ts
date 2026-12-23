@@ -1,6 +1,7 @@
 import type { Army } from "../../data/schemas";
 import { simulateBattle, type BattleResult, type RegState } from "../../sim/battle";
 import { BattleScene, regimentAt, SIDE_COLORS } from "../../render/battleScene";
+import { BATTLE_TICK } from "../../sim/balance";
 import { el } from "../dom";
 
 const STATE_LABEL: Record<RegState, string> = {
@@ -14,7 +15,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
   const seed = (Math.random() * 2 ** 32) >>> 0;
   const result: BattleResult = simulateBattle(a, b, seed, true);
   const armies = [a, b];
-  const endTime = (result.snapshots.length - 1) * 0.5;
+  const endTime = (result.snapshots.length - 1) * BATTLE_TICK;
 
   const stage = el("div", { class: "stage" });
   const clock = el("span", { class: "clock" }, "0:00");
@@ -23,6 +24,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
   const feed = el("div", { class: "feed-box" });
   const panels = [el("div", { class: "reg-panel left" }), el("div", { class: "reg-panel right" })];
   const endBox = el("div", { class: "end-box", hidden: "" });
+  const caption = el("div", { class: "moment-caption" });
   let speed = 1;
   let time = 0;
 
@@ -41,6 +43,21 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
     scene.reset();
     endBox.hidden = true;
   });
+  // Camera buttons: follow the fighting, slow-motion highlights, and a pull-back to see everything.
+  const followBtn = el("button", { class: "on" }, "◎ FOLLOW");
+  followBtn.title = "Camera follows the fighting. Right-drag to pan turns this off.";
+  followBtn.addEventListener("click", () => {
+    if (scene.rig.follow) scene.rig.setFollow(false);
+    else scene.watch(-1);
+  });
+  const cineBtn = el("button", { class: "on" }, "★ HIGHLIGHTS");
+  cineBtn.title = "Slow motion and close-ups on the big moments (at 1× and 2× speed).";
+  cineBtn.addEventListener("click", () => {
+    scene.cinematic = !scene.cinematic;
+    cineBtn.classList.toggle("on", scene.cinematic);
+  });
+  const wideBtn = el("button", {}, "⤢ WHOLE FIELD");
+  wideBtn.addEventListener("click", () => scene.overview());
   const backBtn = el("button", {}, "◀ EXIT");
   backBtn.addEventListener("click", () => {
     cleanup();
@@ -52,9 +69,14 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
     const morale = el("div", { class: "fill" });
     const men = el("span", { class: "reg-men" });
     const state = el("span", { class: "reg-state" });
-    const card = el("div", { class: "reg-card" }, el("div", { class: "reg-top" }, el("strong", {}, `${r.isGeneral ? "★ " : ""}${r.name}`), state), el("div", { class: "bar thin" }, morale), men);
+    const card = el("div", { class: "reg-card", title: "Click to follow this regiment" }, el("div", { class: "reg-top" }, el("strong", {}, `${r.isGeneral ? "★ " : ""}${r.name}`), state), el("div", { class: "bar thin" }, morale), men);
     panels[r.side].append(card);
     return { card, morale, men, state };
+  });
+  cards.forEach((c, i) => {
+    c.card.addEventListener("click", () => scene.watch(i));
+    c.card.addEventListener("mouseenter", () => scene.setHighlight(i));
+    c.card.addEventListener("mouseleave", () => scene.setHighlight(-1));
   });
 
   root.replaceChildren(
@@ -66,18 +88,29 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
         "div",
         { class: "hud-top" },
         el("div", { class: "army-bar" }, el("strong", { style: `color:${SIDE_COLORS[0]}` }, a.general.name), el("div", { class: "bar" }, strength[0]), strengthText[0]),
-        el("div", { class: "hud-mid" }, clock, el("div", { class: "speed" }, ...speedBtns, restart, backBtn)),
+        el("div", { class: "hud-mid" }, clock, el("div", { class: "speed" }, ...speedBtns, restart, backBtn), el("div", { class: "speed" }, followBtn, cineBtn, wideBtn)),
         el("div", { class: "army-bar right" }, el("strong", { style: `color:${SIDE_COLORS[1]}` }, b.general.name), el("div", { class: "bar" }, strength[1]), strengthText[1]),
       ),
       panels[0],
       panels[1],
       feed,
-      el("p", { class: "hud-hint" }, "DRAG TO ROTATE · RIGHT-DRAG TO PAN · SCROLL TO ZOOM"),
+      caption,
+      el("p", { class: "hud-hint" }, "DRAG TO ROTATE · RIGHT-DRAG TO PAN · SCROLL TO ZOOM · CLICK A REGIMENT CARD TO FOLLOW IT · SPACE TO PAUSE"),
       endBox,
     ),
   );
 
   const scene = new BattleScene(stage, result);
+  scene.rig.onFollowChange = (on) => followBtn.classList.toggle("on", on);
+  // Space pauses and un-pauses.
+  let resumeSpeed = 1;
+  const onKey = (e: KeyboardEvent) => {
+    if (e.code !== "Space") return;
+    e.preventDefault();
+    if (speed > 0) resumeSpeed = speed;
+    speedBtns[[0, 1, 2, 4, 8].indexOf(speed > 0 ? 0 : resumeSpeed)].click();
+  };
+  window.addEventListener("keydown", onKey);
   let last = performance.now();
   let frameId = 0;
   let fpsFrames = 0, fpsT = last, renderMs = 0;
@@ -108,7 +141,12 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
     const wasEnded = time >= endTime;
-    time = Math.min(endTime, time + dt * speed);
+    // Highlights ease into slow motion at watching speeds; fast-forward skips straight through them.
+    const highlights = speed > 0 && speed <= 2;
+    time = Math.min(endTime, time + dt * speed * (highlights ? scene.pace(time) : 1));
+    const line = highlights ? scene.caption(time) : null;
+    if (line && line !== caption.textContent) caption.textContent = line;
+    caption.classList.toggle("show", !!line);
     const t0 = performance.now();
     scene.render(time);
     renderMs += performance.now() - t0;
@@ -150,6 +188,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
 
   function cleanup() {
     cancelAnimationFrame(frameId);
+    window.removeEventListener("keydown", onKey);
     scene.dispose();
   }
   return cleanup;
