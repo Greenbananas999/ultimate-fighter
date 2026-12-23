@@ -402,3 +402,57 @@ export const SQUARE_VS_CAVALRY = 0.3;
 export const SQUARE_FIRE = 0.3;
 /** But it is a packed, easy target for bullets and cannonballs. */
 export const SQUARE_TARGET = 1.5;
+
+// ═══════════════════════════════════════════════════════════════════════
+// BATTLEFIELD (hills, woods, rivers)
+// ═══════════════════════════════════════════════════════════════════════
+/** Being this many units higher than the enemy gives the full high-ground bonus. Less height gives a share of it. */
+export const HIGH_GROUND_FULL = 12;
+/** Full high ground: hit this much harder in melee (0.25 = +25%), and the men below hit that much softer. */
+export const HIGH_GROUND_MELEE = 0.25;
+/** The same for arrows, stones and bullets. */
+export const HIGH_GROUND_MISSILE = 0.2;
+/** Climbing: each unit of height gained over the next 20 paces takes this share off marching speed... */
+export const CLIMB_SLOWS = 0.09;
+/** ...but nobody drops below this share of normal speed. */
+export const CLIMB_SLOWEST = 0.6;
+
+/** Wading through a river: this share of normal speed. At a ford it is much easier. */
+export const WATER_SPEED = 0.4;
+export const FORD_SPEED = 0.8;
+/** Half the width of a ford, measured along the river. */
+export const FORD_HALF_WIDTH = 45;
+/** Men up to their waists in a river hit this much softer, and are hit that much harder. */
+export const WATER_ATTACK = 0.75;
+
+/** Marching speed inside a wood. Big solid blocks and horses suffer most. */
+export const WOOD_SPEED: Record<UnitType, number> = { infantry: 0.75, spear: 0.6, line: 0.65, cavalry: 0.5, archer: 0.85, skirmisher: 0.95, elephant: 0.6, artillery: 0.4 };
+/** Fighting strength inside a wood. Pikes and horses are at a loss among trees; loose fighters are at home. */
+export const WOOD_ATTACK: Record<UnitType, number> = { infantry: 0.95, spear: 0.7, line: 0.85, cavalry: 0.6, archer: 1, skirmisher: 1.2, elephant: 0.8, artillery: 0.8 };
+/** Trees stop this many missiles: only this share gets through. */
+export const WOOD_COVER = 0.5;
+
+// ═══════════════════════════════════════════════════════════════════════
+// GENERALS' ORDERS (see command.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** Armies must form up at least this far from the centre line, and no further back than DEPLOY_BACK. */
+export const DEPLOY_FRONT = 130;
+export const DEPLOY_BACK = 400;
+/** A regiment told to hold still springs forward to meet an enemy this close, so it isn't hit standing still. */
+export const COUNTER_CHARGE = 40;
+export const COUNTER_CHARGE_HORSE = 90;
+/** An enemy type (or regiment) the general picked out looks this much closer than it is. */
+export const PREFERRED_TYPE = 0.45;
+export const PREFERRED_REGIMENT = 0.25;
+/** "The lines are locked" = this share of the army's foot soldiers' regiments is in hand-to-hand fighting or a firefight. */
+export const LOCKED_SHARE = 0.4;
+/** Troops holding under fire they can't answer stop waiting after losing this share of their men. */
+export const STAND_UNDER_FIRE = 0.2;
+/** Seconds an ordinary infantry regiment needs to march from its starting place to the middle. Waiting times are measured in this, so they still fit if speeds change. */
+export const CROSSING_SECONDS = DEPLOY_DISTANCE / regimentSpeed("infantry", 45);
+/** If almost nobody has fallen for this long, one general loses patience and orders everyone forward. */
+export const PATIENCE_SECONDS = CROSSING_SECONDS * 1.2;
+/** In an attacking army, troops still waiting for their signal after this long join the fight on their own. */
+export const WAIT_LIMIT_SECONDS = CROSSING_SECONDS * 3;
+/** When the enemy has less than this share of his men still fighting, everyone joins the final push. */
+export const FINISH_THEM = 0.35;

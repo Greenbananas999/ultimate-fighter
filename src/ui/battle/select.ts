@@ -1,9 +1,10 @@
 import type { Army } from "../../data/schemas";
 import type { BattleOdds } from "../../sim/battleBatch";
 import type { OddsMessage, OddsRequest } from "../../sim/battleWorker";
+import { FIELD_CHOICES, type FieldChoice } from "../../sim/field";
 import { el } from "../dom";
 
-export interface BattlePick { a: Army | null; b: Army | null }
+export interface BattlePick { a: Army | null; b: Army | null; ground: FieldChoice }
 
 function armyCard(army: Army) {
   const men = army.regiments.reduce((s, r) => s + r.count, 0);
@@ -46,6 +47,17 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
   const oddsOut = el("div", { class: "odds" });
   const cards = new Map<string, HTMLElement>();
 
+  const ground = el("div", { class: "ground-pick" }, el("span", { class: "meta" }, "BATTLEFIELD:"));
+  for (const c of FIELD_CHOICES) {
+    const btn = el("button", { class: c.id === pick.ground ? "on" : "" }, c.label);
+    btn.addEventListener("click", () => {
+      pick.ground = c.id;
+      ground.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === btn));
+      oddsOut.replaceChildren();
+    });
+    ground.append(btn);
+  }
+
   const refresh = () => {
     slotA.replaceChildren(el("span", {}, "BLUE ARMY"), el("strong", {}, pick.a?.general.name ?? "— select —"));
     slotB.replaceChildren(el("span", {}, "RED ARMY"), el("strong", {}, pick.b?.general.name ?? "— select —"));
@@ -74,7 +86,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     const bar = el("div", { class: "fill" });
     const label = el("span", { class: "counter" }, "0 / 100");
     oddsOut.replaceChildren(el("div", { class: "progress" }, el("div", { class: "bar" }, bar), label));
-    const odds = await runOdds({ a, b, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
+    const odds = await runOdds({ a, b, ground: pick.ground, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
       bar.style.width = `${n}%`;
       label.textContent = `${n} / 100`;
     });
@@ -88,7 +100,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
         el("span", { class: "side-a-text" }, `${a.general.name} ${odds.wins[0]}%`),
         el("span", {}, odds.draws ? `draws ${odds.draws}%` : ""),
         el("span", { class: "side-b-text" }, `${odds.wins[1]}% ${b.general.name}`)),
-      el("p", { class: "meta" }, `AVERAGE BATTLE ${Math.round(odds.avgDuration / 60)} MIN · AVERAGE LOSSES ${Math.round(odds.avgCasualties[0]).toLocaleString()} vs ${Math.round(odds.avgCasualties[1]).toLocaleString()} · ${odds.ms.toFixed(0)} MS`),
+      el("p", { class: "meta" }, `AVERAGE BATTLE ${Math.round(odds.avgDuration / 60)} MIN · AVERAGE LOSSES ${Math.round(odds.avgCasualties[0]).toLocaleString()} vs ${Math.round(odds.avgCasualties[1]).toLocaleString()} · BOTH GENERALS ON THEIR STANDING ORDERS`),
     );
   });
 
@@ -100,6 +112,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     back,
     el("div", { class: "versus slots" }, slotA, el("span", { class: "vs" }, "VS"), slotB),
     el("div", { class: "pick-grid" }, ...cards.values()),
+    ground,
     oddsBtn,
     oddsOut,
     fight,

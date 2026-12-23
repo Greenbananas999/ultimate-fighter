@@ -4,7 +4,30 @@
   "general": {
     "name": "George Washington",
     "leadership": 94,
-    "tactics": 74
+    "tactics": 74,
+    "style": {
+      "character": "Steady and determined. Knows the army must survive, picks strong ground, and strikes back when the enemy has worn himself out.",
+      "tactics": [
+        "Takes a strong defensive position on a ridge and lets the enemy attack it (Monmouth).",
+        "A forward screen of picked men behind cover delays the attack, then falls back on the main line (Wayne at Monmouth).",
+        "Artillery on high ground at the end of the line, firing along the attackers' ranks (Knox at Combs Hill, Monmouth).",
+        "Lafayette's reserve in a second line to steady the front.",
+        "Counterattacks late in the day with fresh brigades (Monmouth).",
+        "Keeps militia out of the hardest spot, or uses them to screen."
+      ],
+      "signature": "defend",
+      "musings": [
+        "The army must not be lost today.",
+        "Knox wants the high ground. He shall have it.",
+        "The militia goes where it can do least harm.",
+        "Let them come up the slope.",
+        "Hold. Then hit back."
+      ],
+      "sources": [
+        "https://www.battlefields.org/learn/articles/monmouth",
+        "https://en.wikipedia.org/wiki/Battle_of_Monmouth"
+      ]
+    }
   },
   "era": "1778 (Battle of Monmouth, Revolutionary War)",
   "regiments": [

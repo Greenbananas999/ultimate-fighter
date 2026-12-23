@@ -26,8 +26,12 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
-- [ ] No terrain in battles yet, so no stone walls, trenches or high ground to defend.
+- [ ] Battlefields have hills, woods and rivers, but no stone walls or trenches yet.
 - [ ] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
+
+## AI generals
+- [ ] Generals plan before the battle only. They don't change their minds once it starts.
+- [ ] Horse-archer battles still often run to the time limit.
 
 ## Small gaps
 - [ ] Main menu lists warrior cards but no army cards.

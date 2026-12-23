@@ -4,7 +4,32 @@
   "general": {
     "name": "Julius Caesar",
     "leadership": 96,
-    "tactics": 94
+    "tactics": 94,
+    "style": {
+      "character": "Calm, calculating and quick to exploit a mistake. Keeps men back until he sees where they are needed, then moves at once.",
+      "tactics": [
+        "Fights in several lines: the front line engages while the next stands ready to relieve or reinforce it.",
+        "A hidden extra line set at an angle behind the wing to ambush enemy cavalry (Pharsalus).",
+        "Commits the fresh rear line at the moment the enemy's flank is exposed (Pharsalus).",
+        "Puts his best legion, the Tenth, on the right and stands with it.",
+        "Uses high ground and lets the enemy climb to him (Bibracte).",
+        "Javelin volley at close range, then swords.",
+        "Protects a weak cavalry arm by keeping it close to the infantry."
+      ],
+      "signature": "reserves",
+      "musings": [
+        "The Tenth takes the right.",
+        "Keep a line in hand. Always.",
+        "Their horse will come. Let it.",
+        "Speed. Then more speed.",
+        "Fortune helps, but reserves help more."
+      ],
+      "sources": [
+        "https://www.worldhistory.org/article/697/the-battle-of-pharsalus/",
+        "https://en.wikipedia.org/wiki/Battle_of_Bibracte",
+        "https://en.wikipedia.org/wiki/Triplex_acies"
+      ]
+    }
   },
   "era": "1st century BC (52 BC, Gallic Wars)",
   "regiments": [

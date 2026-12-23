@@ -55,6 +55,14 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
 
+**AI generals — a battle plan before every battle**
+- Before a battle you see the War Council: both generals study their own army, the enemy and the ground, and their passing thoughts appear while they plan ("I should take the hill"). Then the battle is fought to their plans.
+- Each general is played by the AI from a researched file on how he really fought (`general.style` in `data/armies/`): Alexander's hammer and anvil, Caesar's reserve lines, Hannibal's closing jaws, Genghis Khan's false retreat, and so on. They know what every weapon does, and what the other man is famous for, but never see his plan.
+- A plan (`src/sim/plan.ts`) says where each regiment forms up, when it moves (at the start, when the enemy is near, when the lines are locked, when someone breaks), where it goes and whom it goes for. `src/sim/command.ts` carries it out. The orders show up in the battle log, and both plans are explained on the end screen.
+- Without AI, or if an answer can't be read, the general falls back on built-in standing orders in his own style (`src/sim/doctrine.ts`). The screen says so. "Run 100 battles" always uses standing orders, so it costs nothing.
+- It uses the same AI setup as the other extras (see "How the AI is reached"). Each battle asks twice, once per general. "Same plans, new luck" asks for nothing new. `GENERAL_EFFORT` in `server/ai.ts` sets how hard they think.
+- New battlefields: open plain, hills, river, woods, or all three, laid out fresh each time (`src/sim/field.ts`). High ground hits harder, climbing and wading are slow, fords are shallow, and woods ruin pikes and cavalry but shelter skirmishers. The numbers are in `src/sim/balance.ts` under BATTLEFIELD.
+
 **Troop movement — regiments move like real formations**
 - Regiments wheel instead of spinning on the spot: they curve round, the outer wing jogs and the inner end takes short steps. Wide units turn slowly. To face the rear, men turn about where they stand.
 - The infantry line stays level on the advance. Units go round friends who are standing in the way, or wait in reserve if there is no gap.
