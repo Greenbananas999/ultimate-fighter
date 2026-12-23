@@ -1,5 +1,5 @@
 import type { Army } from "../../data/schemas";
-import type { BattleOdds } from "../../sim/battleBatch";
+import { mergeOdds, type BattleOdds } from "../../sim/battleBatch";
 import type { OddsMessage, OddsRequest } from "../../sim/battleWorker";
 import { FIELD_CHOICES, type FieldChoice } from "../../sim/field";
 import { el } from "../dom";
@@ -22,7 +22,18 @@ function armyCard(army: Army) {
   );
 }
 
-function runOdds(req: OddsRequest, onProgress: (n: number) => void): Promise<BattleOdds> {
+/** Share the battles out over a few processor cores. The result is the same however many there are. */
+async function runOdds(req: Omit<OddsRequest, "first">, onProgress: (n: number) => void): Promise<BattleOdds> {
+  const crew = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1, req.runs));
+  const done = new Array<number>(crew).fill(0);
+  const share = (k: number) => Math.floor((req.runs * k) / crew);
+  return mergeOdds(await Promise.all(done.map((_, k) => runBatch({ ...req, first: share(k), runs: share(k + 1) - share(k) }, (n) => {
+    done[k] = n;
+    onProgress(done.reduce((a, b) => a + b, 0));
+  }))));
+}
+
+function runBatch(req: OddsRequest, onProgress: (n: number) => void): Promise<BattleOdds> {
   const w = new Worker(new URL("../../sim/battleWorker.ts", import.meta.url), { type: "module" });
   return new Promise((resolve, reject) => {
     w.onmessage = (e: MessageEvent<OddsMessage>) => {

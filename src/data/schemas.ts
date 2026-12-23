@@ -95,6 +95,23 @@ const RegimentBase = z.object({
       cohesion: stat,
     })
     .optional(),
+  /** How the unit stands up to a long fight. Left out = typical for its type (COMBAT_DEFAULTS in balance.ts). */
+  combat: z
+    .object({
+      /** How long the men can fight before they are spent. */
+      stamina: stat,
+      /** How eagerly they go in: longer clashes and a harder first rush, but they fade when tired. */
+      aggression: stat,
+      /** How well fresh men take over from tired ones, within the unit and between units. Below 45 whole regiments can't swap. */
+      relief: stat,
+      /** How much loss they put up with before it shakes them. */
+      grit: stat,
+      /** What the numbers rest on: this unit's own record, what is known of its people or army, or just its type. */
+      basis: z.enum(["unit", "army", "type"]).default("type"),
+      /** The evidence, in a sentence. Shown when you hover the unit. */
+      record: z.string().optional(),
+    })
+    .optional(),
 });
 
 export const RegimentSchema = RegimentBase.superRefine((r, ctx) => {
@@ -131,5 +148,6 @@ export type Warrior = z.infer<typeof WarriorSchema>;
 export type Firearm = z.infer<typeof FirearmSchema>;
 export type Regiment = z.infer<typeof RegimentSchema>;
 export type FormationStats = NonNullable<Regiment["formation"]>;
+export type CombatStats = Pick<NonNullable<Regiment["combat"]>, "stamina" | "aggression" | "relief" | "grit">;
 export type Army = z.infer<typeof ArmySchema>;
 export type Style = z.infer<typeof StyleSchema>;
