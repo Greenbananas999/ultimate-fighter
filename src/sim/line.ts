@@ -5,10 +5,8 @@
  */
 import * as B from "./balance";
 import { active, attackAngle, dist, isRanged, targetCost, type BattleEvent, type Reg, type Side } from "./battle";
+import { advanceTo, angleDiff, dressing, marchTo, nearestFront, turnTo } from "./march";
 import { between, type Rng } from "./rng";
-
-/** Two lines count as fighting hand to hand when their front ranks are this close. */
-export const LINE_CONTACT_GAP = 3;
 
 interface Turn {
   t: number;
@@ -42,19 +40,14 @@ export function gunLoss(r: Reg, target: Reg, t: number, rng: Rng): number {
   return hit * (1 - r.smoke * B.SMOKE_BLINDS) * between(rng, 0.7, 1.3);
 }
 
-/** The point of an enemy line directly ahead of us (or its nearest end), so lines meet face to face instead of bunching up. */
-function aimPoint(r: Reg, foe: Reg) {
-  const half = foe.info.width / 2;
-  return { x: foe.x + Math.max(-half, Math.min(half, r.x - foe.x)), z: foe.z };
-}
 function gap(r: Reg, foe: Reg) {
-  const p = aimPoint(r, foe);
+  const p = nearestFront(r, foe);
   return Math.hypot(p.x - r.x, p.z - r.z);
 }
 
 /** Is a friendly line standing between us and the target? Then we are the reserve and must hold fire. */
 function masked(r: Reg, foe: Reg, regs: Reg[]): boolean {
-  const p = aimPoint(r, foe);
+  const p = nearestFront(r, foe);
   const tx = p.x - r.x, tz = p.z - r.z, td = Math.hypot(tx, tz) || 1;
   return regs.some((f) => {
     if (f === r || f.info.side !== r.info.side || f.data.type !== "line" || !active(f)) return false;
@@ -62,14 +55,6 @@ function masked(r: Reg, foe: Reg, regs: Reg[]): boolean {
     const along = (fx * tx + fz * tz) / td;
     return along > 15 && along < td && Math.abs(fx * tz - fz * tx) / td < f.info.width * 0.4;
   });
-}
-
-function march(r: Reg, x: number, z: number, speed: number) {
-  const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz) || 1;
-  const step = Math.min(d, speed);
-  r.x += (dx / d) * step;
-  r.z += (dz / d) * step;
-  r.facing = Math.atan2(dx, dz);
 }
 
 /** One step for a line regiment that is not in hand-to-hand contact. */
@@ -106,7 +91,8 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
     const before = gap(r, quarry);
     r.state = "charging";
     r.target = quarry.i;
-    march(r, quarry.x, quarry.z, r.speed * B.CHARGE_SPEED * dt);
+    const q = nearestFront(r, quarry);
+    marchTo(r, q.x, q.z, dt, B.CHARGE_SPEED);
     const now = gap(r, quarry);
     // The moment of truth: do the defenders stand, or run from the steel?
     if (before > B.NERVE_DISTANCE && now <= B.NERVE_DISTANCE && quarry.data.type === "line" && quarry.state !== "engaged" && quarry.morale > B.ROUT_MORALE) {
@@ -149,13 +135,15 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
 
   // ── Stand and fire, or keep marching ──
   if (d <= stand && r.ammo > 0) {
-    const p = aimPoint(r, target);
-    r.facing = Math.atan2(p.x - r.x, p.z - r.z);
+    const p = nearestFront(r, target);
+    const way = Math.atan2(p.x - r.x, p.z - r.z);
+    turnTo(r, way, dt);
     r.state = "shooting";
-    if (r.volleyCooldown === 0) turn.shoot(target);
+    if (r.volleyCooldown === 0 && Math.abs(angleDiff(way, r.facing)) < B.FIRING_ARC) turn.shoot(target);
     return;
   }
   r.state = "moving";
-  const p = aimPoint(r, target);
-  march(r, p.x, p.z, r.speed * dt);
+  const p = nearestFront(r, target);
+  const friends = regs.filter((f) => f.info.side === r.info.side && active(f));
+  if (!advanceTo(r, p.x, p.z, friends, dt, dressing(r, friends))) r.state = "idle"; // no room to get past: wait in reserve
 }

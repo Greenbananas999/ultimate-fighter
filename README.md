@@ -55,6 +55,13 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
 
+**Troop movement — regiments move like real formations**
+- Regiments wheel instead of spinning on the spot: they curve round, the outer wing jogs and the inner end takes short steps. Wide units turn slowly. To face the rear, men turn about where they stand.
+- The infantry line stays level on the advance. Units go round friends who are standing in the way, or wait in reserve if there is no gap.
+- Fighting regiments square up to a lone attacker, and the side that is winning pushes the other back. Outlines no longer sink into each other.
+- In the 3D view nobody moves faster than a sprint, so files trail through a turn and the block bends.
+- The rules are in `src/sim/march.ts`; the numbers are in `src/sim/balance.ts` under "Moving in formation".
+
 **Cinematic duels — the 1v1 replay staged like a film fight**
 - Fighters are jointed figures (hips, spine, head, two-part arms and legs) instead of capsules. Each warrior gets his own look worked out from the data he already has: colours, armour weight, helmet (Corinthian crest, kabuto, great helm, fur cap, jaguar hood…), shield, cape, beard and weapon models. A warrior file can override any of it with an optional `look` block; new warriors work with no extra effort (`src/render/duelLook.ts`).
 - They fight like people: circling, stepping in to strike and back out of reach, feet that plant and step, lunges, overhead cuts, thrusts, shield bashes, bow draws and javelin throws. The defender parries, blocks with his shield, ducks, sidesteps or leans away on a miss, and staggers on a hit. Tired fighters breathe hard and drop their guard; wounded ones hunch.

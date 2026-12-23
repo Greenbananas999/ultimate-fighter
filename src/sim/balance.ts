@@ -202,6 +202,43 @@ export const CHARGE_SPEED = 1.6;
 export function chargeDistance(type: UnitType): number {
   return type === "cavalry" || type === "elephant" ? 110 : 45;
 }
+
+// ── Moving in formation (see march.ts) ──────────────────────────────────
+/**
+ * A regiment turns like a gate: the man on the outer wing has the furthest to go, so he sets the pace.
+ * He may move this many times marching speed (1.5 = a jog). Wide regiments therefore turn slowly.
+ */
+export const WHEEL_SPEED = 1.5;
+/** Skirmishers, archers and gun crews turn man by man, so they come round this many times faster. */
+export const LOOSE_TURN = 2.5;
+/** Even a tiny regiment never turns faster than this (0.6 = about 35 degrees a second). */
+export const MAX_TURN_RATE = 0.6;
+/** To face something almost directly behind (more than 2.4 = about 140 degrees), men about-face on the spot... */
+export const ABOUT_FACE_ANGLE = 2.4;
+/** ...which takes this many seconds of shouting and shuffling. */
+export const ABOUT_FACE_SECONDS = 3;
+/** Marching ranks can drift this far off straight ahead without turning (0.5 = about 30 degrees). */
+export const OBLIQUE_ANGLE = 0.5;
+/** A regiment told to march to a spot has arrived once it is this close. */
+export const ARRIVED = 3;
+/** Archers and gunners must be turned to within this angle of the enemy to shoot (0.6 = about 35 degrees). */
+export const FIRING_ARC = 0.6;
+/** Clear ground friendly regiments try to keep between each other. */
+export const FRIEND_GAP = 8;
+/** Regiments shuffle out of each other's way at this share of marching speed. */
+export const SIDESTEP = 0.6;
+/** Regiments start steering round something in their way from this far off. */
+export const LOOK_AHEAD = 90;
+/** Two regiments are fighting hand to hand when their outlines are this close. */
+export const CONTACT_GAP = 4;
+/** Staying level: compare yourself with friendly foot up to this far to the side and this far ahead or behind... */
+export const DRESS_WIDTH = 220;
+export const DRESS_DEPTH = 60;
+/** ...and if you are out in front, slow down, but never below this share of marching speed. */
+export const DRESS_SLOWEST = 0.5;
+/** In melee a side that is clearly winning drives the other back at up to this many units per second. */
+export const PUSH_SPEED = 0.5;
+
 /** Routing troops run this much faster than they march (panic). */
 export const ROUT_SPEED = 1.3;
 

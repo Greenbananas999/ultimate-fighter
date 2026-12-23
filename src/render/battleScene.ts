@@ -22,6 +22,12 @@ const TYPE_SHADE: Record<string, number> = { infantry: 0, spear: -0.1, line: 0, 
 // ── Feel knobs (looks only; none of these touch the result) ──
 /** How quickly a soldier closes on his place in the ranks. Higher = stiffer, more drilled. */
 const KEEP_RANK = 4;
+/** On the march men are freer: files trail a little behind a turn, so the block bends and flows. */
+const MARCH_RANK = 2.2;
+/** No man ever moves faster than this many times his regiment's marching speed... */
+const JOG = 1.7;
+/** ...or this many when charging or running away. */
+const SPRINT = 2.6;
 /** Fleeing men react slowly and individually, so the block dissolves instead of sliding away. */
 const FLEE_RANK = 1.1;
 /** Seconds for a struck man to fall. */
@@ -57,6 +63,9 @@ interface RegView {
   phase: Float32Array;
   scatter: Float32Array;
   snap: boolean;
+  /** True after an about-face: the old rear rank is now the front rank. */
+  flipped: boolean;
+  lastFacing: number;
   prev: RegState;
   routStart: number;
   engageStart: number;
@@ -85,6 +94,8 @@ export interface FrameState {
   vx: number;
   vz: number;
   facing: number;
+  /** How fast the regiment is turning, radians per second. */
+  spin: number;
   alive: number;
   morale: number;
   state: RegState;
@@ -93,6 +104,10 @@ export interface FrameState {
   volleys: number;
 }
 
+/** A bigger change of heading than this in one sim step is an about-face, not a wheel. */
+const FLIP = 2;
+const turnBetween = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
 /** Interpolated state of one regiment at a given time. */
 export function regimentAt(result: BattleResult, i: number, time: number): FrameState {
   const snaps = result.snapshots;
@@ -100,15 +115,21 @@ export function regimentAt(result: BattleResult, i: number, time: number): Frame
   const k = Math.floor(f);
   const k2 = Math.min(snaps.length - 1, k + 1);
   const a = snaps[k], b = snaps[k2], o = i * SNAP_FIELDS, u = f - k;
-  let df = b[o + 2] - a[o + 2];
-  if (df > Math.PI) df -= Math.PI * 2;
-  if (df < -Math.PI) df += Math.PI * 2;
+  const df = turnBetween(a[o + 2], b[o + 2]);
+  // Speed is averaged over a second and a half so the men don't jerk from one sim step to the next.
+  const k0 = Math.max(0, k - 1), k3 = Math.min(snaps.length - 1, k + 2), span = Math.max(1, k3 - k0) * BATTLE_TICK;
+  let spin = 0;
+  for (let n = k0; n < k3; n++) {
+    const d = turnBetween(snaps[n][o + 2], snaps[n + 1][o + 2]);
+    if (Math.abs(d) < FLIP) spin += d / span;
+  }
   return {
     x: a[o] + (b[o] - a[o]) * u,
     z: a[o + 1] + (b[o + 1] - a[o + 1]) * u,
-    vx: (b[o] - a[o]) / BATTLE_TICK,
-    vz: (b[o + 1] - a[o + 1]) / BATTLE_TICK,
-    facing: a[o + 2] + df * u,
+    vx: (snaps[k3][o] - snaps[k0][o]) / span,
+    vz: (snaps[k3][o + 1] - snaps[k0][o + 1]) / span,
+    facing: Math.abs(df) < FLIP ? a[o + 2] + df * u : a[o + 2], // an about-face happens in place, not by swinging round
+    spin,
     alive: a[o + 3] + (b[o + 3] - a[o + 3]) * u,
     morale: a[o + 4] + (b[o + 4] - a[o + 4]) * u,
     state: STATE_CODES[a[o + 5]],
@@ -208,7 +229,7 @@ export class BattleScene {
         form, mounted, scale: r.type === "elephant" ? 2.2 : 1, mesh: this.live[kind], aimMesh: kind === "musket" ? this.live.aim : null, weapon: r.weapon, firedAt: -99, shotsOut: 0, dead: mounted ? this.horseDead : this.footDead, first, banner,
         base, deadColor: base.clone().multiplyScalar(0.4),
         px: new Float32Array(form.capsules), pz: new Float32Array(form.capsules), heading: new Float32Array(form.capsules), phase, scatter,
-        snap: true, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0,
+        snap: true, flipped: false, lastFacing: 0, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0,
       });
     });
     this.footDead.count = 0;
@@ -267,7 +288,7 @@ export class BattleScene {
   /** Clear everything that builds up over a battle (for a replay from the start). */
   reset() {
     for (const v of this.views) {
-      Object.assign(v, { snap: true, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0, firedAt: -99, shotsOut: 0 });
+      Object.assign(v, { snap: true, flipped: false, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0, firedAt: -99, shotsOut: 0 });
     }
     this.paintAll();
     this.footDead.count = 0;
@@ -374,7 +395,11 @@ export class BattleScene {
     const routing = routT >= 0;
     const engaged = s.state === "engaged";
     const charging = s.state === "charging";
-    const moving = s.state === "moving" || charging || routing;
+    const speed = Math.hypot(s.vx, s.vz);
+    const moving = s.state === "moving" || charging || routing || (!engaged && (speed > 0.4 || Math.abs(s.spin) * v.form.width > 1));
+    if (!v.snap && Math.abs(turnBetween(v.lastFacing, s.facing)) > FLIP) v.flipped = !v.flipped;
+    v.lastFacing = s.facing;
+    const topSpeed = this.result.regiments[i].speed * (charging || routing ? SPRINT : JOG);
     const shock = engaged ? time - v.engageStart : 99;
     // Shaken regiments stand looser: you can see a line waver before it breaks.
     const loose = 0.12 + 0.45 * clamp01((55 - s.morale) / 55) + (charging ? 0.25 : 0);
@@ -397,7 +422,7 @@ export class BattleScene {
         v.aimMesh?.setMatrixAt(inst, tmp.matrix);
         continue;
       }
-      const row = Math.floor(k / cols), col = k % cols;
+      const row = v.flipped ? rows - 1 - Math.floor(k / cols) : Math.floor(k / cols), col = v.flipped ? cols - 1 - (k % cols) : k % cols;
       const ph = v.phase[k], sa = v.scatter[k * 2], sb = v.scatter[k * 2 + 1];
       // His place in the ranks (front rank first), nudged so no line is ruler-straight.
       let lx = (col - (cols - 1) / 2) * spacing + sa * spacing * loose;
@@ -426,11 +451,13 @@ export class BattleScene {
         lx += sa * 30 * spread;
         lz += (sb - 0.5) * 50 * spread;
       }
-      const rate = (routing ? FLEE_RANK : KEEP_RANK) * (0.7 + 0.6 * sb);
+      const rate = (routing ? FLEE_RANK : moving ? MARCH_RANK : KEEP_RANK) * (0.7 + 0.6 * sb);
       // Aim slightly ahead of the slot while marching so the men keep up instead of trailing.
       const lead = routing ? 0 : 1 / rate;
-      let tx = s.x + lx * cos + lz * sin + s.vx * lead;
-      let tz = s.z - lx * sin + lz * cos + s.vz * lead;
+      // In a wheel each man's place moves at its own speed: slow near the inner end, quick on the outer wing.
+      const px = lx * cos + lz * sin, pz = -lx * sin + lz * cos;
+      let tx = s.x + px + (s.vx + pz * s.spin) * lead;
+      let tz = s.z + pz + (s.vz - px * s.spin) * lead;
       // Men can't walk through the enemy: anyone past a battle line is packed back against it.
       for (let n = 0; n < lines.length; n += 4) {
         const over = (tx - lines[n]) * lines[n + 2] + (tz - lines[n + 1]) * lines[n + 3] + 0.6;
@@ -447,10 +474,16 @@ export class BattleScene {
         v.heading[k] = face;
       } else if (dt > 0) {
         const a = 1 - Math.exp(-dt * rate);
-        const mx = (tx - v.px[k]) * a, mz = (tz - v.pz[k]) * a;
+        let mx = (tx - v.px[k]) * a, mz = (tz - v.pz[k]) * a;
+        const moved = Math.hypot(mx, mz), most = topSpeed * (0.9 + 0.2 * sb) * dt;
+        if (moved > most) {
+          mx *= most / moved;
+          mz *= most / moved;
+        }
         v.px[k] += mx;
         v.pz[k] += mz;
         if (routing && mx * mx + mz * mz > 1e-5) face = Math.atan2(mx, mz); // each man runs his own way
+        else if (moving && moved > 0.5 * dt) face += Math.max(-0.7, Math.min(0.7, turnBetween(face, Math.atan2(mx, mz)))); // and looks where he is walking
         let d = face - v.heading[k];
         d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
         v.heading[k] += d * turn;
