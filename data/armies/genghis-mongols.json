@@ -21,7 +21,8 @@
         "range": 150,
         "damage": 40,
         "ammo": 20
-      }
+      },
+      "formation": { "turning": 95, "flexibility": 92, "cohesion": 92 }
     },
     {
       "type": "cavalry",
@@ -36,7 +37,8 @@
         "range": 150,
         "damage": 30,
         "ammo": 6
-      }
+      },
+      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 }
     },
     {
       "type": "cavalry",
@@ -51,7 +53,8 @@
         "range": 150,
         "damage": 30,
         "ammo": 6
-      }
+      },
+      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 }
     },
     {
       "type": "cavalry",
@@ -66,7 +69,8 @@
         "range": 150,
         "damage": 40,
         "ammo": 30
-      }
+      },
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
     },
     {
       "type": "cavalry",
@@ -81,7 +85,8 @@
         "range": 150,
         "damage": 40,
         "ammo": 30
-      }
+      },
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
     },
     {
       "type": "cavalry",
@@ -96,7 +101,8 @@
         "range": 150,
         "damage": 40,
         "ammo": 30
-      }
+      },
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
     },
     {
       "type": "cavalry",
@@ -111,7 +117,8 @@
         "range": 150,
         "damage": 40,
         "ammo": 30
-      }
+      },
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
     },
     {
       "type": "cavalry",
@@ -126,7 +133,8 @@
         "range": 150,
         "damage": 40,
         "ammo": 30
-      }
+      },
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
     },
     {
       "type": "cavalry",
@@ -141,7 +149,8 @@
         "range": 150,
         "damage": 40,
         "ammo": 30
-      }
+      },
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
     }
   ],
   "confidence": "medium",

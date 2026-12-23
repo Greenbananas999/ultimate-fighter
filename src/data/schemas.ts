@@ -84,6 +84,17 @@ const RegimentBase = z.object({
     .nullable(),
   /** Parade-ground training for gunpowder troops: faster reloading, holding fire, forming square. Defaults to 50. */
   drill: stat.optional(),
+  /** How the unit moves as a body of men. Left out = typical for its type (FORMATION_DEFAULTS in balance.ts). */
+  formation: z
+    .object({
+      /** How smartly it wheels as one block. */
+      turning: stat,
+      /** How well it splits into smaller blocks to change front. Below 25 it can only move as one piece. */
+      flexibility: stat,
+      /** How well it keeps its ranks, and how fast it sorts itself out after a scramble. */
+      cohesion: stat,
+    })
+    .optional(),
 });
 
 export const RegimentSchema = RegimentBase.superRefine((r, ctx) => {
@@ -106,4 +117,5 @@ export type Weapon = z.infer<typeof WeaponSchema>;
 export type Warrior = z.infer<typeof WarriorSchema>;
 export type Firearm = z.infer<typeof FirearmSchema>;
 export type Regiment = z.infer<typeof RegimentSchema>;
+export type FormationStats = NonNullable<Regiment["formation"]>;
 export type Army = z.infer<typeof ArmySchema>;

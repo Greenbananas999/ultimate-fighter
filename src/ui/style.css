@@ -229,3 +229,9 @@ body.battle-mode::before { display: none; }
 .card-sub { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: #e8e2d0; margin-top: 8px; }
 .feed-box.duel-feed { left: 16px; bottom: 34px; transform: none; width: min(430px, 38vw); opacity: .88; }
 .feed-box.duel-feed .feed-line { font-size: 11px; }
+/* How each unit moves (army select) */
+.unit-table { margin: 18px 0; overflow-x: auto; }
+.unit-table table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 13px; }
+.unit-table th { color: var(--dim); font-weight: normal; font-size: 11px; text-align: left; cursor: help; }
+.unit-table th, .unit-table td { padding: 4px 10px 4px 0; border-bottom: 1px solid rgba(255, 255, 255, .07); white-space: nowrap; }
+.unit-stat .bar { display: inline-block; width: 70px; margin-right: 6px; vertical-align: middle; }

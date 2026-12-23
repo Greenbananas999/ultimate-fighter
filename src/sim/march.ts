@@ -14,40 +14,100 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const isLoose = (r: Reg) => isRanged(r) || r.data.type === "archer" || r.data.type === "skirmisher";
 export const isFoot = (r: Reg) => r.data.type === "infantry" || r.data.type === "spear" || r.data.type === "line";
 
-/** Turn towards a heading, no faster than the men on the outer wing can cover the ground. Returns how far they went. */
-export function turnTo(r: Reg, heading: number, dt: number, pace = 1): number {
+/** A change of front in progress: the unit has split into blocks that march to the new line one by one. */
+export interface Reform {
+  /** Total turn, signed, in radians. */
+  turn: number;
+  /** 0 = just starting, 1 = every block in place. */
+  done: number;
+  seconds: number;
+}
+
+/** Swing the regiment round its inner end, like a door on its hinge. */
+function swing(r: Reg, turn: number) {
+  const hinge = (Math.sign(turn) * r.info.width) / 2;
+  const x = r.x + Math.cos(r.facing) * hinge, z = r.z - Math.sin(r.facing) * hinge;
+  r.facing = angleDiff(r.facing + turn, 0);
+  r.x = x - Math.cos(r.facing) * hinge;
+  r.z = z + Math.sin(r.facing) * hinge;
+}
+
+/** Can this unit change front in pieces, and is the turn big enough to be worth it? */
+function splits(r: Reg, diff: number) {
+  return !r.pressed && !isLoose(r) && r.data.type !== "artillery" && r.info.width >= B.CHANGE_FRONT_WIDTH && r.form.flexibility >= B.CHANGE_FRONT_FLEXIBILITY &&
+    Math.abs(diff) > B.CHANGE_FRONT_ANGLE && Math.abs(diff) <= B.ABOUT_FACE_ANGLE;
+}
+/** Seconds until the last block, which has the furthest to go, is in place. */
+function reformSeconds(r: Reg, diff: number) {
+  const furthest = 2 * r.info.width * Math.sin(Math.abs(diff) / 2);
+  return furthest / (r.speed * B.piecePace(r.form.flexibility)) / (1 - B.PIECE_STAGGER);
+}
+/** Carry on with a change of front. */
+export function stepReform(r: Reg, dt: number) {
+  const f = r.reform!;
+  const part = Math.min(1 - f.done, dt / f.seconds);
+  f.done += part;
+  swing(r, f.turn * part);
+  if (f.done >= 1 - 1e-9) r.reform = null;
+}
+/** Caught by the enemy half-way through: whoever is nearest fights as best he can. */
+export function breakReform(r: Reg) {
+  r.reform = null;
+  r.disorder = 1;
+}
+
+/**
+ * Turn towards a heading, no faster than the men on the outer wing can cover the ground.
+ * "halt" swings round the inner end, "march" is the turning half of marchTo, "melee" shuffles round where it stands.
+ * Returns how far the men on the wings had to go.
+ */
+export function turnTo(r: Reg, heading: number, dt: number, pace = 1, how: "halt" | "march" | "melee" = "halt"): number {
   const diff = angleDiff(heading, r.facing);
   if (Math.abs(diff) > B.ABOUT_FACE_ANGLE) {
     // Nobody wheels a whole regiment to face backwards: every man turns round where he stands.
     r.aboutFace += dt;
-    if (r.aboutFace >= B.ABOUT_FACE_SECONDS) {
+    if (r.aboutFace >= (isLoose(r) ? B.aboutFaceSeconds(100) : B.aboutFaceSeconds(r.form.flexibility))) {
       r.facing = angleDiff(r.facing + Math.PI, 0);
       r.aboutFace = 0;
+      r.disorder = Math.max(r.disorder, B.aboutFaceDisorder(r.form.cohesion));
     }
     return 0;
   }
   r.aboutFace = 0;
-  const wing = r.speed * pace * B.WHEEL_SPEED * (isLoose(r) ? B.LOOSE_TURN : 1);
-  const rate = Math.min(B.MAX_TURN_RATE, wing / (r.info.width / 2));
+  if (how !== "melee" && splits(r, diff)) {
+    r.reform = { turn: diff, done: 0, seconds: reformSeconds(r, diff) };
+    stepReform(r, dt);
+    return 0;
+  }
+  const loose = isLoose(r) || r.data.type === "artillery";
+  // Round its middle a wing covers half the width; round its end, the far man covers the whole width.
+  const arm = how === "halt" && !loose ? r.info.width : r.info.width / 2;
+  const rate = Math.min(B.MAX_TURN_RATE, (r.speed * pace * B.turningRate(r.form.turning) * (loose ? B.LOOSE_TURN : 1)) / arm);
   const turn = clamp(diff, -rate * dt, rate * dt);
-  r.facing = angleDiff(r.facing + turn, 0);
-  return Math.abs(turn) * (r.info.width / 2); // how far the men on the wings had to go
+  if (how === "halt" && !loose) swing(r, turn);
+  else r.facing = angleDiff(r.facing + turn, 0);
+  return Math.abs(turn) * arm;
 }
 
 /**
  * March towards a point. A turning regiment curves forward (a "moving wheel" in the drill books):
- * the centre keeps its pace, the outer end jogs and the inner end takes half steps.
+ * the outer end keeps marching pace, the centre takes shorter steps and the inner end barely a third.
  */
 export function marchTo(r: Reg, x: number, z: number, dt: number, pace = 1) {
+  if (r.reform) return stepReform(r, dt);
   const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz);
   if (d < 0.01) return;
+  // Ease into a run and back down to a walk.
+  r.pace += clamp(pace - r.pace, -2 * B.PACE_CHANGE * dt, B.PACE_CHANGE * dt * (r.data.type === "cavalry" ? 1.5 : 1));
+  r.marched = true;
   const way = Math.atan2(dx, dz);
-  const swing = turnTo(r, way, dt, pace / 3);
+  const wing = turnTo(r, way, dt, r.pace / 3, "march");
+  if (r.reform) return;
   const off = angleDiff(way, r.facing);
   // Ranks can drift a little sideways as they march, but only so far.
   const go = r.facing + clamp(off, -B.OBLIQUE_ANGLE, B.OBLIQUE_ANGLE);
-  const most = r.speed * pace * dt;
-  const step = Math.min(d, most, Math.max(0, most * B.WHEEL_SPEED - swing)) * Math.max(0, Math.cos(off));
+  const most = r.speed * r.pace * dt;
+  const step = Math.min(d, isLoose(r) ? most : Math.max(0, most - wing)) * Math.max(0, Math.cos(off));
   r.x += Math.sin(go) * step;
   r.z += Math.cos(go) * step;
 }
@@ -94,6 +154,20 @@ const near = (a: Reg, b: Reg, extra: number) => {
 };
 export const touches = (a: Reg, b: Reg) => near(a, b, B.CONTACT_GAP) && overlap(a, b).depth > -B.CONTACT_GAP;
 
+/** Has this unit stopped, so that others must go round it? */
+export const isStanding = (r: Reg) => r.still >= B.STANDING_SECONDS && !r.reform;
+
+/** Is an enemy too close to risk splitting up? */
+export const isPressed = (r: Reg, foes: Reg[]) => foes.some((f) => active(f) && near(r, f, B.CHANGE_FRONT_CLEAR) && overlap(r, f).depth > -B.CHANGE_FRONT_CLEAR);
+
+/** On the long approach foot soldiers keep to the line of march, drifting towards their enemy rather than turning on him early. */
+export function approach(r: Reg, goal: { x: number; z: number }) {
+  const ahead = (goal.z - r.z) * (r.info.side === 0 ? 1 : -1), across = goal.x - r.x;
+  if (ahead < B.ADVANCE_DISTANCE) return goal;
+  const most = ahead * Math.tan(B.ADVANCE_ANGLE);
+  return { x: r.x + clamp(across, -most, most), z: goal.z };
+}
+
 /**
  * Pick a path round any of these regiments standing in the way.
  * Returns the next point to march to, or null if there is no way past (so wait in reserve).
@@ -131,7 +205,7 @@ export function advanceTo(r: Reg, x: number, z: number, friends: Reg[], dt: numb
     turnTo(r, facing, dt);
     return true;
   }
-  const standing = friends.filter((f) => f.state !== "moving" && f.state !== "charging");
+  const standing = friends.filter(isStanding);
   const next = wayPast(r, x, z, standing, friends);
   if (next) marchTo(r, next.x, next.z, dt, pace);
   return !!next;
@@ -151,7 +225,7 @@ export function dressing(r: Reg, friends: Reg[]): number {
     sum += ahead;
     n++;
   }
-  return n ? clamp(1 + (sum / n) * 0.05, B.DRESS_SLOWEST, 1) : 1;
+  return n ? clamp(1 + (sum / n) * 0.05 * (r.form.cohesion / 65), B.DRESS_SLOWEST, 1) : 1; // steady units keep a straighter line
 }
 
 /** Friends make room for each other, and enemies meet front to front instead of sinking into one another. */
@@ -181,7 +255,7 @@ export function keepApart(regs: Reg[], dt: number) {
 
 /** The shoving match: the side that is winning steps forward and the other gives ground. */
 export function pushAndGive(r: Reg, foe: Reg, dealt: number, taken: number, dt: number) {
-  if (!active(r) || !active(foe) || r.info.depth <= 0) return;
+  if (!active(r) || !active(foe)) return;
   const total = dealt + taken;
   if (total <= 0) return;
   const edge = (dealt - taken) / total + (r.morale - foe.morale) / 100; // above 0 = we are winning

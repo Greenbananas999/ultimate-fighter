@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import type { Firearm } from "../data/schemas";
-import { LINE_RANKS, MEN_PER_CAPSULE, BATTLE_TICK, VOLLEY_SECONDS } from "../sim/balance";
+import { ABOUT_FACE_ANGLE, BATTLE_TICK, frontPieces, LINE_RANKS, MEN_PER_CAPSULE, PIECE_STAGGER, VOLLEY_SECONDS } from "../sim/balance";
 import { SNAP_FIELDS, STATE_CODES, type BattleResult, type RegState } from "../sim/battle";
 import { formationFor, type Formation } from "../sim/formation";
 import { groundHeight } from "./terrain";
@@ -102,10 +102,15 @@ export interface FrameState {
   target: number;
   /** Volleys fired so far (gunpowder troops). */
   volleys: number;
+  /** Changing front in pieces: share done (0 = not doing it) and the whole turn in radians. */
+  reform: number;
+  reformTurn: number;
+  /** 0 = neat ranks, 1 = a crowd. */
+  disorder: number;
 }
 
 /** A bigger change of heading than this in one sim step is an about-face, not a wheel. */
-const FLIP = 2;
+const FLIP = ABOUT_FACE_ANGLE - 0.2;
 const turnBetween = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 /** Interpolated state of one regiment at a given time. */
@@ -135,6 +140,9 @@ export function regimentAt(result: BattleResult, i: number, time: number): Frame
     state: STATE_CODES[a[o + 5]],
     target: a[o + 6],
     volleys: a[o + 7],
+    reform: b[o + 8] > a[o + 8] ? a[o + 8] + (b[o + 8] - a[o + 8]) * u : a[o + 8],
+    reformTurn: a[o + 8] > 0 ? a[o + 9] : b[o + 9],
+    disorder: a[o + 10] + (b[o + 10] - a[o + 10]) * u,
   };
 }
 
@@ -396,14 +404,16 @@ export class BattleScene {
     const engaged = s.state === "engaged";
     const charging = s.state === "charging";
     const speed = Math.hypot(s.vx, s.vz);
-    const moving = s.state === "moving" || charging || routing || (!engaged && (speed > 0.4 || Math.abs(s.spin) * v.form.width > 1));
+    const moving = s.state === "moving" || charging || routing || (!engaged && (speed > 0.3 || Math.abs(s.spin) * v.form.width > 0.5));
     if (!v.snap && Math.abs(turnBetween(v.lastFacing, s.facing)) > FLIP) v.flipped = !v.flipped;
     v.lastFacing = s.facing;
     const topSpeed = this.result.regiments[i].speed * (charging || routing ? SPRINT : JOG);
     const shock = engaged ? time - v.engageStart : 99;
     // Shaken regiments stand looser: you can see a line waver before it breaks.
-    const loose = 0.12 + 0.45 * clamp01((55 - s.morale) / 55) + (charging ? 0.25 : 0);
-    const stride = (v.mounted ? 9 : 7) * (charging || routing ? 1.4 : 1);
+    const loose = 0.12 + 0.45 * clamp01((55 - s.morale) / 55) + (charging ? 0.25 : 0) + 0.8 * s.disorder;
+    const running = speed > this.result.regiments[i].speed * 1.3;
+    const stride = v.mounted ? (running ? 11 : 8) : running ? 8.6 : 5.8; // 5.8 = 110 steps a minute, 8.6 = the 165 of the double quick
+    const pieces = s.reform > 0 ? this.frontBlocks(i, s, cols * spacing) : null;
     const lean = routing ? 0.22 : charging ? (v.mounted ? 0.12 : 0.28) : 0;
     const turn = Math.min(1, dt * 7);
     const square = s.state === "square";
@@ -436,6 +446,7 @@ export class BattleScene {
         lx = across * Math.cos(turnOut) + out * Math.sin(turnOut);
         lz = -across * Math.sin(turnOut) + out * Math.cos(turnOut);
       }
+      const piece = pieces ? pieces[Math.min(pieces.length - 1, Math.max(0, Math.floor(((s.reformTurn > 0 ? cols - 1 - col : col) / cols) * pieces.length)))] : null;
       if (engaged) {
         lz = front - (front - lz) * 0.84 + Math.sin(time * 0.6 + i * 1.7) * 0.5; // ranks press up; the line heaves to and fro
         if (shock < SHOCK_SECONDS) {
@@ -458,6 +469,12 @@ export class BattleScene {
       const px = lx * cos + lz * sin, pz = -lx * sin + lz * cos;
       let tx = s.x + px + (s.vx + pz * s.spin) * lead;
       let tz = s.z + pz + (s.vz - px * s.spin) * lead;
+      if (piece) {
+        // Changing front: he belongs to a block with its own place and heading for now.
+        const ps = Math.sin(piece.facing), pc = Math.cos(piece.facing), ox = lx - piece.lx;
+        tx = piece.x + ox * pc + lz * ps + piece.vx * lead;
+        tz = piece.z - ox * ps + lz * pc + piece.vz * lead;
+      }
       // Men can't walk through the enemy: anyone past a battle line is packed back against it.
       for (let n = 0; n < lines.length; n += 4) {
         const over = (tx - lines[n]) * lines[n + 2] + (tz - lines[n + 1]) * lines[n + 3] + 0.6;
@@ -467,7 +484,7 @@ export class BattleScene {
         }
       }
 
-      let face = s.facing + turnOut;
+      let face = (piece ? piece.facing : s.facing) + turnOut;
       if (v.snap) {
         v.px[k] = tx;
         v.pz[k] = tz;
@@ -555,7 +572,7 @@ export class BattleScene {
     this.markers.set(i, {
       x: s.x, z: s.z, facing: s.facing, width: square ? (side + 1) * spacing : Math.min(living, cols) * spacing, depth: square ? (side + 1) * spacing : rows * spacing,
       color: this.markerColor.copy(v.base).lerp(this.white, routing ? 0.7 : 0),
-      alpha: living === 0 ? 0 : routing ? Math.max(0, 1 - routT / 3) : 1,
+      alpha: living === 0 ? 0 : pieces ? 0.35 : routing ? Math.max(0, 1 - routT / 3) : 1,
       heat: engaged ? 0.55 + 0.35 * Math.sin(time * 5 + i) : 0,
       aim: charging && s.target >= 0 ? states[s.target] : null,
       highlight: i === this.highlight || i === this.focus,
@@ -596,6 +613,31 @@ export class BattleScene {
         }
       }
     }
+  }
+
+  /**
+   * Where each block of a regiment is while it changes front. The block at the hinge sets the new line and the
+   * others march across to it one after another, each stepping off a little later. Listed from the hinge outwards.
+   */
+  private frontBlocks(i: number, s: FrameState, width: number) {
+    const info = this.result.regiments[i], n = frontPieces(info.formation.flexibility);
+    const side = Math.sign(s.reformTurn) || 1;
+    const hx = s.x + (Math.cos(s.facing) * side * info.width) / 2, hz = s.z - (Math.sin(s.facing) * side * info.width) / 2;
+    const from = s.facing - s.reformTurn * s.reform, to = from + s.reformTurn;
+    const seconds = Math.abs(s.reformTurn / (s.spin || 1)); // the outline turns steadily, so this is the length of the whole move
+    return Array.from({ length: n }, (_, k) => {
+      const out = ((k + 0.5) / n) * width + (info.width - width) / 2;
+      const begin = (PIECE_STAGGER * k) / n, length = (1 - PIECE_STAGGER) * ((k + 1) / n);
+      const u = clamp01((s.reform - begin) / length);
+      const ax = hx - Math.cos(from) * side * out, az = hz + Math.sin(from) * side * out;
+      const bx = hx - Math.cos(to) * side * out, bz = hz + Math.sin(to) * side * out;
+      const rate = u > 0 && u < 1 && s.spin ? 1 / (length * seconds) : 0;
+      return {
+        lx: side * (info.width / 2 - out), x: ax + (bx - ax) * u, z: az + (bz - az) * u, vx: (bx - ax) * rate, vz: (bz - az) * rate,
+        // Half-wheel, march over, then line up.
+        facing: from + s.reformTurn * (u < 0.25 ? u * 2 : u > 0.75 ? 1 - (1 - u) * 2 : 0.5),
+      };
+    });
   }
 
   /** Will this regiment fire within the next couple of seconds? (The replay already knows.) */

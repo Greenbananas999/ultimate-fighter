@@ -69,7 +69,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
     const morale = el("div", { class: "fill" });
     const men = el("span", { class: "reg-men" });
     const state = el("span", { class: "reg-state" });
-    const card = el("div", { class: "reg-card", title: "Click to follow this regiment" }, el("div", { class: "reg-top" }, el("strong", {}, `${r.isGeneral ? "★ " : ""}${r.name}`), state), el("div", { class: "bar thin" }, morale), men);
+    const card = el("div", { class: "reg-card", title: `Click to follow this regiment\nWalk ${r.speed.toFixed(1)} m/s · turning ${r.formation.turning} · flexibility ${r.formation.flexibility} · cohesion ${r.formation.cohesion}` }, el("div", { class: "reg-top" }, el("strong", {}, `${r.isGeneral ? "★ " : ""}${r.name}`), state), el("div", { class: "bar thin" }, morale), men);
     panels[r.side].append(card);
     return { card, morale, men, state };
   });
@@ -163,7 +163,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, go: { back
         c.morale.style.width = `${Math.max(0, Math.min(100, s.morale))}%`;
         c.morale.style.background = s.morale > 50 ? "var(--green)" : s.morale > 25 ? "var(--amber)" : "var(--red)";
         c.men.textContent = `${Math.round(s.alive).toLocaleString()} / ${r.start.toLocaleString()}`;
-        c.state.textContent = STATE_LABEL[s.state];
+        c.state.textContent = s.reform > 0 ? "CHANGING FRONT" : s.disorder > 0.35 && s.state !== "routing" && s.state !== "destroyed" && s.state !== "fled" ? "DISORDERED" : STATE_LABEL[s.state];
         c.card.className = `reg-card st-${s.state}`;
       });
       [0, 1].forEach((s) => {
