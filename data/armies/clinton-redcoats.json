@@ -1,0 +1,217 @@
+{
+  "id": "clinton-redcoats",
+  "name": "Sir Henry Clinton's British Army",
+  "general": {
+    "name": "Sir Henry Clinton",
+    "leadership": 76,
+    "tactics": 78
+  },
+  "era": "1778 (Battle of Monmouth, Revolutionary War)",
+  "regiments": [
+    {
+      "type": "line",
+      "name": "British Grenadiers",
+      "count": 1498,
+      "attack": 68,
+      "defense": 54,
+      "charge": 80,
+      "speed": 46,
+      "morale": 88,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 86
+    },
+    {
+      "type": "line",
+      "name": "Brigade of Guards",
+      "count": 982,
+      "attack": 66,
+      "defense": 54,
+      "charge": 76,
+      "speed": 46,
+      "morale": 90,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 88
+    },
+    {
+      "type": "line",
+      "name": "1st Light Infantry",
+      "count": 730,
+      "attack": 64,
+      "defense": 48,
+      "charge": 74,
+      "speed": 56,
+      "morale": 84,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 84
+    },
+    {
+      "type": "line",
+      "name": "3rd Brigade (with the Black Watch)",
+      "count": 1655,
+      "attack": 62,
+      "defense": 50,
+      "charge": 72,
+      "speed": 46,
+      "morale": 80,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 80
+    },
+    {
+      "type": "line",
+      "name": "4th Brigade",
+      "count": 1496,
+      "attack": 60,
+      "defense": 50,
+      "charge": 66,
+      "speed": 46,
+      "morale": 78,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 80
+    },
+    {
+      "type": "line",
+      "name": "5th Brigade",
+      "count": 952,
+      "attack": 60,
+      "defense": 50,
+      "charge": 66,
+      "speed": 46,
+      "morale": 78,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 80
+    },
+    {
+      "type": "line",
+      "name": "1st Brigade",
+      "count": 1438,
+      "attack": 60,
+      "defense": 50,
+      "charge": 66,
+      "speed": 46,
+      "morale": 78,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 80
+    },
+    {
+      "type": "line",
+      "name": "Hessian Grenadiers",
+      "count": 1291,
+      "attack": 62,
+      "defense": 54,
+      "charge": 64,
+      "speed": 42,
+      "morale": 78,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 84
+    },
+    {
+      "type": "skirmisher",
+      "name": "Queen's Rangers",
+      "count": 454,
+      "attack": 45,
+      "defense": 36,
+      "charge": 40,
+      "speed": 60,
+      "morale": 74,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 72
+    },
+    {
+      "type": "skirmisher",
+      "name": "Hessian Jägers",
+      "count": 793,
+      "attack": 35,
+      "defense": 28,
+      "charge": 15,
+      "speed": 58,
+      "morale": 76,
+      "ranged": {
+        "range": 350,
+        "damage": 75,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 72
+    },
+    {
+      "type": "artillery",
+      "name": "Royal Artillery",
+      "count": 634,
+      "attack": 20,
+      "defense": 25,
+      "charge": 0,
+      "speed": 20,
+      "morale": 80,
+      "ranged": {
+        "range": 700,
+        "damage": 62,
+        "ammo": 60,
+        "weapon": "cannon"
+      },
+      "drill": 82
+    },
+    {
+      "type": "cavalry",
+      "name": "16th and 17th Light Dragoons",
+      "count": 698,
+      "attack": 62,
+      "defense": 42,
+      "charge": 72,
+      "speed": 80,
+      "morale": 76,
+      "ranged": null
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Monmouth_order_of_battle",
+    "https://www.battlefields.org/learn/revolutionary-war/battles/monmouth"
+  ],
+  "addedBy": "claude",
+  "notes": "The British force on the march through New Jersey in June 1778. Unit sizes come from the Monmouth order of battle: Cornwallis's First Division plus the 1st Brigade, Jägers and 17th Light Dragoons from the Second Division. The rest of the Second Division was guarding the baggage and is left out. British doctrine favoured one or two volleys and then the bayonet, so charge is high. Combat scores are best guesses."
+}

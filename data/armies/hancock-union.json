@@ -1,0 +1,224 @@
+{
+  "id": "hancock-union",
+  "name": "Hancock's Union II Corps",
+  "general": {
+    "name": "Winfield Scott Hancock",
+    "leadership": 90,
+    "tactics": 80
+  },
+  "era": "1863 (Battle of Gettysburg, American Civil War)",
+  "regiments": [
+    {
+      "type": "line",
+      "name": "Webb's Philadelphia Brigade",
+      "count": 1250,
+      "attack": 54,
+      "defense": 48,
+      "charge": 46,
+      "speed": 48,
+      "morale": 80,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 70
+    },
+    {
+      "type": "line",
+      "name": "Hall's Brigade",
+      "count": 920,
+      "attack": 56,
+      "defense": 48,
+      "charge": 48,
+      "speed": 48,
+      "morale": 82,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 72
+    },
+    {
+      "type": "line",
+      "name": "Harrow's Brigade (1st Minnesota)",
+      "count": 1410,
+      "attack": 58,
+      "defense": 48,
+      "charge": 56,
+      "speed": 48,
+      "morale": 89,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 72
+    },
+    {
+      "type": "line",
+      "name": "Smyth's Brigade",
+      "count": 1190,
+      "attack": 55,
+      "defense": 48,
+      "charge": 46,
+      "speed": 48,
+      "morale": 80,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 70
+    },
+    {
+      "type": "line",
+      "name": "Carroll's Brigade",
+      "count": 940,
+      "attack": 58,
+      "defense": 48,
+      "charge": 54,
+      "speed": 48,
+      "morale": 82,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 72
+    },
+    {
+      "type": "line",
+      "name": "Willard's New York Brigade",
+      "count": 1510,
+      "attack": 53,
+      "defense": 46,
+      "charge": 48,
+      "speed": 48,
+      "morale": 77,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 66
+    },
+    {
+      "type": "line",
+      "name": "Irish Brigade",
+      "count": 530,
+      "attack": 64,
+      "defense": 48,
+      "charge": 66,
+      "speed": 48,
+      "morale": 87,
+      "ranged": {
+        "range": 200,
+        "damage": 68,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 72
+    },
+    {
+      "type": "line",
+      "name": "Cross's Brigade",
+      "count": 850,
+      "attack": 56,
+      "defense": 48,
+      "charge": 52,
+      "speed": 48,
+      "morale": 82,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 72
+    },
+    {
+      "type": "line",
+      "name": "Zook's Brigade",
+      "count": 975,
+      "attack": 54,
+      "defense": 48,
+      "charge": 48,
+      "speed": 48,
+      "morale": 78,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 68
+    },
+    {
+      "type": "line",
+      "name": "Brooke's Brigade",
+      "count": 850,
+      "attack": 56,
+      "defense": 48,
+      "charge": 52,
+      "speed": 48,
+      "morale": 80,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 70
+    },
+    {
+      "type": "line",
+      "name": "Stannard's Vermont Brigade",
+      "count": 1950,
+      "attack": 54,
+      "defense": 46,
+      "charge": 50,
+      "speed": 48,
+      "morale": 76,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 64
+    },
+    {
+      "type": "artillery",
+      "name": "Hazard's Artillery Brigade",
+      "count": 600,
+      "attack": 20,
+      "defense": 25,
+      "charge": 0,
+      "speed": 22,
+      "morale": 82,
+      "ranged": {
+        "range": 700,
+        "damage": 80,
+        "ammo": 60,
+        "weapon": "cannon"
+      },
+      "drill": 82
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://gettysburg.stonesentinels.com/battle-of-gettysburg-facts/strength-casualties-usa/",
+    "https://en.wikipedia.org/wiki/Rifles_in_the_American_Civil_War",
+    "https://en.wikipedia.org/wiki/Buck_and_ball"
+  ],
+  "addedBy": "claude",
+  "notes": "The Union corps that held the centre at Gettysburg in July 1863, plus Stannard's Vermont Brigade from the First Corps, which fought beside it and hit Pickett's flank. Brigade sizes are the engaged strengths listed by Stone Sentinels. Most men carried rifled muskets; the Irish Brigade kept smoothbores loaded with buck and ball, so it hits harder up close and has less reach. There are no stone walls in this battle: both corps meet in the open. Combat scores are best guesses."
+}

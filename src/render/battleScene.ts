@@ -4,7 +4,8 @@
  * falling, scattering) is acting: it is driven by the regiment's recorded state and nothing else.
  */
 import * as THREE from "three";
-import { MEN_PER_CAPSULE, BATTLE_TICK, VOLLEY_SECONDS } from "../sim/balance";
+import type { Firearm } from "../data/schemas";
+import { LINE_RANKS, MEN_PER_CAPSULE, BATTLE_TICK, VOLLEY_SECONDS } from "../sim/balance";
 import { SNAP_FIELDS, STATE_CODES, type BattleResult, type RegState } from "../sim/battle";
 import { formationFor, type Formation } from "../sim/formation";
 import { groundHeight } from "./terrain";
@@ -16,7 +17,7 @@ import { corpseGeometry, kindOf, soldierGeometry, SOLDIER_KINDS, type SoldierKin
 import { aimSun, buildGround, buildLights, buildTrees, buildSky, HORIZON, seeded } from "./battleWorld";
 
 export const SIDE_COLORS = ["#3d7bff", "#e0412f"];
-const TYPE_SHADE: Record<string, number> = { infantry: 0, spear: -0.1, cavalry: 0.1, archer: 0.2, skirmisher: 0.16, elephant: -0.16, artillery: -0.2 };
+const TYPE_SHADE: Record<string, number> = { infantry: 0, spear: -0.1, line: 0, cavalry: 0.1, archer: 0.2, skirmisher: 0.16, elephant: -0.16, artillery: -0.2 };
 
 // ── Feel knobs (looks only; none of these touch the result) ──
 /** How quickly a soldier closes on his place in the ranks. Higher = stiffer, more drilled. */
@@ -27,12 +28,22 @@ const FLEE_RANK = 1.1;
 const FALL_SECONDS = 0.6;
 /** Seconds a charge's shock ripples through the ranks after impact. */
 const SHOCK_SECONDS = 1.6;
+/** A volley ripples down the line over this many seconds. */
+const VOLLEY_RIPPLE = 0.7;
+/** Muskets come up to the shoulder this long before the volley. */
+const AIM_SECONDS = 2;
 
 interface RegView {
   form: Formation;
   mounted: boolean;
   scale: number;
   mesh: THREE.InstancedMesh;
+  /** Second shape with muskets levelled, for line infantry and riflemen. */
+  aimMesh: THREE.InstancedMesh | null;
+  weapon?: Firearm;
+  /** Time of the last gunpowder volley, and how many of its shots have gone off so far. */
+  firedAt: number;
+  shotsOut: number;
   dead: THREE.InstancedMesh;
   first: number;
   banner: THREE.Group;
@@ -78,6 +89,8 @@ export interface FrameState {
   morale: number;
   state: RegState;
   target: number;
+  /** Volleys fired so far (gunpowder troops). */
+  volleys: number;
 }
 
 /** Interpolated state of one regiment at a given time. */
@@ -100,6 +113,7 @@ export function regimentAt(result: BattleResult, i: number, time: number): Frame
     morale: a[o + 4] + (b[o + 4] - a[o + 4]) * u,
     state: STATE_CODES[a[o + 5]],
     target: a[o + 6],
+    volleys: a[o + 7],
   };
 }
 
@@ -153,16 +167,18 @@ export class BattleScene {
 
     // One instanced mesh per troop kind, big enough for every regiment of that kind.
     const forms = result.regiments.map((r) => formationFor({ type: r.type, count: r.start }));
-    const counts: Record<SoldierKind, number> = { sword: 0, spear: 0, bow: 0, horse: 0 };
-    result.regiments.forEach((r, i) => (counts[kindOf(r.type)] += forms[i].capsules));
+    const counts: Record<SoldierKind, number> = { sword: 0, spear: 0, bow: 0, horse: 0, musket: 0, aim: 0, cannon: 0 };
+    result.regiments.forEach((r, i) => (counts[kindOf(r)] += forms[i].capsules));
+    counts.aim = counts.musket; // every musket man has a levelled twin; only one of the two is shown
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const kind of SOLDIER_KINDS) {
       const m = new THREE.InstancedMesh(soldierGeometry(kind), mat, Math.max(1, counts[kind]));
       m.castShadow = true;
+      m.count = counts[kind]; // an army may have none of a kind
       this.live[kind] = m;
     }
     const deadMat = new THREE.MeshLambertMaterial();
-    this.footDead = new THREE.InstancedMesh(corpseGeometry(false), deadMat, Math.max(1, counts.sword + counts.spear + counts.bow));
+    this.footDead = new THREE.InstancedMesh(corpseGeometry(false), deadMat, Math.max(1, counts.sword + counts.spear + counts.bow + counts.musket + counts.cannon));
     this.horseDead = new THREE.InstancedMesh(corpseGeometry(true), deadMat, Math.max(1, counts.horse));
     for (const m of [...Object.values(this.live), this.footDead, this.horseDead]) {
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -170,10 +186,10 @@ export class BattleScene {
       this.scene.add(m);
     }
 
-    const used: Record<SoldierKind, number> = { sword: 0, spear: 0, bow: 0, horse: 0 };
+    const used: Record<SoldierKind, number> = { sword: 0, spear: 0, bow: 0, horse: 0, musket: 0, aim: 0, cannon: 0 };
     result.regiments.forEach((r, idx) => {
       const form = forms[idx];
-      const kind = kindOf(r.type);
+      const kind = kindOf(r);
       const mounted = kind === "horse";
       const first = used[kind];
       used[kind] += form.capsules;
@@ -189,7 +205,7 @@ export class BattleScene {
       const banner = this.makeBanner(r.side, r.isGeneral);
       this.scene.add(banner);
       this.views.push({
-        form, mounted, scale: r.type === "elephant" ? 2.2 : 1, mesh: this.live[kind], dead: mounted ? this.horseDead : this.footDead, first, banner,
+        form, mounted, scale: r.type === "elephant" ? 2.2 : 1, mesh: this.live[kind], aimMesh: kind === "musket" ? this.live.aim : null, weapon: r.weapon, firedAt: -99, shotsOut: 0, dead: mounted ? this.horseDead : this.footDead, first, banner,
         base, deadColor: base.clone().multiplyScalar(0.4),
         px: new Float32Array(form.capsules), pz: new Float32Array(form.capsules), heading: new Float32Array(form.capsules), phase, scatter,
         snap: true, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0,
@@ -234,8 +250,10 @@ export class BattleScene {
     for (const v of this.views) this.paint(v, v.base);
   }
   private paint(v: RegView, color: THREE.Color) {
-    for (let k = 0; k < v.form.capsules; k++) v.mesh.setColorAt(v.first + k, color);
-    v.mesh.instanceColor!.needsUpdate = true;
+    for (const mesh of v.aimMesh ? [v.mesh, v.aimMesh] : [v.mesh]) {
+      for (let k = 0; k < v.form.capsules; k++) mesh.setColorAt(v.first + k, color);
+      mesh.instanceColor!.needsUpdate = true;
+    }
   }
 
   resize() {
@@ -249,7 +267,7 @@ export class BattleScene {
   /** Clear everything that builds up over a battle (for a replay from the start). */
   reset() {
     for (const v of this.views) {
-      Object.assign(v, { snap: true, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0 });
+      Object.assign(v, { snap: true, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0, firedAt: -99, shotsOut: 0 });
     }
     this.paintAll();
     this.footDead.count = 0;
@@ -320,9 +338,12 @@ export class BattleScene {
 
   private drawRegiment(i: number, startMen: number, v: RegView, s: FrameState, states: FrameState[], time: number, dt: number) {
     const tmp = this.tmp, rand = this.rand;
-    const { cols, spacing, capsules } = v.form;
+    const { spacing, capsules } = v.form;
     const gone = s.state === "fled" || s.state === "destroyed";
     const living = gone ? 0 : Math.min(capsules, Math.ceil(s.alive / MEN_PER_CAPSULE));
+    const thin = this.result.regiments[i].type === "line";
+    // Musket lines close ranks towards the centre as men fall; other blocks just lose their rear ranks.
+    const cols = thin ? Math.max(1, Math.ceil(living / LINE_RANKS)) : v.form.cols;
     const rows = Math.max(1, Math.ceil(living / cols));
     const sin = Math.sin(s.facing), cos = Math.cos(s.facing);
     const front = (rows / 2) * spacing;
@@ -360,6 +381,10 @@ export class BattleScene {
     const stride = (v.mounted ? 9 : 7) * (charging || routing ? 1.4 : 1);
     const lean = routing ? 0.22 : charging ? (v.mounted ? 0.12 : 0.28) : 0;
     const turn = Math.min(1, dt * 7);
+    const square = s.state === "square";
+    const side = Math.max(2, Math.ceil(living / 8)); // men per face of a square, two ranks deep
+    if (v.weapon) this.musketry(i, v, s, time);
+    const levelled = !!v.aimMesh && (engaged || charging || this.aboutToFire(i, s, time) || time - v.firedAt < 0.9);
     const lines = engaged ? this.battleLines(i, s, states) : NO_LINES;
 
     for (let k = 0; k < capsules; k++) {
@@ -369,6 +394,7 @@ export class BattleScene {
         tmp.scale.setScalar(0.001);
         tmp.updateMatrix();
         v.mesh.setMatrixAt(inst, tmp.matrix);
+        v.aimMesh?.setMatrixAt(inst, tmp.matrix);
         continue;
       }
       const row = Math.floor(k / cols), col = k % cols;
@@ -376,6 +402,15 @@ export class BattleScene {
       // His place in the ranks (front rank first), nudged so no line is ruler-straight.
       let lx = (col - (cols - 1) / 2) * spacing + sa * spacing * loose;
       let lz = front - row * spacing + (sb - 0.5) * 2 * spacing * loose;
+      let turnOut = 0;
+      if (square) {
+        // Hollow square: four faces, everyone looking outwards.
+        const face4 = k % 4, rank = Math.floor(k / 4 / side), along = (Math.floor(k / 4) % side) - (side - 1) / 2;
+        const out = (side / 2 + 0.5 - rank) * spacing, across = along * spacing;
+        turnOut = (face4 * Math.PI) / 2;
+        lx = across * Math.cos(turnOut) + out * Math.sin(turnOut);
+        lz = -across * Math.sin(turnOut) + out * Math.cos(turnOut);
+      }
       if (engaged) {
         lz = front - (front - lz) * 0.84 + Math.sin(time * 0.6 + i * 1.7) * 0.5; // ranks press up; the line heaves to and fro
         if (shock < SHOCK_SECONDS) {
@@ -383,6 +418,8 @@ export class BattleScene {
           const wave = Math.sin(Math.max(0, Math.min(Math.PI, shock * 4 - row * 0.3))) * Math.exp(-shock * 1.5);
           lz += v.charged ? wave * 1.8 : -wave * 1.5;
         }
+        // A line is so thin that the sim stops it well short of the enemy's front rank: close the gap.
+        if (thin && lines.length) lz += Math.max(0, (lines[0] - s.x) * sin + (lines[1] - s.z) * cos - front);
       }
       if (routing) {
         const spread = Math.min(1, routT / 4);
@@ -403,7 +440,7 @@ export class BattleScene {
         }
       }
 
-      let face = s.facing;
+      let face = s.facing + turnOut;
       if (v.snap) {
         v.px[k] = tx;
         v.pz[k] = tz;
@@ -435,12 +472,28 @@ export class BattleScene {
           }
           yaw += Math.sin(time * 2.3 + ph) * 0.25;
         } else y = Math.abs(Math.sin(time * 3 + ph)) * 0.05; // rear ranks shove and shuffle
+      } else if (levelled && row === 0 && thin && !square) y = -0.45; // front rank kneels to fire
+      if (v.weapon === "cannon") {
+        const kick = time - v.firedAt - v.scatter[k * 2 + 1] * VOLLEY_RIPPLE;
+        if (kick > 0 && kick < 1.2) {
+          x -= Math.sin(yaw) * Math.sin((kick / 1.2) * Math.PI) * 1.1; // recoil, then run back up
+          z -= Math.cos(yaw) * Math.sin((kick / 1.2) * Math.PI) * 1.1;
+        }
+        y = 0;
+        tilt = 0;
       }
       tmp.position.set(x, groundHeight(x, z) + y, z);
       tmp.rotation.set(tilt, yaw, 0, "YXZ");
       tmp.scale.setScalar(v.scale);
       tmp.updateMatrix();
-      v.mesh.setMatrixAt(inst, tmp.matrix);
+      const shown = levelled ? v.aimMesh! : v.mesh;
+      shown.setMatrixAt(inst, tmp.matrix);
+      if (v.aimMesh) {
+        tmp.position.set(0, -50, 0);
+        tmp.scale.setScalar(0.001);
+        tmp.updateMatrix();
+        (levelled ? v.mesh : v.aimMesh).setMatrixAt(inst, tmp.matrix);
+      }
     }
     v.snap = false;
 
@@ -467,7 +520,7 @@ export class BattleScene {
 
     // ── Ground marking ──
     this.markers.set(i, {
-      x: s.x, z: s.z, facing: s.facing, width: Math.min(living, cols) * spacing, depth: rows * spacing,
+      x: s.x, z: s.z, facing: s.facing, width: square ? (side + 1) * spacing : Math.min(living, cols) * spacing, depth: square ? (side + 1) * spacing : rows * spacing,
       color: this.markerColor.copy(v.base).lerp(this.white, routing ? 0.7 : 0),
       alpha: living === 0 ? 0 : routing ? Math.max(0, 1 - routT / 3) : 1,
       heat: engaged ? 0.55 + 0.35 * Math.sin(time * 5 + i) : 0,
@@ -495,7 +548,7 @@ export class BattleScene {
     }
 
     // ── Volleys: the whole regiment looses together, every few seconds ──
-    if (s.state === "shooting" && s.target >= 0) {
+    if (s.state === "shooting" && s.target >= 0 && !v.weapon) {
       const volley = Math.floor((time + i * 1.3) / VOLLEY_SECONDS);
       if (volley !== v.lastVolley) {
         v.lastVolley = volley;
@@ -508,6 +561,43 @@ export class BattleScene {
           const hx = tgt.x + ax * tc + az * ts, hz = tgt.z - ax * ts + az * tc;
           this.arrows.loose(v.px[k], groundHeight(v.px[k], v.pz[k]) + 1.7, v.pz[k], hx, groundHeight(hx, hz) + 0.2, hz, time + rand() * 0.5);
         }
+      }
+    }
+  }
+
+  /** Will this regiment fire within the next couple of seconds? (The replay already knows.) */
+  private aboutToFire(i: number, s: FrameState, time: number): boolean {
+    if (s.state !== "shooting" && s.state !== "square") return false;
+    return regimentAt(this.result, i, time + AIM_SECONDS).volleys > s.volleys;
+  }
+
+  /** Flashes and smoke for a gunpowder volley, rippling along the front at the moment the sim fired it. */
+  private musketry(i: number, v: RegView, s: FrameState, time: number) {
+    if (s.volleys !== v.lastVolley) {
+      if (v.lastVolley >= 0 && s.volleys > v.lastVolley) {
+        v.firedAt = time;
+        v.shotsOut = 0;
+      }
+      v.lastVolley = s.volleys;
+    }
+    const living = Math.min(v.form.capsules, Math.ceil(s.alive / MEN_PER_CAPSULE));
+    const big = v.weapon === "cannon";
+    const line = this.result.regiments[i].type === "line";
+    const shooters = line ? Math.ceil(living / LINE_RANKS) : living;
+    const due = Math.min(shooters, Math.ceil(((time - v.firedAt) / VOLLEY_RIPPLE) * shooters));
+    if (time - v.firedAt > 3) return;
+    const mark = s.target >= 0 ? regimentAt(this.result, s.target, time) : null;
+    for (; v.shotsOut < due; v.shotsOut++) {
+      const k = v.shotsOut, dx = Math.sin(v.heading[k]), dz = Math.cos(v.heading[k]), reach = big ? 1.9 : 1.6;
+      if (mark && dx * (mark.x - s.x) + dz * (mark.z - s.z) <= 0) continue; // the far faces of a square hold fire
+      const x = v.px[k] + dx * reach, z = v.pz[k] + dz * reach;
+      this.particles.gunshot(x, groundHeight(x, z) + (big ? 1.3 : 1.4), z, dx, dz, big ? 2.4 : 1, this.rand);
+      // Cannonballs and canister throw up earth where they strike.
+      if (big && mark) {
+        const t = mark, f = this.views[s.target].form;
+        const ax = (this.rand() - 0.5) * f.width, c = Math.cos(t.facing), sn = Math.sin(t.facing);
+        const hx = t.x + ax * c + (this.rand() - 0.5) * 8, hz = t.z - ax * sn + (this.rand() - 0.5) * 8;
+        for (let n = 0; n < 3; n++) this.particles.dust(hx, groundHeight(hx, hz), hz, 1.5, this.rand);
       }
     }
   }

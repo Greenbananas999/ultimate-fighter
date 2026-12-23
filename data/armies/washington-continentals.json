@@ -1,0 +1,201 @@
+{
+  "id": "washington-continentals",
+  "name": "George Washington's Continental Army",
+  "general": {
+    "name": "George Washington",
+    "leadership": 94,
+    "tactics": 74
+  },
+  "era": "1778 (Battle of Monmouth, Revolutionary War)",
+  "regiments": [
+    {
+      "type": "line",
+      "name": "Wayne's Picked Men",
+      "count": 1000,
+      "attack": 58,
+      "defense": 48,
+      "charge": 60,
+      "speed": 48,
+      "morale": 85,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 76
+    },
+    {
+      "type": "line",
+      "name": "Scott's Picked Men",
+      "count": 1440,
+      "attack": 55,
+      "defense": 46,
+      "charge": 50,
+      "speed": 48,
+      "morale": 78,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 70
+    },
+    {
+      "type": "line",
+      "name": "Maryland Brigades",
+      "count": 1392,
+      "attack": 60,
+      "defense": 50,
+      "charge": 62,
+      "speed": 46,
+      "morale": 84,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 75
+    },
+    {
+      "type": "line",
+      "name": "Virginia Brigades",
+      "count": 1773,
+      "attack": 55,
+      "defense": 46,
+      "charge": 50,
+      "speed": 46,
+      "morale": 78,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 70
+    },
+    {
+      "type": "line",
+      "name": "Pennsylvania Brigades",
+      "count": 1354,
+      "attack": 56,
+      "defense": 46,
+      "charge": 54,
+      "speed": 46,
+      "morale": 78,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 70
+    },
+    {
+      "type": "line",
+      "name": "Maxwell's New Jersey Brigade",
+      "count": 1000,
+      "attack": 54,
+      "defense": 46,
+      "charge": 46,
+      "speed": 46,
+      "morale": 76,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 68
+    },
+    {
+      "type": "line",
+      "name": "New England Brigades",
+      "count": 2022,
+      "attack": 55,
+      "defense": 46,
+      "charge": 48,
+      "speed": 46,
+      "morale": 78,
+      "ranged": {
+        "range": 200,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 70
+    },
+    {
+      "type": "line",
+      "name": "New Jersey Militia",
+      "count": 1200,
+      "attack": 35,
+      "defense": 30,
+      "charge": 20,
+      "speed": 46,
+      "morale": 50,
+      "ranged": {
+        "range": 200,
+        "damage": 55,
+        "ammo": 40,
+        "weapon": "musket"
+      },
+      "drill": 35
+    },
+    {
+      "type": "skirmisher",
+      "name": "Morgan's Riflemen",
+      "count": 824,
+      "attack": 35,
+      "defense": 28,
+      "charge": 15,
+      "speed": 60,
+      "morale": 78,
+      "ranged": {
+        "range": 350,
+        "damage": 75,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 65
+    },
+    {
+      "type": "artillery",
+      "name": "Knox's Artillery",
+      "count": 400,
+      "attack": 20,
+      "defense": 25,
+      "charge": 0,
+      "speed": 20,
+      "morale": 80,
+      "ranged": {
+        "range": 700,
+        "damage": 62,
+        "ammo": 60,
+        "weapon": "cannon"
+      },
+      "drill": 75
+    },
+    {
+      "type": "cavalry",
+      "name": "Moylan's Light Dragoons",
+      "count": 200,
+      "attack": 58,
+      "defense": 40,
+      "charge": 62,
+      "speed": 80,
+      "morale": 68,
+      "ranged": null
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Monmouth_order_of_battle",
+    "https://allthingsliberty.com/2025/07/the-monmouth-campaign-by-the-numbers/",
+    "https://en.wikipedia.org/wiki/Rifled_musket"
+  ],
+  "addedBy": "claude",
+  "notes": "The army that came out of Valley Forge, retrained by von Steuben, as it stood at Monmouth in June 1778. Brigade sizes come from the Monmouth order of battle, with small brigades from the same states merged. Morgan's riflemen were nearby but missed the real battle; they are included because they were part of the army. The gun crews (about 16 men a gun) and dragoons are estimates. Drill is a little below the British regulars, and the militia is much lower. Attack, defense, charge and morale are best guesses."
+}

@@ -1,0 +1,161 @@
+/**
+ * Line infantry: how musket-and-bayonet regiments of the 1700s and 1800s fight.
+ * March up in a long thin line, halt, trade volleys, form square against horsemen,
+ * and go in with the bayonet once the enemy wavers. All numbers live in balance.ts.
+ */
+import * as B from "./balance";
+import { active, attackAngle, dist, isRanged, targetCost, type BattleEvent, type Reg, type Side } from "./battle";
+import { between, type Rng } from "./rng";
+
+/** Two lines count as fighting hand to hand when their front ranks are this close. */
+export const LINE_CONTACT_GAP = 3;
+
+interface Turn {
+  t: number;
+  dt: number;
+  rng: Rng;
+  log: (t: number, side: Side, kind: BattleEvent["kind"], text: string) => unknown;
+  shoot: (target: Reg) => void;
+}
+
+/** In a finished square (still forming doesn't count). */
+export const isSquare = (r: Reg, t: number) => r.squareAt >= 0 && t >= r.squareAt;
+
+export const reload = (r: Reg) => B.reloadSeconds(r.data.ranged!.weapon!, r.drill);
+export const smokeAfter = (r: Reg) => Math.min(1, r.smoke + B.SMOKE_PER_VOLLEY);
+
+/** Front, flank or rear of a long line, judged by which way the two regiments face. */
+export function lineAngle(attacker: Reg, defender: Reg): "front" | "flank" | "rear" {
+  if (defender.squareAt >= 0) return "front"; // a square has no flanks
+  const facing = Math.cos(attacker.facing - defender.facing); // -1 = face to face, 1 = same direction
+  return facing < -0.3 ? "front" : facing > 0.5 ? "rear" : "flank";
+}
+
+/** Men hit by one volley. */
+export function gunLoss(r: Reg, target: Reg, t: number, rng: Rng): number {
+  const { weapon, damage } = r.data.ranged!;
+  let hit = Math.min(r.alive, r.info.frontage) * (damage / 100) * B.GUN_KILL_RATE * B.fireEffect(weapon!, gap(r, target));
+  if (r.volleys === 0) hit *= B.FIRST_VOLLEY;
+  if (attackAngle(r, target) !== "front") hit *= B.ENFILADE;
+  if (r.squareAt >= 0) hit *= B.SQUARE_FIRE;
+  if (isSquare(target, t)) hit *= B.SQUARE_TARGET;
+  return hit * (1 - r.smoke * B.SMOKE_BLINDS) * between(rng, 0.7, 1.3);
+}
+
+/** The point of an enemy line directly ahead of us (or its nearest end), so lines meet face to face instead of bunching up. */
+function aimPoint(r: Reg, foe: Reg) {
+  const half = foe.info.width / 2;
+  return { x: foe.x + Math.max(-half, Math.min(half, r.x - foe.x)), z: foe.z };
+}
+function gap(r: Reg, foe: Reg) {
+  const p = aimPoint(r, foe);
+  return Math.hypot(p.x - r.x, p.z - r.z);
+}
+
+/** Is a friendly line standing between us and the target? Then we are the reserve and must hold fire. */
+function masked(r: Reg, foe: Reg, regs: Reg[]): boolean {
+  const p = aimPoint(r, foe);
+  const tx = p.x - r.x, tz = p.z - r.z, td = Math.hypot(tx, tz) || 1;
+  return regs.some((f) => {
+    if (f === r || f.info.side !== r.info.side || f.data.type !== "line" || !active(f)) return false;
+    const fx = f.x - r.x, fz = f.z - r.z;
+    const along = (fx * tx + fz * tz) / td;
+    return along > 15 && along < td && Math.abs(fx * tz - fz * tx) / td < f.info.width * 0.4;
+  });
+}
+
+function march(r: Reg, x: number, z: number, speed: number) {
+  const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz) || 1;
+  const step = Math.min(d, speed);
+  r.x += (dx / d) * step;
+  r.z += (dz / d) * step;
+  r.facing = Math.atan2(dx, dz);
+}
+
+/** One step for a line regiment that is not in hand-to-hand contact. */
+export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
+  const { t, dt, log } = turn;
+  const live = foes.filter(active);
+  if (!live.length) {
+    // Everyone left is running: job done.
+    r.state = "idle";
+    r.bayonet = r.squareAt = -1;
+    return;
+  }
+
+  // ── Square: the answer to cavalry that means to charge (horse archers hang back, so just shoot them) ──
+  const horse = live
+    .filter((f) => f.data.type === "cavalry" && !isRanged(f) && f.state !== "engaged" && dist(r, f) < B.SQUARE_ALARM && (f.target === r.i || r.squareAt >= 0))
+    .sort((p, q) => dist(r, p) - dist(r, q))[0];
+  if (horse && r.drill >= B.SQUARE_MIN_DRILL) {
+    if (r.squareAt < 0) {
+      r.squareAt = t + B.squareSeconds(r.drill);
+      r.bayonet = -1;
+      log(t, r.info.side, "square", `${r.info.name} FORM SQUARE against ${horse.info.name}!`);
+    }
+    r.state = "square";
+    r.target = horse.i;
+    if (isSquare(r, t) && r.ammo > 0 && r.volleyCooldown === 0) turn.shoot(horse);
+    return;
+  }
+  r.squareAt = -1;
+
+  // ── Bayonet charge already under way ──
+  const quarry = r.bayonet >= 0 ? regs[r.bayonet] : null;
+  if (quarry && active(quarry) && r.morale > B.BAYONET_FALTER) {
+    const before = gap(r, quarry);
+    r.state = "charging";
+    r.target = quarry.i;
+    march(r, quarry.x, quarry.z, r.speed * B.CHARGE_SPEED * dt);
+    const now = gap(r, quarry);
+    // The moment of truth: do the defenders stand, or run from the steel?
+    if (before > B.NERVE_DISTANCE && now <= B.NERVE_DISTANCE && quarry.data.type === "line" && quarry.state !== "engaged" && quarry.morale > B.ROUT_MORALE) {
+      const chance = B.NERVE_BASE + (r.data.charge - quarry.morale) / 100;
+      if (turn.rng() < chance) {
+        quarry.morale = Math.min(quarry.morale, B.ROUT_MORALE);
+        log(t, quarry.info.side, "bayonet", `${quarry.info.name} won't face the bayonets of ${r.info.name}!`);
+      }
+    }
+    return;
+  }
+  if (quarry && active(quarry)) log(t, r.info.side, "bayonet", `${r.info.name} falter; the charge stalls.`);
+  r.bayonet = -1;
+
+  // ── Pick the enemy in front, preferring ones we can shoot without hitting friends ──
+  const byCost = [...live].sort((p, q) => targetCost(r, p) - targetCost(r, q));
+  const open = byCost.filter((f) => f.state !== "engaged");
+  const { weapon, range } = r.data.ranged!;
+  const stand = Math.min(range, B.openFireDistance(weapon!, r.drill));
+  const inRange = open.find((f) => gap(r, f) <= stand);
+  const target = inRange ?? open[0] ?? byCost[0];
+  r.target = target.i;
+  const d = gap(r, target);
+
+  if (d < stand + 80 && masked(r, target, regs)) {
+    r.state = "idle"; // in reserve behind another regiment; steps up if that one breaks
+    return;
+  }
+
+  // ── Time for the bayonet? ──
+  const shaky = target.morale < B.bayonetTrigger(r.data.charge) && r.morale > target.morale + B.BAYONET_CONFIDENCE;
+  const catchable = target.data.type !== "cavalry" && target.data.type !== "skirmisher";
+  const helpFriend = target.state === "engaged"; // can't shoot into the scrum, so pile in
+  if (catchable && d <= stand && r.morale > B.BAYONET_FALTER && (shaky || helpFriend || r.ammo === 0)) {
+    r.bayonet = target.i;
+    r.state = "charging";
+    log(t, r.info.side, "bayonet", `${r.info.name} FIX BAYONETS and charge ${target.info.name}!`);
+    return;
+  }
+
+  // ── Stand and fire, or keep marching ──
+  if (d <= stand && r.ammo > 0) {
+    const p = aimPoint(r, target);
+    r.facing = Math.atan2(p.x - r.x, p.z - r.z);
+    r.state = "shooting";
+    if (r.volleyCooldown === 0) turn.shoot(target);
+    return;
+  }
+  r.state = "moving";
+  const p = aimPoint(r, target);
+  march(r, p.x, p.z, r.speed * dt);
+}

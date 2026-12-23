@@ -1,0 +1,155 @@
+{
+  "id": "longstreet-confederates",
+  "name": "Longstreet's Confederate First Corps",
+  "general": {
+    "name": "James Longstreet",
+    "leadership": 88,
+    "tactics": 82
+  },
+  "era": "1863 (Battle of Gettysburg, American Civil War)",
+  "regiments": [
+    {
+      "type": "line",
+      "name": "Armistead's Brigade",
+      "count": 1950,
+      "attack": 56,
+      "defense": 46,
+      "charge": 62,
+      "speed": 48,
+      "morale": 81,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 68
+    },
+    {
+      "type": "line",
+      "name": "Garnett's Brigade",
+      "count": 1460,
+      "attack": 56,
+      "defense": 46,
+      "charge": 60,
+      "speed": 48,
+      "morale": 82,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 68
+    },
+    {
+      "type": "line",
+      "name": "Kemper's Brigade",
+      "count": 1635,
+      "attack": 55,
+      "defense": 46,
+      "charge": 58,
+      "speed": 48,
+      "morale": 80,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 68
+    },
+    {
+      "type": "line",
+      "name": "Barksdale's Mississippians",
+      "count": 1620,
+      "attack": 59,
+      "defense": 46,
+      "charge": 68,
+      "speed": 52,
+      "morale": 85,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 70
+    },
+    {
+      "type": "line",
+      "name": "Kershaw's South Carolinians",
+      "count": 2180,
+      "attack": 56,
+      "defense": 48,
+      "charge": 58,
+      "speed": 48,
+      "morale": 84,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 71
+    },
+    {
+      "type": "line",
+      "name": "Semmes's Georgians",
+      "count": 1335,
+      "attack": 55,
+      "defense": 46,
+      "charge": 56,
+      "speed": 48,
+      "morale": 78,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 68
+    },
+    {
+      "type": "line",
+      "name": "Wofford's Georgians",
+      "count": 1400,
+      "attack": 56,
+      "defense": 46,
+      "charge": 60,
+      "speed": 48,
+      "morale": 80,
+      "ranged": {
+        "range": 350,
+        "damage": 60,
+        "ammo": 40,
+        "weapon": "rifle"
+      },
+      "drill": 69
+    },
+    {
+      "type": "artillery",
+      "name": "Cabell's and Dearing's Guns",
+      "count": 800,
+      "attack": 20,
+      "defense": 25,
+      "charge": 0,
+      "speed": 22,
+      "morale": 78,
+      "ranged": {
+        "range": 700,
+        "damage": 56,
+        "ammo": 60,
+        "weapon": "cannon"
+      },
+      "drill": 70
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://gettysburg.stonesentinels.com/battle-of-gettysburg-facts/strength-casualties-csa/",
+    "https://en.wikipedia.org/wiki/Rifles_in_the_American_Civil_War"
+  ],
+  "addedBy": "claude",
+  "notes": "Pickett's and McLaws's divisions of Longstreet's corps at Gettysburg, July 1863, with their own artillery. Brigade sizes are the engaged strengths listed by Stone Sentinels. Hood's division and the corps reserve guns are left out so the army is close in size to Hancock's. Charge is set higher than the Union brigades because these units were known for hard attacks; their guns do a little less damage because of poorer ammunition. Combat scores are best guesses."
+}

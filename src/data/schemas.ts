@@ -66,8 +66,12 @@ export const WarriorSchema = z.object({
   look: LookSchema.optional(),
 });
 
-export const RegimentSchema = z.object({
-  type: z.enum(["infantry", "spear", "cavalry", "archer", "skirmisher", "elephant", "artillery"]),
+/** Gunpowder weapons. Leave `weapon` out for bows, slings and javelins. */
+export const FirearmSchema = z.enum(["musket", "rifle", "cannon"]);
+
+const RegimentBase = z.object({
+  /** "line" = musket-and-bayonet infantry that fights in long thin lines (1700s to 1860s). */
+  type: z.enum(["infantry", "spear", "line", "cavalry", "archer", "skirmisher", "elephant", "artillery"]),
   name: z.string().min(1),
   count: z.number().int().positive(),
   attack: stat,
@@ -76,8 +80,15 @@ export const RegimentSchema = z.object({
   speed: stat,
   morale: stat,
   ranged: z
-    .object({ range: z.number().positive(), damage: stat, ammo: z.number().int().nonnegative() })
+    .object({ range: z.number().positive(), damage: stat, ammo: z.number().int().nonnegative(), weapon: FirearmSchema.optional() })
     .nullable(),
+  /** Parade-ground training for gunpowder troops: faster reloading, holding fire, forming square. Defaults to 50. */
+  drill: stat.optional(),
+});
+
+export const RegimentSchema = RegimentBase.superRefine((r, ctx) => {
+  if (r.type === "line" && r.ranged?.weapon !== "musket" && r.ranged?.weapon !== "rifle")
+    ctx.addIssue({ code: "custom", path: ["ranged", "weapon"], message: 'line infantry needs a firearm: set ranged.weapon to "musket" or "rifle"' });
 });
 
 export const ArmySchema = z.object({
@@ -93,5 +104,6 @@ export const ArmySchema = z.object({
 
 export type Weapon = z.infer<typeof WeaponSchema>;
 export type Warrior = z.infer<typeof WarriorSchema>;
+export type Firearm = z.infer<typeof FirearmSchema>;
 export type Regiment = z.infer<typeof RegimentSchema>;
 export type Army = z.infer<typeof ArmySchema>;
