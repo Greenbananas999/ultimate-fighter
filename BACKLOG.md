@@ -21,7 +21,7 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Time-limit result compares men left standing, which favors bigger armies.
 - Note: the 3D battle scene itself is being improved separately; keep balance changes to `src/sim/balance.ts`, `src/sim/battle.ts` and army data.
 
-- [ ] After the formation movement change: Clinton now beats Washington every time (was about 2 in 3), and Hannibal always beats Genghis Khan (was close). Alexander against Hannibal and Union against Confederates got closer. Retune once movement and battle plans have settled.
+- [ ] After the troop movement changes: Clinton beats Washington every time (was about 2 in 3), Hannibal beats Genghis Khan about 17 in 20 (was close), and Hannibal now beats Alexander 4 in 5 (was the other way round). Retune once battle plans have settled.
 - [ ] Foot can chase archers round the field for minutes at the end of a battle without catching them.
 
 ## Line infantry
@@ -31,7 +31,6 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 
 ## AI generals
 - [ ] Generals plan before the battle only. They don't change their minds once it starts.
-- [ ] Horse-archer battles still often run to the time limit.
 
 ## Small gaps
 - [ ] Main menu lists warrior cards but no army cards.

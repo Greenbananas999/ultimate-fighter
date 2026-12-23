@@ -46,7 +46,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "infantry",
@@ -61,7 +62,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "infantry",
@@ -76,7 +78,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "infantry",
@@ -91,7 +94,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "infantry",
@@ -106,7 +110,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "infantry",
@@ -121,7 +126,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "infantry",
@@ -136,7 +142,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "infantry",
@@ -151,7 +158,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "infantry",
@@ -166,7 +174,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "infantry",
@@ -181,7 +190,8 @@
         "range": 25,
         "damage": 45,
         "ammo": 2
-      }
+      },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
     },
     {
       "type": "cavalry",
@@ -192,7 +202,8 @@
       "charge": 85,
       "speed": 80,
       "morale": 85,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 72, "flexibility": 65, "cohesion": 65 }
     },
     {
       "type": "cavalry",
@@ -203,7 +214,8 @@
       "charge": 75,
       "speed": 75,
       "morale": 65,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 72, "flexibility": 65, "cohesion": 65 }
     },
     {
       "type": "archer",
@@ -218,7 +230,8 @@
         "range": 180,
         "damage": 40,
         "ammo": 25
-      }
+      },
+      "formation": { "turning": 70, "flexibility": 60, "cohesion": 60 }
     },
     {
       "type": "skirmisher",
@@ -233,7 +246,8 @@
         "range": 150,
         "damage": 35,
         "ammo": 25
-      }
+      },
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
     },
     {
       "type": "skirmisher",
@@ -248,7 +262,8 @@
         "range": 30,
         "damage": 30,
         "ammo": 6
-      }
+      },
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
     }
   ],
   "confidence": "medium",

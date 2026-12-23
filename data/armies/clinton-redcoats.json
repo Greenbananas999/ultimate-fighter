@@ -47,7 +47,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 86
+      "drill": 86,
+      "formation": { "turning": 86, "flexibility": 88, "cohesion": 88 }
     },
     {
       "type": "line",
@@ -64,7 +65,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 88
+      "drill": 88,
+      "formation": { "turning": 88, "flexibility": 90, "cohesion": 90 }
     },
     {
       "type": "line",
@@ -81,7 +83,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 84
+      "drill": 84,
+      "formation": { "turning": 92, "flexibility": 94, "cohesion": 86 }
     },
     {
       "type": "line",
@@ -98,7 +101,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 80
+      "drill": 80,
+      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 }
     },
     {
       "type": "line",
@@ -115,7 +119,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 80
+      "drill": 80,
+      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 }
     },
     {
       "type": "line",
@@ -132,7 +137,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 80
+      "drill": 80,
+      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 }
     },
     {
       "type": "line",
@@ -149,7 +155,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 80
+      "drill": 80,
+      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 }
     },
     {
       "type": "line",
@@ -166,7 +173,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 84
+      "drill": 84,
+      "formation": { "turning": 84, "flexibility": 86, "cohesion": 86 }
     },
     {
       "type": "skirmisher",
@@ -183,7 +191,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 72
+      "drill": 72,
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 72 }
     },
     {
       "type": "skirmisher",
@@ -200,7 +209,8 @@
         "ammo": 40,
         "weapon": "rifle"
       },
-      "drill": 72
+      "drill": 72,
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 72 }
     },
     {
       "type": "artillery",
@@ -217,7 +227,8 @@
         "ammo": 60,
         "weapon": "cannon"
       },
-      "drill": 82
+      "drill": 82,
+      "formation": { "turning": 30, "flexibility": 20, "cohesion": 82 }
     },
     {
       "type": "cavalry",
@@ -228,7 +239,8 @@
       "charge": 72,
       "speed": 80,
       "morale": 76,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 80, "flexibility": 78, "cohesion": 75 }
     }
   ],
   "confidence": "medium",

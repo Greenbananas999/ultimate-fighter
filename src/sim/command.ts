@@ -5,11 +5,11 @@
  */
 import * as B from "./balance";
 import { active, dist, isRanged, type BattleEvent, type Reg, type Side } from "./battle";
-import { advanceTo, isFoot, marchTo, wayPast } from "./march";
+import { advanceTo, isFoot, isStanding, marchTo, wayPast } from "./march";
 import { compilePlan, type BattlePlan, type RegStep } from "./plan";
 import type { Army } from "../data/schemas";
 
-interface Post { steps: RegStep[]; at: number; since: number; lead: boolean; /** Where to stand while holding. */ x: number; z: number; free: boolean }
+interface Post { steps: RegStep[]; at: number; since: number; lead: boolean; /** Where to stand while holding. */ x: number; z: number; /** How far away that was when the order came. */ far: number; free: boolean }
 type Log = (t: number, side: Side, kind: BattleEvent["kind"], text: string) => unknown;
 
 export class Command {
@@ -31,7 +31,7 @@ export class Command {
         // The plan numbers enemy regiments from 1; the sim numbers everyone from 0.
         const foeFirst = side ? 0 : armies[0].regiments.length, foes = armies[1 - side].regiments.length;
         const steps = o.steps.map((s) => ({ ...s, target: s.target >= 1 && s.target <= foes ? foeFirst + s.target - 1 : -1 }));
-        this.posts.set(r, { steps, at: -1, since: 0, lead: o.lead, x: o.x, z: o.z, free: false });
+        this.posts.set(r, { steps, at: -1, since: 0, lead: o.lead, x: o.x, z: o.z, far: 0, free: false });
       });
     }
   }
@@ -65,6 +65,7 @@ export class Command {
         // A hold or attack without a place of its own means "from where you are now".
         p.x = next.x ?? r.x;
         p.z = next.z ?? r.z;
+        p.far = Math.hypot(p.x - r.x, p.z - r.z);
         r.lastLogged = -1;
         if (p.lead && next.note && t > dt) this.log(t, r.info.side, "order", `${this.armies[r.info.side].general.name}: ${next.note}`);
       }
@@ -84,7 +85,7 @@ export class Command {
       case "arrived": {
         const d = Math.hypot(p.x - r.x, p.z - r.z);
         // Blocked or slowed down? Don't keep trying for ever.
-        return d < B.ARRIVED + 6 || t - p.since > 20 + (d + 150) / Math.max(0.5, r.info.speed);
+        return d < B.ARRIVED + 6 || t - p.since > B.MARCH_GRACE_SECONDS + (p.far / r.info.speed) * B.MARCH_PATIENCE;
       }
       case "enemy_near": return this.regs.some((f) => f.info.side !== r.info.side && active(f) && dist(r, f) - f.info.depth / 2 < s.value + r.info.depth / 2);
       case "battle_joined": return own.fighting > 0;
@@ -159,7 +160,7 @@ export function obey(r: Reg, order: RegStep, post: { x: number; z: number }, foe
   const friends = regs.filter((f) => f.info.side === r.info.side && active(f));
   if (horse) {
     // Riders pick their way round the enemy's foot as well as their own.
-    const blocks = [...friends.filter((f) => f.state !== "moving" && f.state !== "charging"), ...foes.filter(isFoot)];
+    const blocks = [...friends.filter(isStanding), ...foes.filter(isFoot)];
     const next = wayPast(r, post.x, post.z, blocks, friends) ?? post;
     r.state = "moving";
     marchTo(r, next.x, next.z, dt);

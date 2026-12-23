@@ -63,12 +63,14 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - It uses the same AI setup as the other extras (see "How the AI is reached"). Each battle asks twice, once per general. "Same plans, new luck" asks for nothing new. `GENERAL_EFFORT` in `server/ai.ts` sets how hard they think.
 - New battlefields: open plain, hills, river, woods, or all three, laid out fresh each time (`src/sim/field.ts`). High ground hits harder, climbing and wading are slow, fords are shallow, and woods ruin pikes and cavalry but shelter skirmishers. The numbers are in `src/sim/balance.ts` under BATTLEFIELD.
 
-**Troop movement — regiments move like real formations**
-- Regiments wheel instead of spinning on the spot: they curve round, the outer wing jogs and the inner end takes short steps. Wide units turn slowly. To face the rear, men turn about where they stand.
-- The infantry line stays level on the advance. Units go round friends who are standing in the way, or wait in reserve if there is no gap.
-- Fighting regiments square up to a lone attacker, and the side that is winning pushes the other back. Outlines no longer sink into each other.
-- In the 3D view nobody moves faster than a sprint, so files trail through a turn and the block bends.
-- The rules are in `src/sim/march.ts`; the numbers are in `src/sim/balance.ts` under "Moving in formation".
+**Troop movement — real speeds, real drill**
+- At 1× units move at real speeds: foot walks at about 1.2 metres a second, horse trots at about 3.7, and both go 1.8 times faster for the last rush. The two lines take a few minutes to meet, so use 2× or 4× for the approach. Battles can last up to 40 minutes.
+- Every unit has three formation stats (0 to 100): **turning** (how smartly it wheels as one block), **flexibility** (how well it splits into smaller blocks) and **cohesion** (how well it keeps ranks and recovers from a scramble). They sit in a `formation` block in the army file; leave it out and the unit gets typical values for its type. The army select screen lists them.
+- A regiment turns like a gate, and the man on the outer end never goes faster than marching pace. Flexible units make big turns in pieces: blocks march to the new line one after another. The phalanx can't, so it is slow to turn.
+- Men can face about on the spot, but the unit is disordered for a while, and fights worse. The same goes for a unit caught halfway through changing front.
+- The line stays level on the advance, units go round friends who are standing in the way, and the losing side of a melee gives ground a step or two at a time.
+- Horse archers ride in, shoot, and ride off again. Once their arrows are gone they charge.
+- The rules are in `src/sim/march.ts`; the numbers are in `src/sim/balance.ts` under "Moving in formation". The history behind them: https://claude.ai/artifact/CpZCjSnziGYF6sBKRnTRFm
 
 **Cinematic duels — the 1v1 replay staged like a film fight**
 - Fighters are jointed figures (hips, spine, head, two-part arms and legs) instead of capsules. Each warrior gets his own look worked out from the data he already has: colours, armour weight, helmet (Corinthian crest, kabuto, great helm, fur cap, jaguar hood…), shield, cape, beard and weapon models. A warrior file can override any of it with an optional `look` block; new warriors work with no extra effort (`src/render/duelLook.ts`).

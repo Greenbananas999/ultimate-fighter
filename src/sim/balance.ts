@@ -3,7 +3,7 @@
  * Every stat in the data files is on a 0–100 scale.
  * Change a number, reload, and re-run the sim to see the effect.
  */
-import type { Firearm, Regiment, Warrior, Weapon } from "../data/schemas";
+import type { Firearm, FormationStats, Regiment, Warrior, Weapon } from "../data/schemas";
 import type { DuelSliders, Terrain, Weather } from "./sliders";
 
 // ── Time ────────────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ type UnitType = Regiment["type"];
 /** The battle sim moves forward in steps of this many seconds. */
 export const BATTLE_TICK = 0.5;
 /** If neither army breaks by then, the side with more fighting men left wins. */
-export const BATTLE_MAX_SECONDS = 900;
+export const BATTLE_MAX_SECONDS = 2400;
 /** Each army starts this far from the centre line. */
 export const DEPLOY_DISTANCE = 220;
 /** Regiments that run past this edge have left the battle. */
@@ -191,32 +191,94 @@ export const FIELD_HALF_DEPTH = 450;
 /** One capsule on screen stands for this many soldiers. */
 export const MEN_PER_CAPSULE = 10;
 
-/** Marching speed: speed-0 troops move 1.5 units/s, speed-100 troops 6 units/s. Cavalry also gets ×1.6. */
+/**
+ * Marching speed in real metres per second, so 1x playback looks true to life.
+ * Foot soldiers walk (0.9 to 1.6; drill books say 1.1 to 1.3). Horsemen trot (2.4 to 4.2; Cooke's manual says 3.4).
+ * The unit's speed stat picks the place inside that range.
+ */
+const MARCH: Record<"foot" | "cavalry" | "elephant" | "artillery", [number, number]> = {
+  foot: [0.9, 1.6], cavalry: [2.4, 4.2], elephant: [1.3, 2.2], artillery: [0.4, 1.2],
+};
 export function regimentSpeed(type: UnitType, speedStat: number): number {
-  const base = 1.5 + (speedStat / 100) * 4.5;
-  return type === "cavalry" ? base * 1.6 : type === "elephant" ? base * 1.2 : base;
+  const [slow, fast] = MARCH[type === "cavalry" || type === "elephant" || type === "artillery" ? type : "foot"];
+  return slow + (fast - slow) * (speedStat / 100);
 }
-/** Charging troops speed up for the last stretch. */
-export const CHARGE_SPEED = 1.6;
+/** Walk, then rush: for the last stretch men break into a run and horses into a gallop, this many times marching speed. */
+export const CHARGE_SPEED = 1.8;
+/** Nobody goes from a walk to a run at once: the pace changes by this much per second. */
+export const PACE_CHANGE = 0.25;
 /** Distance from the target at which a regiment starts its charge. */
 export function chargeDistance(type: UnitType): number {
   return type === "cavalry" || type === "elephant" ? 110 : 45;
 }
 
 // ── Moving in formation (see march.ts) ──────────────────────────────────
+/** Formation stats for a unit whose data file doesn't give any. */
+export const FORMATION_DEFAULTS: Record<UnitType, FormationStats> = {
+  infantry: { turning: 60, flexibility: 50, cohesion: 65 },
+  spear: { turning: 35, flexibility: 15, cohesion: 75 },
+  line: { turning: 65, flexibility: 65, cohesion: 65 },
+  cavalry: { turning: 75, flexibility: 70, cohesion: 65 },
+  archer: { turning: 70, flexibility: 60, cohesion: 55 },
+  skirmisher: { turning: 80, flexibility: 75, cohesion: 45 },
+  elephant: { turning: 40, flexibility: 10, cohesion: 35 },
+  artillery: { turning: 30, flexibility: 20, cohesion: 65 },
+};
 /**
- * A regiment turns like a gate: the man on the outer wing has the furthest to go, so he sets the pace.
- * He may move this many times marching speed (1.5 = a jog). Wide regiments therefore turn slowly.
+ * A regiment turns like a gate: the outer man has the furthest to go, so he sets the pace, at marching speed.
+ * Wide regiments therefore turn slowly. Turning 100 = the full drill-book rate, turning 0 = half of it.
  */
-export const WHEEL_SPEED = 1.5;
+export function turningRate(turning: number): number {
+  return 0.5 + turning / 200;
+}
+/**
+ * Changing front in pieces: for a turn bigger than this (0.5 = about 30 degrees) a wide unit splits into blocks
+ * that march to the new line one after another, instead of swinging round whole.
+ */
+export const CHANGE_FRONT_ANGLE = 0.5;
+/** Only units at least this wide bother... */
+export const CHANGE_FRONT_WIDTH = 40;
+/** ...and only if their flexibility is at least this. A phalanx can't do it at all. */
+export const CHANGE_FRONT_FLEXIBILITY = 25;
+/** Nobody splits up with the enemy this close. */
+export const CHANGE_FRONT_CLEAR = 35;
+/** Until the enemy is this close, foot soldiers march with the whole line, turning no more than ADVANCE_ANGLE from straight ahead. */
+export const ADVANCE_DISTANCE = 130;
+export const ADVANCE_ANGLE = 0.25;
+/** How many blocks it splits into: 3 for a barely flexible unit, 8 for the best. */
+export function frontPieces(flexibility: number): number {
+  return Math.round(2 + (flexibility / 100) * 6);
+}
+/** The blocks hurry to their new places at this many times marching speed: 1.3 for clumsy units, 1.8 for the best. */
+export function piecePace(flexibility: number): number {
+  return 1.1 + (flexibility / 100) * 0.7;
+}
+/** Each later block sets off a little after the one before; together the delays add this share of the whole move. */
+export const PIECE_STAGGER = 0.2;
+
+/**
+ * Disorder: 0 = neat ranks, 1 = a crowd. A disordered unit hits this much less hard and is this much easier to kill
+ * (0.4 = 40% worse at full disorder). It comes from turning about in a hurry or being caught while changing front.
+ */
+export const DISORDER_COST = 0.4;
+/** Disorder after an about-face: 0.8 for a unit with no cohesion, 0.3 for the best. */
+export function aboutFaceDisorder(cohesion: number): number {
+  return 0.8 - cohesion / 200;
+}
+/** Share of disorder cleared per second: a mob needs a minute or more, veterans about 15 seconds. */
+export function reorderRate(cohesion: number): number {
+  return 0.015 + (cohesion / 100) * 0.055;
+}
 /** Skirmishers, archers and gun crews turn man by man, so they come round this many times faster. */
 export const LOOSE_TURN = 2.5;
 /** Even a tiny regiment never turns faster than this (0.6 = about 35 degrees a second). */
 export const MAX_TURN_RATE = 0.6;
 /** To face something almost directly behind (more than 2.4 = about 140 degrees), men about-face on the spot... */
 export const ABOUT_FACE_ANGLE = 2.4;
-/** ...which takes this many seconds of shouting and shuffling. */
-export const ABOUT_FACE_SECONDS = 3;
+/** ...which takes 3 seconds in a flexible unit and up to 15 in a deep, packed one like the phalanx. */
+export function aboutFaceSeconds(flexibility: number): number {
+  return 15 - (flexibility / 100) * 12;
+}
 /** Marching ranks can drift this far off straight ahead without turning (0.5 = about 30 degrees). */
 export const OBLIQUE_ANGLE = 0.5;
 /** A regiment told to march to a spot has arrived once it is this close. */
@@ -227,6 +289,8 @@ export const FIRING_ARC = 0.6;
 export const FRIEND_GAP = 8;
 /** Regiments shuffle out of each other's way at this share of marching speed. */
 export const SIDESTEP = 0.6;
+/** A friend counts as being in the way once he has stood still for this many seconds. */
+export const STANDING_SECONDS = 3;
 /** Regiments start steering round something in their way from this far off. */
 export const LOOK_AHEAD = 90;
 /** Two regiments are fighting hand to hand when their outlines are this close. */
@@ -236,11 +300,18 @@ export const DRESS_WIDTH = 220;
 export const DRESS_DEPTH = 60;
 /** ...and if you are out in front, slow down, but never below this share of marching speed. */
 export const DRESS_SLOWEST = 0.5;
-/** In melee a side that is clearly winning drives the other back at up to this many units per second. */
-export const PUSH_SPEED = 0.5;
+/** In melee the losing side gives ground a step or two at a time: a shove this fast (units per second)... */
+export const PUSH_SPEED = 0.6;
+/** ...lasting this long, once in every PUSH_EVERY seconds. At most about 2 metres each time. */
+export const PUSH_SECONDS = 3;
+export const PUSH_EVERY = 12;
+/** Horse archers ride in to this distance, shooting as they come, then turn away... */
+export const RIDE_IN = 45;
+/** ...and come back round once they are this far off. */
+export const RIDE_OUT = 140;
 
 /** Routing troops run this much faster than they march (panic). */
-export const ROUT_SPEED = 1.3;
+export const ROUT_SPEED = 1.9;
 
 /**
  * Who beats whom. Read as: ROW attacking COLUMN does this many times normal damage.
@@ -456,3 +527,6 @@ export const PATIENCE_SECONDS = CROSSING_SECONDS * 1.2;
 export const WAIT_LIMIT_SECONDS = CROSSING_SECONDS * 3;
 /** When the enemy has less than this share of his men still fighting, everyone joins the final push. */
 export const FINISH_THEM = 0.35;
+/** Marching orders count as finished if the regiment is still on the road after this many times the normal marching time, plus the grace seconds. */
+export const MARCH_PATIENCE = 1.6;
+export const MARCH_GRACE_SECONDS = 30;

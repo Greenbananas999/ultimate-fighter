@@ -46,7 +46,8 @@
         "ammo": 40,
         "weapon": "rifle"
       },
-      "drill": 68
+      "drill": 68,
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
     },
     {
       "type": "line",
@@ -63,7 +64,8 @@
         "ammo": 40,
         "weapon": "rifle"
       },
-      "drill": 68
+      "drill": 68,
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
     },
     {
       "type": "line",
@@ -80,7 +82,8 @@
         "ammo": 40,
         "weapon": "rifle"
       },
-      "drill": 68
+      "drill": 68,
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
     },
     {
       "type": "line",
@@ -97,7 +100,8 @@
         "ammo": 40,
         "weapon": "rifle"
       },
-      "drill": 70
+      "drill": 70,
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
     },
     {
       "type": "line",
@@ -114,7 +118,8 @@
         "ammo": 40,
         "weapon": "rifle"
       },
-      "drill": 71
+      "drill": 71,
+      "formation": { "turning": 71, "flexibility": 73, "cohesion": 73 }
     },
     {
       "type": "line",
@@ -131,7 +136,8 @@
         "ammo": 40,
         "weapon": "rifle"
       },
-      "drill": 68
+      "drill": 68,
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
     },
     {
       "type": "line",
@@ -148,7 +154,8 @@
         "ammo": 40,
         "weapon": "rifle"
       },
-      "drill": 69
+      "drill": 69,
+      "formation": { "turning": 69, "flexibility": 71, "cohesion": 71 }
     },
     {
       "type": "artillery",
@@ -165,7 +172,8 @@
         "ammo": 60,
         "weapon": "cannon"
       },
-      "drill": 70
+      "drill": 70,
+      "formation": { "turning": 30, "flexibility": 20, "cohesion": 70 }
     }
   ],
   "confidence": "medium",

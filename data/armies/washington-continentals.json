@@ -46,7 +46,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 76
+      "drill": 76,
+      "formation": { "turning": 76, "flexibility": 78, "cohesion": 78 }
     },
     {
       "type": "line",
@@ -63,7 +64,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 70
+      "drill": 70,
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
     },
     {
       "type": "line",
@@ -80,7 +82,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 75
+      "drill": 75,
+      "formation": { "turning": 75, "flexibility": 77, "cohesion": 77 }
     },
     {
       "type": "line",
@@ -97,7 +100,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 70
+      "drill": 70,
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
     },
     {
       "type": "line",
@@ -114,7 +118,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 70
+      "drill": 70,
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
     },
     {
       "type": "line",
@@ -131,7 +136,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 68
+      "drill": 68,
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
     },
     {
       "type": "line",
@@ -148,7 +154,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 70
+      "drill": 70,
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
     },
     {
       "type": "line",
@@ -165,7 +172,8 @@
         "ammo": 40,
         "weapon": "musket"
       },
-      "drill": 35
+      "drill": 35,
+      "formation": { "turning": 35, "flexibility": 37, "cohesion": 32 }
     },
     {
       "type": "skirmisher",
@@ -182,7 +190,8 @@
         "ammo": 40,
         "weapon": "rifle"
       },
-      "drill": 65
+      "drill": 65,
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 65 }
     },
     {
       "type": "artillery",
@@ -199,7 +208,8 @@
         "ammo": 60,
         "weapon": "cannon"
       },
-      "drill": 75
+      "drill": 75,
+      "formation": { "turning": 30, "flexibility": 20, "cohesion": 75 }
     },
     {
       "type": "cavalry",
@@ -210,7 +220,8 @@
       "charge": 62,
       "speed": 80,
       "morale": 68,
-      "ranged": null
+      "ranged": null,
+      "formation": { "turning": 80, "flexibility": 78, "cohesion": 75 }
     }
   ],
   "confidence": "medium",
