@@ -2,17 +2,19 @@
  * War council: the "loading screen" before a battle. Each general studies the field and makes his plan
  * while his passing thoughts appear on screen. With AI set up the thoughts are his real ones, live;
  * until they arrive (or without AI) built-in ones fill in, and a built-in plan stands ready.
+ * Once both plans are sealed the player can look at them before giving the word.
  */
 import type { Army } from "../../data/schemas";
 import { briefing, readPlan, readThoughts } from "../../sim/brief";
 import { builtInPlan, idleThoughts } from "../../sim/doctrine";
-import { riverLine, type Field } from "../../sim/field";
+import type { Field } from "../../sim/field";
 import { compilePlan, parsePlan, type BattlePlan } from "../../sim/plan";
 import { formationFor } from "../../sim/formation";
-import { FIELD_HALF_DEPTH, FIELD_HALF_WIDTH } from "../../sim/balance";
 import { SIDE_COLORS } from "../../render/battleScene";
 import { aiEnabled, askGeneral } from "../ai";
 import { el } from "../dom";
+import { blockOnMap, groundOnMap, mapSvg, namesOnMap } from "./map";
+import { showPlans } from "./plans";
 
 export interface GeneralPlan { plan: BattlePlan; /** Written by the AI, or the built-in one? */ ai: boolean }
 export type Plans = [GeneralPlan, GeneralPlan];
@@ -23,7 +25,6 @@ const SHOW_MS = 10_000;
 const SKIP_AFTER_MS = 6_000;
 /** Each general has a new thought about this often. */
 const THOUGHT_MS = 2_400;
-const SEALED_MS = 1_600;
 const KEEP = 5;
 const HEADLINES = ["SCOUTS RIDE OUT", "MAPS ON THE TABLE", "COUNTING CAMPFIRES", "READING THE GROUND", "ARGUING WITH THE OFFICERS", "SENDING FOR THE CAPTAINS"];
 
@@ -31,7 +32,10 @@ export function holdCouncil(root: HTMLElement, armies: [Army, Army], field: Fiel
   const stop = new AbortController();
   const start = performance.now();
   const headline = el("p", { class: "flavor" }, HEADLINES[0] + "…");
-  const skip = el("button", { class: "mode run big", hidden: "" }, el("strong", {}, "⚔ SOUND THE HORNS NOW"));
+  const skip = el("button", { class: "mode run big", hidden: "" }, el("strong", {}, "ENOUGH TALK. SEAL THE PLANS"));
+  const fightBtn = el("button", { class: "mode run big" }, el("strong", {}, "⚔ START THE BATTLE"));
+  const plansBtn = el("button", { class: "mode big" }, el("strong", {}, "SHOW BATTLE PLANS"));
+  const ready = el("div", { class: "council-ready", hidden: "" }, plansBtn, fightBtn);
   const back = el("button", { class: "back" }, "◀ ARMY SELECT");
   const tents = ([0, 1] as const).map((side) => new Tent(armies, side, field));
 
@@ -42,7 +46,8 @@ export function holdCouncil(root: HTMLElement, armies: [Army, Army], field: Fiel
       el("p", { class: "meta" }, `THE GROUND: ${field.name.toUpperCase()}`),
       el("div", { class: "council-row" }, tents[0].box, el("div", { class: "council-map" }, drawMap(armies, field), el("div", { class: "council-sweep" })), tents[1].box),
       headline,
-      skip),
+      skip,
+      ready),
   );
 
   let over = false;
@@ -56,10 +61,13 @@ export function holdCouncil(root: HTMLElement, armies: [Army, Army], field: Fiel
   const seal = () => finish(() => {
     tents.forEach((t) => t.seal());
     headline.textContent = "THE PLANS ARE SEALED";
-    skip.hidden = back.hidden = true;
-    setTimeout(() => go.ready([tents[0].result(), tents[1].result()]), SEALED_MS);
+    const plans: Plans = [tents[0].result(), tents[1].result()];
+    skip.hidden = true;
+    ready.hidden = false;
+    fightBtn.addEventListener("click", () => go.ready(plans));
+    plansBtn.addEventListener("click", () => showPlans(armies, field, plans));
   });
-  back.addEventListener("click", () => finish(go.back));
+  back.addEventListener("click", () => (over ? go.back() : finish(go.back)));
   skip.addEventListener("click", seal);
 
   let beat = 0;
@@ -88,6 +96,7 @@ class Tent {
   private shownReal = 0;
   private made: BattlePlan | null = null;
   private army: Army;
+  private trouble = "";
 
   constructor(private armies: [Army, Army], private side: 0 | 1, private field: Field) {
     this.army = armies[side];
@@ -122,6 +131,7 @@ class Tent {
   }
   settle(note?: string) {
     this.settled = true;
+    this.trouble = note ?? "";
     this.status.textContent = note ?? "PLAN READY";
     this.status.classList.toggle("bad", !!note);
   }
@@ -142,42 +152,16 @@ class Tent {
   seal() {
     const { plan, ai } = this.result();
     this.status.classList.remove("bad");
-    this.status.textContent = `✔ ${plan.name.toUpperCase()}${ai ? "" : " (STANDING ORDERS)"}`;
+    this.status.textContent = `✔ ${plan.name.toUpperCase()}${ai ? "" : " (STANDING ORDERS)"}${this.trouble ? ` · ${this.trouble}` : ""}`;
     this.box.classList.add("sealed");
   }
 }
 
-/** The map on the table: blue on the left, red on the right, no plans given away. */
+/** The map on the table: rough camps only, a plain line of blocks, so no plans are given away. */
 function drawMap(armies: [Army, Army], field: Field): SVGSVGElement {
-  const W = FIELD_HALF_DEPTH, H = FIELD_HALF_WIDTH, parts: string[] = [];
-  for (const f of field.features) {
-    // On this map across = the field's z, down = the field's -x.
-    if (f.kind === "hill") for (const k of [1, 0.7, 0.4]) parts.push(`<circle class="m-hill" cx="${f.z}" cy="${-f.x}" r="${f.r * k}"/>`);
-    else if (f.kind === "wood") parts.push(`<circle class="m-wood" cx="${f.z}" cy="${-f.x}" r="${f.r}"/>`);
-    else {
-      const half = f.run === "across" ? H : W, pts: string[] = [];
-      for (let a = -half; a <= half; a += 25) pts.push(f.run === "across" ? `${riverLine(f, a)},${-a}` : `${a},${-riverLine(f, a)}`);
-      parts.push(`<polyline class="m-river" stroke-width="${f.width}" points="${pts.join(" ")}"/>`);
-      for (const q of f.fords) {
-        const [x, y] = f.run === "across" ? [riverLine(f, q), -q] : [q, -riverLine(f, q)];
-        parts.push(`<circle class="m-ford" cx="${x}" cy="${y}" r="16"/>`);
-      }
-    }
-  }
-  armies.forEach((army, side) => {
-    // Rough camps only: a plain line of blocks, not the real deployment.
+  const camps = armies.map((army, side) => {
     const all = { name: "", idea: "", posture: "attack" as const, orders: [{ units: army.regiments.map((_, i) => i + 1), right: 0, forward: -300, steps: [{ when: "start" as const, do: "hold" as const }] }] };
-    compilePlan(all, army, side as 0 | 1).forEach((o, i) => {
-      const s = formationFor(army.regiments[i]);
-      parts.push(`<rect x="${o.z - 9}" y="${-o.x - s.width / 2}" width="18" height="${s.width}" fill="${SIDE_COLORS[side]}"/>`);
-    });
+    return compilePlan(all, army, side as 0 | 1).map((o, i) => blockOnMap(o, formationFor(army.regiments[i]), SIDE_COLORS[side])).join("");
   });
-  for (const f of field.features) {
-    const [x, y] = f.kind === "river" ? (f.run === "across" ? [riverLine(f, 0) + 24, -20] : [-W + 20, -riverLine(f, -W) - 30]) : [f.z - 60, -f.x];
-    parts.push(`<text x="${x}" y="${y}">${f.name.toUpperCase()}</text>`);
-  }
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", `${-W} ${-H} ${W * 2} ${H * 2}`);
-  svg.innerHTML = parts.join("");
-  return svg;
+  return mapSvg(groundOnMap(field) + camps.join("") + namesOnMap(field));
 }

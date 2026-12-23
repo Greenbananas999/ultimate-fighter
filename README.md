@@ -40,7 +40,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Main menu → Battle: pick two armies (Alexander, Caesar, Hannibal), optionally "Run 100 battles" for win odds, then deploy.
 - Regiment-level battle engine (`src/sim/battle.ts`): light troops screen the front, cavalry on the wings waits for the lines to lock and then hits flanks and rears, spears punish cavalry, archers and slingers shoot until approached, legions throw a pilum volley before contact. Morale drops from losses, flank and rear attacks, nearby routs and losing the general; regiments break and run.
 - Three.js battlefield (`src/render/battleScene.ts`): one capsule per 10 men in InstancedMeshes, mounted troops as horse-and-rider capsules, banners (gold for the general), cosmetic hills, arrows in flight, corpses left on the field, routing regiments scatter.
-- HUD: pause/1×/2×/4×/8×, replay, army strength bars, live regiment cards with morale and state, kill feed, end-of-battle summary.
+- HUD: pause/1×/2×/4×/8×, replay, army strength bars, live regiment cards with morale and state, end-of-battle summary.
 - Headless: `npx tsx scripts/battle.ts <army> <army> [runs] [--log]`.
 
 **Battle visuals pass — realistic first, with a little drama**
@@ -57,7 +57,8 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 **AI generals — a battle plan before every battle**
 - Before a battle you see the War Council: both generals study their own army, the enemy and the ground, and their passing thoughts appear while they plan ("I should take the hill"). Then the battle is fought to their plans.
 - Each general is played by the AI from a researched file on how he really fought (`general.style` in `data/armies/`): Alexander's hammer and anvil, Caesar's reserve lines, Hannibal's closing jaws, Genghis Khan's false retreat, and so on. They know what every weapon does, and what the other man is famous for, but never see his plan.
-- A plan (`src/sim/plan.ts`) says where each regiment forms up, when it moves (at the start, when the enemy is near, when the lines are locked, when someone breaks), where it goes and whom it goes for. `src/sim/command.ts` carries it out. The orders show up in the battle log, and both plans are explained on the end screen.
+- A plan (`src/sim/plan.ts`) says where each regiment forms up, when it moves (at the start, when the enemy is near, when the lines are locked, when someone breaks), where it goes and whom it goes for. `src/sim/command.ts` carries it out. Both plans are explained on the end screen.
+- "Show battle plans" appears once the War Council is over, and "☰ BATTLE PLANS" is there during and after the battle (it pauses while open). It draws every group's planned moves on a map, with its orders in plain words and the general's reason for them (`src/ui/battle/plans.ts`).
 - Without AI, or if an answer can't be read, the general falls back on built-in standing orders in his own style (`src/sim/doctrine.ts`). The screen says so. "Run 100 battles" always uses standing orders, so it costs nothing.
 - It uses the same AI setup as the other extras (see "How the AI is reached"). Each battle asks twice, once per general. "Same plans, new luck" asks for nothing new. `GENERAL_EFFORT` in `server/ai.ts` sets how hard they think.
 - New battlefields: open plain, hills, river, woods, or all three, laid out fresh each time (`src/sim/field.ts`). High ground hits harder, climbing and wading are slow, fords are shallow, and woods ruin pikes and cavalry but shelter skirmishers. The numbers are in `src/sim/balance.ts` under BATTLEFIELD.

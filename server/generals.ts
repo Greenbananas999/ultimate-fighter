@@ -22,6 +22,7 @@ PART 2: the plan as one JSON object in a \`\`\`json block:
       "units": [3, 4, 5],
       "right": 0,
       "forward": -210,
+      "why": "one short sentence, in your own voice, on why these men get this job",
       "steps": [
         { "when": "start", "do": "hold" },
         { "when": "enemy_near", "value": 90, "do": "attack", "prefer": ["cavalry"], "note": "spring the trap" }
@@ -36,7 +37,8 @@ How orders work:
 - Steps run in the order written; each lasts until the next one begins. The first is normally "start".
 - "when" is one of: ${WHEN.join(", ")}. "time" needs value in seconds. "enemy_near" needs value as a distance. "arrived" means this group finished its last move. "battle_joined" means your infantry has started fighting. "lines_locked" means much of your infantry is fighting. "enemy_shaken" means an enemy regiment has broken. "we_waver" means one of yours has broken.
 - "do" is one of: ${DO.join(", ")}. "move" and "withdraw" need right and forward (the middle of the group). "hold" may have them, to take up a position in front and stay there. "attack" goes for the enemy; "prefer" (troop types) and "target" (one enemy regiment number) say whom to go for first.
-- "note" is a few words of command for the battle log, such as "now, the cavalry!". Give one for each important moment.
+- "why" is shown to the player on a map of your plan. Give one for every order, under 25 words, naming the real reason: the ground, the enemy, or what has worked for you before.
+- "note" is a few words of command shown with the plan, such as "now, the cavalry!". Give one for each important moment.
 - Regiments fight whoever touches them, shoot when they can, and skirmishers and horse archers fall back from danger on their own. Cavalry won't charge fresh infantry head-on: use it on flanks, on missile troops, or once the lines are locked. Wide units turn slowly, so avoid needless marching.
 - Each regiment has three drill scores out of 100. "turning" is how smartly it wheels as one block. "flexibility" is how well it can change front in pieces (below 25 it can't, so keep it pointing where it will fight). "cohesion" is how well it keeps its ranks and recovers from disorder.
 - Troops told only to hold never attack by themselves, so give each group a later step that commits it.
