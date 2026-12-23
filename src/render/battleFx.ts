@@ -76,6 +76,13 @@ export class Particles {
     this.spawn(x, y, z, (rand() - 0.5) * 2, rand() * 2, (rand() - 0.5) * 2, 0.16 + rand() * 0.14, 0.7, 0, 1, 0.97, 0.85, 0.9);
   }
 
+  /** Muzzle flash and a rolling puff of black-powder smoke that hangs in the air. `size` 1 = musket, 3 = cannon. */
+  gunshot(x: number, y: number, z: number, dirX: number, dirZ: number, size: number, rand: () => number) {
+    this.spawn(x, y, z, dirX * 4, 0, dirZ * 4, 0.16, 1.5 * size, 0.8 * size, 1, 0.78, 0.35, 1);
+    const push = 3 + rand() * 3 + size, grey = 0.86 + rand() * 0.1;
+    this.spawn(x + dirX, y, z + dirZ, dirX * push + 0.5, 0.25 + rand() * 0.35, dirZ * push, 9 + rand() * 5 + size, 1.6 * size, 5 + 2.5 * size, grey, grey, grey * 0.98, 0.62);
+  }
+
   update(dt: number) {
     if (dt <= 0) return;
     const drag = Math.exp(-dt * 0.9);

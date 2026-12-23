@@ -174,14 +174,14 @@ body.battle-mode::before { display: none; }
 .reg-state { color: var(--dim); white-space: nowrap; }
 .reg-men { color: var(--dim); }
 .bar.thin { height: 4px; margin: 3px 0; }
-.st-charging .reg-state { color: var(--amber); }
+.st-charging .reg-state, .st-square .reg-state { color: var(--amber); }
 .st-engaged .reg-state { color: #fff; }
 .st-routing { border-color: var(--red); } .st-routing .reg-state { color: var(--red); animation: blink .6s steps(1) infinite; }
 .st-destroyed, .st-fled { opacity: .4; }
 .feed-box { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: min(620px, 60vw); display: flex; flex-direction: column; gap: 3px; }
 .feed-line { background: rgba(6,14,9,.85); border-left: 3px solid; padding: 3px 8px; font-size: 12px; }
 .feed-line.k-rout, .feed-line.k-general { color: var(--red); font-weight: bold; }
-.feed-line.k-charge { color: var(--amber); }
+.feed-line.k-charge, .feed-line.k-bayonet, .feed-line.k-square { color: var(--amber); }
 .reg-card { cursor: pointer; } .reg-card:hover { border-color: var(--green); }
 .moment-caption { position: absolute; top: 132px; left: 50%; transform: translateX(-50%); max-width: 50vw; text-align: center; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px #000, 0 0 3px #000; opacity: 0; transition: opacity .5s; pointer-events: none; }
 .moment-caption.show { opacity: 1; }

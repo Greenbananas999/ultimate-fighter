@@ -68,6 +68,17 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The director never changes shot more often than about once a second, and during the fighting the camera lets the pair circle in front of it instead of swinging round with every step.
 - Still replay-only: who hits, for how much and who wins come straight from the sim (`src/render/duel*.ts`).
 
+**Line infantry — muskets, volleys and bayonets**
+- New regiment type `line` for the musket-and-bayonet infantry of the 1700s and 1800s, plus gunpowder weapons (`musket`, `rifle`, `cannon`) and a `drill` score (`src/sim/line.ts`, numbers in the GUNPOWDER section of `src/sim/balance.ts`).
+- Lines march up two ranks deep, halt, and trade volleys. Reloading takes 15 to 25 seconds depending on drill. Muskets are deadly close up and poor past 100; rifles reach much further. The first volley hits hardest, fire into a flank (enfilade) hits harder, and powder smoke builds up and spoils aim.
+- Drilled troops hold their fire until they are close; militia blaze away early. A regiment stuck behind a friendly line waits in reserve and steps up when it breaks. Nobody shoots into a melee their own side is in.
+- Bayonet charges go in when the enemy wavers. Defenders may run before contact, or the chargers may falter.
+- Lines form square when cavalry comes for them, if they are drilled enough to do it in time.
+- Cannon stand in the infantry line and switch to canister up close. Riflemen skirmish in front.
+- Gunfire shakes armies that have never faced guns twice as hard.
+- 4 new armies: Washington's Continentals and Clinton's redcoats (Monmouth, 1778); Hancock's Union II Corps and Longstreet's Confederate First Corps (Gettysburg, 1863).
+- In 3D: muskets shouldered on the march and levelled to fire, a kneeling front rank, volleys that ripple down the line, drifting smoke, field guns that recoil, hollow squares, and lines that close ranks as men fall.
+
 **Milestone 5 — 3D duel replay**
 - "Watch the fight in 3D" on the verdict screen replays the representative fight from its event log (`src/render/duelScene.ts`).
 - Low-poly fighters (capsule body, sphere head, helmet) carry a shape for their current weapon: spear, sword, axe, bow or shield. They walk in, thrust, swing, bash, shoot arrows or throw javelins, flash red and stagger when hit, sidestep misses, and fall on the killing blow.

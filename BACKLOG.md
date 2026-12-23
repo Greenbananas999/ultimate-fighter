@@ -21,6 +21,11 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Time-limit result compares men left standing, which favors bigger armies.
 - Note: the 3D battle scene itself is being improved separately; keep balance changes to `src/sim/balance.ts`, `src/sim/battle.ts` and army data.
 
+## Line infantry
+- [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
+- [ ] No terrain in battles yet, so no stone walls, trenches or high ground to defend.
+- [ ] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
+
 ## Small gaps
 - [ ] Main menu lists warrior cards but no army cards.
 - [ ] Archive of past results is still a placeholder.

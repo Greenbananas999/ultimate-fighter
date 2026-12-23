@@ -6,7 +6,7 @@ import { el } from "../dom";
 
 const STATE_LABEL: Record<RegState, string> = {
   idle: "HOLDING", moving: "ADVANCING", charging: "CHARGING!", engaged: "ENGAGED", shooting: "SHOOTING",
-  routing: "ROUTING", destroyed: "DESTROYED", fled: "FLED",
+  routing: "ROUTING", destroyed: "DESTROYED", fled: "FLED", square: "IN SQUARE",
 };
 const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 

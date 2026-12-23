@@ -3,7 +3,7 @@
  * Every stat in the data files is on a 0–100 scale.
  * Change a number, reload, and re-run the sim to see the effect.
  */
-import type { Regiment, Warrior, Weapon } from "../data/schemas";
+import type { Firearm, Regiment, Warrior, Weapon } from "../data/schemas";
 import type { DuelSliders, Terrain, Weather } from "./sliders";
 
 // ── Time ────────────────────────────────────────────────────────────────
@@ -210,13 +210,14 @@ export const ROUT_SPEED = 1.3;
  * Spears wreck cavalry; cavalry rides down archers and skirmishers; elephants terrify horses.
  */
 export const MATCHUP: Record<UnitType, Record<UnitType, number>> = {
-  infantry:   { infantry: 1.0, spear: 0.75, cavalry: 1.0, archer: 1.4, skirmisher: 1.3, elephant: 0.8, artillery: 1.5 },
-  spear:      { infantry: 1.0, spear: 1.0, cavalry: 1.8, archer: 1.2, skirmisher: 1.1, elephant: 1.3, artillery: 1.5 },
-  cavalry:    { infantry: 1.0, spear: 0.5, cavalry: 1.0, archer: 2.0, skirmisher: 1.7, elephant: 0.5, artillery: 2.0 },
-  archer:     { infantry: 0.5, spear: 0.5, cavalry: 0.4, archer: 1.0, skirmisher: 0.8, elephant: 0.4, artillery: 1.0 },
-  skirmisher: { infantry: 0.6, spear: 0.6, cavalry: 0.5, archer: 1.1, skirmisher: 1.0, elephant: 0.7, artillery: 1.2 },
-  elephant:   { infantry: 1.6, spear: 0.9, cavalry: 2.0, archer: 1.8, skirmisher: 1.2, elephant: 1.0, artillery: 1.8 },
-  artillery:  { infantry: 0.3, spear: 0.3, cavalry: 0.3, archer: 0.3, skirmisher: 0.3, elephant: 0.3, artillery: 0.3 },
+  infantry:   { infantry: 1.0, spear: 0.75, line: 1.2, cavalry: 1.0, archer: 1.4, skirmisher: 1.3, elephant: 0.8, artillery: 1.5 },
+  spear:      { infantry: 1.0, spear: 1.0, line: 1.2, cavalry: 1.8, archer: 1.2, skirmisher: 1.1, elephant: 1.3, artillery: 1.5 },
+  line:       { infantry: 0.85, spear: 0.75, line: 1.0, cavalry: 1.0, archer: 1.4, skirmisher: 1.3, elephant: 0.7, artillery: 1.5 },
+  cavalry:    { infantry: 1.0, spear: 0.5, line: 1.4, cavalry: 1.0, archer: 2.0, skirmisher: 1.7, elephant: 0.5, artillery: 2.0 },
+  archer:     { infantry: 0.5, spear: 0.5, line: 0.5, cavalry: 0.4, archer: 1.0, skirmisher: 0.8, elephant: 0.4, artillery: 1.0 },
+  skirmisher: { infantry: 0.6, spear: 0.6, line: 0.6, cavalry: 0.5, archer: 1.1, skirmisher: 1.0, elephant: 0.7, artillery: 1.2 },
+  elephant:   { infantry: 1.6, spear: 0.9, line: 1.6, cavalry: 2.0, archer: 1.8, skirmisher: 1.2, elephant: 1.0, artillery: 1.8 },
+  artillery:  { infantry: 0.3, spear: 0.3, line: 0.3, cavalry: 0.3, archer: 0.3, skirmisher: 0.3, elephant: 0.3, artillery: 0.3 },
 };
 
 /**
@@ -268,3 +269,99 @@ export const DESTROYED_SHARE = 0.05;
 export function tacticsBonus(tactics: number): number {
   return 1 + (tactics - 50) / 500;
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+// GUNPOWDER (line infantry, riflemen, cannon)
+// Only troops whose data file says "weapon": musket / rifle / cannon use these.
+// ═══════════════════════════════════════════════════════════════════════
+/** Line infantry stands this many rows deep on screen, so nearly every man can fire. */
+export const LINE_RANKS = 2;
+/** Drill score used when a data file doesn't give one. */
+export const DEFAULT_DRILL = 50;
+
+/**
+ * Seconds between volleys. Muskets were loaded down the barrel, one shot at a time.
+ * Every 10 points of drill saves about a second: raw militia manage two shots a minute, veterans four.
+ */
+export function reloadSeconds(weapon: Firearm, drill: number): number {
+  const slowest = { musket: 26, rifle: 27, cannon: 36 }[weapon];
+  return slowest - drill * 0.12;
+}
+
+/**
+ * How deadly a volley is at each distance, as [distance, share of full effect].
+ * Numbers in between are blended. A smoothbore musket is fearsome up close and nearly useless past 150.
+ * A rifle keeps its punch much further out. Cannon switch to canister (a giant shotgun blast) up close.
+ */
+const FIRE_BY_DISTANCE: Record<Firearm, [number, number][]> = {
+  musket: [[0, 1.5], [40, 1.1], [80, 0.6], [120, 0.25], [200, 0.05]],
+  rifle: [[0, 1.4], [60, 1.05], [120, 0.7], [200, 0.4], [350, 0.15]],
+  cannon: [[0, 9], [100, 6], [180, 2.5], [350, 1.6], [700, 0.8]],
+};
+export function fireEffect(weapon: Firearm, distance: number): number {
+  const table = FIRE_BY_DISTANCE[weapon];
+  for (let i = 1; i < table.length; i++) {
+    const [d0, e0] = table[i - 1], [d1, e1] = table[i];
+    if (distance <= d1) return e0 + ((e1 - e0) * (distance - d0)) / (d1 - d0);
+  }
+  return table[table.length - 1][1];
+}
+
+/** Men hit per volley = men firing × damage/100 × GUN_KILL_RATE × the distance effect above. Shields and armour don't stop bullets. */
+export const GUN_KILL_RATE = 0.032;
+/** The first volley is carefully loaded and fired together, so it does this much more. */
+export const FIRST_VOLLEY = 1.35;
+/** Firing along the length of a line (enfilade) instead of at its front hits far more men. */
+export const ENFILADE = 1.6;
+/** Being shot to pieces shakes men more than the losses alone: morale loss is this many times normal. */
+export const GUNFIRE_MORALE = 1.7;
+/** An army with no gunpowder of its own has never met thunder that kills: gunfire shakes it this many times harder still. */
+export const NEVER_SEEN_GUNS = 2;
+/** Troops under fire can't be rallied by the general until it has been quiet for this many seconds. */
+export const UNDER_FIRE_SECONDS = 12;
+
+/** Black powder smoke: each volley adds this much (0 to 1) in front of the regiment... */
+export const SMOKE_PER_VOLLEY = 0.22;
+/** ...it drifts away this fast per second... */
+export const SMOKE_CLEARS = 0.007;
+/** ...and at its thickest it spoils this share of the regiment's shots. */
+export const SMOKE_BLINDS = 0.45;
+
+/**
+ * How close a line marches before it halts and opens fire. Well-drilled troops hold their fire
+ * and get closer; nervous ones start blazing away too early. Rifles open up from further out.
+ */
+export function openFireDistance(weapon: Firearm, drill: number): number {
+  return weapon === "rifle" ? 180 - drill * 0.8 : 120 - drill * 0.6;
+}
+
+/**
+ * Bayonet charge: a line charges when the enemy in front looks shaky.
+ * "Shaky" = enemy morale below this number. Troops with a high charge stat go in earlier.
+ */
+export function bayonetTrigger(chargeStat: number): number {
+  return 25 + chargeStat * 0.35;
+}
+/** They only charge if their own morale is at least this much better than the enemy's. */
+export const BAYONET_CONFIDENCE = 8;
+/** Chargers whose own morale drops below this lose heart, stop, and go back to shooting. */
+export const BAYONET_FALTER = 30;
+/** Few bayonet charges ended in stabbing: at this distance the defenders decide whether to stand or run. */
+export const NERVE_DISTANCE = 35;
+/** Chance the defenders run = this + (charge stat − defender's morale) / 100. Shakier men run more often. */
+export const NERVE_BASE = 0.2;
+
+/** Line infantry starts forming square when charging cavalry is this close. */
+export const SQUARE_ALARM = 150;
+/** Seconds to form square. Drill 100 = 5 s, drill 0 = 15 s. Too slow and the horsemen are in among them. */
+export function squareSeconds(drill: number): number {
+  return 15 - drill * 0.1;
+}
+/** Troops with less drill than this never manage a square. */
+export const SQUARE_MIN_DRILL = 40;
+/** Horses won't run onto a hedge of bayonets: cavalry does only this share of its damage to a square. */
+export const SQUARE_VS_CAVALRY = 0.3;
+/** A square faces four ways, so only about this share of the men can fire at one target. */
+export const SQUARE_FIRE = 0.3;
+/** But it is a packed, easy target for bullets and cannonballs. */
+export const SQUARE_TARGET = 1.5;

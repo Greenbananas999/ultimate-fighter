@@ -28,9 +28,14 @@ export function findMoments(result: BattleResult): Moment[] {
   const found: (Moment & { weight: number })[] = [];
   const snaps = result.snapshots;
   let firstImpact = true;
+  let firstVolley = true;
   for (let k = 1; k < snaps.length; k++) {
     result.regiments.forEach((info, i) => {
       const o = i * SNAP_FIELDS;
+      if (firstVolley && info.type === "line" && snaps[k][o + 7] > 0) {
+        firstVolley = false;
+        found.push({ t: k * BATTLE_TICK, reg: i, kind: "impact", caption: `${info.name} open fire`, weight: 4 });
+      }
       const was = STATE_CODES[snaps[k - 1][o + 5]], now = STATE_CODES[snaps[k][o + 5]];
       if (was === now) return;
       const t = k * BATTLE_TICK;
