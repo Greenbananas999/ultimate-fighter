@@ -4,7 +4,9 @@
  * until they arrive (or without AI) built-in ones fill in, and a built-in plan stands ready.
  * Once both plans are sealed the player can look at them before giving the word.
  */
+import type { HistoricalBattle } from "../../data/history";
 import type { Army } from "../../data/schemas";
+import { blindBriefing } from "../../sim/blind";
 import { briefing, readPlan, readThoughts } from "../../sim/brief";
 import { builtInPlan, idleThoughts } from "../../sim/doctrine";
 import type { Field } from "../../sim/field";
@@ -17,7 +19,9 @@ import { el } from "../dom";
 import { blockOnMap, groundOnMap, mapSvg, namesOnMap } from "./map";
 import { showPlans } from "./plans";
 
-export interface GeneralPlan { plan: BattlePlan; /** Written by the AI, or the built-in one? */ ai: boolean }
+export interface GeneralPlan { plan: BattlePlan; /** Written by the AI, taken from history, or his built-in standing orders? */ from: "ai" | "history" | "standing" }
+/** Shown under a plan that the AI didn't write. */
+export const PLAN_SOURCE = { ai: "", history: "His real orders, as the sources tell it", standing: "Standing orders, not an AI plan" };
 export type Plans = [GeneralPlan, GeneralPlan];
 
 /** The show lasts at least this long, even when the plans are instant. */
@@ -29,7 +33,7 @@ const THOUGHT_MS = 2_400;
 const KEEP = 5;
 const HEADLINES = ["SCOUTS RIDE OUT", "MAPS ON THE TABLE", "COUNTING CAMPFIRES", "READING THE GROUND", "ARGUING WITH THE OFFICERS", "SENDING FOR THE CAPTAINS"];
 
-export function holdCouncil(root: HTMLElement, armies: [Army, Army], field: Field, go: { back: () => void; ready: (plans: Plans) => void }) {
+export function holdCouncil(root: HTMLElement, armies: [Army, Army], field: Field, go: { back: () => void; ready: (plans: Plans) => void }, history?: HistoricalBattle) {
   const stop = new AbortController();
   const start = performance.now();
   const headline = el("p", { class: "flavor" }, HEADLINES[0] + "…");
@@ -37,8 +41,8 @@ export function holdCouncil(root: HTMLElement, armies: [Army, Army], field: Fiel
   const fightBtn = el("button", { class: "mode run big" }, el("strong", {}, "⚔ START THE BATTLE"));
   const plansBtn = el("button", { class: "mode big" }, el("strong", {}, "SHOW BATTLE PLANS"));
   const ready = el("div", { class: "council-ready", hidden: "" }, plansBtn, fightBtn);
-  const back = el("button", { class: "back" }, "◀ ARMY SELECT");
-  const tents = ([0, 1] as const).map((side) => new Tent(armies, side, field));
+  const back = el("button", { class: "back" }, history ? "◀ HISTORY LAB" : "◀ ARMY SELECT");
+  const tents = ([0, 1] as const).map((side) => new Tent(armies, side, field, history));
 
   root.replaceChildren(
     el("section", { class: "council" },
@@ -99,7 +103,7 @@ class Tent {
   private army: Army;
   private trouble = "";
 
-  constructor(private armies: [Army, Army], private side: 0 | 1, private field: Field) {
+  constructor(private armies: [Army, Army], private side: 0 | 1, private field: Field, private history?: HistoricalBattle) {
     this.army = armies[side];
     this.idle = idleThoughts(this.army, armies[side ? 0 : 1], side, field);
     const men = this.army.regiments.reduce((s, r) => s + r.count, 0);
@@ -116,7 +120,7 @@ class Tent {
 
   async ask(signal: AbortSignal) {
     try {
-      const reply = await askGeneral(briefing(this.armies, this.side, this.field), (sofar) => {
+      const reply = await askGeneral(this.history ? blindBriefing(this.history, this.side) : briefing(this.armies, this.side, this.field), (sofar) => {
         this.real = readThoughts(sofar);
         if (sofar.includes("```")) this.status.textContent = "WRITING THE ORDERS…";
       }, signal);
@@ -148,12 +152,12 @@ class Tent {
   }
 
   result(): GeneralPlan {
-    return this.made ? { plan: this.made, ai: true } : { plan: builtInPlan(this.army, this.side, this.field), ai: false };
+    return this.made ? { plan: this.made, from: "ai" } : { plan: builtInPlan(this.army, this.side, this.field), from: "standing" };
   }
   seal() {
-    const { plan, ai } = this.result();
+    const { plan, from } = this.result();
     this.status.classList.remove("bad");
-    this.status.textContent = `✔ ${plan.name.toUpperCase()}${ai ? "" : " (STANDING ORDERS)"}${this.trouble ? ` · ${this.trouble}` : ""}`;
+    this.status.textContent = `✔ ${plan.name.toUpperCase()}${from === "ai" ? "" : " (STANDING ORDERS)"}${this.trouble ? ` · ${this.trouble}` : ""}`;
     this.box.classList.add("sealed");
   }
 }

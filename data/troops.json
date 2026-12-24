@@ -1,0 +1,637 @@
+{
+  "persian-horse": {
+    "type": "cavalry",
+    "attack": 62,
+    "defense": 45,
+    "charge": 65,
+    "speed": 78,
+    "morale": 66,
+    "ranged": { "range": 30, "damage": 25, "ammo": 6 },
+    "formation": { "turning": 78, "flexibility": 70, "cohesion": 58 },
+    "combat": {
+      "stamina": 58,
+      "aggression": 62,
+      "relief": 40,
+      "grit": 48,
+      "basis": "army",
+      "record": "Fought hard at the river bank at the Granicus, with javelins and short spears against longer Macedonian lances."
+    }
+  },
+  "bactrian-horse": {
+    "type": "cavalry",
+    "attack": 68,
+    "defense": 56,
+    "charge": 75,
+    "speed": 76,
+    "morale": 72,
+    "ranged": { "range": 30, "damage": 25, "ammo": 6 },
+    "formation": { "turning": 78, "flexibility": 72, "cohesion": 64 },
+    "combat": {
+      "stamina": 64,
+      "aggression": 72,
+      "relief": 45,
+      "grit": 56,
+      "basis": "army",
+      "record": "The Bactrians and armoured Scythians on Bessus's wing gave Alexander's flank guard its hardest fight at Gaugamela."
+    }
+  },
+  "persian-guard": {
+    "type": "infantry",
+    "attack": 64,
+    "defense": 54,
+    "charge": 32,
+    "speed": 46,
+    "morale": 80,
+    "ranged": null,
+    "formation": { "turning": 60, "flexibility": 50, "cohesion": 72 },
+    "combat": {
+      "stamina": 66,
+      "aggression": 50,
+      "relief": 45,
+      "grit": 68,
+      "basis": "unit",
+      "record": "The apple-bearers and Immortals stood around the king at Issus and Gaugamela."
+    }
+  },
+  "kardakes": {
+    "type": "infantry",
+    "attack": 46,
+    "defense": 42,
+    "charge": 25,
+    "speed": 46,
+    "morale": 50,
+    "ranged": null,
+    "formation": { "turning": 50, "flexibility": 38, "cohesion": 45 },
+    "combat": {
+      "stamina": 50,
+      "aggression": 40,
+      "relief": 25,
+      "grit": 36,
+      "basis": "unit",
+      "record": "Persian foot at Issus. Alexander's first charge broke straight through them."
+    }
+  },
+  "persian-levy": {
+    "type": "infantry",
+    "attack": 36,
+    "defense": 30,
+    "charge": 20,
+    "speed": 45,
+    "morale": 40,
+    "ranged": null,
+    "formation": { "turning": 40, "flexibility": 28, "cohesion": 30 },
+    "combat": {
+      "stamina": 45,
+      "aggression": 30,
+      "relief": 15,
+      "grit": 28,
+      "basis": "army",
+      "record": "Provincial levies who mostly stood behind the fighting line and ran when it broke."
+    }
+  },
+  "persian-archers": {
+    "type": "archer",
+    "attack": 24,
+    "defense": 18,
+    "charge": 5,
+    "speed": 50,
+    "morale": 48,
+    "ranged": { "range": 160, "damage": 36, "ammo": 20 },
+    "formation": { "turning": 68, "flexibility": 58, "cohesion": 50 },
+    "combat": { "stamina": 52, "aggression": 20, "relief": 30, "grit": 34, "basis": "type", "record": "Massed bowmen screening the foot." }
+  },
+  "scythed-chariots": {
+    "type": "cavalry",
+    "attack": 60,
+    "defense": 15,
+    "charge": 92,
+    "speed": 72,
+    "morale": 55,
+    "ranged": null,
+    "formation": { "turning": 20, "flexibility": 5, "cohesion": 20 },
+    "combat": {
+      "stamina": 35,
+      "aggression": 90,
+      "relief": 0,
+      "grit": 30,
+      "basis": "unit",
+      "record": "At Gaugamela the javelin men shot the drivers and the ranks opened to let the rest through."
+    }
+  },
+  "indian-foot": {
+    "type": "infantry",
+    "attack": 54,
+    "defense": 40,
+    "charge": 28,
+    "speed": 45,
+    "morale": 60,
+    "ranged": { "range": 110, "damage": 34, "ammo": 10 },
+    "formation": { "turning": 50, "flexibility": 35, "cohesion": 50 },
+    "combat": {
+      "stamina": 55,
+      "aggression": 45,
+      "relief": 25,
+      "grit": 48,
+      "basis": "army",
+      "record": "Longbows and two-handed swords. At the Hydaspes the wet ground spoiled their shooting."
+    }
+  },
+  "indian-horse": {
+    "type": "cavalry",
+    "attack": 55,
+    "defense": 42,
+    "charge": 60,
+    "speed": 74,
+    "morale": 57,
+    "ranged": null,
+    "formation": { "turning": 75, "flexibility": 65, "cohesion": 55 },
+    "combat": {
+      "stamina": 55,
+      "aggression": 60,
+      "relief": 40,
+      "grit": 42,
+      "basis": "unit",
+      "record": "At the Hydaspes they were beaten on both wings and fled back to the elephants."
+    }
+  },
+  "indian-chariots": {
+    "type": "cavalry",
+    "attack": 45,
+    "defense": 25,
+    "charge": 55,
+    "speed": 55,
+    "morale": 50,
+    "ranged": { "range": 90, "damage": 30, "ammo": 8 },
+    "formation": { "turning": 35, "flexibility": 15, "cohesion": 30 },
+    "combat": { "stamina": 40, "aggression": 50, "relief": 10, "grit": 35, "basis": "unit", "record": "Stuck in the mud at the Hydaspes and overrun." }
+  },
+  "war-elephants": {
+    "type": "elephant",
+    "attack": 82,
+    "defense": 60,
+    "charge": 90,
+    "speed": 45,
+    "morale": 62,
+    "ranged": null,
+    "formation": { "turning": 40, "flexibility": 10, "cohesion": 35 },
+    "combat": {
+      "stamina": 50,
+      "aggression": 70,
+      "relief": 0,
+      "grit": 45,
+      "basis": "type",
+      "record": "Terrifying going in. Once wounded by javelins they ran wild through friend and foe."
+    }
+  },
+  "young-elephants": {
+    "type": "elephant",
+    "attack": 74,
+    "defense": 50,
+    "charge": 85,
+    "speed": 45,
+    "morale": 50,
+    "ranged": null,
+    "formation": { "turning": 35, "flexibility": 5, "cohesion": 25 },
+    "combat": {
+      "stamina": 40,
+      "aggression": 70,
+      "relief": 0,
+      "grit": 30,
+      "basis": "unit",
+      "record": "Hannibal's elephants at Zama were hardly trained: trumpets turned some of them back on their own horse."
+    }
+  },
+  "roman-legion": {
+    "type": "infantry",
+    "attack": 68,
+    "defense": 68,
+    "charge": 42,
+    "speed": 45,
+    "morale": 74,
+    "ranged": { "range": 25, "damage": 42, "ammo": 2 },
+    "formation": { "turning": 68, "flexibility": 70, "cohesion": 76 },
+    "combat": {
+      "stamina": 68,
+      "aggression": 60,
+      "relief": 80,
+      "grit": 66,
+      "basis": "army",
+      "record": "Citizen soldiers in three lines that relieve each other. At the Trebia 10,000 cut their way out in good order."
+    }
+  },
+  "allied-legion": {
+    "type": "infantry",
+    "attack": 64,
+    "defense": 64,
+    "charge": 40,
+    "speed": 45,
+    "morale": 67,
+    "ranged": { "range": 25, "damage": 40, "ammo": 2 },
+    "formation": { "turning": 65, "flexibility": 66, "cohesion": 70 },
+    "combat": {
+      "stamina": 64,
+      "aggression": 56,
+      "relief": 75,
+      "grit": 58,
+      "basis": "army",
+      "record": "Rome's Italian allies, armed and drilled like the legions."
+    }
+  },
+  "scipio-veterans": {
+    "type": "infantry",
+    "attack": 75,
+    "defense": 75,
+    "charge": 45,
+    "speed": 45,
+    "morale": 88,
+    "ranged": { "range": 25, "damage": 45, "ammo": 2 },
+    "formation": { "turning": 75, "flexibility": 85, "cohesion": 86 },
+    "combat": {
+      "stamina": 80,
+      "aggression": 64,
+      "relief": 90,
+      "grit": 86,
+      "basis": "unit",
+      "record": "The legions disgraced at Cannae, drilled by Scipio for years. At Zama they opened lanes for the elephants and re-formed in mid-battle."
+    }
+  },
+  "velites": {
+    "type": "skirmisher",
+    "attack": 42,
+    "defense": 35,
+    "charge": 28,
+    "speed": 62,
+    "morale": 58,
+    "ranged": { "range": 30, "damage": 32, "ammo": 6 },
+    "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 },
+    "combat": {
+      "stamina": 60,
+      "aggression": 42,
+      "relief": 45,
+      "grit": 42,
+      "basis": "army",
+      "record": "The youngest and poorest Romans, sent ahead with javelins."
+    }
+  },
+  "roman-horse": {
+    "type": "cavalry",
+    "attack": 56,
+    "defense": 48,
+    "charge": 62,
+    "speed": 74,
+    "morale": 62,
+    "ranged": null,
+    "formation": { "turning": 70, "flexibility": 62, "cohesion": 60 },
+    "combat": {
+      "stamina": 55,
+      "aggression": 68,
+      "relief": 45,
+      "grit": 48,
+      "basis": "army",
+      "record": "Brave but few. Swept away by Hannibal's cavalry at the Trebia and Cannae."
+    }
+  },
+  "carthage-citizens": {
+    "type": "infantry",
+    "attack": 60,
+    "defense": 60,
+    "charge": 30,
+    "speed": 42,
+    "morale": 64,
+    "ranged": null,
+    "formation": { "turning": 50, "flexibility": 40, "cohesion": 58 },
+    "combat": {
+      "stamina": 58,
+      "aggression": 50,
+      "relief": 35,
+      "grit": 58,
+      "basis": "unit",
+      "record": "The second line at Zama. They fought hard enough to push Scipio's first line back before breaking."
+    }
+  },
+  "carthage-horse": {
+    "type": "cavalry",
+    "attack": 52,
+    "defense": 42,
+    "charge": 56,
+    "speed": 72,
+    "morale": 52,
+    "ranged": null,
+    "formation": { "turning": 68, "flexibility": 58, "cohesion": 52 },
+    "combat": {
+      "stamina": 50,
+      "aggression": 58,
+      "relief": 40,
+      "grit": 36,
+      "basis": "unit",
+      "record": "Raw citizen cavalry at Zama. Broken by Laelius at the first charge."
+    }
+  },
+  "helvetian-warband": {
+    "type": "infantry",
+    "attack": 68,
+    "defense": 48,
+    "charge": 60,
+    "speed": 46,
+    "morale": 74,
+    "ranged": null,
+    "formation": { "turning": 45, "flexibility": 30, "cohesion": 48 },
+    "combat": {
+      "stamina": 48,
+      "aggression": 86,
+      "relief": 22,
+      "grit": 66,
+      "basis": "unit",
+      "record": "Fought from midday into the night at Bibracte. Caesar says nobody saw one of them turn his back."
+    }
+  },
+  "pompeian-legion": {
+    "type": "infantry",
+    "attack": 69,
+    "defense": 69,
+    "charge": 42,
+    "speed": 45,
+    "morale": 68,
+    "ranged": { "range": 25, "damage": 42, "ammo": 2 },
+    "formation": { "turning": 70, "flexibility": 74, "cohesion": 76 },
+    "combat": {
+      "stamina": 66,
+      "aggression": 52,
+      "relief": 82,
+      "grit": 56,
+      "basis": "army",
+      "record": "Roman legions, many of them new recruits or men from the eastern provinces."
+    }
+  },
+  "pompeian-veterans": {
+    "type": "infantry",
+    "attack": 76,
+    "defense": 75,
+    "charge": 45,
+    "speed": 45,
+    "morale": 80,
+    "ranged": { "range": 25, "damage": 45, "ammo": 2 },
+    "formation": { "turning": 74, "flexibility": 86, "cohesion": 84 },
+    "combat": {
+      "stamina": 76,
+      "aggression": 58,
+      "relief": 88,
+      "grit": 76,
+      "basis": "unit",
+      "record": "The legions from Cilicia and Spain, the strongest Pompey had."
+    }
+  },
+  "pompeian-horse": {
+    "type": "cavalry",
+    "attack": 56,
+    "defense": 42,
+    "charge": 68,
+    "speed": 75,
+    "morale": 48,
+    "ranged": null,
+    "formation": { "turning": 70, "flexibility": 60, "cohesion": 42 },
+    "combat": {
+      "stamina": 52,
+      "aggression": 72,
+      "relief": 40,
+      "grit": 30,
+      "basis": "unit",
+      "record": "Drove Caesar's few riders back at Pharsalus, then fled when a hidden line of foot went for their faces with javelins."
+    }
+  },
+  "turkic-horse": {
+    "type": "cavalry",
+    "attack": 62,
+    "defense": 50,
+    "charge": 68,
+    "speed": 82,
+    "morale": 70,
+    "ranged": { "range": 150, "damage": 36, "ammo": 20 },
+    "formation": { "turning": 88, "flexibility": 82, "cohesion": 62 },
+    "combat": {
+      "stamina": 70,
+      "aggression": 68,
+      "relief": 60,
+      "grit": 56,
+      "basis": "army",
+      "record": "Horse archers and lancers of the Khwarazmian empire, among the few who ever beat a Mongol army (Parwan, 1221)."
+    }
+  },
+  "afghan-foot": {
+    "type": "infantry",
+    "attack": 52,
+    "defense": 40,
+    "charge": 38,
+    "speed": 50,
+    "morale": 66,
+    "ranged": null,
+    "formation": { "turning": 55, "flexibility": 42, "cohesion": 45 },
+    "combat": {
+      "stamina": 66,
+      "aggression": 60,
+      "relief": 30,
+      "grit": 58,
+      "basis": "unit",
+      "record": "Held the ridge on the Shah's left at the Indus until they were taken from behind."
+    }
+  },
+  "shah-guard": {
+    "type": "cavalry",
+    "attack": 78,
+    "defense": 64,
+    "charge": 88,
+    "speed": 82,
+    "morale": 93,
+    "ranged": null,
+    "formation": { "turning": 85, "flexibility": 80, "cohesion": 82 },
+    "combat": {
+      "stamina": 84,
+      "aggression": 88,
+      "relief": 55,
+      "grit": 92,
+      "basis": "unit",
+      "record": "The 700 who charged with Jalal al-Din to the very end at the Indus."
+    }
+  },
+  "continental-1776": {
+    "type": "line",
+    "attack": 50,
+    "defense": 42,
+    "charge": 44,
+    "speed": 46,
+    "morale": 64,
+    "ranged": { "range": 200, "damage": 56, "ammo": 40, "weapon": "musket" },
+    "drill": 48,
+    "formation": { "turning": 52, "flexibility": 54, "cohesion": 52 },
+    "combat": {
+      "stamina": 56,
+      "aggression": 50,
+      "relief": 40,
+      "grit": 48,
+      "basis": "army",
+      "record": "Washington's army in its first summer: willing, but with few months of drill."
+    }
+  },
+  "maryland-1776": {
+    "type": "line",
+    "attack": 59,
+    "defense": 48,
+    "charge": 62,
+    "speed": 47,
+    "morale": 86,
+    "ranged": { "range": 200, "damage": 60, "ammo": 40, "weapon": "musket" },
+    "drill": 68,
+    "formation": { "turning": 70, "flexibility": 70, "cohesion": 74 },
+    "combat": {
+      "stamina": 66,
+      "aggression": 74,
+      "relief": 55,
+      "grit": 84,
+      "basis": "unit",
+      "record": "The Marylanders charged again and again at the Old Stone House to cover the retreat, and lost most of their men."
+    }
+  },
+  "colonial-militia": {
+    "type": "line",
+    "attack": 36,
+    "defense": 32,
+    "charge": 20,
+    "speed": 46,
+    "morale": 48,
+    "ranged": { "range": 200, "damage": 54, "ammo": 40, "weapon": "musket" },
+    "drill": 32,
+    "formation": { "turning": 35, "flexibility": 37, "cohesion": 32 },
+    "combat": { "stamina": 50, "aggression": 24, "relief": 20, "grit": 26, "basis": "type", "record": "Part-time soldiers with little drill." }
+  },
+  "continental-1777": {
+    "type": "line",
+    "attack": 53,
+    "defense": 45,
+    "charge": 48,
+    "speed": 46,
+    "morale": 74,
+    "ranged": { "range": 200, "damage": 58, "ammo": 40, "weapon": "musket" },
+    "drill": 58,
+    "formation": { "turning": 60, "flexibility": 62, "cohesion": 62 },
+    "combat": {
+      "stamina": 60,
+      "aggression": 54,
+      "relief": 50,
+      "grit": 58,
+      "basis": "army",
+      "record": "A year of war had taught them to stand, but von Steuben had not drilled them yet."
+    }
+  },
+  "continental-guns": {
+    "type": "artillery",
+    "attack": 20,
+    "defense": 25,
+    "charge": 0,
+    "speed": 20,
+    "morale": 74,
+    "ranged": { "range": 700, "damage": 56, "ammo": 50, "weapon": "cannon" },
+    "drill": 64,
+    "formation": { "turning": 30, "flexibility": 20, "cohesion": 68 },
+    "combat": { "stamina": 60, "aggression": 10, "relief": 20, "grit": 62, "basis": "type", "record": "Field guns." }
+  },
+  "union-brigade": {
+    "type": "line",
+    "attack": 54,
+    "defense": 46,
+    "charge": 48,
+    "speed": 48,
+    "morale": 74,
+    "ranged": { "range": 350, "damage": 60, "ammo": 40, "weapon": "rifle" },
+    "drill": 66,
+    "formation": { "turning": 66, "flexibility": 68, "cohesion": 68 },
+    "combat": { "stamina": 60, "aggression": 50, "relief": 60, "grit": 60, "basis": "army", "record": "Volunteers of 1862, a year or so into the war." }
+  },
+  "union-regulars": {
+    "type": "line",
+    "attack": 57,
+    "defense": 50,
+    "charge": 50,
+    "speed": 48,
+    "morale": 86,
+    "ranged": { "range": 350, "damage": 60, "ammo": 40, "weapon": "rifle" },
+    "drill": 82,
+    "formation": { "turning": 80, "flexibility": 82, "cohesion": 84 },
+    "combat": {
+      "stamina": 62,
+      "aggression": 52,
+      "relief": 65,
+      "grit": 78,
+      "basis": "unit",
+      "record": "Sykes's regulars held Henry Hill at dusk and covered the retreat."
+    }
+  },
+  "duryee-zouaves": {
+    "type": "line",
+    "attack": 58,
+    "defense": 46,
+    "charge": 58,
+    "speed": 50,
+    "morale": 84,
+    "ranged": { "range": 350, "damage": 60, "ammo": 40, "weapon": "rifle" },
+    "drill": 76,
+    "formation": { "turning": 78, "flexibility": 78, "cohesion": 78 },
+    "combat": {
+      "stamina": 62,
+      "aggression": 66,
+      "relief": 55,
+      "grit": 80,
+      "basis": "unit",
+      "record": "The 5th New York lost about 300 of 500 men in under ten minutes."
+    }
+  },
+  "confederate-brigade": {
+    "type": "line",
+    "attack": 56,
+    "defense": 46,
+    "charge": 58,
+    "speed": 48,
+    "morale": 81,
+    "ranged": { "range": 350, "damage": 60, "ammo": 40, "weapon": "rifle" },
+    "drill": 68,
+    "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 },
+    "combat": {
+      "stamina": 62,
+      "aggression": 70,
+      "relief": 60,
+      "grit": 68,
+      "basis": "army",
+      "record": "Longstreet's men, rested and confident after a year of victories."
+    }
+  },
+  "hoods-texans": {
+    "type": "line",
+    "attack": 61,
+    "defense": 46,
+    "charge": 70,
+    "speed": 52,
+    "morale": 90,
+    "ranged": { "range": 350, "damage": 60, "ammo": 40, "weapon": "rifle" },
+    "drill": 70,
+    "formation": { "turning": 70, "flexibility": 74, "cohesion": 72 },
+    "combat": {
+      "stamina": 66,
+      "aggression": 92,
+      "relief": 55,
+      "grit": 82,
+      "basis": "unit",
+      "record": "Led Longstreet's attack at Second Manassas and ran over the 5th New York."
+    }
+  },
+  "civil-war-guns": {
+    "type": "artillery",
+    "attack": 20,
+    "defense": 25,
+    "charge": 0,
+    "speed": 22,
+    "morale": 80,
+    "ranged": { "range": 700, "damage": 66, "ammo": 60, "weapon": "cannon" },
+    "drill": 74,
+    "formation": { "turning": 30, "flexibility": 20, "cohesion": 76 },
+    "combat": { "stamina": 62, "aggression": 10, "relief": 20, "grit": 74, "basis": "type", "record": "Rifled and smoothbore batteries." }
+  }
+}

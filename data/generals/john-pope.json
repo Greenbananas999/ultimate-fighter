@@ -1,0 +1,17 @@
+{
+  "id": "john-pope",
+  "name": "John Pope",
+  "leadership": 50,
+  "tactics": 46,
+  "style": {
+    "character": "Loud and overconfident. Fixed on the enemy in front of him and slow to believe in the one on his flank.",
+    "tactics": [
+      "Strips one flank to press the attack on the other (Second Bull Run).",
+      "Feeds reserve brigades onto a ridge one at a time to buy time (Chinn Ridge).",
+      "Makes a last stand on a hill to save the retreat (Henry House Hill)."
+    ],
+    "signature": "defend",
+    "musings": [ "They're retreating, I'm sure of it.", "Send another brigade.", "Hold that hill till dark." ],
+    "sources": [ "https://en.wikipedia.org/wiki/Second_Battle_of_Bull_Run" ]
+  }
+}

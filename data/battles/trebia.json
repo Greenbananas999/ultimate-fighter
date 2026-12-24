@@ -1,0 +1,144 @@
+{
+  "id": "trebia",
+  "name": "Battle of the Trebia",
+  "year": -218,
+  "date": "22 or 23 December 218 BC",
+  "place": "Near Piacenza, northern Italy",
+  "aliases": [ "Trebia", "Mago", "Placentia" ],
+  "blurb": "Hannibal stings the Romans into wading an icy river before breakfast, with an ambush hidden behind their line.",
+  "field": {
+    "name": "The frozen flood plain",
+    "features": [
+      { "kind": "river", "name": "the Trebia", "run": "across", "at": 418, "bend": 8, "phase": 0, "width": 26, "fords": [ -300, 0, 300 ] },
+      { "kind": "wood", "name": "the brushy gully", "x": -520, "z": 150, "r": 60 }
+    ]
+  },
+  "sides": [
+    {
+      "general": "hannibal-barca",
+      "army": "Hannibal's army",
+      "regiments": [
+        { "like": "hannibal-carthage/Gallic Swordsmen (Boii)", "name": "Gallic foot (centre)", "count": 8000 },
+        { "like": "hannibal-carthage/Libyan Veterans (left)", "name": "Libyan and Iberian foot (left)", "count": 6500, "morale": 86 },
+        { "like": "hannibal-carthage/Libyan Veterans (right)", "name": "Libyan and Iberian foot (right)", "count": 6500, "morale": 86 },
+        { "like": "war-elephants", "name": "Elephants (left)", "count": 150 },
+        { "like": "war-elephants", "name": "Elephants (right)", "count": 150 },
+        { "like": "hannibal-carthage/Gallic Heavy Cavalry", "name": "Heavy horse (left)", "count": 5000 },
+        { "like": "hannibal-carthage/Numidian Light Cavalry", "name": "Numidians and Gallic horse (right)", "count": 5000, "morale": 78 },
+        { "like": "hannibal-carthage/Javelin Skirmishers", "name": "Slingers and javelin men", "count": 8000 },
+        { "like": "hannibal-carthage/Iberian & Celtiberian Infantry", "name": "Mago's picked foot", "count": 1000, "morale": 90 },
+        { "like": "hannibal-carthage/Numidian Light Cavalry", "name": "Mago's picked horse", "count": 1000, "morale": 88 }
+      ],
+      "orders": {
+        "name": "Cold, hungry and surrounded",
+        "idea": "Let them wade to us, beat their few horsemen on both wings, and spring the ambush behind them once the lines are locked.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 2, 1, 3 ],
+            "right": 0,
+            "forward": -200,
+            "why": "The foot holds their legions in front.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 80, "do": "attack" } ]
+          },
+          { "units": [ 4 ], "right": -170, "forward": -180, "why": "Elephants frighten their allies' wing.", "steps": [ { "when": "start", "do": "attack" } ] },
+          { "units": [ 5 ], "right": 170, "forward": -180, "why": "And the other wing.", "steps": [ { "when": "start", "do": "attack" } ] },
+          {
+            "units": [ 8 ],
+            "right": 0,
+            "forward": -140,
+            "why": "Slingers first, then they slip out to the flanks.",
+            "steps": [ { "when": "start", "do": "attack" } ]
+          },
+          {
+            "units": [ 6 ],
+            "right": -290,
+            "forward": -200,
+            "why": "Clear their horse away, then turn on the foot.",
+            "steps": [
+              { "when": "start", "do": "attack", "prefer": [ "cavalry" ], "note": "cavalry, sweep them away" },
+              { "when": "lines_locked", "do": "attack", "note": "into their flanks" }
+            ]
+          },
+          {
+            "units": [ 7 ],
+            "right": 290,
+            "forward": -200,
+            "why": "The same on the right.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ] }, { "when": "lines_locked", "do": "attack" } ]
+          },
+          {
+            "units": [ 9, 10 ],
+            "right": 470,
+            "forward": -140,
+            "why": "Mago hides in the gully until they have passed him.",
+            "steps": [
+              { "when": "start", "do": "move", "right": 500, "forward": 120 },
+              { "when": "lines_locked", "do": "attack", "prefer": [ "infantry" ], "note": "Mago, now!" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "sempronius-longus",
+      "army": "Roman consular army",
+      "regiments": [
+        { "like": "roman-legion", "name": "Roman legions (left centre)", "count": 7000, "morale": 70 },
+        { "like": "roman-legion", "name": "Roman legions (right centre)", "count": 7000, "morale": 70 },
+        { "like": "allied-legion", "name": "Allied foot (left)", "count": 8000, "morale": 60 },
+        { "like": "allied-legion", "name": "Allied foot (right)", "count": 8000, "morale": 60 },
+        { "like": "roman-horse", "name": "Horse (right)", "count": 2000, "morale": 56 },
+        { "like": "roman-horse", "name": "Horse (left)", "count": 2000, "morale": 56 },
+        { "like": "velites", "name": "Velites", "count": 6000, "morale": 48 }
+      ],
+      "orders": {
+        "name": "After them",
+        "idea": "Push straight through the middle with the legions before the consul's year is out.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 3, 1, 2, 4 ],
+            "right": 0,
+            "forward": -200,
+            "why": "The legions win battles. Straight ahead.",
+            "steps": [ { "when": "start", "do": "attack", "note": "legions, forward" } ]
+          },
+          { "units": [ 7 ], "right": 0, "forward": -150, "why": "Velites screen the front.", "steps": [ { "when": "start", "do": "attack" } ] },
+          {
+            "units": [ 5 ],
+            "right": 310,
+            "forward": -200,
+            "why": "Horse guards the right.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 130, "do": "attack", "prefer": [ "cavalry" ] } ]
+          },
+          {
+            "units": [ 6 ],
+            "right": -310,
+            "forward": -200,
+            "why": "Horse guards the left.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 130, "do": "attack", "prefer": [ "cavalry" ] } ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "dead",
+    "losses": [ [ 0.06, 0.14 ], [ 0.35, 0.55 ] ],
+    "lasted": "A short winter day",
+    "story": "The outnumbered Roman horse was swept off both wings. Light troops and cavalry fell on the bare flanks, and Mago burst out behind. The wings dissolved, but about 10,000 legionaries in the middle smashed through the Gauls and marched away in good order.",
+    "facts": [
+      { "text": "The Romans did the attacking", "check": { "kind": "attacks", "side": 1 } },
+      { "text": "The Roman horse and light troops broke first", "check": { "kind": "breaks-first", "side": 1, "who": [ 5, 6 ] } },
+      { "text": "The Roman foot was struck from the side and behind", "check": { "kind": "struck-behind", "side": 1, "by": [ 6, 7, 9, 10 ] } },
+      { "text": "The allied wings collapsed", "check": { "kind": "breaks", "side": 1, "who": [ 3, 4 ] } },
+      { "text": "Hannibal's Gauls in the centre were broken through", "check": { "kind": "breaks", "side": 0, "who": [ 1 ] } },
+      { "text": "Hannibal's veterans held", "check": { "kind": "holds", "side": 0, "who": [ 2, 3 ] } }
+    ]
+  },
+  "confidence": "medium",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_the_Trebia" ],
+  "notes": "Roman morale is lowered to stand in for the icy river, the snow and the missed breakfast. The ambush party has to ride out to its place, because armies can't yet start behind the enemy. Thirty elephants are entered as 300."
+}

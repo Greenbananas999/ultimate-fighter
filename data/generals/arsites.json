@@ -1,0 +1,17 @@
+{
+  "id": "arsites",
+  "name": "Arsites and the Satraps",
+  "leadership": 58,
+  "tactics": 50,
+  "style": {
+    "character": "A committee of proud governors. Brave in the saddle, slow to agree, and sure that their horsemen can win alone.",
+    "tactics": [
+      "Lines the far bank with cavalry and strikes at men climbing out of the water (Granicus).",
+      "Leaves the hired Greek foot standing behind, out of the fight (Granicus).",
+      "Shifts horsemen towards the enemy commander to kill him (Granicus)."
+    ],
+    "signature": "defend",
+    "musings": [ "Meet them in the water.", "The Greeks can wait behind.", "Find the one with the white plumes." ],
+    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_the_Granicus" ]
+  }
+}

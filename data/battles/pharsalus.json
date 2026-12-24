@@ -1,0 +1,144 @@
+{
+  "id": "pharsalus",
+  "name": "Battle of Pharsalus",
+  "year": -48,
+  "date": "9 August 48 BC",
+  "place": "Thessaly, Greece",
+  "aliases": [ "Pharsalus", "Enipeus", "Labienus" ],
+  "blurb": "Caesar against Pompey for the Roman world. Outnumbered two to one, he hides a line of infantry behind his few horsemen.",
+  "field": {
+    "name": "The plain by the river",
+    "features": [ { "kind": "river", "name": "the Enipeus", "run": "along", "at": 420, "bend": 10, "phase": 0, "width": 28, "fords": [ -200, 200 ] } ]
+  },
+  "sides": [
+    {
+      "general": "julius-caesar",
+      "army": "Caesar's army",
+      "regiments": [
+        { "like": "caesar-rome/Legio VIII", "name": "Antony's VIII and IX (left)", "count": 4000 },
+        { "like": "caesar-rome/Legio XII", "name": "Legions XI and XII (centre)", "count": 5000 },
+        { "like": "caesar-rome/Legio XIII", "name": "Legions XIII, VI and VII (centre)", "count": 5500 },
+        { "like": "caesar-rome/Legio X Equestris", "name": "Legio X (right)", "count": 2700 },
+        { "like": "caesar-rome/Legio VII", "name": "Third line", "count": 3000 },
+        { "like": "caesar-rome/Legio VII", "name": "Hidden fourth line", "count": 2000 },
+        { "like": "caesar-rome/Germanic Cavalry", "name": "German and Gallic horse", "count": 1000 },
+        { "like": "caesar-rome/Auxiliary Light Infantry", "name": "Light troops", "count": 2000 }
+      ],
+      "orders": {
+        "name": "The hidden line",
+        "idea": "The river guards the left. Six hidden cohorts wait behind the horse on the right to ambush Pompey's cavalry, then turn his flank.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 1, 2, 3, 4 ],
+            "right": 0,
+            "forward": -200,
+            "why": "The legions advance, stop to catch their breath, and charge.",
+            "steps": [ { "when": "start", "do": "attack", "note": "first lines, forward" } ]
+          },
+          {
+            "units": [ 6 ],
+            "right": 300,
+            "forward": -260,
+            "why": "They crouch where Pompey's riders can't see them.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "enemy_near", "value": 80, "do": "attack", "prefer": [ "cavalry" ], "note": "fourth line, up! Aim for their faces" },
+              { "when": "enemy_shaken", "do": "attack", "note": "round his flank" }
+            ]
+          },
+          {
+            "units": [ 7 ],
+            "right": 270,
+            "forward": -200,
+            "why": "The horse falls back and draws them on.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "enemy_near", "value": 90, "do": "attack", "prefer": [ "cavalry" ] },
+              { "when": "enemy_shaken", "do": "attack" }
+            ]
+          },
+          {
+            "units": [ 8 ],
+            "right": 340,
+            "forward": -190,
+            "why": "Light troops keep the horse company.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 80, "do": "attack" } ]
+          },
+          {
+            "units": [ 5 ],
+            "right": 0,
+            "forward": -290,
+            "why": "Fresh men for the last push.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_shaken", "do": "attack", "note": "third line, finish it" } ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "pompey-magnus",
+      "army": "Pompey's army",
+      "regiments": [
+        { "like": "pompeian-veterans", "name": "First and Third legions (left)", "count": 7000 },
+        { "like": "pompeian-legion", "name": "Syrian legions (left centre)", "count": 7500 },
+        { "like": "pompeian-legion", "name": "Scipio's legions (right centre)", "count": 7500 },
+        { "like": "pompeian-veterans", "name": "Cilician and Spanish cohorts (right)", "count": 7000 },
+        { "like": "pompeian-legion", "name": "Rear cohorts", "count": 9000, "morale": 60 },
+        { "like": "pompeian-horse", "name": "Labienus's horse (first wave)", "count": 3500 },
+        { "like": "pompeian-horse", "name": "Labienus's horse (second wave)", "count": 3000 },
+        { "like": "pompeian-horse", "name": "Pontic horse (right)", "count": 600 },
+        { "like": "caesar-rome/Cretan Archers", "name": "Archers and slingers", "count": 4000, "morale": 45 }
+      ],
+      "orders": {
+        "name": "Round his open side",
+        "idea": "The foot stands still and takes the charge while seven thousand horse ride round Caesar's right and win the battle.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 1, 2, 3, 4 ],
+            "right": 0,
+            "forward": -210,
+            "why": "Stand still. Let them run the whole way and arrive tired.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 45, "do": "attack" }, { "when": "lines_locked", "do": "attack" } ]
+          },
+          {
+            "units": [ 5 ],
+            "right": 0,
+            "forward": -270,
+            "why": "Ten ranks deep, so nobody can run.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "lines_locked", "do": "attack" } ]
+          },
+          {
+            "units": [ 6, 7 ],
+            "right": -320,
+            "forward": -190,
+            "why": "All the horse on one side. Round his flank and it is over.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ], "note": "Labienus, ride them down" }, { "when": "lines_locked", "do": "attack" } ]
+          },
+          { "units": [ 9 ], "right": -280, "forward": -160, "why": "Archers follow the horse.", "steps": [ { "when": "start", "do": "attack" } ] },
+          { "units": [ 8 ], "right": 320, "forward": -210, "why": "The river guards this end.", "steps": [ { "when": "start", "do": "hold" } ] }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "dead",
+    "losses": [ [ 0.01, 0.06 ], [ 0.13, 0.32 ] ],
+    "lasted": "A summer morning, finished by noon",
+    "story": "Pompey's foot stood still and took the charge. His cavalry pushed Caesar's riders back and ran into the hidden line, which stabbed upwards at their faces. The horsemen fled, the archers were cut down, and Pompey's left was taken in the flank and rear. He rode away before it was over.",
+    "facts": [
+      { "text": "Caesar's side did the attacking", "check": { "kind": "attacks", "side": 0 } },
+      { "text": "Pompey's cavalry broke first", "check": { "kind": "breaks-first", "side": 1, "who": [ 6, 7 ] } },
+      {
+        "text": "Pompey's foot was struck in the side by the fourth line and the horse",
+        "check": { "kind": "struck-behind", "side": 1, "by": [ 5, 6, 7 ] }
+      },
+      { "text": "Pompey's left wing broke", "check": { "kind": "breaks", "side": 1, "who": [ 1, 2 ] } },
+      { "text": "Caesar's legions held", "check": { "kind": "holds", "side": 0, "who": [ 1, 2, 3, 4 ] } }
+    ]
+  },
+  "confidence": "high",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Pharsalus", "https://www.livius.org/battle/pharsalus-48-bce/" ],
+  "notes": "Pompey's foot is set at 38,000, the modern estimate, instead of Caesar's 45,000. Losses are between Caesar's own claim and Appian's and Pollio's figures."
+}

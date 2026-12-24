@@ -7,7 +7,8 @@ A historical warrior and army battle simulator with a dramatic "military lab" lo
 ```bash
 npm install
 npm run dev        # open the URL it prints
-npm run validate   # check every warrior/army data file
+npm run validate   # check every data file
+npm run lab        # fight the historical battles and score them against the record
 ```
 
 ## Add content
@@ -76,12 +77,22 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 **AI generals — a battle plan before every battle**
 - Before a battle you see the War Council: both generals study their own army, the enemy and the ground, and their passing thoughts appear while they plan ("I should take the hill"). Then the battle is fought to their plans.
-- Each general is played by the AI from a researched file on how he really fought (`general.style` in `data/armies/`): Alexander's hammer and anvil, Caesar's reserve lines, Hannibal's closing jaws, Genghis Khan's false retreat, and so on. They know what every weapon does, and what the other man is famous for, but never see his plan.
+- Each general is played by the AI from a researched file on how he really fought (`style` in `data/generals/`): Alexander's hammer and anvil, Caesar's reserve lines, Hannibal's closing jaws, Genghis Khan's false retreat, and so on. They know what every weapon does, and what the other man is famous for, but never see his plan.
 - A plan (`src/sim/plan.ts`) says where each regiment forms up, when it moves (at the start, when the enemy is near, when the lines are locked, when someone breaks), where it goes and whom it goes for. `src/sim/command.ts` carries it out. Both plans are explained on the end screen.
 - "Show battle plans" appears once the War Council is over, and "☰ BATTLE PLANS" is there during and after the battle (it pauses while open). It draws every group's planned moves on a map, with its orders in plain words and the general's reason for them (`src/ui/battle/plans.ts`).
 - Without AI, or if an answer can't be read, the general falls back on built-in standing orders in his own style (`src/sim/doctrine.ts`). The screen says so. "Run 100 battles" always uses standing orders, so it costs nothing.
 - It uses the same AI setup as the other extras (see "How the AI is reached"). Each battle asks twice, once per general. "Same plans, new luck" asks for nothing new. `GENERAL_EFFORT` in `server/ai.ts` sets how hard they think.
 - New battlefields: open plain, hills, river, woods, or all three, laid out fresh each time (`src/sim/field.ts`). High ground hits harder, climbing and wading are slow, fords are shallow, and woods ruin pikes and cavalry but shelter skirmishers. The numbers are in `src/sim/balance.ts` under BATTLEFIELD.
+
+**History Lab — real battles, and generals who learn from them**
+- Main menu → History Lab. 16 real battles (`data/battles/`): Granicus, Issus, Gaugamela, Hydaspes, Trebia, Cannae, Zama, Bibracte, Pharsalus, Munda, Indus, Long Island, Brandywine, Monmouth, Second Manassas and Pickett's Charge. Each file has the ground, both armies as they stood, what each general really ordered, and what the sources say happened, with a confidence rating and links. Cannae, Issus and Pickett's Charge are fought on their measured maps; the rest use simpler hand-drawn ground.
+- A battle can be fought two ways. **Real orders** tests the simulator: if both sides do what they did, does it come out as it did? **Unguided** tests the general: he gets the same army, enemy and ground, but not the place, the enemy's name or the outcome. His own name and methods are still there, so a well-read AI may guess the battle.
+- Every run gets a mark out of 100 for closeness to history: the winner, the losses, the key moments (who broke first, who was hit from behind) and how much the plan looks like the real one. The end screen of a watched battle shows the same comparison.
+- **Train a general** fights all his battles unguided and tries changes to his habits (how he opens, where he strikes, how much he keeps back). Each change is also tested on a battle left out of the training, so you can see whether he learned something or only copied. Nothing is kept until you press Save, which writes to `data/generals/<id>.json`.
+- **AI coach** does the same for the AI-written plans: he plans each battle blind, a coach compares that with what he really ordered and writes a few lessons, and he tries again. The lessons go into his briefing in every later battle.
+- Generals now have their own files in `data/generals/`, shared by the armies and the battles. 12 real opponents were added, among them Darius, Porus, Scipio, Varro, Pompey and Howe.
+- In the terminal: `npm run lab` marks every battle, `npm run lab -- cannae 20` looks at one, `npm run lab -- train hannibal-barca` trains one general (`all` for everyone, `--save` to keep it).
+- **Where it stands:** with the real orders the right side usually wins 10 of the 15 battles that had a winner. Issus, Cannae, Pharsalus, Munda and Pickett's Charge come out wrong. (Before retreats, walls and weather it was 12: Issus and Munda have slipped.) Ancient losers die in far too small numbers, and most musket battles are too bloody. The generals ship untrained, because better battle rules will change what they learn.
 
 **Firefights — WWII rifle companies, squad by squad**
 - Main menu → Firefight: a US rifle company (138 men) against a German grenadier company (110) in the Normandy hedgerows, or one platoon a side. Choose who is dug in, or have both attack.

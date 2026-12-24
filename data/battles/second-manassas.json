@@ -1,0 +1,173 @@
+{
+  "id": "second-manassas",
+  "name": "Longstreet's Attack at Second Manassas",
+  "year": 1862,
+  "date": "30 August 1862, from 4 in the afternoon",
+  "place": "Chinn Ridge, Virginia",
+  "aliases": [ "Manassas", "Bull Run", "Chinn", "Henry" ],
+  "blurb": "Longstreet waits a day and a half until the Union left is nearly empty, then sends in everything at once.",
+  "field": {
+    "name": "The ridge and the hill behind",
+    "features": [
+      { "kind": "hill", "name": "the near ridge", "x": 60, "z": 50, "r": 150, "h": 13 },
+      { "kind": "hill", "name": "the far hill", "x": 20, "z": 280, "r": 150, "h": 18 },
+      { "kind": "wood", "name": "the western wood", "x": -330, "z": -60, "r": 70 }
+    ]
+  },
+  "sides": [
+    {
+      "general": "james-longstreet",
+      "army": "Longstreet's wing",
+      "regiments": [
+        { "like": "hoods-texans", "name": "Hood's Texas Brigade", "count": 2000 },
+        { "like": "confederate-brigade", "name": "Law's Brigade", "count": 1700 },
+        { "like": "confederate-brigade", "name": "Evans's South Carolinians", "count": 2100 },
+        { "like": "confederate-brigade", "name": "Corse's Virginians", "count": 1600 },
+        { "like": "confederate-brigade", "name": "Jenkins's and Hunton's Brigades", "count": 2800 },
+        { "like": "confederate-brigade", "name": "G. T. Anderson's Georgians", "count": 1600 },
+        { "like": "confederate-brigade", "name": "Benning's and Drayton's Brigades", "count": 3200 },
+        { "like": "confederate-brigade", "name": "Wilcox's three brigades", "count": 5000 },
+        { "like": "confederate-brigade", "name": "R. H. Anderson's Division", "count": 5500 },
+        { "like": "civil-war-guns", "name": "Massed batteries", "count": 600 }
+      ],
+      "orders": {
+        "name": "Everything at once",
+        "idea": "Wait until their left is empty, then send all five divisions forward in waves towards the hill behind them.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 2, 1 ],
+            "right": -120,
+            "forward": -150,
+            "why": "Hood leads. Everyone else guides on him.",
+            "steps": [ { "when": "start", "do": "attack", "note": "Hood, forward" } ]
+          },
+          {
+            "units": [ 3 ],
+            "right": -60,
+            "forward": -230,
+            "why": "Evans is right behind Hood.",
+            "steps": [ { "when": "start", "do": "move", "right": -60, "forward": -120 }, { "when": "arrived", "do": "attack", "note": "second wave" } ]
+          },
+          {
+            "units": [ 5, 4 ],
+            "right": 150,
+            "forward": -190,
+            "why": "Kemper goes for the end of the ridge.",
+            "steps": [ { "when": "start", "do": "attack", "note": "Kemper, up the ridge" } ]
+          },
+          {
+            "units": [ 7, 6 ],
+            "right": 330,
+            "forward": -200,
+            "why": "Jones passes the ridge and makes for the hill.",
+            "steps": [ { "when": "start", "do": "attack", "note": "Jones, onto the hill" } ]
+          },
+          {
+            "units": [ 8 ],
+            "right": -250,
+            "forward": -280,
+            "why": "Wilcox follows by the road.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "battle_joined", "do": "attack" } ]
+          },
+          {
+            "units": [ 9 ],
+            "right": 100,
+            "forward": -330,
+            "why": "Anderson is the last reserve.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_shaken", "do": "attack", "note": "Anderson, finish it" } ]
+          },
+          {
+            "units": [ 10 ],
+            "right": -330,
+            "forward": -160,
+            "why": "Guns on the high ground rake their line.",
+            "steps": [ { "when": "start", "do": "hold" } ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "john-pope",
+      "army": "Union left wing",
+      "regiments": [
+        { "like": "duryee-zouaves", "name": "Warren's New York Zouaves", "count": 1000 },
+        { "like": "union-brigade", "name": "McLean's Ohio Brigade", "count": 1200 },
+        { "like": "union-brigade", "name": "Tower's and Stiles's Brigades", "count": 2300 },
+        { "like": "union-brigade", "name": "Koltes's and Krzyzanowski's Brigades", "count": 2100 },
+        { "like": "union-brigade", "name": "Hardin's Pennsylvanians", "count": 1000 },
+        { "like": "union-brigade", "name": "Meade's and Seymour's Brigades", "count": 2800, "morale": 80 },
+        { "like": "union-regulars", "name": "Sykes's Regulars", "count": 2600 },
+        { "like": "union-brigade", "name": "Milroy's and Piatt's Brigades", "count": 2000 },
+        { "like": "civil-war-guns", "name": "Union batteries", "count": 400 }
+      ],
+      "orders": {
+        "name": "Buy time for the hill",
+        "idea": "One small brigade after another is thrown onto the ridge while a last line forms on the hill behind.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 1 ],
+            "right": 60,
+            "forward": -135,
+            "why": "Two regiments are all there is out here.",
+            "steps": [ { "when": "start", "do": "hold", "right": 60, "forward": -90 } ]
+          },
+          {
+            "units": [ 5 ],
+            "right": -90,
+            "forward": -150,
+            "why": "Hardin is sent out to help them.",
+            "steps": [ { "when": "start", "do": "hold", "right": -90, "forward": -100 } ]
+          },
+          {
+            "units": [ 2 ],
+            "right": 0,
+            "forward": -170,
+            "why": "McLean holds the ridge alone.",
+            "steps": [ { "when": "start", "do": "hold", "right": 0, "forward": -60 } ]
+          },
+          {
+            "units": [ 3, 4 ],
+            "right": 80,
+            "forward": -250,
+            "why": "Reserve brigades hurry to the ridge one by one.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "battle_joined", "do": "move", "right": 80, "forward": -110, "note": "to the ridge, quickly" },
+              { "when": "arrived", "do": "hold" }
+            ]
+          },
+          {
+            "units": [ 8, 7, 9, 6 ],
+            "right": 20,
+            "forward": -320,
+            "why": "The last line, on the hill. It must hold until dark.",
+            "steps": [ { "when": "start", "do": "hold", "right": 20, "forward": -290 } ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "out",
+    "losses": [ [ 0.1, 0.22 ], [ 0.22, 0.42 ] ],
+    "lasted": "About three hours, until dark",
+    "story": "Hood ran over the New York Zouaves in ten minutes. McLean's Ohioans held the ridge alone, then Tower, Koltes and Krzyzanowski were fed in one by one and beaten one by one. The delay was enough: the regulars and Pennsylvanians held the hill behind until dark and the army got away.",
+    "facts": [
+      { "text": "Longstreet's side did the attacking", "check": { "kind": "attacks", "side": 0 } },
+      { "text": "Warren's Zouaves broke first", "check": { "kind": "breaks-first", "side": 1, "who": [ 1, 5 ] } },
+      { "text": "The brigades sent to the ridge were beaten", "check": { "kind": "breaks", "side": 1, "who": [ 2, 3, 4 ] } },
+      { "text": "The hill behind held until dark", "check": { "kind": "holds", "side": 1, "who": [ 6, 7, 8 ] } },
+      { "text": "Longstreet's brigades did not break", "check": { "kind": "holds", "side": 0, "who": [ 1, 2, 3, 4, 5, 6, 7 ] } }
+    ]
+  },
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Second_Battle_of_Bull_Run",
+    "https://warfarehistorynetwork.com/article/second-battle-of-bull-run-longstreets-hammer-blow/",
+    "https://www.nps.gov/articles/the-attack-continues.htm"
+  ],
+  "notes": "Only the fight south of the road is here. The totals (about 25,000 to 28,000 attackers, 1,200 men under McLean, about 500 in the 5th New York) are from the sources. Other brigade sizes are estimates, and no source gives losses for this phase alone, so both loss ranges are guesses."
+}

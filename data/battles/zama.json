@@ -1,0 +1,155 @@
+{
+  "id": "zama",
+  "name": "Battle of Zama",
+  "year": -202,
+  "date": "October 202 BC",
+  "place": "Near Siliana, Tunisia",
+  "aliases": [ "Zama", "Masinissa", "Laelius" ],
+  "blurb": "Hannibal meets the one Roman who studied him. This time the better cavalry is on the other side.",
+  "field": { "name": "The inland plain", "features": [] },
+  "sides": [
+    {
+      "general": "hannibal-barca",
+      "army": "Carthaginian army",
+      "regiments": [
+        { "like": "young-elephants", "name": "Elephants (left)", "count": 400 },
+        { "like": "young-elephants", "name": "Elephants (right)", "count": 400 },
+        { "like": "hannibal-carthage/Gallic Swordsmen (Boii)", "name": "Ligurian and Gallic mercenaries", "count": 6000 },
+        { "like": "hannibal-carthage/Iberian & Celtiberian Infantry", "name": "Moorish and Balearic mercenaries", "count": 6000, "morale": 66 },
+        { "like": "carthage-citizens", "name": "Carthaginian citizens", "count": 6000 },
+        { "like": "carthage-citizens", "name": "African levies", "count": 6000 },
+        { "like": "hannibal-carthage/Libyan Veterans (left)", "name": "Hannibal's old guard (left)", "count": 6000 },
+        { "like": "hannibal-carthage/Libyan Veterans (right)", "name": "Hannibal's old guard (right)", "count": 6000 },
+        { "like": "hannibal-carthage/Numidian Light Cavalry", "name": "Numidian horse (left)", "count": 2000, "morale": 62 },
+        { "like": "carthage-horse", "name": "Carthaginian horse (right)", "count": 2000 }
+      ],
+      "orders": {
+        "name": "Three waves",
+        "idea": "Elephants break up the front, hired men wear it down, citizens push it back, and the veterans finish it fresh.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 1, 2 ],
+            "right": 0,
+            "forward": -140,
+            "why": "Eighty elephants to break their ranks.",
+            "steps": [ { "when": "start", "do": "attack", "note": "loose the elephants" } ]
+          },
+          { "units": [ 3, 4 ], "right": 0, "forward": -200, "why": "The hired men go first and tire them.", "steps": [ { "when": "start", "do": "attack" } ] },
+          {
+            "units": [ 5, 6 ],
+            "right": 0,
+            "forward": -260,
+            "why": "The citizens follow.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "lines_locked", "do": "attack", "note": "second line, forward" } ]
+          },
+          {
+            "units": [ 7, 8 ],
+            "right": 0,
+            "forward": -350,
+            "why": "My old soldiers stay well back until it matters.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "we_waver", "do": "move", "right": 0, "forward": -200 },
+              { "when": "arrived", "do": "attack", "note": "the old guard goes in" }
+            ]
+          },
+          {
+            "units": [ 9 ],
+            "right": -300,
+            "forward": -210,
+            "why": "Too few horse. Draw theirs away.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 120, "do": "attack", "prefer": [ "cavalry" ] } ]
+          },
+          {
+            "units": [ 10 ],
+            "right": 300,
+            "forward": -210,
+            "why": "The same on this side.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 120, "do": "attack", "prefer": [ "cavalry" ] } ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "scipio-africanus",
+      "army": "Scipio's army",
+      "regiments": [
+        { "like": "scipio-veterans", "name": "Legion V", "count": 4000 },
+        { "like": "scipio-veterans", "name": "Legion VI", "count": 4000 },
+        { "like": "allied-legion", "name": "Allied legion (left)", "count": 4000, "morale": 80 },
+        { "like": "allied-legion", "name": "Allied legion (right)", "count": 4000, "morale": 80 },
+        { "like": "afghan-foot", "name": "Numidian foot", "count": 6000, "morale": 64 },
+        { "like": "hannibal-carthage/Numidian Light Cavalry", "name": "Masinissa's Numidian horse", "count": 4000, "morale": 82 },
+        { "like": "roman-horse", "name": "Laelius's Roman and Italian horse", "count": 1600, "morale": 76 },
+        { "like": "velites", "name": "Velites", "count": 2400, "morale": 66 }
+      ],
+      "orders": {
+        "name": "Lanes, then the horsemen",
+        "idea": "Let the elephants run through, beat their weak cavalry, and hold the foot until the horsemen come back behind them.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 3, 1, 2, 4 ],
+            "right": 0,
+            "forward": -200,
+            "why": "The legions hold their front and leave lanes for the elephants.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "enemy_near", "value": 80, "do": "attack", "note": "open the lanes!" },
+              { "when": "time", "value": 150, "do": "attack" }
+            ]
+          },
+          {
+            "units": [ 5 ],
+            "right": 210,
+            "forward": -210,
+            "why": "Numidian foot keep the line long.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "battle_joined", "do": "attack" } ]
+          },
+          {
+            "units": [ 6 ],
+            "right": 300,
+            "forward": -200,
+            "why": "Masinissa rides down his old neighbours.",
+            "steps": [
+              { "when": "start", "do": "attack", "prefer": [ "cavalry" ], "note": "Masinissa, clear them" },
+              { "when": "lines_locked", "do": "attack", "note": "back onto their rear" }
+            ]
+          },
+          {
+            "units": [ 7 ],
+            "right": -300,
+            "forward": -200,
+            "why": "Laelius clears the other wing.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ] }, { "when": "lines_locked", "do": "attack" } ]
+          },
+          {
+            "units": [ 8 ],
+            "right": 0,
+            "forward": -150,
+            "why": "Velites goad the elephants down the lanes.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "elephant" ] } ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 1,
+    "counting": "dead",
+    "losses": [ [ 0.4, 0.55 ], [ 0.045, 0.1 ] ],
+    "lasted": "Several hours, with a long pause in the middle",
+    "story": "Trumpets panicked some elephants back into Hannibal's own horse, and the rest ran down the lanes. Both Carthaginian cavalry wings fled. The first two lines broke after hard fighting. Hannibal's veterans stood level with the legions until the Roman horse came back and hit them from behind.",
+    "facts": [
+      { "text": "Elephants and horse on Hannibal's side broke first", "check": { "kind": "breaks-first", "side": 0, "who": [ 1, 2, 9, 10 ] } },
+      { "text": "Hannibal's foot was struck from behind by the returning horse", "check": { "kind": "struck-behind", "side": 0, "by": [ 6, 7 ] } },
+      { "text": "The first two lines broke", "check": { "kind": "breaks", "side": 0, "who": [ 3, 4, 5, 6 ] } },
+      { "text": "The old guard was finally destroyed", "check": { "kind": "breaks", "side": 0, "who": [ 7, 8 ] } },
+      { "text": "Scipio's legions held", "check": { "kind": "holds", "side": 1, "who": [ 1, 2, 3, 4 ] } }
+    ]
+  },
+  "confidence": "medium",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Zama" ],
+  "notes": "Numbers follow the estimates on the source page. Eighty elephants are entered as 800. The Numidian foot use the stats of light hill infantry. The simulator has no lanes for elephants to run down."
+}

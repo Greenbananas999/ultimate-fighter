@@ -58,3 +58,24 @@ export async function planBattle(env: Env, brief: string, onText: (sofar: string
   if (!brief.trim()) throw new AiError("No briefing to plan from.");
   await askLive(env, SYSTEM, brief.slice(0, 20000), onText, signal);
 }
+
+const COACH = `You coach an AI that plays a commander from history in a battle simulator. In each battle below the AI planned blind, without knowing which battle it was. Next to its plan is what the real man ordered.
+Find the habits that separate them, across all the battles, and write standing lessons that will make the AI plan more like him in any battle, including ones not shown here.
+
+Positions are from the general's own side: right is his right hand, forward is towards the enemy, and 0,0 is the middle of the field. Groups form up between forward -400 and -130.
+
+Rules:
+- Reply directly, without using any tools, with 3 to 6 lines, each starting with "LESSON: ". Nothing else.
+- Each lesson is one plain instruction under 35 words, spoken to him as "you". Say when it applies: for example outnumbered or not, attacking or defending, strong or weak in cavalry, near a river or hill.
+- Useful lessons are about where to put which kind of troops, how far out or back, what waits and for what signal, and when to attack or stand.
+- Teach how he fought, not how to win. If he made the same mistake every time, that is a lesson too.
+- Never name a battle, place, date or enemy, never mention battle numbers, and don't write a lesson that only fits one of the battles.
+- Keep earlier lessons that still hold, and replace the ones the evidence contradicts.`;
+
+/** Turn a general's blind plans and his real orders into standing lessons. */
+export async function coachGeneral(env: Env, brief: string, signal: AbortSignal): Promise<string> {
+  if (!brief.trim()) throw new AiError("Nothing to coach from.");
+  let reply = "";
+  await askLive(env, COACH, brief.slice(0, 40000), (sofar) => (reply = sofar), signal);
+  return reply;
+}

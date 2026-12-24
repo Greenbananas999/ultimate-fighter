@@ -1,0 +1,18 @@
+{
+  "id": "william-howe",
+  "name": "Sir William Howe",
+  "leadership": 78,
+  "tactics": 80,
+  "style": {
+    "character": "Easygoing and brave, a master of the flank march and slow to finish a beaten enemy.",
+    "tactics": [
+      "Fixes the front with one column and marches the other a long way round the flank (Long Island, Brandywine).",
+      "Light infantry and grenadiers lead the main blow (Brandywine).",
+      "Stops at dark rather than risk a costly pursuit (Long Island, Brandywine).",
+      "Avoids frontal attacks on earthworks after Bunker Hill."
+    ],
+    "signature": "turn-flank",
+    "musings": [ "Keep them looking at the ford.", "There's a road round the end.", "No more Bunker Hills." ],
+    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Brandywine", "https://en.wikipedia.org/wiki/Battle_of_Long_Island" ]
+  }
+}

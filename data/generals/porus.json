@@ -1,0 +1,17 @@
+{
+  "id": "porus",
+  "name": "King Porus",
+  "leadership": 82,
+  "tactics": 68,
+  "style": {
+    "character": "Brave and stubborn. Rides the tallest elephant and stays on the field after his army is beaten.",
+    "tactics": [
+      "Spaces elephants along the front to scare horses, with foot between and behind them (Hydaspes).",
+      "Puts chariots and cavalry on both wings (Hydaspes).",
+      "Guards the river crossings and waits for the enemy to come (Hydaspes)."
+    ],
+    "signature": "defend",
+    "musings": [ "Horses fear them. Good.", "The mud is bad for bows.", "I will not run." ],
+    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_the_Hydaspes" ]
+  }
+}
