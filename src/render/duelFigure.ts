@@ -292,7 +292,9 @@ export class Figure {
       this.hold(this.armR, o.nock, axis, false, 1, o.nock.clone().addScaledVector(back, 0.3).add(this.tmp.set(0, 0.06, 0)));
     } else this.relax(this.armR);
     if (o.left === "weapon") {
-      this.hold(this.armL, shaft, along, o.kind === "spear", ease);
+      // Reaching across: the elbow swings out in front, so the arm goes round the chest and not through it.
+      const elbow = this.armL.lower.getWorldPosition(new THREE.Vector3()).add(this.tmp.set(0.12, -0.05, 0.4).transformDirection(this.chest.matrixWorld).multiplyScalar(0.4));
+      this.hold(this.armL, shaft, along, o.kind === "spear", ease, elbow);
     } else if (o.left === "bow") {
       axis.set(0, 0, 1).transformDirection(this.gripL.matrixWorld);
       this.hold(this.armL, this.gripL.getWorldPosition(point), axis, false, ease);

@@ -137,6 +137,9 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Still replay-only: who hits, for how much and who wins come straight from the sim (`src/render/duel*.ts`).
 
 **Realistic duel fighters**
+
+![The eight fighters before and after](docs/duel-fighters.jpg)
+
 - The two men in a duel replay are now modelled on a real human body (free MakeHuman data, see `src/render/human/CREDITS.md`) with real faces, eyes, skin and hands that close round what they hold. Every warrior gets his own face, age and build.
 - Clothes and armour are cut to fit that body and bend with it: tunics with pleats and folds, segmented and laced armour in separate plates, mail, scales, fur, full plate, laced sandals, boots. Helmets, shields and weapons are built in detail after real examples. Long hair, braids and beards are made of separate locks.
 - Two-handed weapons are held in both hands, and archers nock an arrow and draw the bow before they shoot.
