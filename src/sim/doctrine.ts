@@ -158,9 +158,13 @@ export function idleThoughts(army: Army, enemy: Army, side: 0 | 1, field: Field)
     if (f.kind === "hill") {
       const h = toOwn(side, f.x, f.z);
       ground.push(h.forward < 0 ? `${f.name} is on my side. I should take it.` : `He's closer to ${f.name}. That's a problem.`, `Whoever holds ${f.name} sees everything.`);
-    } else if (f.kind === "wood") ground.push(`Is someone hiding in ${f.name}?`, `No horses near ${f.name}.`);
+    } else if (f.kind === "wall") ground.push(`${cap(f.name)} is worth a thousand men.`, `Whoever stands behind ${f.name} won't want to leave it.`);
+    else if (f.kind === "wood") ground.push(`Is someone hiding in ${f.name}?`, `No horses near ${f.name}.`);
     else ground.push(f.run === "across" ? `He'll probably hold the far bank of ${f.name}.` : `${cap(f.name)} can guard my ${toOwn(side, f.at, 0).right > 0 ? "right" : "left"}.`, "Where are the fords?");
   }
+  const weather = { heat: "This heat will kill as many as they do.", rain: "Rain. Keep the bowstrings and powder dry.", mud: "Mud. Nobody will charge far in this.", fog: "I can't see a thing. Neither can he." } as Record<string, string>;
+  if (field.sky && weather[field.sky.weather]) ground.unshift(weather[field.sky.weather]);
+  if (field.sky && field.sky.start > 15) ground.unshift("Not much daylight left.");
   if (!field.features.length) ground.push("Nowhere to hide out here.", "Flat ground. It'll come down to the men.");
   const has = (t: string) => enemy.regiments.some((r) => r.type === t);
   const men = (a: Army) => a.regiments.reduce((s, r) => s + r.count, 0);

@@ -2,6 +2,7 @@ import type { Army } from "../data/schemas";
 import { simulateBattle, type BattleSetup } from "./battle";
 import { builtInPlan } from "./doctrine";
 import { makeField, type FieldChoice } from "./field";
+import { makeSky, type SkyChoice } from "./weather";
 
 export interface BattleOdds {
   runs: number;
@@ -39,9 +40,10 @@ export function mergeOdds(parts: BattleOdds[]): BattleOdds {
 }
 
 /** For the odds: both generals follow their built-in plans, on fresh ground of the chosen kind each time. */
-export function planned(a: Army, b: Army, choice: FieldChoice, seed: number): (run: number) => BattleSetup {
+export function planned(a: Army, b: Army, choice: FieldChoice, seed: number, sky?: SkyChoice): (run: number) => BattleSetup {
   return (run) => {
-    const field = makeField(choice, (seed + run * 7919) >>> 0);
+    const at = (seed + run * 7919) >>> 0, ground = makeField(choice, at);
+    const field = sky ? { ...ground, sky: makeSky(sky, at) } : ground;
     return { field, plans: [builtInPlan(a, 0, field), builtInPlan(b, 1, field)] };
   };
 }

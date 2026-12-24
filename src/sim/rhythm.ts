@@ -25,7 +25,7 @@ export const vigour = (r: Reg) => 1 - B.TIRED_COST * r.tired;
 /** Fiery troops hit harder than anyone in the first rush, and fade when the fight drags on. */
 export const rush = (r: Reg) => 1 + (B.RUSH * (r.combat.aggression - 50) * (1 - 2 * r.tired)) / 100;
 /** The best a regiment's spirits can recover to: worn-out, thinned ranks never feel like they did at breakfast. */
-export const moraleCeiling = (r: Reg) => r.info.startMorale + 5 - B.TIRED_MORALE * r.tired - B.LOSS_MORALE_CEILING * lost(r) * B.shakenBy(r.combat.grit);
+export const moraleCeiling = (r: Reg) => r.info.startMorale + 5 - B.TIRED_MORALE * r.tired - r.rallies * B.RALLIED_CEILING - B.LOSS_MORALE_CEILING * lost(r) * B.shakenBy(r.combat.grit);
 
 export class Rhythm {
   private bouts = new Map<number, Bout>();
@@ -203,16 +203,17 @@ const isSteady = (r: Reg) => r.data.type === "spear" && r.form.flexibility < 25;
 const faceToFace = (a: Reg, b: Reg) => active(a) && active(b) && isFoot(a) && isFoot(b) && attackAngle(a, b) === "front" && attackAngle(b, a) === "front";
 
 /** How one step of fighting, running or resting changes a regiment's tiredness (0 = fresh, 1 = spent). */
-export function tire(r: Reg, phase: 0 | 1 | 2, dt: number) {
+export function tire(r: Reg, phase: 0 | 1 | 2, dt: number, weather = 1) {
   const { stamina, relief } = r.combat;
   const horse = r.data.type === "cavalry" ? B.HORSE_TIRES : 1;
   let change: number;
   if (r.state === "engaged" && phase !== 2) change = horse / B.clashStamina(stamina, relief);
   else if (r.state === "engaged") change = -(0.6 + (0.8 * relief) / 100) / B.BREATHER_RECOVERY; // the rear ranks step forward, the front rank rests
-  else if (r.state === "charging" || r.state === "routing") change = horse / B.RUN_STAMINA;
-  else if (r.state === "moving") change = r.passage ? 0 : 1 / B.MARCH_STAMINA;
+  else if (r.state === "charging" || r.state === "routing" || r.state === "looting") change = horse / B.RUN_STAMINA;
+  else if (r.state === "moving" || r.state === "withdrawing") change = r.passage ? 0 : 1 / B.MARCH_STAMINA;
   else if (r.state === "shooting" || r.state === "square") change = 1 / B.SHOOT_STAMINA;
   else change = -1 / B.REST_RECOVERY;
+  change *= change > 0 ? weather : 1 / weather;
   r.tired = Math.max(0, Math.min(1, r.tired + change * dt));
 }
 

@@ -10,6 +10,7 @@ import { showPlans } from "./plans";
 const STATE_LABEL: Record<RegState, string> = {
   idle: "HOLDING", moving: "ADVANCING", charging: "CHARGING!", engaged: "ENGAGED", shooting: "SHOOTING",
   routing: "ROUTING", destroyed: "DESTROYED", fled: "FLED", square: "IN SQUARE",
+  withdrawing: "WITHDRAWING", withdrawn: "GOT AWAY", rallying: "FORMING UP AGAIN", looting: "LOOTING THE CAMP",
 };
 const SPEEDS = [0, 1, 2, 4, 8, 16];
 const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;

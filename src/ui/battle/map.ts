@@ -12,6 +12,7 @@ export function groundOnMap(field: Field): string {
   for (const f of field.features) {
     if (f.kind === "hill") for (const k of [1, 0.7, 0.4]) parts.push(`<circle class="m-hill" cx="${f.z}" cy="${-f.x}" r="${f.r * k}"/>`);
     else if (f.kind === "wood") parts.push(`<circle class="m-wood" cx="${f.z}" cy="${-f.x}" r="${f.r}"/>`);
+    else if (f.kind === "wall") parts.push(`<polyline class="m-wall m-${f.style}" points="${f.points.map(([x, z]) => `${z},${-x}`).join(" ")}"/>`);
     else {
       const half = f.run === "across" ? H : W, pts: string[] = [];
       for (let a = -half; a <= half; a += 25) pts.push(f.run === "across" ? `${riverLine(f, a)},${-a}` : `${a},${-riverLine(f, a)}`);
@@ -28,7 +29,7 @@ export function groundOnMap(field: Field): string {
 export function namesOnMap(field: Field): string {
   return field.features
     .map((f) => {
-      const [x, y] = f.kind === "river" ? (f.run === "across" ? [riverLine(f, 0) + 24, -20] : [-W + 20, -riverLine(f, -W) - 30]) : [f.z - 60, -f.x];
+      const [x, y] = f.kind === "river" ? (f.run === "across" ? [riverLine(f, 0) + 24, -20] : [-W + 20, -riverLine(f, -W) - 30]) : f.kind === "wall" ? [f.points[0][1] - 50, -f.points[0][0] + 26] : [f.z - 60, -f.x];
       return `<text class="m-name" x="${x}" y="${y}">${f.name.toUpperCase()}</text>`;
     })
     .join("");
