@@ -1,5 +1,6 @@
 import type { Warrior } from "../../data/schemas";
 import type { BatchSummary } from "../../sim/batch";
+import { loadHuman } from "../../render/human/data";
 import { renderReplay } from "./replay";
 import { renderResults } from "./results";
 import { renderRunning } from "./running";
@@ -26,6 +27,7 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
     window.scrollTo(0, 0);
   }
   function showResults(summary: BatchSummary) {
+    void loadHuman().catch(() => undefined); // fetch the fighters' bodies early, so the replay opens quicker
     renderResults(root, summary, state.a!, state.b!, {
       rematch: run,
       settings: tape,

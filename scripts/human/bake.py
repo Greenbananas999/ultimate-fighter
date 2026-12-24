@@ -94,7 +94,7 @@ SHAPES = {
     "scowl": lr(FACE + "eyebrows-{}-down") + [FACE + "mouth-compression"], "squint": lr(FACE + "eye-{}-slit"), "closed": lr(FACE + "eye-{}-closure"), "shout": [FACE + "mouth-open", FACE + "mouth-upward-retraction"], "grimace": [FACE + "mouth-retraction", FACE + "mouth-parling"],
 }
 
-HAIR = ["short01", "short02", "short04", "long01", "ponytail01", "afro01", "elvs_double_mh_braid", "braid01"]
+HAIR = ["short02", "ponytail01"]
 BROWS = ["eyebrow001", "eyebrow007", "eyebrow010"]
 SKINS = {"caucasian": "skin_middleage_caucasian_male_bare.jpg", "weathered": "skin_old_caucasian_male_bare.jpg", "african": "skin_middleage_african_male_bare.jpg", "asian": "skin_middleage_asian_male_bare.jpg"}
 
