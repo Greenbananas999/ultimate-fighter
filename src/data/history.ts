@@ -57,38 +57,42 @@ const SideSchema = z.object({
   orders: PlanSchema,
 });
 
-export const BattleFileSchema = z.object({
-  id: slug,
-  name: z.string().min(1),
-  /** For sorting. Years BC are negative. */
-  year: z.number().int(),
-  date: z.string().min(1),
-  place: z.string().min(1),
-  /** Names an AI general could recognise the battle by. They are kept out of his briefing. */
-  aliases: z.array(z.string()).default([]),
-  blurb: z.string().min(1),
-  field: z.object({ name: z.string(), features: z.array(FeatureSchema) }),
-  sides: z.tuple([SideSchema, SideSchema]),
-  record: z.object({
-    /** Which side won, or null for no clear winner. */
-    winner: side.nullable(),
-    /** What the losses below count: "dead" or "out" (killed and wounded). Prisoners taken after the fighting are left out. */
-    counting: z.enum(["dead", "out"]),
-    /** Lowest and highest believable share of each army lost. */
-    losses: z.tuple([range, range]),
-    lasted: z.string().min(1),
-    story: z.string().min(1),
-    facts: z.array(FactSchema).min(1),
-  }),
-  confidence: z.enum(["low", "medium", "high"]),
-  sources: z.array(z.string()).min(1),
-  notes: z.string().min(1),
-});
+export const BattleFileSchema = z
+  .object({
+    id: slug,
+    name: z.string().min(1),
+    /** For sorting. Years BC are negative. */
+    year: z.number().int(),
+    date: z.string().min(1),
+    place: z.string().min(1),
+    /** Names an AI general could recognise the battle by. They are kept out of his briefing. */
+    aliases: z.array(z.string()).default([]),
+    blurb: z.string().min(1),
+    /** The real ground: the id of a map in data/maps. Without one, give a hand-drawn `field` instead. */
+    map: slug.optional(),
+    field: z.object({ name: z.string(), features: z.array(FeatureSchema) }).optional(),
+    sides: z.tuple([SideSchema, SideSchema]),
+    record: z.object({
+      /** Which side won, or null for no clear winner. */
+      winner: side.nullable(),
+      /** What the losses below count: "dead" or "out" (killed and wounded). Prisoners taken after the fighting are left out. */
+      counting: z.enum(["dead", "out"]),
+      /** Lowest and highest believable share of each army lost. */
+      losses: z.tuple([range, range]),
+      lasted: z.string().min(1),
+      story: z.string().min(1),
+      facts: z.array(FactSchema).min(1),
+    }),
+    confidence: z.enum(["low", "medium", "high"]),
+    sources: z.array(z.string()).min(1),
+    notes: z.string().min(1),
+  })
+  .refine((b) => !b.map !== !b.field, "give either a map or a field, not both");
 export type BattleFile = z.infer<typeof BattleFileSchema>;
 export type Fact = z.infer<typeof FactSchema>;
 
 /** A historical battle ready to fight: troop stats and generals filled in. */
-export interface HistoricalBattle extends Omit<BattleFile, "sides" | "field"> {
+export interface HistoricalBattle extends Omit<BattleFile, "sides" | "field" | "map"> {
   field: Field;
   armies: [Army, Army];
   real: [BattlePlan, BattlePlan];

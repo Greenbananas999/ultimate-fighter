@@ -1,5 +1,4 @@
 import { loadRoster } from "./data/loader";
-import { loadMaps } from "./data/maps";
 import { runBoot } from "./ui/boot";
 import { startBattle } from "./ui/battle/flow";
 import { takePending } from "./ui/battle/maps";
@@ -9,8 +8,7 @@ import { bindMenu, renderMenu } from "./ui/menu";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const roster = loadRoster();
-const { maps, errors } = loadMaps();
-roster.errors.push(...errors);
+const { maps } = roster;
 
 function showMenu() {
   renderMenu(app, roster);

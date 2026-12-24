@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { parsePlan } from "../sim/plan";
 import { BattleFileSchema, type BattleFile, type HistoricalBattle } from "./history";
+import { BattlefieldSchema, type Battlefield } from "./mapSchema";
 import { checkIdMatchesFile, parseDataFile, type LoadError } from "./parse";
 import { ArmyFileSchema, GeneralSchema, RegimentSchema, TroopsSchema, WarriorSchema, type Army, type General, type Regiment, type Warrior } from "./schemas";
 
@@ -10,10 +11,11 @@ export interface Roster {
   generals: General[];
   armies: Army[];
   battles: HistoricalBattle[];
+  maps: Battlefield[];
   errors: LoadError[];
 }
 /** File path to raw text, for each folder of data. */
-export type RawFiles = Record<"warriors" | "generals" | "armies" | "battles" | "troops", Record<string, string>>;
+export type RawFiles = Record<"warriors" | "generals" | "armies" | "battles" | "maps" | "troops", Record<string, string>>;
 
 export function buildRoster(raw: RawFiles): Roster {
   const errors: LoadError[] = [];
@@ -41,6 +43,8 @@ export function buildRoster(raw: RawFiles): Roster {
     return general ? { ...a, general } : [`general: no usable file data/generals/${a.general}.json`];
   }));
 
+  const maps = byName(read<Battlefield>(raw.maps, BattlefieldSchema as z.ZodType<Battlefield>).map((x) => x.value));
+
   const troops: Record<string, Omit<Regiment, "name" | "count">> = {};
   for (const [file, text] of Object.entries(raw.troops)) {
     const r = parseDataFile(file, text, TroopsSchema);
@@ -48,12 +52,14 @@ export function buildRoster(raw: RawFiles): Roster {
     else errors.push(r.error);
   }
   for (const a of armies) for (const r of a.regiments) troops[`${a.id}/${r.name}`] = r;
-  const battles = assemble(read<BattleFile>(raw.battles, BattleFileSchema as z.ZodType<BattleFile>), (b) => setUp(b, generals, troops)).sort((a, b) => a.year - b.year);
-  return { warriors, generals, armies, battles, errors };
+  const battles = assemble(read<BattleFile>(raw.battles, BattleFileSchema as z.ZodType<BattleFile>), (b) => setUp(b, generals, troops, maps)).sort((a, b) => a.year - b.year);
+  return { warriors, generals, armies, battles, maps, errors };
 }
 
-function setUp(b: BattleFile, generals: General[], troops: Record<string, Omit<Regiment, "name" | "count">>): HistoricalBattle | string[] {
+function setUp(b: BattleFile, generals: General[], troops: Record<string, Omit<Regiment, "name" | "count">>, maps: Battlefield[]): HistoricalBattle | string[] {
   const problems: string[] = [];
+  const field = b.map ? maps.find((m) => m.id === b.map)?.field : b.field;
+  if (!field) problems.push(`map: no usable file data/maps/${b.map}.json`);
   const made = b.sides.map((s, i) => {
     const at = `sides.${i}`, general = generals.find((g) => g.id === s.general);
     if (!general) problems.push(`${at}.general: no usable file data/generals/${s.general}.json`);
@@ -80,6 +86,6 @@ function setUp(b: BattleFile, generals: General[], troops: Record<string, Omit<R
     if (who.some((w) => w > b.sides[of].regiments.length)) problems.push(`record.facts: "${f.text}" names a regiment that doesn't exist`);
   }
   if (problems.length) return problems;
-  const { sides: _, ...rest } = b;
-  return { ...rest, armies: [made[0].army, made[1].army], real: [made[0].plan, made[1].plan] };
+  const { sides: _, map: __, ...rest } = b;
+  return { ...rest, field: field!, armies: [made[0].army, made[1].army], real: [made[0].plan, made[1].plan] };
 }

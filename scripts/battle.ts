@@ -1,11 +1,8 @@
 // Headless test battles. Usage: npx tsx scripts/battle.ts <army-id> <army-id> [runs] [--log] [--no-plans] [--field=plain|hill|river|woods|mixed|random] [--map=<id in data/maps>]
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { BattlefieldSchema } from "../src/data/mapSchema";
 import { simulateBattle } from "../src/sim/battle";
 import { planned, runBattles } from "../src/sim/battleBatch";
 import type { FieldChoice } from "../src/sim/field";
-import { findArmy } from "./data";
+import { findArmy, roster } from "./data";
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const showLog = process.argv.includes("--log");
@@ -17,7 +14,8 @@ if (!idA || !idB) {
 const a = findArmy(idA), b = findArmy(idB);
 const ground = (process.argv.find((x) => x.startsWith("--field="))?.slice(8) ?? "plain") as FieldChoice;
 const mapId = process.argv.find((x) => x.startsWith("--map="))?.slice(6);
-const field = mapId ? BattlefieldSchema.parse(JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "maps", `${mapId}.json`), "utf8"))).field : null;
+const field = mapId ? roster.maps.find((m) => m.id === mapId)?.field : null;
+if (field === undefined) throw new Error(`No usable map "${mapId}". Try: ${roster.maps.map((m) => m.id).join(", ")}`);
 // Both generals follow their built-in plans unless you ask for --no-plans.
 const setup = process.argv.includes("--no-plans") ? undefined : planned(a, b, field ?? ground, 4242);
 if (showLog) {

@@ -6,13 +6,7 @@
   "place": "Cemetery Ridge, Gettysburg",
   "aliases": [ "Gettysburg", "Pickett", "Cemetery", "Angle" ],
   "blurb": "Longstreet is ordered to send 12,500 men across open fields at the middle of Hancock's line. He thinks it can't be done.",
-  "field": {
-    "name": "The low ridge",
-    "features": [
-      { "kind": "hill", "name": "the low ridge", "x": 0, "z": -190, "r": 260, "h": 14 },
-      { "kind": "wood", "name": "the copse", "x": 30, "z": -160, "r": 16 }
-    ]
-  },
+  "map": "picketts-charge",
   "sides": [
     {
       "general": "winfield-hancock",
@@ -38,18 +32,18 @@
           {
             "units": [ 5, 4, 1, 2, 3 ],
             "right": 0,
-            "forward": -180,
+            "forward": -240,
             "why": "Stay behind the wall and hold your fire until I say.",
-            "steps": [ { "when": "start", "do": "hold", "right": 0, "forward": -155, "note": "wait for it" } ]
+            "steps": [ { "when": "start", "do": "hold", "right": 0, "forward": -225, "note": "wait for it" } ]
           },
-          { "units": [ 9 ], "right": 0, "forward": -200, "why": "Guns between the brigades.", "steps": [ { "when": "start", "do": "hold" } ] },
+          { "units": [ 9 ], "right": 0, "forward": -245, "why": "Guns between the brigades.", "steps": [ { "when": "start", "do": "hold" } ] },
           {
             "units": [ 7 ],
             "right": -290,
-            "forward": -190,
+            "forward": -240,
             "why": "The Vermonters are past the end of their line.",
             "steps": [
-              { "when": "start", "do": "hold", "right": -290, "forward": -150 },
+              { "when": "start", "do": "hold", "right": -290, "forward": -225 },
               { "when": "battle_joined", "do": "move", "right": -240, "forward": -60, "note": "Stannard, swing out and fire along their line" },
               { "when": "arrived", "do": "attack" }
             ]
@@ -62,11 +56,11 @@
             "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 200, "do": "attack" } ]
           },
           { "units": [ 10 ], "right": -420, "forward": -200, "why": "McGilvery rakes them from the left.", "steps": [ { "when": "start", "do": "hold" } ] },
-          { "units": [ 11 ], "right": 420, "forward": -200, "why": "And Osborn from the right.", "steps": [ { "when": "start", "do": "hold" } ] },
+          { "units": [ 11 ], "right": 335, "forward": -385, "why": "And Osborn from the right.", "steps": [ { "when": "start", "do": "hold" } ] },
           {
             "units": [ 8 ],
             "right": 0,
-            "forward": -300,
+            "forward": -340,
             "why": "Reserves close enough to plug a hole.",
             "steps": [ { "when": "start", "do": "hold" }, { "when": "lines_locked", "do": "attack", "note": "into the gap!" } ]
           }
@@ -150,5 +144,5 @@
   },
   "confidence": "high",
   "sources": [ "https://en.wikipedia.org/wiki/Pickett's_Charge", "https://encyclopediavirginia.org/entries/numbers-at-picketts-charge/" ],
-  "notes": "Union brigade sizes are estimates of what was left after the second day. Losses count killed and wounded only: about 5,100 of the 12,500 to 13,000 Confederates, plus many of those listed as captured. The stone wall isn't in the simulator yet, so the defenders are easier to hurt than they should be."
+  "notes": "Union brigade sizes are estimates of what was left after the second day. Losses count killed and wounded only: about 5,100 of the 12,500 to 13,000 Confederates, plus many of those listed as captured. The stone wall isn't in the simulator yet, so the defenders are easier to hurt than they should be. Fought on the measured map in data/maps, with the Union line placed on the real wall."
 }

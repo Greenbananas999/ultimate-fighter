@@ -36,7 +36,7 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Beaten ancient armies lose far too few men: about 6% dead at Cannae against 55 to 80% in the sources. Being surrounded, and the pursuit, should kill far more. Most musket battles are too bloody.
 - [ ] Monmouth was a draw, but the simulator always names a winner.
 - [ ] Run `npm run lab` and train the generals again after any change to the battle rules, then save the habits that hold up.
-- [ ] Use the measured maps (`data/maps/`) for the battles that have one.
+- [ ] Only Cannae, Issus and Pickett's Charge use measured maps so far. Make maps for the other 13 battles (`/add-map`), then name them with `"map"` in the battle file.
 - [ ] More battles for the generals who only have one (Genghis Khan, Hancock, Scipio, Pompey): with one battle training can only copy, not learn.
 - [ ] The AI coach has only been tried with a stand-in, never with real Claude answers.
 

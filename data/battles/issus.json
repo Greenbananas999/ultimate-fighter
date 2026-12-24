@@ -6,13 +6,7 @@
   "place": "Pinarus river, southern Turkey",
   "aliases": [ "Issus", "Pinarus" ],
   "blurb": "Darius holds a river bank on a narrow coastal plain. Alexander breaks the Persian left and rides for the king himself.",
-  "field": {
-    "name": "The coastal plain",
-    "features": [
-      { "kind": "river", "name": "the Pinarus", "run": "across", "at": 0, "bend": 16, "phase": 0, "width": 28, "fords": [ -300, -120, 40, 220 ] },
-      { "kind": "hill", "name": "the foothills", "x": -520, "z": 40, "r": 130, "h": 20 }
-    ]
-  },
+  "map": "issus",
   "sides": [
     {
       "general": "alexander-the-great",
@@ -125,14 +119,14 @@
             "right": 60,
             "forward": -150,
             "why": "The hired Greeks are my best foot, so they face the phalanx.",
-            "steps": [ { "when": "start", "do": "hold", "right": 60, "forward": -55 }, { "when": "enemy_near", "value": 50, "do": "attack" } ]
+            "steps": [ { "when": "start", "do": "hold", "right": 60, "forward": -125 }, { "when": "enemy_near", "value": 50, "do": "attack" } ]
           },
           {
             "units": [ 6, 5 ],
             "right": -210,
             "forward": -150,
             "why": "They hold the bank up to the hills.",
-            "steps": [ { "when": "start", "do": "hold", "right": -210, "forward": -55 } ]
+            "steps": [ { "when": "start", "do": "hold", "right": -210, "forward": -125 } ]
           },
           {
             "units": [ 8 ],
@@ -170,5 +164,5 @@
   },
   "confidence": "medium",
   "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Issus" ],
-  "notes": "Darius's army is set at 64,000, between Delbrück's 25,000 and the 100,000 or more often given. The sea on Alexander's left can't be drawn yet, so that flank is more open than it was. Persian losses of 20,000 to 40,000 are ancient guesses."
+  "notes": "Darius's army is set at 64,000, between Delbrück's 25,000 and the 100,000 or more often given. The sea on Alexander's left can't be drawn yet, so that flank is more open than it was. Persian losses of 20,000 to 40,000 are ancient guesses. Fought on the measured map in data/maps, where the Persians hold the north bank of the Payas."
 }
