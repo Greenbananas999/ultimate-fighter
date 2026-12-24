@@ -41,6 +41,12 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] More battles for the generals who only have one (Genghis Khan, Hancock, Scipio, Pompey): with one battle training can only copy, not learn.
 - [ ] The AI coach has only been tried with a stand-in, never with real Claude answers.
 
+## Firefights (WWII and later)
+- [ ] Brécourt Manor doesn't come out right: Winters' plan won 5 of 60 (a straight charge 2 of 60), but the real attack worked. A small picked force that surprises scattered defenders is too weak in the model.
+- [ ] Attacking a full company that is dug in nearly always fails. True to the hedgerows without support, so mortars, bazookas and tanks come next.
+- [ ] Then modern Iraq: houses, body armour, night sights.
+- [ ] More companies: British, Soviet, paratroopers. Only Normandy-style ground so far.
+
 ## Real battlefields
 - [ ] Walls, fences and weather are stored in each map file (`walls`, `sky`) but not used yet: the battle engine has to learn them first.
 - [ ] Standing orders don't look at rivers before placing troops, so on Stirling Bridge some regiments start in the water. AI generals are told where the river runs.

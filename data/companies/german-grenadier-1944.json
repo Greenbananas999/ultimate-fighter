@@ -1,0 +1,83 @@
+{
+  "id": "german-grenadier-1944",
+  "name": "German Grenadier Company",
+  "nation": "Germany",
+  "era": "Normandy, 1944",
+  "blurb": "Small 9-man squads built around one fast-firing MG 42. The riflemen, with bolt-action Kar98ks, are there to protect and feed it.",
+  "captain": {
+    "name": "Oblt. Karl Brenner",
+    "leadership": 70,
+    "tactics": 70,
+    "character": "Patient and hard to surprise. Lets the machine guns do the work from good cover, keeps a platoon back and counterattacks as soon as the enemy tires.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "Let them come into the open.",
+      "The machine guns go in the corners.",
+      "Hold your fire until I say.",
+      "They have more rifles. We have better ground.",
+      "One platoon stays in my hand.",
+      "Hit back before they dig in.",
+      "Watch the hedges on the side.",
+      "We can't waste a single belt."
+    ]
+  },
+  "stats": { "training": 70, "nerve": 67, "fieldcraft": 68 },
+  "guns": {
+    "kar98k": { "name": "Kar98k rifle", "kind": "rifle", "range": 500, "perMinute": 6, "burst": 1, "accuracy": 54, "pinning": 18, "ammo": 60 },
+    "mg42": { "name": "MG 42 (bipod)", "kind": "auto", "range": 800, "perMinute": 13, "burst": 9, "accuracy": 60, "pinning": 90, "ammo": 1150 },
+    "mg42-tripod": { "name": "MG 42 (tripod)", "kind": "mg", "range": 2000, "perMinute": 15, "burst": 10, "accuracy": 64, "pinning": 100, "ammo": 2000 },
+    "mp40": { "name": "MP 40", "kind": "smg", "range": 100, "perMinute": 9, "burst": 4, "accuracy": 26, "pinning": 24, "ammo": 192 },
+    "pistol": { "name": "P38 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "mp40", "team": 1, "leader": true },
+      { "role": "Deputy", "gun": "kar98k", "team": 1 },
+      { "role": "Machine gunner", "gun": "mg42", "team": 0 },
+      { "role": "Assistant machine gunner", "gun": "pistol", "team": 0 },
+      { "role": "Rifleman", "gun": "kar98k", "count": 1, "team": 0 },
+      { "role": "Rifleman", "gun": "kar98k", "count": 4, "team": 1 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "mp40", "leader": true },
+      { "role": "Messenger", "gun": "kar98k", "count": 2 },
+      { "role": "Stretcher bearer", "gun": "pistol", "team": 0, "grenades": 0 }
+    ],
+    "machine-gun": [
+      { "role": "Gun leader", "gun": "mp40", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "mg42-tripod", "team": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0 },
+      { "role": "Rifleman", "gun": "kar98k", "count": 3, "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "mp40", "leader": true },
+      { "role": "Section leader", "gun": "mp40", "team": 0 },
+      { "role": "Messenger", "gun": "kar98k", "count": 3 }
+    ]
+  },
+  "units": [
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "1st Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" }
+  ],
+  "look": { "cloth": "#5d6a5a", "trousers": "#59615a", "helmet": "#3f463f", "gear": "#2b2824" },
+  "confidence": "medium",
+  "sources": [
+    "https://battleorder.org/1944-schutzenkompanie",
+    "https://en.wikipedia.org/wiki/MG_42",
+    "https://lonesentry.com/normandy_lessons/index.html"
+  ],
+  "notes": "Squads and the two heavy machine gun teams follow the May 1944 company tables, and the 1,150 rounds per squad machine gun is from the same source. A full company had 142 men; drivers, horse leaders, radio operators and the baggage train are left out, so 110 take the field, and Panzerfausts wait for heavy weapons. Lieutenant Brenner is invented. Rates of fire are what men plausibly kept up in a fight. Other ammunition loads, accuracy, pinning and the three company scores are judgement, not sourced figures."
+}

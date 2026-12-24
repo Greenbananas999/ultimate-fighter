@@ -379,3 +379,17 @@ body.battle-mode::before { display: none; }
 .map-facts li { font-size: 12px; overflow-wrap: anywhere; }
 .map-facts a { color: var(--green); }
 .map-maker { margin-bottom: 18px; }
+/* ── Firefight (modern squads) ── */
+.fire-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+.fire-map .f-hedge { stroke: #3f9a55; stroke-width: 5; stroke-linecap: round; }
+.fire-map .f-wall { stroke: #b9b2a2; stroke-width: 4; }
+.fire-map .f-ditch { stroke: #a5793f; stroke-width: 4; stroke-dasharray: 8 4; }
+.fire-map .p-group line { stroke-width: 3.5; }
+.fire-map .p-group rect { opacity: .8; }
+.fire-map .p-num { font-size: 13px; }
+.fire-map .p-no { stroke-width: 2; }
+.fs-pinned .reg-state, .fs-rallying .reg-state { color: var(--amber); }
+.fs-rushing .reg-state, .fs-firing .reg-state { color: #fff; }
+.fs-fallingBack { border-color: var(--red); } .fs-fallingBack .reg-state { color: var(--red); }
+.fs-out { opacity: .4; }
+@media (max-width: 760px) { .fire-cards { grid-template-columns: 1fr; } }

@@ -1,4 +1,4 @@
-// Validate the data files: warriors, generals, armies, troops, historical battles and maps. Usage: npm run validate [file ...]
+// Validate the data files: warriors, generals, armies, troops, historical battles, maps and companies. Usage: npm run validate [file ...]
 import { fileNames, roster } from "./data";
 
 const args = process.argv.slice(2).map((f) => f.replaceAll("\\", "/").replace(/^\.\//, ""));

@@ -1,6 +1,8 @@
 // Reads the data files for the command-line scripts, the same way the app does.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { CompanySchema } from "../src/data/companies";
+import { checkIdMatchesFile, parseDataFile } from "../src/data/parse";
 import { buildRoster, type RawFiles } from "../src/data/roster";
 import type { Army } from "../src/data/schemas";
 
@@ -13,8 +15,14 @@ const raw: RawFiles = {
   warriors: folder("warriors"), generals: folder("generals"), armies: folder("armies"), battles: folder("battles"), maps: folder("maps"),
   troops: { "data/troops.json": readFileSync(join(root, "troops.json"), "utf8") },
 };
-export const fileNames = Object.values(raw).flatMap((f) => Object.keys(f));
+const companies = folder("companies"); // modern firefights have their own loader in the app
+export const fileNames = [...Object.values(raw), companies].flatMap((f) => Object.keys(f));
 export const roster = buildRoster(raw);
+for (const [file, text] of Object.entries(companies)) {
+  const r = parseDataFile(file, text, CompanySchema);
+  const problems = r.ok ? [checkIdMatchesFile(file, r.value.id)].filter((p) => p !== null) : r.error.problems;
+  if (problems.length) roster.errors.push({ file, problems });
+}
 
 export function findArmy(id: string): Army {
   const army = roster.armies.find((a) => a.id === id);

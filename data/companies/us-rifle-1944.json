@@ -1,0 +1,87 @@
+{
+  "id": "us-rifle-1944",
+  "name": "US Rifle Company",
+  "nation": "United States",
+  "era": "Normandy, 1944",
+  "blurb": "Big 12-man squads where almost everyone has a semi-automatic M1 rifle, with one BAR for automatic fire.",
+  "captain": {
+    "name": "Capt. Walter Hayes",
+    "leadership": 68,
+    "tactics": 68,
+    "character": "Methodical and stubborn. Builds a base of fire first, takes one hedgerow at a time and always looks for a way around the side.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "One hedgerow at a time.",
+      "Get those thirties up on the bank.",
+      "They'll have a gun in every corner.",
+      "Nobody bunches up at the gate.",
+      "Keep their heads down and we can move.",
+      "I don't like how quiet it is.",
+      "Third platoon stays back until I call.",
+      "There's always a way around."
+    ]
+  },
+  "stats": { "training": 57, "nerve": 63, "fieldcraft": 50 },
+  "guns": {
+    "m1": { "name": "M1 rifle", "kind": "rifle", "range": 457, "perMinute": 8, "burst": 1, "accuracy": 50, "pinning": 20, "ammo": 136 },
+    "bar": { "name": "BAR", "kind": "auto", "range": 500, "perMinute": 9, "burst": 4, "accuracy": 45, "pinning": 60, "ammo": 640 },
+    "m1919": { "name": "M1919A4 machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 48, "pinning": 85, "ammo": 1500 },
+    "carbine": { "name": "M1 carbine", "kind": "carbine", "range": 250, "perMinute": 8, "burst": 1, "accuracy": 40, "pinning": 14, "ammo": 90 },
+    "pistol": { "name": "M1911A1 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "m1", "team": 1, "leader": true },
+      { "role": "Assistant squad leader", "gun": "m1", "team": 0 },
+      { "role": "Automatic rifleman", "gun": "bar", "team": 0 },
+      { "role": "Assistant automatic rifleman", "gun": "m1", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "m1", "team": 0 },
+      { "role": "Rifle grenadier", "gun": "m1", "count": 2, "team": 1 },
+      { "role": "Scout", "gun": "m1", "count": 2, "team": 1 },
+      { "role": "Rifleman", "gun": "m1", "count": 3, "team": 1 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "carbine", "leader": true },
+      { "role": "Platoon sergeant", "gun": "m1", "team": 0 },
+      { "role": "Platoon guide", "gun": "m1", "team": 0 },
+      { "role": "Messenger", "gun": "m1", "count": 2 }
+    ],
+    "machine-gun": [
+      { "role": "Squad leader", "gun": "m1", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "m1919", "team": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "count": 2, "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "carbine", "leader": true },
+      { "role": "First sergeant", "gun": "carbine", "team": 0 },
+      { "role": "Messenger", "gun": "m1", "count": 3 }
+    ]
+  },
+  "units": [
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "1st Machine Gun Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd Machine Gun Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" }
+  ],
+  "look": { "cloth": "#7a7350", "trousers": "#6b6a45", "helmet": "#4a5033", "gear": "#a89a6c" },
+  "confidence": "medium",
+  "sources": [
+    "https://www.battleorder.org/post/usa-rifleco-1944",
+    "https://en.wikipedia.org/wiki/M1_rifle",
+    "https://man.fas.org/dod-101/sys/land/m1918.htm",
+    "https://lonesentry.com/normandy_lessons/index.html"
+  ],
+  "notes": "Squads, platoon headquarters and machine gun squads follow the February 1944 tables of organization. A full company had 193 men; the 60 mm mortars, bazookas and most of company headquarters are left out until heavy weapons are added, so 138 take the field. Captain Hayes is invented. Rates of fire are what men plausibly kept up in a fight, not what the guns could do. Ammunition loads, accuracy, pinning and the three company scores are judgement, not sourced figures."
+}

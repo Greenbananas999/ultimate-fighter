@@ -94,6 +94,14 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - In the terminal: `npm run lab` marks every battle, `npm run lab -- cannae 20` looks at one, `npm run lab -- train hannibal-barca` trains one general (`all` for everyone, `--save` to keep it).
 - **Where it stands:** with the real orders the right side usually wins 10 of the 15 battles that had a winner. Issus, Cannae, Pharsalus, Munda and Pickett's Charge come out wrong. (Before retreats, walls and weather it was 12: Issus and Munda have slipped.) Ancient losers die in far too small numbers, and most musket battles are too bloody. The generals ship untrained, because better battle rules will change what they learn.
 
+**Firefights — WWII rifle companies, squad by squad**
+- Main menu → Firefight: a US rifle company (138 men) against a German grenadier company (110) in the Normandy hedgerows, or one platoon a side. Choose who is dug in, or have both attack.
+- The unit is the squad, split into two teams that take turns to shoot and move. Every man is simulated and drawn, with his own weapon and ammunition, and he runs, kneels, lies down, gets pinned, is hit or gives up.
+- Six rules drive it (`src/sim/modern/`): cover, pinning, fire and move, machine guns, falling back and rallying, and spotting. Their numbers are the `FIRE` section of `src/sim/balance.ts`.
+- Each captain makes a plan first, by AI if it's set up, or a built-in one. The battle plans screen shows it on a map. The captains are invented men; squad sizes and weapons follow the 1944 tables, and the skill scores are judgement (see `notes` in `data/companies/`).
+- Command line: `npx tsx scripts/firefight.ts us-rifle-1944 german-grenadier-1944 [runs] [--holds=nobody|a|b] [--platoon] [--log]`.
+- Known gap: `npx tsx scripts/brecourt.ts` replays the Brécourt Manor assault, and the paratroopers win far less often than their real success suggests.
+
 **Battle rhythm — how men really fought**
 - Hand-to-hand fighting comes in bursts. Two lines clash, then draw apart a few metres to catch their breath, throw javelins and shout, then go in again. Within the front ranks only about a third of the men press forward at any moment; the rest guard themselves.
 - Every regiment tires: running, fighting and climbing wear it out, standing still brings some of it back. Tired men fight worse and break sooner. The blue bar on each card shows the energy left.

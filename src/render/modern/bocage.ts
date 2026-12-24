@@ -1,0 +1,91 @@
+/** Draws the hedgerows, stone walls and ditches of a firefight field. Looks only. */
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { CoverLine, FireField } from "../../sim/modern/ground";
+import { seeded } from "../battleWorld";
+import { groundHeight } from "../terrain";
+
+const length = (l: CoverLine) => Math.hypot(l.bx - l.ax, l.bz - l.az);
+
+/** A long low shape following a line: cross-section points are [sideways, up]. */
+function ridge(l: CoverLine, section: [number, number][], hex: string, rand: () => number, rough = 0.12): THREE.BufferGeometry {
+  const len = length(l), n = Math.max(1, Math.round(len / 3)), ux = (l.bx - l.ax) / len, uz = (l.bz - l.az) / len, pos: number[] = [], col: number[] = [], c = new THREE.Color();
+  const rings = Array.from({ length: n + 1 }, (_, i) => {
+    const x = l.ax + ux * (len * i) / n, z = l.az + uz * (len * i) / n, y = groundHeight(x, z);
+    return section.map(([s, h]) => [x - uz * s + (rand() - 0.5) * rough, y + h * (1 + (rand() - 0.5) * rough * 2), z + ux * s + (rand() - 0.5) * rough]);
+  });
+  const face = (p: number[], q: number[], r: number[]) => {
+    pos.push(...p, ...q, ...r);
+    c.set(hex).multiplyScalar(0.85 + rand() * 0.3);
+    for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b);
+  };
+  for (let i = 0; i < n; i++)
+    for (let k = 1; k < section.length; k++) {
+      face(rings[i][k - 1], rings[i][k], rings[i + 1][k]);
+      face(rings[i][k - 1], rings[i + 1][k], rings[i + 1][k - 1]);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+export function buildBocage(field: FireField): THREE.Object3D {
+  const group = new THREE.Group(), rand = seeded(1944), solid: THREE.BufferGeometry[] = [];
+  const hedges = field.lines.filter((l) => l.style === "hedge" && length(l) > 1);
+  for (const l of field.lines) {
+    if (length(l) < 1) continue;
+    if (l.style === "hedge") solid.push(ridge(l, [[-1.15, -0.1], [-0.7, 0.75], [0.7, 0.75], [1.15, -0.1]], "#6f6440", rand));
+    else if (l.style === "wall") solid.push(ridge(l, [[-0.32, -0.1], [-0.26, 1.05], [0.26, 1.05], [0.32, -0.1]], "#a39c8c", rand, 0.07));
+    else solid.push(ridge(l, [[-1.7, 0], [-1, 0.28], [-0.7, 0.05], [0.7, 0.05], [1, 0.28], [1.7, 0]], "#5e5235", rand, 0.08));
+  }
+  if (solid.length) {
+    const mesh = new THREE.Mesh(mergeGeometries(solid)!, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  // Leaves: rough blobs along the top of each bank, with a proper tree every so often.
+  const blob = new THREE.IcosahedronGeometry(1, 1), p = blob.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const k = 0.82 + 0.36 * Math.abs(Math.sin(p.getX(i) * 7.1 + p.getY(i) * 5.3 + p.getZ(i) * 9.7));
+    p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k);
+  }
+  blob.computeVertexNormals();
+  const spots: { x: number; y: number; z: number; r: number; h: number; tone: number }[] = [], trunks: { x: number; z: number; h: number }[] = [];
+  for (const l of hedges) {
+    const len = length(l);
+    for (let d = 0.4; d < len; d += 0.95 + rand() * 0.5) {
+      const x = l.ax + ((l.bx - l.ax) * d) / len + (rand() - 0.5) * 0.5, z = l.az + ((l.bz - l.az) * d) / len + (rand() - 0.5) * 0.5, y = groundHeight(x, z);
+      spots.push({ x, y: y + 1.15 + rand() * 0.35, z, r: 0.75 + rand() * 0.35, h: 0.7 + rand() * 0.6, tone: rand() });
+      if (rand() < 0.045) {
+        const h = 5 + rand() * 3.5;
+        trunks.push({ x, z, h });
+        for (let k = 0; k < 6; k++) spots.push({ x: x + (rand() - 0.5) * 3.4, y: y + h + (rand() - 0.4) * 2.4, z: z + (rand() - 0.5) * 3.4, r: 1.5 + rand() * 0.8, h: 1.3 + rand() * 0.6, tone: rand() });
+      }
+    }
+  }
+  const leaves = new THREE.InstancedMesh(blob, new THREE.MeshLambertMaterial({ color: "#ffffff" }), Math.max(1, spots.length)), o = new THREE.Object3D(), tint = new THREE.Color();
+  spots.forEach((s, i) => {
+    o.position.set(s.x, s.y, s.z);
+    o.rotation.set(0, s.tone * 40, 0);
+    o.scale.set(s.r, s.h, s.r);
+    o.updateMatrix();
+    leaves.setMatrixAt(i, o.matrix);
+    leaves.setColorAt(i, tint.setHSL(0.25 + s.tone * 0.05, 0.36, 0.2 + ((s.tone * 7) % 1) * 0.09));
+  });
+  leaves.castShadow = leaves.receiveShadow = true;
+  leaves.frustumCulled = false;
+  const wood = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.3, 1, 6).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: "#54432f" }), Math.max(1, trunks.length));
+  trunks.forEach((t, i) => {
+    o.position.set(t.x, groundHeight(t.x, t.z), t.z);
+    o.rotation.set(0, 0, 0);
+    o.scale.set(1, t.h, 1);
+    o.updateMatrix();
+    wood.setMatrixAt(i, o.matrix);
+  });
+  wood.castShadow = true;
+  wood.frustumCulled = false;
+  group.add(leaves, wood);
+  return group;
+}
