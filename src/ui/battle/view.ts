@@ -11,6 +11,7 @@ const STATE_LABEL: Record<RegState, string> = {
   idle: "HOLDING", moving: "ADVANCING", charging: "CHARGING!", engaged: "ENGAGED", shooting: "SHOOTING",
   routing: "ROUTING", destroyed: "DESTROYED", fled: "FLED", square: "IN SQUARE",
 };
+const SPEEDS = [0, 1, 2, 4, 8, 16];
 const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 /** Full-screen 3D battle with HUD. Returns a cleanup function. */
@@ -30,7 +31,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
   let speed = 1;
   let time = 0;
 
-  const speedBtns = [0, 1, 2, 4, 8].map((s) => {
+  const speedBtns = SPEEDS.map((s) => {
     const btn = el("button", { class: s === 1 ? "on" : "" }, s === 0 ? "❚❚" : `${s}×`);
     btn.addEventListener("click", () => {
       speed = s;
@@ -78,13 +79,15 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
   });
 
   // Regiment cards (one per regiment, updated each frame).
-  const cards = result.regiments.map((r) => {
+  const records = [...a.regiments, ...b.regiments].map((r) => r.combat?.record);
+  const cards = result.regiments.map((r, i) => {
     const morale = el("div", { class: "fill" });
+    const wind = el("div", { class: "fill wind" });
     const men = el("span", { class: "reg-men" });
     const state = el("span", { class: "reg-state" });
-    const card = el("div", { class: "reg-card", title: `Click to follow this regiment\nWalk ${r.speed.toFixed(1)} m/s · turning ${r.formation.turning} · flexibility ${r.formation.flexibility} · cohesion ${r.formation.cohesion}` }, el("div", { class: "reg-top" }, el("strong", {}, `${r.isGeneral ? "★ " : ""}${r.name}`), state), el("div", { class: "bar thin" }, morale), men);
+    const card = el("div", { class: "reg-card", title: `Click to follow this regiment\nWalk ${r.speed.toFixed(1)} m/s · turning ${r.formation.turning} · flexibility ${r.formation.flexibility} · cohesion ${r.formation.cohesion}\nStamina ${r.combat.stamina} · aggression ${r.combat.aggression} · relief ${r.combat.relief} · grit ${r.combat.grit}${records[i] ? `\n${records[i]}` : ""}` }, el("div", { class: "reg-top" }, el("strong", {}, `${r.isGeneral ? "★ " : ""}${r.name}`), state), el("div", { class: "bar thin" }, morale), el("div", { class: "bar thin wind-bar" }, wind), men);
     panels[r.side].append(card);
-    return { card, morale, men, state };
+    return { card, morale, wind, men, state };
   });
   cards.forEach((c, i) => {
     c.card.addEventListener("click", () => scene.watch(i));
@@ -107,7 +110,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
       panels[0],
       panels[1],
       caption,
-      el("p", { class: "hud-hint" }, "DRAG TO ROTATE · RIGHT-DRAG TO PAN · SCROLL TO ZOOM · CLICK A REGIMENT CARD TO FOLLOW IT · SPACE TO PAUSE"),
+      el("p", { class: "hud-hint" }, "DRAG TO ROTATE · RIGHT-DRAG TO PAN · SCROLL TO ZOOM · CLICK A REGIMENT CARD TO FOLLOW IT · TOP BAR = MORALE, BLUE BAR = ENERGY LEFT · SPACE TO PAUSE"),
       endBox,
     ),
   );
@@ -120,7 +123,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
     if (e.code !== "Space" || closePlans) return;
     e.preventDefault();
     if (speed > 0) resumeSpeed = speed;
-    speedBtns[[0, 1, 2, 4, 8].indexOf(speed > 0 ? 0 : resumeSpeed)].click();
+    speedBtns[SPEEDS.indexOf(speed > 0 ? 0 : resumeSpeed)].click();
   };
   window.addEventListener("keydown", onKey);
   let last = performance.now();
@@ -145,8 +148,8 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
       el("h2", {}, "BATTLE OVER"),
       el("div", { class: `banner ${w === 1 ? "amber" : "green"}`, style: w === null ? "" : `color:${SIDE_COLORS[w]}` }, title),
       el("p", {}, `${fmtTime(result.duration)} of fighting · seed ${result.seed}`),
-      el("p", {}, `${a.general.name}: ${result.casualties[0].toLocaleString()} of ${result.starting[0].toLocaleString()} lost · ${result.routed[0]} regiments routed${result.generalFell[0] ? " · general lost" : ""}`),
-      el("p", {}, `${b.general.name}: ${result.casualties[1].toLocaleString()} of ${result.starting[1].toLocaleString()} lost · ${result.routed[1]} regiments routed${result.generalFell[1] ? " · general lost" : ""}`),
+      el("p", {}, `${a.general.name}: ${result.casualties[0].toLocaleString()} of ${result.starting[0].toLocaleString()} out of action (${result.dead[0].toLocaleString()} dead) · ${result.routed[0]} regiments routed${result.generalFell[0] ? " · general lost" : ""}`),
+      el("p", {}, `${b.general.name}: ${result.casualties[1].toLocaleString()} of ${result.starting[1].toLocaleString()} out of action (${result.dead[1].toLocaleString()} dead) · ${result.routed[1]} regiments routed${result.generalFell[1] ? " · general lost" : ""}`),
       el("div", { class: "end-plans" }, planCard(0), planCard(1)),
       el("div", { class: "actions" }, btn("☰ BATTLE PLANS", () => plansBtn.click()), btn("↺ WATCH AGAIN", () => restart.click()), btn("⚔ SAME PLANS, NEW LUCK", () => { cleanup(); go.again(); }), btn("✎ NEW PLANS", () => { cleanup(); go.replan(); }), btn("◀ ARMY SELECT", () => { cleanup(); go.back(); })),
     );
@@ -184,8 +187,9 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
         const c = cards[i];
         c.morale.style.width = `${Math.max(0, Math.min(100, s.morale))}%`;
         c.morale.style.background = s.morale > 50 ? "var(--green)" : s.morale > 25 ? "var(--amber)" : "var(--red)";
+        c.wind.style.width = `${(1 - s.tired) * 100}%`;
         c.men.textContent = `${Math.round(s.alive).toLocaleString()} / ${r.start.toLocaleString()}`;
-        c.state.textContent = s.reform > 0 ? "CHANGING FRONT" : s.disorder > 0.35 && s.state !== "routing" && s.state !== "destroyed" && s.state !== "fled" ? "DISORDERED" : STATE_LABEL[s.state];
+        c.state.textContent = s.reform > 0 ? "CHANGING FRONT" : s.disorder > 0.35 && s.state !== "routing" && s.state !== "destroyed" && s.state !== "fled" ? "DISORDERED" : s.state === "engaged" && s.phase === 2 ? "CATCHING BREATH" : STATE_LABEL[s.state];
         c.card.className = `reg-card st-${s.state}`;
       });
       [0, 1].forEach((s) => {

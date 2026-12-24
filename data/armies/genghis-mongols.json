@@ -45,7 +45,8 @@
         "damage": 40,
         "ammo": 20
       },
-      "formation": { "turning": 95, "flexibility": 92, "cohesion": 92 }
+      "formation": { "turning": 95, "flexibility": 92, "cohesion": 92 },
+      "combat": { "stamina": 92, "aggression": 78, "relief": 85, "grit": 92, "basis": "army", "record": "The Khan's own guard, picked men. Mongol riders had 3 to 5 horses each, so fresh mounts were always at hand." }
     },
     {
       "type": "cavalry",
@@ -61,7 +62,8 @@
         "damage": 30,
         "ammo": 6
       },
-      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 }
+      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 },
+      "combat": { "stamina": 86, "aggression": 82, "relief": 75, "grit": 80, "basis": "army", "record": "Kept back until the arrows had done their work. Fresh horses for the charge." }
     },
     {
       "type": "cavalry",
@@ -77,7 +79,8 @@
         "damage": 30,
         "ammo": 6
       },
-      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 }
+      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 },
+      "combat": { "stamina": 86, "aggression": 82, "relief": 75, "grit": 80, "basis": "army", "record": "Kept back until the arrows had done their work. Fresh horses for the charge." }
     },
     {
       "type": "cavalry",
@@ -93,7 +96,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -109,7 +113,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -125,7 +130,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -141,7 +147,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -157,7 +164,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -173,7 +181,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     }
   ],
   "confidence": "medium",
