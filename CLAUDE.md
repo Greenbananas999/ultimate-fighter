@@ -9,6 +9,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - `npx tsx scripts/battle.ts <army> <army> [runs] [--log]` — headless battles with win odds (and a play-by-play with --log)
 - Add `--field=hill|river|woods|mixed` or `--no-plans` to the battle script; `npx tsx scripts/plans.ts [runs] [field]` compares every pair with and without the built-in plans
 - `npm run history` — many battles set beside the historical record (add `-- 16 1/4` to run one quarter of the work)
+- `npm run lab` — fight the historical battles and mark them against the record; `npm run lab -- <battle-id> [runs]` for one; `npm run lab -- train <general-id|all> [runs] [--save]` tunes generals' habits
 - `npm run typecheck` / `npm run build`
 
 ## Rules
@@ -16,6 +17,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - All balance numbers live in `src/sim/balance.ts` with plain-English comments. The owner is not a math person: explain formulas in words.
 - Sims must be deterministic from a seed (`src/sim/rng.ts`). Rendering only replays sim output and never changes outcomes.
 - Every new warrior/army file must pass `npm run validate` and include `confidence`, `sources` and `notes`. Use `/add-warrior` and `/add-army`.
+- Generals live in `data/generals/`; armies and battles name them by id. Real battles are in `data/battles/`, and the stats of troop types shared by them in `data/troops.json`. Don't bend a battle file or the shared numbers to make one battle come out right.
 - The file name must equal the `id` inside it.
 - Bad data files must show a clear error in the UI, never crash the app.
 - Original branding only. Don't use the TV show's name, logos, graphics or audio anywhere in the UI.

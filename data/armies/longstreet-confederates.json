@@ -1,34 +1,7 @@
 {
   "id": "longstreet-confederates",
   "name": "Longstreet's Confederate First Corps",
-  "general": {
-    "name": "James Longstreet",
-    "leadership": 88,
-    "tactics": 82,
-    "style": {
-      "character": "Stubborn, methodical and careful with lives. Won't attack until everything is ready, then hits with everything at once.",
-      "tactics": [
-        "Would rather take good ground and make the enemy attack him (Fredericksburg).",
-        "Waits until the enemy is fully committed, then sends one massive blow into his flank (Second Manassas).",
-        "Stacks brigades several lines deep on a narrow front and drives them through a weak spot (Chickamauga).",
-        "Attacks in waves, one brigade after another along the line (Gettysburg, July 2).",
-        "Heavy skirmish lines through woods to reach the enemy's flank (Wilderness).",
-        "Bombards with massed guns before the assault."
-      ],
-      "signature": "sledgehammer",
-      "musings": [
-        "I won't send them until it's ready.",
-        "Make him come to us, if he will.",
-        "Mass them deep. One blow.",
-        "No fifteen thousand men could take that head-on.",
-        "Where is his flank in the air?"
-      ],
-      "sources": [
-        "https://www.historynet.com/james-longstreet-robert-e-lees-most-valuable-soldier/",
-        "https://en.wikipedia.org/wiki/James_Longstreet"
-      ]
-    }
-  },
+  "general": "james-longstreet",
   "era": "1863 (Battle of Gettysburg, American Civil War)",
   "regiments": [
     {

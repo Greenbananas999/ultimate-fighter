@@ -1,10 +1,8 @@
 // Headless test battles. Usage: npx tsx scripts/battle.ts <army-id> <army-id> [runs] [--log] [--no-plans] [--field=plain|hill|river|woods|mixed|random]
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { ArmySchema } from "../src/data/schemas";
 import { simulateBattle } from "../src/sim/battle";
 import { planned, runBattles } from "../src/sim/battleBatch";
 import type { FieldChoice } from "../src/sim/field";
+import { findArmy } from "./data";
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const showLog = process.argv.includes("--log");
@@ -13,8 +11,7 @@ if (!idA || !idB) {
   console.log("Usage: npx tsx scripts/battle.ts <army-id> <army-id> [runs] [--log]");
   process.exit(1);
 }
-const load = (id: string) => ArmySchema.parse(JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "armies", `${id}.json`), "utf8")));
-const a = load(idA), b = load(idB);
+const a = findArmy(idA), b = findArmy(idB);
 const ground = (process.argv.find((x) => x.startsWith("--field="))?.slice(8) ?? "plain") as FieldChoice;
 // Both generals follow their built-in plans unless you ask for --no-plans.
 const setup = process.argv.includes("--no-plans") ? undefined : planned(a, b, ground, 4242);

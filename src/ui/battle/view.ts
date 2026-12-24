@@ -1,11 +1,13 @@
+import type { HistoricalBattle } from "../../data/history";
 import type { Army } from "../../data/schemas";
 import { simulateBattle, type BattleResult, type RegState } from "../../sim/battle";
 import { BattleScene, regimentAt, SIDE_COLORS } from "../../render/battleScene";
 import { BATTLE_TICK } from "../../sim/balance";
 import type { Field } from "../../sim/field";
 import { el } from "../dom";
-import type { Plans } from "./council";
+import { PLAN_SOURCE, type Plans } from "./council";
 import { showPlans } from "./plans";
+import { compareOne } from "../history/compare";
 
 const STATE_LABEL: Record<RegState, string> = {
   idle: "HOLDING", moving: "ADVANCING", charging: "CHARGING!", engaged: "ENGAGED", shooting: "SHOOTING",
@@ -15,7 +17,7 @@ const SPEEDS = [0, 1, 2, 4, 8, 16];
 const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 /** Full-screen 3D battle with HUD. Returns a cleanup function. */
-export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { field: Field; plans: Plans }, go: { back: () => void; again: () => void; replan: () => void }) {
+export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { field: Field; plans: Plans; history?: HistoricalBattle }, go: { back: () => void; again: () => void; replan: () => void }) {
   const seed = (Math.random() * 2 ** 32) >>> 0;
   const result: BattleResult = simulateBattle(a, b, seed, true, { field: setup.field, plans: [setup.plans[0].plan, setup.plans[1].plan] });
   const armies = [a, b];
@@ -137,8 +139,8 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
     return el("span", { class: "plan-name", title: plan.idea }, `“${plan.name}”`);
   }
   function planCard(side: 0 | 1) {
-    const { plan, ai } = setup.plans[side];
-    return el("div", {}, el("strong", { style: `color:${SIDE_COLORS[side]}` }, `${armies[side].general.name}: “${plan.name}”`), el("p", {}, plan.idea), ai ? null : el("p", { class: "meta" }, "Standing orders, not an AI plan"));
+    const { plan, from } = setup.plans[side];
+    return el("div", {}, el("strong", { style: `color:${SIDE_COLORS[side]}` }, `${armies[side].general.name}: “${plan.name}”`), el("p", {}, plan.idea), from === "ai" ? null : el("p", { class: "meta" }, PLAN_SOURCE[from]));
   }
 
   function showEnd() {
@@ -150,8 +152,9 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
       el("p", {}, `${fmtTime(result.duration)} of fighting · seed ${result.seed}`),
       el("p", {}, `${a.general.name}: ${result.casualties[0].toLocaleString()} of ${result.starting[0].toLocaleString()} out of action (${result.dead[0].toLocaleString()} dead) · ${result.routed[0]} regiments routed${result.generalFell[0] ? " · general lost" : ""}`),
       el("p", {}, `${b.general.name}: ${result.casualties[1].toLocaleString()} of ${result.starting[1].toLocaleString()} out of action (${result.dead[1].toLocaleString()} dead) · ${result.routed[1]} regiments routed${result.generalFell[1] ? " · general lost" : ""}`),
+      ...(setup.history ? [compareOne(setup.history, result)] : []),
       el("div", { class: "end-plans" }, planCard(0), planCard(1)),
-      el("div", { class: "actions" }, btn("☰ BATTLE PLANS", () => plansBtn.click()), btn("↺ WATCH AGAIN", () => restart.click()), btn("⚔ SAME PLANS, NEW LUCK", () => { cleanup(); go.again(); }), btn("✎ NEW PLANS", () => { cleanup(); go.replan(); }), btn("◀ ARMY SELECT", () => { cleanup(); go.back(); })),
+      el("div", { class: "actions" }, btn("☰ BATTLE PLANS", () => plansBtn.click()), btn("↺ WATCH AGAIN", () => restart.click()), btn("⚔ SAME PLANS, NEW LUCK", () => { cleanup(); go.again(); }), btn("✎ NEW PLANS", () => { cleanup(); go.replan(); }), btn(setup.history ? "◀ HISTORY LAB" : "◀ ARMY SELECT", () => { cleanup(); go.back(); })),
     );
     endBox.hidden = false;
   }

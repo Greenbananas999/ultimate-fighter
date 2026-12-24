@@ -1,0 +1,16 @@
+{
+  "id": "sempronius-longus",
+  "name": "Tiberius Sempronius Longus",
+  "leadership": 60,
+  "tactics": 42,
+  "style": {
+    "character": "Eager for glory before his year in office ends. Goes straight at the enemy when provoked.",
+    "tactics": [
+      "Chases a provocation across a freezing river before breakfast (Trebia).",
+      "Heavy foot in the centre, allies beside them, horse on the wings, and straight ahead (Trebia)."
+    ],
+    "signature": "reserves",
+    "musings": [ "They're running already!", "One good push.", "My term ends soon." ],
+    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_the_Trebia" ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "darius-iii",
+  "name": "Darius III",
+  "leadership": 62,
+  "tactics": 64,
+  "style": {
+    "character": "A careful organiser with a huge army and little trust in it. Prepares the ground, stands in the centre, and leaves when the danger reaches him.",
+    "tactics": [
+      "Holds a river bank with his best foot and strikes with massed cavalry on one wing (Issus).",
+      "Levels the ground for chariots and wide cavalry wings (Gaugamela).",
+      "Uses greater numbers of horse to reach round both flanks (Gaugamela).",
+      "Stands in the centre with the guard and the hired Greeks (Issus, Gaugamela)."
+    ],
+    "signature": "defend",
+    "musings": [ "We have the numbers.", "The horsemen will go round him.", "Keep the guard close.", "The ground is level. I had it levelled." ],
+    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Issus", "https://en.wikipedia.org/wiki/Battle_of_Gaugamela" ]
+  }
+}

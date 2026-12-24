@@ -24,11 +24,21 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Foot can chase archers round the field for minutes at the end of a battle without catching them.
 
 ## Battle realism, next steps
-- [ ] Add the opponents these armies really faced (Darius at Gaugamela, Varro at Cannae, Vercingetorix at Alesia) and check the simulator against battles with a known result.
+- [x] Add the opponents these armies really faced and check the simulator against battles with a known result (History Lab, 16 battles).
+- [ ] Sieges such as Alesia: needs walls and ditches.
 - [ ] Generals who break off, and nightfall.
 - [ ] Heat, rain, mud and thirst.
 - [ ] Ammunition carts, so muskets and archers can be resupplied.
 - [ ] Generals who only know what they can see.
+
+## History Lab
+- [ ] With the real orders, three battles still go the wrong way: Cannae (the Romans nearly always win), Pharsalus (Pompey nearly always wins) and Pickett's Charge (the charge usually works).
+- [ ] Beaten ancient armies lose far too few men: about 6% dead at Cannae against 55 to 80% in the sources. Being surrounded, and the pursuit, should kill far more. Most musket battles are too bloody.
+- [ ] Monmouth was a draw, but the simulator always names a winner.
+- [ ] Run `npm run lab` and train the generals again after any change to the battle rules, then save the habits that hold up.
+- [ ] Use the measured maps (historical maps work) for the battles that have one.
+- [ ] More battles for the generals who only have one (Genghis Khan, Hancock, Scipio, Pompey): with one battle training can only copy, not learn.
+- [ ] The AI coach has only been tried with a stand-in, never with real Claude answers.
 
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.

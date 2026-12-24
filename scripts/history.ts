@@ -1,16 +1,12 @@
 // How close is the simulator to real battles? Runs many battles and sets the results beside the historical record.
 // Usage: npm run history [-- runs]      (add part/parts, e.g. "20 1/4", to split the work over several processes)
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { ArmySchema, type Army } from "../src/data/schemas";
 import { STATE_CODES, SNAP_FIELDS, simulateBattle } from "../src/sim/battle";
 import { BATTLE_TICK } from "../src/sim/balance";
 import { planned } from "../src/sim/battleBatch";
+import { findArmy } from "./data";
 
 const runs = Number(process.argv[2] ?? 6);
 const [part, parts] = (process.argv[3] ?? "1/1").split("/").map(Number);
-const dir = join(import.meta.dirname, "..", "data", "armies");
-const armies: Record<string, Army> = Object.fromEntries(readdirSync(dir).map((f) => [f.slice(0, -5), ArmySchema.parse(JSON.parse(readFileSync(join(dir, f), "utf8")))]));
 const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
 const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length);
 
@@ -21,7 +17,7 @@ const pairs: [string, string, string][] = [
 ];
 pairs.forEach(([ia, ib, ground], n) => {
   if (n % parts !== part - 1) return;
-  const a = armies[ia], b = armies[ib], setup = planned(a, b, ground as "plain", 99);
+  const a = findArmy(ia), b = findArmy(ib), setup = planned(a, b, ground as "plain", 99);
   const wins = [0, 0], mins: number[] = [], win: number[] = [], lose: number[] = [], winDead: number[] = [], loseDead: number[] = [], run: number[] = [], side: number[][] = [[], []], lull: number[] = [], reliefs: number[] = [];
   const lossOf = new Map<string, number[]>();
   for (let k = 0; k < runs; k++) {

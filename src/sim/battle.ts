@@ -70,6 +70,8 @@ export interface BattleResult {
   starting: [number, number];
   routed: [number, number];
   generalFell: [boolean, boolean];
+  /** Seconds each regiment was attacked from the side or behind, as "attacker>victim" by regiment index. */
+  turned: Map<string, number>;
 }
 
 export interface Reg {
@@ -313,6 +315,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
   const events: BattleEvent[] = [];
   const snapshots: Float32Array[] = [];
   const generalFell: [boolean, boolean] = [false, false];
+  const turned = new Map<string, number>();
   const routedCount: [number, number] = [0, 0];
   const log = (t: number, side: Side, kind: BattleEvent["kind"], text: string) => record && events.push({ t, side, kind, text });
   const enemiesOf = (r: Reg) => regs.filter((o) => o.info.side !== r.info.side && onField(o));
@@ -601,6 +604,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         dealt.set(r, (dealt.get(r) ?? 0) + killed);
         rhythm.score(r, foe, killed);
         if (foe.state !== "routing") {
+          if (angle !== "front") turned.set(`${r.i}>${foe.i}`, (turned.get(`${r.i}>${foe.i}`) ?? 0) + dt);
           if (angle === "flank") foe.morale -= B.FLANK_MORALE_PER_SEC * B.shakenBy(foe.combat.grit) * dt;
           if (angle === "rear") foe.morale -= B.REAR_MORALE_PER_SEC * B.shakenBy(foe.combat.grit) * dt;
         }
@@ -697,6 +701,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
     starting,
     routed: routedCount,
     generalFell,
+    turned,
   };
 
   /** Run or ride away from an enemy, bending along the edge of the field rather than off it. */
@@ -737,6 +742,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
     r.ammo--;
     r.smoke = smokeAfter(r);
     target.underFireUntil = t + B.UNDER_FIRE_SECONDS;
+    if (active(target) && attackAngle(r, target) !== "front") turned.set(`${r.i}>${target.i}`, (turned.get(`${r.i}>${target.i}`) ?? 0) + r.volleyCooldown);
     applyLoss(target, killed, "gun", B.GUNFIRE_MORALE * (knowsGuns[target.info.side] ? 1 : B.NEVER_SEEN_GUNS));
   }
   function applyLoss(r: Reg, killed: number, how: keyof typeof B.DEAD_SHARE, shock = 1) {

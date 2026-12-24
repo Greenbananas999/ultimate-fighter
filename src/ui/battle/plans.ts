@@ -10,7 +10,7 @@ import { formationFor } from "../../sim/formation";
 import { allOrders, compilePlan, toOwn, type RegOrders, type RegStep } from "../../sim/plan";
 import { SIDE_COLORS } from "../../render/battleScene";
 import { el } from "../dom";
-import type { Plans } from "./council";
+import { PLAN_SOURCE, type Plans } from "./council";
 import { blockOnMap, groundOnMap, mapSvg, namesOnMap, onMap } from "./map";
 
 interface Spot { x: number; z: number }
@@ -37,12 +37,12 @@ export function showPlans(armies: [Army, Army], field: Field, plans: Plans, onCl
     cards.forEach((c, k) => c.classList.toggle("on", k === id));
   };
   const column = (s: 0 | 1) => {
-    const { plan, ai } = plans[s];
+    const { plan, from } = plans[s];
     return el("div", { class: "plan-side", style: `--side:${SIDE_COLORS[s]}` },
       el("h2", {}, armies[s].general.name),
       el("p", { class: "plan-title" }, `“${plan.name}”`),
       el("p", { class: "plan-idea" }, plan.idea),
-      ai ? null : el("p", { class: "meta" }, "Standing orders, not an AI plan"),
+      from === "ai" ? null : el("p", { class: "meta" }, PLAN_SOURCE[from]),
       ...groups[s].map((g) => {
         const names = g.units.map((u) => armies[s].regiments[u - 1].name);
         const card = el("div", { class: "plan-card", title: names.join("\n") },

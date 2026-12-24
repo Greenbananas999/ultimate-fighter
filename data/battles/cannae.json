@@ -1,0 +1,147 @@
+{
+  "id": "cannae",
+  "name": "Battle of Cannae",
+  "year": -216,
+  "date": "2 August 216 BC",
+  "place": "Near Barletta, southern Italy",
+  "aliases": [ "Cannae", "Aufidus" ],
+  "blurb": "The most famous trap in history. A smaller army surrounds and destroys the largest army Rome had ever sent out.",
+  "field": {
+    "name": "The river plain",
+    "features": [ { "kind": "river", "name": "the Aufidus", "run": "along", "at": 455, "bend": 10, "phase": 0, "width": 30, "fords": [ -250, 0, 250 ] } ]
+  },
+  "sides": [
+    {
+      "general": "hannibal-barca",
+      "army": "Hannibal's army",
+      "regiments": [
+        { "like": "hannibal-carthage/Libyan Veterans (left)", "name": "Libyan veterans (left)", "count": 4000 },
+        { "like": "hannibal-carthage/Libyan Veterans (right)", "name": "Libyan veterans (right)", "count": 4000 },
+        { "like": "hannibal-carthage/Gallic Swordsmen (Boii)", "name": "Gallic foot (left)", "count": 7000 },
+        { "like": "hannibal-carthage/Gallic Swordsmen (Boii)", "name": "Gallic foot (centre)", "count": 7000 },
+        { "like": "hannibal-carthage/Gallic Swordsmen (Insubres)", "name": "Gallic foot (right)", "count": 7000 },
+        { "like": "hannibal-carthage/Iberian & Celtiberian Infantry", "name": "Iberian foot", "count": 3000 },
+        { "like": "hannibal-carthage/Balearic Slingers", "name": "Balearic slingers", "count": 2000 },
+        { "like": "hannibal-carthage/Javelin Skirmishers", "name": "Javelin skirmishers", "count": 6000 },
+        { "like": "hannibal-carthage/Iberian Heavy Cavalry", "name": "Hasdrubal's Iberian horse", "count": 2000 },
+        { "like": "hannibal-carthage/Gallic Heavy Cavalry", "name": "Hasdrubal's Gallic horse", "count": 4000 },
+        { "like": "hannibal-carthage/Numidian Light Cavalry", "name": "Numidian horse", "count": 4000 }
+      ],
+      "orders": {
+        "name": "The closing jaws",
+        "idea": "The centre bows forward and gives ground. The Libyans wait at both ends, then turn inwards while the cavalry closes the back door.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 3, 4, 6, 5 ],
+            "right": 0,
+            "forward": -170,
+            "why": "The middle is the bait. The deeper they push, the worse it gets for them.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 60, "do": "attack", "note": "the centre takes the shock" } ]
+          },
+          {
+            "units": [ 1 ],
+            "right": -270,
+            "forward": -250,
+            "why": "Fresh veterans at the end of the line.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "lines_locked", "do": "move", "right": -240, "forward": -40, "note": "Libyans, face inwards" },
+              { "when": "arrived", "do": "attack" }
+            ]
+          },
+          {
+            "units": [ 2 ],
+            "right": 270,
+            "forward": -250,
+            "why": "The other jaw.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "lines_locked", "do": "move", "right": 240, "forward": -40 }, { "when": "arrived", "do": "attack" } ]
+          },
+          {
+            "units": [ 10, 9 ],
+            "right": -370,
+            "forward": -190,
+            "why": "Hasdrubal crushes their citizen horse by the river, then rides round behind.",
+            "steps": [
+              { "when": "start", "do": "attack", "prefer": [ "cavalry" ], "note": "Hasdrubal, ride them down" },
+              { "when": "lines_locked", "do": "attack", "note": "into their backs" }
+            ]
+          },
+          {
+            "units": [ 11 ],
+            "right": 370,
+            "forward": -190,
+            "why": "The Numidians keep the allied horse busy.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ] }, { "when": "enemy_shaken", "do": "attack" } ]
+          },
+          { "units": [ 7, 8 ], "right": 0, "forward": -140, "why": "Light troops cover the forming up.", "steps": [ { "when": "start", "do": "attack" } ] }
+        ]
+      }
+    },
+    {
+      "general": "terentius-varro",
+      "army": "Roman grand army",
+      "regiments": [
+        { "like": "allied-legion", "name": "Allied foot (left front)", "count": 7500 },
+        { "like": "roman-legion", "name": "Roman legions (left front)", "count": 6500 },
+        { "like": "roman-legion", "name": "Roman legions (right front)", "count": 6500 },
+        { "like": "allied-legion", "name": "Allied foot (right front)", "count": 7500 },
+        { "like": "allied-legion", "name": "Allied foot (left rear)", "count": 7500 },
+        { "like": "roman-legion", "name": "Roman legions (left rear)", "count": 6500 },
+        { "like": "roman-legion", "name": "Roman legions (right rear)", "count": 6500 },
+        { "like": "allied-legion", "name": "Allied foot (right rear)", "count": 7500 },
+        { "like": "velites", "name": "Velites (left)", "count": 7500 },
+        { "like": "velites", "name": "Velites (right)", "count": 7500 },
+        { "like": "roman-horse", "name": "Paullus's Roman horse (right)", "count": 2400 },
+        { "like": "roman-horse", "name": "Varro's allied horse (left)", "count": 4000 }
+      ],
+      "orders": {
+        "name": "Through the middle",
+        "idea": "Pack the foot deep and break the centre by weight before the cavalry can matter.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 1, 2, 3, 4 ],
+            "right": 0,
+            "forward": -200,
+            "why": "Nothing can stop this many men in one place.",
+            "steps": [ { "when": "start", "do": "attack", "note": "legions, forward" } ]
+          },
+          { "units": [ 5, 6, 7, 8 ], "right": 0, "forward": -250, "why": "More weight behind them.", "steps": [ { "when": "start", "do": "attack" } ] },
+          { "units": [ 9, 10 ], "right": 0, "forward": -150, "why": "Velites screen the front.", "steps": [ { "when": "start", "do": "attack" } ] },
+          {
+            "units": [ 11 ],
+            "right": 350,
+            "forward": -210,
+            "why": "The Roman horse has only to hold on.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 130, "do": "attack", "prefer": [ "cavalry" ] } ]
+          },
+          {
+            "units": [ 12 ],
+            "right": -350,
+            "forward": -210,
+            "why": "I hold the left with the allies' horse.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 130, "do": "attack", "prefer": [ "cavalry" ] } ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "dead",
+    "losses": [ [ 0.11, 0.17 ], [ 0.55, 0.8 ] ],
+    "lasted": "Most of a day, ending at dark",
+    "story": "Hasdrubal wiped out the Roman horse by the river. The Gauls and Iberians bent back under the legions without breaking, the Libyans turned in on both flanks, and the cavalry struck the rear. Packed too tightly to use their weapons, the Romans were killed where they stood.",
+    "facts": [
+      { "text": "The Roman horse broke first", "check": { "kind": "breaks-first", "side": 1, "who": [ 11, 12 ] } },
+      { "text": "The Roman foot was struck from the side and behind", "check": { "kind": "struck-behind", "side": 1, "by": [ 1, 2, 9, 10, 11 ] } },
+      { "text": "The legions were destroyed", "check": { "kind": "breaks", "side": 1, "who": [ 1, 2, 3, 4, 5, 6, 7, 8 ] } },
+      { "text": "The Libyans held, almost untouched", "check": { "kind": "holds", "side": 0, "who": [ 1, 2 ] } },
+      { "text": "Hannibal's centre bent but did not break", "check": { "kind": "holds", "side": 0, "who": [ 3, 4, 5, 6 ] } }
+    ]
+  },
+  "confidence": "medium",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Cannae", "https://warontherocks.com/2025/07/hannibals-double-envelopment-at-cannae/" ],
+  "notes": "Numbers follow Polybius, as most modern writers do. Some historians think the Roman army and its losses were much smaller. The simulator can't yet show men packed too tightly to fight."
+}

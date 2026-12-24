@@ -1,0 +1,154 @@
+{
+  "id": "picketts-charge",
+  "name": "Pickett's Charge",
+  "year": 1863,
+  "date": "3 July 1863, afternoon",
+  "place": "Cemetery Ridge, Gettysburg",
+  "aliases": [ "Gettysburg", "Pickett", "Cemetery", "Angle" ],
+  "blurb": "Longstreet is ordered to send 12,500 men across open fields at the middle of Hancock's line. He thinks it can't be done.",
+  "field": {
+    "name": "The low ridge",
+    "features": [
+      { "kind": "hill", "name": "the low ridge", "x": 0, "z": -190, "r": 260, "h": 14 },
+      { "kind": "wood", "name": "the copse", "x": 30, "z": -160, "r": 16 }
+    ]
+  },
+  "sides": [
+    {
+      "general": "winfield-hancock",
+      "army": "Union centre",
+      "regiments": [
+        { "like": "hancock-union/Webb's Philadelphia Brigade", "name": "Webb's Brigade", "count": 950 },
+        { "like": "hancock-union/Hall's Brigade", "name": "Hall's Brigade", "count": 900 },
+        { "like": "hancock-union/Harrow's Brigade (1st Minnesota)", "name": "Harrow's Brigade", "count": 1000 },
+        { "like": "hancock-union/Smyth's Brigade", "name": "Smyth's Brigade", "count": 950 },
+        { "like": "hancock-union/Willard's New York Brigade", "name": "Willard's Brigade (Sherrill)", "count": 1100 },
+        { "like": "hancock-union/Carroll's Brigade", "name": "8th Ohio and skirmishers", "count": 300 },
+        { "like": "hancock-union/Stannard's Vermont Brigade", "name": "Stannard's Vermonters", "count": 1900 },
+        { "like": "union-brigade", "name": "Doubleday's and other reserves", "count": 2000 },
+        { "like": "hancock-union/Hazard's Artillery Brigade", "name": "Hazard's guns", "count": 500 },
+        { "like": "civil-war-guns", "name": "McGilvery's guns", "count": 600 },
+        { "like": "civil-war-guns", "name": "Osborn's guns on the hill", "count": 400 }
+      ],
+      "orders": {
+        "name": "Hold the wall",
+        "idea": "Infantry waits behind the wall and holds its fire while guns on both ends rake the fields. The ends of the line swing out into their flanks.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 5, 4, 1, 2, 3 ],
+            "right": 0,
+            "forward": -180,
+            "why": "Stay behind the wall and hold your fire until I say.",
+            "steps": [ { "when": "start", "do": "hold", "right": 0, "forward": -155, "note": "wait for it" } ]
+          },
+          { "units": [ 9 ], "right": 0, "forward": -200, "why": "Guns between the brigades.", "steps": [ { "when": "start", "do": "hold" } ] },
+          {
+            "units": [ 7 ],
+            "right": -290,
+            "forward": -190,
+            "why": "The Vermonters are past the end of their line.",
+            "steps": [
+              { "when": "start", "do": "hold", "right": -290, "forward": -150 },
+              { "when": "battle_joined", "do": "move", "right": -240, "forward": -60, "note": "Stannard, swing out and fire along their line" },
+              { "when": "arrived", "do": "attack" }
+            ]
+          },
+          {
+            "units": [ 6 ],
+            "right": 280,
+            "forward": -150,
+            "why": "The Ohioans do the same on the right.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 200, "do": "attack" } ]
+          },
+          { "units": [ 10 ], "right": -420, "forward": -200, "why": "McGilvery rakes them from the left.", "steps": [ { "when": "start", "do": "hold" } ] },
+          { "units": [ 11 ], "right": 420, "forward": -200, "why": "And Osborn from the right.", "steps": [ { "when": "start", "do": "hold" } ] },
+          {
+            "units": [ 8 ],
+            "right": 0,
+            "forward": -300,
+            "why": "Reserves close enough to plug a hole.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "lines_locked", "do": "attack", "note": "into the gap!" } ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "james-longstreet",
+      "army": "Longstreet's assault force",
+      "regiments": [
+        { "like": "longstreet-confederates/Garnett's Brigade", "name": "Garnett's Brigade", "count": 1460 },
+        { "like": "longstreet-confederates/Kemper's Brigade", "name": "Kemper's Brigade", "count": 1635 },
+        { "like": "longstreet-confederates/Armistead's Brigade", "name": "Armistead's Brigade", "count": 1950 },
+        { "like": "confederate-brigade", "name": "Fry's Brigade", "count": 900, "morale": 78 },
+        { "like": "confederate-brigade", "name": "Marshall's North Carolinians", "count": 1700 },
+        { "like": "confederate-brigade", "name": "Davis's Mississippians", "count": 1700, "morale": 76 },
+        { "like": "confederate-brigade", "name": "Brockenbrough's Virginians", "count": 800, "morale": 66 },
+        { "like": "confederate-brigade", "name": "Lane's North Carolinians", "count": 1700 },
+        { "like": "confederate-brigade", "name": "Scales's North Carolinians", "count": 1300, "morale": 74 },
+        { "like": "confederate-brigade", "name": "Wilcox's and Lang's Brigades", "count": 1500, "morale": 76 },
+        { "like": "civil-war-guns", "name": "Alexander's guns", "count": 1200 }
+      ],
+      "orders": {
+        "name": "All at one point",
+        "idea": "The guns fire first. Then nine brigades cross the fields and close in on the clump of trees.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 7, 6, 5, 4 ],
+            "right": -150,
+            "forward": -190,
+            "why": "Pettigrew on the left.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "time", "value": 120, "do": "attack", "note": "forward, guide on the trees" } ]
+          },
+          {
+            "units": [ 1, 2 ],
+            "right": 160,
+            "forward": -190,
+            "why": "Pickett on the right.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "time", "value": 120, "do": "attack", "note": "up, men, and to your posts" } ]
+          },
+          {
+            "units": [ 8, 9 ],
+            "right": -110,
+            "forward": -260,
+            "why": "Trimble's men in support.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "time", "value": 170, "do": "attack" } ]
+          },
+          {
+            "units": [ 3 ],
+            "right": 130,
+            "forward": -250,
+            "why": "Armistead right behind Garnett.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "time", "value": 160, "do": "attack", "note": "Armistead, follow them in" } ]
+          },
+          {
+            "units": [ 10 ],
+            "right": 330,
+            "forward": -280,
+            "why": "Wilcox covers the right, later.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "lines_locked", "do": "attack" } ]
+          },
+          { "units": [ 11 ], "right": 0, "forward": -140, "why": "The guns must silence theirs first.", "steps": [ { "when": "start", "do": "hold" } ] }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "out",
+    "losses": [ [ 0.13, 0.2 ], [ 0.34, 0.55 ] ],
+    "lasted": "A bombardment of an hour or two, then under an hour",
+    "story": "The bombardment mostly went over the ridge. The brigade on the Confederate left broke first under fire from the side. Stannard's Vermonters swung out and shot along Kemper's line. A few hundred men followed Armistead over the wall and were killed or captured there. More than half did not come back.",
+    "facts": [
+      { "text": "The Confederates did the attacking", "check": { "kind": "attacks", "side": 1 } },
+      { "text": "The Confederate left, under Brockenbrough and Davis, broke first", "check": { "kind": "breaks-first", "side": 1, "who": [ 6, 7 ] } },
+      { "text": "Hancock's line at the wall held", "check": { "kind": "holds", "side": 0, "who": [ 1, 2, 3, 4, 5 ] } },
+      { "text": "Pickett's three brigades were wrecked", "check": { "kind": "breaks", "side": 1, "who": [ 1, 2, 3 ] } },
+      { "text": "The attackers were shot in the side by Stannard and the Ohioans", "check": { "kind": "struck-behind", "side": 1, "by": [ 6, 7 ] } }
+    ]
+  },
+  "confidence": "high",
+  "sources": [ "https://en.wikipedia.org/wiki/Pickett's_Charge", "https://encyclopediavirginia.org/entries/numbers-at-picketts-charge/" ],
+  "notes": "Union brigade sizes are estimates of what was left after the second day. Losses count killed and wounded only: about 5,100 of the 12,500 to 13,000 Confederates, plus many of those listed as captured. The stone wall isn't in the simulator yet, so the defenders are easier to hurt than they should be."
+}

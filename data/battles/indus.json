@@ -1,0 +1,150 @@
+{
+  "id": "indus",
+  "name": "Battle of the Indus",
+  "year": 1221,
+  "date": "24 November 1221",
+  "place": "Indus river, Pakistan",
+  "aliases": [ "Indus", "Bela", "Chagatai", "Ogedei" ],
+  "blurb": "Genghis Khan corners Jalal al-Din against a river. The prince attacks anyway, and nearly reaches him.",
+  "field": {
+    "name": "The river bank",
+    "features": [
+      { "kind": "river", "name": "the great river", "run": "across", "at": 420, "bend": 8, "phase": 0, "width": 30, "fords": [] },
+      { "kind": "hill", "name": "the ridge", "x": -400, "z": 190, "r": 130, "h": 24 }
+    ]
+  },
+  "sides": [
+    {
+      "general": "genghis-khan",
+      "army": "Mongol army",
+      "regiments": [
+        { "like": "genghis-mongols/Kheshig Bodyguard", "name": "Khan's guard and reserve", "count": 5000 },
+        { "like": "genghis-mongols/Horse Archers — Minghan 1", "name": "Chagatai's horse archers (right)", "count": 9000 },
+        { "like": "genghis-mongols/Heavy Lancers (Right)", "name": "Chagatai's lancers (right)", "count": 4000 },
+        { "like": "genghis-mongols/Horse Archers — Minghan 2", "name": "Ögedei's horse archers (left)", "count": 9000 },
+        { "like": "genghis-mongols/Heavy Lancers (Left)", "name": "Ögedei's lancers (left)", "count": 4000 },
+        { "like": "genghis-mongols/Horse Archers — Minghan 3", "name": "Centre horse archers", "count": 7000 },
+        { "like": "genghis-mongols/Kheshig Bodyguard", "name": "Bela's picked tumen", "count": 8000 }
+      ],
+      "orders": {
+        "name": "Pin them on the river",
+        "idea": "A half-moon holds them against the bank. When they are fully busy, picked men climb the ridge and take them from behind.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 3, 2 ],
+            "right": 240,
+            "forward": -190,
+            "why": "Chagatai keeps their left busy under the ridge.",
+            "steps": [ { "when": "start", "do": "attack", "note": "the right wing closes" } ]
+          },
+          {
+            "units": [ 4, 5 ],
+            "right": -260,
+            "forward": -190,
+            "why": "Ögedei presses their horse on the other side.",
+            "steps": [ { "when": "start", "do": "attack", "note": "the left wing closes" } ]
+          },
+          {
+            "units": [ 6 ],
+            "right": 0,
+            "forward": -170,
+            "why": "The centre shoots and does not get drawn in.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 140, "do": "attack" } ]
+          },
+          {
+            "units": [ 1 ],
+            "right": 0,
+            "forward": -330,
+            "why": "I stay back with the guard until I see where I'm needed.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "enemy_shaken", "do": "attack", "note": "the guard goes in" },
+              { "when": "we_waver", "do": "attack" }
+            ]
+          },
+          {
+            "units": [ 7 ],
+            "right": 430,
+            "forward": -240,
+            "why": "Bela climbs where they think nobody can.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "battle_joined", "do": "move", "right": 480, "forward": 160, "note": "Bela, over the ridge" },
+              { "when": "arrived", "do": "attack", "note": "down on their backs" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "jalal-al-din",
+      "army": "Khwarazmian army",
+      "regiments": [
+        { "like": "afghan-foot", "name": "Afghan foot on the ridge (left)", "count": 9000 },
+        { "like": "turkic-horse", "name": "Jalal al-Din's horse (centre)", "count": 5000, "morale": 82 },
+        { "like": "turkic-horse", "name": "Amin Malik's Turks (right)", "count": 10000 },
+        { "like": "shah-guard", "name": "The Shah's bodyguard", "count": 700 },
+        { "like": "afghan-foot", "name": "Foot of the centre", "count": 8000, "morale": 60 }
+      ],
+      "orders": {
+        "name": "Backs to the river",
+        "idea": "One end on a ridge, the other on the bank, so nobody can get round. Then charge the Khan himself.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 1 ],
+            "right": -300,
+            "forward": -190,
+            "why": "The ridge can't be climbed. The left is safe.",
+            "steps": [ { "when": "start", "do": "hold", "right": -300, "forward": -170 } ]
+          },
+          {
+            "units": [ 5 ],
+            "right": -60,
+            "forward": -190,
+            "why": "The foot holds the middle.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 70, "do": "attack" } ]
+          },
+          {
+            "units": [ 3 ],
+            "right": 240,
+            "forward": -190,
+            "why": "Amin Malik beats their left.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ], "note": "Amin Malik, drive them back" } ]
+          },
+          {
+            "units": [ 2 ],
+            "right": 0,
+            "forward": -250,
+            "why": "I ride for the Khan's standard.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "battle_joined", "do": "attack", "prefer": [ "cavalry" ], "note": "at the Khan!" } ]
+          },
+          {
+            "units": [ 4 ],
+            "right": 0,
+            "forward": -300,
+            "why": "My guard stays with me to the end.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "lines_locked", "do": "attack", "note": "once more!" } ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "dead",
+    "losses": [ [ 0.03, 0.2 ], [ 0.5, 0.95 ] ],
+    "lasted": "From dawn until about noon",
+    "story": "The Shah's right pushed the Mongol left back and he charged the centre so hard that he nearly reached Genghis Khan. Then Bela's picked men came over the ridge and took the Afghans from behind. The right wing broke and ran. Jalal al-Din fought on with 700 men, then jumped his horse off the bank and swam away.",
+    "facts": [
+      { "text": "The Khwarazmian army was broken", "check": { "kind": "breaks", "side": 1, "who": [ 1, 2, 3 ] } },
+      { "text": "The Afghans on the ridge were struck from behind by Bela", "check": { "kind": "struck-behind", "side": 1, "by": [ 7 ] } },
+      { "text": "The Mongol centre and reserve held", "check": { "kind": "holds", "side": 0, "who": [ 1, 6 ] } },
+      { "text": "Amin Malik's right wing broke", "check": { "kind": "breaks", "side": 1, "who": [ 3 ] } }
+    ]
+  },
+  "confidence": "low",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_the_Indus" ],
+  "notes": "Numbers come from Persian chroniclers and are uncertain. Mongol losses are not recorded, so that range is a guess. This is the only one of Genghis Khan's battles here, because the others are recorded too thinly to test against."
+}

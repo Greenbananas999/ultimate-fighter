@@ -1,0 +1,155 @@
+{
+  "id": "hydaspes",
+  "name": "Battle of the Hydaspes",
+  "year": -326,
+  "date": "May 326 BC",
+  "place": "Jhelum river, Punjab, Pakistan",
+  "aliases": [ "Hydaspes", "Jhelum" ],
+  "blurb": "Alexander crosses a flooded river in a storm and meets King Porus and his war elephants on muddy ground.",
+  "field": { "name": "The muddy plain", "features": [] },
+  "sides": [
+    {
+      "general": "alexander-the-great",
+      "army": "Macedonian crossing force",
+      "regiments": [
+        { "like": "alexander-macedon/Companion Cavalry", "name": "Companion Cavalry", "count": 3000 },
+        { "like": "alexander-macedon/Companion Cavalry", "name": "Coenus's squadrons", "count": 1000 },
+        { "like": "genghis-mongols/Horse Archers — Minghan 1", "name": "Dahae horse archers", "count": 1000, "morale": 74 },
+        { "like": "alexander-macedon/Hypaspists", "name": "Hypaspists", "count": 3000 },
+        { "like": "alexander-macedon/Phalanx — Taxis of Coenus", "name": "Phalanx (right)", "count": 3000 },
+        { "like": "alexander-macedon/Phalanx — Taxis of Meleager", "name": "Phalanx (left)", "count": 3000 },
+        { "like": "alexander-macedon/Agrianian Javelinmen", "name": "Agrianians and javelin men", "count": 2000 },
+        { "like": "alexander-macedon/Cretan Archers", "name": "Archers", "count": 1000 }
+      ],
+      "orders": {
+        "name": "Win with the horse first",
+        "idea": "Cavalry wrecks both Indian wings before the infantry comes near the elephants. Coenus rides round behind.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 3 ],
+            "right": 290,
+            "forward": -150,
+            "why": "Arrows first, to shake their left-hand horse.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ], "note": "horse archers, sting them" } ]
+          },
+          {
+            "units": [ 1 ],
+            "right": 240,
+            "forward": -200,
+            "why": "I hit their left while they are still turning.",
+            "steps": [
+              { "when": "start", "do": "move", "right": 290, "forward": -90 },
+              { "when": "arrived", "do": "attack", "prefer": [ "cavalry" ], "note": "Companions, charge!" }
+            ]
+          },
+          {
+            "units": [ 2 ],
+            "right": -240,
+            "forward": -200,
+            "why": "Coenus goes round the far side and takes them from behind.",
+            "steps": [
+              { "when": "start", "do": "move", "right": -430, "forward": 20, "note": "Coenus, ride wide" },
+              { "when": "arrived", "do": "attack", "prefer": [ "cavalry" ], "note": "now, into their backs" }
+            ]
+          },
+          {
+            "units": [ 6, 5, 4 ],
+            "right": 0,
+            "forward": -220,
+            "why": "The phalanx waits until the horses have thrown them into disorder.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "time", "value": 200, "do": "attack", "note": "phalanx, lock shields, forward" } ]
+          },
+          {
+            "units": [ 7, 8 ],
+            "right": 0,
+            "forward": -160,
+            "why": "Javelins for the elephants and their drivers.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "enemy_near", "value": 140, "do": "attack", "prefer": [ "elephant" ] },
+              { "when": "time", "value": 180, "do": "attack", "prefer": [ "elephant" ] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "porus",
+      "army": "Army of King Porus",
+      "regiments": [
+        { "like": "indian-horse", "name": "Indian horse (left)", "count": 2000 },
+        { "like": "indian-horse", "name": "Indian horse (right)", "count": 2000 },
+        { "like": "indian-chariots", "name": "War chariots", "count": 600 },
+        { "like": "war-elephants", "name": "War elephants (right half)", "count": 500 },
+        { "like": "war-elephants", "name": "War elephants (left half)", "count": 500 },
+        { "like": "indian-foot", "name": "Indian foot (right)", "count": 10000 },
+        { "like": "indian-foot", "name": "Indian foot (centre)", "count": 10000 },
+        { "like": "indian-foot", "name": "Indian foot (left)", "count": 10000 }
+      ],
+      "orders": {
+        "name": "A wall of elephants",
+        "idea": "Elephants stand along the front so no horse will come near, with the foot close behind and riders on both ends.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 5, 4 ],
+            "right": 0,
+            "forward": -190,
+            "why": "Horses can't stand the smell of them.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 120, "do": "attack", "note": "elephants, trample them" } ]
+          },
+          {
+            "units": [ 8, 7, 6 ],
+            "right": 0,
+            "forward": -250,
+            "why": "The foot fills the spaces between the elephants.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 70, "do": "attack" }, { "when": "lines_locked", "do": "attack" } ]
+          },
+          {
+            "units": [ 1 ],
+            "right": -270,
+            "forward": -210,
+            "why": "Riders guard the left end.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 130, "do": "attack", "prefer": [ "cavalry" ] } ]
+          },
+          {
+            "units": [ 2 ],
+            "right": 270,
+            "forward": -210,
+            "why": "Riders guard the right, and come across if they're needed.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "battle_joined", "do": "attack", "prefer": [ "cavalry" ] },
+              { "when": "enemy_near", "value": 130, "do": "attack", "prefer": [ "cavalry" ] }
+            ]
+          },
+          {
+            "units": [ 3 ],
+            "right": -190,
+            "forward": -160,
+            "why": "Chariots in front of the horse.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ] } ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "dead",
+    "losses": [ [ 0.02, 0.08 ], [ 0.3, 0.55 ] ],
+    "lasted": "Most of a day",
+    "story": "Alexander's cavalry beat the Indian horse on both wings, with Coenus coming in from behind, and drove it back onto the elephants. The elephants wrecked part of the phalanx until javelins and axes turned them. The Macedonians then closed in from every side. Porus fought on wounded and was captured.",
+    "facts": [
+      { "text": "Alexander's side did the attacking", "check": { "kind": "attacks", "side": 0 } },
+      { "text": "The Indian horse and chariots broke first", "check": { "kind": "breaks-first", "side": 1, "who": [ 1, 2, 3 ] } },
+      { "text": "The elephants were beaten", "check": { "kind": "breaks", "side": 1, "who": [ 4, 5 ] } },
+      { "text": "The Indian foot was struck from behind by cavalry", "check": { "kind": "struck-behind", "side": 1, "by": [ 1, 2 ] } },
+      { "text": "The phalanx held in spite of the elephants", "check": { "kind": "holds", "side": 0, "who": [ 4, 5, 6 ] } }
+    ]
+  },
+  "confidence": "medium",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_the_Hydaspes", "https://www.livius.org/articles/battle/hydaspes/" ],
+  "notes": "Only the force that crossed with Alexander is here. Arrian gives 11,000 and the page thinks it was larger, so it is set at 17,000. One hundred elephants are entered as 1,000 so that each one on screen is one elephant. Rain and mud are not simulated yet."
+}

@@ -6,6 +6,7 @@ import type { Army } from "../data/schemas";
 import * as B from "./balance";
 import type { Field } from "./field";
 import { formationFor } from "./formation";
+import { describeHabits } from "./habits";
 import { toOwn } from "./plan";
 
 const n = (v: number) => Math.round(v);
@@ -42,16 +43,19 @@ function ground(field: Field, side: 0 | 1): string {
     .join("\n");
 }
 
+const list = (title: string, lines: string[] = []) => (lines.length ? `\n${title}:\n${lines.map((l) => `- ${l}`).join("\n")}` : "");
+
 function man(army: Army) {
-  const s = army.general.style;
-  return s ? `${s.character}\nKnown methods:\n${s.tactics.map((t) => `- ${t}`).join("\n")}` : "Nothing on file. Use what history records about him.";
+  const { style: s, habits } = army.general;
+  const known = s ? `${s.character}${list("Known methods", s.tactics)}` : "Nothing on file. Use what history records about him.";
+  return known + list("Habits seen in his real battles", describeHabits(habits));
 }
 
 /** Everything one general knows before the battle. He sees the enemy army, but never the enemy's plan. */
 export function briefing(armies: [Army, Army], side: 0 | 1, field: Field): string {
   const me = armies[side], foe = armies[side ? 0 : 1];
   return `YOU ARE: ${me.general.name}, commanding ${me.name} (${me.era}).
-${man(me)}
+${man(me)}${list("Lessons from comparing your plans with what you really did in the past. Follow them where they fit", me.general.lessons)}
 
 YOUR REGIMENTS
 ${roster(me, "")}

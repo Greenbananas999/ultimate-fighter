@@ -1,0 +1,17 @@
+{
+  "id": "helvetian-chiefs",
+  "name": "The Helvetian Chiefs",
+  "leadership": 70,
+  "tactics": 48,
+  "style": {
+    "character": "Leaders of a whole people on the move. Fearless, direct, and quick to see an open flank.",
+    "tactics": [
+      "Close ranks, lock shields and climb straight at the Romans (Bibracte).",
+      "The rear guard of allies arrives late and swings round the open flank (Bibracte).",
+      "Makes a last stand at the wagons (Bibracte)."
+    ],
+    "signature": "turn-flank",
+    "musings": [ "Shields together.", "Our families are watching.", "Their side is open!" ],
+    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Bibracte" ]
+  }
+}
