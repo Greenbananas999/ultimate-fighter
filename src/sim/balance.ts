@@ -644,3 +644,19 @@ export const ARMY_DAY = 0.12;
 export const REGIMENT_DAY = 0.12;
 /** A good or bad day also moves starting morale by this many points per 10%. */
 export const DAY_MORALE = 5;
+
+// ═══════════════════════════════════════════════════════════════════════
+// REAL BATTLEFIELDS (see field.ts and data/maps)
+// ═══════════════════════════════════════════════════════════════════════
+/** Marching speed in a marsh, as a share of normal. Horses, elephants and guns sink. */
+export const MARSH_SPEED: Record<UnitType, number> = { infantry: 0.55, spear: 0.5, line: 0.5, cavalry: 0.35, archer: 0.65, skirmisher: 0.75, elephant: 0.35, artillery: 0.2 };
+/** How hard troops hit while standing in a marsh. Nobody can charge or keep a tidy line in one. */
+export const MARSH_ATTACK: Record<UnitType, number> = { infantry: 0.85, spear: 0.7, line: 0.8, cavalry: 0.5, archer: 0.9, skirmisher: 1, elephant: 0.6, artillery: 0.7 };
+/** Marching speed between houses and garden walls. */
+export const VILLAGE_SPEED: Record<UnitType, number> = { infantry: 0.75, spear: 0.55, line: 0.7, cavalry: 0.5, archer: 0.8, skirmisher: 0.9, elephant: 0.45, artillery: 0.5 };
+/** Attacking troops who hold a village is this much less effective, and houses stop this share of missiles (0.45 = a bit under half get through). */
+export const VILLAGE_DEFENCE = 0.75;
+export const VILLAGE_COVER = 0.45;
+/** Everyone has to squeeze over a bridge, but at least their feet stay dry. */
+export const BRIDGE_SPEED = 0.65;
+export const BRIDGE_HALF_WIDTH = 14;

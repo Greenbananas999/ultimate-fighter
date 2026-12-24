@@ -41,7 +41,7 @@ export function builtInPlan(army: Army, side: 0 | 1, field: Field): BattlePlan {
   // Ground worth having: a hill we can reach before the enemy does.
   const hill = field.features.filter((f): f is Hill => f.kind === "hill").map((h) => ({ ...toOwn(side, h.x, h.z), h: h.h })).filter((h) => h.forward < 40 && Math.abs(h.right) < 300).sort((a, b) => b.h - a.h)[0];
   // A river between the armies is a gift to whoever waits behind it.
-  const river = field.features.some((f) => f.kind === "river" && f.run === "across");
+  const river = field.features.some((f) => f.kind === "river" && f.run === "across" && !f.wet && Math.abs(f.at) < 150);
 
   const screen = () => add(m.light, 0, -165, "Skirmishers go first. They sting the enemy and hide what the rest of us are doing.", step("start", "attack"));
   // Field guns stand in the infantry line, so nobody has to march through them.
@@ -159,6 +159,9 @@ export function idleThoughts(army: Army, enemy: Army, side: 0 | 1, field: Field)
       const h = toOwn(side, f.x, f.z);
       ground.push(h.forward < 0 ? `${f.name} is on my side. I should take it.` : `He's closer to ${f.name}. That's a problem.`, `Whoever holds ${f.name} sees everything.`);
     } else if (f.kind === "wood") ground.push(`Is someone hiding in ${f.name}?`, `No horses near ${f.name}.`);
+    else if (f.kind === "marsh") ground.push(`Keep the horses out of ${f.name}.`);
+    else if (f.kind === "village") ground.push(`A few good men could hold ${f.name} all day.`);
+    else if (f.wet) ground.push(`Nobody gets round me through ${f.name}.`);
     else ground.push(f.run === "across" ? `He'll probably hold the far bank of ${f.name}.` : `${cap(f.name)} can guard my ${toOwn(side, f.at, 0).right > 0 ? "right" : "left"}.`, "Where are the fords?");
   }
   if (!field.features.length) ground.push("Nowhere to hide out here.", "Flat ground. It'll come down to the men.");

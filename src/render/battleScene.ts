@@ -16,6 +16,7 @@ import { Markers } from "./battleMarkers";
 import { findMoments, momentAt, slowMotion, type Moment } from "./battleMoments";
 import { corpseGeometry, kindOf, soldierGeometry, SOLDIER_KINDS, type SoldierKind } from "./battleSoldiers";
 import { Wounded } from "./battleWounded";
+import { buildPlaces } from "./battlePlaces";
 import { aimSun, buildGround, buildLights, buildRivers, buildTrees, buildSky, HORIZON, seeded } from "./battleWorld";
 
 export const SIDE_COLORS = ["#3d7bff", "#e0412f"];
@@ -216,7 +217,7 @@ export class BattleScene {
     this.camera = new THREE.PerspectiveCamera(42, 1, 2, 7500);
     this.rig = new CameraRig(this.camera, this.renderer.domElement);
     this.sun = buildLights(this.scene);
-    this.scene.add(buildSky(), buildGround(field), buildTrees(field), ...buildRivers(field));
+    this.scene.add(buildSky(), buildGround(field), buildTrees(field), ...buildRivers(field), ...buildPlaces(field));
     this.moments = findMoments(result);
 
     // One instanced mesh per troop kind, big enough for every regiment of that kind.
