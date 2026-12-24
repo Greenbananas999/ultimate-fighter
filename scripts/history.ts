@@ -6,6 +6,7 @@ import { ArmySchema, type Army } from "../src/data/schemas";
 import { STATE_CODES, SNAP_FIELDS, simulateBattle } from "../src/sim/battle";
 import { BATTLE_TICK } from "../src/sim/balance";
 import { planned } from "../src/sim/battleBatch";
+import type { SkyChoice } from "../src/sim/weather";
 
 const runs = Number(process.argv[2] ?? 6);
 const [part, parts] = (process.argv[3] ?? "1/1").split("/").map(Number);
@@ -15,20 +16,24 @@ const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
 const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length);
 
 const ANCIENT = ["alexander-macedon", "caesar-rome", "hannibal-carthage", "genghis-mongols"];
-const pairs: [string, string, string][] = [
-  ["clinton-redcoats", "washington-continentals", "mixed"], ["hancock-union", "longstreet-confederates", "hill"],
-  ...ANCIENT.flatMap((a, i) => ANCIENT.slice(i + 1).map((b): [string, string, string] => [a, b, "plain"])),
+const DAY: SkyChoice = { weather: "clear", hour: "morning" };
+const pairs: [string, string, string, SkyChoice][] = [
+  ["clinton-redcoats", "washington-continentals", "mixed", { weather: "heat", hour: "noon" }], ["hancock-union", "longstreet-confederates", "walls", { weather: "clear", hour: "noon" }],
+  ...ANCIENT.flatMap((a, i) => ANCIENT.slice(i + 1).map((b): [string, string, string, SkyChoice] => [a, b, "plain", DAY])),
 ];
-pairs.forEach(([ia, ib, ground], n) => {
+pairs.forEach(([ia, ib, ground, sky], n) => {
   if (n % parts !== part - 1) return;
-  const a = armies[ia], b = armies[ib], setup = planned(a, b, ground as "plain", 99);
+  const a = armies[ia], b = armies[ib], setup = planned(a, b, ground as "plain", 99, sky);
   const wins = [0, 0], mins: number[] = [], win: number[] = [], lose: number[] = [], winDead: number[] = [], loseDead: number[] = [], run: number[] = [], side: number[][] = [[], []], lull: number[] = [], reliefs: number[] = [];
+  const count: Record<string, number> = {}, tally = (k: string, n = 1) => (count[k] = (count[k] ?? 0) + n);
   const lossOf = new Map<string, number[]>();
   for (let k = 0; k < runs; k++) {
     const r = simulateBattle(a, b, 1000 + k * 7717, true, setup(k));
     mins.push(r.duration / 60);
     reliefs.push(r.events.filter((e) => e.kind === "relief").length);
     [0, 1].forEach((s) => side[s].push(r.casualties[s] / r.starting[s]));
+    tally(r.ending + (r.winner === null ? " (no winner)" : ""));
+    for (const e of r.events) if (["rally", "chase", "loot", "supply", "ambush"].includes(e.kind) || (e.kind === "order" && e.text.startsWith("New orders"))) tally(`~${e.kind}`, 1 / runs);
     if (r.winner !== null) {
       const w = r.winner, l = w ? 0 : 1;
       wins[w]++;
@@ -52,6 +57,7 @@ pairs.forEach(([ia, ib, ground], n) => {
   }
   console.log(`\n${a.general.name} ${wins[0]} : ${wins[1]} ${b.general.name}  (${runs} battles, ${mean(mins).toFixed(0)} min, from ${Math.min(...mins).toFixed(0)} to ${Math.max(...mins).toFixed(0)})`);
   console.log(`  out of action: winner ${pct(mean(win))}, loser ${pct(mean(lose))} · dead: winner ${pct(mean(winDead))}, loser ${pct(mean(loseDead))} · loser's dead who fell while running ${pct(mean(run))} · face-to-face time spent resting ${pct(mean(lull))} · reliefs ${mean(reliefs).toFixed(1)}`);
+  console.log(`  ended: ${Object.entries(count).map(([k, v]) => (k[0] === "~" ? `${k.slice(1)} ${v.toFixed(1)}/battle` : `${k} ${v}`)).join(", ")}`);
   if (ia === "clinton-redcoats") console.log(`  HISTORY (Monmouth 1778): no clear winner after about 9 hours; British lost 3 to 9%, Americans 3 to 4%.   SIM: British ${pct(mean(side[0]))}, Americans ${pct(mean(side[1]))}`);
   else if (ia === "hancock-union") {
     console.log(`  HISTORY (Gettysburg 1863): Union held; these brigades lost 36% (Union) and 41% (Confederate) over two days.   SIM: ${pct(mean(side[0]))} and ${pct(mean(side[1]))}`);

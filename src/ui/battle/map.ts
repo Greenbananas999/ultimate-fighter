@@ -17,6 +17,7 @@ export function groundOnMap(field: Field): string {
       else for (const k of [1, 0.7, 0.4]) parts.push(`<circle class="m-hill" cx="${f.z}" cy="${-f.x}" r="${f.r * k}"/>`);
     }
     else if (f.kind === "wood") parts.push(`<circle class="m-wood" cx="${f.z}" cy="${-f.x}" r="${f.r}"/>`);
+    else if (f.kind === "wall") parts.push(`<polyline class="m-wall m-${f.style}" points="${line(f.points)}"/>`);
     else if (f.kind === "marsh" || f.kind === "village") parts.push(`<circle class="m-${f.kind}" cx="${n(f.z)}" cy="${n(-f.x)}" r="${n(f.r)}"/>`);
     else {
       const [from, to] = riverSpan(f, (f.run === "across" ? H : W) + 25), pts: [number, number][] = [];
@@ -86,7 +87,12 @@ export function namesOnMap(field: Field): string {
         const out = f.wet ? 60 : f.width / 2 + 10;
         x = p.z + (f.wet ? p.dx * f.wet * out - f.name.length * 6 : Math.abs(p.dx) * out);
         y = -p.x + (f.wet ? p.dz * f.wet * out : -Math.abs(p.dz) * out);
-      } else [x, y] = field.relief ? [f.kind === "hill" ? f.z + 14 : f.z - f.name.length * 5, -f.x + 6] : [f.z - 60, -f.x];
+      } else if (f.kind === "wall") {
+        // Real maps are crowded, so name a wall at its far end there.
+        const [px, pz] = field.relief ? f.points.at(-1)! : f.points[0];
+        [x, y] = field.relief ? [pz - f.name.length * 6, -px - 12] : [pz - 50, -px + 26];
+      }
+      else [x, y] = field.relief ? [f.kind === "hill" ? f.z + 14 : f.z - f.name.length * 5, -f.x + 6] : [f.z - 60, -f.x];
       x = Math.max(-W + 12, Math.min(W - 12 - f.name.length * 13, x));
       return `<text class="m-name" x="${n(x)}" y="${n(Math.max(-H + 24, Math.min(H - 12, y)))}">${escape(f.name.toUpperCase())}</text>`;
     })

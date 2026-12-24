@@ -17,18 +17,19 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 ## Battle balance
 - [ ] Hannibal loses to Alexander, Caesar and the Mongols nearly every time, on open ground with standing orders.
 - [ ] The odds between other ancient armies are lopsided too: the Mongols beat Alexander about 7 times in 8, and Caesar beats the Mongols about 7 times in 8. Caesar against Alexander is about even.
-- [ ] Monmouth is far too bloody (about 27% losses a side against 3 to 9% in reality): generals never break off a battle that is going nowhere, and night never falls.
+- [ ] Monmouth is still too bloody (about 25% losses a side against 3 to 9% in reality), even with retreats, heat and nightfall. Musket fights probably kill too quickly.
 - [ ] Brigade by brigade, Gettysburg losses often miss (Garnett lost 65%, the simulator gives him about 20%), though the two sides' totals are close.
 - Note: the 3D battle scene itself is being improved separately; keep balance changes to `src/sim/balance.ts`, `src/sim/battle.ts` and army data.
 
 - [ ] Foot can chase archers round the field for minutes at the end of a battle without catching them.
 
 ## Battle realism, next steps
+- [ ] Encirclement and the slaughter of a beaten army: surrounded men should have nowhere to run (the History Lab found about 6% of the Romans dead at Cannae, against 55 to 80% in the sources).
 - [ ] Add the opponents these armies really faced (Darius at Gaugamela, Varro at Cannae, Vercingetorix at Alesia) and check the simulator against battles with a known result.
-- [ ] Generals who break off, and nightfall.
-- [ ] Heat, rain, mud and thirst.
-- [ ] Ammunition carts, so muskets and archers can be resupplied.
-- [ ] Generals who only know what they can see.
+- [x] Generals who break off, and nightfall.
+- [x] Heat, rain, mud and thirst.
+- [x] Ammunition carts, so muskets and archers can be resupplied.
+- [x] Generals who only know what they can see.
 
 ## Real battlefields
 - [ ] Walls, fences and weather are stored in each map file (`walls`, `sky`) but not used yet: the battle engine has to learn them first.
@@ -38,11 +39,11 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
-- [ ] Battlefields have hills, woods and rivers, but no stone walls or trenches yet.
+- [x] Stone walls, fences and trenches.
 - [ ] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
 
 ## AI generals
-- [ ] Generals plan before the battle only. They don't change their minds once it starts.
+- [ ] In mid-battle, generals react by built-in rules (gaps, flanks, holes, retreat). The AI itself only plans beforehand.
 
 ## Small gaps
 - [ ] Main menu lists warrior cards but no army cards.

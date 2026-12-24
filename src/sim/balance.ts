@@ -620,7 +620,7 @@ export const RALLY_SECONDS = 25;
 /** Running men are cut down this many times faster than men who stand and fight. This is where most of the dying happened. */
 export const PURSUIT_KILLING = 3.5;
 /** How many of the men put out of action are dead or dying rather than wounded. Fox counts 1 in 3.5 for Civil War gunfire. */
-export const DEAD_SHARE = { melee: 0.33, missile: 0.25, gun: 0.28, pursuit: 0.85 };
+export const DEAD_SHARE = { melee: 0.33, missile: 0.25, gun: 0.28, pursuit: 0.85, heat: 0.35 };
 
 /** Dead per 10 by 10 metre patch before the ground counts as carpeted. */
 export const BODIES_THICK = 15;
@@ -634,6 +634,212 @@ export const COLLAPSE_SHARE = 0.4;
 export const COLLAPSE_EDGE = 1.3;
 /** The winners chase the beaten army for this many seconds before the battle is called. */
 export const CHASE_SECONDS = 90;
+
+// ═══════════════════════════════════════════════════════════════════════
+// WEATHER AND DAYLIGHT (see weather.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** A battle here is a shortened version of the real thing: one minute stands for this many minutes of the day. */
+export const DAY_SCALE = 12;
+/** The light starts to go at this hour, and it is too dark to fight at the next. */
+export const DUSK_HOUR = 18.75;
+export const DARK_HOUR = 20.25;
+/** When battles open: between these hours. */
+export const START_HOURS = { morning: [7, 10], noon: [11.5, 13.5], evening: [15.5, 16.5] } as const;
+/** Morning fog takes this many hours to burn off. */
+export const FOG_LIFTS_HOURS = 3;
+
+/** How much faster men tire. Heat is the killer: at Monmouth it brought down almost as many British soldiers as the shooting did. */
+export const WEATHER_TIRES = { clear: 1, heat: 1.6, rain: 1.1, mud: 1.35, fog: 1 };
+/** Marching speed in bad going, as a share of normal. Anything not listed is not slowed. Wheels and hooves suffer most. */
+export const WEATHER_SPEED: Record<string, Partial<Record<UnitType, number>>> = {
+  rain: { infantry: 0.92, spear: 0.9, line: 0.92, cavalry: 0.88, archer: 0.95, skirmisher: 0.95, elephant: 0.95, artillery: 0.8 },
+  mud: { infantry: 0.75, spear: 0.7, line: 0.75, cavalry: 0.65, archer: 0.82, skirmisher: 0.85, elephant: 0.75, artillery: 0.45 },
+};
+/** Share of its usual shock that a charge keeps. Nobody gallops through deep mud. */
+export const WEATHER_CHARGE = { clear: 1, heat: 1, rain: 0.85, mud: 0.5, fog: 1 };
+/** Share of normal shooting. Rain soaks bowstrings and the open priming of flintlock muskets; cannonballs don't bounce on in mud. */
+export const WEATHER_SHOOTING: Record<string, Partial<Record<"bow" | "musket" | "rifle" | "cannon", number>>> = {
+  clear: {}, heat: {}, fog: {}, rain: { bow: 0.7, musket: 0.5, rifle: 0.8, cannon: 0.75 }, mud: { cannon: 0.65 },
+};
+/** Aim at the very last of the light, as a share of normal. */
+export const DUSK_AIM = 0.4;
+/** In fierce heat, exhausted men collapse: this share of a regiment per second once it is more tired than the second number. */
+export const HEAT_COLLAPSE = 0.00004;
+export const HEAT_COLLAPSE_TIRED = 0.5;
+
+// ═══════════════════════════════════════════════════════════════════════
+// LINE OF SIGHT (see sight.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** How far away a regiment can be made out on open ground: on a clear day, in rain, and in thick fog. */
+export const CLEAR_SIGHT = 1000;
+export const RAIN_SIGHT = 500;
+export const FOG_SIGHT = 110;
+/** At nightfall, sight shrinks to this share. */
+export const NIGHT_SIGHT = 0.12;
+/** Troops standing quietly in a wood are only spotted from this close. */
+export const WOOD_HIDES = 80;
+/** Anything this close is always noticed. */
+export const ALWAYS_SEEN = 45;
+/** Thick gun smoke takes up to this share off how far the men behind it can see... */
+export const SMOKE_HIDES = 0.65;
+/** ...but the flash of a volley can be seen from here even through trees and fog, for this many seconds. */
+export const FLASH_SEEN = 260;
+export const FLASH_SECONDS = 15;
+/** A man's eyes (and his banner) are this high above the ground, for looking over rises. */
+export const EYE_HEIGHT = 3;
+/** Everyone looks round this often, in seconds. */
+export const LOOK_EVERY = 2;
+/** Regiments this close to each other share what they see. */
+export const WORD_PASSES = 220;
+/** News needs this many seconds to reach the general. */
+export const REPORT_SECONDS = 20;
+/** A regiment that had less than this many seconds to get ready was surprised. */
+export const SURPRISE_SECONDS = 15;
+/** Being hit by an enemy nobody knew was there costs this much morale. */
+export const AMBUSH_MORALE = 9;
+
+// ═══════════════════════════════════════════════════════════════════════
+// THE GENERAL'S EYE: riders and changes of plan (see command.ts and staff.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** A mounted messenger covers this many metres a second. */
+export const RIDER_SPEED = 6;
+/** Deciding, writing and finding the right colonel takes this many seconds, and up to this many more for a poor tactician. */
+export const ORDER_SECONDS = 10;
+export const ORDER_FUMBLE = 30;
+/** Regiments this close to the general hear the trumpet instead. */
+export const VOICE = 110;
+/** With the general dead or gone, his deputy takes over: orders are this many seconds slower, and he has this tactics score. */
+export const DEPUTY_SECONDS = 45;
+export const DEPUTY_TACTICS = 50;
+/** The general takes his first good look after this many seconds, then again about this often (a poor tactician up to twice as long). */
+export const FIRST_LOOK = 40;
+export const LOOK_SECONDS = 22;
+/** A regiment given a new order is left to carry it out for this many seconds. */
+export const LEAVE_ALONE = 120;
+/** Reserves are sent to trouble at most this far away. */
+export const RESERVE_REACH = 380;
+/** An enemy this close to the side or back of a busy regiment is an alarm. */
+export const FLANK_ALARM = 220;
+/** A regiment in a fight with less morale than this needs help. */
+export const SHAKY = 28;
+/** A broken regiment is worth reacting to for this many seconds. */
+export const GAP_NEWS_SECONDS = 90;
+
+// ═══════════════════════════════════════════════════════════════════════
+// BREAKING OFF (see retreat.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** Each general weighs up the battle this often, in seconds, and must feel the same way this many times running before he quits. */
+export const WEIGH_EVERY = 15;
+export const DOUBTS = 3;
+/** When a general gives up: he has lost more than this share of his men, and thinks he holds less than this share of the strength left on the field. */
+export const STAND = { careful: { losses: 0.07, odds: 0.43 }, normal: { losses: 0.12, odds: 0.34 }, stubborn: { losses: 0.22, odds: 0.26 } };
+/** He misjudges the enemy's strength by up to about this share (a good tactician much less). */
+export const MISJUDGE = 0.4;
+/** Worn out and getting nowhere: after this many seconds of fighting, with the men this tired, and his share of the strength no better than this, he calls it off. */
+export const STALEMATE_SECONDS = 420;
+export const SPENT = 0.33;
+export const STUCK_ODDS = 0.54;
+/** He stays put while his share of losses is below this much of the enemy's. */
+export const TRADING_WELL = 0.8;
+/** Troops in contact cover the others for this many seconds before slipping away themselves. */
+export const REAR_GUARD_SECONDS = 45;
+/** Turning your back on an enemy costs morale and order. Much worse at sword's length than across a field of musket smoke. */
+export const SLIP_MORALE = 4;
+export const SLIP_MORALE_MELEE = 11;
+export const SLIP_DISORDER = 0.4;
+/** Marching pace in retreat (1 = normal). */
+export const RETREAT_PACE = 1.35;
+/** Foot soldiers let a retreating enemy go once he is this far off. Horsemen keep after him. */
+export const LET_GO = 30;
+/** The retreating army has got away once nobody is within this distance for this many seconds. */
+export const CLEAR_AWAY = 170;
+export const CLEAR_SECONDS = 30;
+/** However it goes, the battle is over this many seconds after the retreat began. */
+export const RETREAT_LASTS = 480;
+/** An army that leaves the field has lost, unless it left because nobody was winning, with light losses and at most this many times the enemy's. Then it is a draw. */
+export const EVEN_LOSSES = 1.3;
+export const LIGHT_LOSSES = 0.16;
+
+// ═══════════════════════════════════════════════════════════════════════
+// RALLYING (see rally.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** Broken men run for at least this many seconds before anyone can stop them, and only if no enemy is within this distance. */
+export const RUN_AT_LEAST = 25;
+export const RALLY_SAFE = 130;
+/** Chance per second of stopping an average regiment under an average general. Twice this if the general is within the next distance. */
+export const RALLY_CHANCE = 0.006;
+export const RALLY_GENERAL = 250;
+/** Too few left (this share of the starting men) and there is nothing to rally. */
+export const RALLY_MIN_MEN = 0.4;
+/** The toughest troops, with at least this much grit, can be rallied twice. Everyone else once. */
+export const RALLY_TWICE_GRIT = 80;
+/** Seconds to sort the crowd into ranks again (steady troops are quicker). */
+export const RALLY_FORM_SECONDS = 75;
+/** Their morale when they come back, and how much lower than before it can ever climb again. */
+export const RALLIED_MORALE = 38;
+export const RALLIED_CEILING = 20;
+
+// ═══════════════════════════════════════════════════════════════════════
+// SUPPLY (see supply.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** The camp stands this far in from the army's own edge of the field. */
+export const CAMP_EDGE = 28;
+/** Spare ammunition in camp: this many extra full loads per shooting regiment. */
+export const SPARE_LOADS = 0.75;
+/** A regiment sends back for more once it is down to this share of a full load, and each delivery brings this share. */
+export const AMMO_LOW = 0.3;
+export const WAGON_LOAD = 0.5;
+/** Seconds to load up, then the wagon's speed in metres a second. */
+export const WAGON_LOADING = 40;
+export const WAGON_SPEED = 1.8;
+/** Men who are nearly out fire this many times more slowly to make it last. */
+export const SAVING_SHOTS = 1.6;
+
+// ═══════════════════════════════════════════════════════════════════════
+// OUT OF HAND (see pursuit.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** Chance that a typical regiment runs wild after an enemy it has just broken. Fiery and loosely ordered troops more, steady ones less. */
+export const CHASE_HORSE = 0.55;
+export const CHASE_FOOT = 0.15;
+/** How long before they stop, in seconds. */
+export const CHASE_LASTS_HORSE = 100;
+export const CHASE_LASTS_FOOT = 35;
+/** They come back this disordered (1 = a crowd). */
+export const CHASE_DISORDER = 0.7;
+/** A fresh enemy this close brings them to their senses. */
+export const SOBER_DISTANCE = 55;
+/** The enemy camp tempts anyone chasing within this distance: chance per second of heading for it. */
+export const CAMP_TEMPTS = 340;
+export const LOOT_CHANCE = 0.1;
+export const CAMP_SIZE = 40;
+/** Looters are lost to their general for this many seconds, and the army that loses its camp loses heart. */
+export const LOOT_SECONDS = 150;
+export const CAMP_LOST_MORALE = 5;
+
+// ═══════════════════════════════════════════════════════════════════════
+// WALLS AND TRENCHES (see field.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** Share of shots that still get through to men behind each kind. */
+export const WALL_COVER = { stone: 0.45, fence: 0.75, trench: 0.35 };
+/** Men attacking someone behind it hit this much softer, and their charge counts for nothing. */
+export const WALL_ATTACK = { stone: 0.7, fence: 0.85, trench: 0.6 };
+/** Speed while climbing over: foot soldiers, then anything on hooves or wheels. */
+export const WALL_SPEED_FOOT = { stone: 0.45, fence: 0.6, trench: 0.4 };
+export const WALL_SPEED_HORSE = { stone: 0.25, fence: 0.45, trench: 0.15 };
+/** Ranks get muddled while climbing over: this much disorder a second. */
+export const WALL_DISORDER = 0.06;
+/** Men count as behind it when their front rank is within this distance. */
+export const WALL_CLOSE = 12;
+/** Men behind a wall shoot this far to either side without turning the whole line (0.8 is about 45 degrees). */
+export const WALL_OBLIQUE = 0.8;
+/** Seconds of standing still before a wall shelters them. */
+export const WALL_SETTLE = 3;
+/** Troops told to hold a place this near a wall line up behind it instead. */
+export const WALL_SNAP = 60;
+/** Only stretches facing the enemy will do: a wall may slant this much (0.35 is about 20 degrees) before lining up on it would break the army's line. */
+export const WALL_SLANT = 0.35;
+/** A defending general plans his whole line around a wall or trench at least this long. */
+export const WALL_WORTH = 120;
 
 /**
  * The luck of the day. Nobody knows beforehand how an army slept, ate or felt that morning, so each battle rolls it:

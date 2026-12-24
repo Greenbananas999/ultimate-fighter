@@ -6,6 +6,7 @@
 import type { Regiment } from "../data/schemas";
 import * as B from "./balance";
 import { between, makeRng, type Rng } from "./rng";
+import type { Sky } from "./weather";
 
 /** On a real battlefield (one with `relief`) a hill only names a high point: the relief already holds its shape. */
 export interface Hill { kind: "hill"; name: string; x: number; z: number; r: number; h: number }
@@ -20,21 +21,24 @@ export interface River { kind: "river"; name: string; run: "across" | "along"; a
   wet?: 1 | -1 }
 export interface Marsh { kind: "marsh"; name: string; x: number; z: number; r: number }
 export interface Village { kind: "village"; name: string; x: number; z: number; r: number }
-export type Feature = Hill | Wood | River | Marsh | Village;
+export type Feature = Hill | Wood | River | Marsh | Village | Wall;
+/** A stone wall, fence or trench: an open line of [x, z] corners. It shelters whoever is behind it, from either side. */
+export interface Wall { kind: "wall"; name: string; style: "stone" | "fence" | "trench"; points: [number, number][] }
 /** Measured heights on a square grid centred on the middle of the field, row by row from -z to +z, left to right from -x to +x. */
 export interface Relief { step: number; cols: number; rows: number; heights: number[] }
 /** Looks only. Points are [x, z]. */
 export interface Road { name: string; points: [number, number][] }
-export interface Field { name: string; features: Feature[]; relief?: Relief; roads?: Road[] }
+export interface Field { name: string; features: Feature[]; relief?: Relief; roads?: Road[]; /** Weather and time of day. Left out = clear, and night never falls. */ sky?: Sky }
 
-export type FieldChoice = "random" | "plain" | "hill" | "river" | "woods" | "mixed";
+export type FieldChoice = "random" | "plain" | "hill" | "river" | "woods" | "walls" | "mixed";
 export const FIELD_CHOICES: { id: FieldChoice; label: string }[] = [
   { id: "random", label: "RANDOM" },
   { id: "plain", label: "OPEN PLAIN" },
   { id: "hill", label: "HILLS" },
   { id: "river", label: "RIVER" },
   { id: "woods", label: "WOODS" },
-  { id: "mixed", label: "ALL THREE" },
+  { id: "walls", label: "WALLS" },
+  { id: "mixed", label: "HILL, RIVER, WOOD" },
 ];
 export const PLAIN: Field = { name: "Open plain", features: [] };
 
@@ -46,7 +50,7 @@ export function makeField(choice: FieldChoice, seed: number): Field {
   const rng = makeRng(seed ^ 0x5f3759df);
   const names = { hill: shuffle(HILLS, rng), wood: shuffle(WOODS, rng), river: shuffle(RIVERS, rng) };
   const either = () => (rng() < 0.5 ? -1 : 1);
-  const kind = choice === "random" ? (["plain", "hill", "river", "woods", "mixed", "mixed"] as const)[Math.floor(rng() * 6)] : choice;
+  const kind = choice === "random" ? (["plain", "hill", "river", "woods", "walls", "mixed", "mixed"] as const)[Math.floor(rng() * 7)] : choice;
 
   const hill = (): Hill => ({ kind: "hill", name: names.hill.pop()!, x: between(rng, -220, 220), z: between(rng, -110, 110), r: between(rng, 120, 175), h: between(rng, 15, 24) });
   const wood = (side: number): Wood => ({ kind: "wood", name: names.wood.pop()!, x: side * between(rng, 190, 400), z: between(rng, -120, 120), r: between(rng, 55, 95) });
@@ -74,6 +78,17 @@ export function makeField(choice: FieldChoice, seed: number): Field {
       const s = either(), features = [wood(s), wood(-s)];
       if (rng() < 0.5) features.push({ ...wood(s), x: between(rng, -90, 90), r: between(rng, 40, 60) });
       return { name: features[0].name, features };
+    }
+    case "walls": {
+      // A farm wall or fence in front of each army, and now and then a trench dug by whoever came first.
+      const farms = shuffle(["Miller's Wall", "Orchard Wall", "Chapel Wall", "Low Wall", "Sheepfold Wall"], rng);
+      const line = (z: number, style: Wall["style"], name: string): Wall => {
+        const mid = between(rng, -130, 130), half = between(rng, 130, 220), slant = between(rng, -22, 22);
+        return { kind: "wall", name, style, points: [-1, -0.35, 0.4, 1].map((k): [number, number] => [mid + k * half, z + k * slant + between(rng, -7, 7)]) };
+      };
+      const s = either(), dug = rng() < 0.35;
+      const features: Feature[] = [line(s * between(rng, 80, 130), dug ? "trench" : "stone", dug ? "the Old Trench" : farms[0]), line(-s * between(rng, 80, 130), rng() < 0.5 ? "stone" : "fence", farms[1])];
+      return { name: farms[1], features };
     }
     case "mixed": {
       const r = river(rng() < 0.5), h = hill(), w = wood(-Math.sign(h.x || 1));
@@ -185,15 +200,17 @@ export function groundAt(f: Field, x: number, z: number): Ground {
 }
 
 // ── What the ground does to troops ──────────────────────────────────────
-interface Standing { x: number; z: number; facing: number; data: Pick<Regiment, "type"> }
+interface Standing { x: number; z: number; facing: number; data: Pick<Regiment, "type">; info?: { width: number; depth: number }; posted?: boolean }
 
 /** Marching speed on this ground, as a share of normal. */
 export function speedOn(f: Field, r: Standing): number {
   if (!f.features.length && !f.relief) return 1;
   const g = groundAt(f, r.x, r.z);
   const base = g === "wood" ? B.WOOD_SPEED[r.data.type] : g === "marsh" ? B.MARSH_SPEED[r.data.type] : g === "village" ? B.VILLAGE_SPEED[r.data.type] : g === "bridge" ? B.BRIDGE_SPEED : g === "water" ? B.WATER_SPEED : g === "ford" ? B.FORD_SPEED : 1;
+  const wall = wallUnder(f, r);
+  const over = wall ? (r.data.type === "cavalry" || r.data.type === "elephant" || r.data.type === "artillery" ? B.WALL_SPEED_HORSE : B.WALL_SPEED_FOOT)[wall.style] : 1;
   const climb = heightAt(f, r.x + Math.sin(r.facing) * 20, r.z + Math.cos(r.facing) * 20) - heightAt(f, r.x, r.z);
-  return base * Math.max(B.CLIMB_SLOWEST, 1 - Math.max(0, climb) * B.CLIMB_SLOWS);
+  return base * over * Math.max(B.CLIMB_SLOWEST, 1 - Math.max(0, climb) * B.CLIMB_SLOWS);
 }
 /** How much harder (or softer) a regiment hits in melee because of where it and its enemy stand. */
 export function meleeGround(f: Field, r: Standing, foe: Standing): number {
@@ -203,6 +220,8 @@ export function meleeGround(f: Field, r: Standing, foe: Standing): number {
   if (here === "water") power *= B.WATER_ATTACK;
   if (there === "water") power /= B.WATER_ATTACK;
   if (here === "wood") power *= B.WOOD_ATTACK[r.data.type];
+  const wall = wallBefore(f, r, foe);
+  if (wall) power *= B.WALL_ATTACK[wall.style];
   if (here === "marsh") power *= B.MARSH_ATTACK[r.data.type];
   if (there === "village" && here !== "village") power *= B.VILLAGE_DEFENCE;
   return power;
@@ -210,8 +229,61 @@ export function meleeGround(f: Field, r: Standing, foe: Standing): number {
 /** The same for arrows, stones and bullets. Trees are cover. */
 export function missileGround(f: Field, r: Standing, foe: Standing): number {
   if (!f.features.length && !f.relief) return 1;
-  const there = groundAt(f, foe.x, foe.z);
-  return (1 + highGround(f, r, foe) * B.HIGH_GROUND_MISSILE) * (there === "wood" ? B.WOOD_COVER : there === "village" ? B.VILLAGE_COVER : 1);
+  const there = groundAt(f, foe.x, foe.z), wall = wallBefore(f, r, foe);
+  return (1 + highGround(f, r, foe) * B.HIGH_GROUND_MISSILE) * (wall ? B.WALL_COVER[wall.style] : 1) * (there === "wood" ? B.WOOD_COVER : there === "village" ? B.VILLAGE_COVER : 1);
 }
+// ── Walls and trenches ──
+const walls = (f: Field) => f.features.filter((k): k is Wall => k.kind === "wall");
+/** The nearest point on a wall, and which way the wall runs there (as a unit vector). */
+function onWall(w: Wall, x: number, z: number) {
+  let best = { d: Infinity, x: 0, z: 0, ux: 1, uz: 0 };
+  for (let i = 1; i < w.points.length; i++) {
+    const [ax, az] = w.points[i - 1], [bx, bz] = w.points[i];
+    const len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len;
+    const along = Math.max(0, Math.min(len, (x - ax) * ux + (z - az) * uz)), px = ax + ux * along, pz = az + uz * along;
+    const d = Math.hypot(x - px, z - pz);
+    if (d < best.d) best = { d, x: px, z: pz, ux, uz };
+  }
+  return best;
+}
+/** The wall this regiment is climbing over at the moment, if any. */
+export function wallUnder(f: Field, r: Standing): Wall | null {
+  const c = Math.cos(r.facing), s = Math.sin(r.facing), w = (r.info?.width ?? 0) * 0.35;
+  return walls(f).find((k) => [-w, 0, w].some((o) => onWall(k, r.x + c * o, r.z - s * o).d < 4)) ?? null;
+}
+/** The wall between an attacker and a defender who is standing close behind it, if any. */
+export function wallBefore(f: Field, r: Standing, foe: Standing): Wall | null {
+  if (foe.posted === false) return null;
+  const front = (foe.info?.depth ?? 0) / 2 + B.WALL_CLOSE;
+  return walls(f).find((k) => {
+    const p = onWall(k, foe.x, foe.z);
+    if (p.d > front) return false;
+    const side = (o: Standing) => (o.x - p.x) * -p.uz + (o.z - p.z) * p.ux;
+    return side(r) * side(foe) < 0;
+  }) ?? null;
+}
+/** How far forward (z) a wall is at this distance along the front, or null where there is none or it slants too much to line up on. */
+function wallAt(w: Wall, x: number): number | null {
+  for (let i = 1; i < w.points.length; i++) {
+    const [ax, az] = w.points[i - 1], [bx, bz] = w.points[i];
+    if (x < Math.min(ax, bx) || x > Math.max(ax, bx) || Math.abs(bz - az) > Math.abs(bx - ax) * B.WALL_SLANT) continue;
+    return az + ((bz - az) * (x - ax)) / (bx - ax || 1);
+  }
+  return null;
+}
+/** A better place to hold: right behind a wall that is close by and faces the enemy. `side` 0 looks towards +z. */
+export function behindWall(f: Field, x: number, z: number, depth: number, side: 0 | 1): { x: number; z: number } | null {
+  const near = walls(f).map((w) => wallAt(w, x)).filter((q): q is number => q !== null && Math.abs(q - z) <= B.WALL_SNAP).sort((a, b) => Math.abs(a - z) - Math.abs(b - z))[0];
+  return near === undefined ? null : { x, z: near + (side === 0 ? -1 : 1) * (depth / 2 + 5) };
+}
+/** The best wall or trench in this army's half to form a whole line behind: its middle and its length along the front. Fences are too weak to plan around. */
+export function wallToHold(f: Field, side: 0 | 1): { name: string; x: number; z: number; length: number } | null {
+  const found = walls(f).filter((w) => w.style !== "fence").flatMap((w) => {
+    const xs = w.points.map((p) => p[0]), from = Math.min(...xs), to = Math.max(...xs), x = (from + to) / 2, z = wallAt(w, x);
+    return z === null || to - from < B.WALL_WORTH || (side === 0 ? z > -20 : z < 20) || Math.abs(z) > B.DEPLOY_BACK - 100 ? [] : [{ name: w.name, x, z, length: to - from }];
+  });
+  return found.sort((a, b) => b.length - a.length)[0] ?? null;
+}
+
 /** -1 (far below the enemy) to 1 (far above). */
 const highGround = (f: Field, r: Standing, foe: Standing) => Math.max(-1, Math.min(1, (heightAt(f, r.x, r.z) - heightAt(f, foe.x, foe.z)) / B.HIGH_GROUND_FULL));
