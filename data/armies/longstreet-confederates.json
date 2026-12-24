@@ -47,7 +47,8 @@
         "weapon": "rifle"
       },
       "drill": 68,
-      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 },
+      "combat": { "stamina": 62, "aggression": 78, "relief": 60, "grit": 84, "basis": "unit", "record": "Lost 63% of its men at Gettysburg. Armistead led the few who crossed the wall at the Angle. Many were captured." }
     },
     {
       "type": "line",
@@ -65,7 +66,8 @@
         "weapon": "rifle"
       },
       "drill": 68,
-      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 },
+      "combat": { "stamina": 62, "aggression": 74, "relief": 60, "grit": 86, "basis": "unit", "record": "Lost 65% of its men at Gettysburg. Went to the wall in Pickett's Charge. Garnett was killed. Many were captured." }
     },
     {
       "type": "line",
@@ -83,7 +85,8 @@
         "weapon": "rifle"
       },
       "drill": 68,
-      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 },
+      "combat": { "stamina": 62, "aggression": 70, "relief": 60, "grit": 70, "basis": "unit", "record": "Lost 43% of its men at Gettysburg. Hit in the flank by Stannard's Vermonters during Pickett's Charge." }
     },
     {
       "type": "line",
@@ -101,7 +104,8 @@
         "weapon": "rifle"
       },
       "drill": 70,
-      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 },
+      "combat": { "stamina": 62, "aggression": 90, "relief": 60, "grit": 72, "basis": "unit", "record": "Lost 46% of its men at Gettysburg. Broke the Peach Orchard line in one of the hardest charges of the war." }
     },
     {
       "type": "line",
@@ -119,7 +123,8 @@
         "weapon": "rifle"
       },
       "drill": 71,
-      "formation": { "turning": 71, "flexibility": 73, "cohesion": 73 }
+      "formation": { "turning": 71, "flexibility": 73, "cohesion": 73 },
+      "combat": { "stamina": 62, "aggression": 66, "relief": 60, "grit": 61, "basis": "unit", "record": "Lost 30% of its men at Gettysburg. Attacked the Wheatfield and Peach Orchard under heavy cannon fire." }
     },
     {
       "type": "line",
@@ -137,7 +142,8 @@
         "weapon": "rifle"
       },
       "drill": 68,
-      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 },
+      "combat": { "stamina": 62, "aggression": 62, "relief": 60, "grit": 63, "basis": "unit", "record": "Lost 33% of its men at Gettysburg. Fought in the Wheatfield, where Semmes was mortally wounded." }
     },
     {
       "type": "line",
@@ -155,7 +161,8 @@
         "weapon": "rifle"
       },
       "drill": 69,
-      "formation": { "turning": 69, "flexibility": 71, "cohesion": 71 }
+      "formation": { "turning": 69, "flexibility": 71, "cohesion": 71 },
+      "combat": { "stamina": 62, "aggression": 72, "relief": 60, "grit": 66, "basis": "unit", "record": "Swept through the Wheatfield. Lost only 25%, partly because it was called back, so this score is a guess." }
     },
     {
       "type": "artillery",
@@ -173,7 +180,8 @@
         "weapon": "cannon"
       },
       "drill": 70,
-      "formation": { "turning": 30, "flexibility": 20, "cohesion": 70 }
+      "formation": { "turning": 30, "flexibility": 20, "cohesion": 70 },
+      "combat": { "stamina": 62, "aggression": 10, "relief": 20, "grit": 72, "basis": "unit", "record": "Lost about 1 man in 10 at Gettysburg." }
     }
   ],
   "confidence": "medium",

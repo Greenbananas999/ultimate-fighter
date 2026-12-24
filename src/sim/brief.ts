@@ -15,8 +15,9 @@ function roster(army: Army, numbered: string) {
     .map((r, i) => {
       const f = formationFor(r);
       const drill = r.formation ?? B.FORMATION_DEFAULTS[r.type];
+      const c = r.combat ?? B.COMBAT_DEFAULTS[r.type];
       const shots = r.ranged ? `, ${r.ranged.weapon ?? "bows or javelins"} range ${r.ranged.range} (${r.ranged.ammo} volleys)` : "";
-      return `${numbered}${i + 1}. ${r.name}: ${r.type}, ${r.count} men, front ${n(f.width)} wide, marches ${B.regimentSpeed(r.type, r.speed).toFixed(1)}/s, turning ${drill.turning}, flexibility ${drill.flexibility}, cohesion ${drill.cohesion}, attack ${r.attack}, defence ${r.defense}, charge ${r.charge}, morale ${r.morale}${r.drill ? `, drill ${r.drill}` : ""}${shots}`;
+      return `${numbered}${i + 1}. ${r.name}: ${r.type}, ${r.count} men, front ${n(f.width)} wide, marches ${B.regimentSpeed(r.type, r.speed).toFixed(1)}/s, turning ${drill.turning}, flexibility ${drill.flexibility}, cohesion ${drill.cohesion}, attack ${r.attack}, defence ${r.defense}, charge ${r.charge}, morale ${r.morale}, stamina ${c.stamina}, aggression ${c.aggression}, relief ${c.relief}, grit ${c.grit}${r.drill ? `, drill ${r.drill}` : ""}${shots}`;
     })
     .join("\n");
 }

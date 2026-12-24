@@ -47,7 +47,8 @@
         "weapon": "musket"
       },
       "drill": 76,
-      "formation": { "turning": 76, "flexibility": 78, "cohesion": 78 }
+      "formation": { "turning": 76, "flexibility": 78, "cohesion": 78 },
+      "combat": { "stamina": 66, "aggression": 80, "relief": 60, "grit": 78, "basis": "unit", "record": "Beat off a dragoon charge at Monmouth, then went back across the bridge to attack the grenadiers." }
     },
     {
       "type": "line",
@@ -65,7 +66,8 @@
         "weapon": "musket"
       },
       "drill": 70,
-      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 },
+      "combat": { "stamina": 62, "aggression": 48, "relief": 60, "grit": 55, "basis": "unit", "record": "Fell back without orders in the morning at Monmouth." }
     },
     {
       "type": "line",
@@ -83,7 +85,8 @@
         "weapon": "musket"
       },
       "drill": 75,
-      "formation": { "turning": 75, "flexibility": 77, "cohesion": 77 }
+      "formation": { "turning": 75, "flexibility": 77, "cohesion": 77 },
+      "combat": { "stamina": 66, "aggression": 66, "relief": 60, "grit": 76, "basis": "army", "record": "Among the steadiest Continentals. Delayed the British at the Point of Woods." }
     },
     {
       "type": "line",
@@ -101,7 +104,8 @@
         "weapon": "musket"
       },
       "drill": 70,
-      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 },
+      "combat": { "stamina": 62, "aggression": 54, "relief": 60, "grit": 62, "basis": "army", "record": "Continentals drilled at Valley Forge that winter." }
     },
     {
       "type": "line",
@@ -119,7 +123,8 @@
         "weapon": "musket"
       },
       "drill": 70,
-      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 },
+      "combat": { "stamina": 64, "aggression": 60, "relief": 60, "grit": 64, "basis": "army", "record": "Continentals drilled at Valley Forge that winter." }
     },
     {
       "type": "line",
@@ -137,7 +142,8 @@
         "weapon": "musket"
       },
       "drill": 68,
-      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 },
+      "combat": { "stamina": 62, "aggression": 48, "relief": 60, "grit": 56, "basis": "unit", "record": "Pulled back in the morning at Monmouth. Some battalions were sent to the rear." }
     },
     {
       "type": "line",
@@ -155,7 +161,8 @@
         "weapon": "musket"
       },
       "drill": 70,
-      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 },
+      "combat": { "stamina": 64, "aggression": 56, "relief": 60, "grit": 64, "basis": "army", "record": "Continentals drilled at Valley Forge. Varnum's men held the hedgerow for a few volleys." }
     },
     {
       "type": "line",
@@ -173,7 +180,8 @@
         "weapon": "musket"
       },
       "drill": 35,
-      "formation": { "turning": 35, "flexibility": 37, "cohesion": 32 }
+      "formation": { "turning": 35, "flexibility": 37, "cohesion": 32 },
+      "combat": { "stamina": 50, "aggression": 22, "relief": 20, "grit": 24, "basis": "unit", "record": "Harassed the edges of the British march. Not used in the main line." }
     },
     {
       "type": "skirmisher",
@@ -191,7 +199,8 @@
         "weapon": "rifle"
       },
       "drill": 65,
-      "formation": { "turning": 80, "flexibility": 75, "cohesion": 65 }
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 65 },
+      "combat": { "stamina": 78, "aggression": 30, "relief": 55, "grit": 62, "basis": "unit", "record": "Famous skirmishers. They missed Monmouth because of a muddled message." }
     },
     {
       "type": "artillery",
@@ -209,7 +218,8 @@
         "weapon": "cannon"
       },
       "drill": 75,
-      "formation": { "turning": 30, "flexibility": 20, "cohesion": 75 }
+      "formation": { "turning": 30, "flexibility": 20, "cohesion": 75 },
+      "combat": { "stamina": 62, "aggression": 10, "relief": 20, "grit": 72, "basis": "unit", "record": "Held their own in the long gun duel at Monmouth." }
     },
     {
       "type": "cavalry",
@@ -221,7 +231,8 @@
       "speed": 80,
       "morale": 68,
       "ranged": null,
-      "formation": { "turning": 80, "flexibility": 78, "cohesion": 75 }
+      "formation": { "turning": 80, "flexibility": 78, "cohesion": 75 },
+      "combat": { "stamina": 55, "aggression": 55, "relief": 45, "grit": 45, "basis": "type", "record": "A small force of light dragoons." }
     }
   ],
   "confidence": "medium",

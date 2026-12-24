@@ -15,14 +15,20 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Aztec Jaguar Warrior loses 95/5 or worse to steel-armored fighters (obsidian vs metal); defensible, but harsh for a demo.
 
 ## Battle balance
-- [ ] Caesar beats Alexander ~95% of the time (wider line of legions wraps Alexander's flanks; Alexander's cavalry gets ground down and his flight shakes the whole army).
-- [ ] Hannibal loses to every army except the Mongols.
-- [ ] Genghis Khan's Mongols (26,000, all cavalry) lose most battles, often on points at the 15-minute limit: horse archers now skirmish, but arrows don't kill enough to make up for the smaller army.
-- [ ] Time-limit result compares men left standing, which favors bigger armies.
+- [ ] Hannibal loses to Alexander, Caesar and the Mongols nearly every time, on open ground with standing orders.
+- [ ] The odds between other ancient armies are lopsided too: the Mongols beat Alexander about 7 times in 8, and Caesar beats the Mongols about 7 times in 8. Caesar against Alexander is about even.
+- [ ] Monmouth is far too bloody (about 27% losses a side against 3 to 9% in reality): generals never break off a battle that is going nowhere, and night never falls.
+- [ ] Brigade by brigade, Gettysburg losses often miss (Garnett lost 65%, the simulator gives him about 20%), though the two sides' totals are close.
 - Note: the 3D battle scene itself is being improved separately; keep balance changes to `src/sim/balance.ts`, `src/sim/battle.ts` and army data.
 
-- [ ] After the troop movement changes: Clinton beats Washington every time (was about 2 in 3), Hannibal beats Genghis Khan about 17 in 20 (was close), and Hannibal now beats Alexander 4 in 5 (was the other way round). Retune once battle plans have settled.
 - [ ] Foot can chase archers round the field for minutes at the end of a battle without catching them.
+
+## Battle realism, next steps
+- [ ] Add the opponents these armies really faced (Darius at Gaugamela, Varro at Cannae, Vercingetorix at Alesia) and check the simulator against battles with a known result.
+- [ ] Generals who break off, and nightfall.
+- [ ] Heat, rain, mud and thirst.
+- [ ] Ammunition carts, so muskets and archers can be resupplied.
+- [ ] Generals who only know what they can see.
 
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
