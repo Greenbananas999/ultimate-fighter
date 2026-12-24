@@ -147,10 +147,12 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
       const chest = (_i: number, _x: number, h: number, z: number) => 0.027 + 0.02 * Math.exp(-(((h - y.chest - 0.09) / 0.12) ** 2)) * THREE.MathUtils.smoothstep(z, body.at("chest").z, body.at("chest").z + 0.1);
       k.wear("surcoat", cut, coat, { off: chest, smooth: 34, hem: 0.008 });
       k.add("surcoat-edge", k.t.shell(cut, { off: chest, smooth: 34 }).piping(0.0045), M.cloth(look.trim, "silk"));
-      if (look.emblem === "cross") for (const across of [true, false]) k.wear("emblem", { ...cut, bottom: across ? y.chest + 0.035 : y.belt + 0.035, neck: -0.05, armhole: -0.045, also: (_i, x, h, z) => (z < body.at("chest").z + 0.02 ? -1 : across ? 0.026 - Math.abs(h - y.chest - 0.085) : 0.026 - Math.abs(x)) }, M.cloth(look.trim, "linen"), { off: (i, x, h, z) => chest(i, x, h, z) + (across ? 0.0022 : 0.0026), smooth: 34, hem: 0.002, see: true });
-      C.hem(k, coat, y.belt - 0.03, y.belt - 0.235, { off: 0.041, flare: 0.045, pleats: 12, depth: 0.012 }, look.trim);
+      // The cross is measured on the smooth coat, not on the ribs underneath, so its edges run straight.
+      const even = k.t.smoothed(34);
+      if (look.emblem === "cross") for (const across of [true, false]) k.wear("emblem", { ...cut, neck: -0.05, armhole: -0.045, bottom: y.belt + 0.035, also: (i) => Math.min(even[i * 3 + 2] - body.at("chest").z - 0.045, across ? 0.026 - Math.abs(even[i * 3 + 1] - y.chest - 0.085) : 0.026 - Math.abs(even[i * 3])) }, M.cloth(look.trim, "linen"), { off: (i, x, h, z) => chest(i, x, h, z) + (across ? 0.0022 : 0.0026), smooth: 34, hem: 0.002, see: true });
+      C.hem(k, coat, y.belt + 0.012, y.belt - 0.235, { off: 0.034, flare: 0.045, pleats: 12, depth: 0.012 }, look.trim);
       waist = -1;
-      C.belt(k, "#2a1b12", { off: 0.066, at: -0.08, width: 0.04, buckle: "#d8b45a" });
+      C.belt(k, "#2a1b12", { off: 0.05, at: -0.07, width: 0.036, buckle: "#d8b45a", lip: 0.014 });
       break;
     }
     case "beast": {

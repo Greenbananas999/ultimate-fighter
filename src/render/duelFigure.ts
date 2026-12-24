@@ -272,9 +272,9 @@ export class Figure {
    * Once weapons and shields are where the fight wants them, close the hands round them: turn each wrist
    * to the handle, bend the arm to suit, and let shoulders and skirts follow. Weapons and shields don't move.
    * `right`: the weapon is in the right hand. `left`: what the left hand holds. `along` is the spot on the
-   * weapon (metres from the right hand) that the left hand grips.
+   * weapon (metres from the right hand) that the left hand grips; `nock` is where the right hand holds a bowstring.
    */
-  finish(o: { dt: number; weapon: THREE.Object3D; kind: "normal" | "spear" | "bow"; left: "weapon" | "shield" | "bow" | "free"; along: number; speed: number }) {
+  finish(o: { dt: number; weapon: THREE.Object3D; kind: "normal" | "spear" | "bow"; left: "weapon" | "shield" | "bow" | "free"; along: number; speed: number; nock?: THREE.Vector3 | null }) {
     this.root.updateMatrixWorld(true);
     const ease = o.dt > 0 ? 1 - Math.exp(-o.dt * 14) : 1;
     const axis = new THREE.Vector3(), point = new THREE.Vector3();
@@ -285,6 +285,11 @@ export class Figure {
     if (o.kind !== "bow") {
       axis.set(0, 1, 0).transformDirection(o.weapon.matrixWorld);
       this.hold(this.armR, this.gripR.getWorldPosition(point), axis, o.kind === "spear", ease);
+    } else if (o.nock) {
+      // Drawing a bow: fingers hooked round the string, elbow high and behind.
+      axis.set(-1, 0, 0).transformDirection(o.weapon.matrixWorld);
+      const back = new THREE.Vector3(0, 1, 0).transformDirection(o.weapon.matrixWorld);
+      this.hold(this.armR, o.nock, axis, false, 1, o.nock.clone().addScaledVector(back, 0.3).add(this.tmp.set(0, 0.06, 0)));
     } else this.relax(this.armR);
     if (o.left === "weapon") {
       this.hold(this.armL, shaft, along, o.kind === "spear", ease);
@@ -382,7 +387,7 @@ export class Figure {
 
   /** Flash the skin red for an instant when wounded. */
   setFlush(amount: number) {
-    for (const m of this.outfit.skin) m.emissive.setRGB(amount * 0.07, 0, 0);
+    for (const m of this.outfit.skin) m.emissive.setRGB(amount * 0.022, 0, 0);
   }
 
   /** Cloaks stream behind: 0 = straight down the back, 1 = flying. */

@@ -23,6 +23,7 @@ interface Foot {
   dur: number;
   stepping: boolean;
 }
+const smooth = (v: number) => THREE.MathUtils.smoothstep(v, 0, 1);
 const newFoot = (): Foot => ({ x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, t0: 0, dur: 0.2, stepping: false });
 
 /** Where the feet want to be, relative to the body: left foot leading. [sideways, forwards] */
@@ -39,6 +40,7 @@ export class Fighter {
   private models = new Map<string, WeaponModel>();
   private current = "";
   private twoHanded = false;
+  private thrown = false;
   private feet: [Foot, Foot] = [newFoot(), newFoot()]; // left, right
   private snap = true;
   private px = 0;
@@ -55,6 +57,9 @@ export class Fighter {
   private bothHands = false;
   /** Where on the weapon the left hand is (metres from the right hand). */
   private leftAt = 0;
+  /** Archery: how far the bow is raised to aim, and how far the string is pulled (0 to 1). */
+  private aim = 0;
+  private pull = 0;
 
   constructor(readonly who: 0 | 1, readonly warrior: Warrior, sideColor: string, private choreo: Choreo, look?: Look) {
     this.look = look ?? lookFor(warrior);
@@ -124,7 +129,7 @@ export class Fighter {
   }
   /** True when the weapon is in the right hand and can be steered (a bow sits in the left). */
   get steerable() {
-    return this.kind !== "bow" && this.weapon.object.visible;
+    return this.kind !== "bow" && !this.thrown;
   }
   /** A point on the face of his shield (x, y measured across the face from its centre). False if he has none. */
   shieldPoint(out: THREE.Vector3, x = 0, y = 0): boolean {
@@ -234,6 +239,7 @@ export class Fighter {
 
     // ── Moves from the fight plan ──
     this.swinging = false;
+    this.aim = this.pull = 0;
     let dead = false, fall = 0, hidden = false, flush = 0;
     const base = this.a, out = this.b;
     for (const beat of ch.beats) {
@@ -246,6 +252,10 @@ export class Fighter {
           // One that lands bites and is pulled back. Only a clean miss swings all the way through.
           if (playClip((stopped ? STOPPED : beat.hit ? LANDED : ATTACKS)[beat.clip], at, base, out)) Object.assign(pose, out);
           if (!beat.ranged && at > -0.1 && at < 0.12) this.swinging = true;
+          if (beat.clip === "shoot") {
+            this.aim = Math.max(this.aim, smooth((at + 0.6) / 0.22) * (1 - smooth((at - 0.22) / 0.35)));
+            this.pull = at < 0 ? smooth((at + 0.5) / 0.38) : 0;
+          }
           if (beat.clip === "throw" && at > 0 && at < 0.7) hidden = true; // the javelin has left his hand
         }
         if (beat.kill && time - beat.impact > 0.5) {
@@ -297,8 +307,10 @@ export class Fighter {
         if (playClip(clip, at, base, out)) Object.assign(pose, out);
       }
     }
+    if (dead) this.aim = this.pull = 0;
     fig.setFlush(Math.max(0, flush));
-    this.weapon.object.visible = !hidden;
+    this.thrown = hidden;
+    (this.weapon.missile ?? this.weapon.object).visible = !hidden;
     fig.setPose(pose);
 
     // ── Going down: tip the whole body over once the knees have given way ──
@@ -321,7 +333,7 @@ export class Fighter {
     });
 
     // ── Two-handed weapons: the left hand finds the shaft; the bow hand is already set by the pose ──
-    this.bothHands = this.twoHanded && !dead && !showing && this.weapon.object.visible;
+    this.bothHands = this.twoHanded && !dead && !showing && !this.thrown;
     if (this.bothHands) {
       fig.root.updateMatrixWorld(true);
       this.leftHandOn();
@@ -341,10 +353,47 @@ export class Fighter {
   finish(dt: number) {
     const shield = this.look.shield !== "none";
     this.figure.finish({
+      nock: this.kind === "bow" ? this.drawBow() : null,
       dt, weapon: this.weapon.object, speed: this.speed, along: this.leftAt,
       kind: this.kind === "bow" ? "bow" : this.kind === "spear" || this.kind === "javelin" || this.kind === "polearm" || this.kind === "shortspear" ? "spear" : "normal",
       left: this.kind === "bow" ? "bow" : this.bothHands ? "weapon" : shield ? "shield" : "free",
     });
+  }
+
+  /**
+   * Aim the bow: the arrow lies on a line from the corner of his mouth towards the enemy, the bow arm is straight
+   * along it, and the string hand draws back down it. Returns where the string is held (null when it isn't).
+   */
+  private drawBow(): THREE.Vector3 | null {
+    const fig = this.figure, bow = this.weapon.object;
+    if (this.aim <= 0) {
+      this.weapon.draw?.(null);
+      return null;
+    }
+    const yaw = fig.root.rotation.y, ahead = new THREE.Vector3(Math.sin(yaw), 0.04, Math.cos(yaw)).normalize();
+    const cheek = fig.head.getWorldPosition(new THREE.Vector3()).addScaledVector(ahead, 0.1);
+    cheek.x -= Math.cos(yaw) * 0.075;
+    cheek.z += Math.sin(yaw) * 0.075;
+    // How far along that line can the bow arm reach?
+    const arm = fig.armL, off = cheek.clone().sub(arm.upper.getWorldPosition(this.tmp)), b = off.dot(ahead), r = (arm.a + arm.b) * 1.02;
+    const reach = -b + Math.sqrt(Math.max(0, b * b - off.lengthSq() + r * r));
+    const at = fig.gripL.getWorldPosition(new THREE.Vector3()).lerp(cheek.clone().addScaledVector(ahead, reach), this.aim);
+    fig.reachLeft(at);
+    arm.upper.updateMatrixWorld(true);
+    // The bow stands upright, leaning a touch, square to the arrow.
+    const back = ahead.clone().negate(), down = new THREE.Vector3(Math.cos(yaw) * 0.12, -1, -Math.sin(yaw) * 0.12);
+    down.addScaledVector(back, -down.dot(back)).normalize();
+    const upright = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(down, back, new THREE.Vector3().crossVectors(down, back)));
+    upright.multiply(this.q1.copy(bow.quaternion).invert());
+    fig.gripL.quaternion.slerp(arm.end.getWorldQuaternion(this.q2).invert().multiply(upright), this.aim);
+    fig.gripL.updateMatrixWorld(true);
+    if (this.pull <= 0) {
+      this.weapon.draw?.(null);
+      return null;
+    }
+    const rest = bow.localToWorld(new THREE.Vector3(0, 0.12, 0)), nock = rest.lerp(cheek, this.pull);
+    this.weapon.draw?.(bow.worldToLocal(nock.clone()));
+    return nock;
   }
 
   private victory(since: number, pose: Pose, base: Pose, out: Pose) {

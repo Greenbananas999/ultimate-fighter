@@ -27,14 +27,14 @@ const hash = (x: number, y: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
-/** Smooth random hills that repeat every `n` squares. */
-function noise(u: number, v: number, n: number, seed = 0): number {
-  const x = u * n, y = v * n, xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-  const at = (a: number, b: number) => hash((((xi + a) % n) + n) % n + seed * 17, (((yi + b) % n) + n) % n + seed * 31);
+/** Smooth random hills, `n` across and `m` up one repeat. */
+function noise(u: number, v: number, n: number, seed = 0, m = n): number {
+  const x = u * n, y = v * m, xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const at = (a: number, b: number) => hash((((xi + a) % n) + n) % n + seed * 17, (((yi + b) % m) + m) % m + seed * 31);
   const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
   return (at(0, 0) * (1 - sx) + at(1, 0) * sx) * (1 - sy) + (at(0, 1) * (1 - sx) + at(1, 1) * sx) * sy;
 }
-const cloud = (u: number, v: number, n: number, seed = 0) => noise(u, v, n, seed) * 0.5 + noise(u, v, n * 2, seed + 1) * 0.3 + noise(u, v, n * 4, seed + 2) * 0.2;
+const cloud = (u: number, v: number, n: number, seed = 0, m = n) => noise(u, v, n, seed, m) * 0.5 + noise(u, v, n * 2, seed + 1, m * 2) * 0.3 + noise(u, v, n * 4, seed + 2, m * 4) * 0.2;
 const step = THREE.MathUtils.smoothstep;
 const frac = (x: number) => x - Math.floor(x);
 
@@ -97,7 +97,7 @@ export function cloth(color: string, kind: "wool" | "linen" | "silk" = "wool", b
   const threads = kind === "wool" ? 90 : 130;
   const t = makeTile(`cloth-${kind}`, 512, kind === "silk" ? 2.2 : 3.2, (u, v, s) => {
     const a = Math.sin(u * threads * Math.PI * 2), b = Math.sin(v * threads * Math.PI * 2), over = (Math.floor(u * threads * 2) + Math.floor(v * threads * 2)) % 2;
-    const thread = over ? Math.abs(a) : Math.abs(b), wear = cloud(u, v, 5, 3), crease = cloud(u + noise(u, v, 3, 9) * 0.25, v * 0.5, 4, 5);
+    const thread = over ? Math.abs(a) : Math.abs(b), wear = cloud(u, v, 5, 3), crease = cloud(u + noise(u, v, 3, 9) * 0.25, v, 4, 5, 2);
     s.h = thread * (kind === "silk" ? 0.05 : 0.22) + crease * 5;
     const c = 0.8 + thread * 0.08 + wear * 0.16 + (crease - 0.5) * 0.18 - (hash(Math.floor(u * 256), Math.floor(v * 256)) - 0.5) * (kind === "wool" ? 0.07 : 0.02);
     s.r = s.g = s.b = c;
@@ -236,7 +236,7 @@ export function quilted(color: string, both = false): Stuff {
 /** Short hair lying downwards; `spots` paints a big cat's coat over it. */
 export function fur(color: string, spots: "none" | "jaguar" | "leopard" | "cow" = "none", both = false): Stuff {
   const t = makeTile(`fur-${spots}`, 512, 3, (u, v, s) => {
-    const lie = u + (noise(u, v, 6, 4) - 0.5) * 0.03, strand = noise(lie, v * 0.12, 160, 7) * 0.6 + noise(lie, v * 0.3, 90, 3) * 0.4, tuft = cloud(u, v, 7, 1);
+    const lie = u + (noise(u, v, 6, 4) - 0.5) * 0.03, strand = noise(lie, v, 160, 7, 19) * 0.6 + noise(lie, v, 90, 3, 27) * 0.4, tuft = cloud(u, v, 7, 1);
     s.h = strand * 1.5 + tuft * 1.6;
     let c = 0.62 + strand * 0.3 + tuft * 0.2, r = c, g = c, b = c;
     if (spots === "jaguar" || spots === "leopard") {
@@ -276,7 +276,7 @@ export function fur(color: string, spots: "none" | "jaguar" | "leopard" | "cow" 
 
 export function wood(color: string): Stuff {
   const t = makeTile("wood", 256, 1.6, (u, v, s) => {
-    const warp = noise(u, v, 4, 3) * 0.12, grain = noise(u + warp, v * 0.15, 48, 5) * 0.6 + noise(u + warp, v * 0.3, 96, 6) * 0.4, band = Math.sin((u + warp) * 30) * 0.5 + 0.5;
+    const warp = noise(u, v, 4, 3) * 0.12, grain = noise(u + warp, v, 48, 5, 7) * 0.6 + noise(u + warp, v, 96, 6, 29) * 0.4, band = Math.sin((u + warp) * Math.PI * 10) * 0.5 + 0.5;
     s.h = grain * 1.2;
     const c = 0.6 + grain * 0.3 + band * 0.12;
     s.r = c;

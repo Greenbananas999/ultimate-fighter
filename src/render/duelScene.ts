@@ -81,7 +81,7 @@ export class DuelScene {
     this.scene.add(this.particles.points);
     for (const beat of this.choreo.beats) {
       if (!beat.ranged) continue;
-      const m = buildMissile(beat.kind);
+      const m = buildMissile(beat.kind, this.choreo.weaponAt(beat.actor, beat.release));
       m.visible = false;
       this.scene.add(m);
       this.missiles.set(beat, m);

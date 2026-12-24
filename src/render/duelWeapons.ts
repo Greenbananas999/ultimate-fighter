@@ -115,6 +115,8 @@ export interface WeaponModel {
   offhand: number;
   /** Bows: pull the string to a point in the bow's own frame (null = let it go straight). */
   draw?: (to: THREE.Vector3 | null) => void;
+  /** Thrown weapons: the part that leaves the hand (a spear-thrower stays behind). */
+  missile?: THREE.Object3D;
 }
 
 /** An axe head seen from the side: [z, y] outline swept to a thin edge at the front. */
@@ -261,13 +263,22 @@ export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
         return { object: g, edge: [0.7, 0.97], offhand: 0.3 };
       }
       if (kind === "javelin") {
-        const dart = /dart|atlatl/.test(n);
-        add(g, rod(-0.6, 0.76, 0.0085, 0.0095, 10), dart ? shared("cane", () => M.wood("#b8955a")) : ash());
-        if (dart) add(g, blade({ from: 0.75, to: 0.86, width: (v) => 0.034 * point(v, 0.12, 0.9), thick: () => 0.008 }), obsidian());
-        else spearhead(g, 0.76, 0.96, 0.04, steel(), 0.0095);
-        wound(g, 0.7, 0.755, 0.0105, cord(), 10);
-        if (dart) for (let i = 0; i < 3; i++) add(g, new THREE.PlaneGeometry(0.028, 0.13).translate(0.018, -0.5, 0), shared("fletch", () => M.fur("#2f8f7c", "none", true))).rotation.y = (i / 3) * PI * 2;
-        return { object: g, edge: [0.7, 0.96], offhand: 0.55 };
+        const dart = /dart|atlatl/.test(n), shaft = new THREE.Group();
+        g.add(shaft);
+        add(shaft, rod(-0.6, 0.76, 0.0085, 0.0095, 10), dart ? shared("cane", () => M.wood("#b8955a")) : ash());
+        if (dart) add(shaft, blade({ from: 0.75, to: 0.86, width: (v) => 0.034 * point(v, 0.12, 0.9), thick: () => 0.008 }), obsidian());
+        else spearhead(shaft, 0.76, 0.96, 0.04, steel(), 0.0095);
+        wound(shaft, 0.7, 0.755, 0.0105, cord(), 10);
+        if (dart) for (let i = 0; i < 3; i++) add(shaft, new THREE.PlaneGeometry(0.028, 0.13).translate(0.018, -0.5, 0), shared("fletch", () => M.fur("#2f8f7c", "none", true))).rotation.y = (i / 3) * PI * 2;
+        if (/atlatl/.test(n)) {
+          // The spear-thrower stays in the hand: a carved board with a hook at the back that pushes the dart.
+          shaft.position.set(0, 0.1, -0.024);
+          add(g, new THREE.CapsuleGeometry(0.0135, 0.52, 6, 14).scale(1.35, 1, 0.7).translate(0, -0.22, 0), darkwood());
+          add(g, new THREE.ConeGeometry(0.0075, 0.03, 8).rotateX(-0.9).translate(0, -0.49, -0.018), bone());
+          for (const y of [-0.12, -0.3, -0.42]) add(g, new THREE.CylinderGeometry(0.0145, 0.0145, 0.014, 18).scale(1.32, 1, 0.75), y === -0.3 ? brass() : redlacquer(), 0, y, 0);
+          for (const x of [-1, 1]) add(g, new THREE.TorusGeometry(0.013, 0.0035, 6, 18), hide(), x * 0.026, 0.02, 0);
+        }
+        return { object: g, edge: [0.7, 0.96], offhand: 0.55, missile: shaft };
       }
       if (/tepoztopilli/.test(n)) {
         // Mexica spear: a broad wooden head edged with obsidian.
@@ -424,7 +435,8 @@ export function buildMissile(kind: WeaponKind, name = ""): THREE.Group {
     add(g, blade({ from: 0.4, to: 0.47, width: (v) => 0.02 * point(v, 0.15, 0.9), thick: () => 0.006 }, 8).rotateX(PI / 2), steel());
     for (let i = 0; i < 3; i++) add(g, new THREE.PlaneGeometry(0.022, 0.11).translate(0.013, -0.34, 0).rotateX(PI / 2), shared("goose", () => M.fur("#e8e0c8", "none", true))).rotation.z = (i / 3) * PI * 2;
   } else {
-    const w = buildWeapon("javelin", name).object;
+    const w = buildWeapon("javelin", name).missile!;
+    w.position.set(0, 0, 0);
     w.rotation.x = PI / 2;
     g.add(w);
   }

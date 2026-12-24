@@ -86,12 +86,12 @@ function longHair(k: Kit, color: string) {
     // Root along the parting, forehead to crown; the other end somewhere from the temple round to the nape.
     const lean = 0.98 - t * 1.75, root = new THREE.Vector3(side * 0.07, Math.cos(lean), Math.sin(lean)).normalize(), a = 1.12 + (Math.PI - 1.05) * Math.min(1, t * 1.08), edge = new THREE.Vector3(side * Math.sin(a), -0.04, Math.cos(a)).normalize();
     const path = [0, 0.25, 0.5, 0.75, 1].map((u) => onSkull(root.clone().lerp(edge, u).normalize(), off * (0.4 + 0.6 * u) + 0.004 * Math.sin(u * Math.PI)));
-    const last = path[4], back = smooth(a, 1.2, 2.4), fall = (y.neck - 0.13 - 0.05 * back - wild * 0.05), wave = 0.006 * Math.sin(i * 3.3 + layer);
+    const last = path[4], back = smooth(a, 1.2, 2.4), fall = (y.neck - 0.11 - 0.05 * back - wild * 0.1), wave = (0.007 + 0.005 * layer) * Math.sin(i * 3.3 + layer * 2.1);
     // Down past the ear and jaw, in at the neck, out over the shoulder.
     const drop = last.y - fall, z = (u: number) => last.z - 0.018 * u - 0.012 * back * u * u + wave;
-    path.push(new THREE.Vector3(last.x * (1 - 0.06 * back) + wave, last.y - drop * 0.35, z(0.35)), new THREE.Vector3(last.x * 0.98 + side * 0.012 * (1 - back) - wave, last.y - drop * 0.68, z(0.7) - 0.02 * back), new THREE.Vector3(last.x * 1.02 + side * 0.03 * (1 - back) + wave * 1.5, fall, z(1) + 0.03 * (1 - back) - 0.045 * back));
+    path.push(new THREE.Vector3(last.x * (1 - 0.06 * back) + side * 0.006 * (1 - back) + wave, last.y - drop * 0.35, z(0.35) + wave * 0.8), new THREE.Vector3(last.x * 0.98 + side * 0.012 * (1 - back) - wave * 1.4, last.y - drop * 0.68, z(0.7) - 0.02 * back - wave), new THREE.Vector3(last.x * 1.02 + side * 0.03 * (1 - back) + wave * 2.6, fall, z(1) + 0.03 * (1 - back) - 0.045 * back));
     const outward = new THREE.Vector3(side * Math.sin(a), 0.15, Math.cos(a)).normalize();
-    list.push({ path, out: [root.clone().add(new THREE.Vector3(side * 0.3, 0, 0)).normalize(), outward], width: 0.034, shade: (0.55 + layer * 0.2) * (0.85 + 0.3 * wild) });
+    list.push({ path, out: [root.clone().add(new THREE.Vector3(side * 0.3, 0, 0)).normalize(), outward], width: 0.034 - layer * 0.006 - wild * 0.007, shade: (0.5 + layer * 0.22) * (0.78 + 0.42 * wild) });
   }
   const head = k.t.bone("head"), chest = k.t.bone("chest");
   locks(k, "long-hair", color, list, (v) => [[head, 1 - smooth(v, 0.5, 1) * 0.65], [chest, smooth(v, 0.5, 1) * 0.65]]);

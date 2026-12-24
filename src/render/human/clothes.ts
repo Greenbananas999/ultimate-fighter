@@ -101,9 +101,9 @@ export function wraps(k: Kit, color: string, where: "legs" | "arms", from: numbe
 }
 
 /** A belt with a buckle. Heights are relative to the waist line. */
-export function belt(k: Kit, color: string, o: { width?: number; off?: number; at?: number; buckle?: string | null } = {}) {
+export function belt(k: Kit, color: string, o: { width?: number; off?: number; at?: number; buckle?: string | null; lip?: number } = {}) {
   const w = o.width ?? 0.045, y = k.t.y.belt + (o.at ?? 0), off = o.off ?? 0.024;
-  k.band("belt", M.leather(color), { bottom: y - w / 2, top: y + w / 2, off, hem: 0.006, hold: k.bone("hips"), rows: 2 });
+  k.band("belt", M.leather(color), { bottom: y - w / 2, top: y + w / 2, off, lip: o.lip, hem: 0.006, hold: k.bone("hips"), rows: 2 });
   if (o.buckle) {
     const g = k.t.girth(y), z = g.cz + g.r[0] + off + 0.003, m = M.metal(o.buckle, 0.7);
     k.stud("hips", new THREE.TorusGeometry(w * 0.52, 0.0045, 6, 4, Math.PI * 2).rotateZ(Math.PI / 4).scale(1.15, 0.95, 1), m, 0, y, z);
