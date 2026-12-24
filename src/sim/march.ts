@@ -234,7 +234,7 @@ export function keepApart(regs: Reg[], dt: number) {
   for (let i = 0; i < regs.length; i++)
     for (let j = i + 1; j < regs.length; j++) {
       const a = regs[i], b = regs[j];
-      if (loose(a) || loose(b)) continue;
+      if (loose(a) || loose(b) || (a.passage && a.passage === b.passage)) continue;
       const friends = a.info.side === b.info.side;
       const gap = friends ? B.FRIEND_GAP / 2 : 0;
       if (!near(a, b, gap)) continue;
