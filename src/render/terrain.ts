@@ -1,5 +1,5 @@
 /** The shape of the ground on screen: the sim's hills, a bed cut for its rivers, and scenery beyond the field. */
-import { heightAt, PLAIN, riverAt, type Field } from "../sim/field";
+import { heightAt, PLAIN, riverAt, type Field, type River } from "../sim/field";
 
 /** Background hills outside the fighting area. Looks only. */
 const FAR_HILLS = [
@@ -22,10 +22,13 @@ export function setGround(f: Field) {
   field = f;
 }
 
+/** Where the surface of a lake or the sea lies. The map maker keeps the level of the shore in `at`. */
+export const seaLevel = (r: River) => r.at * TALLER - WATER_DROP;
+
 /** The land without river beds. */
 export function landHeight(x: number, z: number): number {
   let h = heightAt(field, x, z) * TALLER;
-  for (const k of FAR_HILLS) h += k.h * Math.exp((-2 * ((x - k.x) ** 2 + (z - k.z) ** 2)) / (k.r * k.r));
+  if (!field.relief) for (const k of FAR_HILLS) h += k.h * Math.exp((-2 * ((x - k.x) ** 2 + (z - k.z) ** 2)) / (k.r * k.r));
   return h;
 }
 export function groundHeight(x: number, z: number): number {
@@ -33,6 +36,7 @@ export function groundHeight(x: number, z: number): number {
   for (const f of field.features) {
     if (f.kind !== "river") continue;
     const w = riverAt(f, x, z), edge = f.width / 2 + 7;
+    if (w.bridge) continue; // the roadway stays level with the banks
     if (w.off < edge) cut = Math.max(cut, (w.ford ? SHALLOW : DEEP) * Math.min(1, (edge - w.off) / 9));
   }
   return landHeight(x, z) - cut;

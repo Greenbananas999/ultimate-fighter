@@ -30,6 +30,12 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Ammunition carts, so muskets and archers can be resupplied.
 - [ ] Generals who only know what they can see.
 
+## Real battlefields
+- [ ] Walls, fences and weather are stored in each map file (`walls`, `sky`) but not used yet: the battle engine has to learn them first.
+- [ ] Standing orders don't look at rivers before placing troops, so on Stirling Bridge some regiments start in the water. AI generals are told where the river runs.
+- [ ] Troops don't look for a bridge or ford by themselves; they wade straight across. Even the sea can be waded.
+- [ ] The heights are today's: railway banks, quarries and harbours made since the battle can show up.
+
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
 - [ ] Battlefields have hills, woods and rivers, but no stone walls or trenches yet.
