@@ -28,7 +28,7 @@ export const FactSchema = z.object({
     z.object({ kind: z.literal("breaks-first"), side, who: z.array(z.number().int().positive()).min(1) }),
     /** At least half of these ran or were destroyed. */
     z.object({ kind: z.literal("breaks"), side, who: z.array(z.number().int().positive()).min(1) }),
-    /** Fewer than half of these ran or were destroyed. */
+    /** Fewer than half of these ran, were destroyed or left the field. */
     z.object({ kind: z.literal("holds"), side, who: z.array(z.number().int().positive()).min(1) }),
     /** Some of this side's foot was struck in the side or back by one of these enemy regiments. */
     z.object({ kind: z.literal("struck-behind"), side, by: z.array(z.number().int().positive()).min(1) }),

@@ -8,8 +8,12 @@ import { active, dist, isRanged, type BattleEvent, type Reg, type Side } from ".
 import { advanceTo, isFoot, isStanding, marchTo, wayPast } from "./march";
 import { compilePlan, type BattlePlan, type RegStep } from "./plan";
 import type { Army } from "../data/schemas";
+import { behindWall, type Field } from "./field";
+import type { Sight } from "./sight";
 
-interface Post { steps: RegStep[]; at: number; since: number; lead: boolean; /** Where to stand while holding. */ x: number; z: number; /** How far away that was when the order came. */ far: number; free: boolean }
+interface Post { steps: RegStep[]; at: number; since: number; lead: boolean; /** Where to stand while holding. */ x: number; z: number; /** How far away that was when the order came. */ far: number; free: boolean; /** Lined up behind a wall. */ walled?: boolean; /** When it last got a new order in mid-battle. */ told: number; /** A rider is on his way with the next order, or with a new one, and gets there at `due`. */ due: number; fresh: RegStep | null }
+/** A messenger's ride, for the 3D view. */
+export interface Ride { from: number; to: number; leaves: number; arrives: number }
 type Log = (t: number, side: Side, kind: BattleEvent["kind"], text: string) => unknown;
 
 export class Command {
@@ -17,8 +21,10 @@ export class Command {
   private fallen = 0;
   private quietSince = 0;
   private freed: [boolean, boolean] = [false, false];
+  readonly rides: Ride[] = [];
+  private leaderless: [boolean, boolean] = [false, false];
 
-  constructor(private armies: Army[], private plans: (BattlePlan | undefined)[], private regs: Reg[], private log: Log) {
+  constructor(private armies: Army[], private plans: (BattlePlan | undefined)[], private regs: Reg[], private field: Field, private sight: Sight, private log: Log) {
     for (const side of [0, 1] as Side[]) {
       const plan = plans[side];
       if (!plan) continue;
@@ -31,7 +37,7 @@ export class Command {
         // The plan numbers enemy regiments from 1; the sim numbers everyone from 0.
         const foeFirst = side ? 0 : armies[0].regiments.length, foes = armies[1 - side].regiments.length;
         const steps = o.steps.map((s) => ({ ...s, target: s.target >= 1 && s.target <= foes ? foeFirst + s.target - 1 : -1 }));
-        this.posts.set(r, { steps, at: -1, since: 0, lead: o.lead, x: o.x, z: o.z, far: 0, free: false });
+        this.posts.set(r, { steps, at: -1, since: 0, lead: o.lead, x: o.x, z: o.z, far: 0, free: false, told: -999, due: -1, fresh: null });
       });
     }
   }
@@ -42,6 +48,11 @@ export class Command {
     return !p || p.free || p.at < 0 ? null : p.steps[p.at];
   }
   /** The spot a holding regiment should stand on. */
+  /** Is it in its place behind a wall it was told to hold? */
+  onWall(r: Reg): boolean {
+    const p = this.posts.get(r);
+    return !!p?.walled && this.order(r)?.do === "hold" && Math.hypot(p.x - r.x, p.z - r.z) < B.ARRIVED + 6;
+  }
   post(r: Reg) {
     return this.posts.get(r)!;
   }
@@ -52,25 +63,76 @@ export class Command {
     if (p) p.free = true;
   }
 
+  // ── Riders ──
+  /** The general has fallen: his deputy needs longer for everything. */
+  loseGeneral(side: Side) {
+    this.leaderless[side] = true;
+  }
+  /** Is a rider already on his way to this regiment, or has one only just been? */
+  expecting(r: Reg, t: number) {
+    const p = this.posts.get(r);
+    return !!p && (p.due >= 0 || t - p.told < B.LEAVE_ALONE);
+  }
+  /** Seconds before an order decided now is carried out by this regiment. */
+  private ride(r: Reg, t: number, show: boolean): number {
+    const s = r.info.side, deputy = this.leaderless[s];
+    const from = this.regs.find((g) => g.info.side === s && g.info.isGeneral)!, head = active(from) ? from : r;
+    const wits = deputy ? B.DEPUTY_TACTICS : this.armies[s].general.tactics;
+    const far = dist(head, r);
+    if (head === r && !deputy) return 1;
+    const think = B.ORDER_SECONDS * (far < B.VOICE ? 0.3 : 1) + B.ORDER_FUMBLE * (1 - wits / 100) + (deputy ? B.DEPUTY_SECONDS : 0);
+    const road = far < B.VOICE ? 0 : far / B.RIDER_SPEED;
+    if (show && road && head !== r) this.rides.push({ from: head.i, to: r.i, leaves: t + think, arrives: t + think + road });
+    return think + road;
+  }
+  /** Send a regiment a new order in the middle of the battle. It replaces whatever it was told before. */
+  send(r: Reg, step: RegStep, t: number) {
+    let p = this.posts.get(r);
+    if (!p) this.posts.set(r, (p = { steps: [], at: -1, since: t, lead: true, x: r.x, z: r.z, far: 0, free: true, told: -999, due: -1, fresh: null }));
+    p.fresh = step;
+    p.due = t + this.ride(r, t, true);
+  }
+
   /** Call once per tick, before anyone moves. */
   update(t: number, dt: number) {
     if (!this.posts.size) return;
     const news = [0, 1].map((s) => this.situation(s as Side));
     this.watchTheClock(t, news);
     for (const [r, p] of this.posts) {
-      if (p.free || !active(r)) continue;
+      if (!active(r) || r.away) continue;
+      if (p.fresh) {
+        if (t < p.due) continue;
+        const note = p.fresh.note;
+        Object.assign(p, { steps: [p.fresh], at: 0, since: t, told: t, free: false, due: -1, fresh: null, x: r.x, z: r.z, far: 0 });
+        r.lastLogged = -1;
+        this.log(t, r.info.side, "order", `New orders for ${r.info.name}: “${note}”`);
+      }
+      if (p.free) continue;
       const own = news[r.info.side], foe = news[1 - r.info.side];
       if (foe.share < B.FINISH_THEM) {
         p.free = true;
         continue;
       }
       const next = p.steps[p.at + 1];
-      if (next && this.ready(r, p, next, t, own, foe)) {
+      if (next && p.due < 0 && this.ready(r, p, next, t, own, foe)) {
+        // What a regiment can judge for itself it does at once. For anything else it waits for the general's rider.
+        p.due = next.when === "battle_joined" || next.when === "lines_locked" || next.when === "enemy_shaken" || next.when === "we_waver" ? t + this.ride(r, t, p.lead) : t;
+      }
+      if (next && p.due >= 0 && t >= p.due) {
+        p.due = -1;
         p.at++;
         p.since = t;
         // A hold or attack without a place of its own means "from where you are now".
         p.x = next.x ?? r.x;
         p.z = next.z ?? r.z;
+        // Told to hold near a wall or a trench? Then hold behind it.
+        const spot = next.do === "hold" && isFoot(r) ? behindWall(this.field, p.x, p.z, r.info.depth, r.info.side) : null;
+        // One regiment per stretch of wall; the rest keep their places behind.
+        const taken = spot && [...this.posts].some(([o, q]) => o !== r && q.walled && active(o) && o.info.side === r.info.side && Math.abs(q.z - spot.z) < 30 && Math.abs(q.x - spot.x) < (o.info.width + r.info.width) * 0.45);
+        const cover = taken ? null : spot;
+        p.walled = !!cover;
+        if (cover) Object.assign(p, cover);
+        p.steps[p.at] = cover ? { ...next, ...cover } : next;
         p.far = Math.hypot(p.x - r.x, p.z - r.z);
         r.lastLogged = -1;
         if (p.lead && next.note && t > dt) this.log(t, r.info.side, "order", `${this.armies[r.info.side].general.name}: ${next.note}`);
@@ -93,7 +155,7 @@ export class Command {
         // Blocked or slowed down? Don't keep trying for ever.
         return d < B.ARRIVED + 6 || t - p.since > B.MARCH_GRACE_SECONDS + (p.far / r.info.speed) * B.MARCH_PATIENCE;
       }
-      case "enemy_near": return this.regs.some((f) => f.info.side !== r.info.side && active(f) && dist(r, f) - f.info.depth / 2 < s.value + r.info.depth / 2);
+      case "enemy_near": return this.regs.some((f) => f.info.side !== r.info.side && active(f) && this.sight.known(r, f) && dist(r, f) - f.info.depth / 2 < s.value + r.info.depth / 2);
       case "battle_joined": return own.fighting > 0;
       case "lines_locked": return own.locked >= B.LOCKED_SHARE;
       case "enemy_shaken": return foe.broken > 0;

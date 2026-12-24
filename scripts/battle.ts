@@ -1,7 +1,9 @@
-// Headless test battles. Usage: npx tsx scripts/battle.ts <army-id> <army-id> [runs] [--log] [--no-plans] [--field=plain|hill|river|woods|mixed|random] [--map=<id in data/maps>]
+// Headless test battles. Usage: npx tsx scripts/battle.ts <army-id> <army-id> [runs] [--log] [--no-plans] [--sky=weather,hour] [--field=plain|hill|river|woods|walls|mixed|random] [--map=<id in data/maps>]
+import { fieldOf } from "../src/data/mapSchema";
 import { simulateBattle } from "../src/sim/battle";
 import { planned, runBattles } from "../src/sim/battleBatch";
 import type { FieldChoice } from "../src/sim/field";
+import type { SkyChoice } from "../src/sim/weather";
 import { findArmy, roster } from "./data";
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
@@ -13,15 +15,19 @@ if (!idA || !idB) {
 }
 const a = findArmy(idA), b = findArmy(idB);
 const ground = (process.argv.find((x) => x.startsWith("--field="))?.slice(8) ?? "plain") as FieldChoice;
+// Weather and hour, such as --sky=heat,noon. Left out: a real map's own weather, or else clear weather and no nightfall.
+const [weather, hour] = (process.argv.find((x) => x.startsWith("--sky="))?.slice(6) ?? "").split(",");
+const sky = weather ? ({ weather, hour: hour ?? "random" } as SkyChoice) : undefined;
 const mapId = process.argv.find((x) => x.startsWith("--map="))?.slice(6);
-const field = mapId ? roster.maps.find((m) => m.id === mapId)?.field : null;
-if (field === undefined) throw new Error(`No usable map "${mapId}". Try: ${roster.maps.map((m) => m.id).join(", ")}`);
+const map = roster.maps.find((m) => m.id === mapId);
+if (mapId && !map) throw new Error(`No usable map "${mapId}". Try: ${roster.maps.map((m) => m.id).join(", ")}`);
+const field = map ? fieldOf(map) : null;
 // Both generals follow their built-in plans unless you ask for --no-plans.
-const setup = process.argv.includes("--no-plans") ? undefined : planned(a, b, field ?? ground, 4242);
+const setup = process.argv.includes("--no-plans") ? undefined : planned(a, b, field ?? ground, 4242, sky);
 if (showLog) {
   const r = simulateBattle(a, b, 7, true, setup?.(0));
   for (const e of r.events) console.log(`[${e.t.toFixed(1).padStart(6)}s] ${e.side ? "B" : "A"} ${e.text}`);
-  console.log(`winner: ${r.winner === null ? "draw" : r.winner ? b.name : a.name} after ${r.duration}s, casualties ${r.casualties.join(" / ")} of ${r.starting.join(" / ")}`);
+  console.log(`ended: ${r.ending}, winner: ${r.winner === null ? "draw" : r.winner ? b.name : a.name} after ${r.duration}s, casualties ${r.casualties.join(" / ")} of ${r.starting.join(" / ")}`);
 }
 const runs = Number(runsArg ?? 100);
 const o = runBattles(a, b, runs, 4242, undefined, setup);

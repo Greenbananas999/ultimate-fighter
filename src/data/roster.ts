@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { parsePlan } from "../sim/plan";
 import { BattleFileSchema, type BattleFile, type HistoricalBattle } from "./history";
-import { BattlefieldSchema, type Battlefield } from "./mapSchema";
+import { BattlefieldSchema, fieldOf, type Battlefield } from "./mapSchema";
 import { checkIdMatchesFile, parseDataFile, type LoadError } from "./parse";
 import { ArmyFileSchema, GeneralSchema, RegimentSchema, TroopsSchema, WarriorSchema, type Army, type General, type Regiment, type Warrior } from "./schemas";
 
@@ -58,7 +58,7 @@ export function buildRoster(raw: RawFiles): Roster {
 
 function setUp(b: BattleFile, generals: General[], troops: Record<string, Omit<Regiment, "name" | "count">>, maps: Battlefield[]): HistoricalBattle | string[] {
   const problems: string[] = [];
-  const field = b.map ? maps.find((m) => m.id === b.map)?.field : b.field;
+  const map = maps.find((m) => m.id === b.map), field = map ? fieldOf(map) : b.field;
   if (!field) problems.push(`map: no usable file data/maps/${b.map}.json`);
   const made = b.sides.map((s, i) => {
     const at = `sides.${i}`, general = generals.find((g) => g.id === s.general);

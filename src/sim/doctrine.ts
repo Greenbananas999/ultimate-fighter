@@ -5,7 +5,7 @@
  */
 import type { Army, Style } from "../data/schemas";
 import { CROSSING_SECONDS } from "./balance";
-import type { Field, Hill } from "./field";
+import { wallToHold, type Field, type Hill } from "./field";
 import { formationFor } from "./formation";
 import { bend, type Job, type Tasked } from "./habits";
 import { toOwn, type BattlePlan, type Step } from "./plan";
@@ -44,6 +44,9 @@ export function builtInPlan(army: Army, side: 0 | 1, field: Field): BattlePlan {
   const hill = field.features.filter((f): f is Hill => f.kind === "hill").map((h) => ({ ...toOwn(side, h.x, h.z), h: h.h })).filter((h) => h.forward < 40 && Math.abs(h.right) < 300).sort((a, b) => b.h - a.h)[0];
   // A river between the armies is a gift to whoever waits behind it.
   const river = field.features.some((f) => f.kind === "river" && f.run === "across" && !f.wet && Math.abs(f.at) < 150);
+
+  // So is a stone wall or a trench on our side of the field.
+  const found = river ? null : wallToHold(field, side), wall = found && { name: found.name, ...toOwn(side, found.x, found.z) };
 
   const screen = () => add(m.light, 0, -165, "Skirmishers go first. They sting the enemy and hide what the rest of us are doing.", step("start", "attack"));
   // Field guns stand in the infantry line, so nobody has to march through them.
@@ -117,13 +120,13 @@ export function builtInPlan(army: Army, side: 0 | 1, field: Field): BattlePlan {
       break;
     }
     case "defend": {
-      name = river ? "Hold the river" : hill ? "Hold the high ground" : "Stand and strike back";
-      idea = `${river ? "Make them wade to us" : hill ? "Take the hill and make them climb" : "Let them come to us"}, keep brigades in hand for any gap, then counterattack when they break.`;
+      name = river ? "Hold the river" : wall ? "Hold the wall" : hill ? "Hold the high ground" : "Stand and strike back";
+      idea = `${river ? "Make them wade to us" : wall ? `Line up behind ${wall.name} and let them come` : hill ? "Take the hill and make them climb" : "Let them come to us"}, keep brigades in hand for any gap, then counterattack when they break.`;
       posture = "defend";
       const spare = Math.floor(m.foot.length / 3), reserve = m.foot.slice(m.foot.length - spare), front = withGuns(strongEnds(m.foot.slice(0, m.foot.length - spare)));
-      const at = hill && !river ? hill.right * 0.7 : 0, line = river ? -75 : hill ? Math.max(-150, Math.min(-20, hill.forward)) : -170;
-      as("front")(front, at, -190, river ? "They'll be slow and helpless in the water. We wait on our bank." : hill ? "From up here we see everything, and they arrive out of breath." : "Let them do the walking. We shoot from a steady line.", step("start", "hold", { right: at, forward: line, note: "take up the position and hold it" }), step("enemy_shaken", "attack", { note: "they waver. Now forward!" }));
-      as("reserve")(reserve, at, -260, "Brigades kept behind the line, close enough to fill any gap.", step("start", "hold", { right: at, forward: line - 75 }), step("lines_locked", "attack", { note: "reserves into the line" }), step("we_waver", "attack", { note: "fill that gap!" }));
+      const at = wall ? wall.right : hill && !river ? hill.right * 0.7 : 0, line = river ? -75 : wall ? wall.forward - 10 : hill ? Math.max(-150, Math.min(-20, hill.forward)) : -170;
+      as("front")(front, at, Math.min(-190, line), river ? "They'll be slow and helpless in the water. We wait on our bank." : wall ? `Behind ${wall.name} one man is worth two. Let them cross the open ground.` : hill ? "From up here we see everything, and they arrive out of breath." : "Let them do the walking. We shoot from a steady line.", step("start", "hold", { right: at, forward: line, note: "take up the position and hold it" }), step("enemy_shaken", "attack", { note: "they waver. Now forward!" }));
+      as("reserve")(reserve, at, Math.min(-260, line - 75), "Brigades kept behind the line, close enough to fill any gap.", step("start", "hold", { right: at, forward: line - 75 }), step("lines_locked", "attack", { note: "reserves into the line" }), step("we_waver", "attack", { note: "fill that gap!" }));
       wing("strike", m.horse, 1, span(front), -270, "The cavalry waits. It's for the counterattack.", step("start", "hold"), step("enemy_shaken", "attack"), step("lines_locked", "attack"));
       break;
     }
@@ -160,12 +163,16 @@ export function idleThoughts(army: Army, enemy: Army, side: 0 | 1, field: Field)
     if (f.kind === "hill") {
       const h = toOwn(side, f.x, f.z);
       ground.push(h.forward < 0 ? `${f.name} is on my side. I should take it.` : `He's closer to ${f.name}. That's a problem.`, `Whoever holds ${f.name} sees everything.`);
-    } else if (f.kind === "wood") ground.push(`Is someone hiding in ${f.name}?`, `No horses near ${f.name}.`);
+    } else if (f.kind === "wall") ground.push(`${cap(f.name)} is worth a thousand men.`, `Whoever stands behind ${f.name} won't want to leave it.`);
+    else if (f.kind === "wood") ground.push(`Is someone hiding in ${f.name}?`, `No horses near ${f.name}.`);
     else if (f.kind === "marsh") ground.push(`Keep the horses out of ${f.name}.`);
     else if (f.kind === "village") ground.push(`A few good men could hold ${f.name} all day.`);
     else if (f.wet) ground.push(`Nobody gets round me through ${f.name}.`);
     else ground.push(f.run === "across" ? `He'll probably hold the far bank of ${f.name}.` : `${cap(f.name)} can guard my ${toOwn(side, f.at, 0).right > 0 ? "right" : "left"}.`, "Where are the fords?");
   }
+  const weather = { heat: "This heat will kill as many as they do.", rain: "Rain. Keep the bowstrings and powder dry.", mud: "Mud. Nobody will charge far in this.", fog: "I can't see a thing. Neither can he." } as Record<string, string>;
+  if (field.sky && weather[field.sky.weather]) ground.unshift(weather[field.sky.weather]);
+  if (field.sky && field.sky.start > 15) ground.unshift("Not much daylight left.");
   if (!field.features.length) ground.push("Nowhere to hide out here.", "Flat ground. It'll come down to the men.");
   const has = (t: string) => enemy.regiments.some((r) => r.type === t);
   const men = (a: Army) => a.regiments.reduce((s, r) => s + r.count, 0);

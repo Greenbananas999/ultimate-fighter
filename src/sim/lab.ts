@@ -27,7 +27,7 @@ export function checkFact(f: Fact, r: BattleResult): boolean {
   switch (c.kind) {
     case "general-lost": return r.generalFell[c.side];
     case "breaks": return brokenShare(r, c.who.map((w) => index(c.side, w))) >= 0.5;
-    case "holds": return brokenShare(r, c.who.map((w) => index(c.side, w))) < 0.5;
+    case "holds": return brokenShare(r, c.who.map((w) => index(c.side, w)), GONE) < 0.5;
     case "breaks-first": {
       // Light troops always scatter early, so they don't count.
       const main = r.regiments.flatMap((g, i) => (g.side === c.side && g.type !== "skirmisher" && g.type !== "archer" ? [i] : []));
@@ -49,12 +49,15 @@ export function checkFact(f: Fact, r: BattleResult): boolean {
 const FIELDS = (r: BattleResult) => r.snapshots[0].length / r.regiments.length;
 const RAN = new Set(["routing", "destroyed", "fled"].map((s) => STATE_CODES.indexOf(s as never)));
 
-function brokeAt(r: BattleResult, i: number): number {
-  const at = r.snapshots.findIndex((s) => RAN.has(s[i * FIELDS(r) + 5]));
+/** Marching off in good order isn't breaking, but it isn't holding the line either. */
+const GONE = new Set([...RAN, ...["withdrawing", "withdrawn"].map((s) => STATE_CODES.indexOf(s as never))]);
+
+function brokeAt(r: BattleResult, i: number, states = RAN): number {
+  const at = r.snapshots.findIndex((s) => states.has(s[i * FIELDS(r) + 5]));
   return at < 0 ? Infinity : at;
 }
-function brokenShare(r: BattleResult, who: number[]): number {
-  return who.filter((i) => brokeAt(r, i) < Infinity).length / who.length;
+function brokenShare(r: BattleResult, who: number[], states = RAN): number {
+  return who.filter((i) => brokeAt(r, i, states) < Infinity).length / who.length;
 }
 /** How far this side's foot came towards the enemy, on average, before a third of either side's foot was fighting. */
 function walked(r: BattleResult, side: Side): number {

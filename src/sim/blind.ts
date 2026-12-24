@@ -30,7 +30,7 @@ export function blindBriefing(b: HistoricalBattle, side: Side): string {
       regiments: army.regiments.map((r) => ({ ...r, name: `${KIND[r.type]} ${(seen[r.type] = (seen[r.type] ?? 0) + 1)}` })),
     };
   };
-  const count = { hill: 0, wood: 0, river: 0, marsh: 0, village: 0 };
+  const count = { hill: 0, wood: 0, river: 0, marsh: 0, village: 0, wall: 0 };
   const field = { name: "the field", features: b.field.features.map((f) => ({ ...f, name: `${f.kind} ${++count[f.kind]}` })) };
   const armies: [Army, Army] = [hide(b.armies[0], side === 0), hide(b.armies[1], side === 1)];
   return briefing(armies, side, field).replace("Nothing on file. Use what history records about him.", "Nothing is known about him.");

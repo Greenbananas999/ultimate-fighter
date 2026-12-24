@@ -11,6 +11,7 @@ import { briefing, readPlan, readThoughts } from "../../sim/brief";
 import { builtInPlan, idleThoughts } from "../../sim/doctrine";
 import type { Field } from "../../sim/field";
 import { compilePlan, parsePlan, type BattlePlan } from "../../sim/plan";
+import { clockTime, WEATHER_NAMES } from "../../sim/weather";
 import { formationFor } from "../../sim/formation";
 import { SIDE_COLORS } from "../../render/battleScene";
 import { aiEnabled, askGeneral } from "../ai";
@@ -47,7 +48,7 @@ export function holdCouncil(root: HTMLElement, armies: [Army, Army], field: Fiel
     el("section", { class: "council" },
       back,
       el("h1", {}, "WAR COUNCIL"),
-      el("p", { class: "meta" }, `THE GROUND: ${field.name.toUpperCase()}`),
+      el("p", { class: "meta" }, `THE GROUND: ${field.name.toUpperCase()}${field.sky ? ` · ${WEATHER_NAMES[field.sky.weather].toUpperCase()} · ${clockTime(field.sky.start)}` : ""}`),
       el("div", { class: "council-row" }, tents[0].box, el("div", { class: "council-map" }, drawMap(armies, field), el("div", { class: "council-sweep" })), tents[1].box),
       headline,
       skip,
