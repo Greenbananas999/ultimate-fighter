@@ -7,7 +7,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - `npm run validate [file ...]` — zod-validate warrior/army/map/company JSON (all files if none given)
 - `npx tsx scripts/duel.ts <id> <id> [runs]` — headless test duel; `npx tsx scripts/matrix.ts` — win rates for every pair
 - `npx tsx scripts/battle.ts <army> <army> [runs] [--log]` — headless battles with win odds (and a play-by-play with --log)
-- Add `--field=hill|river|woods|mixed` or `--no-plans` to the battle script; `npx tsx scripts/plans.ts [runs] [field]` compares every pair with and without the built-in plans
+- Add `--field=hill|river|woods|walls|mixed`, `--sky=clear|heat|rain|mud|fog,morning|noon|evening` or `--no-plans` to the battle script; `npx tsx scripts/plans.ts [runs] [field]` compares every pair with and without the built-in plans
 - `npx tsx scripts/firefight.ts <company> <company> [runs] [--holds=nobody|a|b] [--platoon] [--log]` — headless WWII firefights (`data/companies/`, rules in `src/sim/modern/`); `npx tsx scripts/brecourt.ts [runs]` checks them against Brécourt Manor
 - `npm run history` — many battles set beside the historical record (add `-- 16 1/4` to run one quarter of the work)
 - `npx tsx scripts/map.ts "<battle>"` — AI surveys a real battlefield into `data/maps/`; `--build <file>` builds from a survey you wrote. Add `--map=<id>` to the battle script to fight on one

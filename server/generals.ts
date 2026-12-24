@@ -17,6 +17,7 @@ PART 2: the plan as one JSON object in a \`\`\`json block:
   "name": "short name for the plan",
   "idea": "one or two plain sentences saying how you mean to win",
   "posture": "attack" or "defend",
+  "stand": "careful", "normal" or "stubborn",
   "orders": [
     {
       "units": [3, 4, 5],
@@ -30,6 +31,14 @@ PART 2: the plan as one JSON object in a \`\`\`json block:
     }
   ]
 }
+
+"stand" is how long you fight on when it goes badly: a careful general saves his army early, a stubborn one risks losing it.
+
+During the battle:
+- "battle_joined", "lines_locked", "enemy_shaken" and "we_waver" reach a regiment by messenger, so expect up to a minute or two of delay for men far from your own regiment. "start", "time", "arrived" and "enemy_near" are carried out at once.
+- Troops standing in woods or behind a hill are hidden until the enemy is close, and hitting an enemy who didn't see you coming shakes him badly.
+- Troops who shoot carry a limited load. More comes up slowly from your camp behind the line.
+- Keep a real reserve. You will send idle regiments to fill gaps or guard a flank when you notice trouble.
 
 How orders work:
 - Give every one of your regiments to exactly one order, by its number. The regiments in one order stand side by side in a single line, listed from your left to your right. right/forward is where the middle of that line forms up. Work out widths from the "front" of each regiment plus 10 between them, so different orders don't overlap. For a second line, use a separate order 60 or more further back.

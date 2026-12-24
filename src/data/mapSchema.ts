@@ -80,13 +80,16 @@ export const BattlefieldSchema = z.object({
   /** What the builder found when it compared the survey with the measured land. */
   checks: z.array(z.string()),
   field: FieldSchema,
-  /** Walls and weather, kept ready for the battle engine. */
+  /** Walls and weather. `fieldOf` puts them on the field. */
   walls: z.array(WallSchema).default([]),
   sky: SkySchema.optional(),
   survey: SurveySchema,
 });
 export type Survey = z.infer<typeof SurveySchema>;
 export type Battlefield = z.infer<typeof BattlefieldSchema>;
+
+/** The field a battle is fought on: the ground, with the map's walls and that day's weather. */
+export const fieldOf = (m: Battlefield): Field => ({ ...m.field, features: [...m.field.features, ...m.walls.map((w) => ({ kind: "wall" as const, ...w }))], sky: m.sky });
 
 /** Real width of the field in metres for one metre of game field. */
 export const scaleOf = (s: Pick<Survey, "metres">) => s.metres / (FIELD_HALF_WIDTH * 2);

@@ -1,5 +1,6 @@
 /** The real battlefields on the battle setup screen: pick one, look at it, or have the AI survey a new one. */
-import type { Battlefield } from "../../data/mapSchema";
+import { fieldOf, type Battlefield } from "../../data/mapSchema";
+import { clockTime, WEATHER_NAMES } from "../../sim/weather";
 import { aiEnabled, showLoading, surveyMap } from "../ai";
 import { el } from "../dom";
 import { groundOnMap, mapSvg, namesOnMap } from "./map";
@@ -10,8 +11,8 @@ const km = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFix
 
 /** Everything known about one battlefield, with its map. */
 export function mapCard(map: Battlefield): HTMLElement {
-  const s = map.survey, [blue, red] = s.sides;
-  const svg = mapSvg(groundOnMap(map.field) + namesOnMap(map.field));
+  const s = map.survey, [blue, red] = s.sides, field = fieldOf(map);
+  const svg = mapSvg(groundOnMap(field) + namesOnMap(field));
   // The blue army looks to the right on the map, so north is turned by that much.
   const needle = el("span", { class: "north", style: `transform:rotate(${90 - s.facing}deg)`, title: "North" }, "▲");
   const link = (u: string) => {
@@ -26,7 +27,7 @@ export function mapCard(map: Battlefield): HTMLElement {
       "div",
       { class: "map-facts" },
       el("header", {}, el("strong", {}, s.battle.toUpperCase()), el("span", { class: `badge conf-${s.confidence}` }, `CONF: ${s.confidence.toUpperCase()}`)),
-      el("p", { class: "meta" }, `${s.date} · ${s.place} · ${km(s.metres)} WIDE`),
+      el("p", { class: "meta" }, `${s.date} · ${s.place} · ${km(s.metres)} WIDE${map.sky ? ` · ${WEATHER_NAMES[map.sky.weather].toUpperCase()}, ${clockTime(map.sky.start)}` : ""}`),
       el("p", {}, el("span", { class: "side-a-text" }, "BLUE SIDE: "), `${blue.army}, ${blue.stood}. Facing ${compass(s.facing)}.`),
       el("p", {}, el("span", { class: "side-b-text" }, "RED SIDE: "), `${red.army}, ${red.stood}.`),
       el("p", { class: "blurb" }, s.notes),
