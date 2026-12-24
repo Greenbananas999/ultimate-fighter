@@ -4,7 +4,7 @@
  * AI captains and the built-in ones (captain.ts) write exactly the same thing.
  */
 import { z } from "zod";
-import type { Company } from "../../data/companies";
+import type { Company, UnitKind } from "../../data/companies";
 import { FIRE } from "../balance";
 import { toField } from "../plan";
 
@@ -66,7 +66,7 @@ export function allFireOrders(plan: FirePlan, c: Company, stance: Stance): FOrde
 }
 
 /** Metres of front a unit takes up, so squads in one order can stand side by side. */
-export const frontOf = (kind: "rifle" | "mg" | "hq") => (kind === "rifle" ? 46 : 26);
+export const frontOf = (kind: UnitKind) => (kind === "rifle" ? 46 : kind === "tank" ? 34 : 26);
 
 /** Orders for every unit in the company (null for headquarters, who follow along). */
 export function compileFirePlan(plan: FirePlan, c: Company, side: 0 | 1, stance: Stance): (SquadOrders | null)[] {

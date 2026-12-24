@@ -2,24 +2,30 @@
  * Company against company, man by man. Pure and deterministic: same companies, field, plans and seed = same fight.
  * The 3D view only replays the snapshots; it never decides anything.
  */
-import { strength, type Company, type UnitKind } from "../../data/companies";
+import { strength, type Company, type UnitKind, type Vehicle } from "../../data/companies";
 import { FIRE } from "../balance";
 import { between, makeRng } from "../rng";
 import { builtInFirePlan } from "./captain";
 import { makeBocage, takeCover, type FireField } from "./ground";
-import { gap, inFight, muster, passTheGun, refresh, standing, type Life, type Man, type Pose, type Side, type Squad, type SquadState } from "./men";
+import { gap, inFight, muster, passTheGun, refresh, rolling, standing, type Life, type Man, type Pose, type Side, type Squad, type SquadState } from "./men";
 import { compileFirePlan, stanceOf, type FirePlan, type Holder } from "./orders";
 import { lookAround, pickTarget, shoot, throwGrenade, type Shot } from "./shooting";
+import { huntTanks, landBombs, workMortar } from "./heavy";
+import { commandTank } from "./tank";
 import { breakAway, command, enter, moveMen, type Battle } from "./squad";
 
 export interface FireSetup { field: FireField; holder: Holder; plans: [FirePlan, FirePlan]; /** This side has no idea an attack is coming. */ surprised?: Side }
 export interface FireEvent { t: number; side: Side; kind: string; text: string; squad: number }
-export interface ManInfo { side: Side; squad: number; role: string; gun: string; kind: Man["gun"]["kind"]; leader: boolean }
+export interface ManInfo { side: Side; squad: number; role: string; gun: string; kind: Man["gun"]["kind"]; leader: boolean; /** Carries a bazooka or Panzerfaust. */ rocket: boolean }
 export interface SquadInfo { side: Side; name: string; kind: UnitKind; platoon: number; start: number; first: number }
+
+export interface TankInfo { squad: number; side: Side; name: string; model: Vehicle["model"] }
 
 /** Per man: x, z, facing, look (see LOOKS), pin. Per squad: men left, nerve, state, pin. */
 export const MAN_FIELDS = 5, SQUAD_FIELDS = 4;
-export const LOOKS = ["run", "stand", "kneel", "prone", "wounded", "dead", "captured", "gone"] as const;
+/** Per tank: x, z, heading, where the gun points, and 0 = fighting, 1 = knocked out, 2 = burning. */
+export const TANK_FIELDS = 5;
+export const LOOKS = ["run", "stand", "kneel", "prone", "wounded", "dead", "captured", "gone", "inside"] as const;
 export const SQUAD_STATES: SquadState[] = ["holding", "hiding", "moving", "bounding", "firing", "pinned", "rushing", "fallingBack", "rallying", "out"];
 
 export interface FireResult {
@@ -32,6 +38,10 @@ export interface FireResult {
   squads: SquadInfo[];
   manSnaps: Float32Array[];
   squadSnaps: Float32Array[];
+  tanks: TankInfo[];
+  tankSnaps: Float32Array[];
+  /** Holes that tanks broke in the hedges. */
+  gaps: { t: number; x: number; z: number }[];
   shots: Shot[];
   events: FireEvent[];
   /** When a man takes over the squad's machine gun. */
@@ -45,21 +55,25 @@ export interface FireResult {
 const lookOf = (life: Life, pose: Pose) => LOOKS.indexOf(life === "ok" ? pose : life);
 
 export function simulateFirefight(a: Company, b: Company, seed: number, setup: FireSetup, record = true): FireResult {
+  // Tanks break holes in hedges, so this fight gets its own copy of the ground.
+  const ground = { ...setup.field, lines: setup.field.lines.map((l) => ({ ...l })) };
   const rng = makeRng(seed), dt = FIRE.TICK, companies: [Company, Company] = [a, b];
   const orders = ([0, 1] as const).map((s) => compileFirePlan(setup.plans[s], companies[s], s, stanceOf(s, setup.holder)));
   const first = muster(a, 0, orders[0], 0, 0, between(rng, 1 - FIRE.DAY, 1 + FIRE.DAY));
   const squads = [...first, ...muster(b, 1, orders[1], strength(a), first.length, between(rng, 1 - FIRE.DAY, 1 + FIRE.DAY))];
   const men = squads.flatMap((s) => s.men).sort((p, q) => p.i - q.i);
   const starting: [number, number] = [strength(a), strength(b)];
-  const events: FireEvent[] = [], shots: Shot[] = [], gunPassed: FireResult["gunPassed"] = [], manSnaps: Float32Array[] = [], squadSnaps: Float32Array[] = [];
+  const events: FireEvent[] = [], shots: Shot[] = [], gunPassed: FireResult["gunPassed"] = [], manSnaps: Float32Array[] = [], squadSnaps: Float32Array[] = [], tankSnaps: Float32Array[] = [], gaps: FireResult["gaps"] = [];
+  const tanks = squads.filter((s) => s.hull);
   let lastHit = 0;
 
   const count = (side: Side, life: Life) => men.reduce((n, m) => n + Number(m.side === side && m.life === life), 0);
   const fight: Battle = {
-    field: setup.field, companies, squads, rng, t: 0, dt,
+    field: ground, bombs: [], companies, squads, rng, t: 0, dt,
     news: [0, 1].map(() => ({ contact: -1, steps: new Map<number, number>(), broke: 0, lost: 0 })) as Battle["news"],
     attacking: [setup.holder !== 0, setup.holder !== 1],
     log: (side, kind, text, squad = -1) => record && events.push({ t: fight.t, side, kind, text, squad }),
+    onGap: (at) => record && gaps.push({ t: fight.t, ...at }),
     onShot: (s) => {
       if (record) shots.push(s);
       for (const n of fight.news) if (n.contact < 0) n.contact = fight.t;
@@ -82,10 +96,11 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
   const snap = () => {
     if (!record) return;
     const ms = new Float32Array(men.length * MAN_FIELDS), ss = new Float32Array(squads.length * SQUAD_FIELDS);
-    men.forEach((m, k) => ms.set([m.x, m.z, m.facing, lookOf(m.life, m.pose), m.pin], k * MAN_FIELDS));
+    men.forEach((m, k) => ms.set([m.x, m.z, m.facing, rolling(m.squad) ? LOOKS.indexOf("inside") : lookOf(m.life, m.pose), m.pin], k * MAN_FIELDS));
     squads.forEach((s, k) => ss.set([s.ok.length, s.nerve, SQUAD_STATES.indexOf(s.ok.length ? s.state : "out"), s.pin], k * SQUAD_FIELDS));
     manSnaps.push(ms);
     squadSnaps.push(ss);
+    if (tanks.length) tankSnaps.push(Float32Array.from(tanks.flatMap(({ hull: h }) => [h!.x, h!.z, h!.yaw, h!.aim, h!.dead ? (h!.burning ? 2 : 1) : 0])));
   };
   snap();
 
@@ -96,6 +111,12 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
     lookAround(fight);
     for (const s of squads) {
       if (!s.ok.length) continue;
+      if (rolling(s)) {
+        if (fight.t < s.alertAt) continue;
+        pickTarget(fight, s);
+        commandTank(fight, s);
+        continue;
+      }
       if (inFight(s)) {
         steady(fight, s);
         if (standing(s) && s.nerve < FIRE.NERVE_BREAKS) breakAway(fight, s);
@@ -103,6 +124,8 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
         pickTarget(fight, s);
         const heir = passTheGun(s, fight.t);
         if (heir) gunPassed.push({ t: fight.t, man: heir.i });
+        if (tanks.length) huntTanks(fight, s);
+        if (s.tube) workMortar(fight, s);
       }
       moveMen(fight, s);
     }
@@ -119,6 +142,7 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
       throwGrenade(fight, m);
       shoot(fight, m);
     }
+    landBombs(fight);
     squads.forEach(refresh);
     handsUp(fight);
     [winner, ending] = verdict(fight, setup.holder, starting, lastHit);
@@ -129,8 +153,9 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
 
   let at = 0;
   return {
-    seed, winner, ending, duration: fight.t, shots, events, gunPassed, manSnaps, squadSnaps, starting,
-    men: men.map((m) => ({ side: m.side, squad: m.squad.i, role: m.role, gun: companies[m.side].guns[Object.keys(companies[m.side].guns).find((g) => companies[m.side].guns[g] === m.gun)!].name, kind: m.gun.kind, leader: m.leader })),
+    seed, winner, ending, duration: fight.t, shots, events, gunPassed, manSnaps, squadSnaps, tankSnaps, gaps, starting,
+    tanks: tanks.map((s) => ({ squad: s.i, side: s.side, name: s.hull!.type.name, model: s.hull!.type.model })),
+    men: men.map((m) => ({ side: m.side, squad: m.squad.i, role: m.role, gun: companies[m.side].guns[Object.keys(companies[m.side].guns).find((g) => companies[m.side].guns[g] === m.gun)!].name, kind: m.gun.kind, leader: m.leader, rocket: !!m.rocket })),
     squads: squads.map((s) => ({ side: s.side, name: s.name, kind: s.kind, platoon: s.platoon, start: s.start, first: (at += s.start) - s.start })),
     killed: [count(0, "dead"), count(1, "dead")], wounded: [count(0, "wounded"), count(1, "wounded")], captured: [count(0, "captured"), count(1, "captured")],
   };
@@ -143,7 +168,7 @@ function deploy(f: Battle, surprised?: Side) {
     const dir = s.side ? -1 : 1;
     let at = s.orders ? { x: s.orders.x, z: s.orders.z } : { x: 0, z: 0 };
     if (!s.orders) {
-      const mine = f.squads.filter((o) => o.side === s.side && o.orders && (!s.platoon || o.platoon === s.platoon));
+      const mine = f.squads.filter((o) => o.side === s.side && o.orders && !o.hull && !o.tube && (!s.platoon || o.platoon === s.platoon));
       at = { x: mine.reduce((n, o) => n + o.x, 0) / (mine.length || 1), z: mine.reduce((n, o) => n + o.z, 0) / (mine.length || 1) - dir * (s.platoon ? 22 : 40) };
       at.z = Math.max(-FIRE.HALF_DEPTH + 5, Math.min(FIRE.HALF_DEPTH - 5, at.z));
     }
@@ -153,6 +178,7 @@ function deploy(f: Battle, surprised?: Side) {
     s.dugIn = !f.attacking[s.side] && s.side !== surprised;
     if (s.side === surprised) s.alertAt = Infinity;
     s.goal = at;
+    if (s.hull) [s.hull.x, s.hull.z] = [spots[0].x, spots[0].z - dir * 1.9];
     refresh(s);
   }
   for (const s of f.squads) if (s.orders) enter(f, s, 0);
@@ -170,7 +196,7 @@ function steady(f: Battle, s: Squad) {
 /** Men who are pinned with the enemy on top of them and no odds left give up. */
 function handsUp(f: Battle) {
   for (const s of f.squads) {
-    if (!s.ok.length || s.state === "out" || s.pin < 0.45) continue;
+    if (!s.ok.length || s.hull || s.state === "out" || s.pin < 0.45) continue;
     const close = f.squads.filter((e) => e.side !== s.side && inFight(e)).flatMap((e) => e.ok).filter((m) => m.pin < 0.6 && gap(m, s) < FIRE.SURRENDER_RANGE).length;
     if (close < s.ok.length * FIRE.SURRENDER_ODDS || close < 2) continue;
     f.log(s.side, "surrender", `${s.name}: ${s.ok.length} men put their hands up.`, s.i);

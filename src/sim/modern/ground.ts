@@ -92,6 +92,17 @@ export function sight(f: FireField, ax: number, az: number, bx: number, bz: numb
   return { clear: true, cover };
 }
 
+/** Break a gap in whatever line lies between a and b. The field changes for good. */
+export function breakThrough(f: FireField, a: Spot, b: Spot, width: number): Spot | null {
+  const i = f.lines.findIndex((l) => l.style !== "ditch" && crossing(l, a.x, a.z, b.x, b.z) >= 0);
+  if (i < 0) return null;
+  const l = f.lines[i], len = Math.hypot(l.bx - l.ax, l.bz - l.az), t = crossing(l, a.x, a.z, b.x, b.z), at = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+  const along = Math.hypot(at.x - l.ax, at.z - l.az);
+  const [p, q] = withGate(l, along / len, width);
+  f.lines.splice(i, 1, ...(along > width / 2 + 0.5 ? [p] : []), ...(len - along > width / 2 + 0.5 ? [q] : []));
+  return at;
+}
+
 /** The line a man bumps into on his next step, if any. */
 export function barrier(f: FireField, ax: number, az: number, bx: number, bz: number): LineStyle | null {
   const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);

@@ -13,7 +13,7 @@ const STATE: Record<SquadState, string> = {
 };
 const SPEEDS = [0, 1, 2, 4, 8];
 /** Only the moments that matter get words on screen, and only for a few seconds. */
-const CAPTIONS = new Set(["ambush", "rush", "surrender", "leader"]);
+const CAPTIONS = new Set(["tank", "ambush", "rush", "surrender", "leader"]);
 const CAPTION_SECONDS = 5, CAPTION_GAP = 14;
 const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
@@ -64,6 +64,7 @@ export function renderFireView(root: HTMLElement, companies: [Company, Company],
     card.addEventListener("click", () => scene.watch(i));
     card.addEventListener("mouseenter", () => scene.setHighlight(i));
     card.addEventListener("mouseleave", () => scene.setHighlight(-1));
+    if (s.kind === "tank") card.style.order = "-1"; // tanks at the top of the list
     panels[s.side].append(card);
     return { card, nerve, men, state };
   });

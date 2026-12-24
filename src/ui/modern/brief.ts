@@ -10,7 +10,10 @@ function squads(c: Company) {
   return commandable(c).map((i, k) => {
     const u = c.units[i], guns = new Map<string, number>();
     for (const m of c.squads[u.squad]) guns.set(c.guns[m.gun].name, (guns.get(c.guns[m.gun].name) ?? 0) + m.count);
-    return `${k + 1}. ${u.name}: ${menIn(c, u.squad)} men, front ${frontOf(u.kind)} wide, ${[...guns].map(([g, q]) => `${q} ${g}`).join(", ")}`;
+    const v = u.kind === "tank" ? c.vehicles[u.weapon!] : null, tube = u.kind === "mortar" ? c.mortars[u.weapon!] : null, r = u.rockets;
+    if (v) return `${k + 1}. ${u.name}: tank, front ${frontOf(u.kind)} wide, ${v.cannon.name} with ${v.cannon.shells} high explosive and ${v.cannon.piercing} armour-piercing shells, machine guns, ${v.turret ? "turret" : "no turret, so it turns to aim"}, about ${v.breach} seconds to break through a hedge`;
+    if (tube) return `${k + 1}. ${u.name}: ${tube.name}, front ${frontOf(u.kind)} wide, ${tube.rounds} bombs, reaches ${tube.minRange} to ${tube.range} m`;
+    return `${k + 1}. ${u.name}: ${menIn(c, u.squad)} men, front ${frontOf(u.kind)} wide, ${[...guns].map(([g, q]) => `${q} ${g}`).join(", ")}${r ? `, ${r.men * r.each} ${c.rockets[r.type].name} shots (reach ${c.rockets[r.type].range} m)` : ""}`;
   }).join("\n");
 }
 function ground(f: FireField, side: 0 | 1) {

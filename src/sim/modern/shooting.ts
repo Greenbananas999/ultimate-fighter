@@ -3,10 +3,13 @@ import type { Company } from "../../data/companies";
 import { FIRE } from "../balance";
 import type { Rng } from "../rng";
 import { sight, type FireField } from "./ground";
-import { gap, inFight, read, type Man, type Squad } from "./men";
+import { gap, inFight, read, rolling, type Man, type Squad } from "./men";
 
 /** One trigger pull (or grenade), for the 3D view. */
-export interface Shot { t: number; from: number; x: number; z: number; /** Rounds in the burst; 0 = a grenade. */ rounds: number; hit: boolean }
+export interface Shot { t: number; from: number; x: number; z: number; /** Rounds in the burst; 0 = something that explodes, see `what`. */ rounds: number; hit: boolean; what?: Bang }
+export type Bang = "grenade" | "mortar" | "shell" | "piercing" | "rocket";
+/** A mortar bomb on its way down. */
+export interface Bomb { lands: number; x: number; z: number; by: Man; blast: number }
 
 export interface Fight {
   field: FireField;
@@ -17,6 +20,7 @@ export interface Fight {
   dt: number;
   onShot: (s: Shot) => void;
   onHit: (m: Man, by: Man) => void;
+  bombs: Bomb[];
 }
 
 const skill = (f: Fight, m: Man) => 1 + ((f.companies[m.side].stats.training - 50) / 50) * FIRE.TRAINING_AIM;
@@ -28,7 +32,7 @@ export function lookAround(f: Fight) {
     if (!inFight(s) || f.t < s.alertAt || (turn + s.i) % Math.round(2 / f.dt)) continue;
     const eyes = s.ok[Math.floor(f.rng() * s.ok.length)];
     if (eyes.pin > FIRE.PIN_STOPS) continue;
-    const eye = 0.6 + f.companies[s.side].stats.fieldcraft / 125;
+    const eye = (0.6 + f.companies[s.side].stats.fieldcraft / 125) * (s.hull ? FIRE.TANK_BLIND : 1);
     for (const e of f.squads) {
       if (e.side === s.side || !inFight(e) || gap(s, e) > 520) continue;
       const hide = 1.4 - f.companies[e.side].stats.fieldcraft / 125;
@@ -54,7 +58,7 @@ export function pickTarget(f: Fight, s: Squad) {
   let best = Infinity;
   s.target = -1;
   for (const e of f.squads) {
-    if (e.side === s.side || !inFight(e)) continue;
+    if (e.side === s.side || !inFight(e) || e.hull) continue; // bullets are wasted on armour
     const ago = f.t - e.seenAt;
     if (ago > FIRE.REMEMBER_SECONDS) continue;
     let cost = gap(s, { x: e.seenX, z: e.seenZ }) + ago * 6;
@@ -70,6 +74,7 @@ export function pickTarget(f: Fight, s: Squad) {
 
 export function shoot(f: Fight, m: Man) {
   const s = m.squad, e = f.squads[s.target];
+  if (rolling(s) && m.gun.kind !== "mg") return;
   if (!e || m.reload > 0 || m.pin > FIRE.PIN_STOPS || m.pose === "run" || m.climb > 0 || m.ammo < 1 || !inFight(e)) return;
   // Aim at a man he can see; failing that, spray the hedge where they were last seen.
   const seen = e.ok.filter((x) => x.spotted > f.t);
@@ -109,7 +114,7 @@ function wake(f: Fight, e: Squad) {
 }
 
 /** Shots landing close by push heads down. Trained men recover their wits sooner. */
-function scare(f: Fight, e: Squad, x: number, z: number, amount: number, reach: number) {
+export function scare(f: Fight, e: Squad, x: number, z: number, amount: number, reach: number) {
   if (f.t < e.alertAt) wake(f, e);
   e.underFire = f.t;
   const calm = (1.3 - f.companies[e.side].stats.training / 200) * (e.dugIn ? FIRE.DUG_IN_PIN : 1);

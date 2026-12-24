@@ -1,0 +1,111 @@
+/** Everything that explodes: mortar bombs, tank shells and anti-tank rockets. */
+import { FIRE } from "../balance";
+import { sight, type Spot } from "./ground";
+import { gap, inFight, nose, read, rolling, standing, type Hull, type Man, type Squad } from "./men";
+import { scare, type Bang } from "./shooting";
+import { giveUp, known, type Battle } from "./squad";
+
+/** A burst at x,z. It doesn't care whose men are there. `from` = where a flat-flying shell came from; bombs drop from above. */
+export function burst(b: Battle, by: Man, x: number, z: number, blast: number, what: Bang, from?: Spot) {
+  let hit = false;
+  for (const s of b.squads) {
+    if (rolling(s) || !s.ok.length || Math.hypot(s.x - x, s.z - z) > 90) continue;
+    let near = false;
+    for (const m of [...s.ok]) {
+      const d = Math.hypot(m.x - x, m.z - z);
+      if (d < blast * FIRE.BLAST_FRIGHT) near = true;
+      if (d >= blast) continue;
+      const bank = from ? sight(b.field, from.x, from.z, m.x, m.z).cover : null;
+      const chance = FIRE.BLAST_HIT * (1 - d / blast) * FIRE.BLAST_POSE[m.pose] * (s.dugIn ? FIRE.BLAST_DUG_IN : bank ? FIRE.BLAST_BANK : 1);
+      if (b.rng() < chance) (hit = true), b.onHit(m, by);
+    }
+    if (near) scare(b, s, x, z, FIRE.BLAST_PIN, blast * FIRE.BLAST_FRIGHT);
+  }
+  b.onShot({ t: b.t, from: by.i, x, z, rounds: 0, hit, what });
+}
+
+// ── Mortars ─────────────────────────────────────────────────────────────
+
+/** Bomb whatever the company can see, correcting shot by shot. */
+export function workMortar(b: Battle, s: Squad) {
+  const tube = s.tube!;
+  tube.reload -= b.dt;
+  if (!s.arrived || s.pinnedNow || !standing(s) || s.ok.length < 2 || tube.rounds < 1 || tube.reload > 0) return;
+  const friends = b.squads.filter((o) => o.side === s.side && inFight(o));
+  const cost = (e: Squad) => {
+    const at = { x: e.seenX, z: e.seenZ }, d = gap(s, at);
+    if (e.side === s.side || !inFight(e) || e.hull || !known(b, e, 45) || d > tube.type.range || d < tube.type.minRange || friends.some((o) => gap(o, at) < FIRE.MORTAR_SAFETY)) return Infinity;
+    // Stay on the same target, and go for machine guns and men who aren't moving.
+    return 100 + (b.t - e.seenAt) - (e.i === tube.target ? 60 : 0) - (e.kind === "mg" || e.tube ? 25 : 0) - (e.dugIn || e.arrived ? 20 : 0);
+  };
+  const best = b.squads.map((e) => ({ e, c: cost(e) })).sort((p, q) => p.c - q.c)[0];
+  if (!best || best.c === Infinity) return void (tube.reload = 3);
+  if (best.e.i !== tube.target) [tube.target, tube.error] = [best.e.i, FIRE.MORTAR_FIRST_ERROR];
+  const angle = b.rng() * Math.PI * 2, off = tube.error * Math.sqrt(b.rng());
+  tube.error = Math.max(FIRE.MORTAR_BEST_ERROR, tube.error * FIRE.MORTAR_CORRECTS);
+  tube.rounds--;
+  tube.reload = (60 / tube.type.perMinute) * (0.8 + b.rng() * 0.4);
+  const gunner = s.ok.find((m) => m.gun.kind === "pistol") ?? s.ok[0];
+  gunner.facing = Math.atan2(best.e.seenX - gunner.x, best.e.seenZ - gunner.z);
+  b.bombs.push({ lands: b.t + FIRE.MORTAR_FLIGHT, x: best.e.seenX + Math.sin(angle) * off, z: best.e.seenZ + Math.cos(angle) * off, by: gunner, blast: tube.type.blast });
+}
+export function landBombs(b: Battle) {
+  for (const m of b.bombs.filter((x) => x.lands <= b.t)) burst(b, m.by, m.x, m.z, m.blast, "mortar");
+  b.bombs = b.bombs.filter((x) => x.lands > b.t);
+}
+
+// ── Against tanks ───────────────────────────────────────────────────────
+
+/** Does a hit from this direction go through, and does that finish the tank? */
+export function strike(b: Battle, by: Man, from: Spot, s: Squad & { hull: Hull }, penetration: number, what: Bang, hit: boolean) {
+  const h = s.hull, miss = hit ? 0 : 5 + b.rng() * 9, a = b.rng() * Math.PI * 2;
+  b.onShot({ t: b.t, from: by.i, x: h.x + Math.sin(a) * miss, z: h.z + Math.cos(a) * miss, rounds: 0, hit, what });
+  if (!hit) return;
+  const off = Math.abs(turn(h.yaw, Math.atan2(from.x - h.x, from.z - h.z)));
+  // Twice as much punch as armour always goes through; three quarters as much hardly ever does.
+  const through = Math.max(0, Math.min(0.95, (penetration / (off < 1 ? h.type.armour.front : h.type.armour.side) - 0.7) / 0.6));
+  if (b.rng() > through) return b.log(s.side, "bounce", `The ${h.type.name} shrugs off a hit.`, s.i);
+  if (b.rng() < FIRE.TANK_KILLED) knockOut(b, s, by);
+}
+function knockOut(b: Battle, s: Squad & { hull: Hull }, by: Man) {
+  const h = s.hull;
+  h.dead = true;
+  h.speed = 0;
+  h.burning = b.rng() < FIRE.TANK_BURNS;
+  b.log(s.side, "tank", `A ${h.type.name} is ${h.burning ? "hit and burning" : "knocked out"}!`, s.i);
+  // Whoever can still move bails out over the sides.
+  s.men.forEach((m, k) => ([m.x, m.z] = [h.x + (k % 2 ? 2.4 : -2.4), h.z + (k - 2) * 1.3]));
+  for (const m of [...s.ok]) if (b.rng() < FIRE.CREW_HIT * (h.burning ? 1.3 : 0.85)) b.onHit(m, by);
+  giveUp(b, s, `The crew of the ${h.type.name} bail out.`);
+  b.news[s.side].broke++;
+}
+
+/** Bazookas and Panzerfausts: fire at any tank in reach, and creep up on one that has been left alone. */
+export function huntTanks(b: Battle, s: Squad) {
+  const armed = s.ok.filter((m) => m.rockets > 0);
+  for (const m of s.men) m.hunt = null;
+  if (!armed.length || !standing(s) || s.heldFire) return;
+  const tanks = b.squads.filter((e): e is Squad & { hull: Hull } => e.side !== s.side && rolling(e) && inFight(e) && known(b, e, 20));
+  for (const e of tanks) {
+    const h = e.hull;
+    for (const m of armed) {
+      m.rocketIn = Math.max(0, m.rocketIn - b.dt / tanks.length);
+      const d = gap(m, h), r = m.rocket!;
+      if (d > r.range || m.rocketIn > 0 || m.pin > 0.6 || m.climb > 0 || !sight(b.field, m.x, m.z, nose(h).x, nose(h).z).clear) continue;
+      m.rockets--;
+      m.rocketIn = r.reload;
+      m.lastShot = b.t;
+      m.facing = Math.atan2(h.x - m.x, h.z - m.z);
+      strike(b, m, m, e, r.penetration, "rocket", b.rng() < read(FIRE.ROCKET_HITS, d / r.range) * (1 - 0.6 * m.pin));
+      if (h.dead) return;
+    }
+    const alone = !b.squads.some((o) => o.side === e.side && o !== e && !o.hull && standing(o) && gap(o, h) < FIRE.HUNT_ALONE);
+    const best = armed.sort((p, q) => gap(p, h) - gap(q, h))[0], d = gap(best, h), reach = best.rocket!.range * 0.6;
+    if (!alone || d > FIRE.HUNT_RANGE || d < reach || best.rockets < 1 || s.pin > 0.35) continue;
+    best.hunt = { x: h.x + ((best.x - h.x) / d) * reach, z: h.z + ((best.z - h.z) / d) * reach };
+    return;
+  }
+}
+
+/** The shortest way round from one bearing to another. */
+export const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));

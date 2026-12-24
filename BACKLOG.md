@@ -43,7 +43,10 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 
 ## Firefights (WWII and later)
 - [ ] Brécourt Manor doesn't come out right: Winters' plan won 5 of 60 (a straight charge 2 of 60), but the real attack worked. A small picked force that surprises scattered defenders is too weak in the model.
-- [ ] Attacking a full company that is dug in nearly always fails. True to the hedgerows without support, so mortars, bazookas and tanks come next.
+- [ ] A dug-in company with its own mortars and assault gun still beats most attacks, even with Shermans. Artillery, smoke and engineers would be the next help for the attacker.
+- [ ] Tanks drive in straight lines: they break through a hedge rather than look for a gate, and can park on top of a side hedge.
+- [ ] Bazookas and Panzerfausts only fire at tanks, not at machine gun nests. A dead man's rockets are lost.
+- [ ] No mines, anti-tank guns or magnetic charges.
 - [ ] Then modern Iraq: houses, body armour, night sights.
 - [ ] More companies: British, Soviet, paratroopers. Only Normandy-style ground so far.
 

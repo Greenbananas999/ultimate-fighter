@@ -6,11 +6,11 @@ import type { Fight } from "./shooting";
 
 /** Things the whole company knows about. */
 export interface CompanyNews { /** First shots fired by or at us. */ contact: number; /** The furthest step any squad of each group in the plan has reached: the rest of the group goes when one goes. */ steps: Map<number, number>; broke: number; lost: number }
-export interface Battle extends Fight { news: [CompanyNews, CompanyNews]; attacking: [boolean, boolean]; log: (side: Side, kind: string, text: string, squad?: number) => void }
+export interface Battle extends Fight { /** A tank has broken a hole in a hedge. */ onGap: (at: Spot) => void; news: [CompanyNews, CompanyNews]; attacking: [boolean, boolean]; log: (side: Side, kind: string, text: string, squad?: number) => void }
 
-const ahead = (side: Side) => (side === 0 ? 1 : -1);
-const foes = (b: Battle, s: Squad) => b.squads.filter((e) => e.side !== s.side && inFight(e));
-const known = (b: Battle, e: Squad, within = FIRE.REMEMBER_SECONDS) => b.t - e.seenAt < within;
+export const ahead = (side: Side) => (side === 0 ? 1 : -1);
+const foes = (b: Battle, s: Squad) => b.squads.filter((e) => e.side !== s.side && inFight(e) && !e.hull);
+export const known = (b: Battle, e: Squad, within = FIRE.REMEMBER_SECONDS) => b.t - e.seenAt < within;
 
 /** Send the men to places around the goal: along the nearest hedge if there is one, spread out if not. */
 function place(b: Battle, s: Squad, goal: Spot, toward: Spot, reach: number) {
@@ -51,13 +51,13 @@ function due(b: Battle, s: Squad, k: number): boolean {
     case "arrived": return s.arrived;
     case "contact": return news.contact >= 0;
     case "enemy_pinned": return s.arrived && foes(b, s).some((e) => known(b, e) && e.pin > FIRE.RUSH_PIN * 0.8 && gap(s, e) < 170);
-    case "flank_in": return b.news[s.side ? 0 : 1].broke > 0 || b.squads.some((o) => o.side === s.side && standing(o) && o.orders && o.orders.group !== group && o.orders.steps[o.step].do === "assault" && foes(b, o).some((e) => known(b, e) && gap(o, e) < FIRE.FLANK_CLOSE));
+    case "flank_in": return b.news[s.side ? 0 : 1].broke > 0 || b.squads.some((o) => o.side === s.side && standing(o) && !o.hull && o.orders && o.orders.group !== group && o.orders.steps[o.step].do === "assault" && foes(b, o).some((e) => known(b, e) && gap(o, e) < FIRE.FLANK_CLOSE));
     case "enemy_breaks": return b.news[s.side ? 0 : 1].broke > 0;
     case "we_waver": return news.broke > 1 || news.lost > 0.18;
   }
 }
 
-function followPlan(b: Battle, s: Squad) {
+export function followPlan(b: Battle, s: Squad) {
   const o = s.orders!;
   for (let k = s.step + 1; k < o.steps.length; k++) {
     const next = o.steps[k], alarm = next.when === "we_waver" || next.when === "enemy_breaks";
@@ -177,7 +177,7 @@ const near = (s: Squad, e: Squad) => gap(s, { x: e.seenX, z: e.seenZ });
 
 /** Lieutenants stay just behind their squads, the captain a bit further back. */
 function followMen(b: Battle, s: Squad) {
-  const mine = b.squads.filter((o) => o.side === s.side && o.kind !== "hq" && standing(o) && (s.platoon === 0 || o.platoon === s.platoon));
+  const mine = b.squads.filter((o) => o.side === s.side && (o.kind === "rifle" || o.kind === "mg") && standing(o) && (s.platoon === 0 || o.platoon === s.platoon));
   if (mine.length) {
     const back = s.platoon ? 26 : 60;
     const at = { x: mine.reduce((n, o) => n + o.x, 0) / mine.length, z: mine.reduce((n, o) => n + o.z, 0) / mine.length - ahead(s.side) * back };
@@ -230,6 +230,13 @@ export function moveMen(b: Battle, s: Squad) {
   }
   let there = 0;
   s.ok.forEach((m, k) => {
+    if (m.hunt && !run && m.pin < FIRE.PIN_STOPS) {
+      const far = gap(m, m.hunt);
+      if (far > 1.5) step(b, m, far, true, m.hunt);
+      else (m.pose = "kneel"), (m.climb = 0);
+      there++;
+      return;
+    }
     const d = gap(m, m.to), team = split ? m.team : ((k % 2) as 0 | 1);
     if (d < 5) there++;
     const mayGo = run || s.state === "moving" || (s.state === "bounding" && team === s.bound) || (d < 5 && s.state !== "pinned");
@@ -242,9 +249,9 @@ export function moveMen(b: Battle, s: Squad) {
   });
   if (s.ok.length && there >= s.ok.length * 0.75) s.arrived = true;
 }
-function step(b: Battle, m: Man, d: number, run: boolean) {
+function step(b: Battle, m: Man, d: number, run: boolean, to = m.to) {
   m.still = 0;
-  const dx = (m.to.x - m.x) / d, dz = (m.to.z - m.z) / d;
+  const dx = (to.x - m.x) / d, dz = (to.z - m.z) / d;
   m.facing = Math.atan2(dx, dz);
   m.pose = run ? "run" : "stand";
   if (m.climb > 0) {
