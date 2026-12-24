@@ -4,17 +4,22 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 
 ## Commands
 - `npm run dev` — run the app locally
-- `npm run validate [file ...]` — zod-validate warrior/army JSON (all files if none given)
+- `npm run validate [file ...]` — zod-validate warrior/army/map/company JSON (all files if none given)
 - `npx tsx scripts/duel.ts <id> <id> [runs]` — headless test duel; `npx tsx scripts/matrix.ts` — win rates for every pair
 - `npx tsx scripts/battle.ts <army> <army> [runs] [--log]` — headless battles with win odds (and a play-by-play with --log)
-- Add `--field=hill|river|woods|mixed` or `--no-plans` to the battle script; `npx tsx scripts/plans.ts [runs] [field]` compares every pair with and without the built-in plans
+- Add `--field=hill|river|woods|walls|mixed`, `--sky=clear|heat|rain|mud|fog,morning|noon|evening` or `--no-plans` to the battle script; `npx tsx scripts/plans.ts [runs] [field]` compares every pair with and without the built-in plans
+- `npx tsx scripts/firefight.ts <company> <company> [runs] [--holds=nobody|a|b] [--platoon] [--log]` — headless WWII firefights (`data/companies/`, rules in `src/sim/modern/`); `npx tsx scripts/brecourt.ts [runs]` checks them against Brécourt Manor
+- `npm run history` — many battles set beside the historical record (add `-- 16 1/4` to run one quarter of the work)
+- `npm run lab` — fight the historical battles and mark them against the record; `npm run lab -- <battle-id> [runs]` for one; `npm run lab -- train <general-id|all> [runs] [--save]` tunes generals' habits
+- `npx tsx scripts/map.ts "<battle>"` — AI surveys a real battlefield into `data/maps/`; `--build <file>` builds from a survey you wrote. Add `--map=<id>` to the battle script to fight on one
 - `npm run typecheck` / `npm run build`
 
 ## Rules
 - TypeScript strict mode. Small files. No over-engineering.
 - All balance numbers live in `src/sim/balance.ts` with plain-English comments. The owner is not a math person: explain formulas in words.
 - Sims must be deterministic from a seed (`src/sim/rng.ts`). Rendering only replays sim output and never changes outcomes.
-- Every new warrior/army file must pass `npm run validate` and include `confidence`, `sources` and `notes`. Use `/add-warrior` and `/add-army`.
+- Every new warrior/army file must pass `npm run validate` and include `confidence`, `sources` and `notes`. Use `/add-warrior`, `/add-army` and `/add-map`.
+- Generals live in `data/generals/`; armies and battles name them by id. Real battles are in `data/battles/`, and the stats of troop types shared by them in `data/troops.json`. Don't bend a battle file or the shared numbers to make one battle come out right.
 - The file name must equal the `id` inside it.
 - Bad data files must show a clear error in the UI, never crash the app.
 - Original branding only. Don't use the TV show's name, logos, graphics or audio anywhere in the UI.

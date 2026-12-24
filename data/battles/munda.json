@@ -1,0 +1,136 @@
+{
+  "id": "munda",
+  "name": "Battle of Munda",
+  "year": -45,
+  "date": "17 March 45 BC",
+  "place": "Southern Spain",
+  "aliases": [ "Munda", "Bogud" ],
+  "blurb": "Caesar's last battle and nearly his worst. He attacks uphill and later says he fought for his life.",
+  "field": { "name": "The slope below the town", "features": [ { "kind": "hill", "name": "the town hill", "x": 0, "z": 250, "r": 270, "h": 22 } ] },
+  "sides": [
+    {
+      "general": "julius-caesar",
+      "army": "Caesar's army",
+      "regiments": [
+        { "like": "caesar-rome/Legio X Equestris", "name": "Legio X (right)", "count": 3500 },
+        { "like": "caesar-rome/Legio XIII", "name": "Legions III and V (left)", "count": 9000 },
+        { "like": "caesar-rome/Legio XIII", "name": "Legions II and VI", "count": 9000 },
+        { "like": "caesar-rome/Legio XIV", "name": "Legions XXI and XXVIII", "count": 9000 },
+        { "like": "caesar-rome/Legio XIV", "name": "Legion XXX", "count": 4500 },
+        { "like": "caesar-rome/Gallic Allied Cavalry", "name": "Caesar's horse", "count": 5000, "morale": 72 },
+        { "like": "hannibal-carthage/Numidian Light Cavalry", "name": "King Bogud's Moorish horse", "count": 3000 },
+        { "like": "caesar-rome/Auxiliary Light Infantry", "name": "Light troops", "count": 5000 }
+      ],
+      "orders": {
+        "name": "Up the hill",
+        "idea": "A straight attack up the slope. The Tenth presses on the right until they weaken the other end, and the cavalry breaks in there.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 2, 3, 4, 5, 1 ],
+            "right": 0,
+            "forward": -200,
+            "why": "The Tenth on the right, everyone else beside them. Up.",
+            "steps": [ { "when": "start", "do": "attack", "note": "up the hill!" } ]
+          },
+          {
+            "units": [ 6 ],
+            "right": -290,
+            "forward": -210,
+            "why": "The horse waits for them to thin that end.",
+            "steps": [
+              { "when": "start", "do": "move", "right": -330, "forward": -60 },
+              { "when": "lines_locked", "do": "attack", "note": "cavalry, their flank is thin" }
+            ]
+          },
+          {
+            "units": [ 7 ],
+            "right": -390,
+            "forward": -210,
+            "why": "Bogud rides for the camp behind them.",
+            "steps": [
+              { "when": "start", "do": "move", "right": -480, "forward": 60 },
+              { "when": "arrived", "do": "move", "right": -440, "forward": 250, "note": "Bogud, get behind them" },
+              { "when": "arrived", "do": "attack" }
+            ]
+          },
+          { "units": [ 8 ], "right": 300, "forward": -170, "why": "Light troops cover the outside.", "steps": [ { "when": "start", "do": "attack" } ] }
+        ]
+      }
+    },
+    {
+      "general": "gnaeus-pompeius",
+      "army": "Pompeian army",
+      "regiments": [
+        { "like": "pompeian-veterans", "name": "Veteran legions (left)", "count": 9000, "morale": 76 },
+        { "like": "pompeian-legion", "name": "Spanish legions (left centre)", "count": 9000 },
+        { "like": "pompeian-legion", "name": "Spanish legions (centre)", "count": 9000 },
+        { "like": "pompeian-legion", "name": "Spanish legions (right centre)", "count": 9000 },
+        { "like": "pompeian-veterans", "name": "Legions of the right", "count": 9000, "morale": 74 },
+        { "like": "pompeian-legion", "name": "Reserve legion", "count": 5000 },
+        { "like": "pompeian-horse", "name": "Horse (left)", "count": 3000, "morale": 60 },
+        { "like": "pompeian-horse", "name": "Labienus's horse (right)", "count": 3000, "morale": 66 },
+        { "like": "velites", "name": "Light troops", "count": 6000 }
+      ],
+      "orders": {
+        "name": "Let him climb",
+        "idea": "Stay on the slope below the town walls and fight with the height.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 1, 2, 3, 4, 5 ],
+            "right": 0,
+            "forward": -200,
+            "why": "Caesar will have to climb to us.",
+            "steps": [
+              { "when": "start", "do": "hold", "right": 0, "forward": -170 },
+              { "when": "enemy_near", "value": 50, "do": "attack", "note": "now, down on them" }
+            ]
+          },
+          {
+            "units": [ 6 ],
+            "right": 150,
+            "forward": -280,
+            "why": "One legion to send wherever it cracks.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "lines_locked", "do": "move", "right": -200, "forward": -260, "note": "shift to the left!" },
+              { "when": "we_waver", "do": "attack" }
+            ]
+          },
+          {
+            "units": [ 7 ],
+            "right": -330,
+            "forward": -220,
+            "why": "Horse on the ends.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 110, "do": "attack", "prefer": [ "cavalry" ] } ]
+          },
+          {
+            "units": [ 8 ],
+            "right": 330,
+            "forward": -220,
+            "why": "Labienus watches their cavalry.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 110, "do": "attack", "prefer": [ "cavalry" ] } ]
+          },
+          { "units": [ 9 ], "right": 0, "forward": -150, "why": "Light troops sting them as they climb.", "steps": [ { "when": "start", "do": "attack" } ] }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "dead",
+    "losses": [ [ 0.02, 0.1 ], [ 0.3, 0.5 ] ],
+    "lasted": "About eight hours",
+    "story": "Neither line gave way for hours and Caesar joined the front rank to steady his men. The Tenth pushed the Pompeian left, a legion was moved across to help, and Bogud's riders got behind. When Labienus turned to stop them his own side thought he was running, and everybody ran.",
+    "facts": [
+      { "text": "Caesar's side did the attacking", "check": { "kind": "attacks", "side": 0 } },
+      { "text": "The Pompeian foot was struck from behind by cavalry", "check": { "kind": "struck-behind", "side": 1, "by": [ 6, 7 ] } },
+      { "text": "The Pompeian legions broke", "check": { "kind": "breaks", "side": 1, "who": [ 1, 2, 3, 4, 5 ] } },
+      { "text": "The Tenth held", "check": { "kind": "holds", "side": 0, "who": [ 1 ] } }
+    ]
+  },
+  "confidence": "medium",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Munda" ],
+  "notes": "Legion strengths are rounded shares of Caesar's 40,000 and about 50,000 Pompeian foot. The Pompeian dead (30,000) come from Caesar's side and are probably too high."
+}

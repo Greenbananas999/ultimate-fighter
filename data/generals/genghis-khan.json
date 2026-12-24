@@ -1,0 +1,29 @@
+{
+  "id": "genghis-khan",
+  "name": "Genghis Khan",
+  "leadership": 97,
+  "tactics": 98,
+  "style": {
+    "character": "Disciplined and unhurried. Spends arrows and distance before lives, and never fights the enemy's kind of battle.",
+    "tactics": [
+      "Several lines: light horse archers shoot in relays in front, heavy lancers wait behind.",
+      "Feigned retreat: ride away, let the pursuers string out, then turn on them with fresh troops.",
+      "Tulughma: wings sweep wide round both flanks to shoot from the sides and rear.",
+      "Heavy lancers charge only once the enemy is disordered or worn down by arrows.",
+      "Leaves an opening in the ring so the enemy runs instead of fighting to the death, then rides them down.",
+      "Avoids woods, rivers and steep ground that slow horses."
+    ],
+    "signature": "feint",
+    "musings": [
+      "Arrows first. Lances last.",
+      "Run, and they will follow.",
+      "The wings go wide. Wider.",
+      "No man charges until I say.",
+      "Leave them a way out. Then close it."
+    ],
+    "sources": [
+      "https://warhistory.org/article/mongol-doctrine-strategy-and-tactics?amp=0",
+      "https://www.worldhistory.org/Mongol_Warfare/"
+    ]
+  }
+}

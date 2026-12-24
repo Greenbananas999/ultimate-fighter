@@ -7,6 +7,8 @@ import * as B from "./balance";
 import { active, attackAngle, dist, isRanged, targetCost, type BattleEvent, type Reg, type Side } from "./battle";
 import { advanceTo, angleDiff, dressing, marchTo, nearestFront, turnTo } from "./march";
 import { between, type Rng } from "./rng";
+import { vigour } from "./rhythm";
+import { saving } from "./supply";
 
 interface Turn {
   t: number;
@@ -21,7 +23,7 @@ interface Turn {
 /** In a finished square (still forming doesn't count). */
 export const isSquare = (r: Reg, t: number) => r.squareAt >= 0 && t >= r.squareAt;
 
-export const reload = (r: Reg) => B.reloadSeconds(r.data.ranged!.weapon!, r.drill);
+export const reload = (r: Reg) => B.reloadSeconds(r.data.ranged!.weapon!, r.drill) * saving(r) / vigour(r); // tired men load slowly
 export const smokeAfter = (r: Reg) => Math.min(1, r.smoke + B.SMOKE_PER_VOLLEY);
 
 /** Front, flank or rear of a long line, judged by which way the two regiments face. */
@@ -128,7 +130,7 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
   const shaky = target.morale < B.bayonetTrigger(r.data.charge) && r.morale > target.morale + B.BAYONET_CONFIDENCE;
   const catchable = target.data.type !== "cavalry" && target.data.type !== "skirmisher";
   const helpFriend = target.state === "engaged"; // can't shoot into the scrum, so pile in
-  if (catchable && d <= stand && r.morale > B.BAYONET_FALTER && ((shaky && !turn.holding) || helpFriend || r.ammo === 0)) {
+  if (catchable && d <= stand && r.morale > B.BAYONET_FALTER && ((shaky && !turn.holding) || helpFriend || (r.ammo === 0 && !(turn.holding && r.wagonAt >= 0)))) {
     r.bayonet = target.i;
     r.state = "charging";
     log(t, r.info.side, "bayonet", `${r.info.name} FIX BAYONETS and charge ${target.info.name}!`);
@@ -141,7 +143,7 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
     const way = Math.atan2(p.x - r.x, p.z - r.z);
     turnTo(r, way, dt);
     r.state = "shooting";
-    if (r.volleyCooldown === 0 && Math.abs(angleDiff(way, r.facing)) < B.FIRING_ARC) turn.shoot(target);
+    if (r.volleyCooldown === 0 && Math.abs(angleDiff(way, r.facing)) < (r.lined ? B.WALL_OBLIQUE : B.FIRING_ARC)) turn.shoot(target);
     return;
   }
   const p = nearestFront(r, target);

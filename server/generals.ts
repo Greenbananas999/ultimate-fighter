@@ -17,6 +17,7 @@ PART 2: the plan as one JSON object in a \`\`\`json block:
   "name": "short name for the plan",
   "idea": "one or two plain sentences saying how you mean to win",
   "posture": "attack" or "defend",
+  "stand": "careful", "normal" or "stubborn",
   "orders": [
     {
       "units": [3, 4, 5],
@@ -30,6 +31,14 @@ PART 2: the plan as one JSON object in a \`\`\`json block:
     }
   ]
 }
+
+"stand" is how long you fight on when it goes badly: a careful general saves his army early, a stubborn one risks losing it.
+
+During the battle:
+- "battle_joined", "lines_locked", "enemy_shaken" and "we_waver" reach a regiment by messenger, so expect up to a minute or two of delay for men far from your own regiment. "start", "time", "arrived" and "enemy_near" are carried out at once.
+- Troops standing in woods or behind a hill are hidden until the enemy is close, and hitting an enemy who didn't see you coming shakes him badly.
+- Troops who shoot carry a limited load. More comes up slowly from your camp behind the line.
+- Keep a real reserve. You will send idle regiments to fill gaps or guard a flank when you notice trouble.
 
 How orders work:
 - Give every one of your regiments to exactly one order, by its number. The regiments in one order stand side by side in a single line, listed from your left to your right. right/forward is where the middle of that line forms up. Work out widths from the "front" of each regiment plus 10 between them, so different orders don't overlap. For a second line, use a separate order 60 or more further back.
@@ -48,4 +57,25 @@ Use 4 to 9 orders with 1 to 4 steps each. Keep the JSON valid, with no comments.
 export async function planBattle(env: Env, brief: string, onText: (sofar: string) => void, signal: AbortSignal): Promise<void> {
   if (!brief.trim()) throw new AiError("No briefing to plan from.");
   await askLive(env, SYSTEM, brief.slice(0, 20000), onText, signal);
+}
+
+const COACH = `You coach an AI that plays a commander from history in a battle simulator. In each battle below the AI planned blind, without knowing which battle it was. Next to its plan is what the real man ordered.
+Find the habits that separate them, across all the battles, and write standing lessons that will make the AI plan more like him in any battle, including ones not shown here.
+
+Positions are from the general's own side: right is his right hand, forward is towards the enemy, and 0,0 is the middle of the field. Groups form up between forward -400 and -130.
+
+Rules:
+- Reply directly, without using any tools, with 3 to 6 lines, each starting with "LESSON: ". Nothing else.
+- Each lesson is one plain instruction under 35 words, spoken to him as "you". Say when it applies: for example outnumbered or not, attacking or defending, strong or weak in cavalry, near a river or hill.
+- Useful lessons are about where to put which kind of troops, how far out or back, what waits and for what signal, and when to attack or stand.
+- Teach how he fought, not how to win. If he made the same mistake every time, that is a lesson too.
+- Never name a battle, place, date or enemy, never mention battle numbers, and don't write a lesson that only fits one of the battles.
+- Keep earlier lessons that still hold, and replace the ones the evidence contradicts.`;
+
+/** Turn a general's blind plans and his real orders into standing lessons. */
+export async function coachGeneral(env: Env, brief: string, signal: AbortSignal): Promise<string> {
+  if (!brief.trim()) throw new AiError("Nothing to coach from.");
+  let reply = "";
+  await askLive(env, COACH, brief.slice(0, 40000), (sofar) => (reply = sofar), signal);
+  return reply;
 }

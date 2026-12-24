@@ -1,0 +1,158 @@
+{
+  "id": "long-island",
+  "name": "Battle of Long Island",
+  "year": 1776,
+  "date": "27 August 1776",
+  "place": "Brooklyn, New York",
+  "aliases": [ "Long Island", "Brooklyn", "Guan", "Gowanus", "Jamaica Pass" ],
+  "blurb": "Clinton's plan, and Washington's first big battle. Ten thousand men march all night round the end of the American line.",
+  "field": {
+    "name": "The wooded heights",
+    "features": [
+      { "kind": "hill", "name": "the western heights", "x": 230, "z": 120, "r": 130, "h": 16 },
+      { "kind": "hill", "name": "the eastern heights", "x": -150, "z": 130, "r": 140, "h": 16 },
+      { "kind": "wood", "name": "the long wood", "x": 40, "z": 110, "r": 75 },
+      { "kind": "wood", "name": "the pass wood", "x": -330, "z": 60, "r": 60 }
+    ]
+  },
+  "sides": [
+    {
+      "general": "henry-clinton",
+      "army": "British and Hessian army",
+      "regiments": [
+        { "like": "clinton-redcoats/4th Brigade", "name": "Grant's brigades", "count": 4000 },
+        { "like": "clinton-redcoats/3rd Brigade (with the Black Watch)", "name": "Highlanders and marines", "count": 2000 },
+        { "like": "clinton-redcoats/Hessian Grenadiers", "name": "Hessian grenadiers", "count": 2300 },
+        { "like": "clinton-redcoats/5th Brigade", "name": "Hessian fusiliers", "count": 2700 },
+        { "like": "clinton-redcoats/1st Light Infantry", "name": "Light infantry", "count": 2000 },
+        { "like": "clinton-redcoats/British Grenadiers", "name": "Grenadiers", "count": 2000 },
+        { "like": "clinton-redcoats/Brigade of Guards", "name": "Guards", "count": 1000 },
+        { "like": "clinton-redcoats/1st Brigade", "name": "Percy's and Cornwallis's brigades", "count": 4500 },
+        { "like": "clinton-redcoats/16th and 17th Light Dragoons", "name": "17th Light Dragoons", "count": 500 },
+        { "like": "clinton-redcoats/Royal Artillery", "name": "Royal Artillery", "count": 500 }
+      ],
+      "orders": {
+        "name": "The night march",
+        "idea": "Two columns make a noise in front. The best half of the army marches round the far end and comes in behind.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 1, 2 ],
+            "right": -250,
+            "forward": -190,
+            "why": "Grant shows himself and keeps them looking this way.",
+            "steps": [
+              { "when": "start", "do": "move", "right": -250, "forward": -60, "note": "Grant, make a show of it" },
+              { "when": "arrived", "do": "hold" },
+              { "when": "enemy_shaken", "do": "attack", "note": "now in earnest" }
+            ]
+          },
+          {
+            "units": [ 4, 10, 3 ],
+            "right": 40,
+            "forward": -190,
+            "why": "The Hessians fix the middle and wait for the signal gun.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "enemy_shaken", "do": "attack", "note": "Hessians, through the pass" },
+              { "when": "time", "value": 500, "do": "attack" }
+            ]
+          },
+          {
+            "units": [ 5, 6 ],
+            "right": 430,
+            "forward": -150,
+            "why": "The flank column goes round by the unguarded road.",
+            "steps": [
+              { "when": "start", "do": "move", "right": 500, "forward": 130, "note": "quietly now, round the end" },
+              { "when": "arrived", "do": "move", "right": 400, "forward": 270 },
+              { "when": "arrived", "do": "attack", "note": "two guns! Into their rear" }
+            ]
+          },
+          {
+            "units": [ 7, 8 ],
+            "right": 450,
+            "forward": -220,
+            "why": "The main body follows the light infantry.",
+            "steps": [
+              { "when": "start", "do": "move", "right": 500, "forward": 60 },
+              { "when": "arrived", "do": "move", "right": 420, "forward": 220 },
+              { "when": "arrived", "do": "attack" }
+            ]
+          },
+          {
+            "units": [ 9 ],
+            "right": 540,
+            "forward": -180,
+            "why": "Dragoons lead the way.",
+            "steps": [ { "when": "start", "do": "move", "right": 560, "forward": 200 }, { "when": "arrived", "do": "attack" } ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "george-washington",
+      "army": "American army",
+      "regiments": [
+        { "like": "maryland-1776", "name": "Stirling's Maryland and Delaware men", "count": 1000 },
+        { "like": "continental-1776", "name": "Stirling's and Parsons's regiments", "count": 900 },
+        { "like": "continental-1776", "name": "Sullivan's men at Flatbush pass", "count": 1100 },
+        { "like": "continental-1776", "name": "Miles's riflemen at Bedford pass", "count": 900, "morale": 58 },
+        { "like": "colonial-militia", "name": "Garrison of the Brooklyn lines (left)", "count": 3000 },
+        { "like": "continental-1776", "name": "Garrison of the Brooklyn lines (right)", "count": 3000, "morale": 60 },
+        { "like": "continental-guns", "name": "Field guns", "count": 150 }
+      ],
+      "orders": {
+        "name": "Make them pay for the heights",
+        "idea": "Hold the passes in the wooded heights as long as possible, then fall back into the forts behind.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 2, 1 ],
+            "right": 250,
+            "forward": -150,
+            "why": "Stirling holds the shore road.",
+            "steps": [
+              { "when": "start", "do": "hold", "right": 250, "forward": -110 },
+              { "when": "we_waver", "do": "attack", "note": "Marylanders, cover the retreat" }
+            ]
+          },
+          {
+            "units": [ 7, 3 ],
+            "right": -40,
+            "forward": -150,
+            "why": "Sullivan holds the middle pass.",
+            "steps": [ { "when": "start", "do": "hold", "right": -40, "forward": -110 } ]
+          },
+          {
+            "units": [ 4 ],
+            "right": -210,
+            "forward": -150,
+            "why": "Miles watches the end of the line.",
+            "steps": [ { "when": "start", "do": "hold", "right": -210, "forward": -110 } ]
+          },
+          { "units": [ 5, 6 ], "right": 60, "forward": -370, "why": "The rest stay in the forts.", "steps": [ { "when": "start", "do": "hold" } ] }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "out",
+    "losses": [ [ 0.015, 0.04 ], [ 0.08, 0.18 ] ],
+    "lasted": "From about half past eight until early afternoon",
+    "story": "Grant and the Hessians kept the Americans busy in front while Howe and Clinton came round by the Jamaica road. Two guns gave the signal, the American left was taken from both sides and fell apart, and the Maryland men charged again and again to let the rest get away.",
+    "facts": [
+      { "text": "The British did the attacking", "check": { "kind": "attacks", "side": 0 } },
+      { "text": "The American left and centre broke first", "check": { "kind": "breaks-first", "side": 1, "who": [ 3, 4 ] } },
+      {
+        "text": "The Americans were struck from the side and behind by the flank column",
+        "check": { "kind": "struck-behind", "side": 1, "by": [ 5, 6, 7, 8, 9 ] }
+      },
+      { "text": "The garrison in the forts was not broken", "check": { "kind": "holds", "side": 1, "who": [ 5, 6 ] } }
+    ]
+  },
+  "confidence": "medium",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Long_Island" ],
+  "notes": "Howe commanded, but the plan was Clinton's and he led the front of the flank march, so the battle is his here. The all-night march of several miles is squeezed onto the field. The forts and marshes behind the Americans aren't drawn. About 1,000 American prisoners are not counted as losses."
+}

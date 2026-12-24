@@ -1,15 +1,22 @@
 /**
- * Vite plugin: adds four local-only routes to `npm run dev`.
+ * Vite plugin: adds local-only routes to `npm run dev`.
  *   GET  /api/ai/status      → { enabled }
  *   POST /api/ai/commentary  { summary } → { text }
  *   POST /api/ai/scout       { name }    → { warrior, file }
+ *   POST /api/ai/map         { request } → { id, name, confidence }, after saving data/maps/<id>.json
  *   POST /api/ai/general     { brief }   → one JSON line per update: { add } or { text } while he writes, then { done } or { error }
+ *   POST /api/ai/coach       { brief }   → { text }
+ *   POST /api/lab/general    { id, habits, lessons, training } → { file }   (saves what a general learned; needs no AI)
+ *   POST /api/ai/captain     { brief }   → the same, for a modern firefight
  * Uses your installed Claude Code (your plan), or an API key from .env. Nothing leaves this machine except the AI request itself.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { loadEnv, type Plugin } from "vite";
 import { AiError, commentary, pickBackend, scoutWarrior } from "./ai";
-import { planBattle } from "./generals";
+import { planFirefight } from "./captains";
+import { coachGeneral, planBattle } from "./generals";
+import { saveGeneral } from "./lab";
+import { makeMap } from "./maps";
 
 function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
@@ -35,7 +42,7 @@ function send(res: ServerResponse, status: number, body: unknown) {
 }
 
 /** Send the general's words to the page as he writes them. Stops asking if the page goes away. */
-async function streamGeneral(res: ServerResponse, env: Record<string, string | undefined>, brief: string) {
+async function streamGeneral(res: ServerResponse, env: Record<string, string | undefined>, brief: string, plan = planBattle) {
   const gone = new AbortController();
   res.on("close", () => gone.abort());
   res.setHeader("Content-Type", "application/x-ndjson");
@@ -43,7 +50,7 @@ async function streamGeneral(res: ServerResponse, env: Record<string, string | u
   const line = (body: unknown) => res.writable && res.write(JSON.stringify(body) + "\n");
   let sent = "";
   try {
-    await planBattle(env, brief, (sofar) => {
+    await plan(env, brief, (sofar) => {
       // Usually just the new words; a corrected full text replaces everything.
       line(sofar.startsWith(sent) ? { add: sofar.slice(sent.length) } : { text: sofar });
       sent = sofar;
@@ -61,6 +68,14 @@ export function aiApi(): Plugin {
     configureServer(server) {
       const root = server.config.root;
       const env = { ...loadEnv(server.config.mode, root, ""), ...process.env };
+      server.middlewares.use("/api/lab/general", async (req, res) => {
+        try {
+          if (req.method !== "POST") return send(res, 404, { error: "Not found" });
+          send(res, 200, { file: saveGeneral(root, await readBody(req)) });
+        } catch (err) {
+          send(res, 400, { error: err instanceof Error ? err.message : String(err) });
+        }
+      });
       server.middlewares.use("/api/ai", async (req, res) => {
         try {
           if (req.method === "GET" && req.url === "/status") {
@@ -72,7 +87,14 @@ export function aiApi(): Plugin {
           const body = await readBody(req);
           if (req.url === "/commentary") return send(res, 200, { text: await commentary(env, String(body.summary ?? "")) });
           if (req.url === "/scout") return send(res, 200, await scoutWarrior(env, String(body.name ?? ""), root));
+          if (req.url === "/captain") return await streamGeneral(res, env, String(body.brief ?? ""), planFirefight);
+          if (req.url === "/map") return send(res, 200, await makeMap(env, String(body.request ?? ""), root));
           if (req.url === "/general") return await streamGeneral(res, env, String(body.brief ?? ""));
+          if (req.url === "/coach") {
+            const gone = new AbortController();
+            res.on("close", () => gone.abort());
+            return send(res, 200, { text: await coachGeneral(env, String(body.brief ?? ""), gone.signal) });
+          }
           send(res, 404, { error: "Not found" });
         } catch (err) {
           send(res, err instanceof AiError ? 400 : 500, { error: err instanceof Error ? err.message : String(err) });

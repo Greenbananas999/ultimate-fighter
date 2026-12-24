@@ -1,81 +1,58 @@
 {
   "id": "hannibal-carthage",
   "name": "Hannibal's Carthaginian Army",
-  "general": {
-    "name": "Hannibal Barca",
-    "leadership": 97,
-    "tactics": 99,
-    "style": {
-      "character": "Patient and cunning. Studies the other commander's temper and builds the trap around it.",
-      "tactics": [
-        "Double envelopment (Cannae): a weak centre pushed forward gives ground slowly while veterans on both ends turn inwards.",
-        "Heavy cavalry on one wing destroys the enemy horse there, then rides round to hit the rest from behind (Cannae).",
-        "Numidian light horse keep the other wing busy without getting caught.",
-        "Provokes the enemy into crossing a cold river and fighting with it at their backs (Trebia).",
-        "Hides troops in broken or wooded ground to strike the flank or rear (Trebia, Trasimene).",
-        "Uses a river to guard one flank (Cannae)."
-      ],
-      "signature": "envelop",
-      "musings": [
-        "Let the middle bend. Bend, not break.",
-        "He is eager. Good.",
-        "Give him something to chase.",
-        "The Libyans wait for my signal.",
-        "Behind them. That is where it ends."
-      ],
-      "sources": [
-        "https://warontherocks.com/2025/07/hannibals-double-envelopment-at-cannae/",
-        "https://en.wikipedia.org/wiki/Battle_of_the_Trebia",
-        "https://en.wikipedia.org/wiki/Battle_of_Lake_Trasimene"
-      ]
-    }
-  },
+  "general": "hannibal-barca",
   "era": "Late 3rd century BC (Second Punic War)",
   "regiments": [
     {
       "type": "infantry",
       "name": "Libyan Veterans (left)",
       "count": 4000,
-      "attack": 75, "defense": 75, "charge": 35,
-      "speed": 40, "morale": 88,
+      "attack": 78, "defense": 80, "charge": 35,
+      "speed": 40, "morale": 91,
       "ranged": null,
-      "formation": { "turning": 65, "flexibility": 60, "cohesion": 85 }
+      "formation": { "turning": 65, "flexibility": 60, "cohesion": 85 },
+      "combat": { "stamina": 80, "aggression": 55, "relief": 55, "grit": 86, "basis": "unit", "record": "Veterans of Spain and the Alps. At Cannae they stood fresh on the ends, then closed the trap." }
     },
     {
       "type": "infantry",
       "name": "Libyan Veterans (right)",
       "count": 4000,
-      "attack": 75, "defense": 75, "charge": 35,
-      "speed": 40, "morale": 88,
+      "attack": 78, "defense": 80, "charge": 35,
+      "speed": 40, "morale": 91,
       "ranged": null,
-      "formation": { "turning": 65, "flexibility": 60, "cohesion": 85 }
+      "formation": { "turning": 65, "flexibility": 60, "cohesion": 85 },
+      "combat": { "stamina": 80, "aggression": 55, "relief": 55, "grit": 86, "basis": "unit", "record": "Veterans of Spain and the Alps. At Cannae they stood fresh on the ends, then closed the trap." }
     },
     {
       "type": "infantry",
       "name": "Gallic Swordsmen (Boii)",
       "count": 5000,
       "attack": 72, "defense": 45, "charge": 60,
-      "speed": 45, "morale": 60,
+      "speed": 45, "morale": 67,
       "ranged": null,
-      "formation": { "turning": 45, "flexibility": 30, "cohesion": 40 }
+      "formation": { "turning": 45, "flexibility": 30, "cohesion": 40 },
+      "combat": { "stamina": 30, "aggression": 95, "relief": 20, "grit": 56, "basis": "army", "record": "Livy says Gauls were more than men in the first rush and less than women at the end. 4,000 of Hannibal's 5,700 dead at Cannae were Gauls." }
     },
     {
       "type": "infantry",
       "name": "Gallic Swordsmen (Insubres)",
       "count": 5000,
       "attack": 72, "defense": 45, "charge": 60,
-      "speed": 45, "morale": 60,
+      "speed": 45, "morale": 67,
       "ranged": null,
-      "formation": { "turning": 45, "flexibility": 30, "cohesion": 40 }
+      "formation": { "turning": 45, "flexibility": 30, "cohesion": 40 },
+      "combat": { "stamina": 30, "aggression": 95, "relief": 20, "grit": 56, "basis": "army", "record": "Livy says Gauls were more than men in the first rush and less than women at the end. 4,000 of Hannibal's 5,700 dead at Cannae were Gauls." }
     },
     {
       "type": "infantry",
       "name": "Iberian & Celtiberian Infantry",
       "count": 6000,
-      "attack": 68, "defense": 60, "charge": 45,
-      "speed": 45, "morale": 72,
+      "attack": 70, "defense": 63, "charge": 45,
+      "speed": 45, "morale": 78,
       "ranged": null,
-      "formation": { "turning": 60, "flexibility": 50, "cohesion": 62 }
+      "formation": { "turning": 60, "flexibility": 50, "cohesion": 62 },
+      "combat": { "stamina": 70, "aggression": 58, "relief": 35, "grit": 68, "basis": "army", "record": "Seasoned men from years of war in Spain. With the Libyans they lost about 1,500 at Cannae." }
     },
     {
       "type": "skirmisher",
@@ -84,7 +61,8 @@
       "attack": 25, "defense": 20, "charge": 5,
       "speed": 60, "morale": 55,
       "ranged": { "range": 150, "damage": 35, "ammo": 25 },
-      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 },
+      "combat": { "stamina": 60, "aggression": 20, "relief": 40, "grit": 42, "basis": "type", "record": "Specialist slingers." }
     },
     {
       "type": "skirmisher",
@@ -93,7 +71,8 @@
       "attack": 35, "defense": 25, "charge": 15,
       "speed": 60, "morale": 50,
       "ranged": { "range": 30, "damage": 30, "ammo": 6 },
-      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 },
+      "combat": { "stamina": 62, "aggression": 35, "relief": 40, "grit": 40, "basis": "type", "record": "Light javelin men." }
     },
     {
       "type": "cavalry",
@@ -102,7 +81,8 @@
       "attack": 72, "defense": 60, "charge": 85,
       "speed": 70, "morale": 82,
       "ranged": null,
-      "formation": { "turning": 68, "flexibility": 60, "cohesion": 65 }
+      "formation": { "turning": 68, "flexibility": 60, "cohesion": 65 },
+      "combat": { "stamina": 68, "aggression": 85, "relief": 50, "grit": 76, "basis": "unit", "record": "Nearly wiped out the Roman citizen cavalry at Cannae, fighting hand to hand." }
     },
     {
       "type": "cavalry",
@@ -111,7 +91,8 @@
       "attack": 70, "defense": 55, "charge": 85,
       "speed": 70, "morale": 75,
       "ranged": null,
-      "formation": { "turning": 68, "flexibility": 60, "cohesion": 65 }
+      "formation": { "turning": 68, "flexibility": 60, "cohesion": 65 },
+      "combat": { "stamina": 55, "aggression": 88, "relief": 45, "grit": 62, "basis": "unit", "record": "Rode with the Iberians at Cannae, where the whole cavalry lost only about 200 men." }
     },
     {
       "type": "cavalry",
@@ -120,7 +101,8 @@
       "attack": 55, "defense": 35, "charge": 45,
       "speed": 90, "morale": 75,
       "ranged": { "range": 30, "damage": 25, "ammo": 6 },
-      "formation": { "turning": 95, "flexibility": 90, "cohesion": 55 }
+      "formation": { "turning": 95, "flexibility": 90, "cohesion": 55 },
+      "combat": { "stamina": 90, "aggression": 22, "relief": 85, "grit": 45, "basis": "unit", "record": "Never stood and fought: they charged from one side and then the other, wearing the enemy down." }
     }
   ],
   "confidence": "medium",
@@ -130,5 +112,5 @@
     "https://warontherocks.com/2025/07/hannibals-double-envelopment-at-cannae/"
   ],
   "addedBy": "claude",
-  "notes": "Modelled on Hannibal's army at Cannae (216 BC), about 42,000 men. Ancient figures for the Carthaginian side are unreliable, so sizes are rounded middle estimates. The Libyan veterans are the elite, high-morale core that closed the trap on the flanks. The Gauls hit hard but have little armor and the lowest morale, which suits their role as the center that bent back. Heavy cavalry (Iberian and Gallic, 6,000) has a big charge, and the unarmored Numidians are the fastest unit in the game with javelins for harassment. Elephants are left out because almost none survived to Cannae."
+  "notes": "Modelled on Hannibal's army at Cannae (216 BC), about 42,000 men. Ancient figures for the Carthaginian side are unreliable, so sizes are rounded middle estimates. The Libyan veterans are the elite, high-morale core that closed the trap on the flanks. The Gauls hit hard but have little armor and the lowest morale, which suits their role as the center that bent back. Heavy cavalry (Iberian and Gallic, 6,000) has a big charge, and the unarmored Numidians are the fastest unit in the game with javelins for harassment. Elephants are left out because almost none survived to Cannae. The Libyans wore captured Roman armour (Polybius), so their defence matches or beats a legion. The Gauls bent at Cannae but kept fighting through 4,000 dead, so their morale is not the lowest any more."
 }

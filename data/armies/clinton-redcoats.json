@@ -1,35 +1,7 @@
 {
   "id": "clinton-redcoats",
   "name": "Sir Henry Clinton's British Army",
-  "general": {
-    "name": "Sir Henry Clinton",
-    "leadership": 76,
-    "tactics": 78,
-    "style": {
-      "character": "A student of war who hates wasted lives and frontal assaults. Prefers to go round, but attacks fast when he sees a chance. Worries, and trusts few advisers.",
-      "tactics": [
-        "The turning movement: pin the front with part of the army and march the rest round the flank (his plan for Long Island).",
-        "Avoids storming prepared positions head-on, with Bunker Hill in mind.",
-        "Elite troops, the Grenadiers, Guards and Light Infantry, lead the main blow (Monmouth).",
-        "Tries one flank, then the other, looking for the weak spot (Monmouth).",
-        "One or two volleys, then the bayonet.",
-        "Light dragoons and rangers scout the wings and chase a beaten enemy."
-      ],
-      "signature": "turn-flank",
-      "musings": [
-        "Not another Bunker Hill.",
-        "There is always a way round.",
-        "The Grenadiers will lead.",
-        "They will blame me either way.",
-        "Pin the front. Turn the flank."
-      ],
-      "sources": [
-        "https://allthingsliberty.com/2021/04/sir-henry-clintons-generalship/",
-        "https://en.wikipedia.org/wiki/Battle_of_Monmouth",
-        "https://en.wikipedia.org/wiki/Battle_of_Long_Island"
-      ]
-    }
-  },
+  "general": "henry-clinton",
   "era": "1778 (Battle of Monmouth, Revolutionary War)",
   "regiments": [
     {
@@ -48,7 +20,8 @@
         "weapon": "musket"
       },
       "drill": 86,
-      "formation": { "turning": 86, "flexibility": 88, "cohesion": 88 }
+      "formation": { "turning": 86, "flexibility": 88, "cohesion": 88 },
+      "combat": { "stamina": 58, "aggression": 88, "relief": 70, "grit": 80, "basis": "unit", "record": "Pressed hardest at Monmouth, until heavy fire drove them back and killed their commander, Monckton." }
     },
     {
       "type": "line",
@@ -66,7 +39,8 @@
         "weapon": "musket"
       },
       "drill": 88,
-      "formation": { "turning": 88, "flexibility": 90, "cohesion": 90 }
+      "formation": { "turning": 88, "flexibility": 90, "cohesion": 90 },
+      "combat": { "stamina": 60, "aggression": 85, "relief": 70, "grit": 84, "basis": "unit", "record": "In the thick of the attack at Monmouth beside the grenadiers." }
     },
     {
       "type": "line",
@@ -84,7 +58,8 @@
         "weapon": "musket"
       },
       "drill": 84,
-      "formation": { "turning": 92, "flexibility": 94, "cohesion": 86 }
+      "formation": { "turning": 92, "flexibility": 94, "cohesion": 86 },
+      "combat": { "stamina": 68, "aggression": 72, "relief": 65, "grit": 68, "basis": "unit", "record": "Tried to get round the American flank at Monmouth but was too weak to finish it." }
     },
     {
       "type": "line",
@@ -102,7 +77,8 @@
         "weapon": "musket"
       },
       "drill": 80,
-      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 }
+      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 },
+      "combat": { "stamina": 66, "aggression": 68, "relief": 65, "grit": 80, "basis": "unit", "record": "The Black Watch retreated in good order at Monmouth and lost few men." }
     },
     {
       "type": "line",
@@ -120,7 +96,8 @@
         "weapon": "musket"
       },
       "drill": 80,
-      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 }
+      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 },
+      "combat": { "stamina": 56, "aggression": 60, "relief": 65, "grit": 66, "basis": "type", "record": "Regular line infantry in heavy marching kit on a day near 100 degrees." }
     },
     {
       "type": "line",
@@ -138,7 +115,8 @@
         "weapon": "musket"
       },
       "drill": 80,
-      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 }
+      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 },
+      "combat": { "stamina": 56, "aggression": 60, "relief": 65, "grit": 66, "basis": "type", "record": "Regular line infantry in heavy marching kit on a day near 100 degrees." }
     },
     {
       "type": "line",
@@ -156,7 +134,8 @@
         "weapon": "musket"
       },
       "drill": 80,
-      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 }
+      "formation": { "turning": 80, "flexibility": 82, "cohesion": 82 },
+      "combat": { "stamina": 56, "aggression": 60, "relief": 65, "grit": 66, "basis": "type", "record": "Regular line infantry in heavy marching kit on a day near 100 degrees." }
     },
     {
       "type": "line",
@@ -174,7 +153,8 @@
         "weapon": "musket"
       },
       "drill": 84,
-      "formation": { "turning": 84, "flexibility": 86, "cohesion": 86 }
+      "formation": { "turning": 84, "flexibility": 86, "cohesion": 86 },
+      "combat": { "stamina": 42, "aggression": 48, "relief": 65, "grit": 70, "basis": "unit", "record": "Held in reserve at Monmouth. About a third of the German troops were overcome by the heat." }
     },
     {
       "type": "skirmisher",
@@ -192,7 +172,8 @@
         "weapon": "musket"
       },
       "drill": 72,
-      "formation": { "turning": 80, "flexibility": 75, "cohesion": 72 }
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 72 },
+      "combat": { "stamina": 72, "aggression": 60, "relief": 60, "grit": 66, "basis": "unit", "record": "Loyalist light troops, skirmishing with the militia at Monmouth." }
     },
     {
       "type": "skirmisher",
@@ -210,7 +191,8 @@
         "weapon": "rifle"
       },
       "drill": 72,
-      "formation": { "turning": 80, "flexibility": 75, "cohesion": 72 }
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 72 },
+      "combat": { "stamina": 48, "aggression": 40, "relief": 60, "grit": 62, "basis": "army", "record": "Skilled riflemen, but the German troops suffered badly in the heat." }
     },
     {
       "type": "artillery",
@@ -228,7 +210,8 @@
         "weapon": "cannon"
       },
       "drill": 82,
-      "formation": { "turning": 30, "flexibility": 20, "cohesion": 82 }
+      "formation": { "turning": 30, "flexibility": 20, "cohesion": 82 },
+      "combat": { "stamina": 58, "aggression": 10, "relief": 20, "grit": 66, "basis": "type", "record": "Kept up the cannonade for about two hours at Monmouth." }
     },
     {
       "type": "cavalry",
@@ -240,7 +223,8 @@
       "speed": 80,
       "morale": 76,
       "ranged": null,
-      "formation": { "turning": 80, "flexibility": 78, "cohesion": 75 }
+      "formation": { "turning": 80, "flexibility": 78, "cohesion": 75 },
+      "combat": { "stamina": 55, "aggression": 72, "relief": 45, "grit": 56, "basis": "unit", "record": "Their charge was beaten off by Wayne's men at Monmouth." }
     }
   ],
   "confidence": "medium",

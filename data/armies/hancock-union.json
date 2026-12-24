@@ -1,34 +1,7 @@
 {
   "id": "hancock-union",
   "name": "Hancock's Union II Corps",
-  "general": {
-    "name": "Winfield Scott Hancock",
-    "leadership": 90,
-    "tactics": 80,
-    "style": {
-      "character": "Commanding, visible and quick. Rides the line under fire and moves regiments himself to wherever the line is about to break.",
-      "tactics": [
-        "Holds a ridge with infantry in line and guns between the brigades (Cemetery Ridge, Gettysburg).",
-        "Keeps brigades behind the line and rushes them to any gap (Gettysburg, July 2).",
-        "Throws in a small unit at once to buy time for reserves (1st Minnesota, Gettysburg).",
-        "Swings a brigade forward from the end of the line to fire into the attackers' flank (Stannard against Pickett).",
-        "Keeps his batteries firing to hold up the infantry's spirits.",
-        "Can attack hard in mass when ordered (Spotsylvania)."
-      ],
-      "signature": "defend",
-      "musings": [
-        "We hold this ground.",
-        "Plug that gap before it opens.",
-        "Keep the guns firing. The men need to hear them.",
-        "Vermont can swing out and rake them.",
-        "Let them see me on the line."
-      ],
-      "sources": [
-        "https://npshistory.com/series/symposia/gettysburg_seminars/6/essay8.htm",
-        "https://en.wikipedia.org/wiki/Winfield_Scott_Hancock"
-      ]
-    }
-  },
+  "general": "winfield-hancock",
   "era": "1863 (Battle of Gettysburg, American Civil War)",
   "regiments": [
     {
@@ -47,7 +20,8 @@
         "weapon": "rifle"
       },
       "drill": 70,
-      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 },
+      "combat": { "stamina": 62, "aggression": 48, "relief": 60, "grit": 67, "basis": "unit", "record": "Lost 39% of its men at Gettysburg. Stood at the Angle in Pickett's Charge, though one regiment left the wall." }
     },
     {
       "type": "line",
@@ -65,7 +39,8 @@
         "weapon": "rifle"
       },
       "drill": 72,
-      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 }
+      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 },
+      "combat": { "stamina": 62, "aggression": 52, "relief": 60, "grit": 68, "basis": "unit", "record": "Lost 40% of its men at Gettysburg. Helped seal the break at the Angle." }
     },
     {
       "type": "line",
@@ -83,7 +58,8 @@
         "weapon": "rifle"
       },
       "drill": 72,
-      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 }
+      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 },
+      "combat": { "stamina": 62, "aggression": 62, "relief": 60, "grit": 78, "basis": "unit", "record": "Lost 55% of its men at Gettysburg. Included the 1st Minnesota, which charged alone to buy a few minutes." }
     },
     {
       "type": "line",
@@ -101,7 +77,8 @@
         "weapon": "rifle"
       },
       "drill": 70,
-      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 },
+      "combat": { "stamina": 62, "aggression": 48, "relief": 60, "grit": 62, "basis": "unit", "record": "Lost 31% of its men at Gettysburg. Held the wall against Pettigrew." }
     },
     {
       "type": "line",
@@ -119,7 +96,8 @@
         "weapon": "rifle"
       },
       "drill": 72,
-      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 }
+      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 },
+      "combat": { "stamina": 62, "aggression": 68, "relief": 60, "grit": 56, "basis": "unit", "record": "Lost 23% of its men at Gettysburg. Counter-attacked on Cemetery Hill in the dark." }
     },
     {
       "type": "line",
@@ -137,7 +115,8 @@
         "weapon": "rifle"
       },
       "drill": 66,
-      "formation": { "turning": 66, "flexibility": 68, "cohesion": 68 }
+      "formation": { "turning": 66, "flexibility": 68, "cohesion": 68 },
+      "combat": { "stamina": 62, "aggression": 60, "relief": 60, "grit": 73, "basis": "unit", "record": "Lost 47% of its men at Gettysburg. Shamed by an earlier surrender, it charged Barksdale." }
     },
     {
       "type": "line",
@@ -155,7 +134,8 @@
         "weapon": "musket"
       },
       "drill": 72,
-      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 }
+      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 },
+      "combat": { "stamina": 62, "aggression": 76, "relief": 60, "grit": 66, "basis": "unit", "record": "Lost 37% of its men at Gettysburg. Went into the Wheatfield at close range with buck and ball." }
     },
     {
       "type": "line",
@@ -173,7 +153,8 @@
         "weapon": "rifle"
       },
       "drill": 72,
-      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 }
+      "formation": { "turning": 72, "flexibility": 74, "cohesion": 74 },
+      "combat": { "stamina": 62, "aggression": 58, "relief": 60, "grit": 67, "basis": "unit", "record": "Lost 38% of its men at Gettysburg. Fought in the Wheatfield, where Cross was killed." }
     },
     {
       "type": "line",
@@ -191,7 +172,8 @@
         "weapon": "rifle"
       },
       "drill": 68,
-      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 }
+      "formation": { "turning": 68, "flexibility": 70, "cohesion": 70 },
+      "combat": { "stamina": 62, "aggression": 55, "relief": 60, "grit": 65, "basis": "unit", "record": "Lost 36% of its men at Gettysburg. Fought in the Wheatfield, where Zook was killed." }
     },
     {
       "type": "line",
@@ -209,7 +191,8 @@
         "weapon": "rifle"
       },
       "drill": 70,
-      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 }
+      "formation": { "turning": 70, "flexibility": 72, "cohesion": 72 },
+      "combat": { "stamina": 62, "aggression": 64, "relief": 60, "grit": 72, "basis": "unit", "record": "Lost 45% of its men at Gettysburg. Pushed furthest through the Wheatfield." }
     },
     {
       "type": "line",
@@ -227,7 +210,8 @@
         "weapon": "rifle"
       },
       "drill": 64,
-      "formation": { "turning": 64, "flexibility": 66, "cohesion": 66 }
+      "formation": { "turning": 64, "flexibility": 66, "cohesion": 66 },
+      "combat": { "stamina": 56, "aggression": 60, "relief": 45, "grit": 58, "basis": "unit", "record": "Nine-month men in their first battle. Lost 18% at Gettysburg, wheeling out to fire into Pickett's flank." }
     },
     {
       "type": "artillery",
@@ -245,7 +229,8 @@
         "weapon": "cannon"
       },
       "drill": 82,
-      "formation": { "turning": 30, "flexibility": 20, "cohesion": 82 }
+      "formation": { "turning": 30, "flexibility": 20, "cohesion": 82 },
+      "combat": { "stamina": 62, "aggression": 10, "relief": 20, "grit": 82, "basis": "unit", "record": "Lost about 150 men serving the guns under the great bombardment." }
     }
   ],
   "confidence": "medium",

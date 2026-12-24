@@ -1,0 +1,168 @@
+{
+  "id": "monmouth",
+  "name": "Battle of Monmouth",
+  "year": 1778,
+  "date": "28 June 1778",
+  "place": "Freehold, New Jersey",
+  "aliases": [ "Monmouth", "Perrine", "Combs" ],
+  "blurb": "The longest day of the war, in crushing heat. Washington rallies a retreat onto a ridge and nobody wins.",
+  "field": {
+    "name": "The ridge and the ravine",
+    "features": [
+      { "kind": "river", "name": "the west ravine", "run": "across", "at": -20, "bend": 12, "phase": 0, "width": 24, "fords": [ -220, 0, 200 ] },
+      { "kind": "hill", "name": "the long ridge", "x": 40, "z": -190, "r": 230, "h": 15 },
+      { "kind": "hill", "name": "the gun hill", "x": -390, "z": -90, "r": 100, "h": 18 }
+    ]
+  },
+  "sides": [
+    {
+      "general": "george-washington",
+      "army": "Continental Army",
+      "regiments": [
+        { "like": "washington-continentals/Wayne's Picked Men", "name": "Wayne's Picked Men", "count": 1000 },
+        { "like": "washington-continentals/Scott's Picked Men", "name": "Scott's Picked Men", "count": 1440 },
+        { "like": "washington-continentals/Maryland Brigades", "name": "Maryland Brigades", "count": 1392 },
+        { "like": "washington-continentals/Virginia Brigades", "name": "Virginia Brigades", "count": 1773 },
+        { "like": "washington-continentals/Pennsylvania Brigades", "name": "Pennsylvania Brigades", "count": 1354 },
+        { "like": "washington-continentals/Maxwell's New Jersey Brigade", "name": "Maxwell's New Jersey Brigade", "count": 1000 },
+        { "like": "washington-continentals/New England Brigades", "name": "New England Brigades", "count": 2022 },
+        { "like": "washington-continentals/New Jersey Militia", "name": "New Jersey Militia", "count": 1200 },
+        { "like": "washington-continentals/Morgan's Riflemen", "name": "Morgan's Riflemen", "count": 824 },
+        { "like": "washington-continentals/Knox's Artillery", "name": "Knox's Artillery", "count": 400 },
+        { "like": "washington-continentals/Moylan's Light Dragoons", "name": "Moylan's Light Dragoons", "count": 200 }
+      ],
+      "orders": {
+        "name": "Stand on the ridge",
+        "idea": "A forward line behind a hedge buys time. The army forms on the ridge behind a ravine, with guns on a hill to rake the attackers.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 1 ],
+            "right": 30,
+            "forward": -140,
+            "why": "Wayne holds the hedge as long as he can.",
+            "steps": [
+              { "when": "start", "do": "hold", "right": 30, "forward": -60 },
+              { "when": "lines_locked", "do": "withdraw", "right": 30, "forward": -240, "note": "Wayne, back to the ridge" },
+              { "when": "arrived", "do": "hold" }
+            ]
+          },
+          {
+            "units": [ 7, 3, 5 ],
+            "right": -140,
+            "forward": -200,
+            "why": "Stirling holds the left of the ridge.",
+            "steps": [ { "when": "start", "do": "hold", "right": -140, "forward": -150 }, { "when": "enemy_shaken", "do": "attack", "note": "fresh brigades, forward" } ]
+          },
+          {
+            "units": [ 4 ],
+            "right": 220,
+            "forward": -190,
+            "why": "Greene holds the right.",
+            "steps": [ { "when": "start", "do": "hold", "right": 220, "forward": -150 } ]
+          },
+          {
+            "units": [ 10 ],
+            "right": 340,
+            "forward": -150,
+            "why": "Knox's guns fire along their ranks from the hill.",
+            "steps": [ { "when": "start", "do": "hold" } ]
+          },
+          {
+            "units": [ 2, 6 ],
+            "right": 30,
+            "forward": -290,
+            "why": "Lafayette's second line steadies the front.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "we_waver", "do": "attack" } ]
+          },
+          {
+            "units": [ 9, 8 ],
+            "right": -330,
+            "forward": -200,
+            "why": "Riflemen and militia watch the ends.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 200, "do": "attack" } ]
+          },
+          { "units": [ 11 ], "right": -420, "forward": -240, "why": "Dragoons on the flank.", "steps": [ { "when": "start", "do": "hold" } ] }
+        ]
+      }
+    },
+    {
+      "general": "henry-clinton",
+      "army": "British rear guard",
+      "regiments": [
+        { "like": "clinton-redcoats/British Grenadiers", "name": "British Grenadiers", "count": 1498 },
+        { "like": "clinton-redcoats/Brigade of Guards", "name": "Brigade of Guards", "count": 982 },
+        { "like": "clinton-redcoats/1st Light Infantry", "name": "1st Light Infantry", "count": 730 },
+        { "like": "clinton-redcoats/3rd Brigade (with the Black Watch)", "name": "3rd Brigade (with the Black Watch)", "count": 1655 },
+        { "like": "clinton-redcoats/4th Brigade", "name": "4th Brigade", "count": 1496 },
+        { "like": "clinton-redcoats/5th Brigade", "name": "5th Brigade", "count": 952 },
+        { "like": "clinton-redcoats/1st Brigade", "name": "1st Brigade", "count": 1438 },
+        { "like": "clinton-redcoats/Hessian Grenadiers", "name": "Hessian Grenadiers", "count": 1291 },
+        { "like": "clinton-redcoats/Queen's Rangers", "name": "Queen's Rangers", "count": 454 },
+        { "like": "clinton-redcoats/Hessian Jägers", "name": "Hessian Jägers", "count": 793 },
+        { "like": "clinton-redcoats/Royal Artillery", "name": "Royal Artillery", "count": 634 },
+        { "like": "clinton-redcoats/16th and 17th Light Dragoons", "name": "16th and 17th Light Dragoons", "count": 698 }
+      ],
+      "orders": {
+        "name": "Strike while they retreat",
+        "idea": "The grenadiers and Guards chase hard. Then try one end of the ridge, then the other.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 1, 2 ],
+            "right": 0,
+            "forward": -160,
+            "why": "The best troops keep them running.",
+            "steps": [ { "when": "start", "do": "attack", "note": "grenadiers, charge!" } ]
+          },
+          {
+            "units": [ 4, 3 ],
+            "right": 210,
+            "forward": -170,
+            "why": "Try their left first.",
+            "steps": [ { "when": "start", "do": "attack", "note": "the Highlanders try their left" } ]
+          },
+          {
+            "units": [ 5 ],
+            "right": -200,
+            "forward": -190,
+            "why": "Then their right.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "battle_joined", "do": "attack", "note": "now the other end" } ]
+          },
+          { "units": [ 11 ], "right": 110, "forward": -190, "why": "Guns to answer theirs.", "steps": [ { "when": "start", "do": "hold" } ] },
+          {
+            "units": [ 6, 7, 8 ],
+            "right": 0,
+            "forward": -280,
+            "why": "Keep three brigades in hand to cover the baggage.",
+            "steps": [ { "when": "start", "do": "hold" } ]
+          },
+          {
+            "units": [ 12 ],
+            "right": -60,
+            "forward": -150,
+            "why": "Dragoons lead the chase.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_shaken", "do": "attack" } ]
+          },
+          { "units": [ 9, 10 ], "right": -330, "forward": -190, "why": "Rangers and jägers on the wing.", "steps": [ { "when": "start", "do": "attack" } ] }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": null,
+    "counting": "out",
+    "losses": [ [ 0.03, 0.05 ], [ 0.03, 0.09 ] ],
+    "lasted": "About nine hours, in extreme heat",
+    "story": "Lee's advance fell back and Washington formed the army on the ridge. The British attacked the hedge, then the left, then the right, and were beaten off each time. Both armies then stood and shelled each other for hours. Clinton slipped away in the night.",
+    "facts": [
+      { "text": "The British did the attacking", "check": { "kind": "attacks", "side": 1 } },
+      { "text": "The American main line held", "check": { "kind": "holds", "side": 0, "who": [ 3, 4, 5, 7 ] } },
+      { "text": "The British brigades were not broken", "check": { "kind": "holds", "side": 1, "who": [ 1, 2, 4, 5 ] } },
+      { "text": "The British reserve was never broken", "check": { "kind": "holds", "side": 1, "who": [ 6, 7, 8 ] } }
+    ]
+  },
+  "confidence": "high",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Monmouth", "https://www.battlefields.org/learn/articles/monmouth" ],
+  "notes": "Uses the two existing armies. Many men on both sides died of the heat, which isn't simulated. The battle had no winner, and the simulator can't yet break off a battle, so expect it to miss this one."
+}

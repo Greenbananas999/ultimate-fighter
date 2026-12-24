@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "lab": "tsx scripts/lab.ts",
+    "history": "tsx scripts/history.ts",
     "typecheck": "tsc --noEmit",
     "validate": "tsx scripts/validate.ts"
   },

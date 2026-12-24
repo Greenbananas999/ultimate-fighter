@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import type { Firearm } from "../data/schemas";
-import { ABOUT_FACE_ANGLE, BATTLE_TICK, frontPieces, LINE_RANKS, MEN_PER_CAPSULE, PIECE_STAGGER, VOLLEY_SECONDS } from "../sim/balance";
+import { ABOUT_FACE_ANGLE, BATTLE_TICK, frontPieces, LINE_RANKS, LULL_GAP, MEN_PER_CAPSULE, PIECE_STAGGER, VOLLEY_SECONDS } from "../sim/balance";
 import { SNAP_FIELDS, STATE_CODES, type BattleResult, type RegState } from "../sim/battle";
 import { formationFor, type Formation } from "../sim/formation";
 import type { Field } from "../sim/field";
@@ -15,6 +15,10 @@ import { Arrows, Particles } from "./battleFx";
 import { Markers } from "./battleMarkers";
 import { findMoments, momentAt, slowMotion, type Moment } from "./battleMoments";
 import { corpseGeometry, kindOf, soldierGeometry, SOLDIER_KINDS, type SoldierKind } from "./battleSoldiers";
+import { Wounded } from "./battleWounded";
+import { buildCamps, buildWalls, Riders } from "./battleProps";
+import { WeatherLook } from "./battleWeather";
+import { buildPlaces } from "./battlePlaces";
 import { aimSun, buildGround, buildLights, buildRivers, buildTrees, buildSky, HORIZON, seeded } from "./battleWorld";
 
 export const SIDE_COLORS = ["#3d7bff", "#e0412f"];
@@ -39,6 +43,16 @@ const SHOCK_SECONDS = 1.6;
 const VOLLEY_RIPPLE = 0.7;
 /** Muskets come up to the shoulder this long before the volley. */
 const AIM_SECONDS = 2;
+/** One body on the ground stands for this many dead. */
+const DEAD_PER_BODY = 5;
+/** Out of every hundred men in the front ranks, this many are actually going for the enemy at any moment. The rest guard themselves. */
+const BOLD = 0.3;
+/** A man presses his attack for about this many seconds, then someone else does. */
+const BOLD_SECONDS = 5;
+/** During a breather each regiment throws this many javelins or stones a second per 100 men of front. */
+const TAUNT_RATE = 1.2;
+/** Repeatable "random" number from 0 to 1 for one man at one moment. */
+const chance = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 interface RegView {
   form: Formation;
@@ -72,6 +86,9 @@ interface RegView {
   engageStart: number;
   charged: boolean;
   corpses: number;
+  /** Wounded men sent to the rear so far. */
+  walked: number;
+  throwDebt: number;
   lastVolley: number;
   dustDebt: number;
   glintDebt: number;
@@ -108,6 +125,13 @@ export interface FrameState {
   reformTurn: number;
   /** 0 = neat ranks, 1 = a crowd. */
   disorder: number;
+  /** 0 = fresh, 1 = spent. */
+  tired: number;
+  /** 0 = not in a face-to-face fight, 1 = clashing, 2 = drawn apart to catch breath. */
+  phase: number;
+  dead: number;
+  /** Share of a full load of ammunition left. */
+  ammo: number;
 }
 
 /** A bigger change of heading than this in one sim step is an about-face, not a wheel. */
@@ -144,6 +168,10 @@ export function regimentAt(result: BattleResult, i: number, time: number): Frame
     reform: b[o + 8] > a[o + 8] ? a[o + 8] + (b[o + 8] - a[o + 8]) * u : a[o + 8],
     reformTurn: a[o + 8] > 0 ? a[o + 9] : b[o + 9],
     disorder: a[o + 10] + (b[o + 10] - a[o + 10]) * u,
+    tired: a[o + 11] + (b[o + 11] - a[o + 11]) * u,
+    phase: a[o + 12],
+    dead: a[o + 13] + (b[o + 13] - a[o + 13]) * u,
+    ammo: a[o + 14],
   };
 }
 
@@ -163,6 +191,9 @@ export class BattleScene {
   private horseDead: THREE.InstancedMesh;
   private particles = new Particles();
   private arrows = new Arrows();
+  private wounded = new Wounded();
+  private riders: Riders;
+  private weather: WeatherLook;
   private markers: Markers;
   private moments: Moment[];
   private shot: Moment | null = null;
@@ -193,7 +224,11 @@ export class BattleScene {
     this.camera = new THREE.PerspectiveCamera(42, 1, 2, 7500);
     this.rig = new CameraRig(this.camera, this.renderer.domElement);
     this.sun = buildLights(this.scene);
-    this.scene.add(buildSky(), buildGround(field), buildTrees(field), ...buildRivers(field));
+    const dome = buildSky();
+    this.scene.add(dome, buildGround(field), buildTrees(field), ...buildRivers(field), ...buildPlaces(field), buildWalls(field), buildCamps(SIDE_COLORS));
+    this.weather = new WeatherLook(field.sky, this.scene, this.sun, dome);
+    this.riders = new Riders(result);
+    this.scene.add(this.riders.mesh);
     this.moments = findMoments(result);
 
     // One instanced mesh per troop kind, big enough for every regiment of that kind.
@@ -239,7 +274,7 @@ export class BattleScene {
         form, mounted, scale: r.type === "elephant" ? 2.2 : 1, mesh: this.live[kind], aimMesh: kind === "musket" ? this.live.aim : null, weapon: r.weapon, firedAt: -99, shotsOut: 0, dead: mounted ? this.horseDead : this.footDead, first, banner,
         base, deadColor: base.clone().multiplyScalar(0.4),
         px: new Float32Array(form.capsules), pz: new Float32Array(form.capsules), heading: new Float32Array(form.capsules), phase, scatter,
-        snap: true, flipped: false, lastFacing: 0, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0,
+        snap: true, flipped: false, lastFacing: 0, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, walked: 0, throwDebt: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0,
       });
     });
     this.footDead.count = 0;
@@ -247,7 +282,7 @@ export class BattleScene {
     this.paintAll();
 
     this.markers = new Markers(result.regiments.length);
-    this.scene.add(this.markers.mesh, this.arrows.lines, this.particles.points);
+    this.scene.add(this.wounded.mesh, this.markers.mesh, this.arrows.lines, this.particles.points);
 
     // Opening view: both armies in frame, from behind the first army's left shoulder.
     let reach = this.reach;
@@ -298,13 +333,14 @@ export class BattleScene {
   /** Clear everything that builds up over a battle (for a replay from the start). */
   reset() {
     for (const v of this.views) {
-      Object.assign(v, { snap: true, flipped: false, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0, firedAt: -99, shotsOut: 0 });
+      Object.assign(v, { snap: true, flipped: false, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, walked: 0, throwDebt: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0, firedAt: -99, shotsOut: 0 });
     }
     this.paintAll();
     this.footDead.count = 0;
     this.horseDead.count = 0;
     this.falls = [];
     this.arrows.clear();
+    this.wounded.clear();
     this.particles.clear();
     this.shot = null;
     this.lastTime = 0;
@@ -358,10 +394,13 @@ export class BattleScene {
     this.updateFalls(time);
     this.markers.commit();
     this.arrows.update(time);
+    this.wounded.update(time);
+    this.riders.update(time);
     this.particles.update(dt);
     for (const m of Object.values(this.live)) m.instanceMatrix.needsUpdate = true;
 
     this.directCamera(states, time, realDt, actW > 0 ? { x: actX / actW, z: actZ / actW } : null);
+    this.weather.update(time, this.camera.position);
     aimSun(this.sun, this.rig.controls.target, this.rig.distance);
     this.watchFrameRate(realDt);
     this.renderer.render(this.scene, this.camera);
@@ -370,7 +409,7 @@ export class BattleScene {
   private drawRegiment(i: number, startMen: number, v: RegView, s: FrameState, states: FrameState[], time: number, dt: number) {
     const tmp = this.tmp, rand = this.rand;
     const { spacing, capsules } = v.form;
-    const gone = s.state === "fled" || s.state === "destroyed";
+    const gone = s.state === "fled" || s.state === "destroyed" || s.state === "withdrawn";
     const living = gone ? 0 : Math.min(capsules, Math.ceil(s.alive / MEN_PER_CAPSULE));
     const thin = this.result.regiments[i].type === "line";
     // Musket lines close ranks towards the centre as men fall; other blocks just lose their rear ranks.
@@ -399,20 +438,26 @@ export class BattleScene {
         v.routStart = time;
         this.paint(v, v.base.clone().lerp(this.white, 0.5)); // men who have broken go pale
       }
+      if (s.state !== "routing" && s.state !== "fled" && s.state !== "destroyed" && v.routStart >= 0) {
+        // Rallied: colour comes back and the crowd finds its places again.
+        v.routStart = -1;
+        this.paint(v, v.base);
+      }
       v.prev = s.state;
     }
     const routT = v.routStart >= 0 ? time - v.routStart : -1;
     const routing = routT >= 0;
     const engaged = s.state === "engaged";
+    const resting = engaged && s.phase === 2;
     const charging = s.state === "charging";
     const speed = Math.hypot(s.vx, s.vz);
-    const moving = s.state === "moving" || charging || routing || (!engaged && (speed > 0.3 || Math.abs(s.spin) * v.form.width > 0.5));
+    const moving = s.state === "moving" || s.state === "withdrawing" || charging || routing || (!engaged && (speed > 0.3 || Math.abs(s.spin) * v.form.width > 0.5));
     if (!v.snap && Math.abs(turnBetween(v.lastFacing, s.facing)) > FLIP) v.flipped = !v.flipped;
     v.lastFacing = s.facing;
     const topSpeed = this.result.regiments[i].speed * (charging || routing ? SPRINT : JOG);
     const shock = engaged ? time - v.engageStart : 99;
     // Shaken regiments stand looser: you can see a line waver before it breaks.
-    const loose = 0.12 + 0.45 * clamp01((55 - s.morale) / 55) + (charging ? 0.25 : 0) + 0.8 * s.disorder;
+    const loose = 0.12 + 0.45 * clamp01((55 - s.morale) / 55) + (charging ? 0.25 : 0) + 0.8 * s.disorder + 0.25 * s.tired;
     const running = speed > this.result.regiments[i].speed * 1.3;
     const stride = v.mounted ? (running ? 11 : 8) : running ? 8.6 : 5.8; // 5.8 = 110 steps a minute, 8.6 = the 165 of the double quick
     const pieces = s.reform > 0 ? this.frontBlocks(i, s, cols * spacing) : null;
@@ -450,14 +495,14 @@ export class BattleScene {
       }
       const piece = pieces ? pieces[Math.min(pieces.length - 1, Math.max(0, Math.floor(((s.reformTurn > 0 ? cols - 1 - col : col) / cols) * pieces.length)))] : null;
       if (engaged) {
-        lz = front - (front - lz) * 0.84 + Math.sin(time * 0.6 + i * 1.7) * 0.5; // ranks press up; the line heaves to and fro
+        lz = front - (front - lz) * (resting ? 1 : 0.84) + Math.sin(time * 0.6 + i * 1.7) * 0.5; // ranks press up; the line heaves to and fro
         if (shock < SHOCK_SECONDS) {
           // Shock of impact travels back through the ranks: chargers pile in, defenders are driven back a step.
           const wave = Math.sin(Math.max(0, Math.min(Math.PI, shock * 4 - row * 0.3))) * Math.exp(-shock * 1.5);
           lz += v.charged ? wave * 1.8 : -wave * 1.5;
         }
         // A line is so thin that the sim stops it well short of the enemy's front rank: close the gap.
-        if (thin && lines.length) lz += Math.max(0, (lines[0] - s.x) * sin + (lines[1] - s.z) * cos - front);
+        if (thin && lines.length) lz += Math.max(0, (lines[0] - s.x) * sin + (lines[1] - s.z) * cos - front - (resting ? LULL_GAP / 2 : 0));
       }
       if (routing) {
         const spread = Math.min(1, routT / 4);
@@ -513,16 +558,36 @@ export class BattleScene {
         y = Math.abs(Math.sin(time * stride + ph)) * (v.mounted ? 0.3 : 0.16);
         if (v.mounted) tilt += Math.sin(time * stride + ph) * 0.07; // gallop rock
       } else if (engaged) {
-        if (row < 2) {
-          // Front-rank fighting: each man strikes in his own rhythm, then recovers behind his shield.
-          const cyc = (time * 0.55 + ph * 0.159) % 1;
-          if (cyc < 0.24) {
-            const hit = Math.sin((cyc / 0.24) * Math.PI);
-            x += Math.sin(yaw) * hit * 0.8;
-            z += Math.cos(yaw) * hit * 0.8;
-            tilt += hit * 0.4;
+        if (resting) {
+          // Drawn apart: shields down, chests heaving. The more tired, the more men bend double.
+          y = Math.sin(time * (1.6 + s.tired) + ph) * 0.03;
+          if (sb < 0.25 + s.tired * 0.6) tilt += 0.22 + 0.08 * Math.sin(time * 1.8 + ph);
+          yaw += Math.sin(time * 0.5 + ph) * 0.35; // looking about, talking to the next man
+          if (row === 0 && chance(ph, Math.floor(time / 6 + sb)) < 0.12) {
+            // A few step out to shout and shake a weapon at the enemy.
+            const out = Math.sin(((time / 6 + sb) % 1) * Math.PI);
+            x += Math.sin(s.facing) * out * 2.2;
+            z += Math.cos(s.facing) * out * 2.2;
+            tilt = 0.12 * Math.sin(time * 6 + ph) * out;
           }
-          yaw += Math.sin(time * 2.3 + ph) * 0.25;
+        } else if (row < 2) {
+          // The front ranks: a few men press in and trade blows while the rest stay behind their shields.
+          const turnOf = time / BOLD_SECONDS + ph, u = turnOf % 1;
+          if (chance(ph + sa, Math.floor(turnOf)) < BOLD) {
+            const inn = Math.min(1, u * 5, (1 - u) * 5); // step in, hold, step back out
+            const cyc = (time * (0.85 - 0.35 * s.tired) + ph) % 1, hit = cyc < 0.3 ? Math.sin((cyc / 0.3) * Math.PI) : 0;
+            const reach = inn * (0.7 + hit * 0.7);
+            x += Math.sin(yaw) * reach;
+            z += Math.cos(yaw) * reach;
+            tilt += hit * inn * 0.42;
+            yaw += Math.sin(time * 2.3 + ph) * 0.25;
+          } else {
+            const give = 0.35 + 0.2 * Math.sin(time * 1.1 + ph); // on guard, giving a little, swaying
+            x -= Math.sin(yaw) * give;
+            z -= Math.cos(yaw) * give;
+            tilt += 0.1;
+            yaw += Math.sin(time * 1.2 + ph) * 0.15;
+          }
         } else y = Math.abs(Math.sin(time * 3 + ph)) * 0.05; // rear ranks shove and shuffle
       } else if (levelled && row === 0 && thin && !square) y = -0.45; // front rank kneels to fire
       if (v.weapon === "cannon") {
@@ -549,8 +614,8 @@ export class BattleScene {
     }
     v.snap = false;
 
-    // ── The fallen: one body per 10 men lost, dropping where the fighting is ──
-    const corpseTarget = Math.min(capsules, Math.floor((startMen - s.alive) / MEN_PER_CAPSULE));
+    // ── The fallen: one body per few men killed, dropping where the fighting is ──
+    const corpseTarget = Math.min(capsules, Math.floor(s.dead / DEAD_PER_BODY));
     while (v.corpses < corpseTarget) {
       const ph = v.phase[v.corpses++];
       const col = Math.floor(((Math.sin(ph * 13.7) + 1) / 2) * cols);
@@ -564,6 +629,17 @@ export class BattleScene {
       this.falls.push({ mesh: v.dead, slot, born: time, x: wx, y: groundHeight(wx, wz), z: wz, yaw: s.facing + Math.sin(ph * 9) * 1.2, scale: v.scale });
     }
 
+    // ── The wounded who can still walk go back through the ranks ──
+    const hurt = Math.floor((startMen - s.alive - s.dead) / MEN_PER_CAPSULE);
+    if (v.walked < hurt) {
+      if (dt > 0 && !v.mounted && !routing && !gone && v.weapon !== "cannon")
+        for (let n = Math.min(4, hurt - v.walked); n > 0; n--) {
+          const lx = (rand() - 0.5) * cols * spacing;
+          this.wounded.add(s.x + lx * cos + front * sin, s.z - lx * sin + front * cos, -sin, -cos, time, v.deadColor.clone().lerp(v.base, 0.5), rand);
+        }
+      v.walked = hurt;
+    }
+
     // ── Banner: stands with the regiment, goes down when they break ──
     v.banner.visible = living > 0 && (!routing || routT < 2.5);
     const bx = s.x - sin * front * 0.3, bz = s.z - cos * front * 0.3;
@@ -575,7 +651,7 @@ export class BattleScene {
       x: s.x, z: s.z, facing: s.facing, width: square ? (side + 1) * spacing : Math.min(living, cols) * spacing, depth: square ? (side + 1) * spacing : rows * spacing,
       color: this.markerColor.copy(v.base).lerp(this.white, routing ? 0.7 : 0),
       alpha: living === 0 ? 0 : pieces ? 0.35 : routing ? Math.max(0, 1 - routT / 3) : 1,
-      heat: engaged ? 0.55 + 0.35 * Math.sin(time * 5 + i) : 0,
+      heat: resting ? 0.15 : engaged ? 0.55 + 0.35 * Math.sin(time * 5 + i) : 0,
       aim: charging && s.target >= 0 ? states[s.target] : null,
       highlight: i === this.highlight || i === this.focus,
     }, time);
@@ -588,6 +664,15 @@ export class BattleScene {
       for (; v.dustDebt >= 1; v.dustDebt--) {
         const k = Math.floor(rand() * living);
         this.particles.dust(v.px[k], groundHeight(v.px[k], v.pz[k]), v.pz[k], v.mounted ? 1.3 : 1, rand);
+      }
+    } else if (resting) {
+      // Stones and javelins still fly between the lines (muskets: they are too busy reloading).
+      const foe = s.target >= 0 && !v.weapon ? states[s.target] : null;
+      if (foe) v.throwDebt += (cols / 100) * MEN_PER_CAPSULE * TAUNT_RATE * dt * 0.25;
+      for (; foe && v.throwDebt >= 1; v.throwDebt--) {
+        const k = Math.floor(rand() * Math.min(living, cols)), far = 12 + rand() * 9;
+        const hx = v.px[k] + sin * far + (rand() - 0.5) * 5, hz = v.pz[k] + cos * far + (rand() - 0.5) * 5;
+        this.arrows.loose(v.px[k], groundHeight(v.px[k], v.pz[k]) + 1.8, v.pz[k], hx, groundHeight(hx, hz) + 0.2, hz, time);
       }
     } else if (engaged) {
       v.glintDebt += Math.min(22, cols * 0.22) * dt;
@@ -723,7 +808,7 @@ export class BattleScene {
     }
     const watched = moment ? moment.reg : this.focus;
     let spot = action;
-    if (watched >= 0 && states[watched].state !== "fled" && states[watched].state !== "destroyed") spot = states[watched];
+    if (watched >= 0 && states[watched].state !== "fled" && states[watched].state !== "withdrawn" && states[watched].state !== "destroyed") spot = states[watched];
     else if (watched >= 0 && !moment) this.focus = -1;
     rig.update(realDt, spot ? this.lookAt.set(spot.x, groundHeight(spot.x, spot.z) + 2, spot.z) : null);
   }

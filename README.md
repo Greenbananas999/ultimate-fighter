@@ -7,7 +7,8 @@ A historical warrior and army battle simulator with a dramatic "military lab" lo
 ```bash
 npm install
 npm run dev        # open the URL it prints
-npm run validate   # check every warrior/army data file
+npm run validate   # check every data file
+npm run lab        # fight the historical battles and score them against the record
 ```
 
 ## Add content
@@ -42,7 +43,6 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Three.js battlefield (`src/render/battleScene.ts`): one capsule per 10 men in InstancedMeshes, mounted troops as horse-and-rider capsules, banners (gold for the general), cosmetic hills, arrows in flight, corpses left on the field, routing regiments scatter.
 - HUD: pause/1×/2×/4×/8×, replay, army strength bars, live regiment cards with morale and state, end-of-battle summary.
 - Headless: `npx tsx scripts/battle.ts <army> <army> [runs] [--log]`.
-- Known balance: Caesar's legions currently beat Alexander about 19 times in 20. All numbers are in `src/sim/balance.ts`.
 
 **Battle visuals pass — realistic first, with a little drama**
 - Soldiers are low-poly men with heads, shields and weapons (swordsmen, spearmen, bowmen, horse and rider) instead of plain capsules, lit by a low warm sun with real shadows, on a meadow ringed by woods under a hazy sky. Shadows switch themselves off on slow computers.
@@ -55,17 +55,66 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
 
+**Battles closer to the real thing**
+- **Knowing when to stop** (`src/sim/retreat.ts`): generals weigh the battle as it goes and march off when it is lost, or when both armies are worn out and nothing is moving. The men in contact cover the rest, then slip away in a lull. A battle can end with no winner.
+- **Time of day** (`src/sim/weather.ts`): one minute of battle stands for twelve of the day. The clock runs under the battle timer, the light fades, and night ends the fighting.
+- **Riders and changes of plan** (`src/sim/staff.ts`, `src/sim/command.ts`): orders that depend on how the battle is going travel by messenger (the gold riders) and take time. Generals fill gaps, guard flanks and push reserves through holes, as quickly as their tactics score allows. These decisions are built-in rules, not fresh AI requests.
+- **Rallying** (`src/sim/rally.ts`): broken regiments can form up again if nobody chases them, but come back shakier. **Out of hand** (`src/sim/pursuit.ts`): victorious troops, horsemen above all, may chase too far or plunder the enemy camp.
+- **Weather**: heat tires and fells men, rain spoils bows and flintlocks, mud slows guns and kills charges, fog hides armies until it lifts. Pick it, and the starting hour, on the battle screen.
+- **Limited sight** (`src/sim/sight.ts`): hills, woods, fog, dusk and gun smoke hide troops. Regiments fight what they can see, and being surprised costs morale.
+- **Ammunition** (`src/sim/supply.ts`): regiments running low send back to the camp for more. The spare stock is limited, and gone if the camp is lost.
+- **Stone walls, fences and trenches** (`src/sim/field.ts`): cover from shots, harder to charge, slow to climb. Troops told to hold near one line up behind it and shoot over it without leaving it, and defending generals plan their line around a good one.
+- The end screen says how the battle ended and lists its turning points. All the numbers are in `src/sim/balance.ts` with explanations.
+- Headless: add `--sky=heat,noon` or `--field=walls` to `scripts/battle.ts`.
+
+**Real battlefields**
+- Battle → REAL BATTLEFIELDS: Pickett's Charge (Gettysburg), Cannae, Hastings, Stirling Bridge and Issus. Each shows a map, who stood where, how sure we are, what was guessed, and the sources. Any two armies can fight on any of them, including the 100-battle odds.
+- ADD A REAL BATTLEFIELD: type a battle (or describe one). The AI researches the site on the web, then the program fetches the real measured heights and builds the map, moving rivers onto their valley floors and hill names onto the summits. Needs Claude Code and `npm run dev`. Also `npx tsx scripts/map.ts "<battle>"` and the `/add-map` command.
+- Maps live in `data/maps/`: the survey (latitude and longitude, sources, notes) and the field built from it. A real battlefield of several kilometres is shrunk to the game's 1300 by 900 metre field, so distances are squeezed but the shape is right, and mountains are flattened.
+- The walls and trenches on a map shelter troops, and with weather and hour left on AS IT WAS the battle is fought in that day's weather. Pick another to try something different.
+- New ground: marshes, villages, bridges, roads (looks only), the sea, and rivers with real bends. Generals are told about all of it.
+- Heights come from Terrain Tiles (Mapzen/Tilezen: SRTM, USGS 3DEP, ETOPO1 and others) on AWS open data.
+
 **AI generals — a battle plan before every battle**
 - Before a battle you see the War Council: both generals study their own army, the enemy and the ground, and their passing thoughts appear while they plan ("I should take the hill"). Then the battle is fought to their plans.
-- Each general is played by the AI from a researched file on how he really fought (`general.style` in `data/armies/`): Alexander's hammer and anvil, Caesar's reserve lines, Hannibal's closing jaws, Genghis Khan's false retreat, and so on. They know what every weapon does, and what the other man is famous for, but never see his plan.
+- Each general is played by the AI from a researched file on how he really fought (`style` in `data/generals/`): Alexander's hammer and anvil, Caesar's reserve lines, Hannibal's closing jaws, Genghis Khan's false retreat, and so on. They know what every weapon does, and what the other man is famous for, but never see his plan.
 - A plan (`src/sim/plan.ts`) says where each regiment forms up, when it moves (at the start, when the enemy is near, when the lines are locked, when someone breaks), where it goes and whom it goes for. `src/sim/command.ts` carries it out. Both plans are explained on the end screen.
 - "Show battle plans" appears once the War Council is over, and "☰ BATTLE PLANS" is there during and after the battle (it pauses while open). It draws every group's planned moves on a map, with its orders in plain words and the general's reason for them (`src/ui/battle/plans.ts`).
 - Without AI, or if an answer can't be read, the general falls back on built-in standing orders in his own style (`src/sim/doctrine.ts`). The screen says so. "Run 100 battles" always uses standing orders, so it costs nothing.
 - It uses the same AI setup as the other extras (see "How the AI is reached"). Each battle asks twice, once per general. "Same plans, new luck" asks for nothing new. `GENERAL_EFFORT` in `server/ai.ts` sets how hard they think.
 - New battlefields: open plain, hills, river, woods, or all three, laid out fresh each time (`src/sim/field.ts`). High ground hits harder, climbing and wading are slow, fords are shallow, and woods ruin pikes and cavalry but shelter skirmishers. The numbers are in `src/sim/balance.ts` under BATTLEFIELD.
 
+**History Lab — real battles, and generals who learn from them**
+- Main menu → History Lab. 16 real battles (`data/battles/`): Granicus, Issus, Gaugamela, Hydaspes, Trebia, Cannae, Zama, Bibracte, Pharsalus, Munda, Indus, Long Island, Brandywine, Monmouth, Second Manassas and Pickett's Charge. Each file has the ground, both armies as they stood, what each general really ordered, and what the sources say happened, with a confidence rating and links. Cannae, Issus and Pickett's Charge are fought on their measured maps; the rest use simpler hand-drawn ground.
+- A battle can be fought two ways. **Real orders** tests the simulator: if both sides do what they did, does it come out as it did? **Unguided** tests the general: he gets the same army, enemy and ground, but not the place, the enemy's name or the outcome. His own name and methods are still there, so a well-read AI may guess the battle.
+- Every run gets a mark out of 100 for closeness to history: the winner, the losses, the key moments (who broke first, who was hit from behind) and how much the plan looks like the real one. The end screen of a watched battle shows the same comparison.
+- **Train a general** fights all his battles unguided and tries changes to his habits (how he opens, where he strikes, how much he keeps back). Each change is also tested on a battle left out of the training, so you can see whether he learned something or only copied. Nothing is kept until you press Save, which writes to `data/generals/<id>.json`.
+- **AI coach** does the same for the AI-written plans: he plans each battle blind, a coach compares that with what he really ordered and writes a few lessons, and he tries again. The lessons go into his briefing in every later battle.
+- Generals now have their own files in `data/generals/`, shared by the armies and the battles. 12 real opponents were added, among them Darius, Porus, Scipio, Varro, Pompey and Howe.
+- In the terminal: `npm run lab` marks every battle, `npm run lab -- cannae 20` looks at one, `npm run lab -- train hannibal-barca` trains one general (`all` for everyone, `--save` to keep it).
+- **Where it stands:** with the real orders the right side usually wins 10 of the 15 battles that had a winner. Issus, Cannae, Pharsalus, Munda and Pickett's Charge come out wrong. (Before retreats, walls and weather it was 12: Issus and Munda have slipped.) Ancient losers die in far too small numbers, and most musket battles are too bloody. The generals ship untrained, because better battle rules will change what they learn.
+
+**Firefights — WWII rifle companies, squad by squad**
+- Main menu → Firefight: a US rifle company (138 men) against a German grenadier company (110) in the Normandy hedgerows, or one platoon a side. Choose who is dug in, or have both attack.
+- The unit is the squad, split into two teams that take turns to shoot and move. Every man is simulated and drawn, with his own weapon and ammunition, and he runs, kneels, lies down, gets pinned, is hit or gives up.
+- Six rules drive it (`src/sim/modern/`): cover, pinning, fire and move, machine guns, falling back and rallying, and spotting. Their numbers are the `FIRE` section of `src/sim/balance.ts`.
+- Each captain makes a plan first, by AI if it's set up, or a built-in one. The battle plans screen shows it on a map. The captains are invented men; squad sizes and weapons follow the 1944 tables, and the skill scores are judgement (see `notes` in `data/companies/`).
+- Command line: `npx tsx scripts/firefight.ts us-rifle-1944 german-grenadier-1944 [runs] [--holds=nobody|a|b] [--platoon] [--log]`.
+- Known gap: `npx tsx scripts/brecourt.ts` replays the Brécourt Manor assault, and the paratroopers win far less often than their real success suggests.
+
+**Battle rhythm — how men really fought**
+- Hand-to-hand fighting comes in bursts. Two lines clash, then draw apart a few metres to catch their breath, throw javelins and shout, then go in again. Within the front ranks only about a third of the men press forward at any moment; the rest guard themselves.
+- Every regiment tires: running, fighting and climbing wear it out, standing still brings some of it back. Tired men fight worse and break sooner. The blue bar on each card shows the energy left.
+- Armies trained for it (the Roman legions above all) swap a tired regiment for a fresh one behind it in mid-battle.
+- The dead stay where they fell, and fighting over them slows and disorders both sides. The wounded limp to the rear. The end screen counts the dead apart from everyone out of action.
+- Most of the killing now happens when a side runs, as it did in real battles. When enough of an army has broken, the rest leave the field and are chased.
+- Each regiment has four combat stats (0 to 100): **stamina**, **aggression**, **relief** (swapping tired for fresh) and **grit** (how much loss it takes before it shakes). They sit in a `combat` block in the army file. "Based on" says whether they rest on the unit's own record, on its people or army, or only on its type; hover a unit's name for the evidence.
+- `npm run history` fights many battles and prints the results beside the historical record. The ancient battles land close (winners lose about 5 to 10% dead, losers 11 to 18%). Gettysburg comes out at about 36% lost a side (36% and 41% in reality). Monmouth is still too bloody at about 25% a side (3 to 9% in reality), though now it usually ends with one army marching off.
+- "Run 100 battles" now shares the work between processor cores, and there is a 16× speed.
+- The rules are in `src/sim/rhythm.ts`; the numbers are in `src/sim/balance.ts` under "The rhythm of close combat". The history behind them: https://claude.ai/artifact/S7RmmCZD6Wo9nau6xC6GSC
+
 **Troop movement — real speeds, real drill**
-- At 1× units move at real speeds: foot walks at about 1.2 metres a second, horse trots at about 3.7, and both go 1.8 times faster for the last rush. The two lines take a few minutes to meet, so use 2× or 4× for the approach. Battles can last up to 40 minutes.
+- At 1× units move at real speeds: foot walks at about 1.2 metres a second, horse trots at about 3.7, and both go 1.8 times faster for the last rush. The two lines take a few minutes to meet, so use 2× or 4× for the approach. Most battles last 15 to 25 minutes, and none longer than 90.
 - Every unit has three formation stats (0 to 100): **turning** (how smartly it wheels as one block), **flexibility** (how well it splits into smaller blocks) and **cohesion** (how well it keeps ranks and recovers from a scramble). They sit in a `formation` block in the army file; leave it out and the unit gets typical values for its type. The army select screen lists them.
 - A regiment turns like a gate, and the man on the outer end never goes faster than marching pace. Flexible units make big turns in pieces: blocks march to the new line one after another. The phalanx can't, so it is slow to turn.
 - Men can face about on the spot, but the unit is disordered for a while, and fights worse. The same goes for a unit caught halfway through changing front.

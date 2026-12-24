@@ -1,0 +1,166 @@
+/**
+ * Norman farmland: small fields boxed in by hedgerows on earth banks, with gates, stone walls and ditches.
+ * Knows what blocks sight, what stops bullets and where a squad can take cover.
+ */
+import { FIRE } from "../balance";
+import { groundAt, type Field } from "../field";
+import { between, makeRng } from "../rng";
+
+export type LineStyle = "hedge" | "wall" | "ditch";
+export interface CoverLine { style: LineStyle; ax: number; az: number; bx: number; bz: number }
+export interface FireField { name: string; /** Woods and hills, in the same form as the older battlefields. */ base: Field; lines: CoverLine[] }
+
+export interface Spot { x: number; z: number }
+const PLACES = ["Le Mesnil", "La Haye", "Les Forges", "Saint-Clair", "Le Carillon", "La Ferme Blanche"];
+
+/** Cut a gate out of a line so carts (and squads) can get through. */
+function withGate(l: CoverLine, at: number, width: number): CoverLine[] {
+  const len = Math.hypot(l.bx - l.ax, l.bz - l.az), a = (at * len - width / 2) / len, b = (at * len + width / 2) / len;
+  const p = (t: number) => ({ x: l.ax + (l.bx - l.ax) * t, z: l.az + (l.bz - l.az) * t });
+  return [{ ...l, bx: p(a).x, bz: p(a).z }, { ...l, ax: p(b).x, az: p(b).z }];
+}
+
+export function makeBocage(seed: number): FireField {
+  const rng = makeRng(seed ^ 0x2f6e2b1);
+  const lines: CoverLine[] = [];
+  const style = (): LineStyle => (rng() < 0.76 ? "hedge" : rng() < 0.6 ? "wall" : "ditch");
+  // Rows run from left to right, parallel to the front. Each bends a little at every corner.
+  const rows = [-215, -130, -48, 48, 130, 215].map((z) => {
+    const row: Spot[] = [];
+    for (let x = -330; x <= 330; x += between(rng, 85, 125)) row.push({ x, z: z + between(rng, -9, 9) });
+    row.push({ x: 335, z: z + between(rng, -9, 9) });
+    return row;
+  });
+  const zOn = (row: Spot[], x: number) => {
+    const i = Math.max(1, row.findIndex((p) => p.x >= x)), a = row[i - 1], b = row[i];
+    return a.z + ((b.z - a.z) * (x - a.x)) / (b.x - a.x);
+  };
+  for (const row of rows)
+    for (let i = 1; i < row.length; i++) {
+      const a = row[i - 1], b = row[i], l = { style: style(), ax: a.x, az: a.z, bx: b.x, bz: b.z };
+      lines.push(...(rng() < 0.6 ? withGate(l, between(rng, 0.25, 0.75), 6) : [l]));
+    }
+  // Side hedges join one row to the next and hide anyone moving up beside them.
+  for (let r = 1; r < rows.length; r++)
+    for (let x = -260 + between(rng, 0, 60); x < 300; x += between(rng, 95, 150)) {
+      if (rng() < 0.1) continue;
+      const l = { style: rng() < 0.88 ? ("hedge" as const) : ("wall" as const), ax: x, az: zOn(rows[r - 1], x), bx: x + between(rng, -8, 8), bz: 0 };
+      l.bz = zOn(rows[r], l.bx);
+      lines.push(...(rng() < 0.45 ? withGate(l, between(rng, 0.3, 0.7), 5) : [l]));
+    }
+  const place = PLACES[Math.floor(rng() * PLACES.length)];
+  const features: Field["features"] = rng() < 0.6 ? [{ kind: "wood", name: "the orchard", x: between(rng, -190, 190), z: between(rng, -15, 15), r: between(rng, 24, 38) }] : [];
+  return { name: `Hedgerows near ${place}`, base: { name: place, features }, lines };
+}
+
+/** Where along a→b does it cross this line? Returns the share of the way, or -1. */
+function crossing(l: CoverLine, ax: number, az: number, bx: number, bz: number): number {
+  const rx = bx - ax, rz = bz - az, sx = l.bx - l.ax, sz = l.bz - l.az;
+  const d = rx * sz - rz * sx;
+  if (d === 0) return -1;
+  const t = ((l.ax - ax) * sz - (l.az - az) * sx) / d;
+  if (t < 0 || t > 1) return -1;
+  const u = ((l.ax - ax) * rz - (l.az - az) * rx) / d;
+  return u >= 0 && u <= 1 ? t : -1;
+}
+
+/** Can a man at a see a man at b, and what is the man at b hidden behind? */
+export function sight(f: FireField, ax: number, az: number, bx: number, bz: number): { clear: boolean; cover: LineStyle | "wood" | null } {
+  const len = Math.hypot(bx - ax, bz - az), reach = FIRE.COVER_REACH;
+  let cover: LineStyle | "wood" | null = null;
+  const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);
+  for (const l of f.lines) {
+    // Down in a ditch you are covered from every side, unless the shooter is looking along it.
+    if (l.style === "ditch" && inDitch(l, bx, bz) && !inDitch(l, ax, az)) cover = "ditch";
+    if (Math.max(l.ax, l.bx) < x0 || Math.min(l.ax, l.bx) > x1 || Math.max(l.az, l.bz) < z0 || Math.min(l.az, l.bz) > z1) continue;
+    const t = crossing(l, ax, az, bx, bz);
+    if (t < 0) continue;
+    const toB = (1 - t) * len;
+    if (toB <= reach) cover = cover === "hedge" ? cover : l.style;
+    else if (l.style === "hedge" && t * len > reach) return { clear: false, cover: null };
+  }
+  for (const w of f.base.features) {
+    if (w.kind !== "wood") continue;
+    // Length of the line that lies inside the trees.
+    const dx = (bx - ax) / (len || 1), dz = (bz - az) / (len || 1), along = (w.x - ax) * dx + (w.z - az) * dz;
+    const off2 = (w.x - ax) ** 2 + (w.z - az) ** 2 - along * along;
+    if (off2 >= w.r * w.r) continue;
+    const half = Math.sqrt(w.r * w.r - off2), inside = Math.min(len, along + half) - Math.max(0, along - half);
+    if (inside > 38) return { clear: false, cover: null };
+    if (!cover && groundAt(f.base, bx, bz) === "wood") cover = "wood";
+  }
+  return { clear: true, cover };
+}
+
+/** The line a man bumps into on his next step, if any. */
+export function barrier(f: FireField, ax: number, az: number, bx: number, bz: number): LineStyle | null {
+  const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);
+  for (const l of f.lines) {
+    if (Math.max(l.ax, l.bx) < x0 || Math.min(l.ax, l.bx) > x1 || Math.max(l.az, l.bz) < z0 || Math.min(l.az, l.bz) > z1) continue;
+    if (crossing(l, ax, az, bx, bz) >= 0) return l.style;
+  }
+  return null;
+}
+
+/**
+ * Places for `n` men around `at`, facing `toward`. If there is a hedge, wall or ditch within `reach` lying
+ * across their front they line it; otherwise they spread out in a loose line in the open.
+ */
+export function takeCover(f: FireField, at: Spot, toward: Spot, n: number, reach: number, spacing = FIRE.SPACING): { spots: Spot[]; covered: boolean } {
+  const len = Math.hypot(toward.x - at.x, toward.z - at.z) || 1, dx = (toward.x - at.x) / len, dz = (toward.z - at.z) / len;
+  let best: { x: number; z: number; d: number } | null = null;
+  const facing = f.lines.filter((l) => {
+    const ll = Math.hypot(l.bx - l.ax, l.bz - l.az) || 1;
+    return Math.abs(((l.bx - l.ax) * dx + (l.bz - l.az) * dz) / ll) < 0.6;
+  });
+  for (const l of facing) {
+    const p = nearestOn(l, at.x, at.z), d = Math.hypot(p.x - at.x, p.z - at.z);
+    if (d <= reach && (!best || d < best.d)) best = { ...p, d };
+  }
+  const spots: Spot[] = [];
+  if (!best) {
+    // A ditch leading towards the enemy: file into it, one behind the other.
+    const along = f.lines.filter((l) => l.style === "ditch").map((l) => ({ l, p: nearestOn(l, at.x, at.z) })).find(({ p }) => Math.hypot(p.x - at.x, p.z - at.z) < reach);
+    if (along) {
+      const ll = Math.hypot(along.l.bx - along.l.ax, along.l.bz - along.l.az), ux = (along.l.bx - along.l.ax) / ll, uz = (along.l.bz - along.l.az) / ll;
+      for (let k = 0; k < n; k++) spots.push(nearestOn(along.l, along.p.x + ux * (k - (n - 1) / 2) * 2.5, along.p.z + uz * (k - (n - 1) / 2) * 2.5));
+      return { spots, covered: true };
+    }
+  }
+  const mid = best ?? at;
+  let hidden = 0;
+  for (let k = 0; k < n; k++) {
+    const off = (k - (n - 1) / 2) * spacing;
+    let x = mid.x - dz * off, z = mid.z + dx * off, on = false;
+    if (best) {
+      let near = 7;
+      for (const l of facing) {
+        const p = nearestOn(l, x, z), d = Math.hypot(p.x - x, p.z - z);
+        if (d < near) [near, x, z, on] = [d, p.x, p.z, true];
+      }
+    }
+    // Lie just behind the bank, on our own side of it.
+    if (on) hidden++;
+    spots.push(on ? { x: x - dx * 1.3, z: z - dz * 1.3 } : { x: x - dx * 1.3 * (k % 2), z: z - dz * 1.3 * (k % 2) });
+  }
+  return { spots, covered: hidden > n / 2 };
+}
+function inDitch(l: CoverLine, x: number, z: number): boolean {
+  const p = nearestOn(l, x, z);
+  return Math.hypot(p.x - x, p.z - z) < 1.6;
+}
+function nearestOn(l: CoverLine, x: number, z: number): Spot {
+  const dx = l.bx - l.ax, dz = l.bz - l.az, t = Math.max(0, Math.min(1, ((x - l.ax) * dx + (z - l.az) * dz) / (dx * dx + dz * dz || 1)));
+  return { x: l.ax + dx * t, z: l.az + dz * t };
+}
+
+/** The next hedge, wall or ditch on the way from a to b that is at least `min` ahead and leaves `gap` to b. */
+export function nextCover(f: FireField, a: Spot, b: Spot, min: number, gap: number): Spot | null {
+  const len = Math.hypot(b.x - a.x, b.z - a.z);
+  let best = Infinity;
+  for (const l of f.lines) {
+    const t = crossing(l, a.x, a.z, b.x, b.z);
+    if (t >= 0 && t * len >= min && (1 - t) * len >= gap && t * len < best) best = t * len;
+  }
+  return best === Infinity ? null : { x: a.x + ((b.x - a.x) * best) / len, z: a.z + ((b.z - a.z) * best) / len };
+}

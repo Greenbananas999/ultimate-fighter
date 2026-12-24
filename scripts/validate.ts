@@ -1,29 +1,14 @@
-// Validate every warrior/army JSON file. Usage: npm run validate [file ...]
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { ArmySchema, WarriorSchema } from "../src/data/schemas";
-import { checkIdMatchesFile, parseDataFile } from "../src/data/parse";
+// Validate the data files: warriors, generals, armies, troops, historical battles, maps and companies. Usage: npm run validate [file ...]
+import { fileNames, roster } from "./data";
 
-const root = join(import.meta.dirname, "..");
-const args = process.argv.slice(2);
-const files = args.length
-  ? args
-  : ["warriors", "armies"].flatMap((d) =>
-      readdirSync(join(root, "data", d)).filter((f) => f.endsWith(".json")).map((f) => join("data", d, f)),
-    );
-
+const args = process.argv.slice(2).map((f) => f.replaceAll("\\", "/").replace(/^\.\//, ""));
+const files = args.length ? args : fileNames;
 let bad = 0;
 for (const file of files) {
-  const schema = file.includes("armies") ? ArmySchema : WarriorSchema;
-  const r = parseDataFile(file, readFileSync(join(root, file), "utf8"), schema as typeof WarriorSchema);
-  const problems = r.ok ? [checkIdMatchesFile(file, r.value.id)].filter((p): p is string => !!p) : r.error.problems;
-  if (problems.length) {
-    bad++;
-    console.log(`✗ ${file}`);
-    for (const p of problems) console.log(`    ${p}`);
-  } else {
-    console.log(`✓ ${file}`);
-  }
+  const problems = fileNames.includes(file) ? roster.errors.filter((e) => e.file === file).flatMap((e) => e.problems) : ["No such data file"];
+  console.log(`${problems.length ? "✗" : "✓"} ${file}`);
+  for (const p of problems) console.log(`    ${p}`);
+  if (problems.length) bad++;
 }
 console.log(bad ? `\n${bad} file(s) failed validation.` : `\nAll ${files.length} file(s) valid.`);
 process.exit(bad ? 1 : 0);

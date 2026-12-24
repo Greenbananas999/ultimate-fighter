@@ -1,0 +1,17 @@
+{
+  "id": "jalal-al-din",
+  "name": "Jalal al-Din",
+  "leadership": 88,
+  "tactics": 74,
+  "style": {
+    "character": "Reckless and magnetic. Leads the charge himself and does not know when he is beaten.",
+    "tactics": [
+      "Rests one flank on a ridge and the other on a river so he can't be surrounded (Indus).",
+      "Charges the enemy centre in person to kill the commander (Indus).",
+      "Dismounts his men to shoot, then remounts for a charge (Parwan)."
+    ],
+    "signature": "hammer",
+    "musings": [ "Their standard. There.", "The river is at our backs. Good. No one runs.", "Again! Once more!" ],
+    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_the_Indus", "https://en.wikipedia.org/wiki/Battle_of_Parwan" ]
+  }
+}

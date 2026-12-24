@@ -1,36 +1,7 @@
 {
   "id": "caesar-rome",
   "name": "Julius Caesar's Gallic War Legions",
-  "general": {
-    "name": "Julius Caesar",
-    "leadership": 96,
-    "tactics": 94,
-    "style": {
-      "character": "Calm, calculating and quick to exploit a mistake. Keeps men back until he sees where they are needed, then moves at once.",
-      "tactics": [
-        "Fights in several lines: the front line engages while the next stands ready to relieve or reinforce it.",
-        "A hidden extra line set at an angle behind the wing to ambush enemy cavalry (Pharsalus).",
-        "Commits the fresh rear line at the moment the enemy's flank is exposed (Pharsalus).",
-        "Puts his best legion, the Tenth, on the right and stands with it.",
-        "Uses high ground and lets the enemy climb to him (Bibracte).",
-        "Javelin volley at close range, then swords.",
-        "Protects a weak cavalry arm by keeping it close to the infantry."
-      ],
-      "signature": "reserves",
-      "musings": [
-        "The Tenth takes the right.",
-        "Keep a line in hand. Always.",
-        "Their horse will come. Let it.",
-        "Speed. Then more speed.",
-        "Fortune helps, but reserves help more."
-      ],
-      "sources": [
-        "https://www.worldhistory.org/article/697/the-battle-of-pharsalus/",
-        "https://en.wikipedia.org/wiki/Battle_of_Bibracte",
-        "https://en.wikipedia.org/wiki/Triplex_acies"
-      ]
-    }
-  },
+  "general": "julius-caesar",
   "era": "1st century BC (52 BC, Gallic Wars)",
   "regiments": [
     {
@@ -47,7 +18,8 @@
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 86, "aggression": 72, "relief": 90, "grit": 92, "basis": "unit", "record": "Caesar's favourite legion. At the Sambre it beat its own opponents, then came back to rescue the camp." }
     },
     {
       "type": "infantry",
@@ -63,7 +35,8 @@
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 82, "aggression": 62, "relief": 90, "grit": 86, "basis": "unit", "record": "Fought back to back with the XII when both were surrounded at the Sambre." }
     },
     {
       "type": "infantry",
@@ -79,7 +52,8 @@
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 80, "aggression": 62, "relief": 90, "grit": 82, "basis": "unit", "record": "Veterans from before Caesar's time. Drove the enemy down to the river at the Sambre." }
     },
     {
       "type": "infantry",
@@ -95,7 +69,8 @@
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 82, "aggression": 66, "relief": 90, "grit": 86, "basis": "unit", "record": "Stood beside the X at the Sambre and threw back a counter-attack." }
     },
     {
       "type": "infantry",
@@ -111,7 +86,8 @@
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 76, "aggression": 60, "relief": 86, "grit": 76, "basis": "unit", "record": "Raised in 58 BC, six seasons of campaigning by Alesia. Held the centre at the Sambre." }
     },
     {
       "type": "infantry",
@@ -127,71 +103,76 @@
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 76, "aggression": 58, "relief": 86, "grit": 84, "basis": "unit", "record": "Raised in 58 BC. Nearly destroyed at the Sambre, where one cohort lost all six centurions, and still held." }
     },
     {
       "type": "infantry",
       "name": "Legio XIII",
       "count": 3500,
-      "attack": 76,
-      "defense": 75,
+      "attack": 74,
+      "defense": 74,
       "charge": 45,
       "speed": 45,
-      "morale": 85,
+      "morale": 82,
       "ranged": {
         "range": 25,
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 74, "aggression": 60, "relief": 85, "grit": 74, "basis": "unit", "record": "Raised in 57 BC. Fought at Gergovia." }
     },
     {
       "type": "infantry",
       "name": "Legio XIV",
       "count": 3500,
-      "attack": 76,
-      "defense": 75,
+      "attack": 71,
+      "defense": 71,
       "charge": 45,
       "speed": 45,
-      "morale": 85,
+      "morale": 77,
       "ranged": {
         "range": 25,
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 66, "aggression": 54, "relief": 80, "grit": 60, "basis": "unit", "record": "Wiped out by Ambiorix in the winter of 54 to 53 BC and raised again from scratch, so mostly newer men." }
     },
     {
       "type": "infantry",
       "name": "Legio XV",
       "count": 3500,
-      "attack": 76,
-      "defense": 75,
+      "attack": 71,
+      "defense": 71,
       "charge": 45,
       "speed": 45,
-      "morale": 85,
+      "morale": 77,
       "ranged": {
         "range": 25,
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 66, "aggression": 54, "relief": 80, "grit": 60, "basis": "unit", "record": "Raised in 53 BC. One of the youngest legions, with little on record in Gaul." }
     },
     {
       "type": "infantry",
       "name": "Legio VI",
       "count": 3500,
-      "attack": 76,
-      "defense": 75,
+      "attack": 71,
+      "defense": 71,
       "charge": 45,
       "speed": 45,
-      "morale": 85,
+      "morale": 77,
       "ranged": {
         "range": 25,
         "damage": 45,
         "ammo": 2
       },
-      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 }
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 66, "aggression": 54, "relief": 80, "grit": 62, "basis": "unit", "record": "Raised in 52 BC, the newest of all. Its fame came later, in the civil war." }
     },
     {
       "type": "cavalry",
@@ -203,7 +184,8 @@
       "speed": 80,
       "morale": 85,
       "ranged": null,
-      "formation": { "turning": 72, "flexibility": 65, "cohesion": 65 }
+      "formation": { "turning": 72, "flexibility": 65, "cohesion": 65 },
+      "combat": { "stamina": 76, "aggression": 85, "relief": 50, "grit": 78, "basis": "army", "record": "Germanic horsemen, Caesar's best cavalry." }
     },
     {
       "type": "cavalry",
@@ -215,7 +197,8 @@
       "speed": 75,
       "morale": 65,
       "ranged": null,
-      "formation": { "turning": 72, "flexibility": 65, "cohesion": 65 }
+      "formation": { "turning": 72, "flexibility": 65, "cohesion": 65 },
+      "combat": { "stamina": 55, "aggression": 72, "relief": 45, "grit": 48, "basis": "army", "record": "Allied Gallic nobles and their followers: keen, not always steady." }
     },
     {
       "type": "archer",
@@ -231,7 +214,8 @@
         "damage": 40,
         "ammo": 25
       },
-      "formation": { "turning": 70, "flexibility": 60, "cohesion": 60 }
+      "formation": { "turning": 70, "flexibility": 60, "cohesion": 60 },
+      "combat": { "stamina": 60, "aggression": 20, "relief": 40, "grit": 45, "basis": "type", "record": "Hired specialist archers." }
     },
     {
       "type": "skirmisher",
@@ -247,7 +231,8 @@
         "damage": 35,
         "ammo": 25
       },
-      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 },
+      "combat": { "stamina": 60, "aggression": 20, "relief": 40, "grit": 42, "basis": "type", "record": "Hired specialist slingers." }
     },
     {
       "type": "skirmisher",
@@ -263,7 +248,8 @@
         "damage": 30,
         "ammo": 6
       },
-      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 },
+      "combat": { "stamina": 60, "aggression": 40, "relief": 45, "grit": 42, "basis": "type", "record": "Light auxiliaries." }
     }
   ],
   "confidence": "medium",
@@ -273,5 +259,5 @@
     "https://en.wikipedia.org/wiki/Pilum"
   ],
   "addedBy": "claude",
-  "notes": "Modelled on Caesar's army at the end of the Gallic Wars (Alesia, 52 BC): 10 legions plus about 10,000 auxiliaries. Legions are about 3,500 men each, a typical under-strength campaign size after years of fighting; Alesia estimates range 30,000–50,000 legionaries. Every legion throws a pilum volley (2 throws) just before contact. Veteran legions (X, VII, IX) get a little more attack and morale. Caesar's cavalry was small and largely allied, with Germanic horse as the elite. About 44,000 men in total, roughly even with Alexander's 47,000."
+  "notes": "Modelled on Caesar's army at the end of the Gallic Wars (Alesia, 52 BC): 10 legions plus about 10,000 auxiliaries. Legions are about 3,500 men each, a typical under-strength campaign size after years of fighting; Alesia estimates range 30,000–50,000 legionaries. Every legion throws a pilum volley (2 throws) just before contact. Veteran legions (X, VII, IX) get a little more attack and morale. Caesar's cavalry was small and largely allied, with Germanic horse as the elite. About 44,000 men in total, roughly even with Alexander's 47,000. The youngest legions (VI, XIV, XV, raised or rebuilt in 53 to 52 BC) score lower than the veterans."
 }

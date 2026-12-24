@@ -62,6 +62,8 @@ export function breakReform(r: Reg) {
  * Returns how far the men on the wings had to go.
  */
 export function turnTo(r: Reg, heading: number, dt: number, pace = 1, how: "halt" | "march" | "melee" = "halt"): number {
+  const front = r.info.side ? Math.PI : 0;
+  if (r.lined && how === "halt" && Math.abs(angleDiff(heading, front)) < B.WALL_OBLIQUE) heading = front; // stay along the wall
   const diff = angleDiff(heading, r.facing);
   if (Math.abs(diff) > B.ABOUT_FACE_ANGLE) {
     // Nobody wheels a whole regiment to face backwards: every man turns round where he stands.
@@ -234,7 +236,7 @@ export function keepApart(regs: Reg[], dt: number) {
   for (let i = 0; i < regs.length; i++)
     for (let j = i + 1; j < regs.length; j++) {
       const a = regs[i], b = regs[j];
-      if (loose(a) || loose(b)) continue;
+      if (loose(a) || loose(b) || (a.passage && a.passage === b.passage)) continue;
       const friends = a.info.side === b.info.side;
       const gap = friends ? B.FRIEND_GAP / 2 : 0;
       if (!near(a, b, gap)) continue;

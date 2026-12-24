@@ -1,0 +1,125 @@
+{
+  "id": "bibracte",
+  "name": "Battle of Bibracte",
+  "year": -58,
+  "date": "June 58 BC",
+  "place": "Near Autun, France",
+  "aliases": [ "Bibracte", "Helvetii", "Boii", "Tulingi" ],
+  "blurb": "Caesar's first great battle. A migrating people turns on him and he makes them climb a hill.",
+  "field": { "name": "The hillside", "features": [ { "kind": "hill", "name": "Armecy hill", "x": 0, "z": -240, "r": 230, "h": 24 } ] },
+  "sides": [
+    {
+      "general": "julius-caesar",
+      "army": "Caesar's legions",
+      "regiments": [
+        { "like": "caesar-rome/Legio X Equestris", "name": "Legio X", "count": 4300 },
+        { "like": "caesar-rome/Legio VII", "name": "Legio VII", "count": 4300 },
+        { "like": "caesar-rome/Legio VIII", "name": "Legio VIII", "count": 4300 },
+        { "like": "caesar-rome/Legio IX", "name": "Legio IX", "count": 4300 },
+        { "like": "caesar-rome/Legio XI", "name": "Legio XI (new recruits)", "count": 4300, "morale": 64 },
+        { "like": "caesar-rome/Legio XII", "name": "Legio XII (new recruits)", "count": 4300, "morale": 64 },
+        { "like": "caesar-rome/Gallic Allied Cavalry", "name": "Gallic allied horse", "count": 4000, "morale": 56 },
+        { "like": "caesar-rome/Auxiliary Light Infantry", "name": "Auxiliaries", "count": 4000 }
+      ],
+      "orders": {
+        "name": "Make them climb",
+        "idea": "Four veteran legions wait halfway up the slope. Javelins break the shield wall, then they charge downhill.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 3, 2, 4, 1 ],
+            "right": 0,
+            "forward": -190,
+            "why": "They arrive out of breath, and our javelins fall further.",
+            "steps": [
+              { "when": "start", "do": "hold", "right": 0, "forward": -150 },
+              { "when": "enemy_near", "value": 45, "do": "attack", "note": "javelins, then swords!" }
+            ]
+          },
+          {
+            "units": [ 5, 6 ],
+            "right": 0,
+            "forward": -340,
+            "why": "The new legions guard the baggage on top.",
+            "steps": [ { "when": "start", "do": "hold" } ]
+          },
+          {
+            "units": [ 8 ],
+            "right": 0,
+            "forward": -300,
+            "why": "Auxiliaries make the hilltop look full of men.",
+            "steps": [ { "when": "start", "do": "hold" } ]
+          },
+          {
+            "units": [ 7 ],
+            "right": -300,
+            "forward": -290,
+            "why": "The horse has already been beaten once today.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_shaken", "do": "attack" } ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "helvetian-chiefs",
+      "army": "The Helvetii and their allies",
+      "regiments": [
+        { "like": "helvetian-warband", "name": "Helvetii (left)", "count": 7000 },
+        { "like": "helvetian-warband", "name": "Helvetii (left centre)", "count": 7000 },
+        { "like": "helvetian-warband", "name": "Helvetii (right centre)", "count": 7000 },
+        { "like": "helvetian-warband", "name": "Helvetii (right)", "count": 7000 },
+        { "like": "helvetian-warband", "name": "Boii", "count": 8000 },
+        { "like": "helvetian-warband", "name": "Tulingi", "count": 7000 },
+        { "like": "caesar-rome/Gallic Allied Cavalry", "name": "Helvetian horse", "count": 1500, "morale": 70 }
+      ],
+      "orders": {
+        "name": "Up the hill, then round the side",
+        "idea": "The main body climbs in a tight shield wall. The rear guard comes up late and swings into the open Roman flank.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 1, 2, 3, 4 ],
+            "right": 0,
+            "forward": -200,
+            "why": "Shields locked, straight up at them.",
+            "steps": [ { "when": "start", "do": "attack", "note": "shields together, climb!" } ]
+          },
+          {
+            "units": [ 5, 6 ],
+            "right": -330,
+            "forward": -370,
+            "why": "The rear guard comes up behind their open side.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "battle_joined", "do": "move", "right": -330, "forward": 60, "note": "Boii, round their flank" },
+              { "when": "arrived", "do": "attack", "note": "their side is open!" }
+            ]
+          },
+          {
+            "units": [ 7 ],
+            "right": 300,
+            "forward": -230,
+            "why": "Horse on the other end.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "battle_joined", "do": "attack" } ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "dead",
+    "losses": [ [ 0.02, 0.1 ], [ 0.2, 0.5 ] ],
+    "lasted": "From about one in the afternoon into the night",
+    "story": "Javelins from above pinned the Gauls' shields together and the legions drove them back across the valley. Then the Boii and Tulingi arrived on the open Roman flank. Caesar turned his third line to face them and fought on two fronts until dark.",
+    "facts": [
+      { "text": "The Helvetii did the attacking", "check": { "kind": "attacks", "side": 1 } },
+      { "text": "The four veteran legions held", "check": { "kind": "holds", "side": 0, "who": [ 1, 2, 3, 4 ] } },
+      { "text": "The Romans were struck in the side by the Boii and Tulingi", "check": { "kind": "struck-behind", "side": 0, "by": [ 5, 6 ] } },
+      { "text": "The Helvetii were broken", "check": { "kind": "breaks", "side": 1, "who": [ 1, 2, 3, 4 ] } }
+    ]
+  },
+  "confidence": "low",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Bibracte" ],
+  "notes": "Modern estimates of the Gallic warriors run from 12,000 to 50,000; about 44,000 are used here. Caesar gives no losses for either army in the battle itself, so both loss ranges are guesses. A legion can't yet send only its third line somewhere else."
+}

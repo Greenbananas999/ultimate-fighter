@@ -3,6 +3,9 @@ import { z } from "zod";
 // Shared 0–100 scale used for every stat. Best guesses are fine.
 const stat = z.number().min(0).max(100);
 const confidence = z.enum(["low", "medium", "high"]);
+const slug = z.string().regex(/^[a-z0-9-]+$/, "id must be lowercase-with-dashes");
+/** The built-in ways of fighting (see src/sim/doctrine.ts). */
+export const SIGNATURES = ["hammer", "reserves", "envelop", "feint", "turn-flank", "defend", "sledgehammer"] as const;
 
 export const WeaponSchema = z.object({
   name: z.string().min(1),
@@ -112,7 +115,27 @@ const RegimentBase = z.object({
       cohesion: stat,
     })
     .optional(),
+  /** How the unit stands up to a long fight. Left out = typical for its type (COMBAT_DEFAULTS in balance.ts). */
+  combat: z
+    .object({
+      /** How long the men can fight before they are spent. */
+      stamina: stat,
+      /** How eagerly they go in: longer clashes and a harder first rush, but they fade when tired. */
+      aggression: stat,
+      /** How well fresh men take over from tired ones, within the unit and between units. Below 45 whole regiments can't swap. */
+      relief: stat,
+      /** How much loss they put up with before it shakes them. */
+      grit: stat,
+      /** What the numbers rest on: this unit's own record, what is known of its people or army, or just its type. */
+      basis: z.enum(["unit", "army", "type"]).default("type"),
+      /** The evidence, in a sentence. Shown when you hover the unit. */
+      record: z.string().optional(),
+    })
+    .optional(),
 });
+
+/** Troop types for historical battles (data/troops.json): a regiment without its name and numbers. */
+export const TroopsSchema = z.record(slug, RegimentBase.omit({ name: true, count: true }));
 
 export const RegimentSchema = RegimentBase.superRefine((r, ctx) => {
   if (r.type === "line" && r.ranged?.weapon !== "musket" && r.ranged?.weapon !== "rifle")
@@ -126,16 +149,56 @@ export const StyleSchema = z.object({
   /** Real methods, each with the battle it comes from. */
   tactics: z.array(z.string().min(1)).min(1),
   /** The built-in plan closest to his way of fighting (see src/sim/doctrine.ts). */
-  signature: z.enum(["hammer", "reserves", "envelop", "feint", "turn-flank", "defend", "sledgehammer"]),
+  signature: z.enum(SIGNATURES),
   /** Short thoughts in his voice for the war council screen. */
   musings: z.array(z.string().min(1).max(90)).default([]),
   sources: z.array(z.string()).min(1),
 });
 
-export const ArmySchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/, "id must be lowercase-with-dashes"),
+/**
+ * A general's habits: how he bends his usual plan (style.signature). These are what training tunes.
+ * Anything left out stays exactly as the usual plan has it. See src/sim/habits.ts for what each one does.
+ */
+export const HabitsSchema = z
+  .object({
+    /** Replaces style.signature as the starting plan. */
+    plan: z.enum(SIGNATURES),
+    /** Which end of his own line strikes the main blow. */
+    strike: z.enum(["left", "right"]),
+    /** Below 40 he lets the enemy come to him, above 60 he goes in at once. */
+    boldness: stat,
+    /** How far the end that isn't striking hangs back. */
+    refuse: stat,
+    /** Share of the foot kept behind the line: 100 = half of it. */
+    reserve: stat,
+    /** How long the striking troops wait: 0 = go in at once, 100 = only when the enemy is already breaking. */
+    patience: stat,
+    /** Share of the cavalry massed on the striking side: 50 = split evenly, 100 = all of it. */
+    horse: stat,
+    /** How far out the wings stand and ride: 50 = as usual. */
+    reach: stat,
+  })
+  .partial();
+
+export const GeneralSchema = z.object({
+  id: slug,
   name: z.string().min(1),
-  general: z.object({ name: z.string().min(1), leadership: stat, tactics: stat, style: StyleSchema.optional() }),
+  leadership: stat,
+  tactics: stat,
+  style: StyleSchema.optional(),
+  /** Learned from his real battles (History Lab). Used whenever no AI plan is available, and told to the AI general. */
+  habits: HabitsSchema.optional(),
+  /** Standing advice the AI general reads before planning. Written by the AI coach or by hand. */
+  lessons: z.array(z.string().min(1).max(240)).max(8).optional(),
+  /** When and on what the habits were learned. */
+  training: z.object({ battles: z.array(z.string()), before: z.number(), after: z.number(), unseenBefore: z.number().nullable(), unseenAfter: z.number().nullable() }).optional(),
+});
+
+/** An army file names its general by id. The loader puts the two together. */
+export const ArmyFileSchema = z.object({
+  id: slug,
+  name: z.string().min(1),
+  general: slug,
   era: z.string().min(1),
   regiments: z.array(RegimentSchema).min(1),
   confidence,
@@ -148,5 +211,10 @@ export type Warrior = z.infer<typeof WarriorSchema>;
 export type Firearm = z.infer<typeof FirearmSchema>;
 export type Regiment = z.infer<typeof RegimentSchema>;
 export type FormationStats = NonNullable<Regiment["formation"]>;
-export type Army = z.infer<typeof ArmySchema>;
+export type CombatStats = Pick<NonNullable<Regiment["combat"]>, "stamina" | "aggression" | "relief" | "grit">;
+export type General = z.infer<typeof GeneralSchema>;
+export type Habits = z.infer<typeof HabitsSchema>;
+export type ArmyFile = z.infer<typeof ArmyFileSchema>;
+/** An army with its general in place: what the sim and the screens work with. */
+export type Army = Omit<ArmyFile, "general"> & { general: General };
 export type Style = z.infer<typeof StyleSchema>;

@@ -44,6 +44,8 @@ export const PlanSchema = z.object({
   name: text(50),
   idea: text(260),
   posture: z.enum(["attack", "defend"]),
+  /** How long he fights on when it goes badly (see retreat.ts). */
+  stand: z.enum(["careful", "normal", "stubborn"]).optional().nullable().catch(null),
   orders: z.array(OrderSchema).min(1),
 });
 export type Step = z.infer<typeof StepSchema>;

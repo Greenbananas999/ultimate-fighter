@@ -1,15 +1,13 @@
 // Compare battles with and without the generals' built-in plans.
 // Usage: npx tsx scripts/plans.ts [runs] [field: plain|hill|river|woods|mixed|random] [part/parts]
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { ArmySchema, type Army } from "../src/data/schemas";
 import { planned, runBattles } from "../src/sim/battleBatch";
 import type { FieldChoice } from "../src/sim/field";
 
+import { roster } from "./data";
+
 const runs = Number(process.argv[2] ?? 20), choice = (process.argv[3] ?? "plain") as FieldChoice;
 const [part, parts] = (process.argv[4] ?? "1/1").split("/").map(Number);
-const dir = join(import.meta.dirname, "..", "data", "armies");
-const armies: Army[] = readdirSync(dir).map((f) => ArmySchema.parse(JSON.parse(readFileSync(join(dir, f), "utf8"))));
+const armies = roster.armies;
 let n = 0;
 for (let i = 0; i < armies.length; i++)
   for (let j = i + 1; j < armies.length; j++) {

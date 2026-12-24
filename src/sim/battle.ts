@@ -3,19 +3,27 @@
  * Pure and deterministic: same armies + seed => same battle.
  * The 3D view only replays the snapshots; it never decides anything.
  */
-import type { Army, Firearm, FormationStats, Regiment } from "../data/schemas";
+import type { Army, CombatStats, Firearm, FormationStats, Regiment } from "../data/schemas";
 import * as B from "./balance";
-import { Command, obey } from "./command";
-import { meleeGround, missileGround, PLAIN, speedOn, type Field } from "./field";
+import { Command, obey, type Ride } from "./command";
+import { meleeGround, missileGround, PLAIN, speedOn, wallBefore, wallUnder, type Field } from "./field";
 import { formationFor } from "./formation";
 import { actLine, gunLoss, isSquare, lineAngle, reload, smokeAfter } from "./line";
-import { angleDiff, approach, breakReform, dressing, isFoot, isPressed, isStanding, keepApart, marchTo, nearestFront, pushAndGive, stepReform, touches, turnTo, wayPast, type Reform } from "./march";
+import { advanceTo, angleDiff, approach, breakReform, dressing, isFoot, isPressed, isStanding, keepApart, marchTo, nearestFront, pushAndGive, stepReform, touches, turnTo, wayPast, type Reform } from "./march";
 import type { BattlePlan, RegStep } from "./plan";
+import { Pursuit, type Wild } from "./pursuit";
+import { tryRally } from "./rally";
+import { Resolve } from "./retreat";
+import { Fallen, moraleCeiling, Rhythm, rush, tire, vigour, type Passage } from "./rhythm";
 import { between, makeRng, type Rng } from "./rng";
+import { Sight } from "./sight";
+import { Staff } from "./staff";
+import { ammoLeft, saving, Supply } from "./supply";
+import { conditions, nightfall } from "./weather";
 
 export type Side = 0 | 1;
-export type RegState = "idle" | "moving" | "charging" | "engaged" | "shooting" | "routing" | "destroyed" | "fled" | "square";
-export const STATE_CODES: RegState[] = ["idle", "moving", "charging", "engaged", "shooting", "routing", "destroyed", "fled", "square"];
+export type RegState = "idle" | "moving" | "charging" | "engaged" | "shooting" | "routing" | "destroyed" | "fled" | "square" | "withdrawing" | "withdrawn" | "rallying" | "looting";
+export const STATE_CODES: RegState[] = ["idle", "moving", "charging", "engaged", "shooting", "routing", "destroyed", "fled", "square", "withdrawing", "withdrawn", "rallying", "looting"];
 
 /** Fixed info about each regiment on the field (index = position in snapshot arrays). */
 export interface RegimentInfo {
@@ -30,6 +38,8 @@ export interface RegimentInfo {
   speed: number;
   /** How it moves as a body: turning, flexibility, cohesion. */
   formation: FormationStats;
+  /** How it stands up to a long fight. */
+  combat: CombatStats;
   width: number;
   depth: number;
   /** Men who can fight at once (the front ranks). */
@@ -38,11 +48,11 @@ export interface RegimentInfo {
 }
 
 /** Numbers stored per regiment per snapshot, in this order. */
-export const SNAP_FIELDS = 11; // x, z, facing, alive, morale, stateCode, targetIndex, volleysFired, reformDone (0 = not changing front), reformTurn, disorder
+export const SNAP_FIELDS = 15; // x, z, facing, alive, morale, stateCode, targetIndex, volleysFired, reformDone (0 = not changing front), reformTurn, disorder, tired, phase (0 = not face to face, 1 = clashing, 2 = catching breath), dead, ammo (share of a full load left)
 export interface BattleEvent {
   t: number;
   side: Side;
-  kind: "charge" | "contact" | "flank" | "rout" | "destroyed" | "general" | "volley" | "fire" | "bayonet" | "square" | "order";
+  kind: "charge" | "contact" | "flank" | "rout" | "destroyed" | "general" | "volley" | "fire" | "bayonet" | "square" | "order" | "lull" | "relief" | "retreat" | "night" | "rally" | "chase" | "loot" | "supply" | "ambush";
   text: string;
 }
 
@@ -52,18 +62,40 @@ export interface BattleSetup {
   plans?: [BattlePlan | undefined, BattlePlan | undefined];
 }
 
+/**
+ * How it ended: one side broke, one side marched away in good order, both did, or night fell.
+ * With "withdrew" there may still be no winner, if the army that left had not been beaten.
+ */
+export type Ending = "broken" | "withdrew" | "both left" | "nightfall" | "time";
+
 export interface BattleResult {
   seed: number;
   winner: Side | null;
+  ending: Ending;
+  /** The side that marched off the field, if one did. */
+  left: Side | null;
+  /** Messengers sent, for the 3D view. */
+  rides: Ride[];
+  /** Regiments that ran and came back. */
+  rallied: [number, number];
+  /** Whose camp was plundered. */
+  looted: [boolean, boolean];
+  /** Men who collapsed from the heat. */
+  heat: [number, number];
   duration: number;
   regiments: RegimentInfo[];
   /** One Float32Array per tick: SNAP_FIELDS numbers for each regiment. */
   snapshots: Float32Array[];
   events: BattleEvent[];
+  /** Killed, wounded or taken. */
   casualties: [number, number];
+  /** How many of those are dead or dying. */
+  dead: [number, number];
   starting: [number, number];
   routed: [number, number];
   generalFell: [boolean, boolean];
+  /** Seconds each regiment was attacked from the side or behind, as "attacker>victim" by regiment index. */
+  turned: Map<string, number>;
 }
 
 export interface Reg {
@@ -87,10 +119,28 @@ export interface Reg {
   reform: Reform | null;
   /** 0 = neat ranks, 1 = a crowd. */
   disorder: number;
+  combat: CombatStats;
+  /** 0 = fresh, 1 = spent. */
+  tired: number;
+  dead: number;
+  /** Today's form: 1 = as usual, 1.1 = fighting 10% better. */
+  today: number;
+  /** Set while swapping places with another regiment. */
+  passage: Passage | null;
+  /** Just been relieved: stays behind the line until it has its wind back. */
+  resting: boolean;
+  engagedAt: number;
+  /** Horsemen pulling out of a charge that didn't break through: index of the enemy, or -1. */
+  breakOff: number;
+  rallyUntil: number;
   /** Current gait: 1 = marching speed, CHARGE_SPEED = flat out. */
   pace: number;
   /** Did it march this step? (A unit that stops has to step off again from slow.) */
   marched: boolean;
+  /** Standing its ground, so a wall in front shelters it. Attackers who come up to the wall get nothing from it. */
+  posted: boolean;
+  /** Told to hold a wall, and lined up on it: the line stays put and shoots at an angle instead of swinging round. */
+  lined: boolean;
   /** Seconds since it last marched. */
   still: number;
   /** An enemy is close: no splitting up to change front. */
@@ -100,6 +150,8 @@ export interface Reg {
   /** Speed right now, after the ground has had its say (info.speed is the normal one). */
   speed: number;
   lastLogged: number;
+  /** The last charge the battle log mentioned, so it isn't repeated every time they start another rush. */
+  toldCharge: { target: number; t: number };
   // ── Gunpowder troops only (see line.ts) ──
   drill: number;
   volleys: number;
@@ -111,13 +163,29 @@ export interface Reg {
   squareAt: number;
   /** Index of the enemy being charged with the bayonet, or -1. */
   bayonet: number;
+  // ── Leaving, running and coming back (see retreat.ts, rally.ts, pursuit.ts) ──
+  /** The army is withdrawing: make for the rear. */
+  away: boolean;
+  brokeAt: number;
+  brokeX: number;
+  brokeZ: number;
+  /** Times it has been rallied. */
+  rallies: number;
+  /** While rallying: when the ranks are formed again. */
+  formedAt: number;
+  /** Chasing or plundering on its own account. */
+  wild: Wild | null;
+  /** When the ammunition it sent for arrives, or -1. */
+  wagonAt: number;
+  /** Its gun flashes give it away until this time. */
+  flashUntil: number;
   /** The step of the general's plan being carried out, if any. */
   order: RegStep | null;
 }
 
 export const dist = (a: Reg, b: Reg) => Math.hypot(a.x - b.x, a.z - b.z);
-export const active = (r: Reg) => r.state !== "routing" && r.state !== "destroyed" && r.state !== "fled";
-const onField = (r: Reg) => r.state !== "destroyed" && r.state !== "fled";
+export const active = (r: Reg) => r.state !== "routing" && onField(r);
+const onField = (r: Reg) => r.state !== "destroyed" && r.state !== "fled" && r.state !== "withdrawn";
 /** Troops that stand off and shoot. Horse archers (cavalry with 10+ volleys) count while their arrows last. */
 export const isRanged = (r: Reg) =>
   r.data.type === "archer" || r.data.type === "skirmisher" || r.data.type === "artillery" ||
@@ -137,9 +205,10 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
   const regs = army.regiments.map((data, k): Reg => {
     const f = formationFor(data);
     const form = data.formation ?? B.FORMATION_DEFAULTS[data.type];
+    const combat = data.combat ?? B.COMBAT_DEFAULTS[data.type];
     return {
       i: startIndex + k,
-      info: { side, name: data.name, type: data.type, weapon: data.ranged?.weapon, start: data.count, startMorale: data.morale, speed: B.regimentSpeed(data.type, data.speed), formation: form, width: f.width, depth: f.depth, frontage: f.cols * B.MEN_PER_CAPSULE * B.FIGHTING_RANKS, isGeneral: k === general },
+      info: { side, name: data.name, type: data.type, weapon: data.ranged?.weapon, start: data.count, startMorale: data.morale, speed: B.regimentSpeed(data.type, data.speed), formation: form, combat, width: f.width, depth: f.depth, frontage: f.cols * B.MEN_PER_CAPSULE * B.FIGHTING_RANKS, isGeneral: k === general },
       data,
       x: 0,
       z: baseZ,
@@ -155,12 +224,24 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
       form,
       reform: null,
       disorder: 0,
+      combat,
+      tired: 0,
+      dead: 0,
+      today: 1,
+      passage: null,
+      resting: false,
+      engagedAt: -1,
+      breakOff: -1,
+      rallyUntil: 0,
       pace: 0.5,
       marched: false,
+      posted: true,
+      lined: false,
       still: 0,
       ridingOff: false,
       pressed: false,
       lastLogged: -1,
+      toldCharge: { target: -1, t: 0 },
       speed: B.regimentSpeed(data.type, data.speed),
       drill: data.drill ?? B.DEFAULT_DRILL,
       volleys: 0,
@@ -169,6 +250,15 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
       squareAt: -1,
       bayonet: -1,
       order: null,
+      away: false,
+      brokeAt: -1,
+      brokeX: 0,
+      brokeZ: 0,
+      rallies: 0,
+      formedAt: 0,
+      wild: null,
+      wagonAt: -1,
+      flashUntil: 0,
     };
   });
   const gap = 10;
@@ -211,6 +301,9 @@ export function attackAngle(attacker: Reg, defender: Reg): "front" | "flank" | "
   if (defender.data.type === "line") return lineAngle(attacker, defender);
   const vx = attacker.x - defender.x;
   const vz = attacker.z - defender.z;
+  // Two lines meeting face to face are front to front even when they only overlap at one end.
+  const ahead = vx * Math.sin(defender.facing) + vz * Math.cos(defender.facing);
+  if (isFoot(attacker) && ahead > defender.info.depth / 2 && Math.cos(attacker.facing - defender.facing) < -0.7) return "front";
   const len = Math.hypot(vx, vz) || 1;
   const cos = (vx * Math.sin(defender.facing) + vz * Math.cos(defender.facing)) / len;
   return cos > 0.5 ? "front" : cos > -0.4 ? "flank" : "rear";
@@ -220,7 +313,7 @@ export function attackAngle(attacker: Reg, defender: Reg): "front" | "flank" | "
 export function aim(r: Reg, target: Reg, dt: number): boolean {
   const way = Math.atan2(target.x - r.x, target.z - r.z);
   turnTo(r, way, dt);
-  return Math.abs(angleDiff(way, r.facing)) < B.FIRING_ARC;
+  return Math.abs(angleDiff(way, r.facing)) < (r.lined ? B.WALL_OBLIQUE : B.FIRING_ARC);
 }
 
 /** How attractive is an enemy as a target? Lower is better. */
@@ -277,7 +370,9 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
   const events: BattleEvent[] = [];
   const snapshots: Float32Array[] = [];
   const generalFell: [boolean, boolean] = [false, false];
+  const turned = new Map<string, number>();
   const routedCount: [number, number] = [0, 0];
+  const rallied: [number, number] = [0, 0];
   const log = (t: number, side: Side, kind: BattleEvent["kind"], text: string) => record && events.push({ t, side, kind, text });
   const enemiesOf = (r: Reg) => regs.filter((o) => o.info.side !== r.info.side && onField(o));
   const dt = B.BATTLE_TICK;
@@ -286,7 +381,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
     if (!record) return;
     const s = new Float32Array(regs.length * B_SNAP);
     regs.forEach((r, k) => {
-      s.set([r.x, r.z, r.facing, r.alive, r.morale, STATE_CODES.indexOf(r.state), r.target, r.volleys, r.reform?.done ?? 0, r.reform?.turn ?? 0, r.disorder], k * B_SNAP);
+      s.set([r.x, r.z, r.facing, r.alive, r.morale, STATE_CODES.indexOf(r.state), r.target, r.volleys, r.reform?.done ?? 0, r.reform?.turn ?? 0, r.disorder, r.tired, rhythm.phase(r), r.dead, ammoLeft(r)], k * B_SNAP);
     });
     snapshots.push(s);
   };
@@ -294,18 +389,41 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
   const loseGeneral = (side: Side, t: number, how: string) => {
     if (generalFell[side]) return;
     generalFell[side] = true;
+    command.loseGeneral(side);
     log(t, side, "general", `${armies[side].general.name} ${how}! The whole army wavers.`);
     for (const r of regs) if (r.info.side === side && active(r)) r.morale -= B.GENERAL_LOST_MORALE;
   };
 
-  const command = new Command(armies, setup.plans ?? [], regs, log);
+  const plans = setup.plans ?? [];
+  const sight = new Sight(regs, field);
+  const command = new Command(armies, plans, regs, field, sight, log);
+  const supply = new Supply(regs, log);
+  const pursuit = new Pursuit(armies, regs, supply, rng, log);
+  const resolve = new Resolve(armies, plans, regs, rng, log);
+  const staff = new Staff(armies, regs, command, sight, rng);
+  const dark = nightfall(field.sky);
+  const heat: [number, number] = [0, 0];
+  let ending: Ending = "time";
+
+  const mood = [between(rng, -B.ARMY_DAY, B.ARMY_DAY), between(rng, -B.ARMY_DAY, B.ARMY_DAY)];
+  for (const r of regs) {
+    r.today = 1 + mood[r.info.side] + between(rng, -B.REGIMENT_DAY, B.REGIMENT_DAY);
+    r.morale = r.info.startMorale = Math.min(100, r.morale + (r.today - 1) * 10 * B.DAY_MORALE);
+  }
+  const rhythm = new Rhythm(regs, rng, log, (r) => command.release(r));
+  const fallen = new Fallen();
 
   let t = 0;
   let winner: Side | null = null;
+  /** When the losing army gave up, or -1. */
+  let lostAt = -1;
+  const startMen = armies.map((a) => a.regiments.reduce((n, r) => n + r.count, 0));
   snap();
 
   while (t < B.BATTLE_MAX_SECONDS) {
     t = Math.round((t + dt) * 100) / 100;
+    const now = conditions(field.sky, t);
+    sight.update(t, now.sight);
 
     // ── 1. Contacts (who is touching whom) ──
     const contacts = new Map<Reg, Reg[]>();
@@ -314,29 +432,51 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       for (let b = a + 1; b < regs.length; b++) {
         const ra = regs[a], rb = regs[b];
         if (ra.info.side === rb.info.side || !onField(ra) || !onField(rb)) continue;
-        if (touches(ra, rb)) {
+        if (ra.breakOff === rb.i || rb.breakOff === ra.i) continue;
+        if (touches(ra, rb) || rhythm.stillLocked(ra, rb)) {
           contacts.get(ra)!.push(rb);
           contacts.get(rb)!.push(ra);
         }
       }
 
+    rhythm.update(contacts, t, dt);
+
     // ── 2. Decide and move ──
+    if (lostAt < 0) resolve.update(t);
+    staff.update(t, generalFell, resolve.leaving);
     command.update(t, dt);
     for (const r of regs) {
       if (!onField(r)) continue;
       const touching = contacts.get(r)!;
-      r.speed = r.info.speed * speedOn(field, r);
+      tire(r, rhythm.phase(r), dt, now.tire);
+      if (field.sky?.weather === "heat" && r.tired > B.HEAT_COLLAPSE_TIRED && active(r)) {
+        const down = r.alive * B.HEAT_COLLAPSE * dt;
+        heat[r.info.side] += down;
+        applyLoss(r, down, "heat", 0);
+      }
+      supply.update(r, t);
+      const bodies = fallen.under(r);
+      r.speed = r.info.speed * speedOn(field, r) * now.speed(r.data.type) * (1 - B.BODIES_SLOW * bodies);
+      if (r.marched) r.disorder = Math.min(1, r.disorder + bodies * B.BODIES_DISORDER * (1.2 - r.form.cohesion / 100) * dt);
+      if (r.marched && wallUnder(field, r)) r.disorder = Math.min(1, r.disorder + B.WALL_DISORDER * dt);
       r.order = command.order(r);
+      r.lined = r.state !== "engaged" && command.onWall(r);
       r.smoke = Math.max(0, r.smoke - B.SMOKE_CLEARS * dt);
       r.volleyCooldown = Math.max(0, r.volleyCooldown - dt);
       r.chargeTimer = Math.max(0, r.chargeTimer - dt);
       r.disorder = Math.max(0, r.disorder - B.reorderRate(r.form.cohesion) * dt);
       r.still = r.marched ? 0 : r.still + dt;
       if (!r.marched) r.pace = 0.5;
+      if (r.state !== "engaged") r.posted = r.still > B.WALL_SETTLE;
       r.marched = false;
 
       if (r.state === "routing") {
         r.reform = null;
+        if (lostAt < 0 && !r.away && tryRally(r, regs, generalFell[r.info.side] ? 30 : armies[r.info.side].general.leadership, t, dt, rng, log)) {
+          command.release(r);
+          rallied[r.info.side]++;
+          continue;
+        }
         // Run directly away from the nearest enemy.
         const foes = enemiesOf(r).filter(active);
         const near = foes.sort((p, q) => dist(r, p) - dist(r, q))[0];
@@ -357,17 +497,50 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         continue;
       }
 
+      if (r.passage) continue; // busy swapping places (see rhythm.ts)
+      if (r.breakOff >= 0) {
+        const foe = regs[r.breakOff];
+        r.state = "moving";
+        if (active(foe) && dist(r, foe) - (r.info.depth + foe.info.depth) / 2 < B.BREAK_OFF_DISTANCE) {
+          if (r.away) resolve.march(r, dt);
+          else rideOff(r, foe);
+          continue;
+        }
+        r.breakOff = -1;
+        if (!r.away) r.rallyUntil = t + B.RALLY_SECONDS;
+      }
+
       if (touching.length) {
+        r.resting = false;
         if (r.reform) breakReform(r);
         if (r.state !== "engaged") {
+          r.engagedAt = t;
           const main = touching.sort((p, q) => dist(r, p) - dist(r, q))[0];
+          r.wild = null;
+          if (active(main) && !sight.knewOf(r, main, t)) {
+            r.morale -= B.AMBUSH_MORALE * B.shakenBy(r.combat.grit);
+            r.disorder = Math.max(r.disorder, 0.5);
+            log(t, main.info.side, "ambush", `${main.info.name} take ${r.info.name} by surprise!`);
+          }
           r.target = main.i;
-          if (r.state === "charging") r.chargeTimer = B.CHARGE_BONUS_SECONDS;
+          if (r.state === "charging" && !wallBefore(field, r, main)) r.chargeTimer = B.CHARGE_BONUS_SECONDS;
           if (main.i !== r.lastLogged) {
             r.lastLogged = main.i;
             log(t, r.info.side, "contact", `${r.info.name} ${r.state === "charging" ? "CRASH INTO" : "engage"} ${main.info.name}.`);
           }
           r.state = "engaged";
+        }
+        // Leaving: wait for a lull, then turn and go. It costs nerve and order.
+        if (r.away && touching.length === 1 && active(touching[0]) && resolve.maySlip(r, t, rhythm.phase(r))) {
+          r.breakOff = touching[0].i;
+          r.morale -= (isFormedFoot(r) ? B.SLIP_MORALE_MELEE : B.SLIP_MORALE) * B.shakenBy(r.combat.grit);
+          r.disorder = Math.max(r.disorder, B.SLIP_DISORDER);
+          continue;
+        }
+        // Horses won't stand and trade blows with a line of foot: if the shock didn't break it, get out and come again.
+        if (r.data.type === "cavalry" && t - r.engagedAt > B.BREAK_OFF_SECONDS && touching.every((f) => active(f) && isFormedFoot(f) && attackAngle(r, f) === "front")) {
+          r.breakOff = touching[0].i;
+          continue;
         }
         // Square up to a single opponent. With enemies on two sides there is no turning to face them all.
         if (touching.length === 1 && r.squareAt < 0) {
@@ -377,19 +550,49 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         continue;
       }
 
+      if (r.away) {
+        r.wild = r.reform = null;
+        r.bayonet = r.squareAt = -1;
+        resolve.march(r, dt);
+        continue;
+      }
+      if (r.wild && pursuit.run(r, t, dt)) continue;
+      if (r.state === "rallying") {
+        if (t < r.formedAt) continue;
+        r.state = "idle";
+      }
+
       if (r.reform) {
         r.state = "moving"; // busy changing front: nobody shoots or charges until the line is formed
         stepReform(r, dt);
         continue;
       }
 
-      const foes = enemiesOf(r).filter((f) => f.state !== "fled");
+      const all = enemiesOf(r);
+      // An enemy marching off is left to the horsemen once he is out of reach.
+      const foes = all.filter((f) => (f.state === "routing" || sight.known(r, f)) && !(f.away && !(r.data.type === "cavalry" && !isRanged(r)) && dist(r, f) - (r.info.depth + f.info.depth) / 2 > B.LET_GO));
       if (!foes.length) {
+        // Nobody in sight. Carry on with the plan, or go and look where they were last seen.
+        r.pressed = false;
+        if (r.order && obey(r, r.order, command.post(r), [], regs, dt)) continue;
+        const spot = r.order && r.order.do !== "attack" ? null : sight.lastPlace(r, all.filter((f) => !f.away));
         r.state = "idle";
+        if (!spot || isRanged(r) && isGun(r) || r.resting || t < r.rallyUntil) continue;
+        r.target = -1;
+        if (advanceTo(r, isFormedFoot(r) ? r.x + Math.max(-60, Math.min(60, spot.x - r.x)) : spot.x, spot.z, regs.filter((f) => f.info.side === r.info.side && active(f)), dt)) r.state = "moving";
         continue;
       }
       r.pressed = isPressed(r, foes);
       const nearest = [...foes].sort((p, q) => dist(r, p) - dist(r, q))[0];
+      const closest = dist(r, nearest) - (r.info.depth + nearest.info.depth) / 2;
+
+      // Out of the line for a rest, or rallying after a charge.
+      if (r.resting && (r.tired < B.RESTED || !regs.some((f) => f !== r && f.info.side === r.info.side && active(f)))) r.resting = false;
+      if ((r.resting || t < r.rallyUntil) && !(active(nearest) && closest < B.COUNTER_CHARGE)) {
+        r.state = "idle";
+        continue;
+      }
+      if (r.data.type === "line" && r.state === "shooting" && rhythm.wantsRelief(r) && rhythm.relieve(r, t, null)) continue;
 
       if (r.order && obey(r, r.order, command.post(r), foes.filter(active), regs, dt)) continue;
       const holding = r.order !== null && r.order.do !== "attack";
@@ -486,7 +689,10 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       }
       const lined = Math.abs(angleDiff(Math.atan2(next.x - r.x, next.z - r.z), r.facing)) < 0.7;
       const charging = d < B.chargeDistance(r.data.type) && lined;
-      if (charging && r.state !== "charging" && target.i !== r.lastLogged) log(t, r.info.side, "charge", `${r.info.name} CHARGE ${target.info.name}!`);
+      if (charging && r.state !== "charging" && target.i !== r.lastLogged && (target.i !== r.toldCharge.target || t - r.toldCharge.t > 60)) {
+        r.toldCharge = { target: target.i, t };
+        log(t, r.info.side, "charge", `${r.info.name} CHARGE ${target.info.name}!`);
+      }
       r.state = charging ? "charging" : "moving";
       const pace = charging ? B.CHARGE_SPEED : isFormedFoot(r) ? dressing(r, friends) : 1;
       marchTo(r, next.x, next.z, dt, pace);
@@ -503,30 +709,36 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       const routing = r.state === "routing";
       for (const foe of touching) {
         const angle = attackAngle(r, foe);
-        let power = r.data.attack * (1 - B.DISORDER_COST * r.disorder) * B.MATCHUP[r.data.type][foe.data.type] * B.tacticsBonus(armies[r.info.side].general.tactics);
-        if (r.chargeTimer > 0) power *= 1 + (r.data.charge / 100) * B.CHARGE_POWER * (r.chargeTimer / B.CHARGE_BONUS_SECONDS);
+        let power = r.data.attack * r.today * vigour(r) * rush(r) * (1 - B.DISORDER_COST * r.disorder) * B.MATCHUP[r.data.type][foe.data.type] * B.tacticsBonus(armies[r.info.side].general.tactics);
+        if (r.chargeTimer > 0) power *= 1 + (r.data.charge / 100) * B.CHARGE_POWER * now.charge * (r.chargeTimer / B.CHARGE_BONUS_SECONDS);
         if (angle === "flank") power *= B.FLANK_DAMAGE;
         if (angle === "rear") power *= B.REAR_DAMAGE;
         if (routing) power *= B.ROUTING_DEFENSE;
         if (isSquare(foe, t) && r.data.type === "cavalry") power *= B.SQUARE_VS_CAVALRY;
         power *= meleeGround(field, r, foe);
-        const defence = foe.data.defense * (1 - B.DISORDER_COST * foe.disorder) * (foe.state === "routing" ? B.ROUTING_DEFENSE : 1);
-        const killed = fighters * B.KILL_RATE * dt * (power / (power + defence)) * between(rng, 0.8, 1.2);
+        const defence = foe.data.defense * foe.today * vigour(foe) * (1 - B.DISORDER_COST * foe.disorder) * (foe.state === "routing" ? B.ROUTING_DEFENSE : 1);
+        const heat = rhythm.heat(r, foe);
+        const killed = fighters * B.KILL_RATE * heat * (foe.state === "routing" ? B.PURSUIT_KILLING : 1) * dt * (power / (power + defence)) * between(rng, 0.8, 1.2);
         losses.set(foe, (losses.get(foe) ?? 0) + killed);
         dealt.set(r, (dealt.get(r) ?? 0) + killed);
+        rhythm.score(r, foe, killed);
         if (foe.state !== "routing") {
-          if (angle === "flank") foe.morale -= B.FLANK_MORALE_PER_SEC * dt;
-          if (angle === "rear") foe.morale -= B.REAR_MORALE_PER_SEC * dt;
+          if (angle !== "front") turned.set(`${r.i}>${foe.i}`, (turned.get(`${r.i}>${foe.i}`) ?? 0) + dt);
+          if (angle === "flank") foe.morale -= B.FLANK_MORALE_PER_SEC * B.shakenBy(foe.combat.grit) * dt;
+          if (angle === "rear") foe.morale -= B.REAR_MORALE_PER_SEC * B.shakenBy(foe.combat.grit) * dt;
         }
       }
     }
     for (const [r, l] of losses) {
-      applyLoss(r, l);
-      if (l > (dealt.get(r) ?? 0)) r.morale -= B.LOSING_MORALE_PER_SEC * dt;
+      applyLoss(r, l, r.state === "routing" ? "pursuit" : "melee");
+      if (r.state === "engaged" && rhythm.phase(r) !== 2) {
+        const steel = contacts.get(r)!.some((f) => f.data.type === "line" || r.data.type === "line");
+        r.morale -= B.STRAIN_PER_SEC * (1 + r.tired) * (steel ? B.BAYONET_STRAIN : 1) * B.shakenBy(r.combat.grit) * dt;
+      }
     }
     for (const r of regs) {
       const foe = r.target >= 0 ? regs[r.target] : null;
-      if (r.state !== "engaged" || !foe || foe.state !== "engaged" || (foe.target === r.i && foe.i < r.i)) continue;
+      if (r.state !== "engaged" || !foe || foe.state !== "engaged" || (foe.target === r.i && foe.i < r.i) || rhythm.heat(r, foe) < 1) continue;
       if ((t + r.i * 1.7) % B.PUSH_EVERY < B.PUSH_SECONDS) pushAndGive(r, foe, dealt.get(r) ?? 0, losses.get(r) ?? 0, dt);
     }
     keepApart(regs, dt);
@@ -542,7 +754,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       else
         for (const r of regs)
           if (r.info.side === side && active(r) && t >= r.underFireUntil && dist(r, gen) < B.GENERAL_AURA)
-            r.morale = Math.min(r.info.startMorale + 5, r.morale + B.GENERAL_RALLY_PER_SEC * leadership * dt);
+            r.morale = Math.max(r.morale, Math.min(moraleCeiling(r), r.morale + B.GENERAL_RALLY_PER_SEC * (r.state === "engaged" ? B.RALLY_IN_MELEE : 1) * leadership * dt));
     }
 
     // ── 5. Routs and destruction ──
@@ -556,45 +768,102 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       }
       if (active(r) && r.morale <= B.ROUT_MORALE) {
         r.state = "routing";
-        routedCount[r.info.side]++;
+        r.brokeAt = t;
+        r.brokeX = r.x;
+        r.brokeZ = r.z;
+        r.wild = null;
+        r.breakOff = -1;
+        if (r.rallies === 0) routedCount[r.info.side]++;
+        for (const f of contacts.get(r)!) if (f.info.side !== r.info.side) pursuit.tempt(f, r, t);
         log(t, r.info.side, "rout", `${r.info.name} BREAK AND RUN!`);
-        for (const o of regs) if (o !== r && o.info.side === r.info.side && active(o) && dist(o, r) < B.NEARBY_ROUT_DISTANCE) o.morale -= B.NEARBY_ROUT_MORALE;
+        for (const o of regs) if (o !== r && o.info.side === r.info.side && active(o) && dist(o, r) < B.NEARBY_ROUT_DISTANCE) o.morale -= B.NEARBY_ROUT_MORALE * B.shakenBy(o.combat.grit) * (r.data.type === "skirmisher" || r.data.type === "archer" ? B.LIGHT_ROUT_SHARE : 1);
       }
     }
 
     snap();
 
     // ── 6. Victory ──
-    const standing = [0, 1].map((s) => regs.some((r) => r.info.side === s && active(r)));
-    if (!standing[0] || !standing[1]) {
-      winner = standing[0] ? 0 : standing[1] ? 1 : null;
-      break;
+    // Nobody fights to the last regiment: once most of an army has gone, the rest give up the field.
+    const share = [0, 1].map((s) => regs.reduce((n, r) => n + (r.info.side === s && active(r) ? r.alive : 0), 0) / startMen[s]);
+    for (const s of [0, 1] as Side[]) {
+      if (lostAt >= 0 || share[s] === 0 || resolve.leaving[s] || share[s] > B.COLLAPSE_SHARE || share[1 - s] < share[s] * B.COLLAPSE_EDGE) continue;
+      log(t, s, "rout", `${armies[s].general.name}'s army has had enough. The rest leave the field!`);
+      for (const r of regs) if (r.info.side === s && active(r)) {
+        r.state = "routing";
+        r.wild = null;
+        routedCount[s]++;
+      }
+      share[s] = 0;
     }
+    if (lostAt < 0 && (share[0] === 0 || share[1] === 0)) {
+      lostAt = t;
+      winner = share[0] > 0 ? 0 : share[1] > 0 ? 1 : null;
+      const s = share[0] === 0 ? 0 : 1;
+      // Did they run, or did most of them march off together?
+      ending = resolve.leaving[s] && walkedOff(s) ? "withdrew" : "broken";
+    }
+    if (lostAt < 0) {
+      if (resolve.leaving[0] || resolve.leaving[1]) {
+        if (resolve.gotAway(t)) {
+          ending = resolve.leaving[0] && resolve.leaving[1] ? "both left" : "withdrew";
+          break;
+        }
+      }
+      if (t >= dark) {
+        ending = resolve.leaving[0] !== resolve.leaving[1] ? "withdrew" : "nightfall";
+        log(t, 0, "night", "Night falls, and the fighting dies away.");
+        break;
+      }
+    }
+    // The winners chase for a while. This is where a beaten army does most of its dying.
+    if (lostAt >= 0 && (t - lostAt >= B.CHASE_SECONDS || winner === null || ending === "withdrew" || !regs.some((r) => r.info.side !== winner && r.state === "routing"))) break;
   }
 
   const starting: [number, number] = [0, 0];
   const casualties: [number, number] = [0, 0];
+  const dead: [number, number] = [0, 0];
   const strength: [number, number] = [0, 0];
   for (const r of regs) {
     starting[r.info.side] += r.info.start;
     casualties[r.info.side] += r.info.start - r.alive;
+    dead[r.info.side] += r.dead;
     if (active(r)) strength[r.info.side] += r.alive;
   }
-  if (winner === null && t >= B.BATTLE_MAX_SECONDS) winner = strength[0] > strength[1] * 1.1 ? 0 : strength[1] > strength[0] * 1.1 ? 1 : null;
+  const left: Side | null = ending !== "withdrew" ? null : resolve.leaving[0] ? 0 : 1;
+  if (left !== null) {
+    // Holding the field counts as winning, unless the army that left had plainly not been beaten.
+    const lost = [0, 1].map((s) => casualties[s] / starting[s]);
+    const holder: Side = left ? 0 : 1;
+    winner = !resolve.beaten[left] && lost[left] < B.LIGHT_LOSSES && casualties[left] <= casualties[holder] * B.EVEN_LOSSES ? null : holder;
+  }
+  if (ending === "time" && winner === null && t >= B.BATTLE_MAX_SECONDS) winner = strength[0] > strength[1] * 1.1 ? 0 : strength[1] > strength[0] * 1.1 ? 1 : null;
 
   return {
     seed,
     winner,
+    ending,
+    left,
+    rides: command.rides,
+    rallied,
+    looted: pursuit.looted,
+    heat: heat.map(Math.round) as [number, number],
     duration: t,
     regiments: regs.map((r) => r.info),
     snapshots,
     events,
     casualties: casualties.map(Math.round) as [number, number],
+    dead: dead.map(Math.round) as [number, number],
     starting,
     routed: routedCount,
     generalFell,
+    turned,
   };
 
+  /** Of this army's regiments, did more march off than run? */
+  function walkedOff(s: number) {
+    const own = regs.filter((r) => r.info.side === s);
+    return own.filter((r) => r.state === "withdrawn").length >= own.filter((r) => r.state !== "withdrawn").length;
+  }
   /** Run or ride away from an enemy, bending along the edge of the field rather than off it. */
   function rideOff(r: Reg, foe: Reg) {
     const d = dist(r, foe) || 1;
@@ -618,27 +887,32 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
   }
   /** One volley of arrows, stones or javelins. */
   function looseVolley(r: Reg, target: Reg) {
-    r.volleyCooldown = B.VOLLEY_SECONDS;
+    r.volleyCooldown = B.VOLLEY_SECONDS * saving(r);
     r.ammo--;
     const falloff = 1 - 0.4 * Math.min(1, dist(r, target) / Math.max(1, r.data.ranged!.range));
     const defence = 1 - target.data.defense / 200;
-    applyLoss(target, Math.min(target.alive, r.alive * (r.data.ranged!.damage / 100) * B.RANGED_KILL_RATE * falloff * defence * missileGround(field, r, target) * between(rng, 0.7, 1.3)));
+    applyLoss(target, Math.min(target.alive, r.alive * (r.data.ranged!.damage / 100) * B.RANGED_KILL_RATE * falloff * defence * missileGround(field, r, target) * conditions(field.sky, t).shoot(undefined) * between(rng, 0.7, 1.3)), "missile");
   }
   /** One volley from a gunpowder regiment. */
   function fireGuns(r: Reg, target: Reg) {
-    const killed = Math.min(target.alive, gunLoss(r, target, t, rng) * missileGround(field, r, target));
+    const killed = Math.min(target.alive, gunLoss(r, target, t, rng) * missileGround(field, r, target) * conditions(field.sky, t).shoot(r.data.ranged!.weapon));
+    r.flashUntil = t + B.FLASH_SECONDS;
     if (r.volleys === 0) log(t, r.info.side, "fire", `${r.info.name} OPEN FIRE on ${target.info.name}.`);
     r.volleyCooldown = reload(r);
     r.volleys++;
     r.ammo--;
     r.smoke = smokeAfter(r);
     target.underFireUntil = t + B.UNDER_FIRE_SECONDS;
-    applyLoss(target, killed, B.GUNFIRE_MORALE * (knowsGuns[target.info.side] ? 1 : B.NEVER_SEEN_GUNS));
+    if (active(target) && attackAngle(r, target) !== "front") turned.set(`${r.i}>${target.i}`, (turned.get(`${r.i}>${target.i}`) ?? 0) + r.volleyCooldown);
+    applyLoss(target, killed, "gun", B.GUNFIRE_MORALE * (knowsGuns[target.info.side] ? 1 : B.NEVER_SEEN_GUNS));
   }
-  function applyLoss(r: Reg, killed: number, shock = 1) {
+  function applyLoss(r: Reg, killed: number, how: keyof typeof B.DEAD_SHARE, shock = 1) {
     const before = r.alive;
     r.alive = Math.max(0, r.alive - killed);
-    r.morale -= ((before - r.alive) / r.info.start) * 100 * B.CASUALTY_MORALE * shock;
+    r.morale -= ((before - r.alive) / r.info.start) * 100 * B.CASUALTY_MORALE * shock * B.shakenBy(r.combat.grit);
+    const dead = (before - r.alive) * B.DEAD_SHARE[how];
+    r.dead += dead;
+    fallen.add(r, dead);
   }
 }
 const B_SNAP = SNAP_FIELDS;

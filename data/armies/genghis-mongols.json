@@ -1,34 +1,7 @@
 {
   "id": "genghis-mongols",
   "name": "Genghis Khan's Mongol Army",
-  "general": {
-    "name": "Genghis Khan",
-    "leadership": 97,
-    "tactics": 98,
-    "style": {
-      "character": "Disciplined and unhurried. Spends arrows and distance before lives, and never fights the enemy's kind of battle.",
-      "tactics": [
-        "Several lines: light horse archers shoot in relays in front, heavy lancers wait behind.",
-        "Feigned retreat: ride away, let the pursuers string out, then turn on them with fresh troops.",
-        "Tulughma: wings sweep wide round both flanks to shoot from the sides and rear.",
-        "Heavy lancers charge only once the enemy is disordered or worn down by arrows.",
-        "Leaves an opening in the ring so the enemy runs instead of fighting to the death, then rides them down.",
-        "Avoids woods, rivers and steep ground that slow horses."
-      ],
-      "signature": "feint",
-      "musings": [
-        "Arrows first. Lances last.",
-        "Run, and they will follow.",
-        "The wings go wide. Wider.",
-        "No man charges until I say.",
-        "Leave them a way out. Then close it."
-      ],
-      "sources": [
-        "https://warhistory.org/article/mongol-doctrine-strategy-and-tactics?amp=0",
-        "https://www.worldhistory.org/Mongol_Warfare/"
-      ]
-    }
-  },
+  "general": "genghis-khan",
   "era": "Early 13th century",
   "regiments": [
     {
@@ -45,7 +18,8 @@
         "damage": 40,
         "ammo": 20
       },
-      "formation": { "turning": 95, "flexibility": 92, "cohesion": 92 }
+      "formation": { "turning": 95, "flexibility": 92, "cohesion": 92 },
+      "combat": { "stamina": 92, "aggression": 78, "relief": 85, "grit": 92, "basis": "army", "record": "The Khan's own guard, picked men. Mongol riders had 3 to 5 horses each, so fresh mounts were always at hand." }
     },
     {
       "type": "cavalry",
@@ -61,7 +35,8 @@
         "damage": 30,
         "ammo": 6
       },
-      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 }
+      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 },
+      "combat": { "stamina": 86, "aggression": 82, "relief": 75, "grit": 80, "basis": "army", "record": "Kept back until the arrows had done their work. Fresh horses for the charge." }
     },
     {
       "type": "cavalry",
@@ -77,7 +52,8 @@
         "damage": 30,
         "ammo": 6
       },
-      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 }
+      "formation": { "turning": 88, "flexibility": 88, "cohesion": 86 },
+      "combat": { "stamina": 86, "aggression": 82, "relief": 75, "grit": 80, "basis": "army", "record": "Kept back until the arrows had done their work. Fresh horses for the charge." }
     },
     {
       "type": "cavalry",
@@ -93,7 +69,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -109,7 +86,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -125,7 +103,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -141,7 +120,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -157,7 +137,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     },
     {
       "type": "cavalry",
@@ -173,7 +154,8 @@
         "damage": 40,
         "ammo": 30
       },
-      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 }
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "army", "record": "Waves that shoot, turn away and change horses. They could keep it up for hours, and preferred not to fight hand to hand." }
     }
   ],
   "confidence": "medium",

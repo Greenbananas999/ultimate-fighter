@@ -15,22 +15,51 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Aztec Jaguar Warrior loses 95/5 or worse to steel-armored fighters (obsidian vs metal); defensible, but harsh for a demo.
 
 ## Battle balance
-- [ ] Caesar beats Alexander ~95% of the time (wider line of legions wraps Alexander's flanks; Alexander's cavalry gets ground down and his flight shakes the whole army).
-- [ ] Hannibal loses to every army except the Mongols.
-- [ ] Genghis Khan's Mongols (26,000, all cavalry) lose most battles, often on points at the 15-minute limit: horse archers now skirmish, but arrows don't kill enough to make up for the smaller army.
-- [ ] Time-limit result compares men left standing, which favors bigger armies.
+- [ ] Hannibal loses to Alexander, Caesar and the Mongols nearly every time, on open ground with standing orders.
+- [ ] The odds between other ancient armies are lopsided too: the Mongols beat Alexander about 7 times in 8, and Caesar beats the Mongols about 7 times in 8. Caesar against Alexander is about even.
+- [ ] Monmouth is still too bloody (about 25% losses a side against 3 to 9% in reality), even with retreats, heat and nightfall. Musket fights probably kill too quickly.
+- [ ] Brigade by brigade, Gettysburg losses often miss (Garnett lost 65%, the simulator gives him about 20%), though the two sides' totals are close.
 - Note: the 3D battle scene itself is being improved separately; keep balance changes to `src/sim/balance.ts`, `src/sim/battle.ts` and army data.
 
-- [ ] After the troop movement changes: Clinton beats Washington every time (was about 2 in 3), Hannibal beats Genghis Khan about 17 in 20 (was close), and Hannibal now beats Alexander 4 in 5 (was the other way round). Retune once battle plans have settled.
 - [ ] Foot can chase archers round the field for minutes at the end of a battle without catching them.
+
+## Battle realism, next steps
+- [ ] Encirclement and the slaughter of a beaten army: surrounded men should have nowhere to run.
+- [x] Add the opponents these armies really faced and check the simulator against battles with a known result (History Lab, 16 battles).
+- [ ] Sieges such as Alesia: needs ditches all the way round a town.
+- [x] Generals who break off, and nightfall.
+- [x] Heat, rain, mud and thirst.
+- [x] Ammunition carts, so muskets and archers can be resupplied.
+- [x] Generals who only know what they can see.
+
+## History Lab
+- [ ] With the real orders, five battles go the wrong way: Cannae and Pharsalus (Hannibal and Caesar hardly ever win), Pickett's Charge (the charge works every time, even against the stone wall), and Issus and Munda (won about one time in three). Issus and Munda came out right before retreats and weather were added.
+- [ ] Beaten ancient armies lose far too few men: about 4% dead at Cannae against 55 to 80% in the sources. Being surrounded, and the pursuit, should kill far more. Most musket battles are too bloody.
+- [ ] Monmouth was a draw, but the simulator still nearly always names a winner.
+- [ ] Run `npm run lab` and train the generals again after any change to the battle rules, then save the habits that hold up.
+- [ ] Only Cannae, Issus and Pickett's Charge use measured maps so far. Make maps for the other 13 battles (`/add-map`), then name them with `"map"` in the battle file.
+- [ ] More battles for the generals who only have one (Genghis Khan, Hancock, Scipio, Pompey): with one battle training can only copy, not learn.
+- [ ] The AI coach has only been tried with a stand-in, never with real Claude answers.
+
+## Firefights (WWII and later)
+- [ ] Brécourt Manor doesn't come out right: Winters' plan won 5 of 60 (a straight charge 2 of 60), but the real attack worked. A small picked force that surprises scattered defenders is too weak in the model.
+- [ ] Attacking a full company that is dug in nearly always fails. True to the hedgerows without support, so mortars, bazookas and tanks come next.
+- [ ] Then modern Iraq: houses, body armour, night sights.
+- [ ] More companies: British, Soviet, paratroopers. Only Normandy-style ground so far.
+
+## Real battlefields
+- [ ] Walls, fences and weather are stored in each map file (`walls`, `sky`) but not used yet: the battle engine has to learn them first.
+- [ ] Standing orders don't look at rivers before placing troops, so on Stirling Bridge some regiments start in the water. AI generals are told where the river runs.
+- [ ] Troops don't look for a bridge or ford by themselves; they wade straight across. Even the sea can be waded.
+- [ ] The heights are today's: railway banks, quarries and harbours made since the battle can show up.
 
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
-- [ ] Battlefields have hills, woods and rivers, but no stone walls or trenches yet.
+- [x] Stone walls, fences and trenches.
 - [ ] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
 
 ## AI generals
-- [ ] Generals plan before the battle only. They don't change their minds once it starts.
+- [ ] In mid-battle, generals react by built-in rules (gaps, flanks, holes, retreat). The AI itself only plans beforehand.
 
 ## Small gaps
 - [ ] Main menu lists warrior cards but no army cards.

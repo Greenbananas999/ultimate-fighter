@@ -1,0 +1,177 @@
+{
+  "id": "gaugamela",
+  "name": "Battle of Gaugamela",
+  "year": -331,
+  "date": "1 October 331 BC",
+  "place": "Plain near Mosul, northern Iraq",
+  "aliases": [ "Gaugamela", "Arbela", "Simmias" ],
+  "blurb": "Darius picks a wide level plain for his cavalry and chariots. Alexander drifts right until a gap opens in front of the king.",
+  "field": { "name": "The levelled plain", "features": [] },
+  "sides": [
+    {
+      "general": "alexander-the-great",
+      "army": "Macedonian army",
+      "regiments": [
+        { "like": "alexander-macedon/Companion Cavalry", "name": "Companion Cavalry", "count": 2000 },
+        { "like": "alexander-macedon/Hypaspists", "name": "Hypaspists", "count": 3000 },
+        { "like": "alexander-macedon/Phalanx — Taxis of Coenus", "name": "Taxis of Coenus", "count": 3000 },
+        { "like": "alexander-macedon/Phalanx — Taxis of Perdiccas", "name": "Taxis of Perdiccas", "count": 3000 },
+        { "like": "alexander-macedon/Phalanx — Taxis of Meleager", "name": "Taxis of Meleager", "count": 3000 },
+        { "like": "alexander-macedon/Phalanx — Taxis of Craterus", "name": "Taxis of Craterus", "count": 3000 },
+        { "like": "alexander-macedon/Thessalian Cavalry", "name": "Thessalian Cavalry", "count": 2000 },
+        { "like": "alexander-macedon/Greek Allied Cavalry", "name": "Greek allied horse", "count": 1500 },
+        { "like": "alexander-macedon/Prodromoi Scouts", "name": "Scouts, Paeonians and mercenary horse", "count": 1500 },
+        { "like": "alexander-macedon/Greek Allied Hoplites", "name": "Greek hoplites (second line)", "count": 8000 },
+        { "like": "alexander-macedon/Mercenary Hoplites", "name": "Mercenary hoplites (second line)", "count": 8000 },
+        { "like": "alexander-macedon/Agrianian Javelinmen", "name": "Agrianians and archers", "count": 2000 },
+        { "like": "alexander-macedon/Thracian & Illyrian Peltasts", "name": "Thracians and Illyrians", "count": 6000 }
+      ],
+      "orders": {
+        "name": "Drift right, then into the gap",
+        "idea": "Both wings hang back. The army slides right so the Persians stretch to follow, and the Companions wait to charge the gap that opens.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 6, 5, 4, 3, 2 ],
+            "right": 0,
+            "forward": -210,
+            "why": "The phalanx goes for the centre and keeps their foot in place.",
+            "steps": [ { "when": "start", "do": "move", "right": 50, "forward": -90, "note": "advance, and bear to the right" }, { "when": "arrived", "do": "attack" } ]
+          },
+          {
+            "units": [ 1 ],
+            "right": 270,
+            "forward": -200,
+            "why": "I wait here until there is a gap in front of Darius.",
+            "steps": [
+              { "when": "start", "do": "move", "right": 330, "forward": -110 },
+              { "when": "lines_locked", "do": "attack", "prefer": [ "infantry" ], "note": "the wedge! Straight at Darius!" }
+            ]
+          },
+          {
+            "units": [ 9 ],
+            "right": 380,
+            "forward": -240,
+            "why": "They hold off the riders who try to come round our right.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "enemy_near", "value": 150, "do": "attack", "prefer": [ "cavalry" ], "note": "flank guard, into them" }
+            ]
+          },
+          {
+            "units": [ 12 ],
+            "right": 220,
+            "forward": -150,
+            "why": "Javelins for the chariot horses.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ] } ]
+          },
+          {
+            "units": [ 7, 8 ],
+            "right": -280,
+            "forward": -270,
+            "why": "Parmenion's left hangs back and only has to last.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 110, "do": "attack", "prefer": [ "cavalry" ] } ]
+          },
+          {
+            "units": [ 13 ],
+            "right": -190,
+            "forward": -250,
+            "why": "They stiffen the left.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 80, "do": "attack" } ]
+          },
+          {
+            "units": [ 10, 11 ],
+            "right": 0,
+            "forward": -330,
+            "why": "The second line can face about if we are surrounded.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "we_waver", "do": "attack", "note": "second line, face them" } ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "darius-iii",
+      "army": "Persian grand army",
+      "regiments": [
+        { "like": "bactrian-horse", "name": "Bessus's Bactrian horse", "count": 7000 },
+        { "like": "bactrian-horse", "name": "Scythian horse", "count": 3000 },
+        { "like": "persian-guard", "name": "Immortals and royal guard", "count": 10000 },
+        { "like": "alexander-macedon/Mercenary Hoplites", "name": "Greek mercenaries", "count": 8000, "morale": 68 },
+        { "like": "persian-horse", "name": "Mazaeus's Syrian and Median horse", "count": 7000 },
+        { "like": "persian-horse", "name": "Armenian and Cappadocian horse", "count": 5000 },
+        { "like": "scythed-chariots", "name": "Scythed chariots", "count": 300 },
+        { "like": "persian-horse", "name": "Indian and royal horse (centre)", "count": 3000, "morale": 72 },
+        { "like": "persian-archers", "name": "Archers", "count": 5000 },
+        { "like": "persian-levy", "name": "Babylonian and other levies", "count": 12000 },
+        { "like": "persian-levy", "name": "Levies of the rear line", "count": 12000 }
+      ],
+      "orders": {
+        "name": "Round both ends",
+        "idea": "The chariots break up their ranks, then huge cavalry wings ride round both flanks while the king holds the centre.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 2, 1 ],
+            "right": -330,
+            "forward": -180,
+            "why": "Bessus rides round their right before Alexander gets out onto rough ground.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ], "note": "Bessus, round their right" } ]
+          },
+          {
+            "units": [ 5, 6 ],
+            "right": 320,
+            "forward": -180,
+            "why": "Mazaeus breaks their left and takes the camp.",
+            "steps": [ { "when": "start", "do": "attack", "prefer": [ "cavalry" ], "note": "Mazaeus, forward" } ]
+          },
+          {
+            "units": [ 7 ],
+            "right": 0,
+            "forward": -140,
+            "why": "The chariots cut lanes in the phalanx.",
+            "steps": [ { "when": "start", "do": "attack", "note": "loose the chariots" } ]
+          },
+          {
+            "units": [ 4, 3 ],
+            "right": 0,
+            "forward": -210,
+            "why": "My guard and the hired Greeks stand around me.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_near", "value": 60, "do": "attack" }, { "when": "lines_locked", "do": "attack" } ]
+          },
+          {
+            "units": [ 8 ],
+            "right": -150,
+            "forward": -220,
+            "why": "Royal horse to plug or widen a gap.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "lines_locked", "do": "attack" } ]
+          },
+          { "units": [ 9 ], "right": 130, "forward": -160, "why": "Bowmen in front of the centre.", "steps": [ { "when": "start", "do": "attack" } ] },
+          {
+            "units": [ 10, 11 ],
+            "right": 0,
+            "forward": -320,
+            "why": "The provinces stand behind to give weight.",
+            "steps": [ { "when": "start", "do": "hold" } ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "dead",
+    "losses": [ [ 0.01, 0.04 ], [ 0.15, 0.5 ] ],
+    "lasted": "Several hours, then pursuit to nightfall",
+    "story": "Persian cavalry swung out against both Macedonian wings and the flank guard only just held. The stretching line opened a gap, Alexander led a wedge into it, and Darius fled. Parmenion's left was nearly overwhelmed before the news reached both sides.",
+    "facts": [
+      { "text": "Darius fled the field", "check": { "kind": "general-lost", "side": 1 } },
+      { "text": "The Persian centre cracked before the wings", "check": { "kind": "breaks-first", "side": 1, "who": [ 3, 4, 8 ] } },
+      { "text": "Parmenion's left held on", "check": { "kind": "holds", "side": 0, "who": [ 7, 8 ] } },
+      { "text": "The phalanx held together", "check": { "kind": "holds", "side": 0, "who": [ 2, 3, 4, 5, 6 ] } },
+      { "text": "The Persian foot was struck in the side by the Companions", "check": { "kind": "struck-behind", "side": 1, "by": [ 1 ] } }
+    ]
+  },
+  "confidence": "medium",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Gaugamela" ],
+  "notes": "Darius's army is set at about 72,000. Estimates run from 50,000 to 250,000. Losses for the Persians come from ancient writers and are guesses. Chariots are entered as 300 men."
+}

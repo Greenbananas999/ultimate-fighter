@@ -1,35 +1,7 @@
 {
   "id": "alexander-macedon",
   "name": "Alexander the Great's Macedonian Army",
-  "general": {
-    "name": "Alexander the Great",
-    "leadership": 98,
-    "tactics": 96,
-    "style": {
-      "character": "Bold, fast and impatient. Leads the decisive charge himself, and trusts his army to hold while he does it.",
-      "tactics": [
-        "Hammer and anvil: the phalanx pins the enemy's infantry while the Companion cavalry strikes the weak point.",
-        "Advance with the left held back (Gaugamela), so the enemy stretches to reach it and opens a gap for the Companions on the right.",
-        "Hypaspists link the phalanx to the Companions and follow them into the gap.",
-        "Thessalian and allied horse hold the left on the defensive and only have to survive.",
-        "A second line of Greek hoplites stands behind the front in case the army is surrounded (Gaugamela).",
-        "Light troops screen the front and break up threats before they reach the phalanx.",
-        "Crosses a defended river straight away rather than wait (Granicus, Issus)."
-      ],
-      "signature": "hammer",
-      "musings": [
-        "I will not steal a victory.",
-        "The Companions ride with me.",
-        "Find me the gap.",
-        "Let them stretch. Lines that stretch tear.",
-        "Parmenion will hold the left. He always does."
-      ],
-      "sources": [
-        "https://en.wikipedia.org/wiki/Military_tactics_of_Alexander_the_Great",
-        "https://en.wikipedia.org/wiki/Battle_of_Gaugamela"
-      ]
-    }
-  },
+  "general": "alexander-the-great",
   "era": "4th century BC (331 BC, Gaugamela)",
   "regiments": [
     {
@@ -42,7 +14,8 @@
       "speed": 80,
       "morale": 92,
       "ranged": null,
-      "formation": { "turning": 85, "flexibility": 80, "cohesion": 90 }
+      "formation": { "turning": 85, "flexibility": 80, "cohesion": 90 },
+      "combat": { "stamina": 75, "aggression": 90, "relief": 60, "grit": 88, "basis": "unit", "record": "Led the wedge that broke the Persian centre at Gaugamela, after losing 60 men in the hard fight on the right wing." }
     },
     {
       "type": "infantry",
@@ -54,7 +27,8 @@
       "speed": 50,
       "morale": 90,
       "ranged": null,
-      "formation": { "turning": 70, "flexibility": 55, "cohesion": 88 }
+      "formation": { "turning": 70, "flexibility": 55, "cohesion": 88 },
+      "combat": { "stamina": 88, "aggression": 70, "relief": 60, "grit": 86, "basis": "unit", "record": "Alexander's guard infantry. Marched everywhere with him, and mopped up the scythed chariots at Gaugamela." }
     },
     {
       "type": "spear",
@@ -66,7 +40,8 @@
       "speed": 35,
       "morale": 82,
       "ranged": null,
-      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 }
+      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 },
+      "combat": { "stamina": 76, "aggression": 60, "relief": 15, "grit": 84, "basis": "unit", "record": "Its commander Coenus was wounded at Gaugamela, and it kept going." }
     },
     {
       "type": "spear",
@@ -78,7 +53,8 @@
       "speed": 35,
       "morale": 82,
       "ranged": null,
-      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 }
+      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 },
+      "combat": { "stamina": 76, "aggression": 55, "relief": 15, "grit": 80, "basis": "army", "record": "Macedonian pikemen: years of hard marching, but a pike block fights as one piece and can't swap tired men out." }
     },
     {
       "type": "spear",
@@ -90,7 +66,8 @@
       "speed": 35,
       "morale": 82,
       "ranged": null,
-      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 }
+      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 },
+      "combat": { "stamina": 76, "aggression": 55, "relief": 15, "grit": 80, "basis": "army", "record": "Macedonian pikemen: years of hard marching, but a pike block fights as one piece and can't swap tired men out." }
     },
     {
       "type": "spear",
@@ -102,7 +79,8 @@
       "speed": 35,
       "morale": 82,
       "ranged": null,
-      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 }
+      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 },
+      "combat": { "stamina": 76, "aggression": 50, "relief": 15, "grit": 82, "basis": "army", "record": "Macedonian pikemen on the hard-pressed left. The neighbouring brigade at Gaugamela was pinned and a gap opened beside it." }
     },
     {
       "type": "cavalry",
@@ -114,7 +92,8 @@
       "speed": 78,
       "morale": 85,
       "ranged": null,
-      "formation": { "turning": 82, "flexibility": 80, "cohesion": 82 }
+      "formation": { "turning": 82, "flexibility": 80, "cohesion": 82 },
+      "combat": { "stamina": 74, "aggression": 72, "relief": 60, "grit": 82, "basis": "unit", "record": "Held the outnumbered left wing at Gaugamela, then charged once Alexander had won." }
     },
     {
       "type": "cavalry",
@@ -126,7 +105,8 @@
       "speed": 75,
       "morale": 70,
       "ranged": null,
-      "formation": { "turning": 75, "flexibility": 70, "cohesion": 72 }
+      "formation": { "turning": 75, "flexibility": 70, "cohesion": 72 },
+      "combat": { "stamina": 60, "aggression": 60, "relief": 50, "grit": 55, "basis": "type", "record": "Allied horse. Little is recorded about how they held up." }
     },
     {
       "type": "cavalry",
@@ -138,7 +118,8 @@
       "speed": 90,
       "morale": 75,
       "ranged": null,
-      "formation": { "turning": 88, "flexibility": 85, "cohesion": 70 }
+      "formation": { "turning": 88, "flexibility": 85, "cohesion": 70 },
+      "combat": { "stamina": 75, "aggression": 65, "relief": 55, "grit": 72, "basis": "unit", "record": "Their charge at Gaugamela turned the fight on the right wing." }
     },
     {
       "type": "spear",
@@ -150,7 +131,8 @@
       "speed": 35,
       "morale": 65,
       "ranged": null,
-      "formation": { "turning": 35, "flexibility": 15, "cohesion": 70 }
+      "formation": { "turning": 35, "flexibility": 15, "cohesion": 70 },
+      "combat": { "stamina": 58, "aggression": 40, "relief": 20, "grit": 52, "basis": "army", "record": "Citizen spearmen, kept in the second line at Gaugamela." }
     },
     {
       "type": "spear",
@@ -162,7 +144,8 @@
       "speed": 35,
       "morale": 70,
       "ranged": null,
-      "formation": { "turning": 35, "flexibility": 15, "cohesion": 70 }
+      "formation": { "turning": 35, "flexibility": 15, "cohesion": 70 },
+      "combat": { "stamina": 64, "aggression": 42, "relief": 25, "grit": 56, "basis": "army", "record": "Professional spearmen, mostly kept in reserve." }
     },
     {
       "type": "skirmisher",
@@ -178,7 +161,8 @@
         "damage": 40,
         "ammo": 6
       },
-      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 },
+      "combat": { "stamina": 82, "aggression": 60, "relief": 50, "grit": 74, "basis": "unit", "record": "Alexander's favourite light troops, picked for his hardest marches. Stopped many of the chariots at Gaugamela." }
     },
     {
       "type": "archer",
@@ -194,7 +178,8 @@
         "damage": 40,
         "ammo": 25
       },
-      "formation": { "turning": 70, "flexibility": 60, "cohesion": 60 }
+      "formation": { "turning": 70, "flexibility": 60, "cohesion": 60 },
+      "combat": { "stamina": 60, "aggression": 20, "relief": 40, "grit": 45, "basis": "type", "record": "Hired specialist archers." }
     },
     {
       "type": "skirmisher",
@@ -210,7 +195,8 @@
         "damage": 35,
         "ammo": 6
       },
-      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 }
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 },
+      "combat": { "stamina": 62, "aggression": 45, "relief": 40, "grit": 45, "basis": "type", "record": "Light javelin men." }
     }
   ],
   "confidence": "medium",
