@@ -2,7 +2,8 @@
 import * as THREE from "three";
 
 const MAX = 900;
-const SPEED = 420, STREAK = 9;
+/** Slower and longer than life, so the eye can catch them. */
+const SPEED = 230, STREAK = 14;
 
 export class Tracers {
   readonly lines: THREE.LineSegments;

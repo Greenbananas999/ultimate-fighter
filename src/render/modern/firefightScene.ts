@@ -91,7 +91,7 @@ export class FirefightScene {
     this.stride = Float32Array.from(result.men, () => this.rand() * 6);
     this.fell = new Float32Array(result.men.length).fill(-1);
     this.bigGun = this.firstGunners();
-    this.rig.place(new THREE.Vector3(0, 0, -40), 300, 0.98, -2.75);
+    this.rig.place(new THREE.Vector3(0, 0, -40), 230, 1.02, -2.75);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(box);
     this.resize();
@@ -232,7 +232,7 @@ export class FirefightScene {
         this.tracers.fire(from, to, s.t + n * 0.09, this.result.men[s.from].side === 1);
       }
       this.particles.spawn(from.x, from.y, from.z, dx * 2, 0, dz * 2, 0.09, bangs > 1 ? 1.1 : 0.7, 0.3, 1, 0.85, 0.5, 1);
-      this.particles.spawn(from.x + dx * 0.4, from.y, from.z + dz * 0.4, dx * 1.5, 0.5, dz * 1.5, 0.9 + this.rand() * 0.6, 0.35, 1.3, 0.86, 0.86, 0.83, 0.16);
+      this.particles.spawn(from.x + dx * 0.4, from.y, from.z + dz * 0.4, dx * 1.5, 0.5, dz * 1.5, 1.4 + this.rand() * 0.8, 0.45, 2.1, 0.86, 0.86, 0.83, 0.2);
       if (this.rand() < 0.6) this.particles.spawn(s.x + (this.rand() - 0.5) * 2, y + 0.2, s.z + (this.rand() - 0.5) * 2, 0, 1.6 + this.rand() * 1.5, 0, 0.7, 0.4, 1.1, 0.5, 0.43, 0.32, 0.55);
     }
   }

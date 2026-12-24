@@ -1,7 +1,7 @@
 import type { Company } from "../../data/companies";
 import { SIDE_COLORS } from "../../render/battleScene";
 import { FirefightScene } from "../../render/modern/firefightScene";
-import { simulateFirefight, type FireEvent } from "../../sim/modern/firefight";
+import { SQUAD_FIELDS, simulateFirefight, type FireEvent } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
 import type { SquadState } from "../../sim/modern/men";
 import type { Holder } from "../../sim/modern/orders";
@@ -9,7 +9,7 @@ import { el } from "../dom";
 import { showFirePlans, type FirePlans } from "./plans";
 
 const STATE: Record<SquadState, string> = {
-  holding: "HOLDING", hiding: "LYING LOW", moving: "MOVING UP", bounding: "FIRE AND MOVE", firing: "FIRING", pinned: "PINNED", rushing: "RUSHING!", fallingBack: "FALLING BACK", rallying: "RALLYING", out: "OUT OF IT",
+  holding: "HOLDING", hiding: "LYING LOW", moving: "MOVING UP", bounding: "ADVANCING", firing: "FIRING", pinned: "PINNED", rushing: "RUSHING!", fallingBack: "FALLING BACK", rallying: "RALLYING", out: "OUT OF IT",
 };
 const SPEEDS = [0, 1, 2, 4, 8];
 /** Only the moments that matter get words on screen, and only for a few seconds. */
@@ -103,8 +103,9 @@ export function renderFireView(root: HTMLElement, companies: [Company, Company],
     scene.frames.forEach((f, i) => {
       const c = cards[i], s = result.squads[i];
       left[s.side] += f.ok;
-      c.nerve.style.width = `${Math.max(0, Math.min(100, f.nerve))}%`;
-      c.nerve.style.background = f.nerve > 50 ? "var(--green)" : f.nerve > 25 ? "var(--amber)" : "var(--red)";
+      const nerve = Math.max(0, Math.min(100, (f.nerve / result.squadSnaps[0][i * SQUAD_FIELDS + 1]) * 100));
+      c.nerve.style.width = `${nerve}%`;
+      c.nerve.style.background = nerve > 65 ? "var(--green)" : nerve > 35 ? "var(--amber)" : "var(--red)";
       c.men.textContent = `${f.ok} / ${s.start}`;
       c.state.textContent = STATE[f.state];
       c.card.className = `reg-card fs-${f.state}`;
