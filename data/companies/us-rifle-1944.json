@@ -27,7 +27,20 @@
     "bar": { "name": "BAR", "kind": "auto", "range": 500, "perMinute": 9, "burst": 4, "accuracy": 45, "pinning": 60, "ammo": 640 },
     "m1919": { "name": "M1919A4 machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 48, "pinning": 85, "ammo": 1500 },
     "carbine": { "name": "M1 carbine", "kind": "carbine", "range": 250, "perMinute": 8, "burst": 1, "accuracy": 40, "pinning": 14, "ammo": 90 },
-    "pistol": { "name": "M1911A1 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 }
+    "pistol": { "name": "M1911A1 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 },
+    "tank-mg": { "name": "M1919 tank machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 46, "pinning": 85, "ammo": 3000 }
+  },
+  "mortars": {
+    "m2": { "name": "60 mm M2 mortar", "range": 1800, "minRange": 90, "perMinute": 7, "rounds": 60, "blast": 9 }
+  },
+  "rockets": {
+    "bazooka": { "name": "Bazooka", "range": 110, "penetration": 95, "reload": 14 }
+  },
+  "vehicles": {
+    "sherman": {
+      "name": "Sherman", "model": "sherman", "turret": true, "armour": { "front": 90, "side": 40 }, "speed": 6, "breach": 40,
+      "cannon": { "name": "75 mm gun", "penetration": 78, "perMinute": 5, "shells": 65, "piercing": 25, "blast": 11 }
+    }
   },
   "squads": {
     "rifle": [
@@ -56,16 +69,29 @@
       { "role": "Company commander", "gun": "carbine", "leader": true },
       { "role": "First sergeant", "gun": "carbine", "team": 0 },
       { "role": "Messenger", "gun": "m1", "count": 3 }
+    ],
+    "mortar": [
+      { "role": "Squad leader", "gun": "m1", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "pistol", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
     ]
   },
   "units": [
-    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
-    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "bazooka", "men": 1, "each": 6 } },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "bazooka", "men": 1, "each": 6 } },
     { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
-    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
-    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "bazooka", "men": 1, "each": 6 } },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "bazooka", "men": 1, "each": 6 } },
     { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
-    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "bazooka", "men": 1, "each": 6 } },
     { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
     { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
     { "name": "1st Machine Gun Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
@@ -73,7 +99,12 @@
     { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
     { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
     { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
-    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" }
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st Mortar Squad", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m2" },
+    { "name": "2nd Mortar Squad", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m2" },
+    { "name": "3rd Mortar Squad", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m2" },
+    { "name": "1st Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "2nd Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" }
   ],
   "look": { "cloth": "#7a7350", "trousers": "#6b6a45", "helmet": "#4a5033", "gear": "#a89a6c" },
   "confidence": "medium",
@@ -81,7 +112,11 @@
     "https://www.battleorder.org/post/usa-rifleco-1944",
     "https://en.wikipedia.org/wiki/M1_rifle",
     "https://man.fas.org/dod-101/sys/land/m1918.htm",
-    "https://lonesentry.com/normandy_lessons/index.html"
+    "https://lonesentry.com/normandy_lessons/index.html",
+    "https://en.wikipedia.org/wiki/M2_mortar",
+    "https://en.wikipedia.org/wiki/Bazooka",
+    "https://en.wikipedia.org/wiki/M4_Sherman",
+    "https://dupuyinstitute.org/2016/08/26/u-s-tank-losses-and-crew-casualties-in-world-war-ii/"
   ],
-  "notes": "Squads, platoon headquarters and machine gun squads follow the February 1944 tables of organization. A full company had 193 men; the 60 mm mortars, bazookas and most of company headquarters are left out until heavy weapons are added, so 138 take the field. Captain Hayes is invented. Rates of fire are what men plausibly kept up in a fight, not what the guns could do. Ammunition loads, accuracy, pinning and the three company scores are judgement, not sourced figures."
+  "notes": "Squads, platoon headquarters and machine gun squads follow the February 1944 tables of organization. A full company had 193 men; most of company headquarters is left out. The three 60 mm mortar squads and five bazookas are from the same tables; five rifle squads carry one bazooka each, which the captain could decide. The two Shermans are attached from a tank battalion, with hedge cutters that only became common in late July 1944. Mortar range, bazooka range and penetration, and tank armour are sourced; bomb supply, rates of fire, blast sizes, the tank gun's penetration and breach times are judgement. Captain Hayes is invented. Rates of fire are what men plausibly kept up in a fight, not what the guns could do. Ammunition loads, accuracy, pinning and the three company scores are judgement, not sourced figures."
 }

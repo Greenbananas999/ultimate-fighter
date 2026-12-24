@@ -27,7 +27,20 @@
     "mg42": { "name": "MG 42 (bipod)", "kind": "auto", "range": 800, "perMinute": 13, "burst": 9, "accuracy": 60, "pinning": 90, "ammo": 1150 },
     "mg42-tripod": { "name": "MG 42 (tripod)", "kind": "mg", "range": 2000, "perMinute": 15, "burst": 10, "accuracy": 64, "pinning": 100, "ammo": 2000 },
     "mp40": { "name": "MP 40", "kind": "smg", "range": 100, "perMinute": 9, "burst": 4, "accuracy": 26, "pinning": 24, "ammo": 192 },
-    "pistol": { "name": "P38 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 }
+    "pistol": { "name": "P38 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "tank-mg": { "name": "MG 34 vehicle machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 50, "pinning": 85, "ammo": 600 }
+  },
+  "mortars": {
+    "grw34": { "name": "8 cm GrW 34 mortar", "range": 2400, "minRange": 90, "perMinute": 4, "rounds": 30, "blast": 12 }
+  },
+  "rockets": {
+    "panzerfaust": { "name": "Panzerfaust 30", "range": 32, "penetration": 200, "reload": 12 }
+  },
+  "vehicles": {
+    "stug": {
+      "name": "StuG III", "model": "stug", "turret": false, "armour": { "front": 80, "side": 32 }, "speed": 5, "breach": 90,
+      "cannon": { "name": "7.5 cm StuK 40 L/48", "penetration": 115, "perMinute": 5, "shells": 32, "piercing": 22, "blast": 11 }
+    }
   },
   "squads": {
     "rifle": [
@@ -53,31 +66,49 @@
       { "role": "Company commander", "gun": "mp40", "leader": true },
       { "role": "Section leader", "gun": "mp40", "team": 0 },
       { "role": "Messenger", "gun": "kar98k", "count": 3 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "mp40", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "kar98k", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Commander", "gun": "mp40", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Loader and machine gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
     ]
   },
   "units": [
-    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
-    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
-    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
-    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
-    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
-    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
-    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
-    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
-    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "panzerfaust", "men": 2, "each": 2 } },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "panzerfaust", "men": 2, "each": 2 } },
+    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "panzerfaust", "men": 2, "each": 2 } },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "panzerfaust", "men": 2, "each": 2 } },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "panzerfaust", "men": 2, "each": 2 } },
+    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "panzerfaust", "men": 2, "each": 2 } },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "panzerfaust", "men": 2, "each": 2 } },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "panzerfaust", "men": 2, "each": 2 } },
+    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "panzerfaust", "men": 2, "each": 2 } },
     { "name": "1st Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
     { "name": "2nd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
     { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
     { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
     { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
-    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" }
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st Mortar Team", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "grw34" },
+    { "name": "2nd Mortar Team", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "grw34" },
+    { "name": "1st StuG", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "stug" }
   ],
   "look": { "cloth": "#5d6a5a", "trousers": "#59615a", "helmet": "#3f463f", "gear": "#2b2824" },
   "confidence": "medium",
   "sources": [
     "https://battleorder.org/1944-schutzenkompanie",
     "https://en.wikipedia.org/wiki/MG_42",
-    "https://lonesentry.com/normandy_lessons/index.html"
+    "https://lonesentry.com/normandy_lessons/index.html",
+    "https://en.wikipedia.org/wiki/8_cm_Granatwerfer_34",
+    "https://en.wikipedia.org/wiki/Panzerfaust",
+    "https://en.wikipedia.org/wiki/Sturmgesch%C3%BCtz_III"
   ],
-  "notes": "Squads and the two heavy machine gun teams follow the May 1944 company tables, and the 1,150 rounds per squad machine gun is from the same source. A full company had 142 men; drivers, horse leaders, radio operators and the baggage train are left out, so 110 take the field, and Panzerfausts wait for heavy weapons. Lieutenant Brenner is invented. Rates of fire are what men plausibly kept up in a fight. Other ammunition loads, accuracy, pinning and the three company scores are judgement, not sourced figures."
+  "notes": "Squads and the two heavy machine gun teams follow the May 1944 company tables, and the 1,150 rounds per squad machine gun is from the same source. A full company had 142 men; drivers, horse leaders, radio operators and the baggage train are left out, so 110 take the field on foot. About 36 Panzerfausts were meant for each company, so every squad has four. The 1944 company had no mortars of its own: the two 8 cm mortars are lent by the battalion, and the assault gun by the division. Panzerfaust range and penetration, mortar range and the StuG's 80 mm front are sourced; bomb supply, blast sizes, side armour, the gun's penetration and breach times are judgement. Lieutenant Brenner is invented. Rates of fire are what men plausibly kept up in a fight. Other ammunition loads, accuracy, pinning and the three company scores are judgement, not sourced figures."
 }

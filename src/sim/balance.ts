@@ -610,6 +610,57 @@ export const FIRE = {
   SURRENDER_RANGE: 14,
   SURRENDER_ODDS: 1.6,
 
+  // ── Mortars ──
+  /** Chance that a man standing right at the burst is hit. It falls away to nothing at the edge of the blast. */
+  BLAST_HIT: 0.5,
+  /** Share of that when he is kneeling, lying down, or in a foxhole. A bank doesn't help against bombs from above, but it does against shells from the front. */
+  BLAST_POSE: { run: 1, stand: 1, kneel: 0.7, prone: 0.35 },
+  BLAST_DUG_IN: 0.4,
+  BLAST_BANK: 0.4,
+  /** How badly a near burst frightens, and how many times the blast distance it reaches. */
+  BLAST_PIN: 0.7,
+  BLAST_FRIGHT: 1.9,
+  /** The first bombs land this many metres off. Each one the spotters can see brings it closer, down to the second number. */
+  MORTAR_FIRST_ERROR: 45,
+  MORTAR_BEST_ERROR: 11,
+  MORTAR_CORRECTS: 0.78,
+  /** Seconds in the air. */
+  MORTAR_FLIGHT: 14,
+  /** Bombs are not dropped this close to our own men. */
+  MORTAR_SAFETY: 48,
+
+  // ── Tanks ──
+  /** Looking out through slits, a crew spots this much less than men on foot. */
+  TANK_BLIND: 0.6,
+  /** Creeping along with the infantry, metres per second. */
+  TANK_WITH_MEN: 1.6,
+  /** How fast it turns, and how fast a turret does, in turns-of-a-radian per second (3.1 is right round to the back). */
+  TANK_TURNS: 0.35,
+  TURRET_TURNS: 0.45,
+  /** Width of the hole it leaves in a hedge. */
+  TANK_GAP: 6,
+  /** It waits this long at each hedge, shooting, before moving on. */
+  TANK_WAITS: 35,
+  /** It keeps this far from enemy infantry who still have their heads up, because of their rockets. */
+  TANK_KEEPS_OFF: 60,
+  /** ...and it remembers a nest of them for this many seconds. */
+  TANK_REMEMBERS: 120,
+  /** It won't go on without its own infantry within this distance, for up to this many seconds. */
+  TANK_ESCORT: 60,
+  TANK_PATIENCE: 150,
+  /** Chance that a tank's gun hits another tank, as [metres, chance]. */
+  TANK_HITS_TANK: [[0, 0.85], [100, 0.7], [250, 0.5], [500, 0.3]] as [number, number][],
+  /** Of the hits that go through, this share finish the tank. */
+  TANK_KILLED: 0.75,
+  /** When it is knocked out: chance of a fire, and of each crewman being hit. Real losses averaged one man in five. */
+  TANK_BURNS: 0.4,
+  CREW_HIT: 0.2,
+  /** Rockets: chance to hit a tank, as [share of the rocket's range, chance]. */
+  ROCKET_HITS: [[0, 0.65], [0.5, 0.45], [1, 0.2]] as [number, number][],
+  /** Men with rockets creep up on a tank this close, if it has no infantry within the second distance to look after it. */
+  HUNT_RANGE: 95,
+  HUNT_ALONE: 32,
+
   // ── The company ──
   /** A company pulls out when less than this share of its men are still in the fight and the enemy has clearly more left. */
   COMPANY_BREAKS: 0.5,
