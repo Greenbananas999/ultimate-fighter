@@ -1,5 +1,5 @@
 /** Browser side of the optional AI extras. Talks only to the local dev server. */
-import type { Warrior } from "../data/schemas";
+import type { General, Warrior } from "../data/schemas";
 
 let status: Promise<boolean> | null = null;
 
@@ -12,8 +12,9 @@ export function aiEnabled(): Promise<boolean> {
   return status;
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
-  const r = await fetch(`/api/ai/${path}`, {
+async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  const r = await fetch(`/api/${path}`, {
+    signal,
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -23,8 +24,12 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return j as T;
 }
 
-export const getCommentary = (summary: string) => post<{ text: string }>("commentary", { summary }).then((j) => j.text);
-export const scout = (name: string) => post<{ warrior: Warrior; file: string }>("scout", { name });
+export const getCommentary = (summary: string) => post<{ text: string }>("ai/commentary", { summary }).then((j) => j.text);
+export const scout = (name: string) => post<{ warrior: Warrior; file: string }>("ai/scout", { name });
+
+export const askCoach = (brief: string, signal: AbortSignal) => post<{ text: string }>("ai/coach", { brief }, signal).then((j) => j.text);
+/** Write what a general learned into his data file. Leave a key out to keep it, or send null to remove it. */
+export const saveGeneral = (g: { id: string } & { [K in "habits" | "lessons" | "training"]?: General[K] | null }) => post<{ file: string }>("lab/general", g).then((j) => j.file);
 
 /** Research a real battlefield and save it. Takes a few minutes. */
 export const surveyMap = (request: string) => post<{ id: string; name: string; confidence: string }>("map", { request });

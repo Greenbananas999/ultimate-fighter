@@ -1049,6 +1049,35 @@ export const REGIMENT_DAY = 0.12;
 export const DAY_MORALE = 5;
 
 // ═══════════════════════════════════════════════════════════════════════
+// HISTORY LAB (see lab.ts and train.ts)
+// How simulated battles are marked against the real ones, and how generals are trained. None of this changes a battle.
+// ═══════════════════════════════════════════════════════════════════════
+/** A battle's mark out of 100: this much for the right winner, for believable losses, and for what the sources say happened. */
+export const LAB_BATTLE = { winner: 0.35, losses: 0.25, facts: 0.4 };
+/** Losses inside the recorded range get full marks. Being this far outside it (0.15 = 15% of the army) gets none. */
+export const LAB_LOSS_SLACK = 0.15;
+/**
+ * How like the real man a plan is: where his regiments form up, where they go in from, when they go in,
+ * and whether he attacks or defends. The real orders are the answer sheet.
+ */
+export const LAB_PLAN = { start: 0.25, place: 0.25, timing: 0.35, posture: 0.15 };
+/** A regiment this many metres from its real place gets no marks for place. */
+export const LAB_FAR = 350;
+/**
+ * A general's mark: mostly how like his real orders his own are, and only partly how the battle came out.
+ * If results counted for more, training would teach him tricks that cover up mistakes in the simulator.
+ */
+export const LAB_GENERAL = { plan: 0.7, battle: 0.3 };
+/** Struck from the side or behind for at least this many seconds in all counts as having been taken in the flank. */
+export const LAB_FLANK_SECONDS = 15;
+/** Training changes a habit only if it gains at least this many points out of 100. Small gains are luck, not learning. */
+export const LAB_WORTHWHILE = 1;
+/** Swapping his whole way of fighting for another needs a gain this big. With a few battles to go on, it is usually a coincidence. */
+export const LAB_NEW_PLAN = 8;
+/** Training fights real battles with this many of the most promising sets of habits. */
+export const LAB_FINALISTS = 5;
+
+// ═══════════════════════════════════════════════════════════════════════
 // REAL BATTLEFIELDS (see field.ts and data/maps)
 // ═══════════════════════════════════════════════════════════════════════
 /** Marching speed in a marsh, as a share of normal. Horses, elephants and guns sink. */

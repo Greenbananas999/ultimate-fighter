@@ -1,35 +1,7 @@
 {
   "id": "clinton-redcoats",
   "name": "Sir Henry Clinton's British Army",
-  "general": {
-    "name": "Sir Henry Clinton",
-    "leadership": 76,
-    "tactics": 78,
-    "style": {
-      "character": "A student of war who hates wasted lives and frontal assaults. Prefers to go round, but attacks fast when he sees a chance. Worries, and trusts few advisers.",
-      "tactics": [
-        "The turning movement: pin the front with part of the army and march the rest round the flank (his plan for Long Island).",
-        "Avoids storming prepared positions head-on, with Bunker Hill in mind.",
-        "Elite troops, the Grenadiers, Guards and Light Infantry, lead the main blow (Monmouth).",
-        "Tries one flank, then the other, looking for the weak spot (Monmouth).",
-        "One or two volleys, then the bayonet.",
-        "Light dragoons and rangers scout the wings and chase a beaten enemy."
-      ],
-      "signature": "turn-flank",
-      "musings": [
-        "Not another Bunker Hill.",
-        "There is always a way round.",
-        "The Grenadiers will lead.",
-        "They will blame me either way.",
-        "Pin the front. Turn the flank."
-      ],
-      "sources": [
-        "https://allthingsliberty.com/2021/04/sir-henry-clintons-generalship/",
-        "https://en.wikipedia.org/wiki/Battle_of_Monmouth",
-        "https://en.wikipedia.org/wiki/Battle_of_Long_Island"
-      ]
-    }
-  },
+  "general": "henry-clinton",
   "era": "1778 (Battle of Monmouth, Revolutionary War)",
   "regiments": [
     {

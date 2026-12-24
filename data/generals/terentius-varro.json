@@ -1,0 +1,16 @@
+{
+  "id": "terentius-varro",
+  "name": "Gaius Terentius Varro",
+  "leadership": 56,
+  "tactics": 40,
+  "style": {
+    "character": "Confident in numbers. Wants a decisive battle and trusts the weight of his infantry to win it.",
+    "tactics": [
+      "Packs the foot far deeper than usual to smash through the centre (Cannae).",
+      "Cavalry on the wings only has to hold on until the infantry wins (Cannae)."
+    ],
+    "signature": "reserves",
+    "musings": [ "Eighty thousand men. Eighty!", "Straight through the middle.", "The horse need only hold." ],
+    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Cannae" ]
+  }
+}

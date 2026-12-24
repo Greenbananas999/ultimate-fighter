@@ -1,0 +1,18 @@
+{
+  "id": "scipio-africanus",
+  "name": "Scipio Africanus",
+  "leadership": 96,
+  "tactics": 96,
+  "style": {
+    "character": "Calm, inventive and patient. Learns from his enemy, and drills his men until they can change shape in mid-battle.",
+    "tactics": [
+      "Leaves lanes in the line so charging elephants run through harmlessly (Zama).",
+      "Strong cavalry on both wings beats the enemy horse, then returns to strike from behind (Zama).",
+      "Stops the pursuit and re-forms three lines into one before the last fight (Zama).",
+      "Beats the enemy with his wings while his weaker centre holds back (Ilipa)."
+    ],
+    "signature": "reserves",
+    "musings": [ "Leave them a lane to run down.", "Wait for the horsemen.", "I was at Cannae. I remember.", "Sound the recall. Re-form." ],
+    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Zama", "https://en.wikipedia.org/wiki/Battle_of_Ilipa" ]
+  }
+}

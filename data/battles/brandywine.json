@@ -1,0 +1,153 @@
+{
+  "id": "brandywine",
+  "name": "Battle of Brandywine",
+  "year": 1777,
+  "date": "11 September 1777",
+  "place": "Chadds Ford, Pennsylvania",
+  "aliases": [ "Brandywine", "Chadds", "Birmingham", "Jefferis" ],
+  "blurb": "Howe pins Washington at a ford and marches half his army round to a hill behind the American right.",
+  "field": {
+    "name": "The creek and the meeting-house hill",
+    "features": [
+      { "kind": "river", "name": "the creek", "run": "across", "at": 0, "bend": 14, "phase": 0, "width": 26, "fords": [ -130, 40, 460 ] },
+      { "kind": "hill", "name": "the meeting-house hill", "x": 390, "z": 190, "r": 130, "h": 18 }
+    ]
+  },
+  "sides": [
+    {
+      "general": "william-howe",
+      "army": "British and Hessian army",
+      "regiments": [
+        { "like": "clinton-redcoats/Hessian Grenadiers", "name": "Stirn's Hessians", "count": 2600, "morale": 74 },
+        { "like": "clinton-redcoats/4th Brigade", "name": "1st and 2nd Brigades", "count": 2700 },
+        { "like": "clinton-redcoats/Queen's Rangers", "name": "Rangers and Ferguson's riflemen", "count": 700 },
+        { "like": "clinton-redcoats/1st Light Infantry", "name": "Light infantry", "count": 1300 },
+        { "like": "clinton-redcoats/British Grenadiers", "name": "British grenadiers", "count": 1400 },
+        { "like": "clinton-redcoats/Brigade of Guards", "name": "Guards", "count": 1000 },
+        { "like": "clinton-redcoats/Hessian Grenadiers", "name": "Hessian grenadiers and jägers", "count": 1800 },
+        { "like": "clinton-redcoats/3rd Brigade (with the Black Watch)", "name": "3rd and 4th Brigades", "count": 3000 },
+        { "like": "clinton-redcoats/16th and 17th Light Dragoons", "name": "Light dragoons", "count": 700 },
+        { "like": "clinton-redcoats/Royal Artillery", "name": "Royal Artillery", "count": 500 }
+      ],
+      "orders": {
+        "name": "Hold the ford, go round",
+        "idea": "Knyphausen keeps them busy at the ford. Cornwallis takes the best troops the long way round and falls on their right.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 1, 10, 2 ],
+            "right": 10,
+            "forward": -190,
+            "why": "Knyphausen makes them think the whole army is here.",
+            "steps": [
+              { "when": "start", "do": "move", "right": 10, "forward": -110, "note": "make a show at the ford" },
+              { "when": "enemy_shaken", "do": "attack", "note": "Knyphausen, across the creek" }
+            ]
+          },
+          { "units": [ 3 ], "right": -160, "forward": -150, "why": "Rangers worry their pickets.", "steps": [ { "when": "start", "do": "attack" } ] },
+          {
+            "units": [ 5, 4, 6 ],
+            "right": -470,
+            "forward": -150,
+            "why": "The best men in the army, round the end.",
+            "steps": [
+              { "when": "start", "do": "move", "right": -470, "forward": 90, "note": "the flank column marches" },
+              { "when": "arrived", "do": "attack", "note": "grenadiers, take that hill" }
+            ]
+          },
+          {
+            "units": [ 8, 7 ],
+            "right": -450,
+            "forward": -230,
+            "why": "The second line of the flank march.",
+            "steps": [ { "when": "start", "do": "move", "right": -450, "forward": 40 }, { "when": "arrived", "do": "attack" } ]
+          },
+          {
+            "units": [ 9 ],
+            "right": -560,
+            "forward": -200,
+            "why": "Dragoons on the outside.",
+            "steps": [ { "when": "start", "do": "hold" }, { "when": "enemy_shaken", "do": "attack" } ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "george-washington",
+      "army": "American army",
+      "regiments": [
+        { "like": "continental-1777", "name": "Wayne's Pennsylvanians", "count": 2200, "morale": 80 },
+        { "like": "continental-1777", "name": "Greene's Virginians", "count": 2600, "morale": 80 },
+        { "like": "washington-continentals/Maxwell's New Jersey Brigade", "name": "Maxwell's light infantry", "count": 900 },
+        { "like": "continental-1777", "name": "Sullivan's Marylanders", "count": 1800, "morale": 70 },
+        { "like": "continental-1777", "name": "Stirling's division", "count": 1600 },
+        { "like": "continental-1777", "name": "Stephen's Virginians", "count": 1700 },
+        { "like": "colonial-militia", "name": "Armstrong's Pennsylvania militia", "count": 1500 },
+        { "like": "continental-1777", "name": "Nash's North Carolinians", "count": 1300 },
+        { "like": "continental-guns", "name": "Knox's artillery", "count": 500 }
+      ],
+      "orders": {
+        "name": "Hold the fords",
+        "idea": "Guard the crossings. When the flank is found open, three divisions hurry to the hill and Greene covers them.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 1, 9 ],
+            "right": -30,
+            "forward": -150,
+            "why": "Wayne and the guns hold the main ford.",
+            "steps": [ { "when": "start", "do": "hold", "right": -30, "forward": -80 } ]
+          },
+          {
+            "units": [ 3 ],
+            "right": 60,
+            "forward": -135,
+            "why": "Maxwell delays them.",
+            "steps": [ { "when": "start", "do": "hold", "right": 60, "forward": -70 } ]
+          },
+          {
+            "units": [ 7 ],
+            "right": -260,
+            "forward": -160,
+            "why": "The militia gets the ford nobody will use.",
+            "steps": [ { "when": "start", "do": "hold", "right": -260, "forward": -80 } ]
+          },
+          {
+            "units": [ 4, 5, 6 ],
+            "right": 290,
+            "forward": -190,
+            "why": "Sullivan guards the upper fords, then hurries to the hill.",
+            "steps": [ { "when": "start", "do": "hold", "right": 330, "forward": -180 }, { "when": "enemy_near", "value": 200, "do": "attack" } ]
+          },
+          {
+            "units": [ 2, 8 ],
+            "right": 60,
+            "forward": -290,
+            "why": "Greene is the reserve, ready to run to the right.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "we_waver", "do": "move", "right": 260, "forward": -270, "note": "Greene, cover the right!" },
+              { "when": "arrived", "do": "hold" }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "out",
+    "losses": [ [ 0.035, 0.06 ], [ 0.06, 0.12 ] ],
+    "lasted": "Eleven hours, with the main fighting from four o'clock until dark",
+    "story": "Washington watched the ford all day while Cornwallis marched seventeen miles round him. Three American divisions rushed to the hill and were still forming when the attack came. Sullivan's men broke first. Greene ran four miles to cover the retreat and held until dark.",
+    "facts": [
+      { "text": "The British did the attacking", "check": { "kind": "attacks", "side": 0 } },
+      { "text": "The American right on the hill broke first", "check": { "kind": "breaks-first", "side": 1, "who": [ 4, 5, 6 ] } },
+      { "text": "Greene's division held", "check": { "kind": "holds", "side": 1, "who": [ 2 ] } },
+      { "text": "The American line was struck in the side by the flank column", "check": { "kind": "struck-behind", "side": 1, "by": [ 4, 5, 6, 7, 8 ] } }
+    ]
+  },
+  "confidence": "medium",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Brandywine", "https://www.battlefields.org/learn/articles/brandywine" ],
+  "notes": "Brigade sizes are rounded shares of the column totals (6,800 with Knyphausen, 9,000 with Cornwallis). The seventeen-mile march is squeezed onto the field. American losses are Howe's report of about 900 killed and wounded and Greene's estimate, prisoners left out."
+}

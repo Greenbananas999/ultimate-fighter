@@ -1,0 +1,126 @@
+{
+  "id": "granicus",
+  "name": "Battle of the Granicus",
+  "year": -334,
+  "date": "May 334 BC",
+  "place": "Granicus river, north-west Turkey",
+  "aliases": [ "Granicus" ],
+  "blurb": "Alexander's first battle in Asia. The Persian governors line a river bank with cavalry, and he goes straight across at them.",
+  "field": {
+    "name": "The river bank",
+    "features": [ { "kind": "river", "name": "the Granicus", "run": "across", "at": 0, "bend": 12, "phase": 0, "width": 28, "fords": [ -240, -80, 80, 240 ] } ]
+  },
+  "sides": [
+    {
+      "general": "alexander-the-great",
+      "army": "Macedonian army",
+      "regiments": [
+        { "like": "alexander-macedon/Companion Cavalry", "name": "Companion Cavalry", "count": 1800 },
+        { "like": "alexander-macedon/Prodromoi Scouts", "name": "Scouts, Paeonians and Socrates' squadron", "count": 900 },
+        { "like": "alexander-macedon/Hypaspists", "name": "Hypaspists", "count": 3000 },
+        { "like": "alexander-macedon/Phalanx — Taxis of Perdiccas", "name": "Phalanx (right)", "count": 3000 },
+        { "like": "alexander-macedon/Phalanx — Taxis of Coenus", "name": "Phalanx (centre)", "count": 3000 },
+        { "like": "alexander-macedon/Phalanx — Taxis of Craterus", "name": "Phalanx (left)", "count": 3000 },
+        { "like": "alexander-macedon/Greek Allied Cavalry", "name": "Thracian and Greek allied horse", "count": 800 },
+        { "like": "alexander-macedon/Thessalian Cavalry", "name": "Thessalian Cavalry", "count": 1800 },
+        { "like": "alexander-macedon/Agrianian Javelinmen", "name": "Agrianians and archers", "count": 1000 }
+      ],
+      "orders": {
+        "name": "Straight across",
+        "idea": "A sacrifice attack draws the Persian horse, then Alexander strikes beside it with the Companions and the infantry follows over the river.",
+        "posture": "attack",
+        "orders": [
+          {
+            "units": [ 2 ],
+            "right": 150,
+            "forward": -150,
+            "why": "They go in first and pull the Persians out of line.",
+            "steps": [ { "when": "start", "do": "attack", "note": "scouts, across the river" } ]
+          },
+          {
+            "units": [ 1 ],
+            "right": 250,
+            "forward": -170,
+            "why": "The Companions strike the moment the Persians are busy.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "battle_joined", "do": "attack", "prefer": [ "cavalry" ], "note": "Companions, follow me!" },
+              { "when": "time", "value": 60, "do": "attack", "prefer": [ "cavalry" ] }
+            ]
+          },
+          { "units": [ 9 ], "right": 330, "forward": -150, "why": "Archers and javelins cover the outside.", "steps": [ { "when": "start", "do": "attack" } ] },
+          {
+            "units": [ 6, 5, 4, 3 ],
+            "right": -20,
+            "forward": -200,
+            "why": "The infantry crosses on a wide front behind the first blow.",
+            "steps": [ { "when": "start", "do": "move", "right": -20, "forward": -60 }, { "when": "arrived", "do": "attack", "note": "the whole line crosses" } ]
+          },
+          {
+            "units": [ 8, 7 ],
+            "right": -270,
+            "forward": -200,
+            "why": "Parmenion keeps the left safe.",
+            "steps": [
+              { "when": "start", "do": "hold" },
+              { "when": "battle_joined", "do": "attack", "prefer": [ "cavalry" ] },
+              { "when": "time", "value": 200, "do": "attack", "prefer": [ "cavalry" ] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "general": "arsites",
+      "army": "Persian satraps' army",
+      "regiments": [
+        { "like": "persian-horse", "name": "Memnon and Arsames' horse (left)", "count": 2500, "morale": 70 },
+        { "like": "persian-horse", "name": "Paphlagonian and Hyrcanian horse", "count": 2500 },
+        { "like": "persian-horse", "name": "Horse of the centre", "count": 2500 },
+        { "like": "bactrian-horse", "name": "Median and Bactrian horse (right)", "count": 2500 },
+        { "like": "alexander-macedon/Mercenary Hoplites", "name": "Greek mercenaries", "count": 5000 }
+      ],
+      "orders": {
+        "name": "Hold the bank",
+        "idea": "Cavalry lines the top of the bank and strikes men as they climb out. The hired Greeks stay behind.",
+        "posture": "defend",
+        "orders": [
+          {
+            "units": [ 1, 2, 3, 4 ],
+            "right": 0,
+            "forward": -150,
+            "why": "Horsemen can hit them while they are still in the water.",
+            "steps": [
+              { "when": "start", "do": "hold", "right": 0, "forward": -55 },
+              { "when": "enemy_near", "value": 80, "do": "attack", "note": "now, while they climb!" }
+            ]
+          },
+          {
+            "units": [ 5 ],
+            "right": 0,
+            "forward": -330,
+            "why": "The governors don't trust the hired Greeks, so they are left out of it.",
+            "steps": [ { "when": "start", "do": "hold" } ]
+          }
+        ]
+      }
+    }
+  ],
+  "record": {
+    "winner": 0,
+    "counting": "dead",
+    "losses": [ [ 0.005, 0.03 ], [ 0.18, 0.35 ] ],
+    "lasted": "Short, probably under an hour",
+    "story": "The scouts were thrown back, but Alexander charged beside them and broke the Persian left. The centre followed and both wings fled. The Greek mercenaries, left standing alone, were surrounded and cut down.",
+    "facts": [
+      { "text": "Alexander's side did the attacking", "check": { "kind": "attacks", "side": 0 } },
+      { "text": "The Persian left broke first, where Alexander struck", "check": { "kind": "breaks-first", "side": 1, "who": [ 1, 2 ] } },
+      { "text": "The Greek mercenaries were destroyed", "check": { "kind": "breaks", "side": 1, "who": [ 5 ] } },
+      { "text": "Alexander's infantry stood firm", "check": { "kind": "holds", "side": 0, "who": [ 3, 4, 5, 6 ] } },
+      { "text": "The mercenaries were hit from the side and back by cavalry", "check": { "kind": "struck-behind", "side": 1, "by": [ 1, 2, 7, 8 ] } }
+    ]
+  },
+  "confidence": "medium",
+  "sources": [ "https://en.wikipedia.org/wiki/Battle_of_the_Granicus" ],
+  "notes": "Army sizes follow the modern estimates on the source page (Macedonians about 18,000; Persians 14,000 to 20,000 with about 10,000 horse). The Persian levies are left out because no source gives them a part in the fighting. Arrian's 115 Macedonian dead may be too low."
+}

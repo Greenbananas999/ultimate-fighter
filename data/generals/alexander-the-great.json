@@ -1,0 +1,30 @@
+{
+  "id": "alexander-the-great",
+  "name": "Alexander the Great",
+  "leadership": 98,
+  "tactics": 96,
+  "style": {
+    "character": "Bold, fast and impatient. Leads the decisive charge himself, and trusts his army to hold while he does it.",
+    "tactics": [
+      "Hammer and anvil: the phalanx pins the enemy's infantry while the Companion cavalry strikes the weak point.",
+      "Advance with the left held back (Gaugamela), so the enemy stretches to reach it and opens a gap for the Companions on the right.",
+      "Hypaspists link the phalanx to the Companions and follow them into the gap.",
+      "Thessalian and allied horse hold the left on the defensive and only have to survive.",
+      "A second line of Greek hoplites stands behind the front in case the army is surrounded (Gaugamela).",
+      "Light troops screen the front and break up threats before they reach the phalanx.",
+      "Crosses a defended river straight away rather than wait (Granicus, Issus)."
+    ],
+    "signature": "hammer",
+    "musings": [
+      "I will not steal a victory.",
+      "The Companions ride with me.",
+      "Find me the gap.",
+      "Let them stretch. Lines that stretch tear.",
+      "Parmenion will hold the left. He always does."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Military_tactics_of_Alexander_the_Great",
+      "https://en.wikipedia.org/wiki/Battle_of_Gaugamela"
+    ]
+  }
+}

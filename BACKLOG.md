@@ -24,12 +24,22 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Foot can chase archers round the field for minutes at the end of a battle without catching them.
 
 ## Battle realism, next steps
-- [ ] Encirclement and the slaughter of a beaten army: surrounded men should have nowhere to run (the History Lab found about 6% of the Romans dead at Cannae, against 55 to 80% in the sources).
-- [ ] Add the opponents these armies really faced (Darius at Gaugamela, Varro at Cannae, Vercingetorix at Alesia) and check the simulator against battles with a known result.
+- [ ] Encirclement and the slaughter of a beaten army: surrounded men should have nowhere to run.
+- [x] Add the opponents these armies really faced and check the simulator against battles with a known result (History Lab, 16 battles).
+- [ ] Sieges such as Alesia: needs ditches all the way round a town.
 - [x] Generals who break off, and nightfall.
 - [x] Heat, rain, mud and thirst.
 - [x] Ammunition carts, so muskets and archers can be resupplied.
 - [x] Generals who only know what they can see.
+
+## History Lab
+- [ ] With the real orders, five battles go the wrong way: Cannae and Pharsalus (Hannibal and Caesar hardly ever win), Pickett's Charge (the charge works every time, even against the stone wall), and Issus and Munda (won about one time in three). Issus and Munda came out right before retreats and weather were added.
+- [ ] Beaten ancient armies lose far too few men: about 4% dead at Cannae against 55 to 80% in the sources. Being surrounded, and the pursuit, should kill far more. Most musket battles are too bloody.
+- [ ] Monmouth was a draw, but the simulator still nearly always names a winner.
+- [ ] Run `npm run lab` and train the generals again after any change to the battle rules, then save the habits that hold up.
+- [ ] Only Cannae, Issus and Pickett's Charge use measured maps so far. Make maps for the other 13 battles (`/add-map`), then name them with `"map"` in the battle file.
+- [ ] More battles for the generals who only have one (Genghis Khan, Hancock, Scipio, Pompey): with one battle training can only copy, not learn.
+- [ ] The AI coach has only been tried with a stand-in, never with real Claude answers.
 
 ## Firefights (WWII and later)
 - [ ] Brécourt Manor doesn't come out right: Winters' plan won 5 of 60 (a straight charge 2 of 60), but the real attack worked. A small picked force that surprises scattered defenders is too weak in the model.
