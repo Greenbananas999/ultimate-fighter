@@ -830,8 +830,16 @@ export const WALL_SPEED_HORSE = { stone: 0.25, fence: 0.45, trench: 0.15 };
 export const WALL_DISORDER = 0.06;
 /** Men count as behind it when their front rank is within this distance. */
 export const WALL_CLOSE = 12;
+/** Men behind a wall shoot this far to either side without turning the whole line (0.8 is about 45 degrees). */
+export const WALL_OBLIQUE = 0.8;
+/** Seconds of standing still before a wall shelters them. */
+export const WALL_SETTLE = 3;
 /** Troops told to hold a place this near a wall line up behind it instead. */
 export const WALL_SNAP = 60;
+/** Only stretches facing the enemy will do: a wall may slant this much (0.35 is about 20 degrees) before lining up on it would break the army's line. */
+export const WALL_SLANT = 0.35;
+/** A defending general plans his whole line around a wall or trench at least this long. */
+export const WALL_WORTH = 120;
 
 /**
  * The luck of the day. Nobody knows beforehand how an army slept, ate or felt that morning, so each battle rolls it:
@@ -842,3 +850,19 @@ export const ARMY_DAY = 0.12;
 export const REGIMENT_DAY = 0.12;
 /** A good or bad day also moves starting morale by this many points per 10%. */
 export const DAY_MORALE = 5;
+
+// ═══════════════════════════════════════════════════════════════════════
+// REAL BATTLEFIELDS (see field.ts and data/maps)
+// ═══════════════════════════════════════════════════════════════════════
+/** Marching speed in a marsh, as a share of normal. Horses, elephants and guns sink. */
+export const MARSH_SPEED: Record<UnitType, number> = { infantry: 0.55, spear: 0.5, line: 0.5, cavalry: 0.35, archer: 0.65, skirmisher: 0.75, elephant: 0.35, artillery: 0.2 };
+/** How hard troops hit while standing in a marsh. Nobody can charge or keep a tidy line in one. */
+export const MARSH_ATTACK: Record<UnitType, number> = { infantry: 0.85, spear: 0.7, line: 0.8, cavalry: 0.5, archer: 0.9, skirmisher: 1, elephant: 0.6, artillery: 0.7 };
+/** Marching speed between houses and garden walls. */
+export const VILLAGE_SPEED: Record<UnitType, number> = { infantry: 0.75, spear: 0.55, line: 0.7, cavalry: 0.5, archer: 0.8, skirmisher: 0.9, elephant: 0.45, artillery: 0.5 };
+/** Attacking troops who hold a village is this much less effective, and houses stop this share of missiles (0.45 = a bit under half get through). */
+export const VILLAGE_DEFENCE = 0.75;
+export const VILLAGE_COVER = 0.45;
+/** Everyone has to squeeze over a bridge, but at least their feet stay dry. */
+export const BRIDGE_SPEED = 0.65;
+export const BRIDGE_HALF_WIDTH = 14;

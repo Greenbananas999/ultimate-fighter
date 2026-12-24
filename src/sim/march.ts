@@ -62,6 +62,8 @@ export function breakReform(r: Reg) {
  * Returns how far the men on the wings had to go.
  */
 export function turnTo(r: Reg, heading: number, dt: number, pace = 1, how: "halt" | "march" | "melee" = "halt"): number {
+  const front = r.info.side ? Math.PI : 0;
+  if (r.lined && how === "halt" && Math.abs(angleDiff(heading, front)) < B.WALL_OBLIQUE) heading = front; // stay along the wall
   const diff = angleDiff(heading, r.facing);
   if (Math.abs(diff) > B.ABOUT_FACE_ANGLE) {
     // Nobody wheels a whole regiment to face backwards: every man turns round where he stands.

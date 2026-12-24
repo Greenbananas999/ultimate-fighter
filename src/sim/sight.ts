@@ -21,7 +21,7 @@ export class Sight {
     this.n = regs.length;
     this.sees = new Uint8Array(this.n * this.n);
     this.knows = new Uint8Array(this.n * this.n);
-    this.hills = field.features.some((f) => f.kind !== "wall"); // open flat ground hides nobody
+    this.hills = !!field.relief || field.features.some((f) => f.kind !== "wall"); // open flat ground hides nobody
     // Scouts have found the enemy camp, so both sides know roughly where the other formed up.
     this.reports = regs.map((r) => ({ x: r.x, z: r.z, t: 0, since: -1 }));
   }

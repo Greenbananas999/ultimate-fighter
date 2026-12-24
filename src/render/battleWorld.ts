@@ -2,8 +2,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { FIELD_HALF_DEPTH, FIELD_HALF_WIDTH } from "../sim/balance";
-import { groundAt, heightAt, riverAt, riverLine, type Field } from "../sim/field";
-import { groundHeight, landHeight, WATER_DROP } from "./terrain";
+import { closest, groundAt, heightAt, riverAt, riverPoint, riverSpan, type Field } from "../sim/field";
+import { groundHeight, landHeight, seaLevel, WATER_DROP } from "./terrain";
 
 export const HORIZON = "#c9cfc4";
 
@@ -54,32 +54,42 @@ function grassGrain(): THREE.Texture {
 }
 
 const HILLTOP = new THREE.Color("#c2ad66"), FOREST_FLOOR = new THREE.Color("#5b6236"), BANK = new THREE.Color("#7d6b48"), FORD_SAND = new THREE.Color("#cbb27c");
+const DIRT = new THREE.Color("#a58a5c"), BOG = new THREE.Color("#5a6b3a"), POOL = new THREE.Color("#4a6a6a");
+/** How far a spot is from a path made of straight pieces. */
+export const toPath = (points: [number, number][], x: number, z: number) => closest(points, x, z).off;
 /** Map -1..1 to the full ground, giving three quarters of it to the field itself. */
 function bunch(u: number, inner: number, outer: number) {
   const a = Math.abs(u);
   return Math.sign(u) * (a < 0.75 ? (a / 0.75) * inner : inner + ((a - 0.75) / 0.25) * (outer - inner));
 }
 
+/** One steady direction out to sea (right hand of the shoreline as a whole), so the water's strips never cross. */
+function seaward(c: [number, number][]): [number, number] {
+  const dx = c.at(-1)![0] - c[0][0], dz = c.at(-1)![1] - c[0][1], k = Math.hypot(dx, dz) || 1;
+  return [-dz / k, dx / k];
+}
+
 /** A ribbon of water along each river. */
 export function buildRivers(field: Field): THREE.Mesh[] {
   return field.features.flatMap((f) => {
     if (f.kind !== "river") return [];
-    const pos: number[] = [], index: number[] = [], reach = 1500, side = f.width / 2 + 5;
+    const pos: number[] = [], index: number[] = [], reach = 1500, side = f.width / 2 + 5, [from, to] = riverSpan(f, reach);
     let k = 0;
-    for (let a = -reach; a <= reach; a += 12, k++) {
-      const mid = riverLine(f, a);
-      for (const s of [-1, 1]) {
-        const [x, z] = f.run === "across" ? [a, mid + s * side] : [mid + s * side, a];
-        const [cx, cz] = f.run === "across" ? [a, mid] : [mid, a];
-        pos.push(x, landHeight(cx, cz) - WATER_DROP, z);
-      }
+    for (let a = from; a <= to; a += 12, k++) {
+      const { x, z, dx, dz } = riverPoint(f, a);
+      // A real river that starts or ends on the field narrows to a trickle there.
+      const spring = f.course ? Math.min(1, 0.3 + (a - from) / 110, 0.3 + (to - a) / 110) : 1;
+      // A river is a ribbon to both sides of its middle. A sea starts at the shore and goes on out of sight.
+      const edges = f.wet ? [-8, 1700].map((d) => d * f.wet!) : [-side, side].map((d) => d * spring), level = f.wet ? seaLevel(f) : landHeight(x, z) - WATER_DROP;
+      const out = f.wet ? seaward(f.course!) : [-dz, dx];
+      for (const d of edges) pos.push(x + out[0] * d, level, z + out[1] * d);
       if (k) index.push(k * 2 - 2, k * 2 - 1, k * 2, k * 2 - 1, k * 2 + 1, k * 2);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(index);
     geo.computeVertexNormals();
-    const water = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: "#3f7f9e", specular: "#ffe9c4", shininess: 90, transparent: true, opacity: 0.78, side: THREE.DoubleSide }));
+    const water = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: "#3f7f9e", specular: "#8f8468", shininess: 90, transparent: true, opacity: 0.78, side: THREE.DoubleSide }));
     water.receiveShadow = true;
     return [water];
   });
@@ -104,10 +114,13 @@ export function buildGround(field: Field): THREE.Mesh {
     c.lerp(HILLTOP, Math.min(0.55, heightAt(field, x, z) * 0.028)); // drier grass higher up, so hills read from far away
     for (const f of field.features) {
       if (f.kind === "wood") c.lerp(FOREST_FLOOR, 0.6 * Math.max(0, Math.min(1, (f.r + 12 - Math.hypot(x - f.x, z - f.z)) / 24)));
+      if (f.kind === "marsh") c.lerp(Math.sin(x * 0.19) * Math.cos(z * 0.23) > 0.35 ? POOL : BOG, 0.75 * Math.max(0, Math.min(1, (f.r + 10 - Math.hypot(x - f.x, z - f.z)) / 30)));
+      if (f.kind === "village") c.lerp(DIRT, 0.4 * Math.max(0, Math.min(1, (f.r - Math.hypot(x - f.x, z - f.z)) / 25)));
       if (f.kind !== "river") continue;
       const r = riverAt(f, x, z);
-      c.lerp(r.ford ? FORD_SAND : BANK, Math.max(0, Math.min(1, (f.width / 2 + (r.ford ? 16 : 9) - r.off) / 9)));
+      c.lerp(r.ford || r.bridge ? FORD_SAND : BANK, Math.max(0, Math.min(1, (f.width / 2 + (r.ford ? 16 : 9) - r.off) / 9)));
     }
+    for (const road of field.roads ?? []) c.lerp(DIRT, 0.75 * Math.max(0, Math.min(1, (10 - toPath(road.points, x, z)) / 7)));
     colors.set([c.r, c.g, c.b], i * 3);
   }
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -159,6 +172,7 @@ export function buildTrees(field: Field): THREE.InstancedMesh {
     // Clump into woods rather than an even sprinkle.
     if (Math.sin(x * 0.012) * Math.cos(z * 0.015) + rand() * 0.6 < 0.25) continue;
     if (field.features.some((f) => f.kind === "river" && riverAt(f, x, z).off < f.width)) continue;
+    if (field.roads?.some((r) => toPath(r.points, x, z) < 12)) continue;
     plant(x, z, 0.8 + rand() * 0.9);
   }
   mesh.castShadow = true;

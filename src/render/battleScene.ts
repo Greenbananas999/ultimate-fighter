@@ -18,6 +18,7 @@ import { corpseGeometry, kindOf, soldierGeometry, SOLDIER_KINDS, type SoldierKin
 import { Wounded } from "./battleWounded";
 import { buildCamps, buildWalls, Riders } from "./battleProps";
 import { WeatherLook } from "./battleWeather";
+import { buildPlaces } from "./battlePlaces";
 import { aimSun, buildGround, buildLights, buildRivers, buildTrees, buildSky, HORIZON, seeded } from "./battleWorld";
 
 export const SIDE_COLORS = ["#3d7bff", "#e0412f"];
@@ -224,7 +225,7 @@ export class BattleScene {
     this.rig = new CameraRig(this.camera, this.renderer.domElement);
     this.sun = buildLights(this.scene);
     const dome = buildSky();
-    this.scene.add(dome, buildGround(field), buildTrees(field), ...buildRivers(field), buildWalls(field), buildCamps(SIDE_COLORS));
+    this.scene.add(dome, buildGround(field), buildTrees(field), ...buildRivers(field), ...buildPlaces(field), buildWalls(field), buildCamps(SIDE_COLORS));
     this.weather = new WeatherLook(field.sky, this.scene, this.sun, dome);
     this.riders = new Riders(result);
     this.scene.add(this.riders.mesh);

@@ -20,11 +20,13 @@ export const HOUR_CHOICES: { id: HourChoice; label: string }[] = [
 ];
 export const WEATHER_NAMES: Record<FieldWeather, string> = { clear: "Clear", heat: "Fierce heat", rain: "Rain", mud: "Deep mud", fog: "Morning fog" };
 
-export function makeSky(choice: SkyChoice, seed: number): Sky {
+/** `own` is the known weather of a real battlefield: whatever the player leaves on random is then as it was that day. */
+export function makeSky(choice: SkyChoice, seed: number, own?: Sky): Sky {
   const rng = makeRng(seed ^ 0x2c1b3c6d);
   const roll = rng(), when = rng(), minutes = between(rng, 0, 1);
   // Good fighting weather is the most common: generals chose their days.
-  const weather = choice.weather === "random" ? (["clear", "clear", "clear", "heat", "rain", "mud", "fog"] as const)[Math.floor(roll * 7)] : choice.weather;
+  const weather = choice.weather === "random" ? own?.weather ?? (["clear", "clear", "clear", "heat", "rain", "mud", "fog"] as const)[Math.floor(roll * 7)] : choice.weather;
+  if (own && choice.hour === "random") return { weather, start: own.start };
   const hour = choice.hour === "random" ? (weather === "fog" ? "morning" : (["morning", "morning", "noon", "evening"] as const)[Math.floor(when * 4)]) : choice.hour;
   const [from, to] = B.START_HOURS[hour];
   return { weather, start: Math.round((from + (to - from) * minutes) * 4) / 4 };

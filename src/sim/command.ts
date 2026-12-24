@@ -48,6 +48,11 @@ export class Command {
     return !p || p.free || p.at < 0 ? null : p.steps[p.at];
   }
   /** The spot a holding regiment should stand on. */
+  /** Is it in its place behind a wall it was told to hold? */
+  onWall(r: Reg): boolean {
+    const p = this.posts.get(r);
+    return !!p?.walled && this.order(r)?.do === "hold" && Math.hypot(p.x - r.x, p.z - r.z) < B.ARRIVED + 6;
+  }
   post(r: Reg) {
     return this.posts.get(r)!;
   }

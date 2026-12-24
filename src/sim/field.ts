@@ -1,6 +1,6 @@
 /**
  * The battlefield: hills, woods and rivers, and what they do to troops.
- * Built from a seed, so the same seed always gives the same ground.
+ * Built from a seed, so the same seed always gives the same ground, or loaded from data/maps (a real battlefield).
  * The numbers for "how much does it matter" live in balance.ts under BATTLEFIELD.
  */
 import type { Regiment } from "../data/schemas";
@@ -8,14 +8,27 @@ import * as B from "./balance";
 import { between, makeRng, type Rng } from "./rng";
 import type { Sky } from "./weather";
 
+/** On a real battlefield (one with `relief`) a hill only names a high point: the relief already holds its shape. */
 export interface Hill { kind: "hill"; name: string; x: number; z: number; r: number; h: number }
 export interface Wood { kind: "wood"; name: string; x: number; z: number; r: number }
 /** "across" flows between the armies (left to right); "along" flows past one flank. `at` is its middle line. */
-export interface River { kind: "river"; name: string; run: "across" | "along"; at: number; bend: number; phase: number; width: number; fords: number[] }
+export interface River { kind: "river"; name: string; run: "across" | "along"; at: number; bend: number; phase: number; width: number; fords: number[];
+  /** Places along the river with a bridge. */
+  bridges?: number[];
+  /** A real course as [x, z] points, bends and all. Replaces at, bend and phase; distances along it are measured from its first point. */
+  course?: [number, number][];
+  /** A lake or the sea. The course is then the shoreline and this says which side is wet: 1 = right hand, -1 = left hand, walking along it. */
+  wet?: 1 | -1 }
+export interface Marsh { kind: "marsh"; name: string; x: number; z: number; r: number }
+export interface Village { kind: "village"; name: string; x: number; z: number; r: number }
+export type Feature = Hill | Wood | River | Marsh | Village | Wall;
 /** A stone wall, fence or trench: an open line of [x, z] corners. It shelters whoever is behind it, from either side. */
 export interface Wall { kind: "wall"; name: string; style: "stone" | "fence" | "trench"; points: [number, number][] }
-export type Feature = Hill | Wood | River | Wall;
-export interface Field { name: string; features: Feature[]; /** Weather and time of day. Left out = clear, and night never falls. */ sky?: Sky }
+/** Measured heights on a square grid centred on the middle of the field, row by row from -z to +z, left to right from -x to +x. */
+export interface Relief { step: number; cols: number; rows: number; heights: number[] }
+/** Looks only. Points are [x, z]. */
+export interface Road { name: string; points: [number, number][] }
+export interface Field { name: string; features: Feature[]; relief?: Relief; roads?: Road[]; /** Weather and time of day. Left out = clear, and night never falls. */ sky?: Sky }
 
 export type FieldChoice = "random" | "plain" | "hill" | "river" | "woods" | "walls" | "mixed";
 export const FIELD_CHOICES: { id: FieldChoice; label: string }[] = [
@@ -91,37 +104,109 @@ function shuffle(list: string[], rng: Rng) {
 
 /** Height of the land, before the river bed is cut into it. */
 export function heightAt(f: Field, x: number, z: number): number {
+  if (f.relief) return reliefAt(f.relief, x, z);
   let h = 0;
   for (const k of f.features) if (k.kind === "hill") h += k.h * Math.exp((-2 * ((x - k.x) ** 2 + (z - k.z) ** 2)) / (k.r * k.r));
   return h;
 }
-/** The river's middle line: its x (or z) at a given distance along its course. */
-export const riverLine = (r: River, along: number) => r.at + r.bend * Math.sin((along + r.phase) / 110) + r.bend * 0.4 * Math.sin((along + r.phase) / 47);
-
-/** How far from the middle of the river, and is this one of its shallow crossings? */
-export function riverAt(r: River, x: number, z: number) {
-  const along = r.run === "across" ? x : z, side = r.run === "across" ? z : x;
-  return { off: Math.abs(side - riverLine(r, along)), ford: r.fords.some((f) => Math.abs(f - along) < B.FORD_HALF_WIDTH) };
+/** Smooth height between the grid points: a weighted average of the nine nearest, so slopes have no creases. */
+function reliefAt(g: Relief, x: number, z: number): number {
+  const u = clamp(x / g.step + (g.cols - 1) / 2, 0, g.cols - 1), v = clamp(z / g.step + (g.rows - 1) / 2, 0, g.rows - 1);
+  const i = Math.round(u), j = Math.round(v), a = u - i, b = v - j;
+  const wu = [0.5 * (0.5 - a) ** 2, 0.75 - a * a, 0.5 * (0.5 + a) ** 2], wv = [0.5 * (0.5 - b) ** 2, 0.75 - b * b, 0.5 * (0.5 + b) ** 2];
+  let h = 0;
+  for (let q = 0; q < 3; q++) {
+    const row = clamp(j + q - 1, 0, g.rows - 1) * g.cols;
+    for (let p = 0; p < 3; p++) h += wu[p] * wv[q] * g.heights[row + clamp(i + p - 1, 0, g.cols - 1)];
+  }
+  return h;
 }
-export type Ground = "open" | "wood" | "water" | "ford";
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/** The river's middle line, for rivers made from a seed: its x (or z) at a given distance along its course. */
+const winding = (r: River, along: number) => r.at + r.bend * Math.sin((along + r.phase) / 110) + r.bend * 0.4 * Math.sin((along + r.phase) / 47);
+
+/** The spot on the river's middle line this far along, and the direction it flows there. */
+export function riverPoint(r: River, along: number): { x: number; z: number; dx: number; dz: number } {
+  if (!r.course) {
+    const lean = (winding(r, along + 3) - winding(r, along - 3)) / 6, k = Math.hypot(1, lean);
+    return r.run === "across" ? { x: along, z: winding(r, along), dx: 1 / k, dz: lean / k } : { x: winding(r, along), z: along, dx: lean / k, dz: 1 / k };
+  }
+  const at = measure(r).at;
+  let i = 0;
+  while (i < r.course.length - 2 && at[i + 1] < along) i++;
+  const [ax, az] = r.course[i], [bx, bz] = r.course[i + 1], len = at[i + 1] - at[i] || 1, t = (along - at[i]) / len;
+  return { x: ax + (bx - ax) * t, z: az + (bz - az) * t, dx: (bx - ax) / len, dz: (bz - az) / len };
+}
+/** Distances along the river between which it can be on or near the field. */
+export const riverSpan = (r: River, reach: number): [number, number] => (r.course ? [0, measure(r).at.at(-1)!] : [-reach, reach]);
+
+/** Lengths along a real course, and which pieces of it pass near each square of the field, worked out once per river. */
+interface Measured { at: number[]; near: Map<number, number[]> }
+const measured = new WeakMap<River, Measured>();
+const SQUARE = 50, NEAR = 45;
+const square = (x: number, z: number) => Math.floor(x / SQUARE) * 1000 + Math.floor(z / SQUARE);
+function measure(r: River): Measured {
+  let m = measured.get(r);
+  if (m) return m;
+  m = { at: [0], near: new Map() };
+  const c = r.course!, reach = r.width / 2 + NEAR;
+  for (let i = 1; i < c.length; i++) {
+    m.at.push(m.at[i - 1] + Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]));
+    const lo = (k: 0 | 1) => Math.floor((Math.min(c[i][k], c[i - 1][k]) - reach) / SQUARE), hi = (k: 0 | 1) => Math.floor((Math.max(c[i][k], c[i - 1][k]) + reach) / SQUARE);
+    for (let p = lo(0); p <= hi(0); p++) for (let q = lo(1); q <= hi(1); q++) m.near.set(p * 1000 + q, [...(m.near.get(p * 1000 + q) ?? []), i]);
+  }
+  measured.set(r, m);
+  return m;
+}
+/** The closest spot on a path of straight pieces: how far away, which piece, how far through it, and on which hand (1 right, -1 left). */
+export function closest(points: [number, number][], x: number, z: number, pieces?: number[]) {
+  let off = Infinity, piece = 1, t = 0, hand: 1 | -1 = 1;
+  const look = (i: number) => {
+    const [ax, az] = points[i - 1], dx = points[i][0] - ax, dz = points[i][1] - az;
+    const s = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(x - ax - s * dx, z - az - s * dz);
+    if (d < off) [off, piece, t, hand] = [d, i, s, dx * (z - az) - dz * (x - ax) > 0 ? 1 : -1];
+  };
+  if (pieces) pieces.forEach(look);
+  else for (let i = 1; i < points.length; i++) look(i);
+  return { off, piece, t, hand };
+}
+
+/** How far from the middle of the river, and is this one of its crossings? Water reaches out to half its width. */
+export function riverAt(r: River, x: number, z: number) {
+  let along: number, off: number;
+  if (r.course) {
+    const m = measure(r), pieces = r.wet ? undefined : m.near.get(square(x, z));
+    if (!r.wet && !pieces) return { off: Infinity, along: 0, ford: false, bridge: false };
+    const c = closest(r.course, x, z, pieces);
+    along = m.at[c.piece - 1] + (m.at[c.piece] - m.at[c.piece - 1]) * c.t;
+    off = r.wet ? r.width / 2 - c.off * c.hand * r.wet : c.off;
+  } else {
+    along = r.run === "across" ? x : z;
+    off = Math.abs((r.run === "across" ? z : x) - winding(r, along));
+  }
+  return { off, along, ford: r.fords.some((f) => Math.abs(f - along) < B.FORD_HALF_WIDTH), bridge: !!r.bridges?.some((b) => Math.abs(b - along) < B.BRIDGE_HALF_WIDTH) };
+}
+export type Ground = "open" | "wood" | "water" | "ford" | "bridge" | "marsh" | "village";
 export function groundAt(f: Field, x: number, z: number): Ground {
   for (const k of f.features) {
     if (k.kind === "river") {
       const w = riverAt(k, x, z);
-      if (w.off < k.width / 2) return w.ford ? "ford" : "water";
+      if (w.off < k.width / 2) return w.bridge ? "bridge" : w.ford ? "ford" : "water";
     }
   }
-  return f.features.some((k) => k.kind === "wood" && Math.hypot(x - k.x, z - k.z) < k.r) ? "wood" : "open";
+  const inside = (kind: "wood" | "marsh" | "village") => f.features.some((k) => k.kind === kind && Math.hypot(x - k.x, z - k.z) < k.r);
+  return inside("village") ? "village" : inside("marsh") ? "marsh" : inside("wood") ? "wood" : "open";
 }
 
 // ── What the ground does to troops ──────────────────────────────────────
-interface Standing { x: number; z: number; facing: number; data: Pick<Regiment, "type">; info?: { width: number; depth: number } }
+interface Standing { x: number; z: number; facing: number; data: Pick<Regiment, "type">; info?: { width: number; depth: number }; posted?: boolean }
 
 /** Marching speed on this ground, as a share of normal. */
 export function speedOn(f: Field, r: Standing): number {
-  if (!f.features.length) return 1;
+  if (!f.features.length && !f.relief) return 1;
   const g = groundAt(f, r.x, r.z);
-  const base = g === "wood" ? B.WOOD_SPEED[r.data.type] : g === "water" ? B.WATER_SPEED : g === "ford" ? B.FORD_SPEED : 1;
+  const base = g === "wood" ? B.WOOD_SPEED[r.data.type] : g === "marsh" ? B.MARSH_SPEED[r.data.type] : g === "village" ? B.VILLAGE_SPEED[r.data.type] : g === "bridge" ? B.BRIDGE_SPEED : g === "water" ? B.WATER_SPEED : g === "ford" ? B.FORD_SPEED : 1;
   const wall = wallUnder(f, r);
   const over = wall ? (r.data.type === "cavalry" || r.data.type === "elephant" || r.data.type === "artillery" ? B.WALL_SPEED_HORSE : B.WALL_SPEED_FOOT)[wall.style] : 1;
   const climb = heightAt(f, r.x + Math.sin(r.facing) * 20, r.z + Math.cos(r.facing) * 20) - heightAt(f, r.x, r.z);
@@ -129,7 +214,7 @@ export function speedOn(f: Field, r: Standing): number {
 }
 /** How much harder (or softer) a regiment hits in melee because of where it and its enemy stand. */
 export function meleeGround(f: Field, r: Standing, foe: Standing): number {
-  if (!f.features.length) return 1;
+  if (!f.features.length && !f.relief) return 1;
   const here = groundAt(f, r.x, r.z), there = groundAt(f, foe.x, foe.z);
   let power = 1 + highGround(f, r, foe) * B.HIGH_GROUND_MELEE;
   if (here === "water") power *= B.WATER_ATTACK;
@@ -137,13 +222,15 @@ export function meleeGround(f: Field, r: Standing, foe: Standing): number {
   if (here === "wood") power *= B.WOOD_ATTACK[r.data.type];
   const wall = wallBefore(f, r, foe);
   if (wall) power *= B.WALL_ATTACK[wall.style];
+  if (here === "marsh") power *= B.MARSH_ATTACK[r.data.type];
+  if (there === "village" && here !== "village") power *= B.VILLAGE_DEFENCE;
   return power;
 }
 /** The same for arrows, stones and bullets. Trees are cover. */
 export function missileGround(f: Field, r: Standing, foe: Standing): number {
-  if (!f.features.length) return 1;
-  const wall = wallBefore(f, r, foe);
-  return (1 + highGround(f, r, foe) * B.HIGH_GROUND_MISSILE) * (wall ? B.WALL_COVER[wall.style] : 1) * (groundAt(f, foe.x, foe.z) === "wood" ? B.WOOD_COVER : 1);
+  if (!f.features.length && !f.relief) return 1;
+  const there = groundAt(f, foe.x, foe.z), wall = wallBefore(f, r, foe);
+  return (1 + highGround(f, r, foe) * B.HIGH_GROUND_MISSILE) * (wall ? B.WALL_COVER[wall.style] : 1) * (there === "wood" ? B.WOOD_COVER : there === "village" ? B.VILLAGE_COVER : 1);
 }
 // ── Walls and trenches ──
 const walls = (f: Field) => f.features.filter((k): k is Wall => k.kind === "wall");
@@ -166,6 +253,7 @@ export function wallUnder(f: Field, r: Standing): Wall | null {
 }
 /** The wall between an attacker and a defender who is standing close behind it, if any. */
 export function wallBefore(f: Field, r: Standing, foe: Standing): Wall | null {
+  if (foe.posted === false) return null;
   const front = (foe.info?.depth ?? 0) / 2 + B.WALL_CLOSE;
   return walls(f).find((k) => {
     const p = onWall(k, foe.x, foe.z);
@@ -174,15 +262,27 @@ export function wallBefore(f: Field, r: Standing, foe: Standing): Wall | null {
     return side(r) * side(foe) < 0;
   }) ?? null;
 }
+/** How far forward (z) a wall is at this distance along the front, or null where there is none or it slants too much to line up on. */
+function wallAt(w: Wall, x: number): number | null {
+  for (let i = 1; i < w.points.length; i++) {
+    const [ax, az] = w.points[i - 1], [bx, bz] = w.points[i];
+    if (x < Math.min(ax, bx) || x > Math.max(ax, bx) || Math.abs(bz - az) > Math.abs(bx - ax) * B.WALL_SLANT) continue;
+    return az + ((bz - az) * (x - ax)) / (bx - ax || 1);
+  }
+  return null;
+}
 /** A better place to hold: right behind a wall that is close by and faces the enemy. `side` 0 looks towards +z. */
 export function behindWall(f: Field, x: number, z: number, depth: number, side: 0 | 1): { x: number; z: number } | null {
-  let best: { x: number; z: number; d: number } | null = null;
-  for (const w of walls(f)) {
-    const p = onWall(w, x, z);
-    if (p.d > B.WALL_SNAP || Math.abs(p.ux) < 0.8 || (best && best.d <= p.d)) continue;
-    best = { x: p.x, z: p.z + (side === 0 ? -1 : 1) * (depth / 2 + 5), d: p.d };
-  }
-  return best && { x: best.x, z: best.z };
+  const near = walls(f).map((w) => wallAt(w, x)).filter((q): q is number => q !== null && Math.abs(q - z) <= B.WALL_SNAP).sort((a, b) => Math.abs(a - z) - Math.abs(b - z))[0];
+  return near === undefined ? null : { x, z: near + (side === 0 ? -1 : 1) * (depth / 2 + 5) };
+}
+/** The best wall or trench in this army's half to form a whole line behind: its middle and its length along the front. Fences are too weak to plan around. */
+export function wallToHold(f: Field, side: 0 | 1): { name: string; x: number; z: number; length: number } | null {
+  const found = walls(f).filter((w) => w.style !== "fence").flatMap((w) => {
+    const xs = w.points.map((p) => p[0]), from = Math.min(...xs), to = Math.max(...xs), x = (from + to) / 2, z = wallAt(w, x);
+    return z === null || to - from < B.WALL_WORTH || (side === 0 ? z > -20 : z < 20) || Math.abs(z) > B.DEPLOY_BACK - 100 ? [] : [{ name: w.name, x, z, length: to - from }];
+  });
+  return found.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
 /** -1 (far below the enemy) to 1 (far above). */

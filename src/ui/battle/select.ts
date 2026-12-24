@@ -1,12 +1,14 @@
+import { fieldOf, type Battlefield } from "../../data/mapSchema";
 import type { Army } from "../../data/schemas";
 import { mergeOdds, type BattleOdds } from "../../sim/battleBatch";
 import type { OddsMessage, OddsRequest } from "../../sim/battleWorker";
 import { FIELD_CHOICES, type FieldChoice } from "../../sim/field";
 import { HOUR_CHOICES, WEATHER_CHOICES, type SkyChoice } from "../../sim/weather";
 import { el } from "../dom";
+import { mapCard, mapMaker } from "./maps";
 import { unitTable } from "./units";
 
-export interface BattlePick { a: Army | null; b: Army | null; ground: FieldChoice; sky: SkyChoice }
+export interface BattlePick { a: Army | null; b: Army | null; ground: FieldChoice; sky: SkyChoice; /** A real battlefield. Used instead of `ground` when set. */ map: Battlefield | null }
 
 function armyCard(army: Army) {
   const men = army.regiments.reduce((s, r) => s + r.count, 0);
@@ -52,7 +54,7 @@ function runBatch(req: OddsRequest, onProgress: (n: number) => void): Promise<Ba
   });
 }
 
-export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: BattlePick, go: { back: () => void; fight: () => void }) {
+export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Battlefield[], pick: BattlePick, go: { back: () => void; fight: () => void }) {
   const slotA = el("div", { class: "slot slot-a" });
   const slotB = el("div", { class: "slot slot-b" });
   const fight = el("button", { class: "mode run big" }, el("strong", {}, "⚔ DEPLOY ARMIES"));
@@ -62,15 +64,25 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
   const cards = new Map<string, HTMLElement>();
 
   const ground = el("div", { class: "ground-pick" }, el("span", { class: "meta" }, "BATTLEFIELD:"));
-  for (const c of FIELD_CHOICES) {
-    const btn = el("button", { class: c.id === pick.ground ? "on" : "" }, c.label);
+  const real = el("div", { class: "ground-pick" }, el("span", { class: "meta" }, "REAL BATTLEFIELDS:"));
+  const mapInfo = el("div", {});
+  const showGround = () => {
+    for (const x of [...ground.querySelectorAll("button"), ...real.querySelectorAll("button")]) x.classList.toggle("on", x.dataset.id === (pick.map ? `map:${pick.map.id}` : pick.ground));
+    // A real battlefield whose weather is known offers that day's instead of a random one.
+    for (const x of [weather, hour]) x.querySelector("button")!.textContent = pick.map?.sky ? "AS IT WAS" : "RANDOM";
+    mapInfo.replaceChildren(...(pick.map ? [mapCard(pick.map)] : []));
+    oddsOut.replaceChildren();
+  };
+  const choice = (box: HTMLElement, id: string, label: string, choose: () => void) => {
+    const btn = el("button", { "data-id": id }, label);
     btn.addEventListener("click", () => {
-      pick.ground = c.id;
-      ground.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === btn));
-      oddsOut.replaceChildren();
+      choose();
+      showGround();
     });
-    ground.append(btn);
-  }
+    box.append(btn);
+  };
+  for (const c of FIELD_CHOICES) choice(ground, c.id, c.label, () => ([pick.ground, pick.map] = [c.id, null]));
+  for (const m of maps) choice(real, `map:${m.id}`, m.name.toUpperCase(), () => (pick.map = m));
 
   // Weather and the hour of the day: one row of buttons each.
   const skyRow = <K extends keyof SkyChoice>(label: string, key: K, choices: { id: SkyChoice[K]; label: string }[]) => {
@@ -117,7 +129,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     const bar = el("div", { class: "fill" });
     const label = el("span", { class: "counter" }, "0 / 100");
     oddsOut.replaceChildren(el("div", { class: "progress" }, el("div", { class: "bar" }, bar), label));
-    const odds = await runOdds({ a, b, ground: pick.ground, sky: pick.sky, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
+    const odds = await runOdds({ a, b, ground: pick.map ? fieldOf(pick.map) : pick.ground, sky: pick.sky, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
       bar.style.width = `${n}%`;
       label.textContent = `${n} / 100`;
     });
@@ -144,6 +156,9 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     el("div", { class: "versus slots" }, slotA, el("span", { class: "vs" }, "VS"), slotB),
     el("div", { class: "pick-grid" }, ...cards.values()),
     ground,
+    real,
+    mapInfo,
+    mapMaker(maps, () => ({ a: pick.a?.id, b: pick.b?.id })),
     weather,
     hour,
     oddsBtn,
@@ -152,4 +167,5 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     units,
   );
   refresh();
+  showGround();
 }

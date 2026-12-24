@@ -143,7 +143,7 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
     const way = Math.atan2(p.x - r.x, p.z - r.z);
     turnTo(r, way, dt);
     r.state = "shooting";
-    if (r.volleyCooldown === 0 && Math.abs(angleDiff(way, r.facing)) < B.FIRING_ARC) turn.shoot(target);
+    if (r.volleyCooldown === 0 && Math.abs(angleDiff(way, r.facing)) < (r.lined ? B.WALL_OBLIQUE : B.FIRING_ARC)) turn.shoot(target);
     return;
   }
   const p = nearestFront(r, target);

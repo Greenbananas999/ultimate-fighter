@@ -62,9 +62,17 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - **Weather**: heat tires and fells men, rain spoils bows and flintlocks, mud slows guns and kills charges, fog hides armies until it lifts. Pick it, and the starting hour, on the battle screen.
 - **Limited sight** (`src/sim/sight.ts`): hills, woods, fog, dusk and gun smoke hide troops. Regiments fight what they can see, and being surprised costs morale.
 - **Ammunition** (`src/sim/supply.ts`): regiments running low send back to the camp for more. The spare stock is limited, and gone if the camp is lost.
-- **Stone walls, fences and trenches** (`src/sim/field.ts`): cover from shots, harder to charge, slow to climb. Troops told to hold near one line up behind it.
+- **Stone walls, fences and trenches** (`src/sim/field.ts`): cover from shots, harder to charge, slow to climb. Troops told to hold near one line up behind it and shoot over it without leaving it, and defending generals plan their line around a good one.
 - The end screen says how the battle ended and lists its turning points. All the numbers are in `src/sim/balance.ts` with explanations.
 - Headless: add `--sky=heat,noon` or `--field=walls` to `scripts/battle.ts`.
+
+**Real battlefields**
+- Battle → REAL BATTLEFIELDS: Pickett's Charge (Gettysburg), Cannae, Hastings, Stirling Bridge and Issus. Each shows a map, who stood where, how sure we are, what was guessed, and the sources. Any two armies can fight on any of them, including the 100-battle odds.
+- ADD A REAL BATTLEFIELD: type a battle (or describe one). The AI researches the site on the web, then the program fetches the real measured heights and builds the map, moving rivers onto their valley floors and hill names onto the summits. Needs Claude Code and `npm run dev`. Also `npx tsx scripts/map.ts "<battle>"` and the `/add-map` command.
+- Maps live in `data/maps/`: the survey (latitude and longitude, sources, notes) and the field built from it. A real battlefield of several kilometres is shrunk to the game's 1300 by 900 metre field, so distances are squeezed but the shape is right, and mountains are flattened.
+- The walls and trenches on a map shelter troops, and with weather and hour left on AS IT WAS the battle is fought in that day's weather. Pick another to try something different.
+- New ground: marshes, villages, bridges, roads (looks only), the sea, and rivers with real bends. Generals are told about all of it.
+- Heights come from Terrain Tiles (Mapzen/Tilezen: SRTM, USGS 3DEP, ETOPO1 and others) on AWS open data.
 
 **AI generals — a battle plan before every battle**
 - Before a battle you see the War Council: both generals study their own army, the enemy and the ground, and their passing thoughts appear while they plan ("I should take the hill"). Then the battle is fought to their plans.

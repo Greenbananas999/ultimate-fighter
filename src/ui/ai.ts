@@ -26,6 +26,9 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 export const getCommentary = (summary: string) => post<{ text: string }>("commentary", { summary }).then((j) => j.text);
 export const scout = (name: string) => post<{ warrior: Warrior; file: string }>("scout", { name });
 
+/** Research a real battlefield and save it. Takes a few minutes. */
+export const surveyMap = (request: string) => post<{ id: string; name: string; confidence: string }>("map", { request });
+
 /** Ask one AI general for his plan. `onText` gets everything he has written so far. Resolves with the full reply. */
 export async function askGeneral(brief: string, onText: (sofar: string) => void, signal: AbortSignal): Promise<string> {
   const r = await fetch("/api/ai/general", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brief }), signal });

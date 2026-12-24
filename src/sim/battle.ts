@@ -135,6 +135,10 @@ export interface Reg {
   pace: number;
   /** Did it march this step? (A unit that stops has to step off again from slow.) */
   marched: boolean;
+  /** Standing its ground, so a wall in front shelters it. Attackers who come up to the wall get nothing from it. */
+  posted: boolean;
+  /** Told to hold a wall, and lined up on it: the line stays put and shoots at an angle instead of swinging round. */
+  lined: boolean;
   /** Seconds since it last marched. */
   still: number;
   /** An enemy is close: no splitting up to change front. */
@@ -229,6 +233,8 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
       rallyUntil: 0,
       pace: 0.5,
       marched: false,
+      posted: true,
+      lined: false,
       still: 0,
       ridingOff: false,
       pressed: false,
@@ -305,7 +311,7 @@ export function attackAngle(attacker: Reg, defender: Reg): "front" | "flank" | "
 export function aim(r: Reg, target: Reg, dt: number): boolean {
   const way = Math.atan2(target.x - r.x, target.z - r.z);
   turnTo(r, way, dt);
-  return Math.abs(angleDiff(way, r.facing)) < B.FIRING_ARC;
+  return Math.abs(angleDiff(way, r.facing)) < (r.lined ? B.WALL_OBLIQUE : B.FIRING_ARC);
 }
 
 /** How attractive is an enemy as a target? Lower is better. */
@@ -451,12 +457,14 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       if (r.marched) r.disorder = Math.min(1, r.disorder + bodies * B.BODIES_DISORDER * (1.2 - r.form.cohesion / 100) * dt);
       if (r.marched && wallUnder(field, r)) r.disorder = Math.min(1, r.disorder + B.WALL_DISORDER * dt);
       r.order = command.order(r);
+      r.lined = r.state !== "engaged" && command.onWall(r);
       r.smoke = Math.max(0, r.smoke - B.SMOKE_CLEARS * dt);
       r.volleyCooldown = Math.max(0, r.volleyCooldown - dt);
       r.chargeTimer = Math.max(0, r.chargeTimer - dt);
       r.disorder = Math.max(0, r.disorder - B.reorderRate(r.form.cohesion) * dt);
       r.still = r.marched ? 0 : r.still + dt;
       if (!r.marched) r.pace = 0.5;
+      if (r.state !== "engaged") r.posted = r.still > B.WALL_SETTLE;
       r.marched = false;
 
       if (r.state === "routing") {
