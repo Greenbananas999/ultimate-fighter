@@ -25,7 +25,7 @@ const FALLBACK = () => ({
 
 export class AiError extends Error {}
 
-type Env = Record<string, string | undefined>;
+export type Env = Record<string, string | undefined>;
 type Backend = "claude-code" | "api";
 
 const WIN = process.platform === "win32";
@@ -80,7 +80,7 @@ function textOf(content: Anthropic.Beta.BetaContentBlock[]): string {
  * allowed when `web` is true. Your API key is removed from its environment so it
  * uses your Claude plan login.
  */
-function askClaudeCode(system: string, prompt: string, web: boolean): Promise<string> {
+function askClaudeCode(system: string, prompt: string, web: boolean, limitMs: number): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), "clash-ai-"));
   const args = ["-p", "--output-format", "json", "--no-session-persistence", "--strict-mcp-config"];
   args.push(...(web ? ["--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"] : ["--tools", "WebSearch"]));
@@ -91,13 +91,21 @@ function askClaudeCode(system: string, prompt: string, web: boolean): Promise<st
     const child = spawn("claude", args, { cwd: dir, env, shell: WIN });
     let out = "";
     let err = "";
-    const timer = setTimeout(() => child.kill(), 5 * 60_000);
+    let late = false;
+    const timer = setTimeout(() => {
+      late = true;
+      // On Windows the command runs inside a shell, so stop the whole family, not just the shell.
+      if (WIN && child.pid) spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
+      else child.kill();
+    }, limitMs);
+    child.stdout.setEncoding("utf8"); // names like Malešov must not break where two chunks meet
     child.stdout.on("data", (c) => (out += c));
     child.stderr.on("data", (c) => (err += c));
     child.on("error", (e) => reject(new AiError(`Couldn't start Claude Code: ${e.message}`)));
     child.on("close", (code) => {
       clearTimeout(timer);
       rmSync(dir, { recursive: true, force: true });
+      if (late) return reject(new AiError(`The AI took longer than ${Math.round(limitMs / 60_000)} minutes, so it was stopped. Try again.`));
       let j: { result?: string; is_error?: boolean } = {};
       try {
         j = JSON.parse(out);
@@ -218,11 +226,12 @@ export async function askLive(env: Env, system: string, prompt: string, onText: 
   }
 }
 
-async function ask(env: Env, system: string, prompt: string, web: boolean): Promise<string> {
+/** One question, one answer. `web` lets it search. */
+export async function ask(env: Env, system: string, prompt: string, web: boolean, limitMs = 5 * 60_000): Promise<string> {
   const backend = pickBackend(env);
   if (!backend) throw new AiError("AI isn't set up. Install Claude Code, or add ANTHROPIC_API_KEY to .env.");
   try {
-    return backend === "claude-code" ? await askClaudeCode(system, prompt, web) : await askApi(env, system, prompt, web);
+    return backend === "claude-code" ? await askClaudeCode(system, prompt, web, limitMs) : await askApi(env, system, prompt, web);
   } catch (err) {
     throw friendly(err);
   }

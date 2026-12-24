@@ -1,0 +1,142 @@
+import type { Company } from "../../data/companies";
+import { SIDE_COLORS } from "../../render/battleScene";
+import { FirefightScene } from "../../render/modern/firefightScene";
+import { simulateFirefight, type FireEvent } from "../../sim/modern/firefight";
+import type { FireField } from "../../sim/modern/ground";
+import type { SquadState } from "../../sim/modern/men";
+import type { Holder } from "../../sim/modern/orders";
+import { el } from "../dom";
+import { showFirePlans, type FirePlans } from "./plans";
+
+const STATE: Record<SquadState, string> = {
+  holding: "HOLDING", hiding: "LYING LOW", moving: "MOVING UP", bounding: "FIRE AND MOVE", firing: "FIRING", pinned: "PINNED", rushing: "RUSHING!", fallingBack: "FALLING BACK", rallying: "RALLYING", out: "OUT OF IT",
+};
+const SPEEDS = [0, 1, 2, 4, 8];
+/** Only the moments that matter get words on screen, and only for a few seconds. */
+const CAPTIONS = new Set(["ambush", "rush", "surrender", "leader"]);
+const CAPTION_SECONDS = 5, CAPTION_GAP = 14;
+const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+/** Full-screen 3D firefight with HUD. */
+export function renderFireView(root: HTMLElement, companies: [Company, Company], setup: { field: FireField; holder: Holder; plans: FirePlans }, go: { back: () => void; again: () => void; replan: () => void }) {
+  const result = simulateFirefight(...companies, (Math.random() * 2 ** 32) >>> 0, { field: setup.field, holder: setup.holder, plans: [setup.plans[0].plan, setup.plans[1].plan] });
+  const captions: FireEvent[] = [];
+  for (const e of result.events) if (CAPTIONS.has(e.kind) && e.t - (captions.at(-1)?.t ?? -99) > CAPTION_GAP) captions.push(e);
+  const stage = el("div", { class: "stage" }), clock = el("span", { class: "clock" }, "0:00"), caption = el("div", { class: "moment-caption" }), endBox = el("div", { class: "end-box", hidden: "" });
+  const strength = [0, 1].map((s) => el("div", { class: "fill", style: `background:${SIDE_COLORS[s]}` })), strengthText = [0, 1].map(() => el("span", {}));
+  const panels = [el("div", { class: "reg-panel left" }), el("div", { class: "reg-panel right" })];
+  let speed = 1, resume = 1, time = 0, closePlans: (() => void) | null = null;
+
+  const button = (label: string, fn: () => void, title = "") => {
+    const b = el("button", { title }, label);
+    b.addEventListener("click", fn);
+    return b;
+  };
+  const setSpeed = (s: number) => {
+    speed = s;
+    if (s) resume = s;
+    speedBtns.forEach((b, i) => b.classList.toggle("on", SPEEDS[i] === s));
+  };
+  const speedBtns = SPEEDS.map((s) => button(s ? `${s}×` : "❚❚", () => setSpeed(s)));
+  const replay = () => {
+    time = 0;
+    scene.reset();
+    endBox.hidden = true;
+  };
+  const leave = (then: () => void) => () => {
+    cleanup();
+    then();
+  };
+  const follow = button("◎ FOLLOW", () => (scene.rig.follow ? scene.rig.setFollow(false) : scene.watch(-1)), "Camera follows the shooting. Right-drag to pan turns this off.");
+  follow.classList.add("on");
+  // The fight waits while the plans are open.
+  const openPlans = () => {
+    const before = speed;
+    speed = 0;
+    closePlans = showFirePlans(companies, setup.field, setup.holder, setup.plans, () => {
+      speed = before;
+      closePlans = null;
+    });
+  };
+  const cards = result.squads.map((s, i) => {
+    const nerve = el("div", { class: "fill" }), men = el("span", { class: "reg-men" }), state = el("span", { class: "reg-state" });
+    const card = el("div", { class: "reg-card", title: "Click to follow this squad" }, el("div", { class: "reg-top" }, el("strong", {}, s.name), state), el("div", { class: "bar thin" }, nerve), men);
+    card.addEventListener("click", () => scene.watch(i));
+    card.addEventListener("mouseenter", () => scene.setHighlight(i));
+    card.addEventListener("mouseleave", () => scene.setHighlight(-1));
+    panels[s.side].append(card);
+    return { card, nerve, men, state };
+  });
+  const bar = (s: 0 | 1) => el("div", { class: `army-bar${s ? " right" : ""}` }, el("strong", { style: `color:${SIDE_COLORS[s]}` }, companies[s].captain.name), el("div", { class: "bar" }, strength[s]), strengthText[s], el("span", { class: "plan-name", title: setup.plans[s].plan.idea }, `“${setup.plans[s].plan.name}”`));
+  root.replaceChildren(el("div", { class: "battle-wrap" }, stage,
+    el("div", { class: "hud-top" }, bar(0),
+      el("div", { class: "hud-mid" }, clock, el("div", { class: "speed" }, ...speedBtns, button("↺", replay, "Replay from the start"), button("◀ EXIT", leave(go.back))), el("div", { class: "speed" }, follow, button("⤢ WHOLE FIELD", () => scene.overview()), button("☰ BATTLE PLANS", openPlans))),
+      bar(1)),
+    ...panels, caption,
+    el("p", { class: "hud-hint" }, "DRAG TO ROTATE · RIGHT-DRAG TO PAN · SCROLL TO ZOOM · CLICK A SQUAD TO FOLLOW IT · BAR = NERVE LEFT · SPACE TO PAUSE"), endBox));
+  const scene = new FirefightScene(stage, result, companies, setup.field);
+  scene.rig.onFollowChange = (on) => follow.classList.toggle("on", on);
+  setSpeed(1);
+  const onKey = (e: KeyboardEvent) => {
+    if (e.code !== "Space" || closePlans) return;
+    e.preventDefault();
+    setSpeed(speed ? 0 : resume);
+  };
+  window.addEventListener("keydown", onKey);
+
+  function showEnd() {
+    const w = result.winner, big = (label: string, fn: () => void) => {
+      const b = button(label, fn);
+      b.className = "back";
+      return b;
+    };
+    endBox.replaceChildren(el("h2", {}, "THE FIRING STOPS"),
+      el("div", { class: "banner", style: w === null ? "" : `color:${SIDE_COLORS[w]}` }, w === null ? "STALEMATE" : `${companies[w].captain.name.toUpperCase()} WINS`),
+      el("p", {}, `${result.ending} (${fmt(result.duration)})`),
+      ...([0, 1] as const).map((s) => el("p", {}, `${companies[s].captain.name}: ${result.starting[s]} men, ${result.killed[s]} killed, ${result.wounded[s]} wounded, ${result.captured[s]} captured`)),
+      el("div", { class: "actions" }, big("☰ BATTLE PLANS", openPlans), big("↺ WATCH AGAIN", replay), big("⚔ SAME PLANS, NEW LUCK", leave(go.again)), big("✎ NEW PLANS", leave(go.replan)), big("◀ COMPANY SELECT", leave(go.back))));
+    endBox.hidden = false;
+  }
+  function hud() {
+    clock.textContent = fmt(time);
+    const left = [0, 0];
+    scene.frames.forEach((f, i) => {
+      const c = cards[i], s = result.squads[i];
+      left[s.side] += f.ok;
+      c.nerve.style.width = `${Math.max(0, Math.min(100, f.nerve))}%`;
+      c.nerve.style.background = f.nerve > 50 ? "var(--green)" : f.nerve > 25 ? "var(--amber)" : "var(--red)";
+      c.men.textContent = `${f.ok} / ${s.start}`;
+      c.state.textContent = STATE[f.state];
+      c.card.className = `reg-card fs-${f.state}`;
+    });
+    [0, 1].forEach((s) => {
+      strength[s].style.width = `${(left[s] / result.starting[s]) * 100}%`;
+      strengthText[s].textContent = `${left[s]} / ${result.starting[s]}`;
+    });
+    const say = captions.find((e) => time >= e.t && time < e.t + CAPTION_SECONDS * Math.max(1, speed));
+    if (say) caption.textContent = say.text;
+    caption.classList.toggle("show", !!say);
+  }
+  let last = performance.now(), hudAt = 0, frameId = requestAnimationFrame(frame);
+  function frame(now: number) {
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)), ended = time >= result.duration;
+    last = now;
+    time = Math.min(result.duration, time + dt * speed);
+    scene.render(time);
+    if (now - hudAt > 150) {
+      hudAt = now;
+      hud();
+    }
+    if (!ended && time >= result.duration) {
+      hud();
+      showEnd();
+    }
+    frameId = requestAnimationFrame(frame);
+  }
+  function cleanup() {
+    cancelAnimationFrame(frameId);
+    window.removeEventListener("keydown", onKey);
+    closePlans?.();
+    scene.dispose();
+  }
+}

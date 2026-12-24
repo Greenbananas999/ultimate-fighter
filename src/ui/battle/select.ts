@@ -1,11 +1,13 @@
+import type { Battlefield } from "../../data/mapSchema";
 import type { Army } from "../../data/schemas";
-import type { BattleOdds } from "../../sim/battleBatch";
+import { mergeOdds, type BattleOdds } from "../../sim/battleBatch";
 import type { OddsMessage, OddsRequest } from "../../sim/battleWorker";
 import { FIELD_CHOICES, type FieldChoice } from "../../sim/field";
 import { el } from "../dom";
+import { mapCard, mapMaker } from "./maps";
 import { unitTable } from "./units";
 
-export interface BattlePick { a: Army | null; b: Army | null; ground: FieldChoice }
+export interface BattlePick { a: Army | null; b: Army | null; ground: FieldChoice; /** A real battlefield. Used instead of `ground` when set. */ map: Battlefield | null }
 
 function armyCard(army: Army) {
   const men = army.regiments.reduce((s, r) => s + r.count, 0);
@@ -22,7 +24,18 @@ function armyCard(army: Army) {
   );
 }
 
-function runOdds(req: OddsRequest, onProgress: (n: number) => void): Promise<BattleOdds> {
+/** Share the battles out over a few processor cores. The result is the same however many there are. */
+async function runOdds(req: Omit<OddsRequest, "first">, onProgress: (n: number) => void): Promise<BattleOdds> {
+  const crew = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1, req.runs));
+  const done = new Array<number>(crew).fill(0);
+  const share = (k: number) => Math.floor((req.runs * k) / crew);
+  return mergeOdds(await Promise.all(done.map((_, k) => runBatch({ ...req, first: share(k), runs: share(k + 1) - share(k) }, (n) => {
+    done[k] = n;
+    onProgress(done.reduce((a, b) => a + b, 0));
+  }))));
+}
+
+function runBatch(req: OddsRequest, onProgress: (n: number) => void): Promise<BattleOdds> {
   const w = new Worker(new URL("../../sim/battleWorker.ts", import.meta.url), { type: "module" });
   return new Promise((resolve, reject) => {
     w.onmessage = (e: MessageEvent<OddsMessage>) => {
@@ -40,7 +53,7 @@ function runOdds(req: OddsRequest, onProgress: (n: number) => void): Promise<Bat
   });
 }
 
-export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: BattlePick, go: { back: () => void; fight: () => void }) {
+export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Battlefield[], pick: BattlePick, go: { back: () => void; fight: () => void }) {
   const slotA = el("div", { class: "slot slot-a" });
   const slotB = el("div", { class: "slot slot-b" });
   const fight = el("button", { class: "mode run big" }, el("strong", {}, "⚔ DEPLOY ARMIES"));
@@ -50,15 +63,23 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
   const cards = new Map<string, HTMLElement>();
 
   const ground = el("div", { class: "ground-pick" }, el("span", { class: "meta" }, "BATTLEFIELD:"));
-  for (const c of FIELD_CHOICES) {
-    const btn = el("button", { class: c.id === pick.ground ? "on" : "" }, c.label);
+  const real = el("div", { class: "ground-pick" }, el("span", { class: "meta" }, "REAL BATTLEFIELDS:"));
+  const mapInfo = el("div", {});
+  const showGround = () => {
+    for (const x of [...ground.querySelectorAll("button"), ...real.querySelectorAll("button")]) x.classList.toggle("on", x.dataset.id === (pick.map ? `map:${pick.map.id}` : pick.ground));
+    mapInfo.replaceChildren(...(pick.map ? [mapCard(pick.map)] : []));
+    oddsOut.replaceChildren();
+  };
+  const choice = (box: HTMLElement, id: string, label: string, choose: () => void) => {
+    const btn = el("button", { "data-id": id }, label);
     btn.addEventListener("click", () => {
-      pick.ground = c.id;
-      ground.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === btn));
-      oddsOut.replaceChildren();
+      choose();
+      showGround();
     });
-    ground.append(btn);
-  }
+    box.append(btn);
+  };
+  for (const c of FIELD_CHOICES) choice(ground, c.id, c.label, () => ([pick.ground, pick.map] = [c.id, null]));
+  for (const m of maps) choice(real, `map:${m.id}`, m.name.toUpperCase(), () => (pick.map = m));
 
   const refresh = () => {
     slotA.replaceChildren(el("span", {}, "BLUE ARMY"), el("strong", {}, pick.a?.general.name ?? "— select —"));
@@ -89,7 +110,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     const bar = el("div", { class: "fill" });
     const label = el("span", { class: "counter" }, "0 / 100");
     oddsOut.replaceChildren(el("div", { class: "progress" }, el("div", { class: "bar" }, bar), label));
-    const odds = await runOdds({ a, b, ground: pick.ground, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
+    const odds = await runOdds({ a, b, ground: pick.map?.field ?? pick.ground, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
       bar.style.width = `${n}%`;
       label.textContent = `${n} / 100`;
     });
@@ -116,10 +137,14 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     el("div", { class: "versus slots" }, slotA, el("span", { class: "vs" }, "VS"), slotB),
     el("div", { class: "pick-grid" }, ...cards.values()),
     ground,
+    real,
+    mapInfo,
+    mapMaker(maps, () => ({ a: pick.a?.id, b: pick.b?.id })),
     oddsBtn,
     oddsOut,
     fight,
     units,
   );
   refresh();
+  showGround();
 }

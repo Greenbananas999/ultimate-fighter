@@ -46,6 +46,12 @@ export class Command {
     return this.posts.get(r)!;
   }
 
+  /** Stop following the plan (for example after taking over another regiment's fight). */
+  release(r: Reg) {
+    const p = this.posts.get(r);
+    if (p) p.free = true;
+  }
+
   /** Call once per tick, before anyone moves. */
   update(t: number, dt: number) {
     if (!this.posts.size) return;

@@ -1,8 +1,9 @@
 /**
- * Vite plugin: adds five local-only routes to `npm run dev`.
+ * Vite plugin: adds six local-only routes to `npm run dev`.
  *   GET  /api/ai/status      → { enabled }
  *   POST /api/ai/commentary  { summary } → { text }
  *   POST /api/ai/scout       { name }    → { warrior, file }
+ *   POST /api/ai/map         { request } → { id, name, confidence }, after saving data/maps/<id>.json
  *   POST /api/ai/general     { brief }   → one JSON line per update: { add } or { text } while he writes, then { done } or { error }
  *   POST /api/ai/captain     { brief }   → the same, for a modern firefight
  * Uses your installed Claude Code (your plan), or an API key from .env. Nothing leaves this machine except the AI request itself.
@@ -12,6 +13,7 @@ import { loadEnv, type Plugin } from "vite";
 import { AiError, commentary, pickBackend, scoutWarrior } from "./ai";
 import { planFirefight } from "./captains";
 import { planBattle } from "./generals";
+import { makeMap } from "./maps";
 
 function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
@@ -75,6 +77,7 @@ export function aiApi(): Plugin {
           if (req.url === "/commentary") return send(res, 200, { text: await commentary(env, String(body.summary ?? "")) });
           if (req.url === "/scout") return send(res, 200, await scoutWarrior(env, String(body.name ?? ""), root));
           if (req.url === "/captain") return await streamGeneral(res, env, String(body.brief ?? ""), planFirefight);
+          if (req.url === "/map") return send(res, 200, await makeMap(env, String(body.request ?? ""), root));
           if (req.url === "/general") return await streamGeneral(res, env, String(body.brief ?? ""));
           send(res, 404, { error: "Not found" });
         } catch (err) {
