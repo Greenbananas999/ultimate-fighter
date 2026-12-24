@@ -1,0 +1,215 @@
+/**
+ * Company against company, man by man. Pure and deterministic: same companies, field, plans and seed = same fight.
+ * The 3D view only replays the snapshots; it never decides anything.
+ */
+import { strength, type Company, type UnitKind } from "../../data/companies";
+import { FIRE } from "../balance";
+import { between, makeRng } from "../rng";
+import { builtInFirePlan } from "./captain";
+import { makeBocage, takeCover, type FireField } from "./ground";
+import { gap, inFight, muster, passTheGun, refresh, standing, type Life, type Man, type Pose, type Side, type Squad, type SquadState } from "./men";
+import { compileFirePlan, stanceOf, type FirePlan, type Holder } from "./orders";
+import { lookAround, pickTarget, shoot, throwGrenade, type Shot } from "./shooting";
+import { breakAway, command, enter, moveMen, type Battle } from "./squad";
+
+export interface FireSetup { field: FireField; holder: Holder; plans: [FirePlan, FirePlan]; /** This side has no idea an attack is coming. */ surprised?: Side }
+export interface FireEvent { t: number; side: Side; kind: string; text: string; squad: number }
+export interface ManInfo { side: Side; squad: number; role: string; gun: string; kind: Man["gun"]["kind"]; leader: boolean }
+export interface SquadInfo { side: Side; name: string; kind: UnitKind; platoon: number; start: number; first: number }
+
+/** Per man: x, z, facing, look (see LOOKS), pin. Per squad: men left, nerve, state, pin. */
+export const MAN_FIELDS = 5, SQUAD_FIELDS = 4;
+export const LOOKS = ["run", "stand", "kneel", "prone", "wounded", "dead", "captured", "gone"] as const;
+export const SQUAD_STATES: SquadState[] = ["holding", "hiding", "moving", "bounding", "firing", "pinned", "rushing", "fallingBack", "rallying", "out"];
+
+export interface FireResult {
+  seed: number;
+  winner: Side | null;
+  /** How it ended, in a sentence. */
+  ending: string;
+  duration: number;
+  men: ManInfo[];
+  squads: SquadInfo[];
+  manSnaps: Float32Array[];
+  squadSnaps: Float32Array[];
+  shots: Shot[];
+  events: FireEvent[];
+  /** When a man takes over the squad's machine gun. */
+  gunPassed: { t: number; man: number }[];
+  starting: [number, number];
+  killed: [number, number];
+  wounded: [number, number];
+  captured: [number, number];
+}
+
+const lookOf = (life: Life, pose: Pose) => LOOKS.indexOf(life === "ok" ? pose : life);
+
+export function simulateFirefight(a: Company, b: Company, seed: number, setup: FireSetup, record = true): FireResult {
+  const rng = makeRng(seed), dt = FIRE.TICK, companies: [Company, Company] = [a, b];
+  const orders = ([0, 1] as const).map((s) => compileFirePlan(setup.plans[s], companies[s], s, stanceOf(s, setup.holder)));
+  const first = muster(a, 0, orders[0], 0, 0, between(rng, 1 - FIRE.DAY, 1 + FIRE.DAY));
+  const squads = [...first, ...muster(b, 1, orders[1], strength(a), first.length, between(rng, 1 - FIRE.DAY, 1 + FIRE.DAY))];
+  const men = squads.flatMap((s) => s.men).sort((p, q) => p.i - q.i);
+  const starting: [number, number] = [strength(a), strength(b)];
+  const events: FireEvent[] = [], shots: Shot[] = [], gunPassed: FireResult["gunPassed"] = [], manSnaps: Float32Array[] = [], squadSnaps: Float32Array[] = [];
+  let lastHit = 0;
+
+  const count = (side: Side, life: Life) => men.reduce((n, m) => n + Number(m.side === side && m.life === life), 0);
+  const fight: Battle = {
+    field: setup.field, companies, squads, rng, t: 0, dt,
+    news: [0, 1].map(() => ({ contact: -1, steps: new Map<number, number>(), broke: 0, lost: 0 })) as Battle["news"],
+    attacking: [setup.holder !== 0, setup.holder !== 1],
+    log: (side, kind, text, squad = -1) => record && events.push({ t: fight.t, side, kind, text, squad }),
+    onShot: (s) => {
+      if (record) shots.push(s);
+      for (const n of fight.news) if (n.contact < 0) n.contact = fight.t;
+    },
+    onHit: (m) => {
+      if (m.life !== "ok") return;
+      const s = m.squad;
+      m.life = rng() < FIRE.KILLED_SHARE ? "dead" : "wounded";
+      lastHit = fight.t;
+      refresh(s);
+      s.nerve -= FIRE.NERVE_LOSSES / s.start + (m.leader ? FIRE.NERVE_LEADER : 0);
+      s.nerveCap -= 60 / s.start;
+      fight.news[m.side].lost += 1 / starting[m.side];
+      if ((m.gun.kind === "auto" || m.gun.kind === "mg") && m.ammo > 0) s.gunnerDownAt = fight.t;
+      if (m.leader && s.kind === "hq") fight.log(m.side, "leader", s.platoon ? `The leader of ${ordinal(s.platoon)} Platoon is hit!` : `${companies[m.side].captain.name} is hit!`, s.i);
+    },
+  };
+
+  deploy(fight, setup.surprised);
+  const snap = () => {
+    if (!record) return;
+    const ms = new Float32Array(men.length * MAN_FIELDS), ss = new Float32Array(squads.length * SQUAD_FIELDS);
+    men.forEach((m, k) => ms.set([m.x, m.z, m.facing, lookOf(m.life, m.pose), m.pin], k * MAN_FIELDS));
+    squads.forEach((s, k) => ss.set([s.ok.length, s.nerve, SQUAD_STATES.indexOf(s.ok.length ? s.state : "out"), s.pin], k * SQUAD_FIELDS));
+    manSnaps.push(ms);
+    squadSnaps.push(ss);
+  };
+  snap();
+
+  let winner: Side | null = null, ending = "";
+  while (fight.t < FIRE.MAX_SECONDS && !ending) {
+    fight.t = Math.round((fight.t + dt) * 10) / 10;
+    squads.forEach(refresh);
+    lookAround(fight);
+    for (const s of squads) {
+      if (!s.ok.length) continue;
+      if (inFight(s)) {
+        steady(fight, s);
+        if (standing(s) && s.nerve < FIRE.NERVE_BREAKS) breakAway(fight, s);
+        if (inFight(s)) command(fight, s);
+        pickTarget(fight, s);
+        const heir = passTheGun(s, fight.t);
+        if (heir) gunPassed.push({ t: fight.t, man: heir.i });
+      }
+      moveMen(fight, s);
+    }
+    for (const m of men) {
+      if (m.life !== "ok") continue;
+      m.pin = Math.max(0, m.pin * (1 - FIRE.PIN_FADES * dt) - 0.002 * dt);
+      m.reload = Math.max(0, m.reload - dt);
+      m.throwIn = Math.max(0, m.throwIn - dt);
+      if (m.squad.state === "out") {
+        if (Math.abs(m.z) > FIRE.HALF_DEPTH + 40) m.life = "gone";
+        continue;
+      }
+      if (m.squad.heldFire || fight.t < m.squad.alertAt || m.squad.state === "fallingBack") continue;
+      throwGrenade(fight, m);
+      shoot(fight, m);
+    }
+    squads.forEach(refresh);
+    handsUp(fight);
+    [winner, ending] = verdict(fight, setup.holder, starting, lastHit);
+    snap();
+  }
+  if (!ending) [winner, ending] = settled(fight, setup.holder, "Time runs out");
+  fight.log(winner ?? 0, "end", ending);
+
+  let at = 0;
+  return {
+    seed, winner, ending, duration: fight.t, shots, events, gunPassed, manSnaps, squadSnaps, starting,
+    men: men.map((m) => ({ side: m.side, squad: m.squad.i, role: m.role, gun: companies[m.side].guns[Object.keys(companies[m.side].guns).find((g) => companies[m.side].guns[g] === m.gun)!].name, kind: m.gun.kind, leader: m.leader })),
+    squads: squads.map((s) => ({ side: s.side, name: s.name, kind: s.kind, platoon: s.platoon, start: s.start, first: (at += s.start) - s.start })),
+    killed: [count(0, "dead"), count(1, "dead")], wounded: [count(0, "wounded"), count(1, "wounded")], captured: [count(0, "captured"), count(1, "captured")],
+  };
+}
+const ordinal = (n: number) => ["", "1st", "2nd", "3rd"][n] ?? `${n}th`;
+
+/** Everyone starts in his place: squads where the plan says, headquarters behind them. */
+function deploy(f: Battle, surprised?: Side) {
+  for (const s of [...f.squads].sort((p, q) => Number(p.kind === "hq") - Number(q.kind === "hq"))) {
+    const dir = s.side ? -1 : 1;
+    let at = s.orders ? { x: s.orders.x, z: s.orders.z } : { x: 0, z: 0 };
+    if (!s.orders) {
+      const mine = f.squads.filter((o) => o.side === s.side && o.orders && (!s.platoon || o.platoon === s.platoon));
+      at = { x: mine.reduce((n, o) => n + o.x, 0) / (mine.length || 1), z: mine.reduce((n, o) => n + o.z, 0) / (mine.length || 1) - dir * (s.platoon ? 22 : 40) };
+      at.z = Math.max(-FIRE.HALF_DEPTH + 5, Math.min(FIRE.HALF_DEPTH - 5, at.z));
+    }
+    const { spots, covered } = takeCover(f.field, at, { x: at.x, z: at.z + dir * 60 }, s.men.length, 20);
+    s.men.forEach((m, k) => ([m.x, m.z, m.to, m.pose] = [spots[k].x, spots[k].z, spots[k], "kneel"]));
+    s.covered = covered;
+    s.dugIn = !f.attacking[s.side] && s.side !== surprised;
+    if (s.side === surprised) s.alertAt = Infinity;
+    s.goal = at;
+    refresh(s);
+  }
+  for (const s of f.squads) if (s.orders) enter(f, s, 0);
+}
+
+/** Nerve drains away under heavy fire and comes back in quiet, faster with an officer near. */
+function steady(f: Battle, s: Squad) {
+  if (s.pin > 0.6) s.nerve -= FIRE.NERVE_PINNED * f.dt;
+  if (s.nerve >= s.nerveCap) return;
+  const boss = f.squads.find((o) => o !== s && o.side === s.side && o.kind === "hq" && (o.platoon === s.platoon || o.platoon === 0) && o.ok.some((m) => m.leader) && gap(o, s) < FIRE.OFFICER_REACH);
+  const lift = (s.pin < 0.3 ? FIRE.NERVE_RECOVERS : 0) + (boss ? (FIRE.OFFICER_STEADIES * f.companies[s.side].captain.leadership) / 60 : 0);
+  s.nerve = Math.min(s.nerveCap, s.nerve + lift * f.dt);
+}
+
+/** Men who are pinned with the enemy on top of them and no odds left give up. */
+function handsUp(f: Battle) {
+  for (const s of f.squads) {
+    if (!s.ok.length || s.state === "out" || s.pin < 0.45) continue;
+    const close = f.squads.filter((e) => e.side !== s.side && inFight(e)).flatMap((e) => e.ok).filter((m) => m.pin < 0.6 && gap(m, s) < FIRE.SURRENDER_RANGE).length;
+    if (close < s.ok.length * FIRE.SURRENDER_ODDS || close < 2) continue;
+    f.log(s.side, "surrender", `${s.name}: ${s.ok.length} men put their hands up.`, s.i);
+    for (const m of s.ok) m.life = "captured";
+    refresh(s);
+    f.news[s.side].broke++;
+  }
+}
+
+function verdict(f: Battle, holder: Holder, starting: [number, number], lastHit: number): [Side | null, string] {
+  const left = ([0, 1] as const).map((side) => f.squads.reduce((n, s) => n + (s.side === side && inFight(s) ? s.ok.length : 0), 0) / starting[side]);
+  for (const side of [0, 1] as const) {
+    const foe = side ? 0 : 1;
+    if (left[side] < FIRE.COMPANY_BREAKS && left[foe] > left[side] * FIRE.COMPANY_EDGE) return [foe, `${f.companies[side].captain.name} pulls out what is left of his men.`];
+    if (holder === foe && 1 - left[side] > FIRE.ATTACK_CALLED_OFF) return [foe, `${f.companies[side].captain.name} calls off the attack.`];
+  }
+  return f.t - lastHit > FIRE.QUIET_SECONDS ? settled(f, holder, "The firing dies away") : [null, ""];
+}
+function settled(f: Battle, holder: Holder, how: string): [Side | null, string] {
+  return holder === "nobody" ? [null, `${how}. Neither side can shift the other.`] : [holder, `${how}, and ${f.companies[holder].captain.name} still holds the hedgerow.`];
+}
+
+// ── Many fights at once, for the odds ───────────────────────────────────
+export interface FireOdds { runs: number; wins: [number, number]; draws: number; minutes: number; lost: [number, number]; killed: [number, number] }
+
+export function runFirefights(a: Company, b: Company, holder: Holder, runs: number, seed: number, onProgress?: (done: number) => void): FireOdds {
+  const o: FireOdds = { runs, wins: [0, 0], draws: 0, minutes: 0, lost: [0, 0], killed: [0, 0] };
+  for (let i = 0; i < runs; i++) {
+    const field = makeBocage((seed + i * 7919) >>> 0);
+    const plans: [FirePlan, FirePlan] = [builtInFirePlan(a, 0, stanceOf(0, holder), field), builtInFirePlan(b, 1, stanceOf(1, holder), field)];
+    const r = simulateFirefight(a, b, (seed + i * 104729) >>> 0, { field, holder, plans }, false);
+    if (r.winner === null) o.draws++;
+    else o.wins[r.winner]++;
+    o.minutes += r.duration / 60 / runs;
+    for (const s of [0, 1] as const) {
+      o.lost[s] += (r.killed[s] + r.wounded[s] + r.captured[s]) / runs;
+      o.killed[s] += r.killed[s] / runs;
+    }
+    onProgress?.(i + 1);
+  }
+  return o;
+}
