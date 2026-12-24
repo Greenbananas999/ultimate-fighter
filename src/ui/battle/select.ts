@@ -2,10 +2,11 @@ import type { Army } from "../../data/schemas";
 import { mergeOdds, type BattleOdds } from "../../sim/battleBatch";
 import type { OddsMessage, OddsRequest } from "../../sim/battleWorker";
 import { FIELD_CHOICES, type FieldChoice } from "../../sim/field";
+import { HOUR_CHOICES, WEATHER_CHOICES, type SkyChoice } from "../../sim/weather";
 import { el } from "../dom";
 import { unitTable } from "./units";
 
-export interface BattlePick { a: Army | null; b: Army | null; ground: FieldChoice }
+export interface BattlePick { a: Army | null; b: Army | null; ground: FieldChoice; sky: SkyChoice }
 
 function armyCard(army: Army) {
   const men = army.regiments.reduce((s, r) => s + r.count, 0);
@@ -71,6 +72,22 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     ground.append(btn);
   }
 
+  // Weather and the hour of the day: one row of buttons each.
+  const skyRow = <K extends keyof SkyChoice>(label: string, key: K, choices: { id: SkyChoice[K]; label: string }[]) => {
+    const row = el("div", { class: "ground-pick" }, el("span", { class: "meta" }, label));
+    for (const c of choices) {
+      const btn = el("button", { class: c.id === pick.sky[key] ? "on" : "" }, c.label);
+      btn.addEventListener("click", () => {
+        pick.sky[key] = c.id;
+        row.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === btn));
+        oddsOut.replaceChildren();
+      });
+      row.append(btn);
+    }
+    return row;
+  };
+  const weather = skyRow("WEATHER:", "weather", WEATHER_CHOICES), hour = skyRow("STARTS:", "hour", HOUR_CHOICES);
+
   const refresh = () => {
     slotA.replaceChildren(el("span", {}, "BLUE ARMY"), el("strong", {}, pick.a?.general.name ?? "— select —"));
     slotB.replaceChildren(el("span", {}, "RED ARMY"), el("strong", {}, pick.b?.general.name ?? "— select —"));
@@ -100,7 +117,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     const bar = el("div", { class: "fill" });
     const label = el("span", { class: "counter" }, "0 / 100");
     oddsOut.replaceChildren(el("div", { class: "progress" }, el("div", { class: "bar" }, bar), label));
-    const odds = await runOdds({ a, b, ground: pick.ground, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
+    const odds = await runOdds({ a, b, ground: pick.ground, sky: pick.sky, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
       bar.style.width = `${n}%`;
       label.textContent = `${n} / 100`;
     });
@@ -127,6 +144,8 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], pick: Batt
     el("div", { class: "versus slots" }, slotA, el("span", { class: "vs" }, "VS"), slotB),
     el("div", { class: "pick-grid" }, ...cards.values()),
     ground,
+    weather,
+    hour,
     oddsBtn,
     oddsOut,
     fight,

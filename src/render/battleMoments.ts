@@ -11,7 +11,7 @@ export interface Moment {
   t: number;
   /** Regiment the camera should watch. */
   reg: number;
-  kind: "impact" | "rout" | "general";
+  kind: "impact" | "rout" | "general" | "turn";
   caption: string;
 }
 
@@ -49,6 +49,15 @@ export function findMoments(result: BattleResult): Moment[] {
         else found.push({ t, reg: i, kind: "rout", caption: `${info.name} break and run`, weight: 1.5 });
       }
     });
+  }
+  // Turning points the sim noted: these say who did it, so the camera watches that side's general (or the regiment named).
+  const WEIGHT: Partial<Record<string, number>> = { retreat: 5, loot: 5, ambush: 4, rally: 2, chase: 2 };
+  for (const e of result.events) {
+    const weight = WEIGHT[e.kind];
+    if (!weight) continue;
+    const own = result.regiments.map((r, i) => ({ r, i })).filter((x) => x.r.side === e.side);
+    const who = own.find((x) => e.text.startsWith(x.r.name)) ?? own.find((x) => x.r.isGeneral);
+    if (who) found.push({ t: e.t, reg: who.i, kind: "turn", caption: e.text.replace(/[.!]$/, ""), weight });
   }
   // Keep the most important moments, dropping any that would crowd a better one.
   const kept: Moment[] = [];

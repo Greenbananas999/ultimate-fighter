@@ -11,7 +11,7 @@ import type { Army } from "../data/schemas";
 import { behindWall, type Field } from "./field";
 import type { Sight } from "./sight";
 
-interface Post { steps: RegStep[]; at: number; since: number; lead: boolean; /** Where to stand while holding. */ x: number; z: number; /** How far away that was when the order came. */ far: number; free: boolean; /** When it last got a new order in mid-battle. */ told: number; /** A rider is on his way with the next order, or with a new one, and gets there at `due`. */ due: number; fresh: RegStep | null }
+interface Post { steps: RegStep[]; at: number; since: number; lead: boolean; /** Where to stand while holding. */ x: number; z: number; /** How far away that was when the order came. */ far: number; free: boolean; /** Lined up behind a wall. */ walled?: boolean; /** When it last got a new order in mid-battle. */ told: number; /** A rider is on his way with the next order, or with a new one, and gets there at `due`. */ due: number; fresh: RegStep | null }
 /** A messenger's ride, for the 3D view. */
 export interface Ride { from: number; to: number; leaves: number; arrives: number }
 type Log = (t: number, side: Side, kind: BattleEvent["kind"], text: string) => unknown;
@@ -121,7 +121,11 @@ export class Command {
         p.x = next.x ?? r.x;
         p.z = next.z ?? r.z;
         // Told to hold near a wall or a trench? Then hold behind it.
-        const cover = next.do === "hold" && isFoot(r) ? behindWall(this.field, p.x, p.z, r.info.depth, r.info.side) : null;
+        const spot = next.do === "hold" && isFoot(r) ? behindWall(this.field, p.x, p.z, r.info.depth, r.info.side) : null;
+        // One regiment per stretch of wall; the rest keep their places behind.
+        const taken = spot && [...this.posts].some(([o, q]) => o !== r && q.walled && active(o) && o.info.side === r.info.side && Math.abs(q.z - spot.z) < 30 && Math.abs(q.x - spot.x) < (o.info.width + r.info.width) * 0.45);
+        const cover = taken ? null : spot;
+        p.walled = !!cover;
         if (cover) Object.assign(p, cover);
         p.steps[p.at] = cover ? { ...next, ...cover } : next;
         p.far = Math.hypot(p.x - r.x, p.z - r.z);

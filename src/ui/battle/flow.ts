@@ -1,5 +1,6 @@
 import type { Army } from "../../data/schemas";
 import { makeField, type Field } from "../../sim/field";
+import { makeSky } from "../../sim/weather";
 import { holdCouncil, type Plans } from "./council";
 import { renderBattleSelect, type BattlePick } from "./select";
 import { renderBattleView } from "./view";
@@ -8,10 +9,10 @@ const seed = () => (Math.random() * 2 ** 32) >>> 0;
 
 /** Battle mode: pick two armies and the ground → the generals make their plans → watch them fight in 3D. */
 export function startBattle(root: HTMLElement, armies: Army[], toMenu: () => void) {
-  const pick: BattlePick = { a: armies.find((x) => x.id === "alexander-macedon") ?? null, b: armies.find((x) => x.id === "caesar-rome") ?? null, ground: "random" };
+  const pick: BattlePick = { a: armies.find((x) => x.id === "alexander-macedon") ?? null, b: armies.find((x) => x.id === "caesar-rome") ?? null, ground: "random", sky: { weather: "random", hour: "random" } };
   const select = () => {
     document.body.classList.remove("battle-mode");
-    renderBattleSelect(root, armies, pick, { back: toMenu, fight: () => council(makeField(pick.ground, seed())) });
+    renderBattleSelect(root, armies, pick, { back: toMenu, fight: () => council({ ...makeField(pick.ground, seed()), sky: makeSky(pick.sky, seed()) }) });
   };
   const council = (field: Field) => {
     document.body.classList.remove("battle-mode");

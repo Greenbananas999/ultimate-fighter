@@ -16,6 +16,8 @@ import { Markers } from "./battleMarkers";
 import { findMoments, momentAt, slowMotion, type Moment } from "./battleMoments";
 import { corpseGeometry, kindOf, soldierGeometry, SOLDIER_KINDS, type SoldierKind } from "./battleSoldiers";
 import { Wounded } from "./battleWounded";
+import { buildCamps, buildWalls, Riders } from "./battleProps";
+import { WeatherLook } from "./battleWeather";
 import { aimSun, buildGround, buildLights, buildRivers, buildTrees, buildSky, HORIZON, seeded } from "./battleWorld";
 
 export const SIDE_COLORS = ["#3d7bff", "#e0412f"];
@@ -127,6 +129,8 @@ export interface FrameState {
   /** 0 = not in a face-to-face fight, 1 = clashing, 2 = drawn apart to catch breath. */
   phase: number;
   dead: number;
+  /** Share of a full load of ammunition left. */
+  ammo: number;
 }
 
 /** A bigger change of heading than this in one sim step is an about-face, not a wheel. */
@@ -166,6 +170,7 @@ export function regimentAt(result: BattleResult, i: number, time: number): Frame
     tired: a[o + 11] + (b[o + 11] - a[o + 11]) * u,
     phase: a[o + 12],
     dead: a[o + 13] + (b[o + 13] - a[o + 13]) * u,
+    ammo: a[o + 14],
   };
 }
 
@@ -186,6 +191,8 @@ export class BattleScene {
   private particles = new Particles();
   private arrows = new Arrows();
   private wounded = new Wounded();
+  private riders: Riders;
+  private weather: WeatherLook;
   private markers: Markers;
   private moments: Moment[];
   private shot: Moment | null = null;
@@ -216,7 +223,11 @@ export class BattleScene {
     this.camera = new THREE.PerspectiveCamera(42, 1, 2, 7500);
     this.rig = new CameraRig(this.camera, this.renderer.domElement);
     this.sun = buildLights(this.scene);
-    this.scene.add(buildSky(), buildGround(field), buildTrees(field), ...buildRivers(field));
+    const dome = buildSky();
+    this.scene.add(dome, buildGround(field), buildTrees(field), ...buildRivers(field), buildWalls(field), buildCamps(SIDE_COLORS));
+    this.weather = new WeatherLook(field.sky, this.scene, this.sun, dome);
+    this.riders = new Riders(result);
+    this.scene.add(this.riders.mesh);
     this.moments = findMoments(result);
 
     // One instanced mesh per troop kind, big enough for every regiment of that kind.
@@ -383,10 +394,12 @@ export class BattleScene {
     this.markers.commit();
     this.arrows.update(time);
     this.wounded.update(time);
+    this.riders.update(time);
     this.particles.update(dt);
     for (const m of Object.values(this.live)) m.instanceMatrix.needsUpdate = true;
 
     this.directCamera(states, time, realDt, actW > 0 ? { x: actX / actW, z: actZ / actW } : null);
+    this.weather.update(time, this.camera.position);
     aimSun(this.sun, this.rig.controls.target, this.rig.distance);
     this.watchFrameRate(realDt);
     this.renderer.render(this.scene, this.camera);
@@ -395,7 +408,7 @@ export class BattleScene {
   private drawRegiment(i: number, startMen: number, v: RegView, s: FrameState, states: FrameState[], time: number, dt: number) {
     const tmp = this.tmp, rand = this.rand;
     const { spacing, capsules } = v.form;
-    const gone = s.state === "fled" || s.state === "destroyed";
+    const gone = s.state === "fled" || s.state === "destroyed" || s.state === "withdrawn";
     const living = gone ? 0 : Math.min(capsules, Math.ceil(s.alive / MEN_PER_CAPSULE));
     const thin = this.result.regiments[i].type === "line";
     // Musket lines close ranks towards the centre as men fall; other blocks just lose their rear ranks.
@@ -424,6 +437,11 @@ export class BattleScene {
         v.routStart = time;
         this.paint(v, v.base.clone().lerp(this.white, 0.5)); // men who have broken go pale
       }
+      if (s.state !== "routing" && s.state !== "fled" && s.state !== "destroyed" && v.routStart >= 0) {
+        // Rallied: colour comes back and the crowd finds its places again.
+        v.routStart = -1;
+        this.paint(v, v.base);
+      }
       v.prev = s.state;
     }
     const routT = v.routStart >= 0 ? time - v.routStart : -1;
@@ -432,7 +450,7 @@ export class BattleScene {
     const resting = engaged && s.phase === 2;
     const charging = s.state === "charging";
     const speed = Math.hypot(s.vx, s.vz);
-    const moving = s.state === "moving" || charging || routing || (!engaged && (speed > 0.3 || Math.abs(s.spin) * v.form.width > 0.5));
+    const moving = s.state === "moving" || s.state === "withdrawing" || charging || routing || (!engaged && (speed > 0.3 || Math.abs(s.spin) * v.form.width > 0.5));
     if (!v.snap && Math.abs(turnBetween(v.lastFacing, s.facing)) > FLIP) v.flipped = !v.flipped;
     v.lastFacing = s.facing;
     const topSpeed = this.result.regiments[i].speed * (charging || routing ? SPRINT : JOG);
@@ -789,7 +807,7 @@ export class BattleScene {
     }
     const watched = moment ? moment.reg : this.focus;
     let spot = action;
-    if (watched >= 0 && states[watched].state !== "fled" && states[watched].state !== "destroyed") spot = states[watched];
+    if (watched >= 0 && states[watched].state !== "fled" && states[watched].state !== "withdrawn" && states[watched].state !== "destroyed") spot = states[watched];
     else if (watched >= 0 && !moment) this.focus = -1;
     rig.update(realDt, spot ? this.lookAt.set(spot.x, groundHeight(spot.x, spot.z) + 2, spot.z) : null);
   }

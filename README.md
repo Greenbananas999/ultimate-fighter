@@ -54,6 +54,18 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
 
+**Battles closer to the real thing**
+- **Knowing when to stop** (`src/sim/retreat.ts`): generals weigh the battle as it goes and march off when it is lost, or when both armies are worn out and nothing is moving. The men in contact cover the rest, then slip away in a lull. A battle can end with no winner.
+- **Time of day** (`src/sim/weather.ts`): one minute of battle stands for twelve of the day. The clock runs under the battle timer, the light fades, and night ends the fighting.
+- **Riders and changes of plan** (`src/sim/staff.ts`, `src/sim/command.ts`): orders that depend on how the battle is going travel by messenger (the gold riders) and take time. Generals fill gaps, guard flanks and push reserves through holes, as quickly as their tactics score allows. These decisions are built-in rules, not fresh AI requests.
+- **Rallying** (`src/sim/rally.ts`): broken regiments can form up again if nobody chases them, but come back shakier. **Out of hand** (`src/sim/pursuit.ts`): victorious troops, horsemen above all, may chase too far or plunder the enemy camp.
+- **Weather**: heat tires and fells men, rain spoils bows and flintlocks, mud slows guns and kills charges, fog hides armies until it lifts. Pick it, and the starting hour, on the battle screen.
+- **Limited sight** (`src/sim/sight.ts`): hills, woods, fog, dusk and gun smoke hide troops. Regiments fight what they can see, and being surprised costs morale.
+- **Ammunition** (`src/sim/supply.ts`): regiments running low send back to the camp for more. The spare stock is limited, and gone if the camp is lost.
+- **Stone walls, fences and trenches** (`src/sim/field.ts`): cover from shots, harder to charge, slow to climb. Troops told to hold near one line up behind it.
+- The end screen says how the battle ended and lists its turning points. All the numbers are in `src/sim/balance.ts` with explanations.
+- Headless: add `--sky=heat,noon` or `--field=walls` to `scripts/battle.ts`.
+
 **AI generals — a battle plan before every battle**
 - Before a battle you see the War Council: both generals study their own army, the enemy and the ground, and their passing thoughts appear while they plan ("I should take the hill"). Then the battle is fought to their plans.
 - Each general is played by the AI from a researched file on how he really fought (`general.style` in `data/armies/`): Alexander's hammer and anvil, Caesar's reserve lines, Hannibal's closing jaws, Genghis Khan's false retreat, and so on. They know what every weapon does, and what the other man is famous for, but never see his plan.
@@ -70,7 +82,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The dead stay where they fell, and fighting over them slows and disorders both sides. The wounded limp to the rear. The end screen counts the dead apart from everyone out of action.
 - Most of the killing now happens when a side runs, as it did in real battles. When enough of an army has broken, the rest leave the field and are chased.
 - Each regiment has four combat stats (0 to 100): **stamina**, **aggression**, **relief** (swapping tired for fresh) and **grit** (how much loss it takes before it shakes). They sit in a `combat` block in the army file. "Based on" says whether they rest on the unit's own record, on its people or army, or only on its type; hover a unit's name for the evidence.
-- `npm run history` fights many battles and prints the results beside the historical record. The ancient battles land close (winners lose about 5 to 10% dead, losers 11 to 18%). Monmouth is far too bloody, because the simulator always fights to a decision.
+- `npm run history` fights many battles and prints the results beside the historical record. The ancient battles land close (winners lose about 5 to 10% dead, losers 11 to 18%). Gettysburg comes out at about 36% lost a side (36% and 41% in reality). Monmouth is still too bloody at about 25% a side (3 to 9% in reality), though now it usually ends with one army marching off.
 - "Run 100 battles" now shares the work between processor cores, and there is a 16× speed.
 - The rules are in `src/sim/rhythm.ts`; the numbers are in `src/sim/balance.ts` under "The rhythm of close combat". The history behind them: https://claude.ai/artifact/S7RmmCZD6Wo9nau6xC6GSC
 
