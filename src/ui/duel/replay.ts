@@ -1,5 +1,6 @@
 import type { Warrior } from "../../data/schemas";
 import type { DuelEvent, DuelResult } from "../../sim/duel";
+import { loadArena } from "../../render/arena/load";
 import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
 import { loadHuman } from "../../render/human/data";
 import { el } from "../dom";
@@ -98,7 +99,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   let scene: DuelScene | null = null, closed = false;
   const start = async () => {
     try {
-      await loadHuman();
+      await Promise.all([loadHuman(), loadArena(fight.seed)]);
       await new Promise((done) => setTimeout(done, 50)); // let the message appear first
       if (closed) return;
       const ready = new DuelScene(stage, fight, a, b);

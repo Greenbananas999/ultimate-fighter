@@ -9,6 +9,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { WarriorSchema } from "../src/data/schemas";
+import { loadArena } from "../src/render/arena/load";
 import { buildArena } from "../src/render/duelArena";
 import type { Choreo } from "../src/render/duelChoreo";
 import { Fighter } from "../src/render/duelFighter";
@@ -33,15 +34,15 @@ const VIEWS: Record<string, [number, number, number, number]> = {
 };
 
 async function main() {
-  await loadHuman();
+  await Promise.all([loadHuman(), loadArena(num("mood", 2))]);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   document.body.append(renderer.domElement);
-  const scene = new THREE.Scene(), arena = buildArena(scene, num("mood", 2), 10);
-  surroundings(renderer, scene, arena.mood);
+  const scene = new THREE.Scene(), arena = buildArena(renderer, scene, num("mood", 2), 10);
+  surroundings(renderer, scene, arena.place);
 
   const gap = num("gap", 1.35), fighters: Fighter[] = [];
   ids.forEach((id, i) => {
@@ -88,14 +89,14 @@ async function main() {
     };
     for (const v of Object.keys(VIEWS)) button(v, () => look(v));
     button("next weapon", () => go("weapon", String((num("weapon", 0) + 1) % 4)));
-    button("time of day", () => go("mood", String((num("mood", 2) + 1) % 4)));
+    button("next place", () => go("mood", String((num("mood", 2) + 1) % 4)));
   }
   const draw = (t: number, dt: number) => {
     fighters.forEach((f, i) => {
       f.update(t, dt, { x: (i - (ids.length - 1) / 2) * gap, z: 0, yaw: 0 }, 1, 1, -1);
       f.finish(dt);
     });
-    arena.update(t, orbit.target);
+    arena.update(t, orbit.target, camera.position, ids.map((_, i) => ({ x: (i - (ids.length - 1) / 2) * gap, z: 0 })));
     renderer.render(scene, camera);
   };
   draw(1, 0);

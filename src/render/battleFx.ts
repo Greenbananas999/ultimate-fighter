@@ -66,9 +66,9 @@ export class Particles {
   }
 
   /** Dry earth kicked up by feet and hooves. */
-  dust(x: number, y: number, z: number, strength: number, rand: () => number) {
+  dust(x: number, y: number, z: number, strength: number, rand: () => number, tint: [number, number, number] = [1, 1, 1]) {
     const s = 0.6 + rand() * 0.5;
-    this.spawn(x, y + 0.4, z, (rand() - 0.5) * 1.5, 0.6 + rand() * 0.9, (rand() - 0.5) * 1.5, 2.2 + rand() * 1.8, 2.5 * strength, 3.5 * strength, 0.74 * s + 0.2, 0.68 * s + 0.18, 0.52 * s + 0.14, 0.2);
+    this.spawn(x, y + 0.4, z, (rand() - 0.5) * 1.5, 0.6 + rand() * 0.9, (rand() - 0.5) * 1.5, 2.2 + rand() * 1.8, 2.5 * strength, 3.5 * strength, (0.74 * s + 0.2) * tint[0], (0.68 * s + 0.18) * tint[1], (0.52 * s + 0.14) * tint[2], 0.2);
   }
 
   /** A quick flash of sunlight off metal. */

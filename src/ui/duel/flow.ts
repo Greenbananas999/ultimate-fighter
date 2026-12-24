@@ -1,5 +1,6 @@
 import type { Warrior } from "../../data/schemas";
 import type { BatchSummary } from "../../sim/batch";
+import { loadArena } from "../../render/arena/load";
 import { loadHuman } from "../../render/human/data";
 import { renderReplay } from "./replay";
 import { renderResults } from "./results";
@@ -27,7 +28,8 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
     window.scrollTo(0, 0);
   }
   function showResults(summary: BatchSummary) {
-    void loadHuman().catch(() => undefined); // fetch the fighters' bodies early, so the replay opens quicker
+    // Fetch the fighters' bodies and the scenery early, so the replay opens quicker.
+    void Promise.all([loadHuman(), loadArena(summary.representative.seed)]).catch(() => undefined);
     renderResults(root, summary, state.a!, state.b!, {
       rematch: run,
       settings: tape,
