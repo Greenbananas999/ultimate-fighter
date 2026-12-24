@@ -83,7 +83,7 @@
     "mg42": { "name": "MG 42 (bipod)", "kind": "auto", "range": 800, "perMinute": 13, "burst": 9, "accuracy": 60, "pinning": 90, "ammo": 1150 }
   },
   "mortars": {
-    "grw34": { "name": "8 cm GrW 34 mortar", "range": 2400, "minRange": 90, "perMinute": 1.8, "rounds": 30, "blast": 12 },
+    "grw34": { "name": "8 cm GrW 34 mortar", "range": 2400, "minRange": 90, "perMinute": 1.8, "rounds": 30, "smoke": 6, "blast": 12 },
     "grw42": { "name": "12 cm GrW 42 mortar", "range": 6000, "minRange": 300, "perMinute": 1.2, "rounds": 28, "blast": 19 }
   },
   "vehicles": {

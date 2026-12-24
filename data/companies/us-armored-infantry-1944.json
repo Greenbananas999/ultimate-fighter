@@ -32,7 +32,7 @@
     "grease": { "name": "M3 submachine gun", "kind": "smg", "range": 90, "perMinute": 9, "burst": 4, "accuracy": 24, "pinning": 22, "ammo": 180 }
   },
   "mortars": {
-    "m2": { "name": "60 mm M2 mortar", "range": 1800, "minRange": 90, "perMinute": 7, "rounds": 60, "blast": 9 }
+    "m2": { "name": "60 mm M2 mortar", "range": 1800, "minRange": 90, "perMinute": 7, "rounds": 60, "smoke": 8, "blast": 9 }
   },
   "rockets": {
     "bazooka": { "name": "Bazooka", "range": 110, "penetration": 95, "reload": 14 }

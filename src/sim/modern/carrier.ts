@@ -1,7 +1,7 @@
 /** Half-tracks, trucks and jeeps: bring a squad or a gun up behind the last hedge, let it out, then help or get out of the way. */
 import { FIRE } from "../balance";
 import { sight, sizeOf, takeCover, type Spot } from "./ground";
-import { drive, onField, sendTo, type Driven } from "./drive";
+import { drive, onField, ownSpace, sendTo, type Driven } from "./drive";
 import { inFight, refresh, within, type Squad } from "./men";
 import { ahead, followPlan, known, type Battle } from "./squad";
 
@@ -12,7 +12,7 @@ export function board(b: Battle) {
     const name = b.companies[s.side].units[s.i - b.squads.find((o) => o.side === s.side)!.i].carries, load = b.squads.find((o) => o.side === s.side && o.company === s.company && o.name === name);
     if (!load) continue;
     const dir = ahead(s.side), h = s.hull, rides = b.attacking[s.side] && !!load.orders?.steps.some((q) => q.x !== null && q.do !== "hold");
-    const at = onField(b, rides ? load : { x: load.x + 6, z: load.z - dir * 42 });
+    const at = ownSpace(b, s as Driven, onField(b, rides ? load : { x: load.x + 6, z: load.z - dir * 42 }));
     [h.x, h.z] = [at.x, at.z];
     if (rides) {
       s.load = load;
@@ -55,7 +55,7 @@ export function commandCarrier(b: Battle, s: Driven) {
     if (h.type.bulletproof > 0) {
       // Its machine gun is worth having at the hedge.
       const { spots, covered } = takeCover(b.field, h, { x: h.x, z: h.z + dir * 60 }, 1, 30);
-      if (covered) sendTo(s, { x: spots[0].x, z: spots[0].z - dir * 2.2 });
+      sendTo(s, covered ? { x: spots[0].x, z: spots[0].z - dir * 2.2 } : ownSpace(b, s, h));
     } else sendTo(s, onField(b, { x: h.x, z: -dir * (sizeOf(b.field).depth - 25) }));
   }
   drive(b, s);

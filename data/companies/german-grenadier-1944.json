@@ -31,7 +31,7 @@
     "tank-mg": { "name": "MG 34 vehicle machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 50, "pinning": 85, "ammo": 600 }
   },
   "mortars": {
-    "grw34": { "name": "8 cm GrW 34 mortar", "range": 2400, "minRange": 90, "perMinute": 4, "rounds": 30, "blast": 12 }
+    "grw34": { "name": "8 cm GrW 34 mortar", "range": 2400, "minRange": 90, "perMinute": 4, "rounds": 30, "smoke": 6, "blast": 12 }
   },
   "rockets": {
     "panzerfaust": { "name": "Panzerfaust 30", "range": 32, "penetration": 200, "reload": 12 }

@@ -3,11 +3,11 @@ import type { Company } from "../../data/companies";
 import { FIRE } from "../balance";
 import type { Rng } from "../rng";
 import { sight, type FireField } from "./ground";
-import { anyWithin, gap, inFight, read, rolling, thin, within, type Man, type Squad } from "./men";
+import { alongTheLine, anyWithin, gap, inFight, read, rolling, thin, within, type Man, type Squad } from "./men";
 
 /** One trigger pull (or grenade), for the 3D view. */
 export interface Shot { t: number; from: number; x: number; z: number; /** Rounds in the burst; 0 = something that explodes, see `what`. */ rounds: number; hit: boolean; what?: Bang }
-export type Bang = "grenade" | "mortar" | "shell" | "piercing" | "rocket" | "howitzer" | "charge" | "flame";
+export type Bang = "grenade" | "mortar" | "shell" | "piercing" | "rocket" | "howitzer" | "charge" | "flame" | "smoke";
 /** A mortar bomb on its way down. */
 export interface Bomb { lands: number; x: number; z: number; by: Man; blast: number; what?: Bang }
 
@@ -106,7 +106,7 @@ export function shoot(f: Fight, m: Man) {
   const chance =
     FIRE.HIT_CHANCE * (g.accuracy / 50) * g.burst ** FIRE.BURST_POWER * read(FIRE.HIT_BY_DISTANCE, d) * (d > g.range ? FIRE.OUT_OF_RANGE : 1) * FIRE.TARGET[mark.pose] *
     (view.cover ? FIRE.COVER[view.cover] : 1) * (e.dugIn ? FIRE.DUG_IN : 1) * (blind ? FIRE.BLIND_FIRE : 1) * skill(f, m) * s.day * (1 - FIRE.PINNED_AIM * m.pin) * settled * (scope ? FIRE.SNIPER_AIM : 1) * (rolling(e) ? FIRE.TRUCK_SIZE : 1);
-  const hit = f.rng() < Math.min(0.9, chance);
+  const hit = f.rng() < Math.min(0.9, chance * (alongTheLine(e, m) ? FIRE.ENFILADE : 1));
   f.onShot({ t: f.t, from: m.i, x: mark.x + (hit ? 0 : (f.rng() - 0.5) * 5), z: mark.z + (hit ? 0 : (f.rng() - 0.5) * 5), rounds: g.burst, hit });
   scare(f, e, mark.x, mark.z, (FIRE.PIN_PER_SHOT * g.pinning) / 100 * settled * (view.cover ? FIRE.PIN_IN_COVER : 1), FIRE.PIN_REACH);
   if (hit) rolling(e) ? f.onPlate(e, m) : f.onHit(mark, m);

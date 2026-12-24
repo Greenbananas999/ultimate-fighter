@@ -11,6 +11,13 @@ export const sides = (p: FirePick): [Company, Company] => [p.a, p.b].map((c, s) 
   return p.size === "platoon" ? justOnePlatoon(helped) : helped;
 }) as [Company, Company];
 
+/** The first force on the list against the first one of another country, on foot if there is a choice. */
+export const firstPair = (list: Company[]): [Company, Company] => {
+  const walks = [...list].sort((p, q) => Number(rides(p)) - Number(rides(q))), a = walks[0];
+  return [a, walks.find((c) => c.nation !== a.nation) ?? walks[1] ?? a];
+};
+const rides = (c: Company) => c.units.filter((u) => u.kind === "carrier").length > c.units.length / 4;
+
 /** A battalion fight takes several seconds to work out, so its odds come from fewer of them. */
 const runsFor = (p: FirePick) => (p.size === "battalion" ? 24 : 60);
 const HELP: [Support, string][] = [["none", "NONE"], ["mortars", "MORTARS"], ["tanks", "MORTARS, GUNS AND TANKS"]];
@@ -51,7 +58,7 @@ export function renderFireSelect(root: HTMLElement, { companies, battalions }: M
     oddsBtn.disabled = false;
     oddsBtn.textContent = `⚄ RUN ${runsFor(pick)} FIREFIGHTS FOR THE ODDS`;
     const list = pick.size === "battalion" ? battalions : companies;
-    if (!list.includes(pick.a)) [pick.a, pick.b] = [list[0], list[1] ?? list[0]];
+    if (!list.includes(pick.a)) [pick.a, pick.b] = firstPair(list);
     options[0] = row("BLUE:", named(list), () => pick.a, (c) => (pick.a = c));
     options[1] = row("RED:", named(list), () => pick.b, (c) => (pick.b = c));
     whoBox.replaceChildren(options[0].box, options[1].box);

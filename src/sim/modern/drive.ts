@@ -1,6 +1,6 @@
 /** Driving: anything with an engine follows the gates, keeps its distance and, if it is a tank, breaks through where it must. */
 import { FIRE } from "../balance";
-import { barrier, breakThrough, sizeOf, type Spot } from "./ground";
+import { barrier, breakThrough, clearOfHedges, sizeOf, type Spot } from "./ground";
 import { gap, rolling, within, type Hull, type Squad } from "./men";
 import { findRoute } from "./route";
 import { newsOf, type Battle } from "./squad";
@@ -26,6 +26,9 @@ export function drive(b: Battle, s: Driven) {
   h.speed = 0;
   if (!h.goal || gap(h, h.goal) < 1.5) return stay(b, s);
   if (!h.path.length) {
+    // A tank likes its nose in the hedge in front; nothing wants to stand on the one beside it.
+    h.goal = clearOfHedges(b.field, ownSpace(b, s, h.goal), s.kind === "carrier");
+    if (gap(h, h.goal) < 1.5) return stay(b, s);
     // A driver would rather go this many metres round than spend the time breaking through.
     const detour = breach ? breach * FIRE.TANK_WITH_MEN : Infinity, way = findRoute(b.field, h, h.goal, detour, breach ? detour / 5 : Infinity);
     if (!way) {
@@ -73,6 +76,16 @@ function queue(b: Battle, s: Driven, heading: number): boolean {
   if (!blocked) return void (h.queued = -1), false;
   if (h.queued < 0) h.queued = b.t;
   return b.t - h.queued < 12;
+}
+
+/** A place nobody else is parked on or heading for: shuffle to one side, then the other, until there is one. */
+export function ownSpace(b: Battle, s: Driven, goal: Spot): Spot {
+  const others = b.squads.filter((o): o is Driven => o !== s && !!o.hull && within(o.hull.goal ?? o.hull, goal, 60)).map((o) => (o.hull.dead ? o.hull : (o.hull.goal ?? o.hull)));
+  for (let k = 0; k < 9; k++) {
+    const at = onField(b, { x: goal.x + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * FIRE.PARK_APART, z: goal.z });
+    if (!others.some((o) => within(o, at, FIRE.PARK_APART * 0.8)) && (!k || !barrier(b.field, goal.x, goal.z, at.x, at.z))) return at;
+  }
+  return goal;
 }
 
 /** Keep a goal on the field. */

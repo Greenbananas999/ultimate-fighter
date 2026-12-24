@@ -85,7 +85,7 @@
     "grease": { "name": "M3 submachine gun", "kind": "smg", "range": 90, "perMinute": 9, "burst": 4, "accuracy": 24, "pinning": 22, "ammo": 180 }
   },
   "mortars": {
-    "m1": { "name": "81 mm M1 mortar", "range": 3000, "minRange": 100, "perMinute": 2.5, "rounds": 60, "blast": 13 }
+    "m1": { "name": "81 mm M1 mortar", "range": 3000, "minRange": 100, "perMinute": 2.5, "rounds": 60, "smoke": 12, "blast": 13 }
   },
   "vehicles": {
     "sherman": {

@@ -1,7 +1,7 @@
 /** What a squad does from moment to moment: carry out its orders, move in rushes, go to ground, fall back, rally. */
 import { FIRE } from "../balance";
 import type { Leader } from "../../data/companies";
-import { barrier, nextCover, sizeOf, takeCover, type Spot } from "./ground";
+import { barrier, nextCover, sizeOf, smoked, takeCover, type Spot } from "./ground";
 import { gap, inFight, onFoot, standing, within, type Man, type Side, type Squad } from "./men";
 import type { Battery } from "./artillery";
 import type { Colonel } from "./colonel";
@@ -181,7 +181,7 @@ function assault(b: Battle, s: Squad) {
   if (s.pinnedNow || waited < (e ? 25 : 4)) return;
   const last = e && d <= FIRE.RUSH_RANGE && !nextCover(b.field, s, at, 16, 20);
   if (!last) s.leg = null;
-  else if ((e.pin > FIRE.RUSH_PIN && s.pin < 0.35) || waited > FIRE.RUSH_PATIENCE) {
+  else if (((e.pin > FIRE.RUSH_PIN || smoked(b.field, s.x, s.z, at.x, at.z)) && s.pin < 0.35) || waited > FIRE.RUSH_PATIENCE) {
     s.rush = true;
     s.placed = "";
     b.log(s.side, "rush", `${s.name} rush ${e.name}!`, s.i);

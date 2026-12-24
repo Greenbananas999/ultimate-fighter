@@ -41,7 +41,7 @@ export type Mount = Pick<Hull, "x" | "z" | "yaw" | "aim" | "speed" | "breachAt" 
 export interface Piece extends Mount { gun: FieldGun; towed: boolean }
 
 /** A mortar and how well its crew has found the range. */
-export interface Tube { type: Mortar; rounds: number; reload: number; target: number; /** Metres its bombs land off the mark. */ error: number }
+export interface Tube { type: Mortar; rounds: number; smoke: number; reload: number; target: number; /** Metres its bombs land off the mark. */ error: number }
 
 export interface Man {
   i: number;
@@ -168,7 +168,7 @@ export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], f
     const v = onWheels(u.kind) ? c.vehicles[u.weapon!] : null, piece = u.kind === "gun" ? c.fieldGuns[u.weapon!] : null, tube = u.kind === "mortar" ? c.mortars[u.weapon!] : null;
     if (v) squad.hull = { type: v, x: squad.goal.x, z: squad.goal.z, yaw: side ? Math.PI : 0, aim: side ? Math.PI : 0, speed: 0, goal: null, breachAt: -1, reload: 4, shells: v.cannon?.shells ?? 0, piercing: v.cannon?.piercing ?? 0, waiting: -1, dead: false, burning: false, path: [], holes: 0, queued: -1 };
     if (piece) squad.piece = { gun: piece, type: { turret: true, cannon: piece.cannon }, x: squad.goal.x, z: squad.goal.z, yaw: side ? Math.PI : 0, aim: side ? Math.PI : 0, speed: 0, breachAt: -1, reload: 8, shells: piece.cannon.shells, piercing: piece.cannon.piercing, towed: false };
-    if (tube) squad.tube = { type: tube, rounds: tube.rounds, reload: 15, target: -1, error: 0 };
+    if (tube) squad.tube = { type: tube, rounds: tube.rounds, smoke: tube.smoke, reload: 15, target: -1, error: 0 };
     return squad;
   });
 }
@@ -233,4 +233,21 @@ export function passTheGun(s: Squad, t: number): Man | null {
   next.team = 0;
   next.reload = 3;
   return next;
+}
+/** A dead man's bazooka or Panzerfausts go to the next rifleman. */
+export function passTheRockets(s: Squad): Man | null {
+  if (s.state === "fallingBack") return null;
+  const lost = s.men.find((m) => m.rockets > 0 && (m.life === "dead" || m.life === "wounded")), next = lost && s.ok.filter((m) => !m.leader && !m.rocket && m.gun.kind === "rifle").sort((a, b) => gap(a, lost) - gap(b, lost))[0];
+  if (!lost || !next || s.pinnedNow) return null;
+  [next.rocket, next.rockets, next.rocketIn, lost.rockets] = [lost.rocket, lost.rockets, FIRE.TAKE_OVER, 0];
+  return next;
+}
+/** Are shots from there coming in along the line of men instead of across it? Then banks and foxholes help less, and one burst passes many men. */
+export function alongTheLine(s: Squad, from: Spot): boolean {
+  let xx = 0, xz = 0, zz = 0;
+  for (const m of s.ok) (xx += (m.x - s.x) ** 2), (zz += (m.z - s.z) ** 2), (xz += (m.x - s.x) * (m.z - s.z));
+  // Too bunched up or scattered to be called a line.
+  if (s.spread < 5 || (xx - zz) ** 2 + 4 * xz * xz < (0.8 * (xx + zz)) ** 2) return false;
+  const line = Math.atan2(2 * xz, xx - zz) / 2, shot = Math.atan2(s.z - from.z, s.x - from.x);
+  return Math.abs(Math.cos(line - shot)) > 0.94;
 }

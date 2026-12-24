@@ -58,6 +58,10 @@ export class FirefightScene {
   /** When each man was hit, for the fall. */
   private fell: Float32Array;
   private bigGun: Uint8Array;
+  /** Men who took over a dead man's bazooka. */
+  private bearers = new Set<number>();
+  /** Every smoke bomb of the fight, in order. */
+  private clouds: Shot[];
   private nextShot = 0;
   private nextThrow = 0;
   private nextPass = 0;
@@ -85,7 +89,7 @@ export class FirefightScene {
     this.bocage = buildBocage(field);
     this.tanks = new Tanks(result);
     const steel = new THREE.MeshLambertMaterial({ color: "#3a3d33" });
-    this.launchers = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 7).rotateX(Math.PI / 2).translate(0.22, 0, 0.1), steel, Math.max(1, result.men.filter((m) => m.rocket).length));
+    this.launchers = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 7).rotateX(Math.PI / 2).translate(0.22, 0, 0.1), steel, Math.max(1, result.men.filter((m) => m.rocket).length + result.rocketPassed.length));
     this.mortars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, 1.1, 8).translate(0, 0.55, 0).rotateX(0.42), steel, Math.max(1, result.squads.filter((s) => s.kind === "mortar").length));
     this.launchers.frustumCulled = this.mortars.frustumCulled = false;
     this.launchers.castShadow = this.mortars.castShadow = true;
@@ -123,6 +127,7 @@ export class FirefightScene {
     this.stride = Float32Array.from(result.men, () => this.rand() * 6);
     this.fell = new Float32Array(result.men.length).fill(-1);
     this.bigGun = this.firstGunners();
+    this.clouds = result.shots.filter((s) => s.what === "smoke");
     this.rig.place(new THREE.Vector3(0, 0, this.big ? -60 : -40), this.big ? 430 : 230, this.big ? 0.92 : 1.02, -2.75);
     // From the middle of a battalion field both sides are out of sight, so start above one of the companies.
     if (this.big) this.watchCompany(0, 2);
@@ -188,6 +193,10 @@ export class FirefightScene {
     const snaps = this.result.manSnaps, at = Math.min(snaps.length - 1, time / FIRE.TICK), k = Math.floor(at), a = snaps[k], b = snaps[Math.min(snaps.length - 1, k + 1)], u = at - k;
     while (this.nextPass < this.result.gunPassed.length && this.result.gunPassed[this.nextPass].t <= time) this.bigGun[this.result.gunPassed[this.nextPass++].man] = 1;
 
+    this.bearers.clear();
+    for (const p of this.result.rocketPassed) if (p.t <= time) this.bearers.add(p.man);
+    this.smoke(time, dt);
+
     for (const m of this.meshes.values()) m.count = 0;
     this.launchers.count = this.mortars.count = 0;
     const holes = this.result.gaps.filter((g) => g.t <= time);
@@ -229,7 +238,7 @@ export class FirefightScene {
         this.o.updateMatrix();
         mesh.setMatrixAt(mesh.count++, this.o.matrix);
       }
-      if (man.rocket && (pose === "kneel" || pose === "walkA" || pose === "walkB") && !tilt && look !== "dead" && look !== "wounded") {
+      if ((man.rocket || this.bearers.has(i)) && (pose === "kneel" || pose === "walkA" || pose === "walkB") && !tilt && look !== "dead" && look !== "wounded") {
         this.o.position.set(x, up + (pose === "kneel" ? 1.35 : 1.75), z);
         this.o.rotation.set(0, this.yaw[i], 0);
         this.o.scale.setScalar(SCALE);
@@ -313,6 +322,7 @@ export class FirefightScene {
   private explode(s: Shot, snap: Float32Array, y: number) {
     const fx = this.particles, size = s.what === "mortar" ? 1.7 : s.what === "howitzer" ? 2.6 : s.what === "shell" ? 2 : s.what === "charge" ? 3 : s.what === "piercing" || s.what === "rocket" ? 0.8 : 1;
     if (s.what === "flame") return this.flame(s, snap, y);
+    if (s.what === "smoke") return; // see smoke()
     if (s.what === "shell" || s.what === "piercing" || s.what === "rocket") {
       const o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1], d = Math.hypot(s.x - x, s.z - z) || 1, dx = (s.x - x) / d, dz = (s.z - z) / d, gun = s.what !== "rocket", from = new THREE.Vector3(x + dx * (gun ? 2.6 : 1), groundHeight(x, z) + (gun ? 2.4 : 1.5), z + dz * (gun ? 2.6 : 1));
       this.tracers.fire(from, new THREE.Vector3(s.x, y + 1, s.z), s.t - 0.05, this.result.men[s.from].side === 1);
@@ -326,6 +336,16 @@ export class FirefightScene {
     // Far-off shells don't shake the ground here.
     const off = Math.hypot(this.camera.position.x - s.x, this.camera.position.z - s.z);
     this.rig.addShake(0.12 * size * Math.max(0, 1 - off / 260));
+  }
+  /** Smoke bombs keep pouring out white smoke until they burn out. */
+  private smoke(time: number, dt: number) {
+    for (const s of this.clouds) {
+      if (s.t > time) return;
+      const age = time - s.t;
+      if (age > FIRE.SMOKE_SECONDS || this.rand() > dt * 7) continue;
+      const a = this.rand() * Math.PI * 2, d = Math.min(1, 0.25 + age / 12) * FIRE.SMOKE_RADIUS * Math.sqrt(this.rand()), x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d;
+      this.particles.spawn(x, groundHeight(x, z) + 1.5, z, (this.rand() - 0.5) * 0.8, 0.35 + this.rand() * 0.4, (this.rand() - 0.5) * 0.8, 7 + this.rand() * 4, 4, 9, 0.9, 0.9, 0.88, 0.5);
+    }
   }
   /** A jet of burning fuel from the man to the target, then black smoke. */
   private flame(s: Shot, snap: Float32Array, y: number) {

@@ -34,6 +34,8 @@ export const MortarSchema = z.object({
   perMinute: z.number().positive(),
   /** Bombs brought up for each tube. */
   rounds: z.number().int().positive(),
+  /** Smoke bombs on top of those, to hide an attack. */
+  smoke: z.number().int().nonnegative().default(0),
   /** Metres from the burst at which men can still be hit. */
   blast: z.number().positive(),
 });

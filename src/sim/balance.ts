@@ -554,6 +554,9 @@ export const FIRE = {
   PIN_HALTS: 0.5,
   PIN_RESUMES: 0.3,
 
+  /** Shots that come in along a line of men, from its end, hit this many times as often: a bank covers the front, not the side. */
+  ENFILADE: 1.8,
+
   /** An enemy squad that friends nearby are already shooting at looks this much closer, so fire gets concentrated. */
   GANG_UP: 0.6,
 
@@ -610,6 +613,9 @@ export const FIRE = {
   RUSH_PATIENCE: 150,
   /** The flank attack counts as "going in" once it is this close, and the others join it. */
   FLANK_CLOSE: 65,
+  /** Enemies storming in this close cost nerve every second. Steady troops lose about half as much as shaky ones. */
+  STORM_REACH: 26,
+  STORM_NERVE: 0.9,
   /** Pinned, outnumbered men with the enemy this close give up. */
   SURRENDER_RANGE: 14,
   SURRENDER_ODDS: 1.6,
@@ -632,6 +638,9 @@ export const FIRE = {
   MORTAR_FLIGHT: 14,
   /** Bombs are not dropped this close to our own men. */
   MORTAR_SAFETY: 48,
+  /** A smoke bomb hides everything behind a cloud this wide (from the middle to the edge, in metres) for this many seconds. */
+  SMOKE_RADIUS: 10,
+  SMOKE_SECONDS: 75,
 
   // ── Tanks ──
   /** Looking out through slits, a crew spots this much less than men on foot. */
@@ -661,6 +670,9 @@ export const FIRE = {
   CREW_HIT: 0.2,
   /** Rockets: chance to hit a tank, as [share of the rocket's range, chance]. */
   ROCKET_HITS: [[0, 0.65], [0.5, 0.45], [1, 0.2]] as [number, number][],
+  /** Fired at a machine gun or foxhole instead: metres from the burst at which men are hit. A man keeps this many rockets for tanks. */
+  ROCKET_BLAST: 3.5,
+  ROCKETS_KEPT: 2,
   /** Men with rockets creep up on a tank this close, if it has no infantry within the second distance to look after it. */
   HUNT_RANGE: 95,
   HUNT_ALONE: 32,
@@ -676,6 +688,10 @@ export const FIRE = {
   /** Of the bullets that get through a thin side, this share hit somebody inside. This many holes stop the vehicle. */
   BULLET_INSIDE: 0.45,
   HOLES_STOP: 9,
+  /** Parked vehicles keep this far from a hedge beside them, in metres. */
+  PARK_CLEAR: 2.8,
+  /** ...and this far from each other. */
+  PARK_APART: 6,
   /** A truck is this much easier to hit than a man. */
   TRUCK_SIZE: 4,
   /** Shells and bombs this close (as a share of their blast) wreck a thin-skinned vehicle with this chance. */
@@ -708,6 +724,8 @@ export const FIRE = {
   COMPANY_EDGE: 1.2,
   /** Attackers who have lost this share of their men call the attack off. */
   ATTACK_CALLED_OFF: 0.36,
+  /** Each point of nerve above 60 lets them take this much more before that (below 60, less): 85 nerve means about 0.46. */
+  ATTACK_NERVE: 0.004,
   // ── The battalion ──
   /** A battalion's attack is called off sooner than a single company's: its colonel has more to look after and sees less. */
   BATTALION_CALLED_OFF: 0.33,

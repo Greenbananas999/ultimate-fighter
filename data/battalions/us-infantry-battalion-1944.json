@@ -83,7 +83,7 @@
     "jeep-mg": { "name": "Jeep machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 7, "accuracy": 42, "pinning": 80, "ammo": 1200 }
   },
   "mortars": {
-    "m1": { "name": "81 mm M1 mortar", "range": 3000, "minRange": 100, "perMinute": 2.5, "rounds": 60, "blast": 13 }
+    "m1": { "name": "81 mm M1 mortar", "range": 3000, "minRange": 100, "perMinute": 2.5, "rounds": 60, "smoke": 12, "blast": 13 }
   },
   "vehicles": {
     "sherman": {

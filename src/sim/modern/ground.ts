@@ -8,7 +8,7 @@ import { between, makeRng } from "../rng";
 
 export type LineStyle = "hedge" | "wall" | "ditch";
 export interface CoverLine { style: LineStyle; ax: number; az: number; bx: number; bz: number }
-export interface FireField { name: string; /** Woods and hills, in the same form as the older battlefields. */ base: Field; lines: CoverLine[]; /** Half its width and depth. Left out = the size for a single company. */ half?: { width: number; depth: number }; /** Goes up when a hedge is broken, so worked-out routes are looked at again. */ version?: number }
+export interface FireField { name: string; /** Woods and hills, in the same form as the older battlefields. */ base: Field; lines: CoverLine[]; /** Half its width and depth. Left out = the size for a single company. */ half?: { width: number; depth: number }; /** Goes up when a hedge is broken, so worked-out routes are looked at again. */ version?: number; /** Clouds from smoke bombs, while they last. */ smoke?: (Spot & { until: number })[] }
 export const sizeOf = (f: FireField) => f.half ?? { width: FIRE.HALF_WIDTH, depth: FIRE.HALF_DEPTH };
 
 export interface Spot { x: number; z: number }
@@ -94,6 +94,7 @@ export function sight(f: FireField, ax: number, az: number, bx: number, bz: numb
     if (toB <= reach) cover = cover === "hedge" ? cover : l.style;
     else if (l.style === "hedge" && t * len > reach) return { clear: false, cover: null };
   }
+  if (f.smoke?.length && len > 8 && smoked(f, ax, az, bx, bz)) return { clear: false, cover: null };
   for (const w of f.base.features) {
     if (w.kind !== "wood") continue;
     // Length of the line that lies inside the trees.
@@ -105,6 +106,26 @@ export function sight(f: FireField, ax: number, az: number, bx: number, bz: numb
     if (!cover && groundAt(f.base, bx, bz) === "wood") cover = "wood";
   }
   return { clear: true, cover };
+}
+
+/** Does the line from a to b pass through a cloud of smoke? */
+export function smoked(f: FireField, ax: number, az: number, bx: number, bz: number): boolean {
+  const dx = bx - ax, dz = bz - az, long = dx * dx + dz * dz || 1;
+  return !!f.smoke?.some((c) => {
+    const t = Math.max(0, Math.min(1, ((c.x - ax) * dx + (c.z - az) * dz) / long));
+    return (ax + dx * t - c.x) ** 2 + (az + dz * t - c.z) ** 2 < FIRE.SMOKE_RADIUS ** 2;
+  });
+}
+
+/** A parking place clear of the hedges at the sides of a field (and of every hedge, if `all`). */
+export function clearOfHedges(f: FireField, p: Spot, all: boolean): Spot {
+  let { x, z } = p;
+  for (const l of f.lines) {
+    if (l.style === "ditch" || (!all && Math.abs(l.bx - l.ax) > Math.abs(l.bz - l.az))) continue;
+    const n = nearestOn(l, x, z), d = Math.hypot(x - n.x, z - n.z);
+    if (d < FIRE.PARK_CLEAR && d > 0.01) (x += ((x - n.x) / d) * (FIRE.PARK_CLEAR - d)), (z += ((z - n.z) / d) * (FIRE.PARK_CLEAR - d));
+  }
+  return { x, z };
 }
 
 /** Break a gap in whatever line lies between a and b. The field changes for good. */
