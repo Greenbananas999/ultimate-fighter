@@ -8,6 +8,8 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Real wind-up and follow-through on swings, thrusts and throws.
 - [ ] Line up hit flashes, damage numbers and play-by-play lines with the moment of impact (they currently fire at the attack time).
 - [x] Stop weapons clipping through bodies.
+- [ ] Crossbow for the Han Halberdier: the duel has no crossbow drawing or reload yet.
+- [ ] The AI warrior scout (`server/ai.ts`) only knows the older look words; tell it about the new helmets, shields and armour.
 - [ ] More hairstyles and faces for the duel fighters (women fighters need a second body shape in `scripts/human/bake.py`).
 
 ## Duel balance

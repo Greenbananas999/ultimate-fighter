@@ -1,0 +1,72 @@
+{
+  "id": "gallowglass",
+  "name": "Gallowglass",
+  "era": "13th–16th century",
+  "origin": "Western Isles of Scotland and Ireland",
+  "blurb": "A hired giant from the Hebrides, paid in cattle to stand where others run. Quilted coat to the knee, mail hood, and an axe as tall as his chin.",
+  "stats": {
+    "strength": 86,
+    "speed": 54,
+    "endurance": 78,
+    "training": 82,
+    "armor": 62,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Irish javelin",
+      "range": "long",
+      "damage": 48,
+      "accuracy": 60,
+      "speed": 60,
+      "armorPiercing": 35,
+      "notes": "What the English called darts: three each, carried for him by a boy."
+    },
+    {
+      "name": "Long spear",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 68,
+      "speed": 60,
+      "armorPiercing": 46,
+      "notes": "The common weapon of Gaelic foot soldiers."
+    },
+    {
+      "name": "Sparth (two-handed axe)",
+      "range": "short",
+      "damage": 88,
+      "accuracy": 66,
+      "speed": 54,
+      "armorPiercing": 62,
+      "notes": "His trademark, a descendant of the Viking long axe."
+    },
+    {
+      "name": "Claymore (two-handed sword)",
+      "range": "short",
+      "damage": 80,
+      "accuracy": 68,
+      "speed": 56,
+      "armorPiercing": 44,
+      "notes": "Late in the period, for those who could afford one."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Stands when others run",
+      "effect": "morale",
+      "value": 12
+    },
+    {
+      "name": "Big men, big swings",
+      "effect": "attack",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://historyireland.com/having-the-right-kit-galloglass-fighting-in-ireland",
+    "https://en.wikipedia.org/wiki/Gallowglass"
+  ],
+  "notes": "Armour 62: a thick quilted coat, a steel cap and a mail hood, but no shield because both hands hold the axe. The axe hits harder than the Dane axe it came from only by a little, and he is far better protected than the Viking. Training 82 for hereditary mercenaries. The claymore belongs to the 1500s; earlier men would have carried a shorter sword, if any.",
+  "addedBy": "claude"
+}

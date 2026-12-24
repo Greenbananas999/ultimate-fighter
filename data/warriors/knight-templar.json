@@ -1,0 +1,96 @@
+{
+  "id": "knight-templar",
+  "name": "Knight Templar",
+  "era": "12th–13th century",
+  "origin": "Kingdom of Jerusalem",
+  "blurb": "A monk in mail. The white coat and red cross mean he has given up everything he owned, and his Rule forbids him to leave the field while the banner still flies.",
+  "stats": {
+    "strength": 76,
+    "speed": 52,
+    "endurance": 80,
+    "training": 90,
+    "armor": 80,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "War spear",
+      "range": "mid",
+      "damage": 68,
+      "accuracy": 70,
+      "speed": 58,
+      "armorPiercing": 52,
+      "notes": "His cavalry lance, shortened for fighting on foot."
+    },
+    {
+      "name": "Arming sword",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 76,
+      "speed": 70,
+      "armorPiercing": 40,
+      "notes": "Broad, double-edged and about 38 inches long."
+    },
+    {
+      "name": "Turkish mace",
+      "range": "short",
+      "damage": 66,
+      "accuracy": 70,
+      "speed": 62,
+      "armorPiercing": 66,
+      "notes": "The Templar Rule lists one in each knight's kit."
+    },
+    {
+      "name": "Shield bash",
+      "range": "short",
+      "damage": 30,
+      "accuracy": 78,
+      "speed": 52,
+      "armorPiercing": 10,
+      "notes": "Leather-covered wooden shield."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Sworn never to retreat",
+      "effect": "morale",
+      "value": 12
+    },
+    {
+      "name": "Drilled by the Rule",
+      "effect": "defense",
+      "value": 5
+    },
+    {
+      "name": "Heat inside the helm",
+      "effect": "stamina",
+      "value": -6
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://warfarehistorynetwork.com/article/uniform-knight-templar-1240/",
+    "https://www.medievalists.net/?p=13727",
+    "https://en.wikipedia.org/wiki/Knights_Templar"
+  ],
+  "notes": "Armour 80: head-to-foot mail over padding, a closed helm and a shield. That is more than the legionary's 75 and less than the English knight's 90 in plate two centuries later. Training 90 matches the other lifelong professionals. The morale factor comes from the Rule, which punished a knight who left the field. He is a horseman by trade, so on foot he is slow.",
+  "addedBy": "claude",
+  "look": {
+    "torso": "surcoat",
+    "clothes": "none",
+    "cloth": "#ebe5d6",
+    "trim": "#9a1d1a",
+    "metal": "#8f959b",
+    "sleeves": "long",
+    "trousers": false,
+    "arms": "bare",
+    "legs": "mail",
+    "feet": "shoes",
+    "helmet": "greathelm",
+    "shield": "kite",
+    "shieldColor": "#ebe5d6",
+    "emblem": "cross",
+    "cape": "#e4dccb",
+    "beardStyle": "full"
+  }
+}

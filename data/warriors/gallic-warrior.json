@@ -1,0 +1,91 @@
+{
+  "id": "gallic-warrior",
+  "name": "Gallic Warrior",
+  "era": "3rd–1st century BC",
+  "origin": "Gaul",
+  "blurb": "A chieftain's champion in mail and gold, hair stiff with lime, who walks out in front of the line to boast of his ancestors and then swings a long sword to prove it.",
+  "stats": {
+    "strength": 82,
+    "speed": 65,
+    "endurance": 68,
+    "training": 72,
+    "armor": 60,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Gaesum (heavy javelin)",
+      "range": "long",
+      "damage": 58,
+      "accuracy": 60,
+      "speed": 50,
+      "armorPiercing": 55,
+      "notes": "Thrown at the start of the fight."
+    },
+    {
+      "name": "Broad-bladed spear",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 66,
+      "speed": 60,
+      "armorPiercing": 42,
+      "notes": "Some spearheads were shaped to do more damage coming out."
+    },
+    {
+      "name": "La Tène long sword",
+      "range": "short",
+      "damage": 76,
+      "accuracy": 66,
+      "speed": 66,
+      "armorPiercing": 36,
+      "notes": "Straight iron slashing blade up to 90 cm long."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Furious first rush",
+      "effect": "attack",
+      "value": 10
+    },
+    {
+      "name": "Champion's pride",
+      "effect": "morale",
+      "value": 8
+    },
+    {
+      "name": "All rush, little patience",
+      "effect": "stamina",
+      "value": -8
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.worldhistory.org/Celtic_Warrior/",
+    "https://en.wikipedia.org/wiki/Celtic_warfare"
+  ],
+  "notes": "This is a wealthy warrior: mail and a bronze helmet were for men of rank, and most Gauls had only a shield. Armour 60 covers mail, helmet and a long shield. Training 72 because sources praise his courage and individual skill but say he lacked drill. The stamina penalty reflects Roman accounts of the fierce first charge that fades, which come from his enemies.",
+  "addedBy": "claude",
+  "look": {
+    "clothes": "tunic",
+    "weave": "check",
+    "cloth": "#5e6a3a",
+    "legCloth": "#54402f",
+    "trim": "#b0803f",
+    "metal": "#8b9298",
+    "torso": "mail",
+    "arms": "rings",
+    "legs": "trousers",
+    "feet": "shoes",
+    "helmet": "gallic",
+    "crest": "#7a1f1a",
+    "cape": "#4a5a3a",
+    "hair": "#c9a566",
+    "hairStyle": "long",
+    "beardStyle": "moustache",
+    "necklace": "#d6a83c",
+    "neckwear": "torc",
+    "shield": "thureos",
+    "shieldColor": "#7a2a1e",
+    "emblem": "none"
+  }
+}

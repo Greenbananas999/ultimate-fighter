@@ -12,11 +12,13 @@ import * as C from "./clothes";
 import { beard, eyeMaterial, fitted, hairdo, type HairStyle } from "./face";
 import * as H from "./helmets";
 import * as Hats from "./hats";
+import * as HW from "./helmetsWorld";
 import { Kit, type Piece } from "./kit";
 import * as M from "./materials";
 import { picture } from "./data";
 import { eachSide } from "./tailor";
 import * as U from "./uniforms";
+import * as W from "./worldwear";
 
 export interface Outfit {
   body: Body;
@@ -65,16 +67,16 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   // ── Clothes ──
   const armoured = !["none", "pelt", "beast"].includes(look.torso);
   // Under a shirt of mail, scales or padding the cloth lies flat, so it can't push out between the rings.
-  const snug = ["mail", "scale", "padded", "plate"].includes(look.torso) ? { loose: 0.001, off: 0.005, flare: 0.03, depth: 0.004 } : {};
+  const snug = ["mail", "scale", "padded", "plate", "surcoat", "mailplates", "mirrors"].includes(look.torso) ? { loose: 0.001, off: 0.005, flare: 0.03, depth: 0.004 } : {};
   if (look.clothes === "tunic") {
     const hidden = look.legs === "plate" || look.torso === "plate";
-    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", loose: armoured ? 0.008 : 0.016, flare: look.legs === "splints" ? 0.1 : 0.05, pleats: 15, ...snug });
+    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", ...(look.weave === "check" ? { stuff: M.checked(look.cloth, look.trim) } : {}), loose: armoured ? 0.008 : 0.016, flare: look.legs === "splints" ? 0.1 : 0.05, pleats: 15, ...snug });
   } else if (look.clothes === "robe") {
     // A long coat wrapped across the chest and tied with a sash.
     const stuff = M.cloth(look.cloth, "wool", true), edge = M.cloth(look.trim, "silk");
     C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: L.arm - 0.01, drop: kneeDrop * 1.18, under: A.trunkCut(k, look.torso), stuff, loose: 0.022, pleats: 11, ...snug, ...(snug.flare ? { flare: 0.045 } : {}) });
     const lap = (x: number, h: number) => (h - (y.belt + 0.1)) * 0.52 - (x + 0.105); // the slanting edge of the overlap
-    k.wear("lapel", { neck: 0.016, bottom: y.belt, armhole: -0.05, also: (_i, x, h, z) => (z < body.at("chest").z ? -1 : 0.019 - Math.abs(lap(-x, h)) * 0.8) }, edge, { off: 0.0225, smooth: 5, hem: 0.004, see: true });
+    if (!["scale", "mailplates", "mirrors"].includes(look.torso)) k.wear("lapel", { neck: 0.016, bottom: y.belt, armhole: -0.05, also: (_i, x, h, z) => (z < body.at("chest").z ? -1 : 0.019 - Math.abs(lap(-x, h)) * 0.8) }, edge, { off: 0.0225, smooth: 5, hem: 0.004, see: true });
     waist = 0.026;
   } else if (look.clothes === "loincloth") {
     // Wrapped hips with a hanging flap front and back.
@@ -96,7 +98,11 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
       k.hang("tails", M.fur(dark ? "#4a3423" : look.trim, "none", true), { top: y.belt + 0.005, bottom: y.belt - 0.3 - 0.035 * Math.abs(Math.sin(i * 5.3)), from: a - 0.058, to: a + 0.058, cols: 3, rows: 9, off: 0.022 + (i % 2) * 0.006, flare: 0.035, hem: 0.007 });
     }
   }
-  if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare" && look.torso !== "beast")) C.trousers(k, M.cloth(look.legCloth, "wool"), look.legs === "wraps" ? { loose: 0.026, gather: L.thigh + 0.045, end: L.thigh + 0.1 } : { loose: snug.loose ? 0.013 : 0.02, ...(look.feet === "boots" ? { gather: L.thigh + 0.12, end: L.leg - 0.225 } : {}) });
+  if (look.clothes === "linenkilt") W.linenKilt(k, look.cloth, look.trim);
+  if (look.clothes === "flax") W.flaxKilt(k, look.cloth, look.trim);
+  // The skirt of a padded coat comes later; trousers only need to reach just above its hem.
+  if (look.torso === "padded" && look.clothes === "none") k.under = y.belt - kneeDrop * 0.7 + 0.001;
+  if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare" && look.torso !== "beast")) C.trousers(k, look.weave === "check" ? M.checked(look.legCloth, look.trim) : M.cloth(look.legCloth, "wool"), look.legs === "wraps" ? { loose: 0.026, gather: L.thigh + 0.045, end: L.thigh + 0.1 } : { loose: snug.loose ? 0.013 : 0.02, ...(look.feet === "boots" ? { gather: L.thigh + 0.12, end: L.leg - 0.225 } : {}) });
   if (look.legs === "breeches" || look.legs === "gaiters") U.lowerLegs(k, look.legCloth, look.legs === "gaiters" ? look.wrapColor : null, look.torso !== "fieldjacket");
   if (look.legs === "splints") C.trousers(k, M.cloth(look.legCloth, "silk"), { loose: 0.05, gather: L.thigh + 0.1, end: L.thigh + 0.14 });
   if (look.legs === "plate") C.trousers(k, M.cloth("#3a2f28", "wool"), { loose: 0.001, off: 0.004 });
@@ -183,11 +189,20 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     // Riding boots go with the long German tunic, gaiters with the short American jacket.
     case "fieldjacket": U.fieldJacket(k, look.cloth, look.trim, look.feet === "boots"); waist = 0.04; break;
     case "shirt": U.sailorShirt(k, look.cloth, look.trim, look.metal); waist = 0.037; break;
+    case "surcoat":
+      W.surcoat(k, look.metal, look.cloth, look.emblem === "cross" ? look.trim : null);
+      waist = -1;
+      break;
+    case "mailplates":
+    case "mirrors":
+      W.mailAndPlates(k, look.metal, look.trim, look.torso === "mirrors" ? "mirrors" : "rows");
+      waist = 0.031;
+      break;
     case "none":
       break;
   }
   if (look.torso === "none" || look.torso === "pelt" || look.torso === "beast") {
-    if (look.armor === "light" && look.clothes !== "kilt" && look.torso === "none") k.wear("strap", { neck: 0.0, armhole: -0.02, bottom: y.belt, also: (_i, x, h) => 0.02 - Math.abs((h - y.chest - 0.02) * 0.62 - x * 0.78) }, M.leather("#4a2d1a"), { off: 0.026, smooth: 9, hem: 0.004, see: true });
+    if (look.armor === "light" && look.clothes !== "kilt" && look.arms !== "manica" && look.neckwear === "teeth" && look.torso === "none") k.wear("strap", { neck: 0.0, armhole: -0.02, bottom: y.belt, also: (_i, x, h) => 0.02 - Math.abs((h - y.chest - 0.02) * 0.62 - x * 0.78) }, M.leather("#4a2d1a"), { off: 0.026, smooth: 9, hem: 0.004, see: true });
   }
 
   // ── Arms and legs ──
@@ -206,6 +221,10 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
       for (const at of s === "R" ? [0.15, 0.172] : [0.16, L.arm - 0.05]) k.wear("arm-ring", { parts: [part], sleeveFrom: at, sleeve: at + 0.013 }, gold, { off: 0.0075, smooth: 6, hem: 0.006, see: true });
     });
   }
+  if (look.arms === "manica") W.manica(k, "#cfc3a4");
+  if (look.legs === "mail") W.mailLegs(k, look.metal);
+  if (look.legs === "gladiator") W.gladiatorLegs(k, look.metal, look.trim);
+  if (look.legs === "leggings") W.leggings(k, look.legCloth, look.cloth);
   if (look.legs === "greaves") A.greaves(k, look.metal, look.trim);
   if (look.legs === "plate") A.plateLegs(k, look.metal, "#c9a24a");
   if (look.legs === "splints") A.splints(k, look.metal, look.legCloth, "shins");
@@ -238,10 +257,14 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     if (look.kit === "none" || look.kit === "baldric") C.belt(k, "#2a1b12", { off: waist, buckle: look.metal, at: -0.02 });
     C.sash(k, waist, 0.04, look.kit !== "webbing"); // its ends would tangle with the pouches
   } else if (waist >= 0) {
-    if (look.torso !== "banded") C.belt(k, "#3a2415", { off: waist, buckle: look.torso === "none" && look.clothes !== "robe" ? look.trim : null, at: -0.008 });
+    if (look.legs === "gladiator") {
+      W.broadBelt(k, look.trim);
+      waist = 0.024;
+    } else if (look.torso !== "banded" && look.clothes !== "flax") C.belt(k, "#3a2415", { off: waist, buckle: look.torso === "none" && look.clothes !== "robe" ? look.trim : null, at: -0.008 });
     C.sash(k, waist + (look.torso === "banded" ? 0.013 : 0.007), look.torso === "banded" ? 0.034 : 0.026);
   } else C.sash(k, 0.043, 0.0);
-  if (look.necklace) {
+  if (look.necklace && look.neckwear !== "teeth") W.neckwear(k, look.neckwear, look.necklace, look.trim, look.clothes === "robe" ? 0.034 : armoured ? 0.02 : 0);
+  else if (look.necklace) {
     // Teeth and beads on a cord.
     const n = 19, o = body.at("neck"), bead = M.plain(look.necklace, 0.45), dark = M.plain("#3a2417", 0.6);
     for (let i = 0; i < n; i++) {
@@ -251,7 +274,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   }
 
   // ── Head ──
-  const bronze = look.metal, hidden = ["crested", "imperial", "kabuto", "greathelm", "bascinet", "headdress"].includes(look.helmet);
+  const bronze = look.metal, hidden = ["crested", "imperial", "kabuto", "greathelm", "bascinet", "headdress", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet"].includes(look.helmet);
   switch (look.helmet) {
     case "crested": H.corinthian(k, bronze, look.crest); break;
     case "imperial": H.imperial(k, bronze, look.trim, look.crest); break;
@@ -270,15 +293,23 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     case "bandana": Hats.bandana(k, look.crest ?? look.trim); break;
     case "steelpot": Hats.steelpot(k, look.metal); break;
     case "stahlhelm": Hats.stahlhelm(k, look.metal); break;
+    case "gladiator": HW.gladiator(k, bronze, look.trim, look.crest); break;
+    case "gallic": HW.gallic(k, look.trim, bronze, look.crest); break;
+    case "turbanhelm": HW.pointed(k, bronze, look.trim, { wrap: look.crest, tall: 0.085 }); break;
+    case "kulah": HW.pointed(k, bronze, look.trim, { plume: look.crest }); break;
+    case "lamellar": HW.lamellarCap(k, bronze, look.trim, look.crest); break;
+    case "headcloth": HW.headcloth(k, look.cloth, look.trim); break;
+    case "openbascinet": HW.mailHood(k); H.bascinet(k, bronze, look.trim, look.crest, { visor: false }); break;
+    case "feathers": HW.hairFeathers(k, look.crest ?? "#ece5d6", look.hairStyle === "topknot" ? { count: 3, long: 0.16, lean: -0.3, spread: 0.9 } : { count: 2, long: 0.27, lean: -0.35, spread: 0.45, low: 0.045 }); break;
     case "none": break;
   }
   const head = k.bone("head");
   const hat = ["tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm"].includes(look.helmet);
-  const style: HairStyle = hat ? (look.hairStyle === "tied" || look.hairStyle === "long" ? "tail" : "none") : hidden || look.helmet === "cap" || look.helmet === "softcap" ? (look.hairStyle === "long" && look.helmet === "crested" ? "tail" : "none") : look.helmet === "furcap" || look.helmet === "nasal" ? (look.hairStyle === "braids" ? "sidebraids" : "none") : look.hairStyle;
+  const style: HairStyle = hat ? (look.hairStyle === "tied" || look.hairStyle === "long" ? "tail" : "none") : hidden || look.helmet === "cap" || look.helmet === "softcap" ? (look.hairStyle === "long" && (look.helmet === "crested" || look.helmet === "gallic") ? "tail" : "none") : look.helmet === "furcap" || look.helmet === "nasal" ? (look.hairStyle === "braids" ? "sidebraids" : "none") : look.hairStyle;
   if (style === "tail" && hat) hairdo(k, "cropped", look.hair);
   // Under a plain cap the hair still shows at the sides and nape.
   hairdo(k, style === "none" && (hat || ["cap", "softcap"].includes(look.helmet)) && !["none", "shaved"].includes(look.hairStyle) ? "cropped" : style, look.hair);
-  if (look.helmet !== "kabuto" && look.helmet !== "bascinet" && look.helmet !== "greathelm") beard(k, look.beardStyle, look.hair);
+  if (look.helmet !== "kabuto" && look.helmet !== "bascinet" && look.helmet !== "greathelm" && look.helmet !== "gladiator") beard(k, look.beardStyle, look.hair);
   k.add("eyes", fitted(body, "eyes/low-poly", head), eyeMaterial(PEOPLES[look.people].eyes), false);
   const brow = look.people === "eastasian" || look.people === "steppe" ? "eyebrow007" : look.people === "northern" ? "eyebrow010" : "eyebrow001";
   k.add("brows", fitted(body, `brows/${brow}`, head), new THREE.MeshStandardMaterial({ map: picture(`brows-${brow}`), color: new THREE.Color(look.hair).multiplyScalar(0.8), transparent: true, depthWrite: false, roughness: 0.8 }), false);
@@ -303,7 +334,7 @@ function warPaint(mat: THREE.MeshPhysicalMaterial, look: Look) {
   const g = c.getContext("2d")!;
   g.drawImage(img, 0, 0, 2048, 2048);
   g.globalAlpha = 0.72;
-  g.strokeStyle = g.fillStyle = look.paint === "woad" ? "#1d3557" : look.paint === "red" ? "#7a1a12" : "#14100e";
+  g.strokeStyle = g.fillStyle = look.paint === "woad" ? "#1d3557" : look.paint === "red" ? "#7a1a12" : look.paint === "moko" ? "#1c2422" : "#14100e";
   g.lineCap = "round";
   if (look.paint === "woad") {
     // Knotwork down both sides of the chest and arms.
@@ -333,6 +364,8 @@ function warPaint(mat: THREE.MeshPhysicalMaterial, look: Look) {
       g.ellipse(1716, y, 52, 40, 0, 0, Math.PI * 2);
       g.fill();
     }
+  } else if (look.paint === "moko") {
+    facialMoko(g);
   } else {
     g.fillRect(1752, 860, 34, 400);
     g.fillRect(1806, 880, 16, 360);
@@ -342,6 +375,25 @@ function warPaint(mat: THREE.MeshPhysicalMaterial, look: Look) {
   t.anisotropy = 8;
   t.flipY = mat.map!.flipY;
   mat.map = t;
+}
+
+/** Tattooed lines in the manner of tā moko: curves over the brow, spirals on the cheeks, lines round the mouth. An invented pattern, not any person's own. */
+function facialMoko(g: CanvasRenderingContext2D) {
+  g.globalAlpha = 0.72;
+  const line = (pts: [number, number][], w: number) => {
+    g.lineWidth = w;
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.stroke();
+  };
+  // Down the face is +x in this picture; the middle of the face is y = 1060.
+  for (const s of [-1, 1]) {
+    const Y = (d: number) => 1060 + s * d, arc = (n: number, f: (t: number) => [number, number]) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+    for (let i = 0; i < 4; i++) line(arc(16, (t) => [1652 - i * 21 - Math.sin(t * 2.4) * 26, Y(20 + t * (118 + i * 6))]), 7);
+    line(arc(40, (t) => [1788 + Math.cos(t * 13) * 34 * (1 - t * 0.85), Y(112 + Math.sin(t * 13) * 34 * (1 - t * 0.85))]), 7);
+    for (let i = 0; i < 3; i++) line(arc(16, (t) => [1770 + t * 104, Y(40 + i * 15 + Math.sin(t * 2.6) * 24)]), 6);
+    for (let i = 0; i < 2; i++) line(arc(12, (t) => [1890 + i * 17 + t * 6, Y(t * 44)]), 6);
+  }
 }
 
 /** Join pieces made of the same material, so the graphics card has fewer things to draw. Pieces carry their own soft shadows. */

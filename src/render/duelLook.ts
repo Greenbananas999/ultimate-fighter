@@ -6,8 +6,8 @@
 import type { Warrior, Weapon } from "../data/schemas";
 import type { BeardStyle, HairStyle } from "./human/face";
 
-export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm";
-export type Shield = "none" | "round" | "roundwood" | "tower" | "kite" | "oval" | "feathered" | "wicker";
+export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "gladiator" | "gallic" | "turbanhelm" | "kulah" | "lamellar" | "headcloth" | "openbascinet" | "feathers" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm";
+export type Shield = "none" | "round" | "roundwood" | "tower" | "kite" | "oval" | "feathered" | "wicker" | "arched" | "thureos" | "dhal" | "lacquer" | "hide";
 /** How they carry themselves: drilled and economical, wild and heavy, or light on their feet. */
 export type FightStyle = "disciplined" | "wild" | "agile";
 export type Armor = "none" | "light" | "medium" | "heavy";
@@ -26,7 +26,7 @@ export interface Look {
   beardStyle: BeardStyle;
   /** Older warrior files only say "beard: true"; that means a short beard. */
   beard: boolean;
-  paint: "none" | "woad" | "red" | "black";
+  paint: "none" | "woad" | "red" | "black" | "moko";
   // ── Colours ──
   cloth: string;
   trim: string;
@@ -36,19 +36,23 @@ export interface Look {
   wrapColor: string;
   bootColor: string;
   // ── Clothes, from the skin outwards ──
-  clothes: "none" | "tunic" | "robe" | "loincloth" | "kilt";
+  clothes: "none" | "tunic" | "robe" | "loincloth" | "kilt" | "linenkilt" | "flax";
+  /** Pattern of tunic and trousers: checks use `trim` as the second colour. */
+  weave: "plain" | "check";
   sleeves: "none" | "short" | "long";
   /** Covered legs (trousers, hakama, leg armour) instead of bare. */
   trousers: boolean;
-  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast" | "coat" | "sackcoat" | "fieldjacket" | "shirt";
-  arms: "bare" | "bracers" | "metal" | "splints" | "plate" | "wraps" | "rings" | "tufts";
-  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts" | "breeches" | "gaiters";
+  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast" | "surcoat" | "mailplates" | "mirrors" | "coat" | "sackcoat" | "fieldjacket" | "shirt";
+  arms: "bare" | "bracers" | "metal" | "splints" | "plate" | "wraps" | "rings" | "tufts" | "manica";
+  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts" | "mail" | "gladiator" | "leggings" | "breeches" | "gaiters";
   feet: "bare" | "sandals" | "shoes" | "boots" | "tabi";
   helmet: Helmet;
   /** Colour of the crest, plume, horns or feathers (null = none). */
   crest: string | null;
   cape: string | null;
+  /** Colour of what hangs round his neck (null = nothing), and what it is. */
   necklace: string | null;
+  neckwear: "teeth" | "beads" | "torc" | "collar" | "pendant" | "hairpipe";
   // ── What he carries ──
   shield: Shield;
   shieldColor: string;
@@ -81,6 +85,10 @@ const CULTURES: { match: RegExp; look: Partial<Look> }[] = [
   { match: /persia|immortal|parthia|achaemen/, look: { people: "neareastern", cloth: "#5b3a7a", legCloth: "#b08a3c", trim: "#d4a93f", metal: "#b08f4a", clothes: "robe", sleeves: "long", trousers: true, torso: "scale", legs: "trousers", feet: "shoes", helmet: "softcap", crest: null, shield: "wicker", shieldColor: "#a07a45", skin: "#b5835a", hair: "#15100c", hairStyle: "curly", beardStyle: "full" } },
   { match: /arab|saracen|mamluk|ottoman|janissar|egypt/, look: { people: "neareastern", cloth: "#2f6257", legCloth: "#cbbf9f", trim: "#d4af37", metal: "#aeb4b8", clothes: "robe", sleeves: "long", trousers: true, torso: "mail", arms: "metal", legs: "trousers", feet: "boots", bootColor: "#6a2a1c", helmet: "cap", crest: "#d8d0bb", skin: "#b5835a", hair: "#15100c", beardStyle: "full", shieldColor: "#7a2f2f", emblem: "sun" } },
   { match: /china|chinese|han |ming|qin|shaolin|korea/, look: { people: "eastasian", cloth: "#6f1d1b", legCloth: "#3a3330", trim: "#8f6f2f", metal: "#55585e", clothes: "robe", sleeves: "long", trousers: true, torso: "laced", arms: "bracers", legs: "trousers", feet: "boots", bootColor: "#1d1a19", helmet: "cap", crest: null, skin: "#d0a47c", hair: "#0e0d0f", hairStyle: "topknot", beardStyle: "goatee" } },
+  { match: /rajput|india|sikh|maratha|mughal/, look: { people: "neareastern", cloth: "#b5641e", legCloth: "#e2d6bd", trim: "#d4a93f", metal: "#aeb4ba", clothes: "robe", sleeves: "long", trousers: true, torso: "mirrors", arms: "metal", legs: "trousers", feet: "shoes", helmet: "kulah", crest: "#e8e0cc", shield: "dhal", shieldColor: "#1d1512", emblem: "sun", skin: "#9c6b45", hair: "#0f0c0a", hairStyle: "none", beardStyle: "moustache" } },
+  { match: /gallowglass|galloglass|scot|highland|irish|ireland|gael/, look: { people: "northern", build: "strong", cloth: "#b9a679", legCloth: "#4a4436", trim: "#6b2a1f", metal: "#8f959b", clothes: "none", sleeves: "long", trousers: true, torso: "padded", arms: "bracers", legs: "trousers", feet: "boots", helmet: "openbascinet", skin: "#dbb08c", hair: "#8a4a22", hairStyle: "none", beardStyle: "full" } },
+  { match: /maori|māori|aotearoa|polynesia|hawaii|samoa|tonga/, look: { people: "american", build: "heavy", cloth: "#b59c66", trim: "#2a1c14", clothes: "flax", trousers: false, torso: "none", arms: "bare", legs: "bare", feet: "bare", helmet: "feathers", crest: "#e9e3d6", paint: "moko", necklace: "#2f6b4c", neckwear: "pendant", skin: "#8f5c3a", hair: "#0f0c0b", hairStyle: "topknot", beardStyle: "none" } },
+  { match: /lakota|sioux|cheyenne|comanche|apache|plains|pawnee|blackfoot/, look: { people: "american", build: "lean", cloth: "#7d221a", trim: "#e8dfca", legCloth: "#a5814f", clothes: "loincloth", trousers: false, torso: "none", arms: "rings", legs: "leggings", feet: "shoes", helmet: "feathers", crest: "#ece5d6", paint: "red", necklace: "#e6dcc2", neckwear: "hairpipe", shield: "hide", shieldColor: "#c9a877", skin: "#a06a42", hair: "#0d0b0b", hairStyle: "braids", beardStyle: "none" } },
 ];
 
 /** A steady colour picked from the warrior's id, for cultures we don't recognise. */
@@ -90,7 +98,7 @@ function hashHue(id: string): number {
   return h;
 }
 
-const SHIELD_WORD = /shield|aspis|scutum|buckler|chimalli|isihlangu|pavise|targe/;
+const SHIELD_WORD = /shield|aspis|scutum|buckler|chimalli|isihlangu|pavise|targe|dhal/;
 
 /** The way a weapon is drawn and swung. */
 export type WeaponKind = "sword" | "saber" | "shortsword" | "axe" | "greataxe" | "club" | "spear" | "shortspear" | "polearm" | "bow" | "javelin" | "shield" | "longgun" | "pistol" | "bayonet" | "butt";
@@ -105,14 +113,15 @@ export function weaponKind(name: string, range: Weapon["range"]): WeaponKind {
   if (/shield bash|\bbash\b/.test(n) || (SHIELD_WORD.test(n) && range !== "long")) return "shield";
   if (/bow(?!ie)|yumi/.test(n)) return "bow";
   if (range === "long") return "javelin"; // thrown: javelins, darts, assegai, sling stones
-  if (/poleaxe|halberd|naginata|glaive|bill\b|tepoztopilli/.test(n)) return "polearm";
+  if (/poleaxe|halberd|naginata|glaive|bill\b|tepoztopilli|staff|taiaha/.test(n)) return "polearm";
   if (/iklwa|stabbing spear/.test(n)) return "shortspear";
   if (/spear|dory|yari|pilum|javelin|lance|pike|sarissa|assegai|trident/.test(n) || range === "mid") return "spear";
-  if (/dane axe|great ?axe|two-handed axe|bardiche/.test(n)) return "greataxe";
+  if (/dane axe|great ?axe|two-handed axe|bardiche|sparth/.test(n)) return "greataxe";
   if (/axe|hatchet|tomahawk|francisca/.test(n)) return "axe";
+  if (/tewhatewha|patu|\bmere\b/.test(n)) return "club";
   if (/mace|club|hammer|knobkerrie|iwisa|macuahuitl|morning ?star|flail|cudgel/.test(n)) return "club";
-  if (/katana|sabre|cutlass|saber|scimitar|tachi|shamshir|falchion|kopis|kilij/.test(n)) return "saber";
-  if (/gladius|xiphos|seax|dagger|knife|short sword|wakizashi|tanto/.test(n)) return "shortsword";
+  if (/katana|sabre|cutlass|saber|scimitar|tachi|shamshir|falchion|kopis|kilij|khopesh|talwar|\bdao\b/.test(n)) return "saber";
+  if (/gladius|xiphos|seax|dagger|knife|short sword|wakizashi|tanto|akinakes|katar|pugio/.test(n)) return "shortsword";
   return "sword";
 }
 
@@ -157,6 +166,8 @@ export function lookFor(w: Warrior): Look {
     kit: "none",
     cape: null,
     necklace: null,
+    neckwear: "teeth",
+    weave: "plain",
     beard: false,
     trousers: armor !== "none",
     armor,

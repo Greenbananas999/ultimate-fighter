@@ -1,0 +1,84 @@
+{
+  "id": "han-halberdier",
+  "name": "Han Dynasty Halberdier",
+  "era": "2nd century BC–2nd century AD",
+  "origin": "Han China",
+  "blurb": "A soldier of the empire that held the Silk Road. He stabs with the point of his ji, hooks with the side blade, and finishes with an iron sabre.",
+  "stats": {
+    "strength": 70,
+    "speed": 60,
+    "endurance": 82,
+    "training": 80,
+    "armor": 62,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Ji (halberd)",
+      "range": "mid",
+      "damage": 72,
+      "accuracy": 70,
+      "speed": 60,
+      "armorPiercing": 52,
+      "notes": "A spear point with a second blade at right angles for hooking and hacking."
+    },
+    {
+      "name": "Ring-pommel dao (sabre)",
+      "range": "short",
+      "damage": 68,
+      "accuracy": 74,
+      "speed": 74,
+      "armorPiercing": 34,
+      "notes": "Straight, single-edged iron blade with a ring at the end of the grip."
+    },
+    {
+      "name": "Lacquered shield bash",
+      "range": "short",
+      "damage": 28,
+      "accuracy": 76,
+      "speed": 56,
+      "armorPiercing": 10,
+      "notes": "Painted wooden shield."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Thrust, hook, pull",
+      "effect": "attack",
+      "value": 6
+    },
+    {
+      "name": "Drilled in ranks",
+      "effect": "defense",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Chinese_polearm",
+    "https://dragonsarmory.blogspot.com/2020/09/western-han-dynasty-infantryman.html",
+    "https://www.worldhistory.org/Chinese_Warfare/"
+  ],
+  "notes": "Armour 62 is a coat of laced iron plates, a laced helmet and a shield, a little under the samurai. Training 80 for a disciplined army that still relied partly on conscripts. The Han infantry's main missile weapon was the crossbow; it is left out because duels don't have a proper crossbow yet, and showing it as a hand-drawn bow would be wrong.",
+  "addedBy": "claude",
+  "look": {
+    "people": "eastasian",
+    "clothes": "robe",
+    "cloth": "#7c211c",
+    "legCloth": "#3a3330",
+    "trim": "#a8322a",
+    "metal": "#4d5157",
+    "torso": "laced",
+    "arms": "bracers",
+    "legs": "wraps",
+    "wrapColor": "#6d5f4c",
+    "feet": "shoes",
+    "helmet": "lamellar",
+    "crest": "#a3231f",
+    "hairStyle": "none",
+    "beardStyle": "goatee",
+    "shield": "lacquer",
+    "shieldColor": "#251312",
+    "emblem": "none"
+  }
+}

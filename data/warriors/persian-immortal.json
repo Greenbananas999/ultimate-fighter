@@ -1,0 +1,68 @@
+{
+  "id": "persian-immortal",
+  "name": "Persian Immortal",
+  "era": "6th–4th century BC",
+  "origin": "Achaemenid Persia",
+  "blurb": "One of the Great King's ten thousand, never one man fewer. Scales of iron under a bright robe, a golden apple on his spear, and a great bow for the first word.",
+  "stats": {
+    "strength": 70,
+    "speed": 65,
+    "endurance": 82,
+    "training": 88,
+    "armor": 55,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Persian bow",
+      "range": "long",
+      "damage": 52,
+      "accuracy": 74,
+      "speed": 68,
+      "armorPiercing": 35,
+      "notes": "Large bow with cane arrows. The quiver hung beneath the wicker shield."
+    },
+    {
+      "name": "Persian spear with golden apple",
+      "range": "mid",
+      "damage": 62,
+      "accuracy": 72,
+      "speed": 66,
+      "armorPiercing": 38,
+      "notes": "Shorter than a Greek spear, which cost them at Thermopylae. A gold counterweight marked the guard."
+    },
+    {
+      "name": "Akinakes (dagger)",
+      "range": "short",
+      "damage": 56,
+      "accuracy": 72,
+      "speed": 80,
+      "armorPiercing": 35,
+      "notes": "Straight double-edged dagger worn at the right thigh."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "The King's chosen ten thousand",
+      "effect": "morale",
+      "value": 8
+    },
+    {
+      "name": "Archery from the age of five",
+      "effect": "accuracy",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.worldhistory.org/Persian_Immortals/",
+    "https://livius.org/articles/concept/immortals"
+  ],
+  "notes": "Armour 55 is the scale shirt Herodotus describes, with a wicker shield and only a felt cap on the head, so clearly below the Spartan's 70. Training 88: hand-picked men, taught archery, javelin and riding from childhood. The spear does less than the Spartan dory because Greek writers stress that it was shorter. The dagger is a weak close weapon, which is his real problem once someone gets inside.",
+  "addedBy": "claude",
+  "look": {
+    "shield": "wicker",
+    "cloth": "#4b3560",
+    "legCloth": "#a07c36"
+  }
+}

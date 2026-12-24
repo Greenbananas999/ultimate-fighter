@@ -143,7 +143,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Seven new fighters: British Redcoat, Continental Soldier, Union Infantryman, Confederate Infantryman, Caribbean Pirate, American Rifleman (1944) and German Rifleman (1944). They can fight each other or any older warrior.
 - A gun hits hard and nearly ignores shields and armor, but a musket gives one shot and then about 16 to 20 seconds of reloading, so most men fix on the bayonet and charge if the first shot misses. The rules are in `src/sim/duelGuns.ts`, the numbers in the "Guns in duels" part of `src/sim/balance.ts`.
 - Flintlocks sometimes misfire, and far more often in rain. Percussion caps mind the wet much less, and modern cartridges hardly at all.
-- Musket men come out roughly even with each other and win between about 30% and 65% of their duels against ancient warriors, depending on who it is. The 1944 riflemen win about 85 to 100% against everyone older. Fights between the original eight come out exactly as before.
+- Musket men come out roughly even with each other and win between about 25% and 70% of their duels against older warriors, most often 40 to 50%. The 1944 riflemen win about 85 to 100% against everyone older. Fights between men without guns come out exactly as before.
 - In the replay they level the gun, fire with flash and smoke, and go through the real drill: tear the cartridge, prime, pour, ram. The camera moves in while they load. Muskets, rifles, pistols, bayonets, coats, hats and helmets are all modelled for this.
 - New guns are one `firearm` block in a warrior file. `/add-warrior` and the AI scout both know it. In the fighter workshop add `&aim=1` or `&load=0.5` to see a man aiming or loading.
 
@@ -155,6 +155,10 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Clothes and armour are cut to fit that body and bend with it: tunics with pleats and folds, segmented and laced armour in separate plates, mail, scales, fur, full plate, laced sandals, boots. Helmets, shields and weapons are built in detail after real examples. Long hair, braids and beards are made of separate locks.
 - Two-handed weapons are held in both hands, and archers nock an arrow and draw the bow before they shoot.
 - New warriors dress themselves from their origin, armour and weapons, as before. An optional `look` block in the warrior file changes any part of it (people, age, build, hair, beard, clothes, armour, helmet, colours, shield).
+- **12 more warriors, 20 in all**: Murmillo Gladiator, Persian Immortal, Egyptian Khopesh Warrior, Gallic Warrior, Knight Templar, Mamluk, Rajput, Shaolin Monk, Han Halberdier, Gallowglass, Māori Toa and Lakota Warrior. Each has his own weapons, armour, sources and notes on what was guessed. Shields hang on the back while a man shoots his bow.
+
+![The twelve new fighters](docs/duel-fighters-new.jpg)
+
 - **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and at each time of day.
 - Replay-only: who wins and why has not changed. The first replay takes a few seconds to dress the fighters.
 
