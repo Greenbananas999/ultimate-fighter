@@ -1,0 +1,95 @@
+{
+  "id": "confederate-infantryman",
+  "name": "Confederate Infantryman",
+  "era": "American Civil War, 1861 to 1865",
+  "origin": "Confederate States",
+  "blurb": "Ragged, footsore and hard to stop, with an imported English rifle and often a big knife in his belt.",
+  "stats": {
+    "strength": 66,
+    "speed": 65,
+    "endurance": 76,
+    "training": 65,
+    "armor": 5,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Enfield rifle musket",
+      "range": "long",
+      "damage": 90,
+      "accuracy": 65,
+      "speed": 30,
+      "armorPiercing": 88,
+      "notes": "British Pattern 1853, .577 calibre: the rifle most used by the Confederates. Percussion lock.",
+      "firearm": {
+        "lock": "percussion",
+        "shots": 1,
+        "reload": 20,
+        "reloads": 20,
+        "reach": 250
+      }
+    },
+    {
+      "name": "Enfield bayonet",
+      "range": "mid",
+      "damage": 53,
+      "accuracy": 60,
+      "speed": 60,
+      "armorPiercing": 40,
+      "notes": "Triangular socket bayonet."
+    },
+    {
+      "name": "Bowie knife",
+      "range": "short",
+      "damage": 54,
+      "accuracy": 63,
+      "speed": 72,
+      "armorPiercing": 25,
+      "notes": "A heavy fighting knife, seen in many early-war portraits."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Rebel yell",
+      "effect": "morale",
+      "value": 8
+    },
+    {
+      "name": "Hard charger",
+      "effect": "attack",
+      "value": 4
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Rifles_in_the_American_Civil_War",
+    "https://en.wikipedia.org/wiki/Springfield_Model_1861",
+    "https://www.loc.gov/item/2018648174"
+  ],
+  "addedBy": "claude",
+  "notes": "Built as a near twin of the Union infantryman, because the Enfield and the Springfield were very similar rifles and neither side trained its men to shoot. He is a little faster and hardier and slightly less drilled. The Bowie knife is typical of early-war volunteers; many threw theirs away later.",
+  "look": {
+    "people": "northern",
+    "cloth": "#7f7a68",
+    "trim": "#5f7186",
+    "metal": "#b99a52",
+    "legCloth": "#6a5338",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "sackcoat",
+    "arms": "bare",
+    "legs": "trousers",
+    "feet": "shoes",
+    "helmet": "slouch",
+    "crest": "#5a4a36",
+    "cape": null,
+    "shield": "none",
+    "hair": "#5a3c20",
+    "hairStyle": "short",
+    "beardStyle": "long",
+    "kit": "cartridge",
+    "armor": "none",
+    "style": "wild"
+  }
+}

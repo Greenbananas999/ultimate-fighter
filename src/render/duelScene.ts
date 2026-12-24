@@ -16,9 +16,11 @@ import { BLOW_DELAY, Choreo, type Beat } from "./duelChoreo";
 import { Contacts } from "./duelContact";
 import { Fighter } from "./duelFighter";
 import { Trail } from "./duelFx";
+import { buildBullet } from "./duelGuns";
 import { surroundings } from "./duelLight";
 import { lookFor } from "./duelLook";
 import { isStopped } from "./duelPose";
+import { GunSmoke } from "./duelSmoke";
 import { buildMissile } from "./duelWeapons";
 
 export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
@@ -48,6 +50,7 @@ export class DuelScene {
   private contacts: Contacts;
   private trails: [Trail, Trail];
   private particles = new Particles();
+  private smoke: GunSmoke;
   private missiles = new Map<Beat, THREE.Group>();
   private rand = seeded(77); // decoration only: which way a spark flies
   private lastTime = -INTRO_SECONDS;
@@ -79,9 +82,12 @@ export class DuelScene {
     for (const f of this.fighters) this.scene.add(f.figure.root);
     for (const t of this.trails) this.scene.add(t.mesh);
     this.scene.add(this.particles.points);
+    this.smoke = new GunSmoke(this.particles, this.arena.mood, this.rand);
+    // (Without guns there is no light to add, and the other fights are drawn exactly as before.)
+    if (this.choreo.guns) this.scene.add(this.smoke.object);
     for (const beat of this.choreo.beats) {
       if (!beat.ranged) continue;
-      const m = buildMissile(beat.kind, this.choreo.weaponAt(beat.actor, beat.release));
+      const m = beat.shot ? buildBullet() : buildMissile(beat.kind, this.choreo.weaponAt(beat.actor, beat.release));
       m.visible = false;
       this.scene.add(m);
       this.missiles.set(beat, m);
@@ -185,12 +191,25 @@ export class DuelScene {
       if (b.kill && b.impact + 2.25 > this.lastTime && b.impact + 2.25 <= time) this.puffAt(stances[b.actor === 0 ? 1 : 0], 14); // the body hits the ground
       this.flyMissile(b, time);
     }
+    for (const g of ch.guns?.events ?? []) {
+      if (g.at <= this.lastTime || g.at > time) continue;
+      const from = this.fighters[g.actor].muzzle();
+      if (!from) continue;
+      if (g.what === "misfire") {
+        this.smoke.panFlash(time, from.pan ?? from.at);
+        this.onPopup?.(from.at.clone().setY(from.at.y + 0.5), "MISFIRE", false);
+      } else {
+        this.smoke.shot(time, from.at, from.dir, from.smoke, from.pan);
+        this.cam.addShake(this.fighters[g.actor].weapon.gun!.butt ? 0.5 : 0.35);
+      }
+    }
+    this.smoke.update(time);
     this.particles.update(dt);
 
     // Who shoots next while they are still far apart? The camera sits behind him.
     const next = ch.beats.find((b) => b.release > time - 0.4);
     const shooter = next ? next.actor : 0;
-    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, killTime: ch.killTime, loser: ch.loser, punch, shooter, seed: this.fight.seed });
+    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, guns: !!ch.guns, loading: [!!ch.guns?.loading(0, time), !!ch.guns?.loading(1, time)], killTime: ch.killTime, loser: ch.loser, punch, shooter, seed: this.fight.seed });
     this.focus.set((stances[0].x + stances[1].x) / 2, 0, (stances[0].z + stances[1].z) / 2);
     this.arena.update(time, this.focus);
     this.lastTime = time;
@@ -244,7 +263,7 @@ export class DuelScene {
     const from = m.userData.from as THREE.Vector3 | undefined;
     if (!from || time - b.release < 0.05) {
       // Remember where it left the hand and where it is going.
-      m.userData.from = this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25);
+      m.userData.from = (b.shot && this.fighters[b.actor].muzzle()?.at) || this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25);
       const to = this.chests[foe].clone();
       if (!b.hit) {
         const side = b.pick % 2 ? 1 : -1;
@@ -258,11 +277,12 @@ export class DuelScene {
     const caught = !b.hit && isStopped(b.reaction) && this.fighters[foe].shieldPoint(to);
     const full = b.hit || caught ? flight : flight * (a.distanceTo(to) / Math.max(1, a.distanceTo(this.chests[foe])));
     const u = Math.min(1, (time - b.release) / full);
-    m.visible = !((b.hit || caught) && u >= 1);
-    const arc = a.distanceTo(to) * 0.07;
+    m.visible = !((b.hit || caught || b.shot) && u >= 1);
+    if (b.shot && !b.hit && time >= b.release + full && this.lastTime < b.release + full) this.smoke.dirt(to);
+    const arc = b.shot ? 0 : a.distanceTo(to) * 0.07;
     const point = (uu: number, out: THREE.Vector3) => out.copy(a).lerp(to, uu).setY(a.y + (to.y - a.y) * uu + Math.sin(uu * Math.PI) * arc);
     point(u, m.position);
-    m.lookAt(point(Math.min(1.02, u + 0.02), this.v2));
+    m.lookAt(point(u + 0.02, this.v2));
   }
 
   /** Screen position (px) of a world point, for HTML popups. */

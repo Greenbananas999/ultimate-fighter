@@ -67,7 +67,9 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
 - [x] Stone walls, fences and trenches.
-- [ ] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
+- [x] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
+- [ ] Guns in duels: no cover, no lying down and no grenades, so a duel between 1944 riflemen is two men standing up and shooting.
+- [ ] Guns in duels: more gunmen would need no new code (samurai matchlocks, a cowboy's revolver, a Napoleonic rifleman). Submachine guns need a model of their own.
 
 ## AI generals
 - [ ] In mid-battle, generals react by built-in rules (gaps, flanks, holes, retreat). The AI itself only plans beforehand.

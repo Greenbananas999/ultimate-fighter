@@ -1,0 +1,90 @@
+{
+  "id": "continental-soldier",
+  "name": "Continental Soldier",
+  "era": "American Revolution, 1775 to 1783",
+  "origin": "United States",
+  "blurb": "A farmer or apprentice who learned his trade the hard way, then learned it properly from von Steuben at Valley Forge.",
+  "stats": {
+    "strength": 68,
+    "speed": 62,
+    "endurance": 74,
+    "training": 70,
+    "armor": 8,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Charleville musket",
+      "range": "long",
+      "damage": 85,
+      "accuracy": 58,
+      "speed": 30,
+      "armorPiercing": 83,
+      "notes": "French .69 flintlock supplied by the thousand. A little lighter and handier than the Brown Bess.",
+      "firearm": {
+        "lock": "flintlock",
+        "shots": 1,
+        "reload": 17,
+        "reloads": 20,
+        "reach": 85
+      }
+    },
+    {
+      "name": "Charleville bayonet",
+      "range": "mid",
+      "damage": 54,
+      "accuracy": 63,
+      "speed": 60,
+      "armorPiercing": 40,
+      "notes": "Triangular socket bayonet. Steuben taught the army to trust it, and at Stony Point it did the work alone."
+    },
+    {
+      "name": "Belt hatchet",
+      "range": "short",
+      "damage": 56,
+      "accuracy": 62,
+      "speed": 60,
+      "armorPiercing": 38,
+      "notes": "Not standard issue, but many men carried a hatchet or tomahawk for chopping wood, and for this."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Fighting for home",
+      "effect": "morale",
+      "value": 10
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.twz.com/21952/this-is-what-a-continental-army-soldier-carried-during-the-revolutionary-war.md",
+    "https://www.hookandbarrel.com/lifestyle/soldiers-of-the-american-revolution-what-they-carried",
+    "https://allthingsliberty.com/2013/07/the-inaccuracy-of-muskets/"
+  ],
+  "addedBy": "claude",
+  "notes": "Set just behind the redcoat: training 70 for the army after Valley Forge, and a slightly slower reload, but a touch quicker on his feet. The hatchet was common rather than issued. Gun numbers mirror the Brown Bess because the two muskets performed much alike.",
+  "look": {
+    "people": "northern",
+    "cloth": "#26324c",
+    "trim": "#96352a",
+    "metal": "#d8dadd",
+    "legCloth": "#ded5bd",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "coat",
+    "arms": "bare",
+    "legs": "breeches",
+    "feet": "shoes",
+    "helmet": "tricorne",
+    "crest": null,
+    "cape": null,
+    "shield": "none",
+    "hair": "#3b2616",
+    "hairStyle": "tied",
+    "beardStyle": "stubble",
+    "kit": "crossbelts",
+    "armor": "none",
+    "style": "agile"
+  }
+}

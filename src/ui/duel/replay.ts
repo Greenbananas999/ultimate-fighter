@@ -11,6 +11,9 @@ function line(e: DuelEvent, names: [string, string]): string | null {
     case "hit": return `${who} hits ${foe} with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
     case "miss": return `${who}'s ${e.weapon} misses.`;
     case "kill": return `☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()}!`;
+    case "reload": return `${who} starts reloading the ${e.weapon}.`;
+    case "reloaded": return `${who} has the ${e.weapon} loaded again.`;
+    case "misfire": return `Click! ${who}'s ${e.weapon} misfires.`;
     case "retreat": return `${who} backs off to keep the spear point out front.`;
     default: return null;
   }

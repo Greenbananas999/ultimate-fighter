@@ -1,0 +1,91 @@
+{
+  "id": "us-rifleman-1944",
+  "name": "American Rifleman (1944)",
+  "era": "Second World War, 1944",
+  "origin": "United States (WWII)",
+  "blurb": "A drafted GI in Normandy with the best infantry rifle of the war: eight shots as fast as he can pull the trigger.",
+  "stats": {
+    "strength": 68,
+    "speed": 62,
+    "endurance": 72,
+    "training": 74,
+    "armor": 8,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "M1 Garand rifle",
+      "range": "long",
+      "damage": 92,
+      "accuracy": 68,
+      "speed": 85,
+      "armorPiercing": 95,
+      "notes": "Semi-automatic .30-06. Eight rounds, then the empty clip flies out with a ping.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 8,
+        "reload": 4,
+        "reloads": 9,
+        "reach": 450
+      }
+    },
+    {
+      "name": "Garand bayonet",
+      "range": "mid",
+      "damage": 50,
+      "accuracy": 60,
+      "speed": 60,
+      "armorPiercing": 35,
+      "notes": "Ten-inch knife bayonet on a heavy rifle."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 62,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The steel-shod end of the rifle, swung up at the jaw. For when he is too close for the bayonet."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Firepower",
+      "effect": "accuracy",
+      "value": 4
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://en.wikipedia.org/wiki/M1_rifle",
+    "https://www.thearmorylife.com/enemies-garand-vs-k98/"
+  ],
+  "addedBy": "claude",
+  "notes": "The Garand holds eight rounds and a trained man could aim 40 to 50 shots a minute, so its speed is 85 and a reload takes about 4 seconds. Reach is 450 metres, close to the quoted 500 yards. Armor 8: the steel helmet stops fragments, not much else in a duel. Expect him to beat anyone without a gun almost every time.",
+  "look": {
+    "people": "northern",
+    "cloth": "#7d7a55",
+    "trim": "#5f5c3e",
+    "metal": "#4a5038",
+    "legCloth": "#6a5d43",
+    "wrapColor": "#9c9270",
+    "bootColor": "#4a2f1c",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "fieldjacket",
+    "arms": "bare",
+    "legs": "gaiters",
+    "feet": "shoes",
+    "helmet": "steelpot",
+    "crest": null,
+    "cape": null,
+    "shield": "none",
+    "hair": "#4a3018",
+    "hairStyle": "cropped",
+    "beardStyle": "stubble",
+    "kit": "webbing",
+    "armor": "none",
+    "style": "agile"
+  }
+}

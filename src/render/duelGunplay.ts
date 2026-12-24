@@ -1,0 +1,223 @@
+/**
+ * How a gunfight is acted out. Reads the finished fight and works out, for each man and each moment:
+ * is he aiming, has he just fired, is he loading, and how far along is he? Then puts the gun and the
+ * loading hand in the right place. Only staging: every shot, miss and misfire comes from the sim.
+ */
+import * as THREE from "three";
+import type { Warrior } from "../data/schemas";
+import type { DuelResult } from "../sim/duel";
+import { GUN_REPRIME_SECONDS } from "../sim/balance";
+import type { GunParts } from "./duelGuns";
+
+/** What a gunman is doing right now. */
+export interface GunMoment {
+  /** 0 = gun held ready, 1 = levelled at the enemy. */
+  aim: number;
+  /** Seconds since the last shot (big number = long ago). */
+  sinceShot: number;
+  /** Loading or clearing a misfire: how far along (0 to 1), and how much of the body is given over to it. */
+  busy: { u: number; weight: number; what: "load" | "prime" } | null;
+}
+/** Something the smoke and the sound of the fight need to know about. */
+export interface GunEvent {
+  actor: 0 | 1;
+  at: number;
+  what: "shot" | "misfire";
+}
+
+/** Seconds (on the replay clock) that he levels the gun before a shot, and keeps it level after. */
+const RAISE = 2.4;
+const STAY = 0.65;
+/** Two shots closer than this: the gun stays up between them. */
+const STAY_UP = 3.2;
+/** Seconds to bring the gun up or down. */
+const EASE = 0.45;
+
+const ease = (v: number) => {
+  const u = Math.max(0, Math.min(1, v));
+  return u * u * (3 - 2 * u);
+};
+
+interface Span {
+  from: number;
+  to: number;
+}
+
+/** Hands full. `t0` and `lasts` are fight seconds; `finished` is false when something interrupted him. */
+interface Busy extends Span {
+  t0: number;
+  lasts: number;
+  what: "load" | "prime";
+  finished: boolean;
+}
+
+export class Gunplay {
+  readonly events: GunEvent[] = [];
+  private aims: [Span[], Span[]] = [[], []];
+  private shots: [number[], number[]] = [[], []];
+  private busy: [Busy[], Busy[]] = [[], []];
+
+  constructor(fight: DuelResult, warriors: [Warrior, Warrior], toStage: (t: number) => number, private toFight: (t: number) => number) {
+    for (const who of [0, 1] as const) {
+      const guns = new Map(warriors[who].weapons.filter((w) => w.firearm).map((w) => [w.name, w.firearm!]));
+      if (!guns.size) continue;
+      const mine = fight.events.filter((e) => e.actor === who);
+      mine.forEach((e, i) => {
+        const gun = guns.get(e.weapon ?? "");
+        if (!gun) return;
+        const at = toStage(e.t);
+        if (e.action === "attack" || e.action === "misfire") {
+          this.events.push({ actor: who, at, what: e.action === "attack" ? "shot" : "misfire" });
+          if (e.action === "attack") this.shots[who].push(at);
+          const last = this.aims[who][this.aims[who].length - 1];
+          // Keep it up between quick shots, but not across a reload.
+          if (last && at - last.to < STAY_UP - STAY && !mine.slice(0, i).some((x) => x.action === "reload" && toStage(x.t) > last.to - STAY - 0.01 && x.t < e.t)) last.to = at + STAY;
+          else this.aims[who].push({ from: Math.max(at - RAISE, last ? last.to + 0.3 : -0.4), to: at + STAY });
+        }
+        if (e.action === "reload" || e.action === "misfire") {
+          const lasts = e.action === "reload" ? gun.reload : GUN_REPRIME_SECONDS;
+          const next = mine.slice(i + 1).find((x) => x.action === "reloaded" || x.action === "attack" || x.action === "switchWeapon" || x.action === "advance");
+          const until = Math.min(e.t + lasts, next?.t ?? fight.duration);
+          this.busy[who].push({ from: at + (e.action === "reload" ? 0.35 : STAY), to: toStage(until), t0: e.t, lasts, finished: next?.action === "reloaded" || (next?.action === "attack" && next.weapon === e.weapon), what: e.action === "reload" ? "load" : "prime" });
+        }
+      });
+      // He can't be levelling the gun while his hands are full. If the shot comes hard on the heels of the
+      // loading, the hands finish a little sooner, so the gun is up and steady when it goes off.
+      for (const a of this.aims[who]) for (const b of this.busy[who]) {
+        const shot = this.shotsIn(who, a);
+        if (b.from >= shot || b.to <= a.from) continue;
+        b.to = Math.max(b.from + 0.1, Math.min(b.to, shot - 2 * EASE));
+        a.from = Math.max(a.from, b.to);
+      }
+    }
+    this.events.sort((a, b) => a.at - b.at);
+  }
+
+  /** When the first shot (or misfire) of this spell of aiming goes off. */
+  private shotsIn(who: 0 | 1, a: Span): number {
+    return this.events.find((e) => e.actor === who && e.at >= a.from - 0.01 && e.at <= a.to)?.at ?? a.to - STAY;
+  }
+
+  at(who: 0 | 1, time: number): GunMoment | null {
+    let aim = 0;
+    for (const a of this.aims[who]) aim = Math.max(aim, Math.min(ease((time - a.from) / EASE), 1 - ease((time - a.to) / EASE)));
+    let sinceShot = 99;
+    for (const s of this.shots[who]) if (time >= s) sinceShot = time - s;
+    let busy: GunMoment["busy"] = null;
+    for (const b of this.busy[who]) {
+      if (time < b.from || time > b.to + EASE) continue;
+      const part = (t: number) => (this.toFight(t) - b.t0) / b.lasts, whole = b.finished ? Math.max(0.05, part(b.to)) : 1;
+      busy = { u: Math.max(0, Math.min(1, part(Math.min(time, b.to)) / whole)), weight: Math.min(ease((time - b.from) / EASE), 1 - ease((time - b.to) / EASE)), what: b.what };
+    }
+    return aim > 0 || busy || sinceShot < 3 ? { aim: busy ? aim * (1 - busy.weight) : aim, sinceShot, busy } : null;
+  }
+
+  /** Is he loading for a good while yet? (The camera likes to watch.) */
+  loading(who: 0 | 1, time: number): boolean {
+    return this.busy[who].some((b) => b.what === "load" && time > b.from && time < b.to - 0.9 && b.to - b.from > 2.5);
+  }
+}
+
+// ── Loading drill ──────────────────────────────────────────────────────
+/** Where the gun is: held across the hip, or stood on its butt in front of him. */
+type Hold = "hip" | "ground" | "high" | "ready";
+/** Where the right hand is. "top" and "home" are the ramrod drawn right out and pushed right down. */
+type Reach = "grip" | "pouch" | "mouth" | "lock" | "muzzle" | "top" | "home" | "bolt" | "back";
+type Step = [until: number, hold: Hold, hand: Reach];
+
+/** Prime the pan, tear the cartridge, pour, ram three times, and shoulder it. */
+const FLINT: Step[] = [
+  [0.04, "hip", "grip"], [0.1, "hip", "pouch"], [0.16, "hip", "mouth"], [0.25, "hip", "lock"], [0.33, "ground", "lock"], [0.41, "ground", "muzzle"], [0.46, "ground", "muzzle"],
+  [0.52, "ground", "top"], [0.58, "ground", "home"], [0.63, "ground", "top"], [0.68, "ground", "home"], [0.73, "ground", "top"], [0.79, "ground", "home"], [0.86, "ground", "muzzle"], [0.93, "hip", "lock"], [1, "hip", "grip"],
+];
+/** The same with a percussion cap: powder and ball first, cap last. */
+const CAP: Step[] = [
+  [0.05, "ground", "grip"], [0.13, "ground", "pouch"], [0.2, "ground", "mouth"], [0.29, "ground", "muzzle"], [0.36, "ground", "muzzle"],
+  [0.43, "ground", "top"], [0.49, "ground", "home"], [0.54, "ground", "top"], [0.59, "ground", "home"], [0.64, "ground", "top"], [0.69, "ground", "home"], [0.75, "ground", "muzzle"], [0.82, "hip", "pouch"], [0.9, "hip", "lock"], [0.95, "hip", "lock"], [1, "hip", "grip"],
+];
+/** Clip from the belt, thumb it down, let the bolt go. */
+const CLIP: Step[] = [[0.12, "high", "bolt"], [0.2, "high", "back"], [0.42, "high", "pouch"], [0.62, "high", "lock"], [0.72, "high", "lock"], [0.82, "high", "back"], [0.92, "high", "bolt"], [1, "high", "grip"]];
+const PRIME: Step[] = [[0.2, "hip", "lock"], [0.35, "hip", "pouch"], [0.6, "hip", "lock"], [0.85, "hip", "lock"], [1, "hip", "grip"]];
+
+/** How far above the muzzle the hand is when the rod is right out, and right down. */
+const ROD_OUT = 0.42;
+const ROD_IN = 0.05;
+
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+/** Gun positions in the fighter's own frame (his left +X, forward +Z): where the hand-hold is, and which way the muzzle points. */
+const HOLDS: Record<Hold, { at: THREE.Vector3; to: THREE.Vector3; top: THREE.Vector3 }> = {
+  hip: { at: V(-0.12, 1.02, 0.24), to: V(0.42, 0.3, 0.86).normalize(), top: V(-0.35, 0.9, 0) },
+  high: { at: V(-0.12, 1.14, 0.27), to: V(0.3, 0.42, 0.86).normalize(), top: V(-0.3, 0.9, 0) },
+  ready: { at: V(-0.13, 0.98, 0.2), to: V(0.52, 0.8, 0.24).normalize(), top: V(-0.4, 0.3, -0.85) },
+  ground: { at: V(0.13, 0.37, 0.3), to: V(-0.02, 1, 0.06).normalize(), top: V(0, 0, -1) },
+};
+
+export interface GunPlacing {
+  /** The gun's place in the world. */
+  gun: THREE.Matrix4;
+  /** Where the right hand is and how its handle runs, when it is not on the grip. */
+  hand: { at: THREE.Vector3; axis: THREE.Vector3 } | null;
+  /** How far up the gun the left hand holds. */
+  left: number;
+}
+
+/** A gun pointing along `to` with its sights towards `top`, its hand-hold at `at`. */
+export function pointing(at: THREE.Vector3, to: THREE.Vector3, top: THREE.Vector3): THREE.Matrix4 {
+  const y = to.clone().normalize(), z = top.clone().addScaledVector(y, -top.dot(y)).normalize().negate();
+  return new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z).setPosition(at);
+}
+export function between(a: THREE.Matrix4, b: THREE.Matrix4, k: number): THREE.Matrix4 {
+  const [p, q, s, p2, q2, s2] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
+  a.decompose(p, q, s);
+  b.decompose(p2, q2, s2);
+  return new THREE.Matrix4().compose(p.lerp(p2, k), q.slerp(q2, k), s.set(1, 1, 1));
+}
+
+/** The gun held ready across the body, muzzle up, when there is nobody to shoot yet. */
+export const ready = (root: THREE.Matrix4) => pointing(HOLDS.ready.at.clone().applyMatrix4(root), HOLDS.ready.to.clone().transformDirection(root), HOLDS.ready.top.clone().transformDirection(root));
+
+/** Work out one instant of the drill. `root` is the fighter's place in the world, `head` and `hips` his. */
+export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root: THREE.Matrix4, head: THREE.Vector3, hips: THREE.Vector3): GunPlacing {
+  const steps = busy.what === "prime" ? PRIME : gun.load === "clip" ? CLIP : gun.pan ? FLINT : CAP;
+  let i = 0;
+  while (i < steps.length - 1 && steps[i][0] < busy.u) i++;
+  const [end, hold, hand] = steps[i], [start, hold0, hand0] = i ? steps[i - 1] : ([0, steps[0][1], "grip"] as Step);
+  // Hands move quickly and then pause, rather than drifting.
+  const k = ease(((busy.u - start) / (end - start)) * 1.25);
+  const place = (h: Hold) => pointing(HOLDS[h].at.clone().applyMatrix4(root), HOLDS[h].to.clone().transformDirection(root), HOLDS[h].top.clone().transformDirection(root));
+  const m = hold === hold0 ? place(hold) : between(place(hold0), place(hold), k);
+  const along = V(0, 1, 0).transformDirection(m), up = V(0, 0, -1).transformDirection(m);
+  const onGun = (p: THREE.Vector3) => p.clone().applyMatrix4(m), local = (x: number, y: number, z: number) => V(x, y, z).transformDirection(root).multiplyScalar(Math.hypot(x, y, z));
+  const where = (r: Reach): THREE.Vector3 => {
+    switch (r) {
+      case "grip": return onGun(V(0, 0, 0));
+      case "pouch": return hips.clone().add(local(gun.load === "clip" ? -0.13 : -0.2, 0.04, gun.load === "clip" ? 0.17 : 0.03));
+      case "mouth": return head.clone().add(local(-0.045, 0.035, 0.15));
+      case "lock": return onGun(gun.lock).addScaledVector(up, 0.03);
+      case "bolt": return onGun(gun.lock).add(local(-0.035, 0, 0));
+      case "back": return onGun(gun.lock).add(local(-0.035, 0, 0)).addScaledVector(along, -0.085);
+      case "muzzle": return onGun(gun.muzzle).addScaledVector(along, 0.03);
+      case "top": return onGun(gun.muzzle).addScaledVector(along, ROD_OUT);
+      case "home": return onGun(gun.muzzle).addScaledVector(along, ROD_IN);
+    }
+  };
+  const at = where(hand0).lerp(where(hand), k), axisOf = (r: Reach) => (r === "top" || r === "home" || r === "muzzle" ? along.clone() : r === "grip" ? V(0, 0.86, -0.5).transformDirection(m) : local(0.55, 0.8, 0.2).normalize());
+  // The rod: in his hand while he rams, otherwise in its pipes.
+  const ramming = [hand0, hand].some((r) => r === "top" || r === "home");
+  if (gun.rod && gun.stowed) {
+    gun.rod.visible = ramming;
+    gun.stowed.visible = !ramming;
+    gun.rod.position.y = gun.muzzle.y + Math.max(0.01, at.clone().sub(onGun(gun.muzzle)).dot(along)) + 0.05;
+  }
+  if (gun.bolt) gun.bolt.position.y = busy.u > 0.16 && busy.u < 0.86 ? -0.075 : 0;
+  const l = hold === hold0 ? LEFT[hold] : LEFT[hold0] + (LEFT[hold] - LEFT[hold0]) * k;
+  return { gun: m, hand: hand === "grip" && hand0 === "grip" ? null : { at, axis: axisOf(hand0).lerp(axisOf(hand), k).normalize() }, left: gun.load === "clip" ? Math.min(l, 0.32) : l };
+}
+const LEFT: Record<Hold, number> = { hip: 0.34, high: 0.32, ready: 0.36, ground: 0.72 };
+
+/** Working a bolt after a shot: 0 to 1 along lift, back, forward, down. Returns the hand and how far back the bolt is. */
+export function boltStroke(since: number): { hand: number; back: number } {
+  const t = (since - 0.45) / 0.95;
+  if (t <= 0 || t >= 1) return { hand: 0, back: 0 };
+  return { hand: Math.min(ease(t / 0.22), 1 - ease((t - 0.8) / 0.2)), back: t < 0.55 ? ease((t - 0.22) / 0.22) : 1 - ease((t - 0.56) / 0.2) };
+}

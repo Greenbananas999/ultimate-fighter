@@ -1,0 +1,96 @@
+{
+  "id": "british-redcoat",
+  "name": "British Redcoat",
+  "era": "American Revolution, 1770s to 1780s",
+  "origin": "Great Britain",
+  "blurb": "A long-service regular who stood in line at sixty paces, fired on command, and then finished it with the bayonet.",
+  "stats": {
+    "strength": 68,
+    "speed": 58,
+    "endurance": 72,
+    "training": 82,
+    "armor": 8,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Brown Bess musket",
+      "range": "long",
+      "damage": 88,
+      "accuracy": 56,
+      "speed": 30,
+      "armorPiercing": 85,
+      "notes": "Smoothbore flintlock firing a lead ball of about .69 inch. Quick to load, poor past 60 yards, useless in heavy rain.",
+      "firearm": {
+        "lock": "flintlock",
+        "shots": 1,
+        "reload": 16,
+        "reloads": 20,
+        "reach": 80
+      }
+    },
+    {
+      "name": "Brown Bess bayonet",
+      "range": "mid",
+      "damage": 56,
+      "accuracy": 66,
+      "speed": 60,
+      "armorPiercing": 40,
+      "notes": "A long triangular spike on the end of a five-foot musket: in effect a short pike."
+    },
+    {
+      "name": "Musket butt",
+      "range": "short",
+      "damage": 42,
+      "accuracy": 62,
+      "speed": 50,
+      "armorPiercing": 20,
+      "notes": "Several pounds of walnut with a brass or iron plate on the end. What you use when he is too close for the bayonet."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Bayonet drill",
+      "effect": "attack",
+      "value": 6
+    },
+    {
+      "name": "Regular discipline",
+      "effect": "morale",
+      "value": 8
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Brown_Bess",
+    "https://www.americanrifleman.org/content/the-redcoats-brown-bess/",
+    "https://allthingsliberty.com/2013/07/the-inaccuracy-of-muskets/"
+  ],
+  "addedBy": "claude",
+  "notes": "Reload is 16 seconds: American Rifleman says soldiers were expected to average four rounds a minute. Reach is 80 metres because the sources put useful accuracy at 60 to 100 yards. The misfire chance is shared by all flintlocks and is a best guess, since the sources only say it was common and worse in rain. Training 82 for long-service regulars; armor 8 is a wool coat and leather belts.",
+  "look": {
+    "people": "northern",
+    "wrapColor": "#1f1c1b",
+    "cloth": "#8e2320",
+    "trim": "#1f3a63",
+    "metal": "#c9a24a",
+    "legCloth": "#e6dfcc",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "coat",
+    "arms": "bare",
+    "legs": "gaiters",
+    "feet": "shoes",
+    "helmet": "tricorne",
+    "crest": null,
+    "cape": null,
+    "shield": "none",
+    "hair": "#6d4a2c",
+    "hairStyle": "tied",
+    "beardStyle": "none",
+    "kit": "crossbelts",
+    "armor": "none",
+    "style": "disciplined"
+  }
+}

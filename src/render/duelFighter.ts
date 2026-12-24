@@ -6,8 +6,10 @@ import * as THREE from "three";
 import type { Warrior } from "../data/schemas";
 import { Figure, type Pose } from "./duelFigure";
 import type { Beat, Choreo, Stance } from "./duelChoreo";
+import { between, boltStroke, drill, pointing, ready, type GunMoment } from "./duelGunplay";
+import { holdAs } from "./duelGuns";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
-import { ATTACKS, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, isStopped, LANDED, mix, playClip, REACTIONS, STAND, STOPPED, VICTORY } from "./duelPose";
+import { AIMING, ATTACKS, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, isStopped, LANDED, LOADING, mix, playClip, REACTIONS, STAND, STOPPED, VICTORY } from "./duelPose";
 import { SHIELD_SIZE } from "./duelShields";
 import { buildWeapon, type WeaponModel } from "./duelWeapons";
 
@@ -60,12 +62,20 @@ export class Fighter {
   /** Archery: how far the bow is raised to aim, and how far the string is pulled (0 to 1). */
   private aim = 0;
   private pull = 0;
+  /** Guns: where the right hand is when it isn't on the grip, and whether the gun is being placed by the drill. */
+  private loadHand: { at: THREE.Vector3; axis: THREE.Vector3 } | null = null;
+  private gunPlaced = false;
 
   constructor(readonly who: 0 | 1, readonly warrior: Warrior, sideColor: string, private choreo: Choreo, look?: Look) {
     this.look = look ?? lookFor(warrior);
     const twoHands = this.look.shield !== "none" || warrior.weapons.some((w) => weaponKind(w.name, w.range) === "bow" || this.usesBothHands(weaponKind(w.name, w.range), w.name));
     this.figure = new Figure(this.look, sideColor, warrior.stats.strength, warrior.id, twoHands);
-    for (const w of warrior.weapons) this.models.set(w.name, buildWeapon(weaponKind(w.name, w.range), w.name));
+    // The bayonet and the butt belong to the gun he carries, so they share its model.
+    const gun = warrior.weapons.find((w) => weaponKind(w.name, w.range) === "longgun"), gunModel = gun && buildWeapon("longgun", gun.name);
+    for (const w of warrior.weapons) {
+      const kind = weaponKind(w.name, w.range);
+      this.models.set(w.name, gunModel && (kind === "longgun" || kind === "bayonet" || kind === "butt") ? holdAs(kind, gunModel) : buildWeapon(kind, w.name));
+    }
     // Start with something in hand even before the fight plan says which weapon.
     this.arm((warrior.weapons.find((w) => weaponKind(w.name, w.range) !== "shield") ?? warrior.weapons[0]).name);
     this.current = "";
@@ -114,6 +124,12 @@ export class Fighter {
     o.localToWorld(tip.set(0, this.weapon.edge[1], 0));
   }
 
+  /** A gun's muzzle and pan in world space, and the way it points. */
+  muzzle(): { at: THREE.Vector3; dir: THREE.Vector3; pan: THREE.Vector3 | null; smoke: number } | null {
+    const gun = this.weapon.gun, o = this.weapon.object;
+    if (!gun) return null;
+    return { at: o.localToWorld(gun.muzzle.clone()), dir: new THREE.Vector3(0, 1, 0).transformDirection(o.matrixWorld), pan: gun.pan ? o.localToWorld(gun.lock.clone()) : null, smoke: gun.smoke };
+  }
   /** A point on the weapon in world space: 0 = where the striking part starts, 1 = the very tip. */
   strikePoint(out: THREE.Vector3, along = 1) {
     const [from, to] = this.weapon.edge;
@@ -129,7 +145,7 @@ export class Fighter {
   }
   /** True when the weapon is in the right hand and can be steered (a bow sits in the left). */
   get steerable() {
-    return this.kind !== "bow" && !this.thrown;
+    return this.kind !== "bow" && !this.thrown && !this.gunPlaced;
   }
   /** A point on the face of his shield (x, y measured across the face from its centre). False if he has none. */
   shieldPoint(out: THREE.Vector3, x = 0, y = 0): boolean {
@@ -163,7 +179,7 @@ export class Fighter {
   }
   /** Slide the left hand along the shaft to the spot nearest its usual grip that the arm can actually reach. */
   private leftHandOn() {
-    const usual = this.weapon.offhand, least = Math.sign(usual) * Math.min(Math.abs(usual), 0.13);
+    const usual = this.gunPlaced ? this.leftAt : this.weapon.offhand, least = Math.sign(usual) * Math.min(Math.abs(usual), 0.13);
     let best = Infinity;
     for (let i = 0; i <= 12; i++) {
       const at = usual + ((least - usual) * i) / 12, short = this.figure.shortOf(this.figure.armL, this.weapon.object.localToWorld(this.tmp.set(0, at, 0)));
@@ -230,6 +246,12 @@ export class Fighter {
     pose.rRaise -= tired * 0.12;
     pose.bend += hurt * 0.08 * (this.who ? 1 : -1);
     pose.headPitch += hurt * 0.1;
+    // Behind a gun he stands still and square to his work.
+    const moment = ch.guns?.at(this.who, time) ?? null, gunner = moment && (this.kind === "longgun" || this.kind === "pistol") ? moment : null;
+    if (gunner) {
+      if (gunner.aim > 0) mix(pose, { ...pose, ...AIMING[this.kind as "longgun" | "pistol"] }, gunner.aim, pose);
+      if (gunner.busy) mix(pose, { ...pose, ...LOADING }, gunner.busy.weight, pose);
+    }
     // Between exchanges he straightens up a little and lets the guard ease, then sinks back in to engage.
     const rest = time > 0 ? ch.rest(time) : 0;
     pose.hipsY += 0.035 * rest;
@@ -302,7 +324,7 @@ export class Fighter {
         const at = time - f.at;
         if (at < -0.45 || at > 0.7) continue;
         Object.assign(base, pose);
-        const thrusts = this.kind === "spear" || this.kind === "shortspear" || this.kind === "polearm" || (this.kind === "shortsword" && f.pick % 2 === 0);
+        const thrusts = this.kind === "spear" || this.kind === "bayonet" || this.kind === "shortspear" || this.kind === "polearm" || (this.kind === "shortsword" && f.pick % 2 === 0);
         const clip = f.actor === this.who ? FEINTS[thrusts ? "jab" : "cut"] : FLINCH[shield ? "shield" : "blade"];
         if (playClip(clip, at, base, out)) Object.assign(pose, out);
       }
@@ -332,6 +354,13 @@ export class Fighter {
       if (tip > 0) fig.limpLeg(leg, i ? 0.15 : 0.5, i ? 0.3 : 0.9, tip);
     });
 
+    // ── Guns: level at the enemy, or go through the loading drill ──
+    this.loadHand = null;
+    this.gunPlaced = false;
+    if (this.weapon.gun && !dead && !showing) this.placeGun(gunner, stance.yaw, time < 0 ? Math.max(0, 1 + time / 0.5) : 1);
+
+    if (this.kind === "bayonet" && !dead && !showing && time > -0.5) this.pointAhead(stance.yaw);
+
     // ── Two-handed weapons: the left hand finds the shaft; the bow hand is already set by the pose ──
     this.bothHands = this.twoHanded && !dead && !showing && !this.thrown;
     if (this.bothHands) {
@@ -354,11 +383,78 @@ export class Fighter {
   finish(dt: number) {
     const shield = this.look.shield !== "none";
     this.figure.finish({
+      cradle: !!this.weapon.gun?.butt, handle: this.weapon.handle, right: this.loadHand,
       nock: this.kind === "bow" ? this.drawBow() : null,
       dt, weapon: this.weapon.object, speed: this.speed, along: this.leftAt,
       kind: this.kind === "bow" ? "bow" : this.kind === "spear" || this.kind === "javelin" || this.kind === "polearm" || this.kind === "shortspear" ? "spear" : "normal",
       left: this.kind === "bow" ? "bow" : this.bothHands ? "weapon" : shield ? "shield" : "free",
     });
+  }
+
+  /** However the body is turned, a levelled bayonet points at the enemy. */
+  private pointAhead(yaw: number) {
+    this.figure.root.updateMatrixWorld(true);
+    const to = new THREE.Vector3(0, 1, 0).transformDirection(this.weapon.object.matrixWorld), level = Math.hypot(to.x, to.z), off = yaw - Math.atan2(to.x, to.z);
+    this.turnWeapon(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(Math.sin(off), Math.cos(off)) * 0.85 * THREE.MathUtils.smoothstep(level, 0.4, 0.8)));
+  }
+
+  /** Put the gun to the shoulder (or hold the pistol out), kick when it fires, work the bolt, or load it. */
+  private placeGun(now: GunMoment | null, yaw: number, up: number) {
+    const fig = this.figure, gun = this.weapon.gun!, object = this.weapon.object;
+    if (gun.rod && gun.stowed) {
+      gun.rod.visible = false;
+      gun.stowed.visible = true;
+    }
+    if (gun.bolt) gun.bolt.position.y = 0;
+    if (gun.cock) gun.cock.rotation.x = now && now.sinceShot < 1.2 ? -0.35 : 0.55;
+    if (!now && this.kind !== "longgun") return;
+    fig.root.updateMatrixWorld(true);
+    let place = object.matrixWorld.clone();
+    this.leftAt = this.weapon.offhand;
+    if (this.kind === "longgun") {
+      place = between(place, ready(fig.root.matrixWorld), up);
+      this.leftAt = 0.36;
+    }
+    if (now && now.aim > 0) {
+      const ahead = new THREE.Vector3(Math.sin(yaw), -0.015, Math.cos(yaw)), up = new THREE.Vector3(0, 1, 0), kick = now.sinceShot < 0.6 ? Math.min(1, now.sinceShot / 0.04) * Math.exp(-now.sinceShot * 9) : 0;
+      ahead.y += kick * (gun.butt ? 0.07 : 0.32);
+      ahead.normalize();
+      let at = new THREE.Vector3().setFromMatrixPosition(place);
+      if (gun.butt) {
+        // The butt sits in the hollow of the shoulder and the barrel runs past the right eye.
+        const left = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), eye = fig.head.getWorldPosition(new THREE.Vector3()).addScaledVector(left, -0.036);
+        const shoulder = fig.armR.upper.getWorldPosition(new THREE.Vector3());
+        at = eye.clone().sub(ahead.clone().multiplyScalar(eye.clone().sub(shoulder).dot(ahead)));
+        at.y = eye.y - 0.012;
+        at.addScaledVector(ahead, 0.075 - gun.butt.y - kick * 0.05);
+      } else at.addScaledVector(ahead, -kick * 0.05);
+      place = between(place, pointing(at, ahead, up), now.aim);
+      // Cheek down on the stock.
+      if (gun.butt) fig.head.rotateZ(0.2 * now.aim);
+    }
+    if (now?.busy && gun.load !== "none") {
+      const d = drill(gun, now.busy, fig.root.matrixWorld, fig.head.getWorldPosition(new THREE.Vector3()), fig.hips.getWorldPosition(new THREE.Vector3())), w = now.busy.weight;
+      place = between(place, d.gun, w);
+      this.leftAt += (d.left - this.leftAt) * w;
+      if (d.hand) {
+        const home = new THREE.Vector3().setFromMatrixPosition(place), axis = this.weapon.handle!.clone().transformDirection(place);
+        this.loadHand = { at: home.lerp(d.hand.at, w), axis: axis.lerp(d.hand.axis, w).normalize() };
+      }
+    } else if (gun.bolt && now && now.aim > 0.5 && this.warrior.weapons.some((x) => x.name === this.current && x.speed < 60)) {
+      // Bolt action: hand off the grip, bolt back and home again, without lowering the rifle.
+      const s = boltStroke(now.sinceShot);
+      gun.bolt.position.y = -0.075 * s.back;
+      if (s.hand > 0) {
+        const knob = new THREE.Vector3(-0.05, gun.lock.y - 0.085 - 0.075 * s.back, gun.lock.z + 0.03).applyMatrix4(place);
+        this.loadHand = { at: new THREE.Vector3().setFromMatrixPosition(place).lerp(knob, s.hand), axis: this.weapon.handle!.clone().transformDirection(place) };
+      }
+    }
+    // Hand the gun over: the grip goes wherever the gun has to be.
+    const hold = place.multiply(object.matrix.clone().invert());
+    fig.gripR.parent!.updateWorldMatrix(true, false);
+    hold.premultiply(fig.gripR.parent!.matrixWorld.clone().invert()).decompose(fig.gripR.position, fig.gripR.quaternion, fig.gripR.scale);
+    fig.root.updateMatrixWorld(true);
+    this.gunPlaced = true;
   }
 
   /**

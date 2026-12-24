@@ -15,6 +15,7 @@ Follow these steps in order.
    - `health`: 100 for a normal adult fighter. Only change it with a strong reason.
    - Weapon `range`: `long` = thrown/shot, `mid` = spears and polearms, `short` = swords, axes, clubs, shields, `special` = odd stuff (fire, nets, poison).
    - Weapon `armorPiercing`: high for heavy points, picks and bows at close range; low for slashing edges and blunt bashes.
+   - Guns need a `firearm` block on every gun: `lock` (`matchlock | flintlock | percussion | cartridge`), `shots` before reloading, `reload` seconds, `reloads` per duel (0 = never), `reach` in metres where a good shot still hits a man, and `"pistol": true` for one-handed guns. The gun is `range: "long"`; list its bayonet (`mid`) and butt or sidearm (`short`) as separate weapons. See `data/warriors/british-redcoat.json`.
    - `xFactors`: 1–3 items, `effect` one of `morale | attack | defense | speed | stamina | accuracy`, `value` between -25 and 25 (usually 5–12).
 4. **Write the file** `data/warriors/<id>.json` exactly matching the schema in `src/data/schemas.ts` (see `data/warriors/spartan-hoplite.json` for a full example). Required:
    - `confidence`: `high` if well documented, `medium` for normal best guesses, `low` if sources are thin or legendary.

@@ -114,7 +114,7 @@ export function belt(k: Kit, color: string, o: { width?: number; off?: number; a
 }
 
 /** A cloth sash in the fighter's side colour, knotted at the hip, so you can always tell the two men apart. */
-export function sash(k: Kit, off = 0.028, at = 0.03) {
+export function sash(k: Kit, off = 0.028, at = 0.03, tails = true) {
   const side = k.look.shield === "none" ? 1 : -1; // knotted on the side away from the shield
   // The same hue as his health bar, but dyed cloth rather than neon.
   const hue = { h: 0, s: 0, l: 0 };
@@ -124,7 +124,7 @@ export function sash(k: Kit, off = 0.028, at = 0.03) {
   k.band("sash", stuff, { bottom: y - 0.021, top: y + 0.021, off, hem: 0.006, hold, rows: 10, wave: (a, v) => 0.004 * Math.sin(v * Math.PI) + 0.0022 * Math.sin(v * 17 + Math.sin(a * 2 + 0.6) * 2.4) });
   const g = k.t.girth(y), a = side * 0.62, r = g.r[Math.round((((a / (Math.PI * 2)) + 1) % 1) * 72) % 72] + off;
   k.stud("hips", new THREE.SphereGeometry(0.021, 10, 8).scale(1.15, 1, 0.75), stuff, Math.sin(a) * r, y, g.cz + Math.cos(a) * r, [0, a, 0.3]);
-  for (const [d, len] of [[-0.05, 0.27], [0.07, 0.2]]) k.hang("sash-tail", stuff, { top: y - 0.005, bottom: y - len, from: a + d - 0.09, to: a + d + 0.09, cols: 4, rows: 8, off: off + 0.022, flare: 0.075, hem: 0.002, tile: 0.3 });
+  if (tails) for (const [d, len] of [[-0.05, 0.27], [0.07, 0.2]]) k.hang("sash-tail", stuff, { top: y - 0.005, bottom: y - len, from: a + d - 0.09, to: a + d + 0.09, cols: 4, rows: 8, off: off + 0.022, flare: 0.075, hem: 0.002, tile: 0.3 });
 }
 
 /** Leather strips hanging from the waist (or the shoulders) with metal ends. */

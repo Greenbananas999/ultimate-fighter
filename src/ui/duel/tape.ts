@@ -1,4 +1,4 @@
-import type { Warrior } from "../../data/schemas";
+import type { DuelFirearm, Warrior } from "../../data/schemas";
 import type { DuelSliders, Terrain, Weather } from "../../sim/sliders";
 import { el } from "../dom";
 import type { DuelState } from "./state";
@@ -27,6 +27,9 @@ function tapeRow(label: string, a: number, b: number) {
   );
 }
 
+/** "1 shot, 16 s to reload, good to 80 m" */
+const gunLine = (g: DuelFirearm) => `${g.shots} ${g.shots === 1 ? "shot" : "shots"}, ${g.reloads ? `${g.reload} s to reload` : "no reloading"}, good to ${g.reach} m`;
+
 function arsenal(w: Warrior) {
   return el(
     "div",
@@ -42,6 +45,7 @@ function arsenal(w: Warrior) {
             { class: "weapon", title: x.notes ?? "" },
             el("strong", {}, x.name),
             el("span", {}, `DMG ${x.damage} · ACC ${x.accuracy} · SPD ${x.speed} · AP ${x.armorPiercing}`),
+            ...(x.firearm ? [el("span", {}, gunLine(x.firearm))] : []),
           ),
         ),
       ];
@@ -86,8 +90,8 @@ function sliders(state: DuelState) {
       "div",
       { class: "sliders" },
       field("TERRAIN", select([["open", "Open field"], ["forest", "Forest"], ["hills", "Hills"], ["mud", "Mud"]], s.terrain, (v) => (s.terrain = v as Terrain)), "Forest blocks arrows; mud slows everyone."),
-      field("WEATHER", select([["clear", "Clear"], ["rain", "Rain"], ["fog", "Fog"], ["heat", "Heat"]], s.weather, (v) => (s.weather = v as Weather)), "Rain and fog hurt ranged weapons; heat drains stamina."),
-      field("START DISTANCE", range(5, 45, 1, s.distance, (v) => `${v} m`, (v) => (s.distance = v)), "Further apart = more time for bows and javelins."),
+      field("WEATHER", select([["clear", "Clear"], ["rain", "Rain"], ["fog", "Fog"], ["heat", "Heat"]], s.weather, (v) => (s.weather = v as Weather)), "Rain and fog hurt ranged weapons, and wet powder misfires; heat drains stamina."),
+      field("START DISTANCE", range(5, 45, 1, s.distance, (v) => `${v} m`, (v) => (s.distance = v)), "Further apart = more time for guns, bows and javelins."),
       field("RANDOMNESS", range(0, 100, 5, s.randomness, String, (v) => (s.randomness = v)), "Higher = more upsets."),
       field("X-FACTOR WEIGHT", range(0, 2, 0.1, s.xFactorWeight, (v) => `×${v.toFixed(1)}`, (v) => (s.xFactorWeight = v)), "How much special traits count."),
       field("SIMULATIONS", select([["100", "100"], ["1000", "1,000"], ["5000", "5,000"], ["10000", "10,000"]], String(state.runs), (v) => (state.runs = Number(v))), "More runs = steadier odds."),
