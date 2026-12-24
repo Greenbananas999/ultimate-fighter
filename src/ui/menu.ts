@@ -6,6 +6,7 @@ import { el } from "./dom";
 const MODES = [
   { label: "Duel", sub: "1v1 · 1,000-run simulation", ready: true },
   { label: "Battle", sub: "army vs army · 3D field", ready: true },
+  { label: "Firefight", sub: "WWII rifle companies · squad by squad", ready: true },
   { label: "Add a Warrior", sub: "AI scouts one from the web", ready: true },
   { label: "Archive", sub: "past results", ready: false },
 ];
@@ -93,8 +94,9 @@ export function renderMenu(root: HTMLElement, roster: Roster) {
 }
 
 // Wire up the one live menu button.
-export function bindMenu(root: HTMLElement, go: { duel: () => void; battle: () => void }) {
+export function bindMenu(root: HTMLElement, go: { duel: () => void; battle: () => void; firefight: () => void }) {
   root.querySelector('[data-mode="Battle"]')?.addEventListener("click", go.battle);
+  root.querySelector('[data-mode="Firefight"]')?.addEventListener("click", go.firefight);
   root.querySelector('[data-mode="Duel"]')?.addEventListener("click", go.duel);
   const btn = root.querySelector<HTMLButtonElement>('[data-mode="Add a Warrior"]');
   const panel = root.querySelector<HTMLElement>(".howto");

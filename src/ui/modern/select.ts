@@ -1,0 +1,89 @@
+import { justOnePlatoon, menIn, strength, type Company } from "../../data/companies";
+import type { Holder } from "../../sim/modern/orders";
+import { el } from "../dom";
+import { fireOdds } from "./odds";
+
+export interface FirePick { a: Company; b: Company; size: "company" | "platoon"; holder: Holder }
+/** The two sides at the chosen size. */
+export const sides = (p: FirePick): [Company, Company] => (p.size === "platoon" ? [justOnePlatoon(p.a), justOnePlatoon(p.b)] : [p.a, p.b]);
+
+const RUNS = 60;
+
+function companyCard(c: Company, small: boolean) {
+  const shown = small ? justOnePlatoon(c) : c, guns = new Map<string, number>();
+  for (const u of shown.units) for (const m of c.squads[u.squad]) guns.set(c.guns[m.gun].name, (guns.get(c.guns[m.gun].name) ?? 0) + m.count);
+  const rifles = shown.units.filter((u) => u.kind === "rifle"), mgs = shown.units.filter((u) => u.kind === "mg");
+  return el("div", { class: "card" },
+    el("header", {}, el("h3", {}, shown.name), el("span", { class: `badge conf-${c.confidence}` }, `CONF: ${c.confidence.toUpperCase()}`)),
+    el("p", { class: "meta" }, `${c.captain.name} · ${c.era}`),
+    el("p", { class: "blurb" }, c.blurb),
+    el("p", { class: "blurb" }, `${strength(shown)} men: ${rifles.length} rifle squads of ${menIn(c, rifles[0].squad)}, ${mgs.length} machine gun team${mgs.length === 1 ? "" : "s"}, and headquarters.`),
+    el("p", { class: "blurb" }, `Training ${c.stats.training} · nerve ${c.stats.nerve} · fieldcraft ${c.stats.fieldcraft}`),
+    el("p", { class: "weapons" }, [...guns].map(([g, n]) => `${n} ${g}`).join(" · ")),
+    el("p", { class: "blurb" }, c.notes));
+}
+
+export function renderFireSelect(root: HTMLElement, companies: Company[], pick: FirePick, go: { back: () => void; fight: () => void }) {
+  const cards = el("div", { class: "fire-cards" }), oddsOut = el("div", { class: "odds" });
+  const oddsBtn = el("button", { class: "back" }, `⚄ RUN ${RUNS} FIREFIGHTS FOR THE ODDS`), back = el("button", { class: "back" }, "◀ MAIN MENU"), fight = el("button", { class: "mode run big" }, el("strong", {}, "⚔ BRIEF THE CAPTAINS"));
+  let running = new AbortController();
+
+  const refresh = () => {
+    running.abort();
+    running = new AbortController();
+    oddsBtn.disabled = false;
+    oddsOut.replaceChildren();
+    cards.replaceChildren(companyCard(pick.a, pick.size === "platoon"), companyCard(pick.b, pick.size === "platoon"));
+    options.forEach((o) => o.show());
+  };
+  const row = <T,>(label: string, choices: [T, string][], get: () => T, set: (v: T) => void) => {
+    const buttons = choices.map(([v, text]) => {
+      const b = el("button", {}, text);
+      b.addEventListener("click", () => {
+        set(v);
+        refresh();
+      });
+      return { v, b };
+    });
+    return { box: el("div", { class: "ground-pick" }, el("span", { class: "meta" }, label), ...buttons.map((x) => x.b)), show: () => buttons.forEach((x) => x.b.classList.toggle("on", x.v === get())) };
+  };
+  const named = companies.map((c): [Company, string] => [c, c.name.toUpperCase()]);
+  const options = [
+    row("BLUE:", named, () => pick.a, (c) => (pick.a = c)),
+    row("RED:", named, () => pick.b, (c) => (pick.b = c)),
+    row<FirePick["size"]>("SIZE:", [["company", "FULL COMPANY (100 TO 140 MEN)"], ["platoon", "ONE PLATOON (ABOUT 40)"]], () => pick.size, (s) => (pick.size = s)),
+    row<Holder>("WHO HOLDS THE HEDGEROW:", [["nobody", "NOBODY, BOTH ATTACK"], [0, "BLUE IS DUG IN"], [1, "RED IS DUG IN"]], () => pick.holder, (h) => (pick.holder = h)),
+  ];
+
+  oddsBtn.addEventListener("click", async () => {
+    const [a, b] = sides(pick), { signal } = running;
+    oddsBtn.disabled = true;
+    const bar = el("div", { class: "fill" }), label = el("span", { class: "counter" }, `0 / ${RUNS}`);
+    oddsOut.replaceChildren(el("div", { class: "progress" }, el("div", { class: "bar" }, bar), label));
+    try {
+      const o = await fireOdds({ a, b, holder: pick.holder, runs: RUNS, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
+        bar.style.width = `${(n / RUNS) * 100}%`;
+        label.textContent = `${n} / ${RUNS}`;
+      }, signal);
+      if (signal.aborted) return;
+      const pct = (n: number) => Math.round((n / RUNS) * 100);
+      oddsOut.replaceChildren(
+        el("div", { class: "split" }, el("div", { class: "split-a", style: `width:${pct(o.wins[0])}%` }), el("div", { class: "split-d", style: `width:${pct(o.draws)}%` }), el("div", { class: "split-b", style: `width:${pct(o.wins[1])}%` })),
+        el("div", { class: "split-labels" }, el("span", { class: "side-a-text" }, `${a.captain.name} ${pct(o.wins[0])}%`), el("span", {}, o.draws ? `draws ${pct(o.draws)}%` : ""), el("span", { class: "side-b-text" }, `${pct(o.wins[1])}% ${b.captain.name}`)),
+        el("p", { class: "meta" }, `AVERAGE FIGHT ${o.minutes.toFixed(0)} MIN · AVERAGE LOSSES ${Math.round(o.lost[0])} (${Math.round(o.killed[0])} KILLED) VS ${Math.round(o.lost[1])} (${Math.round(o.killed[1])} KILLED) · BOTH CAPTAINS ON THEIR BUILT-IN PLANS`));
+    } catch (err) {
+      if (!signal.aborted) oddsOut.replaceChildren(el("p", { class: "meta" }, `Couldn't work out the odds: ${(err as Error).message}`));
+    }
+    if (!signal.aborted) oddsBtn.disabled = false;
+  });
+  const leave = (then: () => void) => () => {
+    running.abort();
+    then();
+  };
+  back.addEventListener("click", leave(go.back));
+  fight.addEventListener("click", leave(go.fight));
+  root.replaceChildren(
+    el("header", { class: "title" }, el("h1", {}, "FIREFIGHT"), el("p", {}, "// NORMANDY, 1944. SQUAD BY SQUAD, EVERY MAN COUNTED.")),
+    back, ...options.map((o) => o.box), cards, oddsBtn, oddsOut, fight);
+  refresh();
+}

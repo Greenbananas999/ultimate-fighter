@@ -475,6 +475,152 @@ export const SQUARE_FIRE = 0.3;
 export const SQUARE_TARGET = 1.5;
 
 // ═══════════════════════════════════════════════════════════════════════
+// MODERN FIREFIGHTS (squads with rifles and machine guns, see src/sim/modern/)
+// Distances are real metres, time is in seconds. Nothing here touches the older battles.
+// Nobody has good figures for how fire "pins" men, so those numbers are informed guesses.
+// ═══════════════════════════════════════════════════════════════════════
+export const FIRE = {
+  /** The fight moves forward in steps of this many seconds, and is called off after MAX_SECONDS. */
+  TICK: 0.5,
+  MAX_SECONDS: 2700,
+  /** If nobody has been hit for this long, both sides have settled in and the fight is over. */
+  QUIET_SECONDS: 420,
+  /** Half the width and depth of the fighting area. */
+  HALF_WIDTH: 270,
+  HALF_DEPTH: 250,
+  /** Attackers form up this far from the middle, defenders this far. */
+  ATTACK_START: 205,
+  DEFEND_START: 52,
+
+  // ── Moving ──
+  WALK: 1.3,
+  RUN: 3.4,
+  /** Seconds one team rushes while the other covers it, then they swap. */
+  BOUND_SECONDS: 6,
+  /** Seconds to get over a hedgerow bank, a stone wall, or through a ditch. */
+  CLIMB: { hedge: 7, wall: 2.5, ditch: 1 },
+  /** Metres between men. */
+  SPACING: 4,
+
+  // ── Shooting ──
+  /** Chance that one aimed rifle shot by an average soldier hits a man standing in the open at 100 m. Far below the firing range: he is scared, tired and rushed. */
+  HIT_CHANCE: 0.034,
+  /** How that changes with distance, as [metres, times as likely]. Most real hits came inside 300 yards. */
+  HIT_BY_DISTANCE: [[0, 9], [10, 6], [30, 2.6], [60, 1.6], [100, 1], [200, 0.38], [300, 0.16], [500, 0.04]] as [number, number][],
+  /** A burst has more chances to hit than one shot, but each extra round adds less: 4 rounds count double, 9 count triple. */
+  BURST_POWER: 0.5,
+  /** Beyond a gun's useful range its chance drops to this share. */
+  OUT_OF_RANGE: 0.25,
+  /** How much of a man there is to hit. Running men are harder to track. */
+  TARGET: { run: 0.75, stand: 1, kneel: 0.6, prone: 0.3 },
+  /** Share of shots that still find a man behind cover, on top of his being low down. */
+  COVER: { hedge: 0.2, wall: 0.3, ditch: 0.3, wood: 0.6 },
+  /** Defenders had time to dig foxholes into the bank before the fight: this share of the hits, and of the fright, until they leave them. */
+  DUG_IN: 0.55,
+  DUG_IN_PIN: 0.85,
+  /** A man counts as behind cover when it is this close in front of him. */
+  COVER_REACH: 3.5,
+  /** Firing at the place where the enemy was last seen, without seeing anyone: this share of the hit chance. */
+  BLIND_FIRE: 0.12,
+  /** Best and worst training change the hit chance by this much either way. */
+  TRAINING_AIM: 0.4,
+  /** A fully pinned man's shots are this much less likely to hit. */
+  PINNED_AIM: 0.85,
+  /** Seconds before a machine gun on a mount fires well after moving. */
+  SET_UP: 12,
+  /** Seconds for another man to take over a squad's machine gun when the gunner is hit. */
+  TAKE_OVER: 8,
+  /** Of the men hit, this share are killed. The rest are wounded and out of the fight. */
+  KILLED_SHARE: 0.24,
+
+  // ── Pinning: 0 = calm, 1 = face in the dirt ──
+  /** Each shot or burst that lands near a man adds up to this much, times the gun's own pinning score. */
+  PIN_PER_SHOT: 0.13,
+  /** It reaches men this close to where the shots land. */
+  PIN_REACH: 9,
+  /** Behind cover it frightens them this much less. */
+  PIN_IN_COVER: 0.65,
+  /** Share of it that wears off each second once the fire stops. */
+  PIN_FADES: 0.05,
+  /** Above this a man goes flat... */
+  PIN_PRONE: 0.35,
+  /** ...and above this he neither moves nor shoots. */
+  PIN_STOPS: 0.72,
+  /** A squad stops moving above this average, and gets going again below the second number. */
+  PIN_HALTS: 0.5,
+  PIN_RESUMES: 0.3,
+
+  /** An enemy squad that friends nearby are already shooting at looks this much closer, so fire gets concentrated. */
+  GANG_UP: 0.6,
+
+  // ── Seeing ──
+  /** Chance per look (one every 2 seconds) of spotting a standing man, as [metres, chance]. */
+  SPOT: [[0, 1], [40, 0.95], [100, 0.5], [200, 0.18], [350, 0.06], [600, 0.02]] as [number, number][],
+  SPOT_STANCE: { run: 1.6, stand: 1, kneel: 0.6, prone: 0.3 },
+  /** Behind a hedge, wall or ditch he is this much harder to spot, until he shoots. */
+  SPOT_COVER: 0.35,
+  SPOT_FIRING: 3,
+  /** A spotted man stays marked for this long; the squad's rough position is remembered for longer. */
+  SPOT_SECONDS: 5,
+  REMEMBER_SECONDS: 40,
+  /** Waiting in ambush: well-hidden defenders hold their fire until the enemy is this close. */
+  AMBUSH_RANGE: 110,
+
+  /** Taken by surprise: a squad needs this long to grab its weapons once it is shot at, and its neighbours take longer to work out what is going on. */
+  SURPRISED_SECONDS: 25,
+  SURPRISED_NEIGHBOURS: 100,
+
+  // ── Nerve: a squad falls back when it runs out ──
+  /** Losing the whole squad would cost this many points, so losing a third of it costs a third. */
+  NERVE_LOSSES: 125,
+  NERVE_LEADER: 9,
+  /** Points lost per second while badly pinned, and won back per second when it is quiet. */
+  NERVE_PINNED: 0.13,
+  NERVE_RECOVERS: 0.16,
+  /** The platoon leader being within this distance adds this much per second. */
+  OFFICER_REACH: 70,
+  OFFICER_STEADIES: 0.1,
+  /** Seeing the squad next door fall back. */
+  NERVE_NEIGHBOUR: 6,
+  NEIGHBOUR_REACH: 90,
+  /** Below this they fall back; above the second they can be sent forward again. */
+  NERVE_BREAKS: 20,
+  NERVE_RALLIED: 38,
+  /** They fall back about this far, and stay there at least this long. */
+  FALL_BACK: 90,
+  RALLY_SECONDS: 60,
+  /** A squad that has lost more than this share is finished for the day. */
+  SPENT_SHARE: 0.6,
+
+  // ── Close in ──
+  /** Grenades: thrown at men in cover this close, hitting each man within the burst with this chance. */
+  GRENADE_RANGE: 32,
+  GRENADE_SECONDS: 9,
+  GRENADE_BURST: 5,
+  GRENADE_HIT: 0.08,
+  GRENADE_PIN: 0.55,
+  /** The last rush starts from this close, once the defenders are at least this pinned. */
+  RUSH_RANGE: 105,
+  RUSH_PIN: 0.42,
+  /** Squads that have waited this long for their chance go anyway. */
+  RUSH_PATIENCE: 150,
+  /** The flank attack counts as "going in" once it is this close, and the others join it. */
+  FLANK_CLOSE: 65,
+  /** Pinned, outnumbered men with the enemy this close give up. */
+  SURRENDER_RANGE: 14,
+  SURRENDER_ODDS: 1.6,
+
+  // ── The company ──
+  /** A company pulls out when less than this share of its men are still in the fight and the enemy has clearly more left. */
+  COMPANY_BREAKS: 0.5,
+  COMPANY_EDGE: 1.2,
+  /** Attackers who have lost this share of their men call the attack off. */
+  ATTACK_CALLED_OFF: 0.36,
+  /** Luck of the day: each company shoots and stands up to fire this much better or worse than usual. */
+  DAY: 0.18,
+};
+
+// ═══════════════════════════════════════════════════════════════════════
 // BATTLEFIELD (hills, woods, rivers)
 // ═══════════════════════════════════════════════════════════════════════
 /** Being this many units higher than the enemy gives the full high-ground bonus. Less height gives a share of it. */

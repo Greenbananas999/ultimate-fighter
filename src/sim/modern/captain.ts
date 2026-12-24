@@ -1,0 +1,80 @@
+/** The built-in captains: sound textbook plans, used when no AI is planning and for working out the odds. */
+import type { Company } from "../../data/companies";
+import { toOwn } from "../plan";
+import type { FireField } from "./ground";
+import { commandable, type FirePlan, type FOrder, type Stance } from "./orders";
+
+/** Which side of the middle fields has more hedge to creep up behind: 1 = his right, -1 = his left. */
+function hiddenSide(field: FireField, side: 0 | 1): 1 | -1 {
+  let score = 0;
+  for (const l of field.lines) {
+    if (l.style !== "hedge") continue;
+    const mid = toOwn(side, (l.ax + l.bx) / 2, (l.az + l.bz) / 2);
+    const runsForward = Math.abs(l.bz - l.az) > Math.abs(l.bx - l.ax);
+    if (runsForward && Math.abs(mid.forward) < 60 && Math.abs(mid.right) > 90) score += Math.sign(mid.right) * Math.hypot(l.bx - l.ax, l.bz - l.az);
+  }
+  return score >= 0 ? 1 : -1;
+}
+
+export function builtInFirePlan(c: Company, side: 0 | 1, stance: Stance, field: FireField, way = c.captain.signature): FirePlan {
+  const ids = commandable(c), no = (test: (u: Company["units"][number]) => boolean) => ids.map((i, k) => ({ u: c.units[i], k: k + 1 })).filter(({ u }) => test(u)).map(({ k }) => k);
+  const guns = no((u) => u.kind === "mg");
+  const platoons = [...new Set(ids.filter((i) => c.units[i].kind === "rifle").map((i) => c.units[i].platoon))].map((p) => no((u) => u.kind === "rifle" && u.platoon === p));
+  // With a single platoon the squads take the platoons' jobs.
+  const parts = platoons.length > 1 ? platoons : platoons[0].map((u) => [u]);
+  const [first, second = [], ...rest] = parts, spare = rest.flat();
+  const small = platoons.length === 1, wide = small ? 46 : 75, s = hiddenSide(field, side);
+  const order = (units: number[], right: number, forward: number, why: string, steps: FOrder["steps"]): FOrder[] => (units.length ? [{ units, right, forward, why, steps }] : []);
+
+  if (stance === "defend") {
+    return {
+      name: "Hold the hedgerow",
+      idea: "Line the hedge, let them come into the open field, then open fire together. Keep a reserve to hit back.",
+      orders: [
+        ...order(first, -wide, -50, "This hedge looks straight across the open field.", [{ when: "start", do: "ambush", note: "hold your fire" }]),
+        ...order(second, wide, -50, "Side by side with the first group, so there's no gap to slip through.", [{ when: "start", do: "ambush", note: "wait for it" }]),
+        ...order(guns.slice(0, 1), small ? 0 : -165, -50, small ? "From the middle the gun reaches both ends of the field." : "From the corner its fire crosses the whole field.", [{ when: "start", do: "ambush" }]),
+        ...order(guns.slice(1), 165, -50, "The other corner, so the two guns cross.", [{ when: "start", do: "ambush" }]),
+        ...order(spare, 0, -132, "Close enough to counterattack, far enough back to stay out of it.", [{ when: "start", do: "hold" }, { when: "we_waver", do: "assault", note: "counterattack now" }]),
+      ],
+    };
+  }
+  if (way === "frontal") {
+    const all = [first, second, spare].filter((p) => p.length);
+    return {
+      name: "Straight across",
+      idea: "Everyone forward together and into them before they can settle.",
+      orders: [
+        ...all.flatMap((p, k) => order(p, all.length === 1 ? 0 : (k - (all.length - 1) / 2) * (small ? 60 : 145), -205, "Straight ahead is the shortest way.", [{ when: "start", do: "assault", note: "forward, everybody" }])),
+        ...order(guns, 0, -180, "Follow up and shoot them in.", [{ when: "start", do: "support", right: 0, forward: -52 }]),
+      ],
+    };
+  }
+  const german = way === "ambush-and-counterattack";
+  return {
+    name: german ? "Let the guns do the work" : `Fix them and go ${s > 0 ? "right" : "left"}`,
+    idea: german
+      ? "Get the machine guns onto the middle hedge first, shoot the enemy to a standstill, then hit him from the side."
+      : "One group and the machine guns pin them from the front while another works up the hedges and hits them from the side.",
+    orders: [
+      ...order(first, -s * (small ? 10 : 45), -205, "They keep the enemy busy so the others can move.", [{ when: "start", do: "support", right: -s * (small ? 10 : 45), forward: -50, note: "line the hedge and pour it on" }, { when: "flank_in", do: "assault", note: "now go with them" }]),
+      ...order(guns, s * (small ? 45 : 70), -205, "Guns on the bank keep more heads down than a whole squad of rifles.", [{ when: "start", do: "move", right: s * (small ? 45 : 70), forward: -135 }, { when: "contact", do: "support", right: s * (small ? 45 : 70), forward: -50, note: "guns up to the hedge" }]),
+      ...order(second, s * (small ? 110 : 150), -208, `The hedges on the ${s > 0 ? "right" : "left"} hide them most of the way.`, [
+        { when: "start", do: "move", right: s * (small ? 130 : 190), forward: -52, note: "keep behind the hedges" },
+        ...(german ? [{ when: "contact" as const, do: "hold" as const }] : []),
+        { when: "enemy_pinned", do: "move", right: s * 222, forward: 56, note: "go now, round the side" },
+        { when: "arrived", do: "assault", note: "roll them up" },
+      ]),
+      ...order(spare, 0, -215, "Somebody has to be left when it goes wrong.", [{ when: "start", do: "move", right: 0, forward: -132 }, { when: german ? "enemy_pinned" : "flank_in", do: "assault", note: "finish it" }, { when: "we_waver", do: "assault", note: "the reserve goes in" }]),
+    ],
+  };
+}
+
+const STOCK = {
+  attack: ["That's a lot of open ground.", "Watch the gates.", "Smoke or no smoke, we go."],
+  defend: ["Good field of fire here.", "Dig in deeper.", "They have to come to us."],
+};
+export function captainThoughts(c: Company, stance: Stance): string[] {
+  const own = c.captain.musings, stock = STOCK[stance];
+  return own.flatMap((m, i) => (i % 3 === 2 && stock[(i - 2) / 3] ? [m, stock[(i - 2) / 3]] : [m]));
+}
