@@ -3,11 +3,11 @@ import type { Company } from "../../data/companies";
 import { FIRE } from "../balance";
 import type { Rng } from "../rng";
 import { sight, type FireField } from "./ground";
-import { anyWithin, gap, inFight, read, rolling, within, type Man, type Squad } from "./men";
+import { anyWithin, gap, inFight, read, rolling, thin, within, type Man, type Squad } from "./men";
 
 /** One trigger pull (or grenade), for the 3D view. */
 export interface Shot { t: number; from: number; x: number; z: number; /** Rounds in the burst; 0 = something that explodes, see `what`. */ rounds: number; hit: boolean; what?: Bang }
-export type Bang = "grenade" | "mortar" | "shell" | "piercing" | "rocket" | "howitzer";
+export type Bang = "grenade" | "mortar" | "shell" | "piercing" | "rocket" | "howitzer" | "charge" | "flame";
 /** A mortar bomb on its way down. */
 export interface Bomb { lands: number; x: number; z: number; by: Man; blast: number; what?: Bang }
 
@@ -20,6 +20,8 @@ export interface Fight {
   dt: number;
   onShot: (s: Shot) => void;
   onHit: (m: Man, by: Man) => void;
+  /** Bullets strike a vehicle. */
+  onPlate: (s: Squad, by: Man) => void;
   bombs: Bomb[];
 }
 
@@ -29,13 +31,13 @@ const skill = (f: Fight, m: Man) => 1 + ((f.companies[m.side].stats.training - 5
 export function lookAround(f: Fight) {
   const turn = Math.round(f.t / f.dt);
   for (const s of f.squads) {
-    if (!inFight(s) || f.t < s.alertAt || (turn + s.i) % Math.round(2 / f.dt)) continue;
+    if (!inFight(s) || s.aboard || f.t < s.alertAt || (turn + s.i) % Math.round(2 / f.dt)) continue;
     const eyes = s.ok[Math.floor(f.rng() * s.ok.length)];
     if (eyes.pin > FIRE.PIN_STOPS) continue;
-    const eye = (0.6 + f.companies[s.side].stats.fieldcraft / 125) * (s.hull ? FIRE.TANK_BLIND : 1);
+    const eye = (0.6 + f.companies[s.side].stats.fieldcraft / 125) * (s.kind === "scout" || s.kind === "car" ? FIRE.SCOUT_EYES : s.hull && !thin(s.hull) ? FIRE.TANK_BLIND : 1);
     for (const e of f.squads) {
-      if (e.side === s.side || !inFight(e) || !within(s, e, 520)) continue;
-      const hide = 1.4 - f.companies[e.side].stats.fieldcraft / 125;
+      if (e.side === s.side || e.aboard || !inFight(e) || !within(s, e, 520)) continue;
+      const hide = (1.4 - f.companies[e.side].stats.fieldcraft / 125) * (e.kind === "sniper" ? FIRE.SNIPER_HIDES : e.kind === "scout" ? FIRE.SCOUT_HIDES : 1);
       let seen = 0;
       for (const m of e.ok) {
         const firing = f.t - m.lastShot < 3, roll = f.rng();
@@ -59,7 +61,7 @@ export function pickTarget(f: Fight, s: Squad) {
   let best = Infinity;
   s.target = -1;
   for (const e of f.squads) {
-    if (e.side === s.side || !inFight(e) || e.hull) continue; // bullets are wasted on armour
+    if (e.side === s.side || !inFight(e) || e.aboard || (rolling(e) && !thin(e.hull)) || e.hull?.dead) continue; // bullets are wasted on armour
     const ago = f.t - e.seenAt;
     if (ago > FIRE.REMEMBER_SECONDS) continue;
     let cost = gap(s, { x: e.seenX, z: e.seenZ }) + ago * 6;
@@ -68,20 +70,22 @@ export function pickTarget(f: Fight, s: Squad) {
     if (e.state === "fallingBack") cost *= 1.8;
     if (!sight(f.field, s.x, s.z, e.seenX, e.seenZ).clear) cost += 250;
     // Squads near each other gang up on one target: that is what pins it.
-    if (f.squads.some((o) => o !== s && o.side === s.side && o.target === e.i && within(o, s, 130))) cost *= FIRE.GANG_UP;
+    if (f.squads.some((o) => o.target === e.i && o !== s && o.side === s.side && within(o, s, 130))) cost *= FIRE.GANG_UP;
     if (cost < best) [best, s.target] = [cost, e.i];
   }
 }
 
 export function shoot(f: Fight, m: Man) {
   const s = m.squad, e = f.squads[s.target];
+  if (m.gun.kind === "flame") return flame(f, m, e);
   if (rolling(s) && m.gun.kind !== "mg") return;
   if (!e || m.reload > 0 || m.pin > FIRE.PIN_STOPS || m.pose === "run" || m.climb > 0 || m.ammo < 1 || !inFight(e)) return;
   // Aim at a man he can see; failing that, spray the hedge where they were last seen.
   const seen = e.ok.filter((x) => x.spotted > f.t);
   let mark: Man | null = null, view = { clear: false, cover: null as ReturnType<typeof sight>["cover"] };
+  const scope = m.gun.kind === "scoped", prize = scope ? seen.filter((x) => x.leader || x.gun.kind === "mg" || x.gun.kind === "auto") : [];
   for (let k = 0; k < 3 && seen.length && !mark; k++) {
-    const x = seen[Math.floor(f.rng() * seen.length)];
+    const from = k === 0 && prize.length ? prize : seen, x = from[Math.floor(f.rng() * from.length)];
     if (gap(m, x) > m.gun.range * 1.3) continue;
     const v = sight(f.field, m.x, m.z, x.x, x.z);
     if (v.clear) [mark, view] = [x, v];
@@ -101,11 +105,27 @@ export function shoot(f: Fight, m: Man) {
   const settled = g.kind === "mg" && m.still < FIRE.SET_UP ? 0.35 : 1;
   const chance =
     FIRE.HIT_CHANCE * (g.accuracy / 50) * g.burst ** FIRE.BURST_POWER * read(FIRE.HIT_BY_DISTANCE, d) * (d > g.range ? FIRE.OUT_OF_RANGE : 1) * FIRE.TARGET[mark.pose] *
-    (view.cover ? FIRE.COVER[view.cover] : 1) * (e.dugIn ? FIRE.DUG_IN : 1) * (blind ? FIRE.BLIND_FIRE : 1) * skill(f, m) * s.day * (1 - FIRE.PINNED_AIM * m.pin) * settled;
+    (view.cover ? FIRE.COVER[view.cover] : 1) * (e.dugIn ? FIRE.DUG_IN : 1) * (blind ? FIRE.BLIND_FIRE : 1) * skill(f, m) * s.day * (1 - FIRE.PINNED_AIM * m.pin) * settled * (scope ? FIRE.SNIPER_AIM : 1) * (rolling(e) ? FIRE.TRUCK_SIZE : 1);
   const hit = f.rng() < Math.min(0.9, chance);
   f.onShot({ t: f.t, from: m.i, x: mark.x + (hit ? 0 : (f.rng() - 0.5) * 5), z: mark.z + (hit ? 0 : (f.rng() - 0.5) * 5), rounds: g.burst, hit });
   scare(f, e, mark.x, mark.z, (FIRE.PIN_PER_SHOT * g.pinning) / 100 * settled * (view.cover ? FIRE.PIN_IN_COVER : 1), FIRE.PIN_REACH);
-  if (hit) f.onHit(mark, m);
+  if (hit) rolling(e) ? f.onPlate(e, m) : f.onHit(mark, m);
+}
+
+/** A flamethrower only reaches across a hedge, but nobody stays to be burned. */
+function flame(f: Fight, m: Man, e: Squad | undefined) {
+  if (!e || m.reload > 0 || m.ammo < 1 || m.pin > FIRE.PIN_STOPS || !inFight(e) || rolling(e) || !anyWithin(e, m, FIRE.FLAME_REACH)) return;
+  const mark = e.ok.reduce((p, x) => (gap(m, x) < gap(m, p) ? x : p));
+  if (!sight(f.field, m.x, m.z, mark.x, mark.z).clear) return;
+  m.ammo -= m.gun.burst;
+  m.reload = 60 / m.gun.perMinute;
+  m.lastShot = f.t;
+  m.facing = Math.atan2(mark.x - m.x, mark.z - m.z);
+  let hit = false;
+  for (const x of e.ok.filter((x) => gap(x, mark) < 5)) if (f.rng() < FIRE.FLAME_HIT) (hit = true), f.onHit(x, m);
+  e.nerve -= FIRE.FLAME_NERVE;
+  f.onShot({ t: f.t, from: m.i, x: mark.x, z: mark.z, rounds: 0, hit, what: "flame" });
+  scare(f, e, mark.x, mark.z, 0.8, 14);
 }
 
 /** The first shots at a surprised company: these men wake up quickly, the others wonder what the noise is. */

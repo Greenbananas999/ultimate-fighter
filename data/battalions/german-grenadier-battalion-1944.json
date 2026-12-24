@@ -77,7 +77,10 @@
     "mg42-tripod": { "name": "MG 42 (tripod)", "kind": "mg", "range": 2000, "perMinute": 15, "burst": 10, "accuracy": 64, "pinning": 100, "ammo": 2000 },
     "mp40": { "name": "MP 40", "kind": "smg", "range": 100, "perMinute": 9, "burst": 4, "accuracy": 26, "pinning": 24, "ammo": 192 },
     "pistol": { "name": "P38 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
-    "tank-mg": { "name": "MG 34 vehicle machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 50, "pinning": 85, "ammo": 600 }
+    "tank-mg": { "name": "MG 34 vehicle machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 50, "pinning": 85, "ammo": 600 },
+    "kar98k-scoped": { "name": "Kar98k with scope", "kind": "scoped", "range": 800, "perMinute": 3, "burst": 1, "accuracy": 84, "pinning": 45, "ammo": 80 },
+    "flame-de": { "name": "Flammenwerfer 41", "kind": "flame", "range": 30, "perMinute": 8, "burst": 1, "accuracy": 50, "pinning": 100, "ammo": 6 },
+    "mg42": { "name": "MG 42 (bipod)", "kind": "auto", "range": 800, "perMinute": 13, "burst": 9, "accuracy": 60, "pinning": 90, "ammo": 1150 }
   },
   "mortars": {
     "grw34": { "name": "8 cm GrW 34 mortar", "range": 2400, "minRange": 90, "perMinute": 1.8, "rounds": 30, "blast": 12 },
@@ -92,6 +95,22 @@
       "speed": 5,
       "breach": 90,
       "cannon": { "name": "7.5 cm StuK 40 L/48", "penetration": 115, "perMinute": 5, "shells": 32, "piercing": 22, "blast": 11 }
+    },
+    "kubelwagen": {
+      "name": "Kübelwagen",
+      "model": "kubelwagen",
+      "turret": true,
+      "armour": { "front": 1, "side": 1 },
+      "speed": 8,
+      "bulletproof": 0
+    },
+    "opel": {
+      "name": "Opel Blitz truck",
+      "model": "opel",
+      "turret": true,
+      "armour": { "front": 1, "side": 1 },
+      "speed": 6,
+      "bulletproof": 0
     }
   },
   "squads": {
@@ -125,6 +144,33 @@
       { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
       { "role": "Loader and machine gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
       { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
+    ],
+    "pioneers": [
+      { "role": "Squad leader", "gun": "mp40", "team": 1, "grenades": 4, "leader": true },
+      { "role": "Flamethrower man", "gun": "flame-de", "team": 1, "grenades": 0 },
+      { "role": "Machine gunner", "gun": "mg42", "team": 0, "grenades": 0 },
+      { "role": "Pioneer", "gun": "kar98k", "team": 0, "grenades": 0, "count": 2 },
+      { "role": "Pioneer", "gun": "kar98k", "team": 1, "grenades": 4, "count": 5 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "mp40", "team": 1, "grenades": 2, "leader": true },
+      { "role": "Scout", "gun": "kar98k", "team": 1, "grenades": 2, "count": 2 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "kar98k-scoped", "team": 0, "grenades": 1, "leader": true },
+      { "role": "Observer", "gun": "mp40", "team": 0, "grenades": 1 }
+    ],
+    "car-crew": [
+      { "role": "Driver", "gun": "mp40", "team": 0, "grenades": 0, "leader": true }
+    ],
+    "gun-pak40": [
+      { "role": "Gun leader", "gun": "mp40", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Crewman", "gun": "kar98k", "team": 1, "grenades": 0, "count": 3 }
+    ],
+    "truck-crew": [
+      { "role": "Driver", "gun": "kar98k", "team": 0, "grenades": 0, "leader": true }
     ]
   },
   "units": [
@@ -147,7 +193,21 @@
     { "name": "1st StuG III", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "stug" },
     { "name": "2nd StuG III", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "stug" },
     { "name": "3rd StuG III", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "stug" },
-    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" }
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Pioneer Squad", "kind": "engineer", "platoon": 0, "squad": "pioneers", "charges": 4 },
+    { "name": "1st Scout Patrol", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Patrol", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "3rd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "Kübelwagen of 1st Scout Patrol", "kind": "carrier", "platoon": 0, "squad": "car-crew", "weapon": "kubelwagen", "carries": "1st Scout Patrol" },
+    { "name": "Kübelwagen of 2nd Scout Patrol", "kind": "carrier", "platoon": 0, "squad": "car-crew", "weapon": "kubelwagen", "carries": "2nd Scout Patrol" },
+    { "name": "1st Pak 40", "kind": "gun", "platoon": 0, "squad": "gun-pak40", "weapon": "pak40" },
+    { "name": "2nd Pak 40", "kind": "gun", "platoon": 0, "squad": "gun-pak40", "weapon": "pak40" },
+    { "name": "3rd Pak 40", "kind": "gun", "platoon": 0, "squad": "gun-pak40", "weapon": "pak40" },
+    { "name": "Truck of 1st Pak 40", "kind": "carrier", "platoon": 0, "squad": "truck-crew", "weapon": "opel", "carries": "1st Pak 40" },
+    { "name": "Truck of 2nd Pak 40", "kind": "carrier", "platoon": 0, "squad": "truck-crew", "weapon": "opel", "carries": "2nd Pak 40" },
+    { "name": "Truck of 3rd Pak 40", "kind": "carrier", "platoon": 0, "squad": "truck-crew", "weapon": "opel", "carries": "3rd Pak 40" }
   ],
   "artillery": { "name": "10.5 cm howitzers", "guns": 8, "salvos": 7, "delay": 70, "every": 13, "blast": 20 },
   "paperStrength": 708,
@@ -156,7 +216,15 @@
     "https://battleorder.org/1944-schwerekompanie",
     "https://battleorder.org/1944-schutzenkompanie",
     "https://ibiblio.org/hyperwar/Germany/HB/HB-2.html",
-    "https://en.wikipedia.org/wiki/Granatwerfer_42"
+    "https://en.wikipedia.org/wiki/Granatwerfer_42",
+    "https://en.wikipedia.org/wiki/7.5_cm_Pak_40"
   ],
-  "notes": "Three rifle companies and a heavy company, which in May 1944 had 205 men with six heavy machine guns, six 8 cm mortars and four 12 cm mortars. 708 is the strength the US Army's 1945 handbook gives for the similar Fusilier battalion. Most German battalions in Normandy were well below that. Horse drivers, cooks and clerks are left out. The rifle companies' own machine gun teams are kept from the company file. Three StuGs are lent by the division. Mortar rates are what crews could keep up for an hour with the bombs at hand, far below their best. Salvos, delays, rates, blast sizes, ammunition and all scores are judgement; German guns were short of shells, so they get fewer. All officers are invented."
+  "notes": "Three rifle companies and a heavy company, which in May 1944 had 205 men with six heavy machine guns, six 8 cm mortars and four 12 cm mortars. 708 is the strength the US Army's 1945 handbook gives for the similar Fusilier battalion. Most German battalions in Normandy were well below that. Horse drivers, cooks and clerks are left out. The rifle companies' own machine gun teams are kept from the company file. Three StuGs are lent by the division. Mortar rates are what crews could keep up for an hour with the bombs at hand, far below their best. Salvos, delays, rates, blast sizes, ammunition and all scores are judgement; German guns were short of shells, so they get fewer. All officers are invented. The Pak 40s, lent by the regiment, pioneers, scouts in Kübelwagens and snipers are there in realistic numbers, but which of them really came with an attack varied. Gun penetration, charge sizes and how well thin sides stop bullets are judgement.",
+  "fieldGuns": {
+    "pak40": {
+      "name": "7.5 cm Pak 40",
+      "model": "pak40",
+      "cannon": { "name": "7.5 cm Pak 40", "penetration": 108, "perMinute": 7, "shells": 20, "piercing": 30, "blast": 11 }
+    }
+  }
 }

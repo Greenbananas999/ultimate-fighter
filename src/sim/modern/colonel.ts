@@ -1,6 +1,6 @@
 /** What the battalion's commander and his captains decide while the fight is going on. */
 import { FIRE } from "../balance";
-import { inFight, standing, type Side, type Squad } from "./men";
+import { inFight, onFoot, standing, type Side, type Squad } from "./men";
 import type { SquadStep } from "./orders";
 import { ahead, enter, withCompany, type Battle } from "./squad";
 
@@ -38,7 +38,7 @@ export function colonelsLook(b: Battle) {
     }
     if (b.t < FIRE.COLONEL_WAITS) continue;
     const middle = (k: number) => {
-      const ss = b.squads.filter((s) => s.side === side && s.kind === "rifle" && withCompany(s) === k && standing(s));
+      const ss = b.squads.filter((s) => s.side === side && onFoot(s) && withCompany(s) === k && standing(s));
       return ss.length ? { x: ss.reduce((n, s) => n + s.x, 0) / ss.length, z: ss.reduce((n, s) => n + s.z, 0) / ss.length } : null;
     };
     let best: { k: number; at: { x: number; z: number }; worth: number; won: boolean } | null = null;

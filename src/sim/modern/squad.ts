@@ -2,7 +2,7 @@
 import { FIRE } from "../balance";
 import type { Leader } from "../../data/companies";
 import { barrier, nextCover, sizeOf, takeCover, type Spot } from "./ground";
-import { gap, inFight, standing, within, type Man, type Side, type Squad } from "./men";
+import { gap, inFight, onFoot, standing, within, type Man, type Side, type Squad } from "./men";
 import type { Battery } from "./artillery";
 import type { Colonel } from "./colonel";
 import type { Fight } from "./shooting";
@@ -191,7 +191,7 @@ const near = (s: Squad, e: Squad) => gap(s, { x: e.seenX, z: e.seenZ });
 
 /** Lieutenants stay just behind their squads, the captain a bit further back. */
 function followMen(b: Battle, s: Squad) {
-  const mine = b.squads.filter((o) => o.side === s.side && (o.kind === "rifle" || o.kind === "mg") && standing(o) && (s.platoon === 0 || o.platoon === s.platoon) && (s.company === 0 || o.company === s.company));
+  const mine = b.squads.filter((o) => o.side === s.side && (onFoot(o) || o.kind === "mg") && standing(o) && (s.platoon === 0 || o.platoon === s.platoon) && (s.company === 0 || o.company === s.company));
   if (mine.length) {
     const back = s.platoon ? 26 : 60;
     const at = { x: mine.reduce((n, o) => n + o.x, 0) / mine.length, z: mine.reduce((n, o) => n + o.z, 0) / mine.length - ahead(s.side) * back };
@@ -209,7 +209,7 @@ export function breakAway(b: Battle, s: Squad) {
   s.leg = null;
   s.placed = "";
   s.pinnedNow = false;
-  if (s.kind === "rifle") gaveWay(b, s);
+  if (onFoot(s)) gaveWay(b, s);
   const lost = 1 - s.ok.length / s.start;
   if (s.breaks > 2 || lost > FIRE.SPENT_SHARE) return giveUp(b, s, `${s.name} have had enough and pull out of the fight.`);
   s.state = "fallingBack";

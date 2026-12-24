@@ -665,6 +665,43 @@ export const FIRE = {
   HUNT_RANGE: 95,
   HUNT_ALONE: 32,
 
+  // ── Half-tracks, trucks and armoured cars ──
+  /** Across fields they manage this share of their top speed. An armoured car feeling its way forward goes slower. */
+  CARRIER_PACE: 0.75,
+  CAR_PACE: 0.35,
+  /** They stop this many metres behind the hedge their passengers are to line... */
+  DROP_SHORT: 22,
+  /** ...or wherever they are, once an enemy who can see them is this close. */
+  CARRIER_DANGER: 260,
+  /** Of the bullets that get through a thin side, this share hit somebody inside. This many holes stop the vehicle. */
+  BULLET_INSIDE: 0.45,
+  HOLES_STOP: 9,
+  /** A truck is this much easier to hit than a man. */
+  TRUCK_SIZE: 4,
+  /** Shells and bombs this close (as a share of their blast) wreck a thin-skinned vehicle with this chance. */
+  BLAST_WRECKS: 0.5,
+  BLAST_WRECK_CHANCE: 0.55,
+
+  // ── Specialists ──
+  /** A sniper with a scope hits this many times as often, is this much harder to spot, and picks leaders and gunners. */
+  SNIPER_AIM: 5,
+  SNIPER_HIDES: 0.4,
+  /** Scouts notice more and are noticed less. */
+  SCOUT_EYES: 1.7,
+  SCOUT_HIDES: 0.65,
+  /** Engineers: seconds to set a charge in a bank, how far they throw one, and how wide it hurts. */
+  CHARGE_SECONDS: 14,
+  CHARGE_THROW: 24,
+  CHARGE_BLAST: 8,
+  /** Flamethrower: reach in metres, chance for each man caught in it, and nerve lost by his squad. */
+  FLAME_REACH: 32,
+  FLAME_HIT: 0.35,
+  FLAME_NERVE: 14,
+  /** Pushing a field gun by hand, metres per second. */
+  PUSH_GUN: 0.8,
+  /** A hidden anti-tank gun waits until a vehicle is this close. */
+  GUN_WAITS: 280,
+
   // ── The company ──
   /** A company pulls out when less than this share of its men are still in the fight and the enemy has clearly more left. */
   COMPANY_BREAKS: 0.5,

@@ -1,7 +1,8 @@
 /** Everything that explodes: mortar bombs, tank shells and anti-tank rockets. */
 import { FIRE } from "../balance";
+import { letOut } from "./carrier";
 import { sight, type Spot } from "./ground";
-import { gap, inFight, nose, read, rolling, standing, type Hull, type Man, type Squad } from "./men";
+import { gap, inFight, inside, nose, read, rolling, standing, thin, type Hull, type Man, type Squad } from "./men";
 import { scare, type Bang } from "./shooting";
 import { gaveWay, giveUp, known, type Battle } from "./squad";
 
@@ -9,7 +10,8 @@ import { gaveWay, giveUp, known, type Battle } from "./squad";
 export function burst(b: Battle, by: Man, x: number, z: number, blast: number, what: Bang, from?: Spot) {
   let hit = false;
   for (const s of b.squads) {
-    if (rolling(s) || !s.ok.length || Math.hypot(s.x - x, s.z - z) > 90) continue;
+    if (rolling(s) && thin(s.hull) && Math.hypot(s.hull.x - x, s.hull.z - z) < blast * FIRE.BLAST_WRECKS && b.rng() < FIRE.BLAST_WRECK_CHANCE) knockOut(b, s, by);
+    if (inside(s) || !s.ok.length || Math.hypot(s.x - x, s.z - z) > 90) continue;
     let near = false;
     for (const m of [...s.ok]) {
       const d = Math.hypot(m.x - x, m.z - z);
@@ -67,17 +69,32 @@ export function strike(b: Battle, by: Man, from: Spot, s: Squad & { hull: Hull }
   if (b.rng() > through) return b.log(s.side, "bounce", `The ${h.type.name} shrugs off a hit.`, s.i);
   if (b.rng() < FIRE.TANK_KILLED) knockOut(b, s, by);
 }
+/** A burst of bullets meets a thin side: most glance off a half-track, none off a truck. */
+export function pierced(b: Battle, s: Squad & { hull: Hull }, by: Man) {
+  if (b.rng() < s.hull.type.bulletproof) return;
+  s.hull.holes++;
+  s.underFire = b.t;
+  const men = s.load?.aboard === s ? [...s.ok, ...s.load.ok] : s.ok;
+  if (men.length && b.rng() < FIRE.BULLET_INSIDE) b.onHit(men[Math.floor(b.rng() * men.length)], by);
+  if (s.hull.holes >= FIRE.HOLES_STOP || !s.ok.length) knockOut(b, s, by);
+}
+
 function knockOut(b: Battle, s: Squad & { hull: Hull }, by: Man) {
   const h = s.hull;
   h.dead = true;
   h.speed = 0;
   h.burning = b.rng() < FIRE.TANK_BURNS;
-  b.log(s.side, "tank", `A ${h.type.name} is ${h.burning ? "hit and burning" : "knocked out"}!`, s.i);
+  b.log(s.side, s.kind === "carrier" ? "vehicle" : "tank", `${/^[AEIOU]/.test(h.type.name) ? "An" : "A"} ${h.type.name} is ${h.burning ? "hit and burning" : "knocked out"}!`, s.i);
+  const load = s.load?.aboard === s ? s.load : null;
+  if (load) {
+    letOut(b, s, load);
+    for (const m of [...load.ok]) if (b.rng() < FIRE.CREW_HIT) b.onHit(m, by);
+  }
   // Whoever can still move bails out over the sides.
   s.men.forEach((m, k) => ([m.x, m.z] = [h.x + (k % 2 ? 2.4 : -2.4), h.z + (k - 2) * 1.3]));
   for (const m of [...s.ok]) if (b.rng() < FIRE.CREW_HIT * (h.burning ? 1.3 : 0.85)) b.onHit(m, by);
   giveUp(b, s, `The crew of the ${h.type.name} bail out.`);
-  gaveWay(b, s);
+  if (s.kind === "tank") gaveWay(b, s);
 }
 
 /** Bazookas and Panzerfausts: fire at any tank in reach, and creep up on one that has been left alone. */

@@ -1,5 +1,5 @@
 /** Who is on the field: every man, and the squads they belong to. */
-import type { Company, Gun, Mortar, Rocket, UnitKind, Vehicle } from "../../data/companies";
+import { onWheels, type Cannon, type Company, type FieldGun, type Gun, type Mortar, type Rocket, type UnitKind, type Vehicle } from "../../data/companies";
 import { FIRE } from "../balance";
 import type { Spot } from "./ground";
 import type { SquadOrders } from "./orders";
@@ -7,7 +7,7 @@ import type { SquadOrders } from "./orders";
 export type Side = 0 | 1;
 export type Life = "ok" | "wounded" | "dead" | "captured" | "gone";
 export type Pose = "run" | "stand" | "kneel" | "prone";
-export type SquadState = "holding" | "hiding" | "moving" | "bounding" | "firing" | "pinned" | "rushing" | "fallingBack" | "rallying" | "out";
+export type SquadState = "holding" | "hiding" | "moving" | "bounding" | "firing" | "pinned" | "rushing" | "fallingBack" | "rallying" | "out" | "riding";
 
 /** The tank a crew sits in. Until it is knocked out the men inside can't be hit, pinned or frightened. */
 export interface Hull {
@@ -28,7 +28,17 @@ export interface Hull {
   waiting: number;
   dead: boolean;
   burning: boolean;
+  /** Corners still to drive round on the way to `goal`. */
+  path: Spot[];
+  /** Bullets that went through a thin-skinned vehicle. A few of them stop it. */
+  holes: number;
+  /** Held up behind another vehicle since this time, or -1. */
+  queued: number;
 }
+/** Anything a cannon can be fired from: a tank, or a gun on wheels. */
+export type Mount = Pick<Hull, "x" | "z" | "yaw" | "aim" | "speed" | "breachAt" | "reload" | "shells" | "piercing"> & { type: { turret: boolean; cannon?: Cannon } };
+/** A towed gun. `towed` = still hooked up behind its truck. */
+export interface Piece extends Mount { gun: FieldGun; towed: boolean }
 
 /** A mortar and how well its crew has found the range. */
 export interface Tube { type: Mortar; rounds: number; reload: number; target: number; /** Metres its bombs land off the mark. */ error: number }
@@ -80,6 +90,13 @@ export interface Squad {
   start: number;
   hull: Hull | null;
   tube: Tube | null;
+  piece: Piece | null;
+  charges: number;
+  /** Engineers setting a charge: when it goes off, or -1. */
+  fuseAt: number;
+  /** The vehicle this squad is sitting in, and for a carrier the squad it brings. */
+  aboard: Squad | null;
+  load: Squad | null;
   state: SquadState;
   nerve: number;
   nerveCap: number;
@@ -132,7 +149,7 @@ export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], f
   return c.units.map((u, k) => {
     const o = orders[k];
     const squad = {
-      i: firstSquad + k, side, name: u.name, kind: u.kind, platoon: u.platoon, company: u.company ?? 0, men: [], start: 0, hull: null, tube: null, state: "holding", nerve: 0, nerveCap: 0, orders: o,
+      i: firstSquad + k, side, name: u.name, kind: u.kind, platoon: u.platoon, company: u.company ?? 0, men: [], start: 0, hull: null, tube: null, piece: null, charges: u.charges ?? 0, fuseAt: -1, aboard: null, load: null, state: "holding", nerve: 0, nerveCap: 0, orders: o,
       step: 0, stepAt: 0, arrived: false, goal: { x: o?.x ?? 0, z: o?.z ?? 0 }, placed: "", covered: false, dugIn: false, target: -1, retarget: 0, bound: 0, boundAt: 0, pinnedNow: false, underFire: -99,
       waiting: -1, rush: false, leg: null, heldFire: false, alertAt: 0, rallyAt: 0, breaks: 0, gunnerDownAt: -1, day, seenAt: -999, seenX: 0, seenZ: 0, ok: [], x: 0, z: 0, pin: 0, spread: 0,
     } as Squad;
@@ -148,8 +165,9 @@ export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], f
     squad.men.sort((a, b) => a.team - b.team || Number(b.gun.kind === "auto" || b.gun.kind === "mg") - Number(a.gun.kind === "auto" || a.gun.kind === "mg"));
     const r = u.rockets;
     if (r) for (const m of squad.men.filter((x) => !x.leader && x.gun.kind === "rifle").slice(-r.men)) [m.rocket, m.rockets] = [c.rockets[r.type], r.each];
-    const v = u.kind === "tank" ? c.vehicles[u.weapon!] : null, tube = u.kind === "mortar" ? c.mortars[u.weapon!] : null;
-    if (v) squad.hull = { type: v, x: squad.goal.x, z: squad.goal.z, yaw: side ? Math.PI : 0, aim: side ? Math.PI : 0, speed: 0, goal: null, breachAt: -1, reload: 4, shells: v.cannon.shells, piercing: v.cannon.piercing, waiting: -1, dead: false, burning: false };
+    const v = onWheels(u.kind) ? c.vehicles[u.weapon!] : null, piece = u.kind === "gun" ? c.fieldGuns[u.weapon!] : null, tube = u.kind === "mortar" ? c.mortars[u.weapon!] : null;
+    if (v) squad.hull = { type: v, x: squad.goal.x, z: squad.goal.z, yaw: side ? Math.PI : 0, aim: side ? Math.PI : 0, speed: 0, goal: null, breachAt: -1, reload: 4, shells: v.cannon?.shells ?? 0, piercing: v.cannon?.piercing ?? 0, waiting: -1, dead: false, burning: false, path: [], holes: 0, queued: -1 };
+    if (piece) squad.piece = { gun: piece, type: { turret: true, cannon: piece.cannon }, x: squad.goal.x, z: squad.goal.z, yaw: side ? Math.PI : 0, aim: side ? Math.PI : 0, speed: 0, breachAt: -1, reload: 8, shells: piece.cannon.shells, piercing: piece.cannon.piercing, towed: false };
     if (tube) squad.tube = { type: tube, rounds: tube.rounds, reload: 15, target: -1, error: 0 };
     return squad;
   });
@@ -173,9 +191,15 @@ export function refresh(s: Squad) {
 export const inFight = (s: Squad) => s.state !== "out" && s.ok.length > 0;
 export const standing = (s: Squad) => inFight(s) && s.state !== "fallingBack" && s.state !== "rallying";
 /** The front of a tank, pushed into the hedge: where the crew see and shoot from, and what others see of it. */
-export const nose = (h: Hull): Spot => ({ x: h.x + Math.sin(h.yaw) * 1.9, z: h.z + Math.cos(h.yaw) * 1.9 });
+export const nose = (h: Pick<Hull, "x" | "z" | "yaw">): Spot => ({ x: h.x + Math.sin(h.yaw) * 1.9, z: h.z + Math.cos(h.yaw) * 1.9 });
 /** Still driving and fighting. */
 export const rolling = (s: Squad): s is Squad & { hull: Hull } => !!s.hull && !s.hull.dead;
+/** Behind steel, in his own vehicle or as a passenger. */
+export const inside = (s: Squad) => rolling(s) || !!s.aboard;
+/** Bullets are worth firing at it. */
+export const thin = (h: Hull) => h.type.bulletproof < 1;
+/** Squads that fight on foot with rifles: they storm, hold ground and look after tanks. */
+export const onFoot = (s: Squad) => s.kind === "rifle" || s.kind === "engineer";
 export const gap = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 /** Is a less than r metres from b? Same answer as `gap(a, b) < r`, but much quicker, so big fights use it. */
 export const within = (a: Spot, b: Spot, r: number) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < r * r;

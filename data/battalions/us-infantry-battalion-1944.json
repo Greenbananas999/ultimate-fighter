@@ -77,7 +77,10 @@
     "carbine": { "name": "M1 carbine", "kind": "carbine", "range": 250, "perMinute": 8, "burst": 1, "accuracy": 40, "pinning": 14, "ammo": 90 },
     "pistol": { "name": "M1911A1 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 },
     "tank-mg": { "name": "M1919 tank machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 46, "pinning": 85, "ammo": 3000 },
-    "m1917": { "name": "M1917A1 heavy machine gun", "kind": "mg", "range": 1400, "perMinute": 13, "burst": 8, "accuracy": 54, "pinning": 92, "ammo": 2500 }
+    "m1917": { "name": "M1917A1 heavy machine gun", "kind": "mg", "range": 1400, "perMinute": 13, "burst": 8, "accuracy": 54, "pinning": 92, "ammo": 2500 },
+    "garand-scoped": { "name": "M1903A4 sniper rifle", "kind": "scoped", "range": 750, "perMinute": 3, "burst": 1, "accuracy": 80, "pinning": 45, "ammo": 80 },
+    "flame-us": { "name": "M1 flamethrower", "kind": "flame", "range": 30, "perMinute": 8, "burst": 1, "accuracy": 50, "pinning": 100, "ammo": 7 },
+    "jeep-mg": { "name": "Jeep machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 7, "accuracy": 42, "pinning": 80, "ammo": 1200 }
   },
   "mortars": {
     "m1": { "name": "81 mm M1 mortar", "range": 3000, "minRange": 100, "perMinute": 2.5, "rounds": 60, "blast": 13 }
@@ -91,6 +94,22 @@
       "speed": 6,
       "breach": 40,
       "cannon": { "name": "75 mm gun", "penetration": 78, "perMinute": 5, "shells": 65, "piercing": 25, "blast": 11 }
+    },
+    "jeep": {
+      "name": "Jeep",
+      "model": "jeep",
+      "turret": true,
+      "armour": { "front": 1, "side": 1 },
+      "speed": 8,
+      "bulletproof": 0
+    },
+    "gmc": {
+      "name": "2½-ton truck",
+      "model": "gmc",
+      "turret": true,
+      "armour": { "front": 1, "side": 1 },
+      "speed": 6,
+      "bulletproof": 0
     }
   },
   "squads": {
@@ -119,6 +138,38 @@
       { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
       { "role": "Loader", "gun": "pistol", "team": 0, "grenades": 0 },
       { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "carbine", "team": 1, "grenades": 4, "leader": true },
+      { "role": "Engineer", "gun": "m1", "team": 1, "grenades": 3, "count": 7 },
+      { "role": "Engineer", "gun": "m1", "team": 0, "grenades": 3, "count": 2 }
+    ],
+    "assault-engineers": [
+      { "role": "Squad leader", "gun": "carbine", "team": 1, "grenades": 4, "leader": true },
+      { "role": "Flamethrower man", "gun": "flame-us", "team": 1, "grenades": 0 },
+      { "role": "Engineer", "gun": "m1", "team": 1, "grenades": 3, "count": 6 },
+      { "role": "Engineer", "gun": "m1", "team": 0, "grenades": 3, "count": 2 }
+    ],
+    "scouts": [
+      { "role": "Section leader", "gun": "carbine", "team": 1, "grenades": 2, "leader": true },
+      { "role": "Scout", "gun": "m1", "team": 1, "grenades": 2, "count": 3 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "garand-scoped", "team": 0, "grenades": 1, "leader": true },
+      { "role": "Observer", "gun": "carbine", "team": 0, "grenades": 1 }
+    ],
+    "jeep-crew": [
+      { "role": "Driver", "gun": "carbine", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "jeep-mg", "team": 0, "grenades": 0 }
+    ],
+    "gun-57": [
+      { "role": "Gun leader", "gun": "carbine", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "carbine", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "carbine", "team": 0, "grenades": 0, "count": 2 },
+      { "role": "Ammunition bearer", "gun": "m1", "team": 1, "grenades": 0, "count": 4 }
+    ],
+    "truck-crew": [
+      { "role": "Driver", "gun": "carbine", "team": 0, "grenades": 0, "leader": true }
     ]
   },
   "units": [
@@ -141,7 +192,22 @@
     { "name": "3rd Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
     { "name": "4th Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
     { "name": "5th Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
-    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" }
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "2nd Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "assault-engineers", "charges": 4 },
+    { "name": "1st Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "3rd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "Jeep of 1st Scout Section", "kind": "carrier", "platoon": 0, "squad": "jeep-crew", "weapon": "jeep", "carries": "1st Scout Section" },
+    { "name": "Jeep of 2nd Scout Section", "kind": "carrier", "platoon": 0, "squad": "jeep-crew", "weapon": "jeep", "carries": "2nd Scout Section" },
+    { "name": "1st 57 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-57", "weapon": "m1-57" },
+    { "name": "2nd 57 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-57", "weapon": "m1-57" },
+    { "name": "3rd 57 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-57", "weapon": "m1-57" },
+    { "name": "Truck of 1st 57 mm Gun", "kind": "carrier", "platoon": 0, "squad": "truck-crew", "weapon": "gmc", "carries": "1st 57 mm Gun" },
+    { "name": "Truck of 2nd 57 mm Gun", "kind": "carrier", "platoon": 0, "squad": "truck-crew", "weapon": "gmc", "carries": "2nd 57 mm Gun" },
+    { "name": "Truck of 3rd 57 mm Gun", "kind": "carrier", "platoon": 0, "squad": "truck-crew", "weapon": "gmc", "carries": "3rd 57 mm Gun" }
   ],
   "artillery": { "name": "105 mm howitzers", "guns": 12, "salvos": 26, "delay": 75, "every": 11, "blast": 20 },
   "paperStrength": 871,
@@ -154,5 +220,12 @@
     "https://en.wikipedia.org/wiki/M1917_Browning_machine_gun",
     "https://en.wikipedia.org/wiki/M1_mortar"
   ],
-  "notes": "A full battalion had 871 men in three rifle companies, a heavy weapons company and a headquarters company. The field manual gives the heavy weapons company two machine gun platoons and an 81 mm mortar platoon; the eight guns, six mortars and crew sizes are from general knowledge of the tables. Supply, signals and medical men, cooks and drivers are left out. Five Shermans are lent by a tank battalion: in Normandy each attacking company was often backed by about six. Twelve howitzers are the artillery battalion that normally supported one regiment, here firing for the battalion making the main attack. Mortar rates are what crews could keep up for an hour with the bombs at hand, far below their best. Salvos, delays, rates, blast sizes, ammunition and all scores are judgement. All officers are invented."
+  "notes": "A full battalion had 871 men in three rifle companies, a heavy weapons company and a headquarters company. The field manual gives the heavy weapons company two machine gun platoons and an 81 mm mortar platoon; the eight guns, six mortars and crew sizes are from general knowledge of the tables. Supply, signals and medical men, cooks and drivers are left out. Five Shermans are lent by a tank battalion: in Normandy each attacking company was often backed by about six. Twelve howitzers are the artillery battalion that normally supported one regiment, here firing for the battalion making the main attack. Mortar rates are what crews could keep up for an hour with the bombs at hand, far below their best. Salvos, delays, rates, blast sizes, ammunition and all scores are judgement. All officers are invented. The 57 mm guns, engineers, scouts in jeeps and snipers are there in realistic numbers, but which of them really came with an attack varied. Gun penetration, charge sizes and how well thin sides stop bullets are judgement.",
+  "fieldGuns": {
+    "m1-57": {
+      "name": "57 mm M1 anti-tank gun",
+      "model": "m1-57",
+      "cannon": { "name": "57 mm M1", "penetration": 82, "perMinute": 7, "shells": 12, "piercing": 50, "blast": 6 }
+    }
+  }
 }

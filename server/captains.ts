@@ -35,6 +35,7 @@ How orders work:
 - Fire from several squads on one enemy squad pins it. A pinned enemy can be rushed, a steady one can't.
 - Mortar teams bomb whatever the company can see by themselves. Give them "support" well back (forward about -210) and leave them there. They can't bomb closer than 90 metres, or near your own men, so give them a few minutes before an attack goes in.
 - Tanks shoot best from a hedge with "support". With "assault" they keep level with the infantry, break holes in the hedges and stay away from men with rockets, so send rifle squads with them. A tank left alone gets hunted.
+- Anti-tank guns are slow to move and best hidden in a hedge with "ambush" or "support". Scouts see further than others, so send them first. A sniper team is best left alone in a hedge. Engineers in an "assault" blow holes in hedges. Squads that ride get out by themselves behind the last hedge.
 - "why" is shown to the player on a map of your plan: under 25 words, the real reason. "note" is a few words of command.
 Use 3 to 7 orders with 1 to 4 steps each. Keep the JSON valid, with no comments.`;
 

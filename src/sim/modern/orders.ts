@@ -49,8 +49,8 @@ export interface SquadOrders { x: number; z: number; lead: boolean; /** Which or
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-/** Squads and machine gun teams get orders; headquarters just follow their men. They are numbered from 1. */
-export const commandable = (c: Company) => c.units.map((u, i) => ({ u, i })).filter(({ u }) => u.kind !== "hq").map(({ i }) => i);
+/** Squads and machine gun teams get orders; headquarters just follow their men, and carriers their passengers. They are numbered from 1. */
+export const commandable = (c: Company) => c.units.map((u, i) => ({ u, i })).filter(({ u }) => u.kind !== "hq" && u.kind !== "carrier").map(({ i }) => i);
 
 export function parseFirePlan(raw: unknown, c: Company): { plan: FirePlan | null; problem: string } {
   const r = FPlanSchema.safeParse(raw);
@@ -71,7 +71,7 @@ export function allFireOrders(plan: FirePlan, c: Company, stance: Stance): FOrde
 }
 
 /** Metres of front a unit takes up, so squads in one order can stand side by side. */
-export const frontOf = (kind: UnitKind) => (kind === "rifle" ? 46 : kind === "tank" ? 34 : 26);
+export const frontOf = (kind: UnitKind) => ({ rifle: 46, engineer: 40, tank: 34, car: 34, scout: 34, gun: 24, sniper: 16 } as Partial<Record<UnitKind, number>>)[kind] ?? 26;
 
 /** Orders for every unit in the company (null for headquarters, who follow along). */
 export function compileFirePlan(plan: FirePlan, c: Company, side: 0 | 1, stance: Stance, field: FireField): (SquadOrders | null)[] {

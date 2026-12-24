@@ -9,7 +9,7 @@ import { el } from "../dom";
 import { showFirePlans, type FirePlans } from "./plans";
 
 const STATE: Record<SquadState, string> = {
-  holding: "HOLDING", hiding: "LYING LOW", moving: "MOVING UP", bounding: "ADVANCING", firing: "FIRING", pinned: "PINNED", rushing: "RUSHING!", fallingBack: "FALLING BACK", rallying: "RALLYING", out: "OUT OF IT",
+  holding: "HOLDING", hiding: "LYING LOW", moving: "MOVING UP", bounding: "ADVANCING", firing: "FIRING", pinned: "PINNED", rushing: "RUSHING!", fallingBack: "FALLING BACK", rallying: "RALLYING", out: "OUT OF IT", riding: "RIDING",
 };
 const SPEEDS = [0, 1, 2, 4, 8];
 /** Only the moments that matter get words on screen, and only for a few seconds. */
