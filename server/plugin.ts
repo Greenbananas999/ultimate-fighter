@@ -3,6 +3,7 @@
  *   GET  /api/ai/status      → { enabled }
  *   POST /api/ai/commentary  { summary } → { text }
  *   POST /api/ai/scout       { name }    → { warrior, file }
+ *   POST /api/ai/map         { request } → { id, name, confidence }, after saving data/maps/<id>.json
  *   POST /api/ai/general     { brief }   → one JSON line per update: { add } or { text } while he writes, then { done } or { error }
  *   POST /api/ai/coach       { brief }   → { text }
  *   POST /api/lab/general    { id, habits, lessons, training } → { file }   (saves what a general learned; needs no AI)
@@ -13,6 +14,7 @@ import { loadEnv, type Plugin } from "vite";
 import { AiError, commentary, pickBackend, scoutWarrior } from "./ai";
 import { coachGeneral, planBattle } from "./generals";
 import { saveGeneral } from "./lab";
+import { makeMap } from "./maps";
 
 function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
@@ -83,6 +85,7 @@ export function aiApi(): Plugin {
           const body = await readBody(req);
           if (req.url === "/commentary") return send(res, 200, { text: await commentary(env, String(body.summary ?? "")) });
           if (req.url === "/scout") return send(res, 200, await scoutWarrior(env, String(body.name ?? ""), root));
+          if (req.url === "/map") return send(res, 200, await makeMap(env, String(body.request ?? ""), root));
           if (req.url === "/general") return await streamGeneral(res, env, String(body.brief ?? ""));
           if (req.url === "/coach") {
             const gone = new AbortController();

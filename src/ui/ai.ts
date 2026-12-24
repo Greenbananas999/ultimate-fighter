@@ -31,6 +31,9 @@ export const askCoach = (brief: string, signal: AbortSignal) => post<{ text: str
 /** Write what a general learned into his data file. Leave a key out to keep it, or send null to remove it. */
 export const saveGeneral = (g: { id: string } & { [K in "habits" | "lessons" | "training"]?: General[K] | null }) => post<{ file: string }>("lab/general", g).then((j) => j.file);
 
+/** Research a real battlefield and save it. Takes a few minutes. */
+export const surveyMap = (request: string) => post<{ id: string; name: string; confidence: string }>("map", { request });
+
 /** Ask one AI general for his plan. `onText` gets everything he has written so far. Resolves with the full reply. */
 export async function askGeneral(brief: string, onText: (sofar: string) => void, signal: AbortSignal): Promise<string> {
   const r = await fetch("/api/ai/general", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brief }), signal });

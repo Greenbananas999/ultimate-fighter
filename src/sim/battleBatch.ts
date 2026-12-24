@@ -1,7 +1,7 @@
 import type { Army } from "../data/schemas";
 import { simulateBattle, type BattleSetup } from "./battle";
 import { builtInPlan } from "./doctrine";
-import { makeField, type FieldChoice } from "./field";
+import { makeField, type Field, type FieldChoice } from "./field";
 
 export interface BattleOdds {
   runs: number;
@@ -38,10 +38,10 @@ export function mergeOdds(parts: BattleOdds[]): BattleOdds {
   return { runs, wins: [sum((p) => p.wins[0]), sum((p) => p.wins[1])], draws: sum((p) => p.draws), avgDuration: avg((p) => p.avgDuration), avgCasualties: [avg((p) => p.avgCasualties[0]), avg((p) => p.avgCasualties[1])], ms: Math.max(...parts.map((p) => p.ms)) };
 }
 
-/** For the odds: both generals follow their built-in plans, on fresh ground of the chosen kind each time. */
-export function planned(a: Army, b: Army, choice: FieldChoice, seed: number): (run: number) => BattleSetup {
+/** For the odds: both generals follow their built-in plans, on fresh ground of the chosen kind each time, or always on one given field. */
+export function planned(a: Army, b: Army, choice: FieldChoice | Field, seed: number): (run: number) => BattleSetup {
   return (run) => {
-    const field = makeField(choice, (seed + run * 7919) >>> 0);
+    const field = typeof choice === "string" ? makeField(choice, (seed + run * 7919) >>> 0) : choice;
     return { field, plans: [builtInPlan(a, 0, field), builtInPlan(b, 1, field)] };
   };
 }

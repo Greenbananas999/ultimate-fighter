@@ -346,3 +346,24 @@ body.battle-mode::before { display: none; }
 .lab-compare { max-height: 38vh; overflow: auto; margin: 10px 0; text-align: left; }
 .lab-compare h3 { font-size: 12px; color: var(--amber); letter-spacing: .1em; margin: 6px 0; }
 .lab-compare .lab-table th, .lab-compare .lab-table td { padding: 3px 8px; font-size: 12px; }
+
+/* Real battlefields */
+.m-contour { fill: none; stroke: var(--amber); stroke-width: 2; }
+.m-peak { fill: var(--amber); }
+.m-marsh { fill: rgba(90,150,150,.28); stroke: #6fb3b3; stroke-width: 2; stroke-dasharray: 4 8; }
+.m-village { fill: rgba(224,120,90,.25); stroke: #e0785a; stroke-width: 2; }
+.m-sea { fill: #1d5078; }
+.m-road { fill: none; stroke: #c9a86a; stroke-width: 5; stroke-dasharray: 16 8; opacity: .8; }
+.m-bridge { stroke: #e9f5ec; stroke-width: 14; }
+.map-card { display: flex; flex-wrap: wrap; gap: 18px; border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; }
+.map-card .real-map { position: relative; flex: 0 1 380px; min-width: 260px; }
+.map-card .real-map svg { display: block; width: 100%; }
+.map-card .real-map .m-wood { stroke-width: 2; }
+.map-card .real-map text { font-size: 21px; paint-order: stroke; stroke: #050b07; stroke-width: 5px; }
+.map-card .north { position: absolute; top: 10px; right: 12px; color: #e9f5ec; }
+.map-facts { flex: 1 1 340px; font-size: 13px; line-height: 1.5; }
+.map-facts header { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.map-facts summary { cursor: pointer; color: var(--dim); font-size: 12px; }
+.map-facts li { font-size: 12px; overflow-wrap: anywhere; }
+.map-facts a { color: var(--green); }
+.map-maker { margin-bottom: 18px; }

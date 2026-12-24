@@ -36,9 +36,15 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Beaten ancient armies lose far too few men: about 6% dead at Cannae against 55 to 80% in the sources. Being surrounded, and the pursuit, should kill far more. Most musket battles are too bloody.
 - [ ] Monmouth was a draw, but the simulator always names a winner.
 - [ ] Run `npm run lab` and train the generals again after any change to the battle rules, then save the habits that hold up.
-- [ ] Use the measured maps (historical maps work) for the battles that have one.
+- [ ] Use the measured maps (`data/maps/`) for the battles that have one.
 - [ ] More battles for the generals who only have one (Genghis Khan, Hancock, Scipio, Pompey): with one battle training can only copy, not learn.
 - [ ] The AI coach has only been tried with a stand-in, never with real Claude answers.
+
+## Real battlefields
+- [ ] Walls, fences and weather are stored in each map file (`walls`, `sky`) but not used yet: the battle engine has to learn them first.
+- [ ] Standing orders don't look at rivers before placing troops, so on Stirling Bridge some regiments start in the water. AI generals are told where the river runs.
+- [ ] Troops don't look for a bridge or ford by themselves; they wade straight across. Even the sea can be waded.
+- [ ] The heights are today's: railway banks, quarries and harbours made since the battle can show up.
 
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.

@@ -55,6 +55,13 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
 
+**Real battlefields**
+- Battle → REAL BATTLEFIELDS: Pickett's Charge (Gettysburg), Cannae, Hastings, Stirling Bridge and Issus. Each shows a map, who stood where, how sure we are, what was guessed, and the sources. Any two armies can fight on any of them, including the 100-battle odds.
+- ADD A REAL BATTLEFIELD: type a battle (or describe one). The AI researches the site on the web, then the program fetches the real measured heights and builds the map, moving rivers onto their valley floors and hill names onto the summits. Needs Claude Code and `npm run dev`. Also `npx tsx scripts/map.ts "<battle>"` and the `/add-map` command.
+- Maps live in `data/maps/`: the survey (latitude and longitude, sources, notes) and the field built from it. A real battlefield of several kilometres is shrunk to the game's 1300 by 900 metre field, so distances are squeezed but the shape is right, and mountains are flattened.
+- New ground: marshes, villages, bridges, roads (looks only), the sea, and rivers with real bends. Generals are told about all of it.
+- Heights come from Terrain Tiles (Mapzen/Tilezen: SRTM, USGS 3DEP, ETOPO1 and others) on AWS open data.
+
 **AI generals — a battle plan before every battle**
 - Before a battle you see the War Council: both generals study their own army, the enemy and the ground, and their passing thoughts appear while they plan ("I should take the hill"). Then the battle is fought to their plans.
 - Each general is played by the AI from a researched file on how he really fought (`style` in `data/generals/`): Alexander's hammer and anvil, Caesar's reserve lines, Hannibal's closing jaws, Genghis Khan's false retreat, and so on. They know what every weapon does, and what the other man is famous for, but never see his plan.
