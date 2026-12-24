@@ -280,18 +280,6 @@ export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
         }
         return { object: g, edge: [0.7, 0.96], offhand: 0.55, missile: shaft };
       }
-      if (/tepoztopilli/.test(n)) {
-        // Mexica spear: a broad wooden head edged with obsidian.
-        add(g, rod(-0.85, 1.12, 0.0155, 0.015), ash());
-        add(g, blade({ from: 1.08, to: 1.6, width: (v) => 0.105 * Math.sin(Math.min(1, v * 2.2 + 0.12) * (PI / 2)) * point(v, 0.42, 0.85), thick: () => 0.022, groove: 0 }), darkwood());
-        for (const s of [-1, 1]) for (let i = 0; i < 8; i++) {
-          const v = 0.18 + i * 0.1, w = 0.0525 * Math.sin(Math.min(1, v * 2.2 + 0.12) * (PI / 2)) * point(v, 0.42, 0.85);
-          add(g, new THREE.CylinderGeometry(0.016, 0.022, 0.048, 4).rotateY(PI / 4).scale(0.2, 1, 1), obsidian(), 0, 1.08 + v * 0.52, s * w).rotation.x = v > 0.42 ? s * -0.16 : 0;
-        }
-        wound(g, 1.03, 1.1, 0.0175, cord(), 9);
-        add(g, new THREE.TorusGeometry(0.017, 0.0045, 6, 18).rotateX(PI / 2), redlacquer(), 0, 0.98, 0);
-        return { object: g, edge: [1.2, 1.6], offhand: 0.55 };
-      }
       if (/yari/.test(n)) {
         // Lacquered shaft with metal bands, long straight blade of triangular section.
         add(g, rod(-0.95, 1.2, 0.0155, 0.0145), lacquer());
@@ -324,6 +312,18 @@ export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
       return { object: g, edge: [0.55, 0.95], offhand: -0.25 };
     }
     case "polearm": {
+      if (/tepoztopilli/.test(n)) {
+        // Mexica spear: a broad wooden head edged with obsidian.
+        add(g, rod(-0.85, 1.12, 0.0155, 0.015), ash());
+        add(g, blade({ from: 1.08, to: 1.6, width: (v) => 0.105 * Math.sin(Math.min(1, v * 2.2 + 0.12) * (PI / 2)) * point(v, 0.42, 0.85), thick: () => 0.022, groove: 0 }), darkwood());
+        for (const s of [-1, 1]) for (let i = 0; i < 8; i++) {
+          const v = 0.18 + i * 0.1, w = 0.0525 * Math.sin(Math.min(1, v * 2.2 + 0.12) * (PI / 2)) * point(v, 0.42, 0.85);
+          add(g, new THREE.CylinderGeometry(0.016, 0.022, 0.048, 4).rotateY(PI / 4).scale(0.2, 1, 1), obsidian(), 0, 1.08 + v * 0.52, s * w).rotation.x = v > 0.42 ? s * -0.16 : 0;
+        }
+        wound(g, 1.03, 1.1, 0.0175, cord(), 9);
+        add(g, new THREE.TorusGeometry(0.017, 0.0045, 6, 18).rotateX(PI / 2), redlacquer(), 0, 0.98, 0);
+        return { object: g, edge: [1.2, 1.6], offhand: 0.55 };
+      }
       if (/naginata|glaive/.test(n)) {
         add(g, rod(-0.8, 1.05, 0.0165, 0.0155).scale(0.85, 1, 1.15), lacquer());
         for (const y of [0.7, 0.85, 1.0]) add(g, new THREE.CylinderGeometry(0.019, 0.019, 0.012, 18), brass(), 0, y, 0);
@@ -435,7 +435,7 @@ export function buildMissile(kind: WeaponKind, name = ""): THREE.Group {
     add(g, blade({ from: 0.4, to: 0.47, width: (v) => 0.02 * point(v, 0.15, 0.9), thick: () => 0.006 }, 8).rotateX(PI / 2), steel());
     for (let i = 0; i < 3; i++) add(g, new THREE.PlaneGeometry(0.022, 0.11).translate(0.013, -0.34, 0).rotateX(PI / 2), shared("goose", () => M.fur("#e8e0c8", "none", true))).rotation.z = (i / 3) * PI * 2;
   } else {
-    const w = buildWeapon("javelin", name).missile!;
+    const made = buildWeapon("javelin", name), w = made.missile ?? made.object;
     w.position.set(0, 0, 0);
     w.rotation.x = PI / 2;
     g.add(w);

@@ -275,6 +275,7 @@ export class DuelScene {
     this.resizeObs.disconnect();
     this.cam.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // hand the graphics memory back now, not whenever the browser gets round to it
     this.renderer.domElement.remove();
   }
 }

@@ -7,7 +7,8 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Steadier camera: no jumps when the gap between fighters changes.
 - [ ] Real wind-up and follow-through on swings, thrusts and throws.
 - [ ] Line up hit flashes, damage numbers and play-by-play lines with the moment of impact (they currently fire at the attack time).
-- [ ] Stop weapons clipping through bodies.
+- [x] Stop weapons clipping through bodies.
+- [ ] More hairstyles and faces for the duel fighters (women fighters need a second body shape in `scripts/human/bake.py`).
 
 ## Duel balance
 - [ ] Spears, bows and javelins soften opponents but almost never land the kill; most fights are decided at sword range.

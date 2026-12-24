@@ -63,9 +63,16 @@ function parse(buf: ArrayBuffer): HumanData {
   return { bones: [...head.bones, "skirtF.R", "skirtF.L", "skirtB.R", "skirtB.L"], joints: head.joints, body: head.body, points: head.points, base: read("base"), faces: read("faces"), faceUV: read("faceUV"), uv: read("uv"), bone: read("bone"), weight: read("weight"), shapes, fits };
 }
 
-/** Fetch everything once. Later fights reuse it, so only the first replay waits (a moment). */
-export async function loadHuman(): Promise<void> {
-  if (human) return;
+let loading: Promise<void> | null = null;
+/** Fetch everything once. Later fights reuse it, so only the first replay waits (a moment). A failed try can be repeated. */
+export function loadHuman(): Promise<void> {
+  loading ??= load().catch((e: unknown) => {
+    loading = null;
+    throw e;
+  });
+  return loading;
+}
+async function load(): Promise<void> {
   const body = await fetch(packUrl);
   if (!body.ok) throw new Error(`Could not load the fighter model (${body.status}).`);
   // Some servers unpack .gz files on the way; only unpack it here if that hasn't happened.
@@ -75,7 +82,9 @@ export async function loadHuman(): Promise<void> {
   const data = isZip ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : raw;
   const loader = new THREE.TextureLoader();
   await Promise.all(Object.entries(pictures).map(async ([path, url]) => {
-    const t = await loader.loadAsync(url);
+    const t = await loader.loadAsync(url).catch(() => {
+      throw new Error(`Could not load the picture ${path.replace(/^.*\//, "")}.`);
+    });
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
     textures.set(path.replace(/^.*\/|\.\w+$/g, ""), t);

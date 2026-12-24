@@ -23,6 +23,8 @@ export interface TunicOptions {
   /** How far the hem stands out. */
   flare?: number;
   pleats?: number;
+  /** How deep the pleats are. */
+  depth?: number;
   scoop?: number;
   off?: number;
   /** Leave out the skirt (when something else hangs there). */
@@ -52,7 +54,7 @@ export function tunic(k: Kit, o: TunicOptions) {
     k.add("collar", collar.piping(0.0045, (_x, h) => h > y.neck - 0.06), edge);
   }
   if (!o.top) {
-    hem(k, stuff, y.belt, y.belt - o.drop, { off: off + 0.006, pleats: o.pleats ?? 13, depth: 0.014, flare: o.flare ?? 0.05 }, o.trim);
+    hem(k, stuff, y.belt, y.belt - o.drop, { off: off + 0.006, pleats: o.pleats ?? 13, depth: o.depth ?? 0.014, flare: o.flare ?? 0.05 }, o.trim);
   }
 }
 /** The skirt of a tunic, with an optional coloured border. */
@@ -113,13 +115,14 @@ export function belt(k: Kit, color: string, o: { width?: number; off?: number; a
 
 /** A cloth sash in the fighter's side colour, knotted at the hip, so you can always tell the two men apart. */
 export function sash(k: Kit, off = 0.028, at = 0.03) {
+  const side = k.look.shield === "none" ? 1 : -1; // knotted on the side away from the shield
   // The same hue as his health bar, but dyed cloth rather than neon.
   const hue = { h: 0, s: 0, l: 0 };
   new THREE.Color(k.sideColor).getHSL(hue, THREE.SRGBColorSpace);
   const stuff = M.cloth(`#${new THREE.Color().setHSL(hue.h, 0.55, 0.33, THREE.SRGBColorSpace).getHexString()}`, "silk", true);
   const y = k.t.y.belt + at, hold = k.bone("hips");
   k.band("sash", stuff, { bottom: y - 0.021, top: y + 0.021, off, hem: 0.006, hold, rows: 10, wave: (a, v) => 0.004 * Math.sin(v * Math.PI) + 0.0022 * Math.sin(v * 17 + Math.sin(a * 2 + 0.6) * 2.4) });
-  const g = k.t.girth(y), a = 0.62, r = g.r[Math.round((a / (Math.PI * 2)) * 72)] + off;
+  const g = k.t.girth(y), a = side * 0.62, r = g.r[Math.round((((a / (Math.PI * 2)) + 1) % 1) * 72) % 72] + off;
   k.stud("hips", new THREE.SphereGeometry(0.021, 10, 8).scale(1.15, 1, 0.75), stuff, Math.sin(a) * r, y, g.cz + Math.cos(a) * r, [0, a, 0.3]);
   for (const [d, len] of [[-0.05, 0.27], [0.07, 0.2]]) k.hang("sash-tail", stuff, { top: y - 0.005, bottom: y - len, from: a + d - 0.09, to: a + d + 0.09, cols: 4, rows: 8, off: off + 0.022, flare: 0.075, hem: 0.002, tile: 0.3 });
 }
@@ -226,7 +229,8 @@ export function boots(k: Kit, color: string, height: number, o: { cuff?: string 
   const shape = (i: number, x: number) => 0.0095 + (o.loose ?? 0.004) * (1 - smooth((x > 0 ? L.L : L.R)[i], len - 0.03, len + 0.02)) + 0.0022 * wobble((x > 0 ? L.L : L.R)[i] * 5, 3) * (1 - smooth((x > 0 ? L.L : L.R)[i], len - 0.12, len - 0.2));
   eachSide((s) => shoe(k, s, stuff, o));
   k.wear("boots", { parts: ["legs"], legFrom: len - height, leg: len + 0.03 }, stuff, { off: shape, smooth: 12, hem: 0.005 });
-  if (o.cuff) k.wear("boot-cuff", { parts: ["legs"], legFrom: len - height - 0.004, leg: len - height + 0.045 }, M.leather(o.cuff), { off: (i, x) => shape(i, x) + 0.007, smooth: 12, hem: 0.006, see: true });
+  const top = len - height - k.t.length.thigh, cuff = o.cuff ? M.leather(o.cuff, true) : null;
+  if (cuff) eachSide((s) => k.onLimb("boot-cuff", "shin", s, cuff, { from: top - 0.004, to: top + 0.042, a0: -Math.PI, a1: Math.PI, off: (v) => 0.017 + (o.loose ?? 0.004) + 0.003 * Math.sin(v * Math.PI), cols: 32, rows: 4, hold: k.bone(`shin.${s}`), hem: 0.008 }));
 }
 
 /** A leather or cloth forearm guard. */
@@ -234,7 +238,8 @@ export function bracers(k: Kit, color: string, o: { metal?: boolean; from?: numb
   const { upper, arm } = k.t.length, from = o.from ?? upper + 0.07, stuff = o.metal ? M.metal(color, 0.65) : M.leather(color);
   k.wear("bracers", { parts: ["arms"], sleeveFrom: from, sleeve: arm - 0.012 }, stuff, { off: 0.008, smooth: 5, hem: 0.004 });
   const lace = M.leather("#22170f");
-  for (const at of [from + 0.02, arm - 0.035]) k.wear("bracer-strap", { parts: ["arms"], sleeveFrom: at, sleeve: at + 0.012 }, o.metal ? M.metal(color, 0.8) : lace, { off: 0.0115, smooth: 5, hem: 0.003, see: true });
+  const strap = o.metal ? M.metal(color, 0.8) : lace;
+  eachSide((s) => [from + 0.02, arm - 0.035].forEach((at) => k.onLimb("bracer-strap", "forearm", s, strap, { from: at - upper, to: at - upper + 0.012, a0: -Math.PI, a1: Math.PI, off: () => 0.0112, cols: 28, rows: 2, hold: k.bone(`twist.${s}`), hem: 0.003 })));
 }
 
 /** A cloak from the shoulders. Returns the function that makes it stream and ripple. */

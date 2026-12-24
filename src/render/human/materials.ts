@@ -22,10 +22,12 @@ interface Tile {
 }
 const tiles = new Map<string, Tile>();
 
-/** Repeatable random number for a grid square. */
+/** Repeatable random number (0 to 1) for a grid square. */
 const hash = (x: number, y: number) => {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return s - Math.floor(s);
+  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
 /** Smooth random hills, `n` across and `m` up one repeat. */
 function noise(u: number, v: number, n: number, seed = 0, m = n): number {
@@ -296,7 +298,7 @@ export function painted(name: string, w: number, h: number, draw: (g: CanvasRend
   const g = c.getContext("2d")!;
   draw(g);
   // Wear: scuffs, chips and grime over whatever was painted.
-  const rand = (k: number) => hash(k, name.length * 13 + w);
+  const rand = (k: number) => hash(Math.round(k * 10), name.length * 13 + w);
   for (let i = 0; i < 1500; i++) {
     g.fillStyle = rand(i) < 0.55 ? `rgba(20,12,6,${rand(i + 0.3) * 0.12})` : `rgba(255,240,215,${rand(i + 0.6) * 0.07})`;
     const s = 1 + rand(i + 0.1) * (w / 90);

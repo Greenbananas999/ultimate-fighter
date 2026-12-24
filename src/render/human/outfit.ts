@@ -62,13 +62,15 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
 
   // ── Clothes ──
   const armoured = !["none", "pelt", "beast"].includes(look.torso);
+  // Under a shirt of mail, scales or padding the cloth lies flat, so it can't push out between the rings.
+  const snug = ["mail", "scale", "padded", "plate"].includes(look.torso) ? { loose: 0.001, off: 0.005, flare: 0.03, depth: 0.004 } : {};
   if (look.clothes === "tunic") {
     const hidden = look.legs === "plate" || look.torso === "plate";
-    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", loose: armoured ? 0.008 : 0.016, flare: look.legs === "splints" ? 0.1 : 0.05, pleats: 15 });
+    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", loose: armoured ? 0.008 : 0.016, flare: look.legs === "splints" ? 0.1 : 0.05, pleats: 15, ...snug });
   } else if (look.clothes === "robe") {
     // A long coat wrapped across the chest and tied with a sash.
     const stuff = M.cloth(look.cloth, "wool", true), edge = M.cloth(look.trim, "silk");
-    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: L.arm - 0.01, drop: kneeDrop * 1.18, under: A.trunkCut(k, look.torso), stuff, loose: 0.022, pleats: 11 });
+    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: L.arm - 0.01, drop: kneeDrop * 1.18, under: A.trunkCut(k, look.torso), stuff, loose: 0.022, pleats: 11, ...snug, ...(snug.flare ? { flare: 0.045 } : {}) });
     const lap = (x: number, h: number) => (h - (y.belt + 0.1)) * 0.52 - (x + 0.105); // the slanting edge of the overlap
     k.wear("lapel", { neck: 0.016, bottom: y.belt, armhole: -0.05, also: (_i, x, h, z) => (z < body.at("chest").z ? -1 : 0.019 - Math.abs(lap(-x, h)) * 0.8) }, edge, { off: 0.0225, smooth: 5, hem: 0.004, see: true });
     waist = 0.026;
@@ -92,7 +94,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
       k.hang("tails", M.fur(dark ? "#4a3423" : look.trim, "none", true), { top: y.belt + 0.005, bottom: y.belt - 0.3 - 0.035 * Math.abs(Math.sin(i * 5.3)), from: a - 0.058, to: a + 0.058, cols: 3, rows: 9, off: 0.022 + (i % 2) * 0.006, flare: 0.035, hem: 0.007 });
     }
   }
-  if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare" && look.torso !== "beast")) C.trousers(k, M.cloth(look.legCloth, "wool"), look.legs === "wraps" ? { loose: 0.026, gather: L.thigh + 0.045, end: L.thigh + 0.1 } : { loose: 0.02, gather: look.feet === "boots" ? L.thigh + 0.12 : undefined });
+  if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare" && look.torso !== "beast")) C.trousers(k, M.cloth(look.legCloth, "wool"), look.legs === "wraps" ? { loose: 0.026, gather: L.thigh + 0.045, end: L.thigh + 0.1 } : { loose: snug.loose ? 0.013 : 0.02, ...(look.feet === "boots" ? { gather: L.thigh + 0.12, end: L.leg - 0.225 } : {}) });
   if (look.legs === "splints") C.trousers(k, M.cloth(look.legCloth, "silk"), { loose: 0.05, gather: L.thigh + 0.1, end: L.thigh + 0.14 });
   if (look.legs === "plate") C.trousers(k, M.cloth("#3a2f28", "wool"), { loose: 0.001, off: 0.004 });
   if (look.legs === "wraps") C.wraps(k, look.wrapColor, "legs", L.thigh + 0.05, L.leg - 0.012);
@@ -245,7 +247,8 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   }
   const head = k.bone("head");
   const style: HairStyle = hidden || look.helmet === "cap" || look.helmet === "softcap" ? (look.hairStyle === "long" && look.helmet === "crested" ? "tail" : "none") : look.helmet === "furcap" || look.helmet === "nasal" ? (look.hairStyle === "braids" ? "sidebraids" : "none") : look.hairStyle;
-  hairdo(k, style, look.hair);
+  // Under a plain cap the hair still shows at the sides and nape.
+  hairdo(k, style === "none" && ["cap", "softcap"].includes(look.helmet) && !["none", "shaved"].includes(look.hairStyle) ? "cropped" : style, look.hair);
   if (look.helmet !== "kabuto" && look.helmet !== "bascinet" && look.helmet !== "greathelm") beard(k, look.beardStyle, look.hair);
   k.add("eyes", fitted(body, "eyes/low-poly", head), eyeMaterial(PEOPLES[look.people].eyes), false);
   const brow = look.people === "eastasian" || look.people === "steppe" ? "eyebrow007" : look.people === "northern" ? "eyebrow010" : "eyebrow001";
