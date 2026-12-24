@@ -1,0 +1,117 @@
+{
+  "id": "william-normans",
+  "name": "William the Conqueror's Norman Army",
+  "general": "william-the-conqueror",
+  "era": "AD 1066 (Battle of Hastings)",
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "William's Norman Knights",
+      "count": 1200,
+      "attack": 76,
+      "defense": 64,
+      "charge": 87,
+      "speed": 74,
+      "morale": 88,
+      "ranged": null,
+      "formation": { "turning": 80, "flexibility": 76, "cohesion": 80 },
+      "combat": { "stamina": 72, "aggression": 78, "relief": 60, "grit": 80, "basis": "unit", "record": "Rode at the shield wall all day. When a rumour said William was dead he bared his face and led them back in." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Breton Knights",
+      "count": 450,
+      "attack": 70,
+      "defense": 58,
+      "charge": 80,
+      "speed": 75,
+      "morale": 70,
+      "ranged": null,
+      "formation": { "turning": 78, "flexibility": 74, "cohesion": 66 },
+      "combat": { "stamina": 64, "aggression": 72, "relief": 52, "grit": 52, "basis": "unit", "record": "Alan the Red's division gave way first and started a general retreat." }
+    },
+    {
+      "type": "cavalry",
+      "name": "French and Flemish Knights",
+      "count": 450,
+      "attack": 72,
+      "defense": 61,
+      "charge": 83,
+      "speed": 74,
+      "morale": 78,
+      "ranged": null,
+      "formation": { "turning": 78, "flexibility": 72, "cohesion": 72 },
+      "combat": { "stamina": 68, "aggression": 74, "relief": 52, "grit": 66, "basis": "army", "record": "The right-hand division, under William fitzOsbern and Eustace of Boulogne." }
+    },
+    {
+      "type": "infantry",
+      "name": "Norman Heavy Foot",
+      "count": 1700,
+      "attack": 66,
+      "defense": 62,
+      "charge": 46,
+      "speed": 45,
+      "morale": 78,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 46, "cohesion": 70 },
+      "combat": { "stamina": 68, "aggression": 62, "relief": 40, "grit": 68, "basis": "army", "record": "Mailed spearmen and swordsmen who went up the hill before the knights, and couldn't break the wall." }
+    },
+    {
+      "type": "infantry",
+      "name": "Breton Foot",
+      "count": 900,
+      "attack": 61,
+      "defense": 57,
+      "charge": 44,
+      "speed": 46,
+      "morale": 66,
+      "ranged": null,
+      "formation": { "turning": 54, "flexibility": 42, "cohesion": 60 },
+      "combat": { "stamina": 62, "aggression": 62, "relief": 34, "grit": 48, "basis": "unit", "record": "Alan the Red's division gave way first and started a general retreat." }
+    },
+    {
+      "type": "infantry",
+      "name": "French and Flemish Foot",
+      "count": 1000,
+      "attack": 63,
+      "defense": 60,
+      "charge": 44,
+      "speed": 45,
+      "morale": 72,
+      "ranged": null,
+      "formation": { "turning": 56, "flexibility": 44, "cohesion": 64 },
+      "combat": { "stamina": 64, "aggression": 60, "relief": 36, "grit": 60, "basis": "army", "record": "Fought on the right of the line, on the gentlest slope." }
+    },
+    {
+      "type": "archer",
+      "name": "Norman Archers",
+      "count": 1500,
+      "attack": 28,
+      "defense": 24,
+      "charge": 8,
+      "speed": 52,
+      "morale": 68,
+      "ranged": { "range": 165, "damage": 38, "ammo": 24 },
+      "formation": { "turning": 72, "flexibility": 62, "cohesion": 58 },
+      "combat": { "stamina": 62, "aggression": 26, "relief": 42, "grit": 48, "basis": "army", "record": "Shot uphill in the morning with little effect, as the arrows hit shields or flew over." }
+    },
+    {
+      "type": "archer",
+      "name": "Crossbowmen",
+      "count": 300,
+      "attack": 28,
+      "defense": 26,
+      "charge": 5,
+      "speed": 48,
+      "morale": 68,
+      "ranged": { "range": 180, "damage": 48, "ammo": 16 },
+      "formation": { "turning": 64, "flexibility": 54, "cohesion": 58 },
+      "combat": { "stamina": 60, "aggression": 20, "relief": 42, "grit": 48, "basis": "army", "record": "A few crossbowmen stood among the archers, still an unusual weapon in 1066." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Hastings"
+  ],
+  "notes": "Modern estimates mostly fall between 7,000 and 12,000. This army is 7,500, about the same as Harold's, with roughly half on foot, a quarter mounted and a quarter shooting. The size of each division is a guess. The famous feigned retreat is in the general's file for the AI to use; the built-in plan sends the foot in first and brings the knights in once the lines are locked. The 0 to 100 scores are judgement."
+}

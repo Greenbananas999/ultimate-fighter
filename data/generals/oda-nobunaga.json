@@ -1,0 +1,30 @@
+{
+  "id": "oda-nobunaga",
+  "name": "Oda Nobunaga",
+  "leadership": 90,
+  "tactics": 90,
+  "style": {
+    "character": "Impatient with tradition and very patient with a trap. He uses whatever works, whoever invented it.",
+    "tactics": [
+      "Puts gunners behind fences and lets the enemy charge them (Nagashino).",
+      "Hides part of his army so he looks weaker than he is (Nagashino).",
+      "Sends a picked force by night to strike the enemy's rear and cut his retreat (Nagashino, Sakai's raid).",
+      "Attacks a careless enemy's headquarters with a small, fast force (Okehazama).",
+      "Goes over to the attack only once the enemy's charges have failed (Nagashino)."
+    ],
+    "signature": "defend",
+    "musings": [
+      "Let the famous cavalry come.",
+      "A farmer with a gun is worth a lord.",
+      "Keep the matches lit and the powder dry.",
+      "He thinks we are few. Good.",
+      "Is Sakai in place yet?"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Nagashino",
+      "https://samurai-archives.com/wiki/Battle_of_Nagashino",
+      "https://en.wikipedia.org/wiki/Honda_Tadakatsu",
+      "https://en.wikipedia.org/wiki/Battle_of_Okehazama"
+    ]
+  }
+}

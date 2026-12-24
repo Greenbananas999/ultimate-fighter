@@ -1,0 +1,29 @@
+{
+  "id": "saladin",
+  "name": "Saladin",
+  "leadership": 90,
+  "tactics": 84,
+  "style": {
+    "character": "Generous, patient and hard to provoke. He wins with thirst, dust and arrows before the swords come out.",
+    "tactics": [
+      "Attacks something the enemy must rescue, to draw him off his good ground (Tiberias, before Hattin).",
+      "Gets between the enemy and water (Hattin).",
+      "Surrounds a tired army with mounted archers who never let it rest (Hattin).",
+      "Lets heavy cavalry charge into empty space, then closes behind it (Hattin).",
+      "Uses smoke, drums and noise to wear down nerves (Hattin, Arsuf).",
+      "Presses the rear of a marching column until a gap opens (Arsuf)."
+    ],
+    "signature": "feint",
+    "musings": [
+      "How far is he from water?",
+      "Let the knights charge at nothing.",
+      "More arrows. Always more arrows.",
+      "The sun is on my side today.",
+      "No hurry. He is the thirsty one."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Hattin",
+      "https://en.wikipedia.org/wiki/Battle_of_Arsuf"
+    ]
+  }
+}

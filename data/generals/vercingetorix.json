@@ -1,0 +1,29 @@
+{
+  "id": "vercingetorix",
+  "name": "Vercingetorix",
+  "leadership": 88,
+  "tactics": 74,
+  "style": {
+    "character": "Stern and persuasive. He asks his people to give up their towns before they give Caesar a battle he wants.",
+    "tactics": [
+      "Holds high ground and makes the legions climb to him (Gergovia).",
+      "Strikes back in one concentrated rush when the attack loses its order (Gergovia).",
+      "Burns crops and towns so the enemy can't eat (the Avaricum campaign).",
+      "Uses a strong cavalry to hunt foragers instead of offering battle (Avaricum).",
+      "Hits the enemy from two sides at once, from inside and outside (Alesia).",
+      "Mixes archers and light troops among his horsemen (Alesia)."
+    ],
+    "signature": "defend",
+    "musings": [
+      "Hunger is a better soldier than any of us.",
+      "Let him climb.",
+      "The tribes will quarrel. Not today.",
+      "Burn it, if it feeds them.",
+      "Rome has beaten us apart. Never together."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Vercingetorix",
+      "https://www.worldhistory.org/article/1734/battle-of-alesia/"
+    ]
+  }
+}

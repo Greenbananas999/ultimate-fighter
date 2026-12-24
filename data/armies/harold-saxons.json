@@ -1,0 +1,104 @@
+{
+  "id": "harold-saxons",
+  "name": "Harold Godwinson's English Army",
+  "general": "harold-godwinson",
+  "era": "AD 1066 (Battle of Hastings)",
+  "regiments": [
+    {
+      "type": "infantry",
+      "name": "Harold's Housecarls",
+      "count": 1000,
+      "attack": 83,
+      "defense": 72,
+      "charge": 55,
+      "speed": 44,
+      "morale": 95,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 42, "cohesion": 92 },
+      "combat": { "stamina": 80, "aggression": 60, "relief": 40, "grit": 97, "basis": "unit", "record": "Gathered round Harold's body and fought to the end after the rest of the army had gone." }
+    },
+    {
+      "type": "infantry",
+      "name": "Housecarls of Gyrth and Leofwine",
+      "count": 1000,
+      "attack": 81,
+      "defense": 71,
+      "charge": 54,
+      "speed": 44,
+      "morale": 91,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 42, "cohesion": 90 },
+      "combat": { "stamina": 78, "aggression": 62, "relief": 40, "grit": 90, "basis": "unit", "record": "Household men of the king's brothers, both of whom were killed on the ridge." }
+    },
+    {
+      "type": "spear",
+      "name": "Thegns",
+      "count": 1500,
+      "attack": 70,
+      "defense": 71,
+      "charge": 42,
+      "speed": 43,
+      "morale": 82,
+      "ranged": null,
+      "formation": { "turning": 48, "flexibility": 32, "cohesion": 80 },
+      "combat": { "stamina": 72, "aggression": 54, "relief": 32, "grit": 78, "basis": "army", "record": "Landowners with mail and good shields, who made up the front of the shield wall beside the housecarls." }
+    },
+    {
+      "type": "spear",
+      "name": "Select Fyrd of Wessex",
+      "count": 1700,
+      "attack": 60,
+      "defense": 65,
+      "charge": 36,
+      "speed": 43,
+      "morale": 72,
+      "ranged": null,
+      "formation": { "turning": 42, "flexibility": 26, "cohesion": 68 },
+      "combat": { "stamina": 66, "aggression": 58, "relief": 26, "grit": 64, "basis": "army", "record": "Stood in the shield wall from morning until dusk. Few battles of the age lasted so long." }
+    },
+    {
+      "type": "spear",
+      "name": "Fyrd of Kent and London",
+      "count": 1300,
+      "attack": 61,
+      "defense": 65,
+      "charge": 38,
+      "speed": 43,
+      "morale": 74,
+      "ranged": null,
+      "formation": { "turning": 42, "flexibility": 26, "cohesion": 68 },
+      "combat": { "stamina": 66, "aggression": 60, "relief": 26, "grit": 66, "basis": "army", "record": "Stood in the shield wall from morning until dusk. Few battles of the age lasted so long." }
+    },
+    {
+      "type": "infantry",
+      "name": "Shire Levies",
+      "count": 900,
+      "attack": 46,
+      "defense": 40,
+      "charge": 38,
+      "speed": 46,
+      "morale": 54,
+      "ranged": { "range": 25, "damage": 30, "ammo": 3 },
+      "formation": { "turning": 40, "flexibility": 26, "cohesion": 34 },
+      "combat": { "stamina": 52, "aggression": 74, "relief": 18, "grit": 38, "basis": "army", "record": "Ran down the hill after fleeing Normans and were cut off and killed. It thinned the wall." }
+    },
+    {
+      "type": "archer",
+      "name": "English Archers",
+      "count": 100,
+      "attack": 24,
+      "defense": 20,
+      "charge": 5,
+      "speed": 50,
+      "morale": 58,
+      "ranged": { "range": 150, "damage": 36, "ammo": 20 },
+      "formation": { "turning": 66, "flexibility": 56, "cohesion": 48 },
+      "combat": { "stamina": 54, "aggression": 24, "relief": 30, "grit": 40, "basis": "army", "record": "Hardly any archers are recorded on the English side." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Hastings"
+  ],
+  "notes": "No reliable numbers survive. Most historians argue for 7,000 to 8,000 on each side, so this army is 7,500. It was all on foot, with a core of professional housecarls and very few archers. The size of each group is a guess. The army had marched from Stamford Bridge only weeks before. The 0 to 100 scores are judgement."
+}
