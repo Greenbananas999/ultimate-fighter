@@ -1,0 +1,28 @@
+{
+  "id": "attila",
+  "name": "Attila the Hun",
+  "leadership": 92,
+  "tactics": 82,
+  "style": {
+    "character": "Loves war but keeps his temper in it. Terrifies the enemy first, and always leaves himself a way out.",
+    "tactics": [
+      "Shoots from a distance, then sends riders in to finish men who are already shaken (Hunnic custom).",
+      "Pins the enemy's centre while most of his riders go for the flanks (Hunnic custom, as Hughes describes it).",
+      "Puts his Huns in the centre and his subject kings on the wings (Catalaunian Plains).",
+      "Starts late in the day so darkness can cover a retreat (Catalaunian Plains).",
+      "Falls back on a camp ringed with wagons and lets his archers hold it (Catalaunian Plains)."
+    ],
+    "signature": "feint",
+    "musings": [
+      "They are afraid already. Good.",
+      "Shoot. Ride. Shoot again.",
+      "Let the kings earn their keep.",
+      "The sun sets early enough.",
+      "Whoever stands still is dead."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_the_Catalaunian_Plains",
+      "https://www.worldhistory.org/article/995/the-battle-of-the-catalaunian-fields/"
+    ]
+  }
+}

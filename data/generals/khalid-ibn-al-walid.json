@@ -1,0 +1,28 @@
+{
+  "id": "khalid-ibn-al-walid",
+  "name": "Khalid ibn al-Walid",
+  "leadership": 95,
+  "tactics": 96,
+  "style": {
+    "character": "Quick, bold and never surprised. He lets the enemy spend himself, and he always knows where his reserve is.",
+    "tactics": [
+      "Holds his best cavalry behind the centre and sends it to any wing in trouble (Yarmuk).",
+      "Stands on the defensive for days until the enemy is worn out (Yarmuk).",
+      "Masses all his cavalry on one wing to drive off the enemy horse, then turns on the bare infantry (Yarmuk, last day).",
+      "Blocks the way out the night before the final attack (the bridge at Ayn Dhakar).",
+      "Brings in reinforcements in small bands so they seem never to stop (Yarmuk)."
+    ],
+    "signature": "hammer",
+    "musings": [
+      "Hold. I will come to you.",
+      "They are tired. We are not.",
+      "Take his horsemen away and he is blind.",
+      "Who has the bridge?",
+      "One blow, with everything."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Yaqusa",
+      "https://www.worldhistory.org/article/1563/battle-of-yarmouk/"
+    ]
+  }
+}

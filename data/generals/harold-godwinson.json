@@ -1,0 +1,27 @@
+{
+  "id": "harold-godwinson",
+  "name": "Harold Godwinson",
+  "leadership": 86,
+  "tactics": 72,
+  "style": {
+    "character": "Fast on the march and stubborn in the fight. He picks his ground, plants his banner and doesn't leave it.",
+    "tactics": [
+      "Packs his men into a tight shield wall along a ridge (Hastings).",
+      "Puts the axemen with him in the centre, where the wall must not break (Hastings).",
+      "Marches fast enough to catch the enemy unready (Stamford Bridge).",
+      "Orders the line to stay put, whatever the enemy seems to be doing (Hastings).",
+      "Sends everyone to fight on foot, so nobody can ride away (Hastings)."
+    ],
+    "signature": "defend",
+    "musings": [
+      "The hill is ours. Let them climb it.",
+      "Nobody leaves the wall. Nobody.",
+      "York, then here. One more fight.",
+      "Horses don't like axes.",
+      "Hold until dark and we have won."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Hastings"
+    ]
+  }
+}

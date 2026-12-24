@@ -1,0 +1,28 @@
+{
+  "id": "shaka",
+  "name": "Shaka kaSenzangakhona",
+  "leadership": 93,
+  "tactics": 86,
+  "style": {
+    "character": "Demanding and restless. He wants the enemy surrounded and finished, not driven off to fight another day.",
+    "tactics": [
+      "Fights in the shape of a bull: the chest holds, two horns run round the sides, the loins wait behind (Zulu tradition).",
+      "Closes fast to stab at arm's length instead of throwing spears from a distance (Zulu tradition).",
+      "Hides a fresh reserve and uses it to hit the enemy's rear (the story of Gqokli Hill).",
+      "Draws part of the enemy away with cattle as bait (the story of Gqokli Hill).",
+      "Wears the enemy down in a running fight, then marches on his home (Mhlatuze River)."
+    ],
+    "signature": "envelop",
+    "musings": [
+      "The chest holds. The horns close.",
+      "Don't throw it. Get close and use it.",
+      "Nobody goes home until it is finished.",
+      "Sit, loins. Look the other way.",
+      "Run faster."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Shaka",
+      "https://en.wikipedia.org/wiki/Battle_of_Gqokli_Hill"
+    ]
+  }
+}

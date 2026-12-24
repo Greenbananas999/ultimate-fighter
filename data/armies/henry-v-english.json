@@ -1,0 +1,91 @@
+{
+  "id": "henry-v-english",
+  "name": "Henry V's English Army",
+  "general": "henry-v",
+  "era": "AD 1415 (Battle of Agincourt, Hundred Years' War)",
+  "regiments": [
+    {
+      "type": "infantry",
+      "name": "Henry's Men-at-Arms",
+      "count": 600,
+      "attack": 83,
+      "defense": 84,
+      "charge": 44,
+      "speed": 38,
+      "morale": 96,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 88 },
+      "combat": { "stamina": 72, "aggression": 58, "relief": 48, "grit": 94, "basis": "unit", "record": "Henry fought on foot among them, stood over his wounded brother and took an axe blow on the helmet." }
+    },
+    {
+      "type": "infantry",
+      "name": "Duke of York's Men-at-Arms",
+      "count": 450,
+      "attack": 83,
+      "defense": 84,
+      "charge": 44,
+      "speed": 38,
+      "morale": 90,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 88 },
+      "combat": { "stamina": 72, "aggression": 58, "relief": 48, "grit": 88, "basis": "unit", "record": "Held the right. The Duke was killed there, one of the few English lords who died that day." }
+    },
+    {
+      "type": "infantry",
+      "name": "Lord Camoys's Men-at-Arms",
+      "count": 450,
+      "attack": 83,
+      "defense": 84,
+      "charge": 44,
+      "speed": 38,
+      "morale": 90,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 88 },
+      "combat": { "stamina": 72, "aggression": 58, "relief": 48, "grit": 86, "basis": "unit", "record": "Held the left under an old and experienced soldier, in a line only four men deep." }
+    },
+    {
+      "type": "archer",
+      "name": "Archers of the Right",
+      "count": 3000,
+      "attack": 54,
+      "defense": 34,
+      "charge": 34,
+      "speed": 50,
+      "morale": 86,
+      "ranged": { "range": 220, "damage": 52, "ammo": 24 },
+      "formation": { "turning": 76, "flexibility": 70, "cohesion": 74 },
+      "combat": { "stamina": 68, "aggression": 58, "relief": 50, "grit": 74, "basis": "army", "record": "Stood behind sharpened stakes. When the arrows ran out they went in with hatchets, swords and the mallets used to drive the stakes." }
+    },
+    {
+      "type": "archer",
+      "name": "Archers of the Left",
+      "count": 3000,
+      "attack": 54,
+      "defense": 34,
+      "charge": 34,
+      "speed": 50,
+      "morale": 86,
+      "ranged": { "range": 220, "damage": 52, "ammo": 24 },
+      "formation": { "turning": 76, "flexibility": 70, "cohesion": 74 },
+      "combat": { "stamina": 68, "aggression": 58, "relief": 50, "grit": 74, "basis": "army", "record": "Stood behind sharpened stakes. When the arrows ran out they went in with hatchets, swords and the mallets used to drive the stakes." }
+    },
+    {
+      "type": "archer",
+      "name": "Erpingham's Picked Archers",
+      "count": 1000,
+      "attack": 54,
+      "defense": 34,
+      "charge": 34,
+      "speed": 50,
+      "morale": 90,
+      "ranged": { "range": 220, "damage": 52, "ammo": 24 },
+      "formation": { "turning": 76, "flexibility": 70, "cohesion": 74 },
+      "combat": { "stamina": 68, "aggression": 58, "relief": 50, "grit": 74, "basis": "army", "record": "Sir Thomas Erpingham, a veteran knight, commanded all the archers. Stood behind sharpened stakes. When the arrows ran out they went in with hatchets, swords and the mallets used to drive the stakes." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Agincourt"
+  ],
+  "notes": "Estimates run from about 6,000 to 9,000. This army has 8,500: 1,500 men-at-arms and 7,000 archers, close to Curry's higher count. The shares of each wing are guesses. They were hungry, sick and tired after marching 260 miles, but they fight here as they did on the day. The rules have no movable stakes, so the archers are a little more exposed than at Agincourt. It will lose to one five times its size on open ground. The 0 to 100 scores are judgement."
+}
