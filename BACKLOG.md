@@ -56,6 +56,11 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Troops don't look for a bridge or ford by themselves; they wade straight across. Even the sea can be waded.
 - [ ] The heights are today's: railway banks, quarries and harbours made since the battle can show up.
 
+## Armies
+- [ ] Saladin beats Richard every time on open ground (10 of 10), and almost without loss. At Arsuf Richard's crossbows and close order kept a bigger army of horse archers off. The rules don't let foot shelter crossbowmen or knights.
+- [ ] Vercingetorix and the other bigger armies win mostly on numbers. An "equal numbers" switch on the battle screen would make small armies such as Harold's or Henry's fair opponents for everyone.
+- [ ] No movable stakes (Agincourt) or field fences (Nagashino) unless the ground has walls.
+
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
 - [x] Stone walls, fences and trenches.

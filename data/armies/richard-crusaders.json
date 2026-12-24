@@ -1,0 +1,143 @@
+{
+  "id": "richard-crusaders",
+  "name": "Richard the Lionheart's Crusaders",
+  "general": "richard-the-lionheart",
+  "era": "AD 1191 (Battle of Arsuf, Third Crusade)",
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Richard's Household Knights",
+      "count": 350,
+      "attack": 84,
+      "defense": 74,
+      "charge": 95,
+      "speed": 74,
+      "morale": 95,
+      "ranged": null,
+      "formation": { "turning": 84, "flexibility": 78, "cohesion": 88 },
+      "combat": { "stamina": 78, "aggression": 84, "relief": 60, "grit": 92, "basis": "unit", "record": "Richard rode up and down the column with a picked squadron, and led the charges that finished the battle." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Knights Templar",
+      "count": 250,
+      "attack": 83,
+      "defense": 74,
+      "charge": 93,
+      "speed": 73,
+      "morale": 95,
+      "ranged": null,
+      "formation": { "turning": 86, "flexibility": 80, "cohesion": 92 },
+      "combat": { "stamina": 80, "aggression": 76, "relief": 62, "grit": 94, "basis": "unit", "record": "Led the march at Arsuf under Robert de Sablé. Their rule forbade leaving the ranks without an order." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Knights Hospitaller",
+      "count": 250,
+      "attack": 82,
+      "defense": 74,
+      "charge": 94,
+      "speed": 73,
+      "morale": 94,
+      "ranged": null,
+      "formation": { "turning": 84, "flexibility": 78, "cohesion": 84 },
+      "combat": { "stamina": 78, "aggression": 92, "relief": 62, "grit": 92, "basis": "unit", "record": "Took the worst of it at the rear, walking backwards, until they could bear no more and charged." }
+    },
+    {
+      "type": "cavalry",
+      "name": "French and Flemish Knights",
+      "count": 350,
+      "attack": 80,
+      "defense": 71,
+      "charge": 91,
+      "speed": 73,
+      "morale": 86,
+      "ranged": null,
+      "formation": { "turning": 80, "flexibility": 72, "cohesion": 78 },
+      "combat": { "stamina": 72, "aggression": 82, "relief": 52, "grit": 78, "basis": "unit", "record": "Followed the Hospitallers into the first charge, under Hugh of Burgundy." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Turcopoles",
+      "count": 500,
+      "attack": 56,
+      "defense": 44,
+      "charge": 60,
+      "speed": 84,
+      "morale": 70,
+      "ranged": { "range": 130, "damage": 34, "ammo": 12 },
+      "formation": { "turning": 84, "flexibility": 80, "cohesion": 62 },
+      "combat": { "stamina": 68, "aggression": 50, "relief": 55, "grit": 52, "basis": "army", "record": "Local light horsemen armed like the Turks. At Arsuf they rode with the Hospitallers." }
+    },
+    {
+      "type": "archer",
+      "name": "Crossbowmen (Van)",
+      "count": 1250,
+      "attack": 38,
+      "defense": 42,
+      "charge": 12,
+      "speed": 46,
+      "morale": 80,
+      "ranged": { "range": 190, "damage": 54, "ammo": 18 },
+      "formation": { "turning": 66, "flexibility": 58, "cohesion": 72 },
+      "combat": { "stamina": 72, "aggression": 26, "relief": 60, "grit": 72, "basis": "army", "record": "Walked on the outside of the column and shot back at the horse archers. Baha al-Din saw their bolts kill horse and rider." }
+    },
+    {
+      "type": "archer",
+      "name": "Crossbowmen (Rear)",
+      "count": 1250,
+      "attack": 38,
+      "defense": 42,
+      "charge": 12,
+      "speed": 46,
+      "morale": 80,
+      "ranged": { "range": 190, "damage": 54, "ammo": 18 },
+      "formation": { "turning": 66, "flexibility": 58, "cohesion": 72 },
+      "combat": { "stamina": 72, "aggression": 26, "relief": 60, "grit": 72, "basis": "army", "record": "Walked on the outside of the column and shot back at the horse archers. Baha al-Din saw their bolts kill horse and rider." }
+    },
+    {
+      "type": "spear",
+      "name": "English and Norman Spearmen",
+      "count": 2600,
+      "attack": 64,
+      "defense": 70,
+      "charge": 34,
+      "speed": 42,
+      "morale": 84,
+      "ranged": null,
+      "formation": { "turning": 56, "flexibility": 46, "cohesion": 78 },
+      "combat": { "stamina": 74, "aggression": 46, "relief": 66, "grit": 76, "basis": "army", "record": "Guarded the great standard in the middle of the column. Shielded the knights all day while arrows stuck in their padded coats. Tired men changed places with rested ones by the sea." }
+    },
+    {
+      "type": "spear",
+      "name": "Angevin, Breton and Poitevin Foot",
+      "count": 2500,
+      "attack": 64,
+      "defense": 70,
+      "charge": 34,
+      "speed": 42,
+      "morale": 80,
+      "ranged": null,
+      "formation": { "turning": 56, "flexibility": 46, "cohesion": 78 },
+      "combat": { "stamina": 74, "aggression": 46, "relief": 66, "grit": 76, "basis": "army", "record": "Shielded the knights all day while arrows stuck in their padded coats. Tired men changed places with rested ones by the sea." }
+    },
+    {
+      "type": "spear",
+      "name": "French and Syrian Foot",
+      "count": 2400,
+      "attack": 64,
+      "defense": 70,
+      "charge": 34,
+      "speed": 42,
+      "morale": 78,
+      "ranged": null,
+      "formation": { "turning": 56, "flexibility": 46, "cohesion": 78 },
+      "combat": { "stamina": 74, "aggression": 46, "relief": 66, "grit": 76, "basis": "army", "record": "Shielded the knights all day while arrows stuck in their padded coats. Tired men changed places with rested ones by the sea." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Arsuf"
+  ],
+  "notes": "Follows the lower estimate for Arsuf, about 10,000 foot and 1,200 knights; others go up to 20,000 to 25,000. The knights here add up to 1,200. They rode as twelve squadrons of a hundred. How they split between the orders and nations is a guess, and so are the 500 Turcopoles. The 0 to 100 scores are judgement."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "pausanias",
+  "name": "Pausanias of Sparta",
+  "leadership": 78,
+  "tactics": 70,
+  "style": {
+    "character": "A young regent with a cool head. He would sooner stand under arrows for an hour than attack a minute too early.",
+    "tactics": [
+      "Keeps to high ground where the enemy's horse can't reach him, for days if he must (Plataea).",
+      "Waits under fire for the right moment, then charges all at once (Plataea).",
+      "Puts his best troops on the right, facing the enemy's best (Plataea).",
+      "Falls back by night to better ground; some think it was meant to draw the enemy after him (Plataea).",
+      "Sends for archers to back up the hoplites against cavalry (Plataea)."
+    ],
+    "signature": "defend",
+    "musings": [
+      "Not yet. The omens are wrong.",
+      "Let them waste their arrows.",
+      "Stay off the plain. That is where the horses are.",
+      "Shields up. Wait for my word.",
+      "When we go, we all go."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Plataea"
+    ]
+  }
+}

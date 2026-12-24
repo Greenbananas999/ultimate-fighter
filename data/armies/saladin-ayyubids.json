@@ -1,0 +1,131 @@
+{
+  "id": "saladin-ayyubids",
+  "name": "Saladin's Ayyubid Army",
+  "general": "saladin",
+  "era": "AD 1187 (Battle of Hattin, Crusades)",
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Saladin's Mamluk Guard",
+      "count": 1000,
+      "attack": 79,
+      "defense": 66,
+      "charge": 84,
+      "speed": 79,
+      "morale": 94,
+      "ranged": { "range": 130, "damage": 38, "ammo": 8 },
+      "formation": { "turning": 90, "flexibility": 86, "cohesion": 88 },
+      "combat": { "stamina": 80, "aggression": 70, "relief": 68, "grit": 90, "basis": "unit", "record": "The bodyguard under Saladin's own banners. At Arsuf he stayed with them while the army broke around him." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Taqi al-Din's Askaris",
+      "count": 3500,
+      "attack": 73,
+      "defense": 58,
+      "charge": 80,
+      "speed": 80,
+      "morale": 84,
+      "ranged": { "range": 130, "damage": 36, "ammo": 8 },
+      "formation": { "turning": 86, "flexibility": 82, "cohesion": 76 },
+      "combat": { "stamina": 74, "aggression": 80, "relief": 62, "grit": 72, "basis": "unit", "record": "Saladin's bold nephew held the right at Hattin. At Arsuf he led the counterattack that checked the pursuit." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Emirs of Egypt and Syria",
+      "count": 4000,
+      "attack": 70,
+      "defense": 57,
+      "charge": 77,
+      "speed": 78,
+      "morale": 76,
+      "ranged": { "range": 130, "damage": 36, "ammo": 8 },
+      "formation": { "turning": 82, "flexibility": 78, "cohesion": 70 },
+      "combat": { "stamina": 70, "aggression": 68, "relief": 58, "grit": 60, "basis": "army", "record": "Kurdish and Turkish regulars who could shoot and charge. At Hattin they stood up to three desperate Frankish charges." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Gökböri's Mounted Archers",
+      "count": 3500,
+      "attack": 66,
+      "defense": 52,
+      "charge": 70,
+      "speed": 82,
+      "morale": 82,
+      "ranged": { "range": 150, "damage": 40, "ammo": 24 },
+      "formation": { "turning": 90, "flexibility": 86, "cohesion": 74 },
+      "combat": { "stamina": 78, "aggression": 62, "relief": 70, "grit": 66, "basis": "unit", "record": "Commanded the left at Hattin. His archers dogged the Frankish army all through its waterless march." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Turkoman Horse Archers (Right)",
+      "count": 2500,
+      "attack": 56,
+      "defense": 42,
+      "charge": 58,
+      "speed": 88,
+      "morale": 70,
+      "ranged": { "range": 150, "damage": 38, "ammo": 26 },
+      "formation": { "turning": 92, "flexibility": 90, "cohesion": 66 },
+      "combat": { "stamina": 80, "aggression": 46, "relief": 74, "grit": 50, "basis": "army", "record": "Rode in, shot and wheeled away, all day long. At Hattin 400 loads of arrows were brought up for the archers in the night." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Turkoman Horse Archers (Left)",
+      "count": 2500,
+      "attack": 56,
+      "defense": 42,
+      "charge": 58,
+      "speed": 88,
+      "morale": 70,
+      "ranged": { "range": 150, "damage": 38, "ammo": 26 },
+      "formation": { "turning": 92, "flexibility": 90, "cohesion": 66 },
+      "combat": { "stamina": 80, "aggression": 46, "relief": 74, "grit": 50, "basis": "army", "record": "Rode in, shot and wheeled away, all day long. At Hattin 400 loads of arrows were brought up for the archers in the night." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Bedouin Riders",
+      "count": 2000,
+      "attack": 54,
+      "defense": 36,
+      "charge": 62,
+      "speed": 88,
+      "morale": 56,
+      "ranged": null,
+      "formation": { "turning": 84, "flexibility": 78, "cohesion": 46 },
+      "combat": { "stamina": 70, "aggression": 58, "relief": 44, "grit": 34, "basis": "army", "record": "Light lancers for harassing and plunder, not for standing in a line." }
+    },
+    {
+      "type": "archer",
+      "name": "Sudanese Archers",
+      "count": 3000,
+      "attack": 30,
+      "defense": 24,
+      "charge": 10,
+      "speed": 54,
+      "morale": 68,
+      "ranged": { "range": 155, "damage": 38, "ammo": 22 },
+      "formation": { "turning": 72, "flexibility": 62, "cohesion": 54 },
+      "combat": { "stamina": 64, "aggression": 34, "relief": 40, "grit": 50, "basis": "army", "record": "Went ahead on foot with bows and javelins at Arsuf, then opened gaps for the horsemen." }
+    },
+    {
+      "type": "infantry",
+      "name": "Volunteers on Foot",
+      "count": 4000,
+      "attack": 46,
+      "defense": 38,
+      "charge": 34,
+      "speed": 48,
+      "morale": 58,
+      "ranged": null,
+      "formation": { "turning": 46, "flexibility": 32, "cohesion": 36 },
+      "combat": { "stamina": 54, "aggression": 60, "relief": 22, "grit": 42, "basis": "army", "record": "Joined for the holy war. They lit the dry grass at Hattin so the smoke blew in the Franks' faces." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Hattin",
+    "https://en.wikipedia.org/wiki/Battle_of_Arsuf"
+  ],
+  "notes": "The sources put Saladin at 20,000 to 40,000 at Hattin, with about 12,000 regular cavalry. The regulars here (guard, askaris, emirs, Gökböri) add up to 12,000, with light horse and foot bringing it to 26,000. The size of each command is a guess, and so are the Bedouin and Sudanese at Hattin, who are recorded at Arsuf four years later. The 0 to 100 scores are judgement."
+}

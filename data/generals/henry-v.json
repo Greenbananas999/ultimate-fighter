@@ -1,0 +1,27 @@
+{
+  "id": "henry-v",
+  "name": "Henry V",
+  "leadership": 92,
+  "tactics": 86,
+  "style": {
+    "character": "Devout, strict and calm in a tight corner. He shares the danger and expects everyone else to.",
+    "tactics": [
+      "Forms up in a narrow gap between woods so greater numbers can't be used (Agincourt).",
+      "Puts archers on the flanks behind sharpened stakes (Agincourt).",
+      "Moves up to bowshot and stings the enemy into attacking (Agincourt).",
+      "Lets mud and arrows tire armoured men before they arrive (Agincourt).",
+      "Sends the archers in hand to hand once the enemy is packed too tight to swing (Agincourt)."
+    ],
+    "signature": "defend",
+    "musings": [
+      "Few enough to feed. Enough to win.",
+      "Mud. Good.",
+      "Bring them into bowshot. They'll do the rest.",
+      "Woods on both sides. That will do.",
+      "Stakes in. Strings dry."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Agincourt"
+    ]
+  }
+}

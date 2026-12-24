@@ -1,0 +1,28 @@
+{
+  "id": "richard-the-lionheart",
+  "name": "Richard the Lionheart",
+  "leadership": 93,
+  "tactics": 87,
+  "style": {
+    "character": "Fearless in the fight and careful before it. He can wait all day for one charge, and then he leads it.",
+    "tactics": [
+      "Keeps the knights behind a wall of spearmen and crossbows until the enemy is close and tired (Arsuf).",
+      "Holds a tight formation under arrows and refuses to be drawn (Arsuf).",
+      "Swaps tired foot for rested men during the march (Arsuf).",
+      "Sends in all the knights together, through gaps opened by the foot (Arsuf).",
+      "Halts the pursuit, re-forms, and charges again (Arsuf, three times).",
+      "Uses the sea to guard one flank (Arsuf)."
+    ],
+    "signature": "defend",
+    "musings": [
+      "Not yet. Not yet. Now.",
+      "Let them shoot at the shields.",
+      "Keep closed up. No gaps.",
+      "One charge. It has to be the right one.",
+      "Stop after the first hill. Form up again."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Arsuf"
+    ]
+  }
+}

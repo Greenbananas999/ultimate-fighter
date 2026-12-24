@@ -1,0 +1,131 @@
+{
+  "id": "attila-huns",
+  "name": "Attila's Hunnic Confederation",
+  "general": "attila",
+  "era": "AD 451 (Battle of the Catalaunian Plains)",
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Attila's Household",
+      "count": 2000,
+      "attack": 76,
+      "defense": 62,
+      "charge": 82,
+      "speed": 82,
+      "morale": 92,
+      "ranged": { "range": 150, "damage": 40, "ammo": 18 },
+      "formation": { "turning": 92, "flexibility": 88, "cohesion": 84 },
+      "combat": { "stamina": 84, "aggression": 72, "relief": 74, "grit": 86, "basis": "unit", "record": "Closed round Attila when the Visigoths nearly reached him, and got him back to the wagon camp." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Hun Horse Archers I",
+      "count": 3000,
+      "attack": 60,
+      "defense": 46,
+      "charge": 62,
+      "speed": 89,
+      "morale": 78,
+      "ranged": { "range": 150, "damage": 40, "ammo": 28 },
+      "formation": { "turning": 95, "flexibility": 92, "cohesion": 74 },
+      "combat": { "stamina": 86, "aggression": 48, "relief": 78, "grit": 60, "basis": "army", "record": "Fast riders who shot from a distance and closed only when the enemy was in disorder. They rarely stayed in a long fight." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Hun Horse Archers II",
+      "count": 3000,
+      "attack": 60,
+      "defense": 46,
+      "charge": 62,
+      "speed": 89,
+      "morale": 78,
+      "ranged": { "range": 150, "damage": 40, "ammo": 28 },
+      "formation": { "turning": 95, "flexibility": 92, "cohesion": 74 },
+      "combat": { "stamina": 86, "aggression": 48, "relief": 78, "grit": 60, "basis": "army", "record": "Fast riders who shot from a distance and closed only when the enemy was in disorder. They rarely stayed in a long fight." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Hun Horse Archers III",
+      "count": 3000,
+      "attack": 60,
+      "defense": 46,
+      "charge": 62,
+      "speed": 89,
+      "morale": 78,
+      "ranged": { "range": 150, "damage": 40, "ammo": 28 },
+      "formation": { "turning": 95, "flexibility": 92, "cohesion": 74 },
+      "combat": { "stamina": 86, "aggression": 48, "relief": 78, "grit": 60, "basis": "army", "record": "Fast riders who shot from a distance and closed only when the enemy was in disorder. They rarely stayed in a long fight." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Hun Horse Archers IV",
+      "count": 3000,
+      "attack": 60,
+      "defense": 46,
+      "charge": 62,
+      "speed": 89,
+      "morale": 78,
+      "ranged": { "range": 150, "damage": 40, "ammo": 28 },
+      "formation": { "turning": 95, "flexibility": 92, "cohesion": 74 },
+      "combat": { "stamina": 86, "aggression": 48, "relief": 78, "grit": 60, "basis": "army", "record": "Fast riders who shot from a distance and closed only when the enemy was in disorder. They rarely stayed in a long fight." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Ostrogoth Lancers",
+      "count": 3000,
+      "attack": 70,
+      "defense": 56,
+      "charge": 82,
+      "speed": 75,
+      "morale": 74,
+      "ranged": null,
+      "formation": { "turning": 76, "flexibility": 68, "cohesion": 64 },
+      "combat": { "stamina": 64, "aggression": 76, "relief": 45, "grit": 60, "basis": "army", "record": "Horsemen of the Amali brothers Valamir, Theodemir and Videmir. The Visigoths drove them back." }
+    },
+    {
+      "type": "spear",
+      "name": "Ostrogoth Foot",
+      "count": 5000,
+      "attack": 60,
+      "defense": 58,
+      "charge": 44,
+      "speed": 44,
+      "morale": 70,
+      "ranged": null,
+      "formation": { "turning": 48, "flexibility": 36, "cohesion": 58 },
+      "combat": { "stamina": 60, "aggression": 62, "relief": 30, "grit": 60, "basis": "army", "record": "Fought their own cousins, the Visigoths, and lost the ground in front of them." }
+    },
+    {
+      "type": "spear",
+      "name": "Gepids of King Ardaric",
+      "count": 5000,
+      "attack": 63,
+      "defense": 59,
+      "charge": 48,
+      "speed": 44,
+      "morale": 76,
+      "ranged": null,
+      "formation": { "turning": 48, "flexibility": 36, "cohesion": 58 },
+      "combat": { "stamina": 62, "aggression": 72, "relief": 30, "grit": 68, "basis": "unit", "record": "Attila trusted Ardaric above his other kings. They fought the Franks in the dark the night before." }
+    },
+    {
+      "type": "infantry",
+      "name": "Sciri, Rugians and Thuringians",
+      "count": 3000,
+      "attack": 58,
+      "defense": 46,
+      "charge": 50,
+      "speed": 46,
+      "morale": 62,
+      "ranged": null,
+      "formation": { "turning": 45, "flexibility": 32, "cohesion": 46 },
+      "combat": { "stamina": 54, "aggression": 68, "relief": 24, "grit": 50, "basis": "army", "record": "Smaller subject peoples who had to follow him." }
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_the_Catalaunian_Plains",
+    "https://www.worldhistory.org/article/995/the-battle-of-the-catalaunian-fields/"
+  ],
+  "notes": "Nobody knows the real numbers. Jordanes says half a million, some modern writers say 200,000, and Thompson doubted that Attila could feed even 30,000, so this army is about 30,000. The mix of horse and foot is a guess: by 451 many of his troops were Germanic subjects who fought on foot. The 0 to 100 scores are judgement."
+}

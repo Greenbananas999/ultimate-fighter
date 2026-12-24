@@ -136,6 +136,11 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The director never changes shot more often than about once a second, and during the fighting the camera lets the pair circle in front of it instead of swinging round with every step.
 - Still replay-only: who hits, for how much and who wins come straight from the sim (`src/render/duel*.ts`).
 
+**Twelve more armies**
+- 20 armies to choose from. The new ones, each with a researched general: Pausanias (Greeks at Plataea), Vercingetorix, Attila, Khalid ibn al-Walid, Harold Godwinson, William the Conqueror, Saladin, Richard the Lionheart, Henry V, Oda Nobunaga, Napoleon and Shaka.
+- They come at their historical size, or a share of it where the real army was too big for the field (Vercingetorix, Napoleon). So Hastings (7,500 a side) and Agincourt (8,500 English) are small, and those armies lose to ones four or five times as large. Each file's `notes` says what is known and what is a guess.
+- Good matches: William v Harold on the real Hastings map (Harold wins about 6 in 10; pick William first, so Harold gets the ridge), Henry V v Richard, Caesar v Vercingetorix, Alexander v Pausanias, Attila v Khalid.
+
 **Line infantry — muskets, volleys and bayonets**
 - New regiment type `line` for the musket-and-bayonet infantry of the 1700s and 1800s, plus gunpowder weapons (`musket`, `rifle`, `cannon`) and a `drill` score (`src/sim/line.ts`, numbers in the GUNPOWDER section of `src/sim/balance.ts`).
 - Lines march up two ranks deep, halt, and trade volleys. Reloading takes 15 to 25 seconds depending on drill. Muskets are deadly close up and poor past 100; rifles reach much further. The first volley hits hardest, fire into a flank (enfilade) hits harder, and powder smoke builds up and spoils aim.
