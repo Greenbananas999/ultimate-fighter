@@ -267,6 +267,16 @@ export class Figure {
     this.shield.quaternion.slerp(this.q1.multiply(this.q2), 1 - slack);
   }
 
+  /** While he shoots, his shield hangs on his back. */
+  slingShield(slung: boolean) {
+    if (!this.shield) return;
+    this.shieldRest ??= this.shield.position.clone();
+    if (!slung) return void this.shield.position.copy(this.shieldRest);
+    const back = new THREE.Matrix4().compose(new THREE.Vector3(0, 0.0, -0.26), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, Math.PI, 0.25)), new THREE.Vector3(1, 1, 1));
+    this.m1.copy(this.shield.parent!.matrixWorld).invert().multiply(this.chest.matrixWorld).multiply(back).decompose(this.shield.position, this.shield.quaternion, this.shield.scale);
+  }
+  private shieldRest: THREE.Vector3 | null = null;
+
   // ── Finishing touches ──
   /**
    * Once weapons and shields are where the fight wants them, close the hands round them: turn each wrist

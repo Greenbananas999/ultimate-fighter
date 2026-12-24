@@ -4,12 +4,13 @@
  */
 import * as THREE from "three";
 import type { WeaponKind } from "./duelLook";
+import { worldWeapon } from "./duelWeaponsWorld";
 import * as M from "./human/materials";
 
 const PI = Math.PI;
 /** Materials are painted the first time a weapon needs them, then shared. */
 const made = new Map<string, THREE.Material>();
-const shared = (name: string, make: () => M.Stuff | THREE.Material) => {
+export const shared = (name: string, make: () => M.Stuff | THREE.Material) => {
   let m = made.get(name);
   if (!m) {
     const s = make();
@@ -17,19 +18,19 @@ const shared = (name: string, make: () => M.Stuff | THREE.Material) => {
   }
   return m;
 };
-const steel = () => shared("steel", () => M.metal("#c9ced4", 0.95));
-const iron = () => shared("iron", () => M.metal("#80868c", 0.6));
-const brass = () => shared("brass", () => M.metal("#c49a48", 0.8));
-const ash = () => shared("ash", () => M.wood("#8a6236"));
-const darkwood = () => shared("darkwood", () => M.wood("#4e321d"));
+export const steel = () => shared("steel", () => M.metal("#c9ced4", 0.95));
+export const iron = () => shared("iron", () => M.metal("#80868c", 0.6));
+export const brass = () => shared("brass", () => M.metal("#c49a48", 0.8));
+export const ash = () => shared("ash", () => M.wood("#8a6236"));
+export const darkwood = () => shared("darkwood", () => M.wood("#4e321d"));
 const lacquer = () => shared("lacquer", () => M.plain("#170f10", 0.28));
-const redlacquer = () => shared("redlacquer", () => M.plain("#6e1713", 0.35));
-const hide = () => shared("hide", () => M.leather("#3a2517"));
-const bone = () => shared("bone", () => M.plain("#dccfae", 0.45));
-const cord = () => shared("cord", () => M.cloth("#8a7a58", "linen"));
+export const redlacquer = () => shared("redlacquer", () => M.plain("#6e1713", 0.35));
+export const hide = () => shared("hide", () => M.leather("#3a2517"));
+export const bone = () => shared("bone", () => M.plain("#dccfae", 0.45));
+export const cord = () => shared("cord", () => M.cloth("#8a7a58", "linen"));
 const obsidian = () => shared("obsidian", () => new THREE.MeshPhysicalMaterial({ color: "#0b0c10", roughness: 0.08, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, flatShading: true }));
 
-function add(g: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) {
+export function add(g: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.castShadow = true;
@@ -37,12 +38,12 @@ function add(g: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, 
   g.add(m);
   return m;
 }
-const rod = (from: number, to: number, r0 = 0.0155, r1 = r0, sides = 14) => new THREE.CylinderGeometry(r1, r0, to - from, sides, 6).translate(0, (from + to) / 2, 0);
-const ball = (r: number, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r, 18, 14).scale(sx, sy, sz);
+export const rod = (from: number, to: number, r0 = 0.0155, r1 = r0, sides = 14) => new THREE.CylinderGeometry(r1, r0, to - from, sides, 6).translate(0, (from + to) / 2, 0);
+export const ball = (r: number, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r, 18, 14).scale(sx, sy, sz);
 /** A turned shape: [radius, height] pairs from bottom to top. */
-const turned = (pts: [number, number][], sides = 20) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), sides);
+export const turned = (pts: [number, number][], sides = 20) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), sides);
 /** Cord or leather wound round a grip. */
-function wound(g: THREE.Object3D, from: number, to: number, r: number, mat: THREE.Material, turns: number, flat = 1) {
+export function wound(g: THREE.Object3D, from: number, to: number, r: number, mat: THREE.Material, turns: number, flat = 1) {
   const path = new THREE.CatmullRomCurve3(Array.from({ length: turns * 10 + 1 }, (_, i) => new THREE.Vector3(Math.cos((i / 10) * PI * 2) * r, from + ((to - from) * i) / (turns * 10), Math.sin((i / 10) * PI * 2) * r * flat)));
   add(g, new THREE.TubeGeometry(path, turns * 12, ((to - from) / turns) * 0.42, 5), mat);
 }
@@ -62,7 +63,7 @@ interface BladeShape {
   single?: boolean;
 }
 /** A blade with ground edges, a ridge or groove, and crisp facets that catch the light. */
-function blade(o: BladeShape, rows = 36): THREE.BufferGeometry {
+export function blade(o: BladeShape, rows = 36): THREE.BufferGeometry {
   const pos: number[] = [], ring: [number, number][][] = [];
   for (let r = 0; r <= rows; r++) {
     const v = r / rows, w = o.width(v) / 2, t = o.thick(v) / 2, dip = v < (o.grooveTo ?? 0.75) ? 1 - (o.groove ?? 0) : 1;
@@ -99,9 +100,9 @@ function blade(o: BladeShape, rows = 36): THREE.BufferGeometry {
   }
   return g;
 }
-const point = (v: number, start: number, shape = 0.7) => (v < start ? 1 : Math.max(0.02, 1 - (v - start) / (1 - start)) ** shape);
+export const point = (v: number, start: number, shape = 0.7) => (v < start ? 1 : Math.max(0.02, 1 - (v - start) / (1 - start)) ** shape);
 /** Spearhead with a socket, a raised rib and leaf-shaped edges. */
-function spearhead(g: THREE.Object3D, y0: number, y1: number, width: number, mat: THREE.Material, r = 0.0155) {
+export function spearhead(g: THREE.Object3D, y0: number, y1: number, width: number, mat: THREE.Material, r = 0.0155) {
   const socket = Math.min(0.13, (y1 - y0) * 0.38);
   add(g, turned([[r * 1.25, y0 - 0.02], [r * 1.18, y0 + socket * 0.5], [r * 0.7, y0 + socket * 1.15]]), mat);
   add(g, blade({ from: y0 + socket * 0.75, to: y1, width: (v) => width * Math.sin(Math.min(1, v * 2.6 + 0.14) * (PI / 2)) * point(v, 0.38, 0.85), thick: (v) => 0.016 * (1 - v * 0.75) }), mat);
@@ -120,7 +121,7 @@ export interface WeaponModel {
 }
 
 /** An axe head seen from the side: [z, y] outline swept to a thin edge at the front. */
-function axeHead(outline: [number, number][], thickAt: (z: number) => number): THREE.BufferGeometry {
+export function axeHead(outline: [number, number][], thickAt: (z: number) => number): THREE.BufferGeometry {
   const s = new THREE.Shape();
   outline.forEach(([z, y], i) => (i ? s.lineTo(z, y) : s.moveTo(z, y)));
   const g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 20 }), p = g.attributes.position;
@@ -131,6 +132,8 @@ function axeHead(outline: [number, number][], thickAt: (z: number) => number): T
 }
 
 export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
+  const special = worldWeapon(kind, name);
+  if (special) return special;
   const g = new THREE.Group();
   const n = name.toLowerCase();
   switch (kind) {

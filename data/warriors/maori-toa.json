@@ -1,0 +1,71 @@
+{
+  "id": "maori-toa",
+  "name": "Māori Toa",
+  "era": "16th–18th century",
+  "origin": "Aotearoa (New Zealand)",
+  "blurb": "A warrior schooled from childhood to read an enemy's feet. The taiaha feints with its carved tongue and strikes with the blade; the greenstone mere ends it.",
+  "stats": {
+    "strength": 82,
+    "speed": 82,
+    "endurance": 86,
+    "training": 86,
+    "armor": 10,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Taiaha (fighting staff)",
+      "range": "mid",
+      "damage": 68,
+      "accuracy": 80,
+      "speed": 78,
+      "armorPiercing": 32,
+      "notes": "Hardwood, pointed at one end for the feint and flat at the other for the strike."
+    },
+    {
+      "name": "Mere pounamu (greenstone club)",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 78,
+      "speed": 80,
+      "armorPiercing": 40,
+      "notes": "Driven edge-first at the temple or under the ribs."
+    },
+    {
+      "name": "Tewhatewha (long club)",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 68,
+      "speed": 62,
+      "armorPiercing": 38,
+      "notes": "Looks like an axe, but strikes with the front of the shaft. Its feathers distract the eye."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Reads the feet, not the face",
+      "effect": "defense",
+      "value": 10
+    },
+    {
+      "name": "Haka",
+      "effect": "morale",
+      "value": 10
+    },
+    {
+      "name": "Feint with the tongue",
+      "effect": "accuracy",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://teara.govt.nz/en/mau-rakau-maori-use-of-weaponry",
+    "https://en.wikipedia.org/wiki/Taiaha"
+  ],
+  "notes": "Armour 10: warriors fought almost naked, at most with a thick mat wound round one arm, which isn't shown. Training 86 because boys were toughened from childhood and taught in schools of weaponry with their own guards, strikes and parries. Wood and stone are given less armour piercing than steel; how they would really do against metal armour is unknown. The facial markings in the 3D view are an invented pattern, because a real moko belongs to one person.",
+  "addedBy": "claude",
+  "look": {
+    "style": "agile"
+  }
+}
