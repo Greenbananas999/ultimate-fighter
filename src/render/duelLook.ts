@@ -4,43 +4,76 @@
  * A warrior file can also carry an optional "look" block to override any of these guesses.
  */
 import type { Warrior, Weapon } from "../data/schemas";
+import type { BeardStyle, HairStyle } from "./human/face";
 
-export type Helmet = "none" | "cap" | "crested" | "kabuto" | "greathelm" | "nasal" | "furcap" | "headdress" | "headband";
-export type Shield = "none" | "round" | "tower" | "kite" | "oval";
+export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband";
+export type Shield = "none" | "round" | "roundwood" | "tower" | "kite" | "oval" | "feathered" | "wicker";
 /** How they carry themselves: drilled and economical, wild and heavy, or light on their feet. */
 export type FightStyle = "disciplined" | "wild" | "agile";
 export type Armor = "none" | "light" | "medium" | "heavy";
+/** Broad region the man comes from: decides his bone structure and skin (exact skin colour is `skin`). */
+export type People = "northern" | "mediterranean" | "neareastern" | "african" | "eastasian" | "steppe" | "american";
 
 export interface Look {
+  // ── The man ──
+  people: People;
+  /** 0 = mid twenties, 1 = old. 0.3 is a weathered veteran. */
+  age: number;
+  build: "lean" | "average" | "strong" | "heavy";
+  skin: string;
+  hair: string;
+  hairStyle: HairStyle;
+  beardStyle: BeardStyle;
+  /** Older warrior files only say "beard: true"; that means a short beard. */
+  beard: boolean;
+  paint: "none" | "woad" | "red" | "black";
+  // ── Colours ──
   cloth: string;
   trim: string;
   metal: string;
-  skin: string;
-  hair: string;
-  helmet: Helmet;
-  crest: string | null;
-  shield: Shield;
-  shieldColor: string;
-  cape: string | null;
-  beard: boolean;
+  /** Trousers and sleeves under armour. */
+  legCloth: string;
+  wrapColor: string;
+  bootColor: string;
+  // ── Clothes, from the skin outwards ──
+  clothes: "none" | "tunic" | "robe" | "loincloth" | "kilt";
+  sleeves: "none" | "short" | "long";
   /** Covered legs (trousers, hakama, leg armour) instead of bare. */
   trousers: boolean;
+  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast";
+  arms: "bare" | "bracers" | "metal" | "splints" | "plate" | "wraps" | "rings" | "tufts";
+  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts";
+  feet: "bare" | "sandals" | "shoes" | "boots" | "tabi";
+  helmet: Helmet;
+  /** Colour of the crest, plume, horns or feathers (null = none). */
+  crest: string | null;
+  cape: string | null;
+  necklace: string | null;
+  // ── What he carries ──
+  shield: Shield;
+  shieldColor: string;
+  /** What is painted on the shield or coat. */
+  emblem: "none" | "cross" | "lambda" | "wings" | "spiral" | "steps" | "sun";
+  // ── Everything else ──
   armor: Armor;
   style: FightStyle;
 }
 
 /** Recognisable cultures. First match wins; anything else gets a sensible generic soldier. */
 const CULTURES: { match: RegExp; look: Partial<Look> }[] = [
-  { match: /spart|hoplite|greek|greece|macedon|athen/, look: { cloth: "#8f1d1d", trim: "#c9a24a", metal: "#b58a3c", helmet: "crested", crest: "#b3201f", shield: "round", shieldColor: "#b58a3c", cape: "#8f1d1d", skin: "#c99a73", hair: "#2b1d14" } },
-  { match: /roman|legion|rome|praetorian|gladiator/, look: { cloth: "#9a2a22", trim: "#d1b05a", metal: "#aeb4ba", helmet: "crested", crest: "#b3201f", shield: "tower", shieldColor: "#8f1f1c", skin: "#c99a73", hair: "#2b1d14" } },
-  { match: /samurai|japan|ronin|ninja|ashigaru/, look: { cloth: "#23263d", trim: "#b3272d", metal: "#34343c", helmet: "kabuto", crest: "#d4af37", skin: "#d9b48f", hair: "#101014" } },
-  { match: /viking|norse|berserk|scandinav|dane|saxon|celt|gaul|german/, look: { cloth: "#4a3a2a", trim: "#7a5a3a", metal: "#8d949b", helmet: "none", cape: "#4f3d2b", beard: true, skin: "#e0b895", hair: "#b98a45", shieldColor: "#3d5a80" } },
-  { match: /knight|england|english|france|french|crusad|templar|teuton|medieval/, look: { cloth: "#8c1c1c", trim: "#e8e2d0", metal: "#c3c9cf", helmet: "greathelm", crest: "#8c1c1c", skin: "#dcb192", hair: "#5a3d24", shieldColor: "#8c1c1c" } },
-  { match: /mongol|steppe|hun|tatar|turk|scyth|cossack/, look: { cloth: "#2c5a86", trim: "#c9a24a", metal: "#70757b", helmet: "furcap", skin: "#c8996b", hair: "#15110e", beard: false, shieldColor: "#6b4a2b" } },
-  { match: /aztec|jaguar|eagle warrior|maya|mexic|tenoch|inca/, look: { cloth: "#c8902e", trim: "#2aa39a", metal: "#2e2e33", helmet: "headdress", crest: "#2aa39a", shield: "round", shieldColor: "#2aa39a", skin: "#a8703f", hair: "#0f0d0c" } },
-  { match: /zulu|impi|africa|maasai|nubia/, look: { cloth: "#6b4a2b", trim: "#e9e4d8", metal: "#8d949b", helmet: "headband", crest: "#e9e4d8", shield: "oval", shieldColor: "#e9e4d8", skin: "#5a3a26", hair: "#0d0b0a" } },
-  { match: /persia|immortal|arab|saracen|mamluk|ottoman|janissar|egypt/, look: { cloth: "#2f6f62", trim: "#d4af37", metal: "#b9a36a", helmet: "cap", crest: null, skin: "#b98a5e", hair: "#17120e", beard: true, shieldColor: "#7a2f2f" } },
-  { match: /china|chinese|han |ming|qin|shaolin|korea/, look: { cloth: "#7a1f1f", trim: "#d4af37", metal: "#4a4a50", helmet: "cap", crest: "#b3201f", skin: "#d9b48f", hair: "#101014" } },
+  { match: /spart|hoplite|greek|greece|macedon|athen/, look: { people: "mediterranean", cloth: "#7d1a18", trim: "#c9a24a", metal: "#b98a45", clothes: "tunic", sleeves: "short", torso: "muscle", arms: "bracers", legs: "greaves", feet: "sandals", helmet: "crested", crest: "#8f1a17", shield: "round", shieldColor: "#a87a38", emblem: "lambda", cape: "#7d1a18", skin: "#c18f68", hair: "#1f140d", hairStyle: "long", beardStyle: "full" } },
+  { match: /roman|legion|rome|praetorian|gladiator/, look: { people: "mediterranean", cloth: "#7f2019", trim: "#c79a48", metal: "#b4b9be", clothes: "tunic", sleeves: "short", torso: "banded", feet: "sandals", helmet: "imperial", crest: "#9a1c18", shield: "tower", shieldColor: "#8a1b17", emblem: "wings", skin: "#c4946e", hair: "#241710", hairStyle: "cropped", beardStyle: "stubble" } },
+  { match: /samurai|japan|ronin|ninja|ashigaru/, look: { people: "eastasian", cloth: "#20233a", legCloth: "#262a45", trim: "#a3231f", metal: "#2b2b31", clothes: "tunic", sleeves: "long", trousers: true, torso: "lacquered", arms: "splints", legs: "splints", feet: "tabi", helmet: "kabuto", crest: "#d4af37", skin: "#d0a47c", hair: "#0e0d0f", hairStyle: "topknot", beardStyle: "goatee" } },
+  { match: /berserk|ulfhed/, look: { people: "northern", build: "strong", cloth: "#4a3a2a", legCloth: "#4b4334", wrapColor: "#7d7056", trim: "#c9a24a", metal: "#8d949b", clothes: "none", torso: "pelt", trousers: true, arms: "rings", legs: "wraps", feet: "shoes", helmet: "none", cape: "#4a3a2c", paint: "woad", skin: "#d9ab86", hair: "#9a6a30", hairStyle: "long", beardStyle: "long", shield: "roundwood", shieldColor: "#3d5a80", emblem: "spiral" } },
+  { match: /viking|norse|scandinav|dane|saxon|celt|gaul|german/, look: { people: "northern", cloth: "#4c5a4a", legCloth: "#5a4632", wrapColor: "#83765b", trim: "#a8823f", metal: "#8d949b", clothes: "tunic", sleeves: "long", trousers: true, arms: "bracers", legs: "wraps", feet: "shoes", cape: "#4f3d2b", skin: "#dbb08c", hair: "#a87436", hairStyle: "long", beardStyle: "full", shield: "roundwood", shieldColor: "#3d5a80", emblem: "spiral" } },
+  { match: /crusad|templar|teuton|hospitall/, look: { people: "northern", cloth: "#d8d0bd", trim: "#8c1c1c", metal: "#a9afb5", clothes: "tunic", sleeves: "long", trousers: true, torso: "plate", arms: "metal", legs: "trousers", feet: "boots", helmet: "greathelm", crest: null, shield: "kite", shieldColor: "#d8d0bd", emblem: "cross", skin: "#d7a985", hair: "#5a3d24", beardStyle: "short" } },
+  { match: /knight|england|english|france|french|medieval/, look: { people: "northern", cloth: "#8a1a1a", trim: "#e4dcc6", metal: "#c0c6cc", clothes: "tunic", sleeves: "long", trousers: true, torso: "plate", arms: "plate", legs: "plate", helmet: "bascinet", crest: "#8a1a1a", emblem: "cross", skin: "#d7a985", hair: "#5a3d24", beardStyle: "short", shieldColor: "#8a1a1a" } },
+  { match: /mongol|steppe|hun\b|tatar|turk|scyth|cossack/, look: { people: "steppe", cloth: "#24507a", legCloth: "#4a3524", trim: "#b98d3c", metal: "#777d83", clothes: "robe", sleeves: "long", trousers: true, torso: "laced", arms: "bracers", legs: "trousers", feet: "boots", bootColor: "#4a2c1a", helmet: "furcap", skin: "#bd8b5f", hair: "#120e0c", hairStyle: "braids", beardStyle: "goatee", shield: "none", shieldColor: "#6b4a2b" } },
+  { match: /aztec|jaguar|eagle warrior|maya|mexic|tenoch|inca/, look: { people: "american", build: "strong", cloth: "#c88a35", trim: "#1f8f84", metal: "#c9a24a", clothes: "none", torso: "beast", feet: "sandals", helmet: "headdress", crest: "#1f7d56", shield: "feathered", shieldColor: "#1f8f84", emblem: "steps", paint: "black", necklace: "#3aa99a", skin: "#a36c42", hair: "#0f0d0c", hairStyle: "none", beardStyle: "none" } },
+  { match: /zulu|impi|africa|maasai|nubia/, look: { people: "african", build: "strong", cloth: "#5a3a22", trim: "#b9a27a", metal: "#8d949b", clothes: "kilt", torso: "none", arms: "tufts", legs: "tufts", feet: "bare", helmet: "headband", crest: "#2f4f7a", shield: "oval", shieldColor: "#e9e4d8", necklace: "#e9dfc6", skin: "#573624", hair: "#0d0b0a", hairStyle: "curly", beardStyle: "none" } },
+  { match: /persia|immortal|parthia|achaemen/, look: { people: "neareastern", cloth: "#5b3a7a", legCloth: "#b08a3c", trim: "#d4a93f", metal: "#b08f4a", clothes: "robe", sleeves: "long", trousers: true, torso: "scale", legs: "trousers", feet: "shoes", helmet: "softcap", crest: null, shield: "wicker", shieldColor: "#a07a45", skin: "#b5835a", hair: "#15100c", hairStyle: "curly", beardStyle: "full" } },
+  { match: /arab|saracen|mamluk|ottoman|janissar|egypt/, look: { people: "neareastern", cloth: "#2f6257", legCloth: "#cbbf9f", trim: "#d4af37", metal: "#aeb4b8", clothes: "robe", sleeves: "long", trousers: true, torso: "mail", arms: "metal", legs: "trousers", feet: "boots", bootColor: "#6a2a1c", helmet: "cap", crest: "#d8d0bb", skin: "#b5835a", hair: "#15100c", beardStyle: "full", shieldColor: "#7a2f2f", emblem: "sun" } },
+  { match: /china|chinese|han |ming|qin|shaolin|korea/, look: { people: "eastasian", cloth: "#6f1d1b", legCloth: "#3a3330", trim: "#8f6f2f", metal: "#55585e", clothes: "robe", sleeves: "long", trousers: true, torso: "laced", arms: "bracers", legs: "trousers", feet: "boots", bootColor: "#1d1a19", helmet: "cap", crest: null, skin: "#d0a47c", hair: "#0e0d0f", hairStyle: "topknot", beardStyle: "goatee" } },
 ];
 
 /** A steady colour picked from the warrior's id, for cultures we don't recognise. */
@@ -84,24 +117,43 @@ export function lookFor(w: Warrior): Look {
   const { training, speed, strength } = w.stats;
   const style: FightStyle = training >= 80 ? "disciplined" : strength > speed ? "wild" : "agile";
   const guess: Look = {
-    cloth: `hsl(${hue} 45% 30%)`,
-    trim: `hsl(${(hue + 40) % 360} 50% 55%)`,
+    people: "mediterranean",
+    age: 0.18 + (hue % 30) / 100,
+    build: strength >= 85 ? "strong" : speed >= 80 ? "lean" : "average",
+    cloth: `hsl(${hue} 35% 26%)`,
+    legCloth: "#4a3c2e",
+    wrapColor: "#83765b",
+    bootColor: "#3a2417",
+    trim: `hsl(${(hue + 40) % 360} 42% 48%)`,
     metal: "#a9afb5",
-    skin: "#cfa07a",
+    skin: "#c99a74",
     hair: "#2b1d14",
+    hairStyle: "short",
+    beardStyle: "stubble",
+    paint: "none",
+    clothes: "tunic",
+    sleeves: armor === "none" ? "short" : "long",
+    torso: ({ none: "none", light: "padded", medium: "mail", heavy: "plate" } as const)[armor],
+    arms: ({ none: "bare", light: "bracers", medium: "bracers", heavy: "plate" } as const)[armor],
+    legs: ({ none: "bare", light: "wraps", medium: "trousers", heavy: "plate" } as const)[armor],
+    feet: armor === "none" ? "sandals" : "boots",
     helmet: armor === "none" ? "none" : armor === "light" ? "cap" : "nasal",
     crest: null,
     shield: "none",
-    shieldColor: `hsl(${hue} 45% 30%)`,
+    shieldColor: `hsl(${hue} 40% 28%)`,
+    emblem: "none",
     cape: null,
+    necklace: null,
     beard: false,
-    trousers: armor === "heavy" || /samurai|japan|viking|norse|berserk|scandinav|knight|england|mongol|steppe|china|persia|arab|ottoman/.test(text),
+    trousers: armor !== "none",
     armor,
     style,
     ...culture,
   };
   // A shield is only drawn if the warrior actually carries one (or the culture always does).
-  if (carriesShield && guess.shield === "none") guess.shield = "round";
+  if (carriesShield && guess.shield === "none") guess.shield = "roundwood";
   if (!carriesShield && !/aztec|jaguar|zulu|impi/.test(text)) guess.shield = "none";
-  return { ...guess, ...(w.look ?? {}) };
+  const look: Look = { ...guess, ...(w.look ?? {}) };
+  if (w.look?.beard !== undefined && w.look.beardStyle === undefined) look.beardStyle = w.look.beard ? "short" : "none";
+  return look;
 }

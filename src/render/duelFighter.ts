@@ -4,11 +4,12 @@
  */
 import * as THREE from "three";
 import type { Warrior } from "../data/schemas";
-import { ANKLE, Figure, type Pose } from "./duelFigure";
+import { Figure, type Pose } from "./duelFigure";
 import type { Beat, Choreo, Stance } from "./duelChoreo";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { ATTACKS, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, isStopped, LANDED, mix, playClip, REACTIONS, STAND, STOPPED, VICTORY } from "./duelPose";
-import { buildWeapon, SHIELD_SIZE, type WeaponModel } from "./duelWeapons";
+import { SHIELD_SIZE } from "./duelShields";
+import { buildWeapon, type WeaponModel } from "./duelWeapons";
 
 interface Foot {
   x: number;
@@ -55,7 +56,8 @@ export class Fighter {
 
   constructor(readonly who: 0 | 1, readonly warrior: Warrior, sideColor: string, private choreo: Choreo, look?: Look) {
     this.look = look ?? lookFor(warrior);
-    this.figure = new Figure(this.look, sideColor, warrior.stats.strength);
+    const twoHands = this.look.shield !== "none" || warrior.weapons.some((w) => weaponKind(w.name, w.range) === "bow" || this.usesBothHands(weaponKind(w.name, w.range), w.name));
+    this.figure = new Figure(this.look, sideColor, warrior.stats.strength, warrior.id, twoHands);
     for (const w of warrior.weapons) this.models.set(w.name, buildWeapon(weaponKind(w.name, w.range), w.name));
     // Start with something in hand even before the fight plan says which weapon.
     this.arm((warrior.weapons.find((w) => weaponKind(w.name, w.range) !== "shield") ?? warrior.weapons[0]).name);
@@ -84,8 +86,7 @@ export class Fighter {
     this.weapon = model;
     this.kind = kind;
     const fig = this.figure;
-    const hasShield = this.look.shield !== "none";
-    this.twoHanded = !hasShield && (TWO_HANDED.includes(kind) || /katana|longsword|claymore|two-hand|nodachi|zweih/i.test(name)) && kind !== "bow";
+    this.twoHanded = this.usesBothHands(kind, name);
     if (kind === "bow") {
       model.object.rotation.set(0, Math.PI / 2, 0);
       fig.gripL.add(model.object);
@@ -93,6 +94,10 @@ export class Fighter {
       model.object.rotation.set(0, 0, 0);
       fig.gripR.add(model.object);
     }
+  }
+
+  private usesBothHands(kind: WeaponKind, name: string) {
+    return this.look.shield === "none" && kind !== "bow" && (TWO_HANDED.includes(kind) || /katana|longsword|claymore|two-hand|nodachi|zweih/i.test(name));
   }
 
   /** The blade's two ends in world space (for the trail). */
@@ -295,7 +300,7 @@ export class Fighter {
       const f = this.feet[i];
       const dx = f.x - stance.x, dz = f.z - stance.z;
       const up = lift(f);
-      fig.placeFoot(leg, dx * cos - dz * sin, ANKLE + up * stepHeight, dx * sin + dz * cos, up * 0.35);
+      fig.placeFoot(leg, dx * cos - dz * sin, fig.ankle + up * stepHeight, dx * sin + dz * cos, up * 0.35, (i ? -0.6 : 0.12) * (1 - run));
       if (tip > 0) fig.limpLeg(leg, i ? 0.15 : 0.5, i ? 0.3 : 0.9, tip);
     });
 
@@ -307,13 +312,23 @@ export class Fighter {
     }
     fig.root.updateMatrixWorld(true);
     fig.faceShield(stance.yaw, tip, pose.shieldTilt, pose.shieldTurn);
-    if (fig.cape) {
+    {
       const target = 0.08 + Math.min(0.85, this.speed * 0.17) + Math.sin(time * 2.2 + this.who) * 0.03 - pose.lean * 0.5;
       this.capeSwing += (target - this.capeSwing) * Math.min(1, dt * 6 + (this.snap ? 1 : 0));
-      fig.setCape(this.capeSwing);
+      fig.setCape(this.capeSwing, time);
     }
     fig.root.updateMatrixWorld(true);
     this.snap = false;
+  }
+
+  /** Last step of each frame, once blows have been steered onto their targets: hands close round what they hold. */
+  finish(dt: number) {
+    const shield = this.look.shield !== "none";
+    this.figure.finish({
+      dt, weapon: this.weapon.object, speed: this.speed, along: this.weapon.offhand,
+      kind: this.kind === "bow" ? "bow" : this.kind === "spear" || this.kind === "javelin" || this.kind === "polearm" || this.kind === "shortspear" ? "spear" : "normal",
+      left: this.kind === "bow" ? "bow" : this.bothHands ? "weapon" : shield ? "shield" : "free",
+    });
   }
 
   private victory(since: number, pose: Pose, base: Pose, out: Pose) {

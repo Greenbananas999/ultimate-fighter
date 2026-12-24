@@ -16,6 +16,7 @@ import { BLOW_DELAY, Choreo, type Beat } from "./duelChoreo";
 import { Contacts } from "./duelContact";
 import { Fighter } from "./duelFighter";
 import { Trail } from "./duelFx";
+import { surroundings } from "./duelLight";
 import { lookFor } from "./duelLook";
 import { isStopped } from "./duelPose";
 import { buildMissile } from "./duelWeapons";
@@ -70,6 +71,7 @@ export class DuelScene {
     const looks = [lookFor(a), lookFor(b)] as [ReturnType<typeof lookFor>, ReturnType<typeof lookFor>];
     this.choreo = new Choreo(fight, [a, b], looks);
     this.arena = buildArena(this.scene, fight.seed, this.choreo.startReach);
+    surroundings(this.renderer, this.scene, this.arena.mood);
     this.fighters = [new Fighter(0, a, FIGHTER_COLORS[0], this.choreo, looks[0]), new Fighter(1, b, FIGHTER_COLORS[1], this.choreo, looks[1])];
     this.contacts = new Contacts(this.fighters, this.choreo);
     this.contacts.rehearse();
@@ -166,6 +168,7 @@ export class DuelScene {
     });
     // Solid objects: steer blows onto shields, blades and bodies, and keep weapons from passing through them.
     if (time > 0) this.contacts.apply(time);
+    for (const f of this.fighters) f.finish(dt);
     this.fighters.forEach((f, i) => {
       if (f.swinging) {
         f.edge(this.v1, this.v2);

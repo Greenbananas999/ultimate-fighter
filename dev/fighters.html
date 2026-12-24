@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fighter workshop</title>
+    <style>
+      body { margin: 0; overflow: hidden; background: #111; color: #eee; font: 14px system-ui, sans-serif; }
+      #bar { position: fixed; top: 10px; left: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+      #bar button, #bar select { background: #0009; color: #eee; border: 1px solid #fff4; border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+      #error { position: fixed; bottom: 10px; left: 10px; color: #ff8f7a; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="bar"></div>
+    <div id="error"></div>
+    <script type="module" src="./fighters.ts"></script>
+  </body>
+</html>
