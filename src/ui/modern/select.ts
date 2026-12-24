@@ -1,17 +1,26 @@
-import { justOnePlatoon, menIn, strength, type Company } from "../../data/companies";
+import { justOnePlatoon, menIn, strength, withSupport, type Company, type Support } from "../../data/companies";
 import type { Holder } from "../../sim/modern/orders";
 import { el } from "../dom";
 import { fireOdds } from "./odds";
 
-export interface FirePick { a: Company; b: Company; size: "company" | "platoon"; holder: Holder }
+export interface FirePick { a: Company; b: Company; size: "company" | "platoon"; holder: Holder; /** Heavy weapons for each side. */ support: [Support, Support] }
 /** The two sides at the chosen size. */
-export const sides = (p: FirePick): [Company, Company] => (p.size === "platoon" ? [justOnePlatoon(p.a), justOnePlatoon(p.b)] : [p.a, p.b]);
+export const sides = (p: FirePick): [Company, Company] => [p.a, p.b].map((c, s) => {
+  const helped = withSupport(c, p.support[s]);
+  return p.size === "platoon" ? justOnePlatoon(helped) : helped;
+}) as [Company, Company];
 
 const RUNS = 60;
+const HELP: [Support, string][] = [["none", "NONE"], ["mortars", "MORTARS"], ["tanks", "MORTARS AND TANKS"]];
 
-function companyCard(c: Company, small: boolean) {
-  const shown = small ? justOnePlatoon(c) : c, guns = new Map<string, number>();
+function companyCard(shown: Company) {
+  const c = shown, guns = new Map<string, number>();
   for (const u of shown.units) for (const m of c.squads[u.squad]) guns.set(c.guns[m.gun].name, (guns.get(c.guns[m.gun].name) ?? 0) + m.count);
+  for (const u of shown.units) {
+    const heavy = u.kind === "mortar" ? c.mortars[u.weapon!].name : u.kind === "tank" ? c.vehicles[u.weapon!].name : null, r = u.rockets;
+    if (heavy) guns.set(heavy, (guns.get(heavy) ?? 0) + 1);
+    if (r) guns.set(c.rockets[r.type].name, (guns.get(c.rockets[r.type].name) ?? 0) + r.men * (r.each > 2 ? 1 : r.each));
+  }
   const rifles = shown.units.filter((u) => u.kind === "rifle"), mgs = shown.units.filter((u) => u.kind === "mg");
   return el("div", { class: "card" },
     el("header", {}, el("h3", {}, shown.name), el("span", { class: `badge conf-${c.confidence}` }, `CONF: ${c.confidence.toUpperCase()}`)),
@@ -33,7 +42,7 @@ export function renderFireSelect(root: HTMLElement, companies: Company[], pick: 
     running = new AbortController();
     oddsBtn.disabled = false;
     oddsOut.replaceChildren();
-    cards.replaceChildren(companyCard(pick.a, pick.size === "platoon"), companyCard(pick.b, pick.size === "platoon"));
+    cards.replaceChildren(...sides(pick).map(companyCard));
     options.forEach((o) => o.show());
   };
   const row = <T,>(label: string, choices: [T, string][], get: () => T, set: (v: T) => void) => {
@@ -51,7 +60,9 @@ export function renderFireSelect(root: HTMLElement, companies: Company[], pick: 
   const options = [
     row("BLUE:", named, () => pick.a, (c) => (pick.a = c)),
     row("RED:", named, () => pick.b, (c) => (pick.b = c)),
-    row<FirePick["size"]>("SIZE:", [["company", "FULL COMPANY (100 TO 140 MEN)"], ["platoon", "ONE PLATOON (ABOUT 40)"]], () => pick.size, (s) => (pick.size = s)),
+    row<FirePick["size"]>("SIZE:", [["company", "FULL COMPANY (110 TO 165 MEN)"], ["platoon", "ONE PLATOON (40 TO 65)"]], () => pick.size, (s) => (pick.size = s)),
+    row<Support>("BLUE'S HEAVY WEAPONS:", HELP, () => pick.support[0], (h) => (pick.support[0] = h)),
+    row<Support>("RED'S HEAVY WEAPONS:", HELP, () => pick.support[1], (h) => (pick.support[1] = h)),
     row<Holder>("WHO HOLDS THE HEDGEROW:", [["nobody", "NOBODY, BOTH ATTACK"], [0, "BLUE IS DUG IN"], [1, "RED IS DUG IN"]], () => pick.holder, (h) => (pick.holder = h)),
   ];
 

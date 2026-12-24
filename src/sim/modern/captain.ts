@@ -27,7 +27,7 @@ export function builtInFirePlan(c: Company, side: 0 | 1, stance: Stance, field: 
   const order = (units: number[], right: number, forward: number, why: string, steps: FOrder["steps"]): FOrder[] => (units.length ? [{ units, right, forward, why, steps }] : []);
 
   /** Mortars fire from behind the last hedge whatever the plan is. */
-  const bombs = (right: number) => order(mortars, right, -212, "Back here nobody can see the tubes, and the bombs reach every hedge in front.", [{ when: "start", do: "support" }]);
+  const bombs = (right: number) => order(mortars, right, -234, "Back here nobody can see the tubes, and the bombs reach every hedge in front.", [{ when: "start", do: "support" }]);
 
   if (stance === "defend") {
     return {
@@ -76,8 +76,8 @@ export function builtInFirePlan(c: Company, side: 0 | 1, stance: Stance, field: 
         { when: "arrived", do: "assault", note: "roll them up" },
       ]),
       ...order(spare, 0, -215, "Somebody has to be left when it goes wrong.", [{ when: "start", do: "move", right: 0, forward: -132 }, { when: german ? "enemy_pinned" : "flank_in", do: "assault", note: "finish it" }, { when: "we_waver", do: "assault", note: "the reserve goes in" }]),
-      ...order(tanks, -s * (small ? 45 : 60), -205, "They smash the machine guns from the hedge, then make us a hole to go through.", [{ when: "start", do: "move", right: -s * (small ? 45 : 60), forward: -132 }, { when: "contact", do: "support", right: -s * (small ? 45 : 60), forward: -50, note: "tanks up to the hedge" }, { when: "enemy_pinned", do: "assault", note: "take the tanks through" }]),
-      ...bombs(-s * 60),
+      ...order(tanks, -s * (small ? 60 : 95), -230, "They smash the machine guns from the hedge, then make us a hole to go through.", [{ when: "start", do: "move", right: -s * (small ? 45 : 60), forward: -132 }, { when: "contact", do: "support", right: -s * (small ? 45 : 60), forward: -50, note: "tanks up to the hedge" }, { when: "enemy_pinned", do: "assault", note: "take the tanks through" }]),
+      ...bombs(s * 28),
     ],
   };
 }

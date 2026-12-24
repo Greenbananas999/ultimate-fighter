@@ -16,7 +16,7 @@ import { breakAway, command, enter, moveMen, type Battle } from "./squad";
 
 export interface FireSetup { field: FireField; holder: Holder; plans: [FirePlan, FirePlan]; /** This side has no idea an attack is coming. */ surprised?: Side }
 export interface FireEvent { t: number; side: Side; kind: string; text: string; squad: number }
-export interface ManInfo { side: Side; squad: number; role: string; gun: string; kind: Man["gun"]["kind"]; leader: boolean }
+export interface ManInfo { side: Side; squad: number; role: string; gun: string; kind: Man["gun"]["kind"]; leader: boolean; /** Carries a bazooka or Panzerfaust. */ rocket: boolean }
 export interface SquadInfo { side: Side; name: string; kind: UnitKind; platoon: number; start: number; first: number }
 
 export interface TankInfo { squad: number; side: Side; name: string; model: Vehicle["model"] }
@@ -155,7 +155,7 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
   return {
     seed, winner, ending, duration: fight.t, shots, events, gunPassed, manSnaps, squadSnaps, tankSnaps, gaps, starting,
     tanks: tanks.map((s) => ({ squad: s.i, side: s.side, name: s.hull!.type.name, model: s.hull!.type.model })),
-    men: men.map((m) => ({ side: m.side, squad: m.squad.i, role: m.role, gun: companies[m.side].guns[Object.keys(companies[m.side].guns).find((g) => companies[m.side].guns[g] === m.gun)!].name, kind: m.gun.kind, leader: m.leader })),
+    men: men.map((m) => ({ side: m.side, squad: m.squad.i, role: m.role, gun: companies[m.side].guns[Object.keys(companies[m.side].guns).find((g) => companies[m.side].guns[g] === m.gun)!].name, kind: m.gun.kind, leader: m.leader, rocket: !!m.rocket })),
     squads: squads.map((s) => ({ side: s.side, name: s.name, kind: s.kind, platoon: s.platoon, start: s.start, first: (at += s.start) - s.start })),
     killed: [count(0, "dead"), count(1, "dead")], wounded: [count(0, "wounded"), count(1, "wounded")], captured: [count(0, "captured"), count(1, "captured")],
   };
