@@ -1,5 +1,5 @@
 /** Who is on the field: every man, and the squads they belong to. */
-import type { Company, Gun, UnitKind } from "../../data/companies";
+import type { Company, Gun, Mortar, Rocket, UnitKind, Vehicle } from "../../data/companies";
 import { FIRE } from "../balance";
 import type { Spot } from "./ground";
 import type { SquadOrders } from "./orders";
@@ -8,6 +8,30 @@ export type Side = 0 | 1;
 export type Life = "ok" | "wounded" | "dead" | "captured" | "gone";
 export type Pose = "run" | "stand" | "kneel" | "prone";
 export type SquadState = "holding" | "hiding" | "moving" | "bounding" | "firing" | "pinned" | "rushing" | "fallingBack" | "rallying" | "out";
+
+/** The tank a crew sits in. Until it is knocked out the men inside can't be hit, pinned or frightened. */
+export interface Hull {
+  type: Vehicle;
+  x: number;
+  z: number;
+  yaw: number;
+  /** Where the gun points, on the map. */
+  aim: number;
+  speed: number;
+  goal: Spot | null;
+  /** Forcing a way through a bank: done at this time, or -1. */
+  breachAt: number;
+  reload: number;
+  shells: number;
+  piercing: number;
+  /** Waiting at the current hedge since this time, or -1. */
+  waiting: number;
+  dead: boolean;
+  burning: boolean;
+}
+
+/** A mortar and how well its crew has found the range. */
+export interface Tube { type: Mortar; rounds: number; reload: number; target: number; /** Metres its bombs land off the mark. */ error: number }
 
 export interface Man {
   i: number;
@@ -36,6 +60,12 @@ export interface Man {
   lastShot: number;
   /** Until when the other side has him spotted. */
   spotted: number;
+  /** Anti-tank rockets he carries. */
+  rocket: Rocket | null;
+  rockets: number;
+  rocketIn: number;
+  /** Creeping up on a tank: where he will fire from. */
+  hunt: Spot | null;
 }
 
 export interface Squad {
@@ -46,6 +76,8 @@ export interface Squad {
   platoon: number;
   men: Man[];
   start: number;
+  hull: Hull | null;
+  tube: Tube | null;
   state: SquadState;
   nerve: number;
   nerveCap: number;
@@ -96,7 +128,7 @@ export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], f
   return c.units.map((u, k) => {
     const o = orders[k];
     const squad = {
-      i: firstSquad + k, side, name: u.name, kind: u.kind, platoon: u.platoon, men: [], start: 0, state: "holding", nerve: 0, nerveCap: 0, orders: o,
+      i: firstSquad + k, side, name: u.name, kind: u.kind, platoon: u.platoon, men: [], start: 0, hull: null, tube: null, state: "holding", nerve: 0, nerveCap: 0, orders: o,
       step: 0, stepAt: 0, arrived: false, goal: { x: o?.x ?? 0, z: o?.z ?? 0 }, placed: "", covered: false, dugIn: false, target: -1, retarget: 0, bound: 0, boundAt: 0, pinnedNow: false, underFire: -99,
       waiting: -1, rush: false, leg: null, heldFire: false, alertAt: 0, rallyAt: 0, breaks: 0, gunnerDownAt: -1, day, seenAt: -999, seenX: 0, seenZ: 0, ok: [], x: 0, z: 0, pin: 0,
     } as Squad;
@@ -104,12 +136,17 @@ export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], f
       for (let n = 0; n < m.count; n++)
         squad.men.push({
           i: id++, side, squad, role: m.role, gun: c.guns[m.gun], leader: m.leader, team: m.team, x: 0, z: 0, facing: side ? Math.PI : 0, to: { x: 0, z: 0 },
-          life: "ok", pose: "stand", pin: 0, ammo: c.guns[m.gun].ammo, grenades: m.grenades, reload: 1 + (n % 3), throwIn: 0, climb: 0, still: 0, lastShot: -99, spotted: -1,
+          life: "ok", pose: "stand", pin: 0, ammo: c.guns[m.gun].ammo, grenades: m.grenades, reload: 1 + (n % 3), throwIn: 0, climb: 0, still: 0, lastShot: -99, spotted: -1, rocket: null, rockets: 0, rocketIn: 0, hunt: null,
         });
     squad.start = squad.men.length;
     squad.nerve = squad.nerveCap = Math.min(100, c.stats.nerve * day);
     // Gunners in the middle, with the riflemen of each team on either side.
     squad.men.sort((a, b) => a.team - b.team || Number(b.gun.kind === "auto" || b.gun.kind === "mg") - Number(a.gun.kind === "auto" || a.gun.kind === "mg"));
+    const r = u.rockets;
+    if (r) for (const m of squad.men.filter((x) => !x.leader && x.gun.kind === "rifle").slice(-r.men)) [m.rocket, m.rockets] = [c.rockets[r.type], r.each];
+    const v = u.kind === "tank" ? c.vehicles[u.weapon!] : null, tube = u.kind === "mortar" ? c.mortars[u.weapon!] : null;
+    if (v) squad.hull = { type: v, x: squad.goal.x, z: squad.goal.z, yaw: side ? Math.PI : 0, aim: side ? Math.PI : 0, speed: 0, goal: null, breachAt: -1, reload: 4, shells: v.cannon.shells, piercing: v.cannon.piercing, waiting: -1, dead: false, burning: false };
+    if (tube) squad.tube = { type: tube, rounds: tube.rounds, reload: 15, target: -1, error: 0 };
     return squad;
   });
 }
@@ -128,6 +165,10 @@ export function refresh(s: Squad) {
 
 export const inFight = (s: Squad) => s.state !== "out" && s.ok.length > 0;
 export const standing = (s: Squad) => inFight(s) && s.state !== "fallingBack" && s.state !== "rallying";
+/** The front of a tank, pushed into the hedge: where the crew see and shoot from, and what others see of it. */
+export const nose = (h: Hull): Spot => ({ x: h.x + Math.sin(h.yaw) * 1.9, z: h.z + Math.cos(h.yaw) * 1.9 });
+/** Still driving and fighting. */
+export const rolling = (s: Squad): s is Squad & { hull: Hull } => !!s.hull && !s.hull.dead;
 export const gap = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Read a number off a [distance, value] table, blending in between. */

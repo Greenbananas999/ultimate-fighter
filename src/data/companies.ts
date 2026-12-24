@@ -25,6 +25,41 @@ export const GunSchema = z.object({
   ammo: z.number().int().positive(),
 });
 
+/** Weapons that throw something bigger than a bullet. */
+export const MortarSchema = z.object({
+  name: z.string().min(1),
+  range: z.number().positive(),
+  /** Closer than this it can't drop its bombs. */
+  minRange: z.number().nonnegative(),
+  perMinute: z.number().positive(),
+  /** Bombs brought up for each tube. */
+  rounds: z.number().int().positive(),
+  /** Metres from the burst at which men can still be hit. */
+  blast: z.number().positive(),
+});
+export const RocketSchema = z.object({
+  name: z.string().min(1),
+  range: z.number().positive(),
+  /** Millimetres of armour it goes through. */
+  penetration: z.number().positive(),
+  /** Seconds to get the next one ready. */
+  reload: z.number().positive(),
+});
+export const VehicleSchema = z.object({
+  name: z.string().min(1),
+  /** Which 3D model to draw. */
+  model: z.enum(["sherman", "stug"]),
+  /** Without a turret the whole vehicle has to turn to aim. */
+  turret: z.boolean(),
+  /** Armour in millimetres, counting its slope. */
+  armour: z.object({ front: z.number().positive(), side: z.number().positive() }),
+  /** Metres per second across fields. */
+  speed: z.number().positive(),
+  /** Seconds to force a way through a hedgerow bank. */
+  breach: z.number().positive(),
+  cannon: z.object({ name: z.string().min(1), penetration: z.number().positive(), perMinute: z.number().positive(), shells: z.number().int().nonnegative(), piercing: z.number().int().nonnegative(), blast: z.number().positive() }),
+});
+
 const ManSchema = z.object({
   role: z.string().min(1),
   gun: z.string().min(1),
@@ -33,6 +68,17 @@ const ManSchema = z.object({
   team: z.union([z.literal(0), z.literal(1)]).default(1),
   leader: z.boolean().default(false),
   grenades: z.number().int().nonnegative().default(2),
+});
+
+const UnitSchema = z.object({
+  name: z.string().min(1),
+  kind: z.enum(["rifle", "mg", "hq", "mortar", "tank"]),
+  platoon: z.number().int().nonnegative(),
+  squad: z.string().min(1),
+  /** For a mortar team: which mortar. For a tank: which vehicle. */
+  weapon: z.string().optional(),
+  /** Anti-tank rockets in this squad: which kind, how many men carry one, and rockets for each. */
+  rockets: z.object({ type: z.string(), men: z.number().int().positive(), each: z.number().int().positive() }).optional(),
 });
 
 export const CompanySchema = z
@@ -62,7 +108,10 @@ export const CompanySchema = z
     guns: z.record(z.string(), GunSchema),
     squads: z.record(z.string(), z.array(ManSchema).min(1)),
     /** platoon 0 = belongs to the company, not to a platoon. */
-    units: z.array(z.object({ name: z.string().min(1), kind: z.enum(["rifle", "mg", "hq"]), platoon: z.number().int().nonnegative(), squad: z.string().min(1) })).min(1),
+    mortars: z.record(z.string(), MortarSchema).default({}),
+    rockets: z.record(z.string(), RocketSchema).default({}),
+    vehicles: z.record(z.string(), VehicleSchema).default({}),
+    units: z.array(UnitSchema).min(1),
     look: z.object({ cloth: color, trousers: color, helmet: color, gear: color }),
     confidence: z.enum(["low", "medium", "high"]),
     sources: z.array(z.string()).min(1, "list at least one source"),
@@ -72,19 +121,31 @@ export const CompanySchema = z
     for (const [name, men] of Object.entries(c.squads)) for (const m of men) if (!c.guns[m.gun]) ctx.addIssue({ code: "custom", path: ["squads", name], message: `"${m.role}" carries "${m.gun}", which isn't in guns` });
     c.units.forEach((u, i) => {
       if (!c.squads[u.squad]) ctx.addIssue({ code: "custom", path: ["units", i, "squad"], message: `no squad called "${u.squad}"` });
+      const from = u.kind === "mortar" ? c.mortars : u.kind === "tank" ? c.vehicles : null;
+      if (from && !from[u.weapon ?? ""]) ctx.addIssue({ code: "custom", path: ["units", i, "weapon"], message: `a ${u.kind} needs "weapon" to name one of the company's ${u.kind === "tank" ? "vehicles" : "mortars"}` });
+      if (u.rockets && !c.rockets[u.rockets.type]) ctx.addIssue({ code: "custom", path: ["units", i, "rockets"], message: `no rocket called "${u.rockets.type}"` });
     });
     if (!c.units.some((u) => u.kind === "rifle")) ctx.addIssue({ code: "custom", path: ["units"], message: "a company needs at least one rifle squad" });
   });
 
 export type Company = z.infer<typeof CompanySchema>;
 export type Gun = z.infer<typeof GunSchema>;
+export type Mortar = z.infer<typeof MortarSchema>;
+export type Rocket = z.infer<typeof RocketSchema>;
+export type Vehicle = z.infer<typeof VehicleSchema>;
 export type UnitKind = Company["units"][number]["kind"];
 
 export const menIn = (c: Company, squad: string) => c.squads[squad].reduce((s, m) => s + m.count, 0);
 export const strength = (c: Company) => c.units.reduce((s, u) => s + menIn(c, u.squad), 0);
 
-/** The same company cut down to its first platoon and one machine gun team, for a smaller fight. */
+/** How much heavy help a company gets: nothing, its mortars, or mortars and tanks. */
+export type Support = "none" | "mortars" | "tanks";
+export function withSupport(c: Company, support: Support): Company {
+  return { ...c, units: c.units.filter((u) => (u.kind === "mortar" ? support !== "none" : u.kind === "tank" ? support === "tanks" : true)) };
+}
+
+/** The same company cut down to its first platoon with one machine gun team, one mortar and one tank, for a smaller fight. */
 export function justOnePlatoon(c: Company): Company {
-  const gun = c.units.find((u) => u.kind === "mg");
-  return { ...c, name: c.name.replace(/company/i, "Platoon"), units: c.units.filter((u) => u.platoon === 1 || u === gun) };
+  const one = (kind: UnitKind) => c.units.find((u) => u.kind === kind), extra = [one("mg"), one("mortar"), one("tank")];
+  return { ...c, name: c.name.replace(/company/i, "Platoon"), units: c.units.filter((u) => u.platoon === 1 || extra.includes(u)) };
 }

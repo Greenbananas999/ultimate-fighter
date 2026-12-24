@@ -5,13 +5,15 @@ import { FIRE } from "../../sim/balance";
 import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
 import type { SquadState } from "../../sim/modern/men";
+import type { Shot } from "../../sim/modern/shooting";
 import { CameraRig } from "../battleCamera";
 import { Particles } from "../battleFx";
 import { SIDE_COLORS } from "../battleScene";
 import { aimSun, buildGround, buildLights, buildSky, buildTrees, HORIZON, seeded } from "../battleWorld";
 import { groundHeight, setGround } from "../terrain";
-import { buildBocage } from "./bocage";
+import { buildBocage, type Bocage } from "./bocage";
 import { figure, FIGURES, type Figure } from "./figures";
+import { Tanks } from "./tanks";
 import { Grenades, THROW_SECONDS, Tracers } from "./tracers";
 
 /** Barrel height above the ground in each pose. */
@@ -33,6 +35,12 @@ export class FirefightScene {
   private particles = new Particles();
   private tracers = new Tracers();
   private grenades = new Grenades();
+  private bocage: Bocage;
+  private tanks: Tanks;
+  /** Bazookas on shoulders, and mortar tubes on the ground. */
+  private launchers: THREE.InstancedMesh;
+  private mortars: THREE.InstancedMesh;
+  private gapsShown = -1;
   private rand = seeded(1944);
   private o = new THREE.Object3D();
   private yaw: Float32Array;
@@ -63,7 +71,14 @@ export class FirefightScene {
     this.rig.controls.minDistance = 7;
     this.rig.controls.maxDistance = 800;
     this.sun = buildLights(this.scene);
-    this.scene.add(buildSky(), buildGround(field.base), buildTrees(field.base), buildBocage(field));
+    this.bocage = buildBocage(field);
+    this.tanks = new Tanks(result);
+    const steel = new THREE.MeshLambertMaterial({ color: "#3a3d33" });
+    this.launchers = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 7).rotateX(Math.PI / 2).translate(0.22, 0, 0.1), steel, Math.max(1, result.men.filter((m) => m.rocket).length));
+    this.mortars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, 1.1, 8).translate(0, 0.55, 0).rotateX(0.42), steel, Math.max(1, result.squads.filter((s) => s.kind === "mortar").length));
+    this.launchers.frustumCulled = this.mortars.frustumCulled = false;
+    this.launchers.castShadow = this.mortars.castShadow = true;
+    this.scene.add(buildSky(), buildGround(field.base), buildTrees(field.base), this.bocage.group, this.tanks.group, this.launchers, this.mortars);
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const side of [0, 1] as const)
@@ -81,7 +96,7 @@ export class FirefightScene {
     result.men.forEach((m, i) => this.discs.setColorAt(i, c.set(SIDE_COLORS[m.side])));
     this.discs.frustumCulled = false;
     this.tags = result.squads.map((s) => {
-      const t = tag(s.kind === "mg" ? "MG" : s.kind === "hq" ? (s.platoon ? `${s.platoon} HQ` : "CO") : `${s.platoon}-${s.name.match(/\d+/)?.[0] ?? ""}`, SIDE_COLORS[s.side], s.kind === "hq");
+      const t = tag(s.kind === "tank" ? "TANK" : s.kind === "mortar" ? "MORT" : s.kind === "mg" ? "MG" : s.kind === "hq" ? (s.platoon ? `${s.platoon} HQ` : "CO") : `${s.platoon}-${s.name.match(/\d+/)?.[0] ?? ""}`, SIDE_COLORS[s.side], s.kind === "hq");
       this.scene.add(t);
       return t;
     });
@@ -146,10 +161,22 @@ export class FirefightScene {
     while (this.nextPass < this.result.gunPassed.length && this.result.gunPassed[this.nextPass].t <= time) this.bigGun[this.result.gunPassed[this.nextPass++].man] = 1;
 
     for (const m of this.meshes.values()) m.count = 0;
+    this.launchers.count = this.mortars.count = 0;
+    const holes = this.result.gaps.filter((g) => g.t <= time);
+    if (holes.length !== this.gapsShown) {
+      this.bocage.setGaps(holes);
+      if (this.gapsShown >= 0 && dt > 0 && holes.length > this.gapsShown) for (const g of holes.slice(this.gapsShown)) this.debris(g.x, g.z);
+      this.gapsShown = holes.length;
+    }
+    this.tanks.update(at, dt, this.particles, this.rand);
     const sums = this.result.squads.map(() => ({ x: 0, z: 0, n: 0 }));
     this.result.men.forEach((man, i) => {
       const o = i * MAN_FIELDS, x = a[o] + (b[o] - a[o]) * u, z = a[o + 1] + (b[o + 1] - a[o + 1]) * u, look = LOOKS[a[o + 3]];
       if (look === "gone") return this.disc(i, x, z, 0);
+      if (look === "inside") {
+        (sums[man.squad].x += x), (sums[man.squad].z += z), sums[man.squad].n++;
+        return this.disc(i, x, z, 0);
+      }
       const speed = Math.hypot(b[o] - a[o], b[o + 1] - a[o + 1]) / FIRE.TICK, up = groundHeight(x, z);
       this.yaw[i] += Math.atan2(Math.sin(a[o + 2] - this.yaw[i]), Math.cos(a[o + 2] - this.yaw[i])) * Math.min(1, dt * 9);
       this.stride[i] += dt * (look === "run" ? 3.1 : 1.8);
@@ -174,6 +201,13 @@ export class FirefightScene {
         this.o.updateMatrix();
         mesh.setMatrixAt(mesh.count++, this.o.matrix);
       }
+      if (man.rocket && (pose === "kneel" || pose === "walkA" || pose === "walkB") && !tilt && look !== "dead" && look !== "wounded") {
+        this.o.position.set(x, up + (pose === "kneel" ? 1.35 : 1.75), z);
+        this.o.rotation.set(0, this.yaw[i], 0);
+        this.o.scale.setScalar(SCALE);
+        this.o.updateMatrix();
+        this.launchers.setMatrixAt(this.launchers.count++, this.o.matrix);
+      }
       const fit = look !== "dead" && look !== "wounded" && look !== "captured";
       this.disc(i, x, z, fit ? (man.squad === this.highlight || man.squad === this.focus ? 1.7 : 1) : 0);
       if (fit) (sums[man.squad].x += x), (sums[man.squad].z += z), sums[man.squad].n++;
@@ -181,6 +215,16 @@ export class FirefightScene {
     });
     for (const m of this.meshes.values()) m.instanceMatrix.needsUpdate = true;
     this.discs.instanceMatrix.needsUpdate = true;
+    this.result.squads.forEach((q, i) => {
+      if (q.kind !== "mortar" || !sums[i].n) return;
+      const x = sums[i].x / sums[i].n, z = sums[i].z / sums[i].n + (q.side ? -1.2 : 1.2);
+      this.o.position.set(x, groundHeight(x, z), z);
+      this.o.rotation.set(0, q.side ? Math.PI : 0, 0);
+      this.o.scale.setScalar(SCALE);
+      this.o.updateMatrix();
+      this.mortars.setMatrixAt(this.mortars.count++, this.o.matrix);
+    });
+    this.launchers.instanceMatrix.needsUpdate = this.mortars.instanceMatrix.needsUpdate = true;
 
     this.fireShots(time, a);
     this.tracers.update(time);
@@ -208,7 +252,7 @@ export class FirefightScene {
     // Grenades leave the hand a little before the sim says they go off.
     for (; this.nextThrow < shots.length && shots[this.nextThrow].t - THROW_SECONDS <= time; this.nextThrow++) {
       const s = shots[this.nextThrow];
-      if (s.rounds) continue;
+      if (s.rounds || (s.what && s.what !== "grenade")) continue;
       const o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1];
       this.grenades.toss({ ax: x, ay: groundHeight(x, z) + 1.6, az: z, bx: s.x, by: groundHeight(s.x, s.z), bz: s.z, lands: s.t });
     }
@@ -217,14 +261,12 @@ export class FirefightScene {
       const s = shots[this.nextShot], y = groundHeight(s.x, s.z);
       this.act.lerp(to.set(s.x, 0, s.z), 0.012);
       if (!s.rounds) {
-        this.particles.spawn(s.x, y + 0.5, s.z, 0, 0, 0, 0.18, 5, 3, 1, 0.8, 0.45, 1);
-        for (let n = 0; n < 9; n++) this.particles.spawn(s.x, y + 0.3, s.z, (this.rand() - 0.5) * 7, 2 + this.rand() * 5, (this.rand() - 0.5) * 7, 1.8 + this.rand() * 1.8, 1.6, 4, 0.33, 0.29, 0.23, 0.6);
-        this.rig.addShake(0.12);
+        this.explode(s, snap, y);
         continue;
       }
       if (shown++ > 60) continue; // plenty for one frame at high speed
       const o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1], d = Math.hypot(s.x - x, s.z - z) || 1, dx = (s.x - x) / d, dz = (s.z - z) / d;
-      from.set(x + dx * 1.3, groundHeight(x, z) + (MUZZLE[LOOKS[snap[o + 3]]] ?? 1) * SCALE, z + dz * 1.3);
+      from.set(x + dx * 1.3, groundHeight(x, z) + (LOOKS[snap[o + 3]] === "inside" ? 2.3 : (MUZZLE[LOOKS[snap[o + 3]]] ?? 1) * SCALE), z + dz * 1.3);
       const bangs = Math.min(5, Math.ceil(s.rounds / 2));
       for (let n = 0; n < bangs; n++) {
         const over = s.hit && n === 0 ? 0 : 6 + this.rand() * 14;
@@ -235,6 +277,27 @@ export class FirefightScene {
       this.particles.spawn(from.x + dx * 0.4, from.y, from.z + dz * 0.4, dx * 1.5, 0.5, dz * 1.5, 1.4 + this.rand() * 0.8, 0.45, 2.1, 0.86, 0.86, 0.83, 0.2);
       if (this.rand() < 0.6) this.particles.spawn(s.x + (this.rand() - 0.5) * 2, y + 0.2, s.z + (this.rand() - 0.5) * 2, 0, 1.6 + this.rand() * 1.5, 0, 0.7, 0.4, 1.1, 0.5, 0.43, 0.32, 0.55);
     }
+  }
+
+  /** Earth and smoke, bigger for bigger things. Shells and rockets also flash at the gun and leave a streak. */
+  private explode(s: Shot, snap: Float32Array, y: number) {
+    const fx = this.particles, size = s.what === "mortar" ? 1.7 : s.what === "shell" ? 2 : s.what === "piercing" || s.what === "rocket" ? 0.8 : 1;
+    if (s.what === "shell" || s.what === "piercing" || s.what === "rocket") {
+      const o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1], d = Math.hypot(s.x - x, s.z - z) || 1, dx = (s.x - x) / d, dz = (s.z - z) / d, gun = s.what !== "rocket", from = new THREE.Vector3(x + dx * (gun ? 2.6 : 1), groundHeight(x, z) + (gun ? 2.4 : 1.5), z + dz * (gun ? 2.6 : 1));
+      this.tracers.fire(from, new THREE.Vector3(s.x, y + 1, s.z), s.t - 0.05, this.result.men[s.from].side === 1);
+      fx.spawn(from.x, from.y, from.z, dx * 3, 0, dz * 3, 0.14, gun ? 3.2 : 1.5, 1, 1, 0.82, 0.5, 1);
+      // Smoke goes forward from a gun, backward from a rocket.
+      for (let n = 0; n < 6; n++) fx.spawn(from.x, from.y, from.z, dx * (gun ? 5 : -6) * this.rand() + (this.rand() - 0.5) * 3, 0.5 + this.rand(), dz * (gun ? 5 : -6) * this.rand() + (this.rand() - 0.5) * 3, 1.6 + this.rand(), 0.8, 3, 0.8, 0.79, 0.75, 0.35);
+      if (gun) this.rig.addShake(0.08);
+    }
+    fx.spawn(s.x, y + 0.6, s.z, 0, 0, 0, 0.16 + size * 0.04, 5 * size, 3, 1, 0.8, 0.45, 1);
+    for (let n = 0; n < 9 * size; n++) fx.spawn(s.x, y + 0.3, s.z, (this.rand() - 0.5) * 7 * size, (2 + this.rand() * 5) * size, (this.rand() - 0.5) * 7 * size, 1.8 + this.rand() * 1.8, 1.6 * size, 4 * size, 0.33, 0.29, 0.23, 0.6);
+    this.rig.addShake(0.12 * size);
+  }
+  /** Earth thrown about where a tank bursts through a hedge. */
+  private debris(x: number, z: number) {
+    const y = groundHeight(x, z);
+    for (let n = 0; n < 26; n++) this.particles.spawn(x + (this.rand() - 0.5) * 5, y + this.rand() * 1.6, z + (this.rand() - 0.5) * 3, (this.rand() - 0.5) * 5, 1 + this.rand() * 3, (this.rand() - 0.5) * 5, 1.6 + this.rand() * 1.4, 1, 3, 0.36, 0.32, 0.22, 0.6);
   }
 
   /** Squad labels float overhead and keep the same size on screen. */

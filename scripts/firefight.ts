@@ -1,7 +1,7 @@
-// Headless firefights. Usage: npx tsx scripts/firefight.ts <company> <company> [runs] [--holds=nobody|a|b] [--platoon] [--log]
+// Headless firefights. Usage: npx tsx scripts/firefight.ts <company> <company> [runs] [--holds=nobody|a|b] [--platoon] [--support=none|mortars|tanks[,none|mortars|tanks]] [--log]
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CompanySchema, justOnePlatoon, strength } from "../src/data/companies";
+import { CompanySchema, justOnePlatoon, strength, withSupport, type Support } from "../src/data/companies";
 import { builtInFirePlan } from "../src/sim/modern/captain";
 import { runFirefights, simulateFirefight } from "../src/sim/modern/firefight";
 import { makeBocage } from "../src/sim/modern/ground";
@@ -9,12 +9,13 @@ import { stanceOf, type Holder } from "../src/sim/modern/orders";
 
 const [idA, idB, runsArg] = process.argv.slice(2).filter((x) => !x.startsWith("--"));
 if (!idA || !idB) {
-  console.log("Usage: npx tsx scripts/firefight.ts <company> <company> [runs] [--holds=nobody|a|b] [--platoon] [--log]");
+  console.log("Usage: npx tsx scripts/firefight.ts <company> <company> [runs] [--holds=nobody|a|b] [--platoon] [--support=none|mortars|tanks (or one for each side: tanks,none)] [--log]");
   process.exit(1);
 }
 const load = (id: string) => CompanySchema.parse(JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "companies", `${id}.json`), "utf8")));
 const cut = process.argv.includes("--platoon") ? justOnePlatoon : <T>(c: T) => c;
-const a = cut(load(idA)), b = cut(load(idB)), runs = Number(runsArg ?? 50);
+const [helpA, helpB = helpA] = (process.argv.find((x) => x.startsWith("--support="))?.slice(10) ?? "tanks").split(",") as Support[];
+const a = cut(withSupport(load(idA), helpA)), b = cut(withSupport(load(idB), helpB)), runs = Number(runsArg ?? 50);
 const holds = process.argv.find((x) => x.startsWith("--holds="))?.slice(8), holder: Holder = holds === "a" ? 0 : holds === "b" ? 1 : "nobody";
 const minutes = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 

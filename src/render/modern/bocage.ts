@@ -31,7 +31,10 @@ function ridge(l: CoverLine, section: [number, number][], hex: string, rand: () 
   return g;
 }
 
-export function buildBocage(field: FireField): THREE.Object3D {
+/** The hedgerows, and a way to show the holes tanks have broken in them so far. */
+export interface Bocage { group: THREE.Group; setGaps: (gaps: { x: number; z: number }[]) => void }
+
+export function buildBocage(field: FireField): Bocage {
   const group = new THREE.Group(), rand = seeded(1944), solid: THREE.BufferGeometry[] = [];
   const hedges = field.lines.filter((l) => l.style === "hedge" && length(l) > 1);
   for (const l of field.lines) {
@@ -40,9 +43,11 @@ export function buildBocage(field: FireField): THREE.Object3D {
     else if (l.style === "wall") solid.push(ridge(l, [[-0.32, -0.1], [-0.26, 1.05], [0.26, 1.05], [0.32, -0.1]], "#a39c8c", rand, 0.07));
     else solid.push(ridge(l, [[-1.7, 0], [-1, 0.28], [-0.7, 0.05], [0.7, 0.05], [1, 0.28], [1.7, 0]], "#5e5235", rand, 0.08));
   }
+  let banks: THREE.BufferGeometry | null = null;
   if (solid.length) {
     const mesh = new THREE.Mesh(mergeGeometries(solid)!, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
     mesh.castShadow = mesh.receiveShadow = true;
+    banks = mesh.geometry;
     group.add(mesh);
   }
   // Leaves: rough blobs along the top of each bank, with a proper tree every so often.
@@ -87,5 +92,20 @@ export function buildBocage(field: FireField): THREE.Object3D {
   wood.castShadow = true;
   wood.frustumCulled = false;
   group.add(leaves, wood);
-  return group;
+
+  const whole = banks && Float32Array.from(banks.attributes.position.array), trees = trunks.map((_, i) => (wood.getMatrixAt(i, o.matrix), o.matrix.clone())), bushes = spots.map((_, i) => (leaves.getMatrixAt(i, o.matrix), o.matrix.clone())), none = new THREE.Matrix4().makeScale(0, 0, 0);
+  const setGaps = (gaps: { x: number; z: number }[]) => {
+    const open = (x: number, z: number, r: number) => gaps.some((g) => Math.hypot(g.x - x, g.z - z) < r);
+    if (banks && whole) {
+      const pos = banks.attributes.position.array as Float32Array;
+      pos.set(whole);
+      // The bank is ploughed almost flat inside the hole.
+      for (let i = 0; i < pos.length; i += 3) if (open(pos[i], pos[i + 2], 3)) pos[i + 1] = groundHeight(pos[i], pos[i + 2]) + (pos[i + 1] - groundHeight(pos[i], pos[i + 2])) * 0.12;
+      banks.attributes.position.needsUpdate = true;
+    }
+    spots.forEach((s, i) => leaves.setMatrixAt(i, open(s.x, s.z, 3.2) ? none : bushes[i]));
+    trunks.forEach((t, i) => wood.setMatrixAt(i, open(t.x, t.z, 3.2) ? none : trees[i]));
+    leaves.instanceMatrix.needsUpdate = wood.instanceMatrix.needsUpdate = true;
+  };
+  return { group, setGaps };
 }
