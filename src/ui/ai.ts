@@ -27,8 +27,8 @@ export const getCommentary = (summary: string) => post<{ text: string }>("commen
 export const scout = (name: string) => post<{ warrior: Warrior; file: string }>("scout", { name });
 
 /** Ask one AI general for his plan. `onText` gets everything he has written so far. Resolves with the full reply. */
-export async function askGeneral(brief: string, onText: (sofar: string) => void, signal: AbortSignal): Promise<string> {
-  const r = await fetch("/api/ai/general", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brief }), signal });
+export async function askGeneral(brief: string, onText: (sofar: string) => void, signal: AbortSignal, who: "general" | "captain" = "general"): Promise<string> {
+  const r = await fetch(`/api/ai/${who}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brief }), signal });
   if (!r.ok || !r.body) throw new Error((await r.json().catch(() => null))?.error ?? `Server error ${r.status}`);
   const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
   let pending = "", text = "";

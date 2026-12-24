@@ -1,0 +1,297 @@
+/** 3D firefight. Replays a FireResult man by man and never changes the outcome. */
+import * as THREE from "three";
+import type { Company } from "../../data/companies";
+import { FIRE } from "../../sim/balance";
+import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult } from "../../sim/modern/firefight";
+import type { FireField } from "../../sim/modern/ground";
+import type { SquadState } from "../../sim/modern/men";
+import { CameraRig } from "../battleCamera";
+import { Particles } from "../battleFx";
+import { SIDE_COLORS } from "../battleScene";
+import { aimSun, buildGround, buildLights, buildSky, buildTrees, HORIZON, seeded } from "../battleWorld";
+import { groundHeight, setGround } from "../terrain";
+import { buildBocage } from "./bocage";
+import { figure, FIGURES, type Figure } from "./figures";
+import { Grenades, THROW_SECONDS, Tracers } from "./tracers";
+
+/** Barrel height above the ground in each pose. */
+const MUZZLE: Record<string, number> = { run: 1.1, stand: 1.2, kneel: 1.13, prone: 0.38 };
+/** Men are drawn this much bigger than life, so they can be told apart from the air. */
+const SCALE = 1.2;
+
+export interface SquadFrame { ok: number; nerve: number; state: SquadState; pin: number; x: number; z: number }
+
+export class FirefightScene {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly rig: CameraRig;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(42, 1, 0.5, 7500);
+  private sun: THREE.DirectionalLight;
+  private meshes = new Map<string, THREE.InstancedMesh>();
+  private discs: THREE.InstancedMesh;
+  private tags: THREE.Sprite[];
+  private particles = new Particles();
+  private tracers = new Tracers();
+  private grenades = new Grenades();
+  private rand = seeded(1944);
+  private o = new THREE.Object3D();
+  private yaw: Float32Array;
+  private stride: Float32Array;
+  /** When each man was hit, for the fall. */
+  private fell: Float32Array;
+  private bigGun: Uint8Array;
+  private nextShot = 0;
+  private nextThrow = 0;
+  private nextPass = 0;
+  private lastTime = 0;
+  private lastReal = performance.now();
+  private focus = -1;
+  private highlight = -1;
+  private act = new THREE.Vector3();
+  private ro: ResizeObserver;
+  frames: SquadFrame[] = [];
+
+  constructor(private box: HTMLElement, private result: FireResult, companies: [Company, Company], field: FireField) {
+    setGround(field.base);
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    box.append(this.renderer.domElement);
+    this.scene.fog = new THREE.Fog(HORIZON, 380, 1700);
+    this.rig = new CameraRig(this.camera, this.renderer.domElement);
+    this.rig.controls.minDistance = 7;
+    this.rig.controls.maxDistance = 800;
+    this.sun = buildLights(this.scene);
+    this.scene.add(buildSky(), buildGround(field.base), buildTrees(field.base), buildBocage(field));
+
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    for (const side of [0, 1] as const)
+      for (const f of FIGURES)
+        for (const big of [false, true]) {
+          const m = new THREE.InstancedMesh(figure(f, companies[side].look, companies[side].id.startsWith("german"), big), mat, big ? 40 : result.starting[side]);
+          m.castShadow = true;
+          m.frustumCulled = false;
+          m.count = 0;
+          this.meshes.set(`${side}${f}${big}`, m);
+          this.scene.add(m);
+        }
+    this.discs = new THREE.InstancedMesh(new THREE.RingGeometry(0.42, 0.62, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, depthWrite: false }), result.men.length);
+    const c = new THREE.Color();
+    result.men.forEach((m, i) => this.discs.setColorAt(i, c.set(SIDE_COLORS[m.side])));
+    this.discs.frustumCulled = false;
+    this.tags = result.squads.map((s) => {
+      const t = tag(s.kind === "mg" ? "MG" : s.kind === "hq" ? (s.platoon ? `${s.platoon} HQ` : "CO") : `${s.platoon}-${s.name.match(/\d+/)?.[0] ?? ""}`, SIDE_COLORS[s.side], s.kind === "hq");
+      this.scene.add(t);
+      return t;
+    });
+    this.scene.add(this.discs, this.tracers.lines, this.grenades.mesh, this.particles.points);
+
+    this.yaw = Float32Array.from(result.men, (_, i) => result.manSnaps[0][i * MAN_FIELDS + 2]);
+    this.stride = Float32Array.from(result.men, () => this.rand() * 6);
+    this.fell = new Float32Array(result.men.length).fill(-1);
+    this.bigGun = this.firstGunners();
+    this.rig.place(new THREE.Vector3(0, 0, -40), 300, 0.98, -2.75);
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(box);
+    this.resize();
+  }
+  private firstGunners() {
+    return Uint8Array.from(this.result.men, (m) => Number(m.kind === "auto" || m.kind === "mg"));
+  }
+  resize() {
+    const w = this.box.clientWidth, h = this.box.clientHeight;
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w / Math.max(1, h);
+    this.camera.updateProjectionMatrix();
+    this.particles.setScale(h * this.renderer.getPixelRatio(), this.camera.fov);
+  }
+  reset(to = 0) {
+    this.tracers.clear();
+    this.grenades.clear();
+    this.particles.clear();
+    this.bigGun = this.firstGunners();
+    this.fell.fill(-1);
+    this.nextShot = this.nextThrow = Math.max(0, this.result.shots.findIndex((s) => s.t >= to));
+    this.nextPass = 0;
+    this.lastTime = to;
+    // Men already down stay down without falling again.
+    const snap = this.result.manSnaps[Math.min(this.result.manSnaps.length - 1, Math.floor(to / FIRE.TICK))];
+    this.result.men.forEach((_, i) => {
+      if (LOOKS[snap[i * MAN_FIELDS + 3]] === "dead" || LOOKS[snap[i * MAN_FIELDS + 3]] === "wounded") this.fell[i] = to - 9;
+    });
+  }
+  watch(squad: number) {
+    this.focus = squad;
+    this.rig.setFollow(true);
+    if (squad >= 0) this.rig.glideTo(48, 1.12);
+  }
+  overview() {
+    this.focus = -1;
+    this.rig.setFollow(true);
+    this.rig.glideTo(430, 0.75);
+  }
+  setHighlight(squad: number) {
+    this.highlight = squad;
+  }
+
+  /** Draw the fight as it was at `time` seconds. */
+  render(time: number) {
+    const now = performance.now(), real = Math.min(0.1, (now - this.lastReal) / 1000);
+    this.lastReal = now;
+    if (time < this.lastTime || time - this.lastTime > 4) this.reset(time);
+    const dt = Math.max(0, time - this.lastTime);
+    this.lastTime = time;
+    const snaps = this.result.manSnaps, at = Math.min(snaps.length - 1, time / FIRE.TICK), k = Math.floor(at), a = snaps[k], b = snaps[Math.min(snaps.length - 1, k + 1)], u = at - k;
+    while (this.nextPass < this.result.gunPassed.length && this.result.gunPassed[this.nextPass].t <= time) this.bigGun[this.result.gunPassed[this.nextPass++].man] = 1;
+
+    for (const m of this.meshes.values()) m.count = 0;
+    const sums = this.result.squads.map(() => ({ x: 0, z: 0, n: 0 }));
+    this.result.men.forEach((man, i) => {
+      const o = i * MAN_FIELDS, x = a[o] + (b[o] - a[o]) * u, z = a[o + 1] + (b[o + 1] - a[o + 1]) * u, look = LOOKS[a[o + 3]];
+      if (look === "gone") return this.disc(i, x, z, 0);
+      const speed = Math.hypot(b[o] - a[o], b[o + 1] - a[o + 1]) / FIRE.TICK, up = groundHeight(x, z);
+      this.yaw[i] += Math.atan2(Math.sin(a[o + 2] - this.yaw[i]), Math.cos(a[o + 2] - this.yaw[i])) * Math.min(1, dt * 9);
+      this.stride[i] += dt * (look === "run" ? 3.1 : 1.8);
+      let pose: Figure, tilt = 0;
+      if (look === "dead" || look === "wounded") {
+        if (this.fell[i] < 0) this.fell[i] = time;
+        const f = (time - this.fell[i]) / 0.45;
+        pose = f < 1 ? "kneel" : "fallen";
+        tilt = f < 1 ? -f * 1.2 : 0;
+      } else if (look === "captured") pose = "handsUp";
+      else if (look === "run" || look === "stand") {
+        // Climbing a bank shows as standing still for a moment.
+        const beat = Math.floor(this.stride[i] * 2) % 2 === 0;
+        pose = look === "run" ? (beat ? "runA" : "runB") : beat ? "walkA" : "walkB";
+        if (speed < 0.05) pose = "kneel";
+      } else pose = look;
+      const mesh = this.meshes.get(`${man.side}${pose}${!!this.bigGun[i]}`)!;
+      if (mesh.count < mesh.instanceMatrix.count) {
+        this.o.position.set(x, up + (look === "run" && speed > 0.05 ? Math.abs(Math.sin(this.stride[i] * Math.PI * 2)) * 0.07 : 0), z);
+        this.o.rotation.set(tilt, this.yaw[i], 0, "YXZ");
+        this.o.scale.setScalar(SCALE);
+        this.o.updateMatrix();
+        mesh.setMatrixAt(mesh.count++, this.o.matrix);
+      }
+      const fit = look !== "dead" && look !== "wounded" && look !== "captured";
+      this.disc(i, x, z, fit ? (man.squad === this.highlight || man.squad === this.focus ? 1.7 : 1) : 0);
+      if (fit) (sums[man.squad].x += x), (sums[man.squad].z += z), sums[man.squad].n++;
+      if (look === "run" && speed > 1 && this.rand() < dt * 0.7) this.particles.dust(x, up, z, 0.3, this.rand);
+    });
+    for (const m of this.meshes.values()) m.instanceMatrix.needsUpdate = true;
+    this.discs.instanceMatrix.needsUpdate = true;
+
+    this.fireShots(time, a);
+    this.tracers.update(time);
+    this.grenades.update(time);
+    this.particles.update(dt);
+
+    const ss = this.result.squadSnaps[k];
+    this.frames = sums.map((s, i) => ({ ok: ss[i * SQUAD_FIELDS], nerve: ss[i * SQUAD_FIELDS + 1], state: SQUAD_STATES[ss[i * SQUAD_FIELDS + 2]], pin: ss[i * SQUAD_FIELDS + 3], x: s.n ? s.x / s.n : 0, z: s.n ? s.z / s.n : 0 }));
+    this.placeTags(sums);
+    this.rig.update(real, this.lookAt(sums));
+    aimSun(this.sun, this.rig.controls.target, Math.min(420, this.rig.distance));
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  private disc(i: number, x: number, z: number, size: number) {
+    this.o.position.set(x, groundHeight(x, z) + 0.07, z);
+    this.o.rotation.set(0, 0, 0);
+    this.o.scale.setScalar(size || 0.0001);
+    this.o.updateMatrix();
+    this.discs.setMatrixAt(i, this.o.matrix);
+  }
+
+  private fireShots(time: number, snap: Float32Array) {
+    const shots = this.result.shots, from = new THREE.Vector3(), to = new THREE.Vector3();
+    // Grenades leave the hand a little before the sim says they go off.
+    for (; this.nextThrow < shots.length && shots[this.nextThrow].t - THROW_SECONDS <= time; this.nextThrow++) {
+      const s = shots[this.nextThrow];
+      if (s.rounds) continue;
+      const o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1];
+      this.grenades.toss({ ax: x, ay: groundHeight(x, z) + 1.6, az: z, bx: s.x, by: groundHeight(s.x, s.z), bz: s.z, lands: s.t });
+    }
+    let shown = 0;
+    for (; this.nextShot < shots.length && shots[this.nextShot].t <= time; this.nextShot++) {
+      const s = shots[this.nextShot], y = groundHeight(s.x, s.z);
+      this.act.lerp(to.set(s.x, 0, s.z), 0.012);
+      if (!s.rounds) {
+        this.particles.spawn(s.x, y + 0.5, s.z, 0, 0, 0, 0.18, 5, 3, 1, 0.8, 0.45, 1);
+        for (let n = 0; n < 9; n++) this.particles.spawn(s.x, y + 0.3, s.z, (this.rand() - 0.5) * 7, 2 + this.rand() * 5, (this.rand() - 0.5) * 7, 1.8 + this.rand() * 1.8, 1.6, 4, 0.33, 0.29, 0.23, 0.6);
+        this.rig.addShake(0.12);
+        continue;
+      }
+      if (shown++ > 60) continue; // plenty for one frame at high speed
+      const o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1], d = Math.hypot(s.x - x, s.z - z) || 1, dx = (s.x - x) / d, dz = (s.z - z) / d;
+      from.set(x + dx * 1.3, groundHeight(x, z) + (MUZZLE[LOOKS[snap[o + 3]]] ?? 1) * SCALE, z + dz * 1.3);
+      const bangs = Math.min(5, Math.ceil(s.rounds / 2));
+      for (let n = 0; n < bangs; n++) {
+        const over = s.hit && n === 0 ? 0 : 6 + this.rand() * 14;
+        to.set(s.x + dx * over + (n ? (this.rand() - 0.5) * 2.5 : 0), y + 0.3 + this.rand() * 1.1, s.z + dz * over + (n ? (this.rand() - 0.5) * 2.5 : 0));
+        this.tracers.fire(from, to, s.t + n * 0.09, this.result.men[s.from].side === 1);
+      }
+      this.particles.spawn(from.x, from.y, from.z, dx * 2, 0, dz * 2, 0.09, bangs > 1 ? 1.1 : 0.7, 0.3, 1, 0.85, 0.5, 1);
+      this.particles.spawn(from.x + dx * 0.4, from.y, from.z + dz * 0.4, dx * 1.5, 0.5, dz * 1.5, 0.9 + this.rand() * 0.6, 0.35, 1.3, 0.86, 0.86, 0.83, 0.16);
+      if (this.rand() < 0.6) this.particles.spawn(s.x + (this.rand() - 0.5) * 2, y + 0.2, s.z + (this.rand() - 0.5) * 2, 0, 1.6 + this.rand() * 1.5, 0, 0.7, 0.4, 1.1, 0.5, 0.43, 0.32, 0.55);
+    }
+  }
+
+  /** Squad labels float overhead and keep the same size on screen. */
+  private placeTags(sums: { x: number; z: number; n: number }[]) {
+    this.tags.forEach((t, i) => {
+      const s = sums[i], f = this.frames[i];
+      t.visible = s.n > 0 && f.state !== "out";
+      if (!t.visible) return;
+      t.position.set(f.x, groundHeight(f.x, f.z) + 5.5, f.z);
+      const d = this.camera.position.distanceTo(t.position), k = d * 0.034 * (i === this.focus || i === this.highlight ? 1.3 : 1);
+      t.scale.set(k * 2, k, 1);
+      (t.material as THREE.SpriteMaterial).opacity = f.state === "fallingBack" || f.state === "rallying" ? 0.45 : 0.95;
+    });
+  }
+
+  /** The chosen squad, or a point between where the shooting is and where the men are. */
+  private lookAt(sums: { x: number; z: number; n: number }[]) {
+    const s = sums[this.focus], p = new THREE.Vector3();
+    if (s?.n) p.set(s.x / s.n, 0, s.z / s.n);
+    else {
+      const n = sums.reduce((t, q) => t + q.n, 0) || 1;
+      p.set(sums.reduce((t, q) => t + q.x, 0) / n, 0, sums.reduce((t, q) => t + q.z, 0) / n).lerp(this.act, this.nextShot > 20 ? 0.6 : 0);
+    }
+    p.y = groundHeight(p.x, p.z) + 1;
+    return p;
+  }
+
+  dispose() {
+    this.ro.disconnect();
+    this.rig.dispose();
+    this.scene.traverse((x) => {
+      const m = x as THREE.Mesh;
+      m.geometry?.dispose();
+      for (const mat of [m.material].flat()) mat?.dispose?.();
+    });
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+}
+
+function tag(text: string, color: string, small: boolean): THREE.Sprite {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 64;
+  const g = c.getContext("2d")!;
+  g.fillStyle = color;
+  g.globalAlpha = small ? 0.65 : 0.9;
+  g.beginPath();
+  g.roundRect(small ? 14 : 6, 10, small ? 100 : 116, 40, 9);
+  g.fill();
+  g.globalAlpha = 1;
+  g.fillStyle = "#fff";
+  g.font = `bold ${small ? 25 : 31}px system-ui, sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(text, 64, 31);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, fog: false }));
+}
