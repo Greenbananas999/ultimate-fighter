@@ -49,6 +49,8 @@ export interface ShellOptions {
   hem?: number;
   /** Stiff piece: carried by these bones only. */
   hold?: Hold;
+  /** Creases: how far each spot is pushed out (+) or in (-). Makes the piece four times finer. */
+  folds?: (x: number, y: number, z: number) => number;
   /** Hair only: brightness and thickness at each skin point. */
   tint?: (i: number) => [number, number];
 }
@@ -108,6 +110,28 @@ export class Tailor {
       out[i] = t2 > 0 ? lu + t2 : Math.min(lu, p.sub(A).dot(u));
     }
     return out;
+  }
+
+  /**
+   * Natural creases for loose cloth `size` metres deep: sleeves and trouser legs crumple at the elbows, knees and cuffs,
+   * and a belted shirt gathers into upright folds above the belt.
+   */
+  creases(size: number): (x: number, y: number, z: number) => number {
+    const at = (n: string) => this.body.at(n), limb = (a: string, b: string, c: string) => {
+      const A = at(a), B = at(b), u = B.clone().sub(A).normalize(), v = at(c).clone().sub(B).normalize(), side = new THREE.Vector3(0, 0, 1).addScaledVector(u, -u.z).normalize(), up = new THREE.Vector3().crossVectors(u, side);
+      return { A, B, u, v, side, up, len: B.distanceTo(A) };
+    };
+    const arms = { R: limb("upper.R", "fore.R", "hand.R"), L: limb("upper.L", "fore.L", "hand.L") }, legs = { R: limb("thigh.R", "shin.R", "foot.R"), L: limb("thigh.L", "shin.L", "foot.L") }, p = new THREE.Vector3(), y0 = this.y, cz = at("chest").z;
+    return (x, y, z) => {
+      const s: Side = x > 0 ? "L" : "R", arm = arms[s], leg = legs[s], inArm = p.set(x, y, z).sub(arm.A).dot(arm.u) > 0.02 && Math.abs(x) > Math.abs(arm.A.x) - 0.01, inLeg = !inArm && y < y0.hip - 0.02;
+      if (!inArm && !inLeg) {
+        // Trunk: upright folds, deepest just above the belt, plus a soft sag across the chest.
+        const a = Math.atan2(x, z - cz), h = y - y0.belt, w = Math.exp(-(((h - 0.05) / 0.11) ** 2));
+        return size * (w * Math.sin(a * 13 + Math.sin(a * 5 + h * 9) * 1.6) * 0.8 + 0.35 * Math.sin(a * 6 + h * 26 + Math.sin(a * 3) * 2) * THREE.MathUtils.smoothstep(h, 0.02, 0.12));
+      }
+      const l = inArm ? arm : leg, t = p.set(x, y, z).sub(l.A).dot(l.u), a = Math.atan2(p.dot(l.up), p.dot(l.side)), bend = Math.exp(-(((t - l.len) / 0.085) ** 2)), slant = Math.sin(a + (inArm ? 0.6 : 0)) * 1.7;
+      return size * (Math.sin(t * 88 + slant + Math.sin(a * 2 + t * 11) * 1.3) * (0.3 + 0.85 * bend) + 0.45 * Math.sin(a * 4 + t * 21 + Math.sin(t * 13) * 1.5));
+    };
   }
 
   chart(i: number): Chart {
@@ -296,6 +320,7 @@ export class Tailor {
       s.tri.push(ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]);
     }
     s.clip(f);
+    if (o.folds) s.fold(o.folds);
     if (o.hem) s.hem(o.hem);
     return s;
   }
@@ -345,9 +370,8 @@ export class Tailor {
     const [from, to] = { shoulder: ["upper", "fore"], forearm: ["fore", "hand"], thigh: ["thigh", "shin"], shin: ["shin", "foot"] }[part];
     const o = this.body.at(`${from}.${s}`), axis = this.body.at(`${to}.${s}`).clone().sub(o).normalize(), sign = s === "R" ? -1 : 1;
     const face = part === "shoulder" ? new THREE.Vector3(0, 1, 0) : part === "forearm" ? new THREE.Vector3().setFromMatrixColumn(this.body.frames.get(`twist.${s}`)!, 0).multiplyScalar(sign) : new THREE.Vector3(0, 0, 1);
-    const top = face.addScaledVector(axis, -face.dot(axis)).normalize(), front = new THREE.Vector3().crossVectors(axis, top).multiplyScalar(-sign);
-    if (part === "forearm") front.multiplyScalar(-1);
-    const T = 30, A = 36, T0 = -0.12, STEP = 0.02, r = new Float32Array((T + 1) * A), base = this.smoothed(part === "shoulder" ? 14 : 5), p = new THREE.Vector3(), leg = part === "thigh" || part === "shin", mine = leg ? this.leg[s] : this.arm[s];
+    const top = face.addScaledVector(axis, -face.dot(axis)).normalize(), leg = part === "thigh" || part === "shin", front = new THREE.Vector3().crossVectors(axis, top).multiplyScalar(leg ? -sign : sign);
+    const T = 30, A = 36, T0 = -0.12, STEP = 0.02, r = new Float32Array((T + 1) * A), base = this.smoothed(part === "shoulder" ? 14 : 5), p = new THREE.Vector3(), mine = leg ? this.leg[s] : this.arm[s];
     for (let i = 0; i < this.n; i++) {
       if (base[i * 3] * sign < (leg ? 0 : 0.04) || this.head[i] > 0.5 || (mine[i] < 0.5 && (part !== "shoulder" || base[i * 3 + 1] < o.y - 0.16))) continue;
       const t = p.fromArray(base, i * 3).sub(o).dot(axis);

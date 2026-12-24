@@ -146,7 +146,8 @@ export function metal(color: string, polish = 0.6, both = false): Stuff {
     s.rough = 0.55 + dull * 0.35 + (noise(u, v, 64, 5) - 0.5) * 0.14 + scratch * 0.2;
     s.metal = 1;
   });
-  return stuff(0.35, t, color, { rough: 1.05 - polish * 0.65, both });
+  // Not quite pure metal, so a blade never turns black when it happens to mirror the dark ground.
+  return stuff(0.35, t, color, { rough: 1.05 - polish * 0.65, metal: 0.86, both });
 }
 
 /** Chain mail: rows of linked rings, each row lying the other way. */

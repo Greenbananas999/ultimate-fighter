@@ -64,7 +64,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   const armoured = !["none", "pelt", "beast"].includes(look.torso);
   if (look.clothes === "tunic") {
     const hidden = look.legs === "plate" || look.torso === "plate";
-    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", loose: armoured ? 0.008 : 0.016, pleats: 15 });
+    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", loose: armoured ? 0.008 : 0.016, flare: look.legs === "splints" ? 0.1 : 0.05, pleats: 15 });
   } else if (look.clothes === "robe") {
     // A long coat wrapped across the chest and tied with a sash.
     const stuff = M.cloth(look.cloth, "wool", true), edge = M.cloth(look.trim, "silk");
@@ -95,7 +95,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare" && look.torso !== "beast")) C.trousers(k, M.cloth(look.legCloth, "wool"), look.legs === "wraps" ? { loose: 0.026, gather: L.thigh + 0.045, end: L.thigh + 0.1 } : { loose: 0.02, gather: look.feet === "boots" ? L.thigh + 0.12 : undefined });
   if (look.legs === "splints") C.trousers(k, M.cloth(look.legCloth, "silk"), { loose: 0.05, gather: L.thigh + 0.1, end: L.thigh + 0.14 });
   if (look.legs === "plate") C.trousers(k, M.cloth("#3a2f28", "wool"), { loose: 0.001, off: 0.004 });
-  if (look.legs === "wraps") C.wraps(k, look.wrapColor, "legs", L.thigh + 0.05, L.leg + 0.01);
+  if (look.legs === "wraps") C.wraps(k, look.wrapColor, "legs", L.thigh + 0.05, L.leg - 0.012);
 
   // ── Armour ──
   switch (look.torso) {

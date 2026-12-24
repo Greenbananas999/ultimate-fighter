@@ -80,6 +80,28 @@ export class Surface {
     return this;
   }
 
+  /** Split every triangle into four, then push each point in or out by `depth(x, y, z)`: folds and creases in cloth. */
+  fold(depth: (x: number, y: number, z: number) => number): this {
+    const mid = new Map<number, number>(), out: number[] = [], base = this.count;
+    const half = (a: number, b: number) => {
+      const key = Math.min(a, b) * base + Math.max(a, b);
+      let v = mid.get(key);
+      if (v === undefined) mid.set(key, (v = this.between(a, b, 0.5)));
+      return v;
+    };
+    for (let t = 0; t < this.tri.length; t += 3) {
+      const [a, b, c] = [this.tri[t], this.tri[t + 1], this.tri[t + 2]], ab = half(a, b), bc = half(b, c), ca = half(c, a);
+      out.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+    }
+    this.tri = out;
+    for (let i = 0; i < this.count; i++) {
+      const [x, y, z] = [this.pos[i * 3], this.pos[i * 3 + 1], this.pos[i * 3 + 2]], d = depth(x, y, z);
+      for (let k = 0; k < 3; k++) this.pos[i * 3 + k] += this.nor[i * 3 + k] * d;
+      this.tint[i * 2] *= Math.min(1.08, Math.max(0.5, 1 + d * 45)); // the bottom of a crease is darker
+    }
+    return this.smoothNormals();
+  }
+
   /** Edges that belong to only one triangle once points in the same place are treated as one. */
   private rims(): [number, number][] {
     const weld = new Map<string, number>(), id: number[] = [];

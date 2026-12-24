@@ -114,7 +114,7 @@ export class Kit {
   onLimb(name: string, part: LimbPart, s: Side, stuff: Stuff, o: { from: number; to: number; a0: number; a1: number; off: (v: number, a: number) => number; cols?: number; rows?: number; hold: Hold; hem?: number; drop?: (a: number) => number; turn?: (v: number) => number; narrow?: (v: number) => number; tucked?: boolean }): Surface {
     const g = this.t.limb(part, s), cols = o.cols ?? 28, rows = o.rows ?? 8, sign = s === "R" ? 1 : -1, size = Math.abs(o.a1 - o.a0) * (part === "shoulder" ? 0.1 : 0.06);
     // Go round the way that leaves the outside of the piece facing out.
-    const flip = (s === "R") !== (part === "shoulder") ? 1 : 0;
+    const flip = (s === "R") !== (part === "shoulder" || part === "forearm");
     const sheet = this.sheet(cols, rows, (u, v) => {
       const a = (o.a0 + (o.a1 - o.a0) * (flip ? 1 - u : u)) * (o.narrow?.(v) ?? 1), t = o.from + (o.to + (o.drop?.(a) ?? 0) - o.from) * v;
       return g.point(t, a + (o.turn?.(v) ?? 0), o.off(v, a));

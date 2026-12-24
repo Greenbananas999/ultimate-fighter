@@ -20,6 +20,8 @@ export interface TunicOptions {
   drop: number;
   kind?: "wool" | "linen" | "silk";
   loose?: number;
+  /** How far the hem stands out. */
+  flare?: number;
   pleats?: number;
   scoop?: number;
   off?: number;
@@ -42,15 +44,15 @@ export function tunic(k: Kit, o: TunicOptions) {
     return off + loose * 0.9 * Math.exp(-(((h - y.belt - 0.06) / 0.05) ** 2)) + Math.max(0, wobble(x * 2.2 + h * 1.3, 5)) * loose * 0.35;
   };
   if (plate) k.covers.push(k.t.pattern({ ...cut, also: undefined }));
-  const field = k.t.pattern(cut), collar = o.trim ? k.t.shellOf(field, { off: fall, smooth: 5 }) : null;
-  k.wear("tunic", cut, stuff, { off: fall, smooth: 5, hem: 0.006 });
+  const field = k.t.pattern(cut), collar = o.trim ? k.t.shellOf(field, { off: fall, smooth: 9 }) : null;
+  k.wear("tunic", cut, stuff, { off: fall, smooth: 9, hem: 0.006, folds: k.t.creases(0.0022 + loose * 0.14) });
   if (o.trim && collar) {
     const edge = M.cloth(o.trim, "silk");
-    if (o.sleeve > 0) k.wear("cuffs", { parts: ["arms"], sleeve: o.sleeve + 0.002, sleeveFrom: o.sleeve - 0.022 }, edge, { off: (i, x, h) => fall(i, x, h) + 0.0025, smooth: 5, hem: 0.004, see: true });
+    if (o.sleeve > 0) k.wear("cuffs", { parts: ["arms"], sleeve: o.sleeve + 0.002, sleeveFrom: o.sleeve - 0.022 }, edge, { off: (i, x, h) => fall(i, x, h) + 0.0035, smooth: 9, hem: 0.004, folds: k.t.creases(0.0022 + loose * 0.14), see: true });
     k.add("collar", collar.piping(0.0045, (_x, h) => h > y.neck - 0.06), edge);
   }
   if (!o.top) {
-    hem(k, stuff, y.belt, y.belt - o.drop, { off: off + 0.006, pleats: o.pleats ?? 13, depth: 0.014, flare: 0.05 }, o.trim);
+    hem(k, stuff, y.belt, y.belt - o.drop, { off: off + 0.006, pleats: o.pleats ?? 13, depth: 0.014, flare: o.flare ?? 0.05 }, o.trim);
   }
 }
 /** The skirt of a tunic, with an optional coloured border. */
@@ -67,9 +69,10 @@ export function hem(k: Kit, stuff: Stuff, top: number, bottom: number, o: { off:
 export function trousers(k: Kit, stuff: Stuff, o: { loose?: number; end?: number; off?: number; gather?: number } = {}) {
   const { leg, thigh } = k.t.length, loose = o.loose ?? 0.02, end = o.end ?? leg + 0.02, L = k.t.along.leg;
   // Under a tunic only the part that shows is made.
-  k.wear("trousers", { parts: ["torso", "legs"], top: Math.min(k.t.y.belt + 0.04, k.under + 0.1), leg: end }, stuff, {
-    smooth: 16,
+  k.wear("trousers", { parts: ["torso", "legs"], top: Math.min(k.t.y.belt + 0.04, k.under + (loose > 0.03 ? 0.07 : 0.09)), leg: end }, stuff, {
+    smooth: 22,
     hem: 0.005,
+    folds: loose > 0.005 ? k.t.creases(0.002 + loose * 0.13) : undefined,
     off: (i, x, h) => {
       const t = k.t.leg.R[i] > 0.4 ? L.R[i] : k.t.leg.L[i] > 0.4 ? L.L[i] : 0;
       const puff = smooth(t, 0.02, 0.2) * (o.gather ? 1 - smooth(t, o.gather - 0.1, o.gather) : 1);
@@ -92,8 +95,8 @@ export function wraps(k: Kit, color: string, where: "legs" | "arms", from: numbe
     },
   });
   if (where === "legs") {
-    const cord = M.leather("#4a3320");
-    for (const at of [from + 0.02, to - 0.03]) k.wear("garter", { parts: ["legs"], legFrom: at, leg: at + 0.018 }, cord, { off: 0.017, smooth: 3, hem: 0.006, see: true });
+    const cord = M.leather("#4a3320", true), knee = k.t.length.thigh;
+    eachSide((s) => k.onLimb("garter", "shin", s, cord, { from: from - knee - 0.004, to: from - knee + 0.016, a0: -Math.PI, a1: Math.PI, cols: 40, rows: 2, off: () => 0.0205, hold: k.bone(`shin.${s}`), hem: 0.006 }));
   }
 }
 
@@ -202,7 +205,7 @@ export function shoe(k: Kit, s: Side, stuff: Stuff, o: { pad?: number; long?: nu
     const u = a + (b - a) * r, l = at(lo, u, Math.min), h = at(hi, u, Math.max), ball = smooth(u, toe - 0.085, b), squeeze = 1 - (o.point ?? 0) * ball ** 1.3;
     const end = Math.min(1, Math.sqrt(Math.max(0, 1 - Math.max(0, 1 - (u - a) / 0.03) ** 2)), Math.sqrt(Math.max(0, 1 - Math.max(0, 1 - (b - u) / 0.035) ** 2)));
     const lame = o.lames && u > 0.02 ? 0.0045 * (1 - ((r * o.lames) % 1)) : 0;
-    const half = ((h - l) / 2 + pad + extra + lame) * squeeze * (0.12 + 0.88 * end), mid = (h + l) / 2, tall = Math.min(cap, (Math.max(0.03, at(top, u, Math.max)) + pad + extra + lame) * (0.45 + 0.55 * end));
+    const half = ((h - l) / 2 + pad + extra + lame) * squeeze * (0.02 + 0.98 * end), mid = (h + l) / 2, tall = Math.min(cap, (Math.max(0.03, at(top, u, Math.max)) + pad + extra + lame) * (0.12 + 0.88 * end ** 0.6));
     const f = -c * Math.PI * 2, x = Math.cos(f), y = Math.sin(f), w = mid + half * Math.sign(x) * Math.abs(x) ** 0.75, lift = (o.rise ?? 0) * ball ** 2;
     const q = ankle.clone().addScaledVector(F, u).addScaledVector(S, w);
     return [q.x, lift + (y > 0 ? Math.max(0.004, tall * y ** 0.8) : 0.001), q.z];
