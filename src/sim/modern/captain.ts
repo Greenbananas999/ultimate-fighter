@@ -5,26 +5,34 @@ import type { FireField } from "./ground";
 import { commandable, type FirePlan, type FOrder, type Stance } from "./orders";
 
 /** Which side of the middle fields has more hedge to creep up behind: 1 = his right, -1 = his left. */
-function hiddenSide(field: FireField, side: 0 | 1): 1 | -1 {
+function hiddenSide(field: FireField, side: 0 | 1, middle = 0): 1 | -1 {
   let score = 0;
   for (const l of field.lines) {
     if (l.style !== "hedge") continue;
-    const mid = toOwn(side, (l.ax + l.bx) / 2, (l.az + l.bz) / 2);
+    const own = toOwn(side, (l.ax + l.bx) / 2, (l.az + l.bz) / 2), mid = { right: own.right - middle, forward: own.forward };
     const runsForward = Math.abs(l.bz - l.az) > Math.abs(l.bx - l.ax);
-    if (runsForward && Math.abs(mid.forward) < 60 && Math.abs(mid.right) > 90) score += Math.sign(mid.right) * Math.hypot(l.bx - l.ax, l.bz - l.az);
+    if (runsForward && Math.abs(mid.forward) < 60 && Math.abs(mid.right) > 90 && (!field.half || Math.abs(mid.right) < 270)) score += Math.sign(mid.right) * Math.hypot(l.bx - l.ax, l.bz - l.az);
   }
   return score >= 0 ? 1 : -1;
 }
 
+/** The troops one captain has to work with, as the numbers his plan calls them by. */
+export interface Hand { platoons: number[][]; guns: number[]; mortars: number[]; tanks: number[] }
+
 export function builtInFirePlan(c: Company, side: 0 | 1, stance: Stance, field: FireField, way = c.captain.signature): FirePlan {
   const ids = commandable(c), no = (test: (u: Company["units"][number]) => boolean) => ids.map((i, k) => ({ u: c.units[i], k: k + 1 })).filter(({ u }) => test(u)).map(({ k }) => k);
-  const guns = no((u) => u.kind === "mg"), mortars = no((u) => u.kind === "mortar"), tanks = no((u) => u.kind === "tank");
   const platoons = [...new Set(ids.filter((i) => c.units[i].kind === "rifle").map((i) => c.units[i].platoon))].map((p) => no((u) => u.kind === "rifle" && u.platoon === p));
+  return companyPlan({ platoons, guns: no((u) => u.kind === "mg"), mortars: no((u) => u.kind === "mortar"), tanks: no((u) => u.kind === "tank") }, side, stance, field, way);
+}
+
+/** A company's plan on its own stretch of the front, `middle` metres to the right of the field's centre. */
+export function companyPlan(hand: Hand, side: 0 | 1, stance: Stance, field: FireField, way: Company["captain"]["signature"], middle = 0): FirePlan {
+  const { platoons, guns, mortars, tanks } = hand;
   // With a single platoon the squads take the platoons' jobs.
   const parts = platoons.length > 1 ? platoons : platoons[0].map((u) => [u]);
   const [first, second = [], ...rest] = parts, spare = rest.flat();
-  const small = platoons.length === 1, wide = small ? 46 : 75, s = hiddenSide(field, side);
-  const order = (units: number[], right: number, forward: number, why: string, steps: FOrder["steps"]): FOrder[] => (units.length ? [{ units, right, forward, why, steps }] : []);
+  const small = platoons.length === 1, wide = small ? 46 : 75, s = hiddenSide(field, side, middle);
+  const order = (units: number[], right: number, forward: number, why: string, steps: FOrder["steps"]): FOrder[] => (units.length ? [{ units, right: right + middle, forward, why, steps: steps.map((q) => (q.right == null ? q : { ...q, right: q.right + middle })) }] : []);
 
   /** Mortars fire from behind the last hedge whatever the plan is. */
   const bombs = (right: number) => order(mortars, right, -234, "Back here nobody can see the tubes, and the bombs reach every hedge in front.", [{ when: "start", do: "support" }]);

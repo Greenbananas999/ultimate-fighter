@@ -1,9 +1,9 @@
 /** Tanks: keep with the infantry, shoot from the hedge, break through it, move on. */
 import { FIRE } from "../balance";
-import { barrier, breakThrough, nextCover, sight, takeCover, type Spot } from "./ground";
+import { barrier, breakThrough, nextCover, sight, sizeOf, takeCover, type Spot } from "./ground";
 import { burst, strike, turn } from "./heavy";
 import { anyWithin, gap, inFight, nose, read, rolling, standing, type Hull, type Man, type Squad } from "./men";
-import { ahead, followPlan, known, type Battle } from "./squad";
+import { ahead, followPlan, known, newsOf, type Battle } from "./squad";
 
 type Tank = Squad & { hull: Hull };
 
@@ -45,7 +45,7 @@ function pushOn(b: Battle, s: Tank) {
   if (enemy && near(enemy) < FIRE.TANK_KEEPS_OFF * 2 && !storming) return;
   const friends = b.squads.some((o) => o.side === s.side && o.kind === "rifle" && standing(o) && gap(o, h) < FIRE.TANK_ESCORT && (o.z - h.z) * dir > -25);
   if (!friends && waited < FIRE.TANK_PATIENCE) return;
-  const at: Spot = enemy ? { x: enemy.seenX, z: enemy.seenZ } : { x: h.x * 0.9, z: Math.max(-200, Math.min(200, h.z + dir * 100)) }, d = gap(h, at);
+  const at: Spot = enemy ? { x: enemy.seenX, z: enemy.seenZ } : { x: h.x * (b.field.half ? 1 : 0.9), z: Math.max(50 - sizeOf(b.field).depth, Math.min(sizeOf(b.field).depth - 50, h.z + dir * 100)) }, d = gap(h, at);
   const room = enemy ? d - FIRE.TANK_KEEPS_OFF * 0.5 : d;
   if (room < 12) return;
   const c = nextCover(b.field, h, at, 12, enemy ? FIRE.TANK_KEEPS_OFF * 0.5 : 0), go = Math.min(room, 70);
@@ -75,7 +75,7 @@ function drive(b: Battle, s: Tank) {
   }
   h.breachAt = -1;
   // Under fire or near the enemy it keeps to walking pace, so the infantry can stay with it.
-  const slow = b.news[s.side].contact >= 0 || s.orders!.steps[s.step].do === "assault";
+  const slow = newsOf(b, s).contact >= 0 || s.orders!.steps[s.step].do === "assault";
   h.speed = Math.min(h.type.speed, slow ? FIRE.TANK_WITH_MEN : FIRE.TANK_WITH_MEN * 1.4);
   const go = Math.min(d, h.speed * b.dt);
   h.x += Math.sin(want) * go;

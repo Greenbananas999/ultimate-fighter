@@ -488,6 +488,10 @@ export const FIRE = {
   /** Half the width and depth of the fighting area. */
   HALF_WIDTH: 270,
   HALF_DEPTH: 250,
+  /** The same for a battalion, which attacks on a front of about half a mile. */
+  BIG_HALF_WIDTH: 480,
+  BIG_HALF_DEPTH: 430,
+  BIG_MAX_SECONDS: 3600,
   /** Attackers form up this far from the middle, defenders this far. */
   ATTACK_START: 205,
   DEFEND_START: 52,
@@ -667,6 +671,32 @@ export const FIRE = {
   COMPANY_EDGE: 1.2,
   /** Attackers who have lost this share of their men call the attack off. */
   ATTACK_CALLED_OFF: 0.36,
+  // ── The battalion ──
+  /** A battalion's attack is called off sooner than a single company's: its colonel has more to look after and sees less. */
+  BATTALION_CALLED_OFF: 0.33,
+  /** ...but while his reserve hasn't had this many seconds to change things he hangs on, up to the second share of losses. */
+  RESERVE_CHANCE: 330,
+  BATTALION_LIMIT: 0.45,
+  BATTALION_BREAKS: 0.62,
+  /** The colonel weighs up sending in his reserve this often, in seconds, and not before the second number. */
+  COLONEL_LOOKS: 20,
+  COLONEL_WAITS: 240,
+  /** He sends it when this many enemy squads have given way in front of one company, or when a company of his own has lost this share. */
+  RESERVE_BREAKTHROUGH: 3,
+  RESERVE_RESCUE: 0.2,
+  /** Shooting and breaking squads this far off concern a company; further away it is somebody else's fight. */
+  EARSHOT: 260,
+
+  // ── Artillery, called up by radio ──
+  /** Shells of one salvo land scattered this many metres round the aiming point. */
+  SHELL_SPREAD: 38,
+  /** Never called this close to our own men. */
+  SHELL_SAFETY: 95,
+  /** Before an attack the guns shell the enemy's hedge for this many seconds. */
+  BARRAGE_SECONDS: 250,
+  /** ...and the infantry sets off this long after the first shells, so it arrives as they lift. */
+  WAIT_FOR_GUNS: 120,
+
   /** Luck of the day: each company shoots and stands up to fire this much better or worse than usual. */
   DAY: 0.18,
 };

@@ -393,3 +393,6 @@ body.battle-mode::before { display: none; }
 .fs-fallingBack { border-color: var(--red); } .fs-fallingBack .reg-state { color: var(--red); }
 .fs-out { opacity: .4; }
 @media (max-width: 760px) { .fire-cards { grid-template-columns: 1fr; } }
+.co-head strong { letter-spacing: .06em; } .co-head .reg-state { color: #9fb8a6; }
+.co-squads { display: flex; flex-direction: column; gap: 3px; padding-left: 8px; } .co-squads[hidden] { display: none; }
+.plan-company { margin: 14px 0 4px; font-size: 13px; color: var(--side); letter-spacing: .06em; }

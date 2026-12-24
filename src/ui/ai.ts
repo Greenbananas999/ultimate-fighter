@@ -35,7 +35,7 @@ export const saveGeneral = (g: { id: string } & { [K in "habits" | "lessons" | "
 export const surveyMap = (request: string) => post<{ id: string; name: string; confidence: string }>("map", { request });
 
 /** Ask one AI general for his plan. `onText` gets everything he has written so far. Resolves with the full reply. */
-export async function askGeneral(brief: string, onText: (sofar: string) => void, signal: AbortSignal, who: "general" | "captain" = "general"): Promise<string> {
+export async function askGeneral(brief: string, onText: (sofar: string) => void, signal: AbortSignal, who: "general" | "captain" | "colonel" = "general"): Promise<string> {
   const r = await fetch(`/api/ai/${who}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brief }), signal });
   if (!r.ok || !r.body) throw new Error((await r.json().catch(() => null))?.error ?? `Server error ${r.status}`);
   const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();

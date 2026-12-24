@@ -7,7 +7,7 @@ const MODES = [
   { label: "Duel", sub: "1v1 · 1,000-run simulation", ready: true },
   { label: "Battle", sub: "army vs army · 3D field", ready: true },
   { label: "History Lab", sub: "16 real battles · train the generals", ready: true },
-  { label: "Firefight", sub: "WWII rifle companies · squad by squad", ready: true },
+  { label: "Firefight", sub: "WWII, from a platoon to a battalion", ready: true },
   { label: "Add a Warrior", sub: "AI scouts one from the web", ready: true },
   { label: "Archive", sub: "past results", ready: false },
 ];

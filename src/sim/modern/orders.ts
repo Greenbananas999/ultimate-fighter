@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { Company, UnitKind } from "../../data/companies";
 import { FIRE } from "../balance";
 import { toField } from "../plan";
+import { sizeOf, type FireField } from "./ground";
 
 export type Stance = "attack" | "defend";
 /** Who holds the ground: nobody (both companies attack), side 0 or side 1. */
@@ -31,6 +32,10 @@ const FOrderSchema = z.object({
   right: z.number(),
   forward: z.number(),
   why: text(200).optional().nullable().catch(null),
+  /** In a battalion: the number of the company carrying this out. */
+  company: z.number().int().optional(),
+  /** Kept back until the colonel sends it in. */
+  reserve: z.boolean().optional(),
   steps: z.array(FStepSchema).min(1),
 });
 const FPlanSchema = z.object({ name: text(50), idea: text(260), orders: z.array(FOrderSchema).min(1) });
@@ -40,7 +45,7 @@ export type FirePlan = z.infer<typeof FPlanSchema>;
 
 /** One squad's orders in field coordinates. */
 export interface SquadStep { when: FStep["when"]; value: number; do: FStep["do"]; x: number | null; z: number | null; note: string }
-export interface SquadOrders { x: number; z: number; lead: boolean; /** Which order in the plan this squad belongs to. */ group: number; steps: SquadStep[] }
+export interface SquadOrders { x: number; z: number; lead: boolean; /** Which order in the plan this squad belongs to. */ group: number; /** The company it is working with, or 0. */ company: number; reserve: boolean; steps: SquadStep[] }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -62,17 +67,17 @@ export function allFireOrders(plan: FirePlan, c: Company, stance: Stance): FOrde
   const given = new Set(plan.orders.flatMap((o) => o.units));
   const spare = commandable(c).map((_, i) => i + 1).filter((u) => !given.has(u));
   if (!spare.length) return plan.orders;
-  return [...plan.orders, { units: spare, right: 0, forward: stance === "defend" ? -130 : -210, why: "Something in hand for whatever goes wrong.", steps: [{ when: "start", do: "hold" }, { when: "we_waver", do: "assault", note: "the reserve goes in" }] }];
+  return [...plan.orders, { units: spare, right: 0, forward: (stance === "defend" ? -130 : -210) - (c.parts ? 130 : 0), why: "Something in hand for whatever goes wrong.", steps: [{ when: "start", do: "hold" }, { when: "we_waver", do: "assault", note: "the reserve goes in" }] }];
 }
 
 /** Metres of front a unit takes up, so squads in one order can stand side by side. */
 export const frontOf = (kind: UnitKind) => (kind === "rifle" ? 46 : kind === "tank" ? 34 : 26);
 
 /** Orders for every unit in the company (null for headquarters, who follow along). */
-export function compileFirePlan(plan: FirePlan, c: Company, side: 0 | 1, stance: Stance): (SquadOrders | null)[] {
+export function compileFirePlan(plan: FirePlan, c: Company, side: 0 | 1, stance: Stance, field: FireField): (SquadOrders | null)[] {
   const ids = commandable(c), out: (SquadOrders | null)[] = c.units.map(() => null);
   const front = stance === "defend" ? -FIRE.DEFEND_START + 4 : -FIRE.ATTACK_START + 40;
-  const maxR = FIRE.HALF_WIDTH - 25, maxF = FIRE.HALF_DEPTH - 10;
+  const size = sizeOf(field), maxR = size.width - 25, maxF = size.depth - 10;
   allFireOrders(plan, c, stance).forEach((o, group) => {
     const total = o.units.reduce((s, u) => s + frontOf(c.units[ids[u - 1]].kind), 0);
     let at = -total / 2;
@@ -81,7 +86,7 @@ export function compileFirePlan(plan: FirePlan, c: Company, side: 0 | 1, stance:
       at += w;
       const start = toField(side, clamp(o.right + off, -maxR, maxR), clamp(o.forward, -maxF, front));
       out[i] = {
-        ...start, lead: k === 0, group,
+        ...start, lead: k === 0, group, company: o.company ?? 0, reserve: !!o.reserve,
         steps: o.steps.map((s) => {
           const p = s.right == null && s.forward == null ? null : toField(side, clamp((s.right ?? o.right) + off, -maxR, maxR), clamp(s.forward ?? o.forward, -maxF, maxF));
           return { when: s.when, value: s.value ?? 60, do: s.do, x: p ? p.x : null, z: p ? p.z : null, note: s.note ?? "" };

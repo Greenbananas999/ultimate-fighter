@@ -74,6 +74,8 @@ export interface Squad {
   name: string;
   kind: UnitKind;
   platoon: number;
+  /** Which company of a battalion, from 1. 0 = the battalion's own, or there is only one company. */
+  company: number;
   men: Man[];
   start: number;
   hull: Hull | null;
@@ -130,7 +132,7 @@ export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], f
   return c.units.map((u, k) => {
     const o = orders[k];
     const squad = {
-      i: firstSquad + k, side, name: u.name, kind: u.kind, platoon: u.platoon, men: [], start: 0, hull: null, tube: null, state: "holding", nerve: 0, nerveCap: 0, orders: o,
+      i: firstSquad + k, side, name: u.name, kind: u.kind, platoon: u.platoon, company: u.company ?? 0, men: [], start: 0, hull: null, tube: null, state: "holding", nerve: 0, nerveCap: 0, orders: o,
       step: 0, stepAt: 0, arrived: false, goal: { x: o?.x ?? 0, z: o?.z ?? 0 }, placed: "", covered: false, dugIn: false, target: -1, retarget: 0, bound: 0, boundAt: 0, pinnedNow: false, underFire: -99,
       waiting: -1, rush: false, leg: null, heldFire: false, alertAt: 0, rallyAt: 0, breaks: 0, gunnerDownAt: -1, day, seenAt: -999, seenX: 0, seenZ: 0, ok: [], x: 0, z: 0, pin: 0, spread: 0,
     } as Squad;

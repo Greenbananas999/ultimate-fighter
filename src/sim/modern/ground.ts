@@ -8,7 +8,8 @@ import { between, makeRng } from "../rng";
 
 export type LineStyle = "hedge" | "wall" | "ditch";
 export interface CoverLine { style: LineStyle; ax: number; az: number; bx: number; bz: number }
-export interface FireField { name: string; /** Woods and hills, in the same form as the older battlefields. */ base: Field; lines: CoverLine[] }
+export interface FireField { name: string; /** Woods and hills, in the same form as the older battlefields. */ base: Field; lines: CoverLine[]; /** Half its width and depth. Left out = the size for a single company. */ half?: { width: number; depth: number } }
+export const sizeOf = (f: FireField) => f.half ?? { width: FIRE.HALF_WIDTH, depth: FIRE.HALF_DEPTH };
 
 export interface Spot { x: number; z: number }
 const PLACES = ["Le Mesnil", "La Haye", "Les Forges", "Saint-Clair", "Le Carillon", "La Ferme Blanche"];
@@ -20,15 +21,17 @@ function withGate(l: CoverLine, at: number, width: number): CoverLine[] {
   return [{ ...l, bx: p(a).x, bz: p(a).z }, { ...l, ax: p(b).x, az: p(b).z }];
 }
 
-export function makeBocage(seed: number): FireField {
+/** `big` = room for two battalions. */
+export function makeBocage(seed: number, big = false): FireField {
   const rng = makeRng(seed ^ 0x2f6e2b1);
   const lines: CoverLine[] = [];
   const style = (): LineStyle => (rng() < 0.76 ? "hedge" : rng() < 0.6 ? "wall" : "ditch");
   // Rows run from left to right, parallel to the front. Each bends a little at every corner.
-  const rows = [-215, -130, -48, 48, 130, 215].map((z) => {
+  const half = big ? { width: FIRE.BIG_HALF_WIDTH, depth: FIRE.BIG_HALF_DEPTH } : undefined, side = big ? FIRE.BIG_HALF_WIDTH + 60 : 330;
+  const rows = [...(big ? [-390, -303] : []), -215, -130, -48, 48, 130, 215, ...(big ? [303, 390] : [])].map((z) => {
     const row: Spot[] = [];
-    for (let x = -330; x <= 330; x += between(rng, 85, 125)) row.push({ x, z: z + between(rng, -9, 9) });
-    row.push({ x: 335, z: z + between(rng, -9, 9) });
+    for (let x = -side; x <= side; x += between(rng, 85, 125)) row.push({ x, z: z + between(rng, -9, 9) });
+    row.push({ x: side + 5, z: z + between(rng, -9, 9) });
     return row;
   });
   const zOn = (row: Spot[], x: number) => {
@@ -42,15 +45,16 @@ export function makeBocage(seed: number): FireField {
     }
   // Side hedges join one row to the next and hide anyone moving up beside them.
   for (let r = 1; r < rows.length; r++)
-    for (let x = -260 + between(rng, 0, 60); x < 300; x += between(rng, 95, 150)) {
+    for (let x = 70 - side + between(rng, 0, 60); x < side - 30; x += between(rng, 95, 150)) {
       if (rng() < 0.1) continue;
       const l = { style: rng() < 0.88 ? ("hedge" as const) : ("wall" as const), ax: x, az: zOn(rows[r - 1], x), bx: x + between(rng, -8, 8), bz: 0 };
       l.bz = zOn(rows[r], l.bx);
       lines.push(...(rng() < 0.45 ? withGate(l, between(rng, 0.3, 0.7), 5) : [l]));
     }
   const place = PLACES[Math.floor(rng() * PLACES.length)];
-  const features: Field["features"] = rng() < 0.6 ? [{ kind: "wood", name: "the orchard", x: between(rng, -190, 190), z: between(rng, -15, 15), r: between(rng, 24, 38) }] : [];
-  return { name: `Hedgerows near ${place}`, base: { name: place, features }, lines };
+  const reach = big ? 380 : 190;
+  const features: Field["features"] = rng() < 0.6 ? [{ kind: "wood", name: "the orchard", x: between(rng, -reach, reach), z: between(rng, -15, 15), r: between(rng, 24, 38) }] : [];
+  return { name: `Hedgerows near ${place}`, base: { name: place, features }, lines, ...(half && { half }) };
 }
 
 /** Where along a→b does it cross this line? Returns the share of the way, or -1. */

@@ -7,9 +7,9 @@ import { anyWithin, gap, inFight, read, rolling, within, type Man, type Squad } 
 
 /** One trigger pull (or grenade), for the 3D view. */
 export interface Shot { t: number; from: number; x: number; z: number; /** Rounds in the burst; 0 = something that explodes, see `what`. */ rounds: number; hit: boolean; what?: Bang }
-export type Bang = "grenade" | "mortar" | "shell" | "piercing" | "rocket";
+export type Bang = "grenade" | "mortar" | "shell" | "piercing" | "rocket" | "howitzer";
 /** A mortar bomb on its way down. */
-export interface Bomb { lands: number; x: number; z: number; by: Man; blast: number }
+export interface Bomb { lands: number; x: number; z: number; by: Man; blast: number; what?: Bang }
 
 export interface Fight {
   field: FireField;

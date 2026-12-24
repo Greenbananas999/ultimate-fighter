@@ -5,7 +5,9 @@
 import { strength, type Company } from "../../data/companies";
 import { SIDE_COLORS } from "../../render/battleScene";
 import { readPlan, readThoughts } from "../../sim/brief";
-import { builtInFirePlan, captainThoughts } from "../../sim/modern/captain";
+import { battalionPlan, parseBattalionPlan } from "../../sim/modern/battalion";
+import { captainThoughts } from "../../sim/modern/captain";
+import { standardPlan } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
 import { parseFirePlan, stanceOf, type FirePlan, type Holder } from "../../sim/modern/orders";
 import { aiEnabled, askGeneral } from "../ai";
@@ -26,7 +28,7 @@ export function briefCaptains(root: HTMLElement, companies: [Company, Company], 
   const posts = ([0, 1] as const).map((s) => new Post(companies, s, field, holder));
   root.replaceChildren(el("section", { class: "council" }, back, el("h1", {}, "WAR COUNCIL"),
     el("p", { class: "meta" }, `THE GROUND: ${field.name.toUpperCase()} · ${holder === "nobody" ? "BOTH SIDES ATTACK" : `${companies[holder].captain.name.toUpperCase()} IS DUG IN`}`),
-    el("div", { class: "council-row" }, posts[0].box, el("div", { class: "council-map" }, fireMap(fieldOnMap(field)), el("div", { class: "council-sweep" })), posts[1].box), headline, skip, ready));
+    el("div", { class: "council-row" }, posts[0].box, el("div", { class: "council-map" }, fireMap(field, fieldOnMap(field)), el("div", { class: "council-sweep" })), posts[1].box), headline, skip, ready));
 
   let over = false, beat = 0;
   const finish = () => {
@@ -86,8 +88,8 @@ class Post {
       const reply = await askGeneral(captainBrief(this.companies, this.side, this.field, this.holder), (sofar) => {
         this.real = readThoughts(sofar);
         if (sofar.includes("```")) this.status.textContent = "WRITING THE ORDERS…";
-      }, signal, "captain");
-      const { plan, problem } = parseFirePlan(readPlan(reply), this.me);
+      }, signal, this.me.parts ? "colonel" : "captain");
+      const raw = readPlan(reply), big = this.me.parts ? parseBattalionPlan(raw, this.me) : null, { plan, problem } = big ? { plan: big.plan && battalionPlan(this.me, this.side, stanceOf(this.side, this.holder), this.field, big.plan), problem: big.problem } : parseFirePlan(raw, this.me);
       if (!plan) throw new Error(`the plan couldn't be read (${problem})`);
       this.made = plan;
       this.settle();
@@ -112,7 +114,7 @@ class Post {
     while (this.list.children.length > KEEP) this.list.firstElementChild!.remove();
   }
   seal() {
-    const plan = this.made ?? builtInFirePlan(this.me, this.side, stanceOf(this.side, this.holder), this.field), ai = !!this.made;
+    const plan = this.made ?? standardPlan(this.me, this.side, this.holder, this.field), ai = !!this.made;
     this.status.classList.remove("bad");
     this.status.textContent = `✔ ${plan.name.toUpperCase()}${ai ? "" : " (BUILT-IN PLAN)"}${this.trouble ? ` · ${this.trouble}` : ""}`;
     this.box.classList.add("sealed");

@@ -3,7 +3,7 @@ import { FIRE } from "../balance";
 import { sight, type Spot } from "./ground";
 import { gap, inFight, nose, read, rolling, standing, type Hull, type Man, type Squad } from "./men";
 import { scare, type Bang } from "./shooting";
-import { giveUp, known, type Battle } from "./squad";
+import { gaveWay, giveUp, known, type Battle } from "./squad";
 
 /** A burst at x,z. It doesn't care whose men are there. `from` = where a flat-flying shell came from; bombs drop from above. */
 export function burst(b: Battle, by: Man, x: number, z: number, blast: number, what: Bang, from?: Spot) {
@@ -50,7 +50,7 @@ export function workMortar(b: Battle, s: Squad) {
   b.bombs.push({ lands: b.t + FIRE.MORTAR_FLIGHT, x: best.e.seenX + Math.sin(angle) * off, z: best.e.seenZ + Math.cos(angle) * off, by: gunner, blast: tube.type.blast });
 }
 export function landBombs(b: Battle) {
-  for (const m of b.bombs.filter((x) => x.lands <= b.t)) burst(b, m.by, m.x, m.z, m.blast, "mortar");
+  for (const m of b.bombs.filter((x) => x.lands <= b.t)) burst(b, m.by, m.x, m.z, m.blast, m.what ?? "mortar");
   b.bombs = b.bombs.filter((x) => x.lands > b.t);
 }
 
@@ -77,7 +77,7 @@ function knockOut(b: Battle, s: Squad & { hull: Hull }, by: Man) {
   s.men.forEach((m, k) => ([m.x, m.z] = [h.x + (k % 2 ? 2.4 : -2.4), h.z + (k - 2) * 1.3]));
   for (const m of [...s.ok]) if (b.rng() < FIRE.CREW_HIT * (h.burning ? 1.3 : 0.85)) b.onHit(m, by);
   giveUp(b, s, `The crew of the ${h.type.name} bail out.`);
-  b.news[s.side].broke++;
+  gaveWay(b, s);
 }
 
 /** Bazookas and Panzerfausts: fire at any tank in reach, and creep up on one that has been left alone. */
