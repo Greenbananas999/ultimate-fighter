@@ -75,11 +75,12 @@ export function renderFireView(root: HTMLElement, companies: [Company, Company],
   }));
   const cards = result.squads.map((s, i) => {
     const nerve = el("div", { class: "fill" }), men = el("span", { class: "reg-men" }), state = el("span", { class: "reg-state" });
-    const card = el("div", { class: "reg-card", title: "Click to follow this squad" }, el("div", { class: "reg-top" }, el("strong", {}, s.name.replace(/, [^,]+ Company$/, "").replace(/^(.+ Squad), (.+ Platoon)$/, "$2, $1")), state), el("div", { class: "bar thin" }, nerve), men);
+    const card = el("div", { class: "reg-card", title: "Click to follow this squad" }, el("div", { class: "reg-top" }, el("strong", {}, s.name.replace(/, [^,]+ Company$/, "").replace(/^(.+ Squad), (.+ Platoon)$/, "$2, $1").replace(" Platoon,", " Plt,")), state), el("div", { class: "bar thin" }, nerve), men);
     card.addEventListener("click", () => scene.watch(i));
     card.addEventListener("mouseenter", () => scene.setHighlight(i));
     card.addEventListener("mouseleave", () => scene.setHighlight(-1));
-    if (s.kind === "tank") card.style.order = "-1"; // tanks at the top of the list
+    if (s.kind === "tank") card.style.order = "-1"; // tanks at the top of the list, trucks at the bottom
+    if (s.kind === "carrier") card.style.order = "1";
     (groups.get(`${s.side}${s.company}`) ?? panels[s.side]).append(card);
     return { card, nerve, men, state };
   });

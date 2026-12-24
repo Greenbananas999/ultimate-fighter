@@ -1,8 +1,8 @@
 /** 3D firefight. Replays a FireResult man by man and never changes the outcome. */
 import * as THREE from "three";
-import type { Company } from "../../data/companies";
+import type { Company, UnitKind } from "../../data/companies";
 import { FIRE } from "../../sim/balance";
-import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult } from "../../sim/modern/firefight";
+import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult, type TankInfo } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
 import type { SquadState } from "../../sim/modern/men";
 import type { Shot } from "../../sim/modern/shooting";
@@ -21,7 +21,11 @@ const MUZZLE: Record<string, number> = { run: 1.1, stand: 1.2, kneel: 1.13, pron
 /** Men are drawn this much bigger than life, so they can be told apart from the air. */
 const SCALE = 1.2;
 /** Closer than this a battalion shows its squads' labels, further away its companies'. */
-const TAGS_SPLIT = 300;
+const TAGS_SPLIT = 300, TAGS_RIDES = 90;
+
+/** Short labels for the kinds of squad that have no number. */
+const TAGS: Partial<Record<UnitKind, string>> = { tank: "TANK", car: "CAR", mortar: "MORT", mg: "MG", gun: "AT", engineer: "ENG", scout: "SCOUT", sniper: "SNIPE" };
+const RIDES: Partial<Record<TankInfo["model"], string>> = { m3: "HT", sdkfz251: "HT", "sdkfz251-9": "HT 75", gmc: "TRUCK", opel: "TRUCK", jeep: "JEEP", kubelwagen: "CAR" };
 
 export interface SquadFrame { ok: number; nerve: number; state: SquadState; pin: number; x: number; z: number }
 
@@ -102,8 +106,9 @@ export class FirefightScene {
     const c = new THREE.Color();
     result.men.forEach((m, i) => this.discs.setColorAt(i, c.set(SIDE_COLORS[m.side])));
     this.discs.frustumCulled = false;
-    this.tags = result.squads.map((s) => {
-      const t = tag(s.kind === "tank" ? "TANK" : s.kind === "mortar" ? "MORT" : s.kind === "mg" ? "MG" : s.kind === "hq" ? (s.platoon ? `${s.platoon} HQ` : "CO") : `${s.platoon}-${s.name.match(/\d+/)?.[0] ?? ""}`, SIDE_COLORS[s.side], s.kind === "hq");
+    const rides = new Map(result.tanks.map((t) => [t.squad, RIDES[t.model]]));
+    this.tags = result.squads.map((s, i) => {
+      const t = tag((s.kind === "gun" ? null : rides.get(i)) ?? TAGS[s.kind] ?? (s.kind === "hq" ? (s.platoon ? `${s.platoon} HQ` : "CO") : `${s.platoon}-${s.name.match(/\d+/)?.[0] ?? ""}`), SIDE_COLORS[s.side], s.kind === "hq" || s.kind === "carrier");
       this.scene.add(t);
       return t;
     });
@@ -119,6 +124,8 @@ export class FirefightScene {
     this.fell = new Float32Array(result.men.length).fill(-1);
     this.bigGun = this.firstGunners();
     this.rig.place(new THREE.Vector3(0, 0, this.big ? -60 : -40), this.big ? 430 : 230, this.big ? 0.92 : 1.02, -2.75);
+    // From the middle of a battalion field both sides are out of sight, so start above one of the companies.
+    if (this.big) this.watchCompany(0, 2);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(box);
     this.resize();
@@ -304,7 +311,8 @@ export class FirefightScene {
 
   /** Earth and smoke, bigger for bigger things. Shells and rockets also flash at the gun and leave a streak. */
   private explode(s: Shot, snap: Float32Array, y: number) {
-    const fx = this.particles, size = s.what === "mortar" ? 1.7 : s.what === "howitzer" ? 2.6 : s.what === "shell" ? 2 : s.what === "piercing" || s.what === "rocket" ? 0.8 : 1;
+    const fx = this.particles, size = s.what === "mortar" ? 1.7 : s.what === "howitzer" ? 2.6 : s.what === "shell" ? 2 : s.what === "charge" ? 3 : s.what === "piercing" || s.what === "rocket" ? 0.8 : 1;
+    if (s.what === "flame") return this.flame(s, snap, y);
     if (s.what === "shell" || s.what === "piercing" || s.what === "rocket") {
       const o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1], d = Math.hypot(s.x - x, s.z - z) || 1, dx = (s.x - x) / d, dz = (s.z - z) / d, gun = s.what !== "rocket", from = new THREE.Vector3(x + dx * (gun ? 2.6 : 1), groundHeight(x, z) + (gun ? 2.4 : 1.5), z + dz * (gun ? 2.6 : 1));
       this.tracers.fire(from, new THREE.Vector3(s.x, y + 1, s.z), s.t - 0.05, this.result.men[s.from].side === 1);
@@ -318,6 +326,15 @@ export class FirefightScene {
     // Far-off shells don't shake the ground here.
     const off = Math.hypot(this.camera.position.x - s.x, this.camera.position.z - s.z);
     this.rig.addShake(0.12 * size * Math.max(0, 1 - off / 260));
+  }
+  /** A jet of burning fuel from the man to the target, then black smoke. */
+  private flame(s: Shot, snap: Float32Array, y: number) {
+    const fx = this.particles, o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1], from = groundHeight(x, z) + 1.3;
+    for (let n = 0; n < 34; n++) {
+      const f = 0.1 + this.rand() * 0.9, w = f * 2.2;
+      fx.spawn(x + (s.x - x) * f + (this.rand() - 0.5) * w, from + (y + 0.6 - from) * f + this.rand() * w * 0.5, z + (s.z - z) * f + (this.rand() - 0.5) * w, (s.x - x) * 0.25, 0.8 + this.rand() * 1.5, (s.z - z) * 0.25, 0.5 + this.rand() * 0.7, 0.8 + f, 2.2 + f, 1, 0.5 + this.rand() * 0.25, 0.12, 0.85);
+    }
+    for (let n = 0; n < 10; n++) fx.spawn(s.x + (this.rand() - 0.5) * 3, y + 1, s.z + (this.rand() - 0.5) * 3, 0.5, 2 + this.rand() * 2, 0.3, 3.5 + this.rand() * 2, 1.4, 5, 0.1, 0.1, 0.1, 0.5);
   }
   /** Earth thrown about where a tank bursts through a hedge. */
   private debris(x: number, z: number) {
@@ -335,6 +352,8 @@ export class FirefightScene {
       const d = this.camera.position.distanceTo(t.position), k = d * 0.034 * (i === this.focus || i === this.highlight ? 1.3 : 1);
       t.scale.set(k * 2, k, 1);
       if (this.big && d > TAGS_SPLIT && i !== this.focus && i !== this.highlight) t.visible = false;
+      // Trucks and half-tracks only get a label up close: from further off it is the men who matter.
+      if (this.result.squads[i].kind === "carrier" && d > TAGS_RIDES && i !== this.focus && i !== this.highlight) t.visible = false;
       (t.material as THREE.SpriteMaterial).opacity = f.state === "fallingBack" || f.state === "rallying" ? 0.45 : 0.95;
     });
   }

@@ -177,10 +177,10 @@ export const strength = (c: Company) => c.units.reduce((s, u) => s + menIn(c, u.
 /** Leave behind the half-tracks and trucks of units that aren't coming. */
 const withRides = (units: Company["units"]) => units.filter((u) => u.kind !== "carrier" || units.some((o) => o.name === u.carries && o.company === u.company));
 
-/** How much heavy help a company gets: nothing, its mortars, or mortars, anti-tank guns and tanks. */
+/** How much heavy help a company gets: nothing, its mortars, or mortars, anti-tank guns, armoured cars and tanks. */
 export type Support = "none" | "mortars" | "tanks";
 export function withSupport(c: Company, support: Support): Company {
-  return { ...c, artillery: support === "none" ? undefined : c.artillery, units: withRides(c.units.filter((u) => (u.kind === "mortar" ? support !== "none" : u.kind === "tank" || u.kind === "gun" ? support === "tanks" : true))) };
+  return { ...c, artillery: support === "none" ? undefined : c.artillery, units: withRides(c.units.filter((u) => (u.kind === "mortar" ? support !== "none" : u.kind === "tank" || u.kind === "gun" || u.kind === "car" ? support === "tanks" : true))) };
 }
 
 /** The same company cut down to its first platoon with one machine gun team, one mortar and one tank, for a smaller fight. */

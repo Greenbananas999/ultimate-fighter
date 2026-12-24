@@ -1,4 +1,4 @@
-import { justOnePlatoon, menIn, strength, withSupport, type Company, type Support } from "../../data/companies";
+import { justOnePlatoon, menIn, onWheels, strength, withSupport, type Company, type Support, type UnitKind } from "../../data/companies";
 import type { Modern } from "../../data/companyLoader";
 import type { Holder } from "../../sim/modern/orders";
 import { el } from "../dom";
@@ -13,24 +13,28 @@ export const sides = (p: FirePick): [Company, Company] => [p.a, p.b].map((c, s) 
 
 /** A battalion fight takes several seconds to work out, so its odds come from fewer of them. */
 const runsFor = (p: FirePick) => (p.size === "battalion" ? 24 : 60);
-const HELP: [Support, string][] = [["none", "NONE"], ["mortars", "MORTARS"], ["tanks", "MORTARS AND TANKS"]];
+const HELP: [Support, string][] = [["none", "NONE"], ["mortars", "MORTARS"], ["tanks", "MORTARS, GUNS AND TANKS"]];
+
+const SPECIAL: [UnitKind, string, string][] = [["engineer", "engineer squad", "engineer squads"], ["scout", "scout section", "scout sections"], ["sniper", "sniper team", "sniper teams"], ["gun", "anti-tank gun crew", "anti-tank gun crews"]];
 
 function companyCard(shown: Company) {
   const c = shown, guns = new Map<string, number>();
-  for (const u of shown.units) if (u.kind !== "tank") for (const m of c.squads[u.squad]) guns.set(c.guns[m.gun].name, (guns.get(c.guns[m.gun].name) ?? 0) + m.count);
+  for (const u of shown.units) if (!onWheels(u.kind)) for (const m of c.squads[u.squad]) guns.set(c.guns[m.gun].name, (guns.get(c.guns[m.gun].name) ?? 0) + m.count);
   for (const u of shown.units) {
-    const heavy = u.kind === "mortar" ? c.mortars[u.weapon!].name : u.kind === "tank" ? c.vehicles[u.weapon!].name : null, r = u.rockets;
+    const heavy = u.kind === "mortar" ? c.mortars[u.weapon!].name : u.kind === "gun" ? c.fieldGuns[u.weapon!].name : onWheels(u.kind) ? c.vehicles[u.weapon!].name : null, r = u.rockets;
     if (heavy) guns.set(heavy, (guns.get(heavy) ?? 0) + 1);
     if (r) guns.set(c.rockets[r.type].name, (guns.get(c.rockets[r.type].name) ?? 0) + r.men * (r.each > 2 ? 1 : r.each));
   }
-  const rifles = shown.units.filter((u) => u.kind === "rifle"), mgs = shown.units.filter((u) => u.kind === "mg");
+  const rifles = shown.units.filter((u) => u.kind === "rifle"), mgs = shown.units.filter((u) => u.kind === "mg"), special = SPECIAL.flatMap(([kind, one, more]) => {
+    const n = shown.units.filter((u) => u.kind === kind).length;
+    return n ? [`${n} ${n > 1 ? more : one}`] : [];
+  });
   return el("div", { class: "card" },
     el("header", {}, el("h3", {}, shown.name), el("span", { class: `badge conf-${c.confidence}` }, `CONF: ${c.confidence.toUpperCase()}`)),
     el("p", { class: "meta" }, `${c.captain.name} · ${c.era}`),
     el("p", { class: "blurb" }, c.blurb),
-    el("p", { class: "blurb" }, `${strength(shown)} men: ${shown.parts ? `${shown.parts.length} rifle companies with ` : ""}${rifles.length} rifle squads of ${menIn(c, rifles[0].squad)}, ${mgs.length} machine gun team${mgs.length === 1 ? "" : "s"}, and headquarters.`),
+    el("p", { class: "blurb" }, `${strength(shown)} men: ${shown.parts ? `${shown.parts.length} rifle companies with ` : ""}${rifles.length} rifle squads of ${menIn(c, rifles[0].squad)}, ${mgs.length} machine gun team${mgs.length === 1 ? "" : "s"}, ${special.length ? `${special.join(", ")}, ` : ""}and headquarters.`),
     shown.parts ? el("p", { class: "blurb" }, shown.parts.map((p) => `${p.letter} Company: ${p.captain.name}`).join(" · "), shown.artillery ? `. On the radio: ${shown.artillery.guns} ${shown.artillery.name}.` : "") : null,
-    el("p", { class: "blurb" }),
     el("p", { class: "blurb" }, `Training ${c.stats.training} · nerve ${c.stats.nerve} · fieldcraft ${c.stats.fieldcraft}`),
     el("p", { class: "weapons" }, [...guns].map(([g, n]) => `${n} ${g}`).join(" · ")),
     el("p", { class: "blurb" }, c.notes));
@@ -70,7 +74,7 @@ export function renderFireSelect(root: HTMLElement, { companies, battalions }: M
   const options = [
     row<Company>("BLUE:", [], () => pick.a, () => {}), // both filled in by refresh()
     row<Company>("RED:", [], () => pick.b, () => {}),
-    row<FirePick["size"]>("SIZE:", [...(battalions.length ? [["battalion", "BATTALION (450 TO 600 A SIDE)"] as [FirePick["size"], string]] : []), ["company", "FULL COMPANY (110 TO 165 MEN)"], ["platoon", "ONE PLATOON (40 TO 65)"]], () => pick.size, (s) => (pick.size = s)),
+    row<FirePick["size"]>("SIZE:", [...(battalions.length ? [["battalion", "BATTALION (490 TO 725 A SIDE)"] as [FirePick["size"], string]] : []), ["company", "FULL COMPANY (125 TO 200 MEN)"], ["platoon", "ONE PLATOON (40 TO 65)"]], () => pick.size, (s) => (pick.size = s)),
     row<Support>("BLUE'S HEAVY WEAPONS:", HELP, () => pick.support[0], (h) => (pick.support[0] = h)),
     row<Support>("RED'S HEAVY WEAPONS:", HELP, () => pick.support[1], (h) => (pick.support[1] = h)),
     row<Holder>("WHO HOLDS THE HEDGEROW:", [["nobody", "NOBODY, BOTH ATTACK"], [0, "BLUE IS DUG IN"], [1, "RED IS DUG IN"]], () => pick.holder, (h) => (pick.holder = h)),

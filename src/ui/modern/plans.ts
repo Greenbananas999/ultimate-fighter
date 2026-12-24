@@ -84,7 +84,10 @@ function groupName(names: string[]): string {
   names = names.map((n) => n.replace(/, [^,]+ Company$/, ""));
   if (names.length > 3) {
     const kinds = new Map<string, number>();
-    for (const n of names) kinds.set(n.replace(/^\d+\w+ /, ""), (kinds.get(n.replace(/^\d+\w+ /, "")) ?? 0) + 1);
+    for (const n of names) {
+      const kind = n.replace(/^\d+\w+ /, "").replace(/, \d+\w+ Platoon$/, "");
+      kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+    }
     return [...kinds].map(([kind, n]) => `${n} × ${kind}`).join(", ");
   }
   const platoons = new Set(names.map((n) => n.split(", ")[1]));
