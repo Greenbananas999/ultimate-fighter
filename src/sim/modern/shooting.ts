@@ -3,7 +3,7 @@ import type { Company } from "../../data/companies";
 import { FIRE } from "../balance";
 import type { Rng } from "../rng";
 import { sight, type FireField } from "./ground";
-import { gap, inFight, read, rolling, type Man, type Squad } from "./men";
+import { anyWithin, gap, inFight, read, rolling, within, type Man, type Squad } from "./men";
 
 /** One trigger pull (or grenade), for the 3D view. */
 export interface Shot { t: number; from: number; x: number; z: number; /** Rounds in the burst; 0 = something that explodes, see `what`. */ rounds: number; hit: boolean; what?: Bang }
@@ -34,13 +34,14 @@ export function lookAround(f: Fight) {
     if (eyes.pin > FIRE.PIN_STOPS) continue;
     const eye = (0.6 + f.companies[s.side].stats.fieldcraft / 125) * (s.hull ? FIRE.TANK_BLIND : 1);
     for (const e of f.squads) {
-      if (e.side === s.side || !inFight(e) || gap(s, e) > 520) continue;
+      if (e.side === s.side || !inFight(e) || !within(s, e, 520)) continue;
       const hide = 1.4 - f.companies[e.side].stats.fieldcraft / 125;
       let seen = 0;
       for (const m of e.ok) {
-        const d = gap(eyes, m), base = read(FIRE.SPOT, d) * FIRE.SPOT_STANCE[m.pose] * eye * hide;
-        const firing = f.t - m.lastShot < 3;
-        if (f.rng() > base * (firing ? FIRE.SPOT_FIRING : 1)) continue;
+        const firing = f.t - m.lastShot < 3, roll = f.rng();
+        const odds = FIRE.SPOT_STANCE[m.pose] * eye * hide * (firing ? FIRE.SPOT_FIRING : 1);
+        // Most looks fail even at point-blank odds, so rule those out before measuring anything.
+        if (roll > FIRE.SPOT[0][1] * odds || roll > read(FIRE.SPOT, Math.sqrt((eyes.x - m.x) ** 2 + (eyes.z - m.z) ** 2)) * odds) continue;
         const v = sight(f.field, eyes.x, eyes.z, m.x, m.z);
         if (!v.clear || (v.cover && !firing && f.rng() > FIRE.SPOT_COVER)) continue;
         m.spotted = f.t + FIRE.SPOT_SECONDS;
@@ -67,7 +68,7 @@ export function pickTarget(f: Fight, s: Squad) {
     if (e.state === "fallingBack") cost *= 1.8;
     if (!sight(f.field, s.x, s.z, e.seenX, e.seenZ).clear) cost += 250;
     // Squads near each other gang up on one target: that is what pins it.
-    if (f.squads.some((o) => o !== s && o.side === s.side && o.target === e.i && gap(o, s) < 130)) cost *= FIRE.GANG_UP;
+    if (f.squads.some((o) => o !== s && o.side === s.side && o.target === e.i && within(o, s, 130))) cost *= FIRE.GANG_UP;
     if (cost < best) [best, s.target] = [cost, e.i];
   }
 }
@@ -127,10 +128,10 @@ export function scare(f: Fight, e: Squad, x: number, z: number, amount: number, 
 export function throwGrenade(f: Fight, m: Man) {
   const e = f.squads[m.squad.target];
   if (!e || m.grenades < 1 || m.throwIn > 0 || m.pin > 0.6 || m.climb > 0 || f.t - e.seenAt > FIRE.REMEMBER_SECONDS) return;
-  const near = e.ok.filter((x) => gap(m, x) < FIRE.GRENADE_RANGE && gap(m, x) > 6);
+  const near = e.ok.filter((x) => within(m, x, FIRE.GRENADE_RANGE) && !within(m, x, 6));
   if (!near.length || f.rng() > 0.05) return;
   const mark = near[Math.floor(f.rng() * near.length)];
-  if (m.squad.ok.some((x) => gap(x, mark) < 7)) return; // too close to our own men
+  if (anyWithin(m.squad, mark, 7)) return; // too close to our own men
   m.grenades--;
   m.throwIn = FIRE.GRENADE_SECONDS;
   const x = mark.x + (f.rng() - 0.5) * 9, z = mark.z + (f.rng() - 0.5) * 9;

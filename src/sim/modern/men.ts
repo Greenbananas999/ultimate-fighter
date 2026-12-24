@@ -121,6 +121,8 @@ export interface Squad {
   x: number;
   z: number;
   pin: number;
+  /** How far the furthest man is from the middle. */
+  spread: number;
 }
 
 export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], firstMan: number, firstSquad: number, day: number): Squad[] {
@@ -130,7 +132,7 @@ export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], f
     const squad = {
       i: firstSquad + k, side, name: u.name, kind: u.kind, platoon: u.platoon, men: [], start: 0, hull: null, tube: null, state: "holding", nerve: 0, nerveCap: 0, orders: o,
       step: 0, stepAt: 0, arrived: false, goal: { x: o?.x ?? 0, z: o?.z ?? 0 }, placed: "", covered: false, dugIn: false, target: -1, retarget: 0, bound: 0, boundAt: 0, pinnedNow: false, underFire: -99,
-      waiting: -1, rush: false, leg: null, heldFire: false, alertAt: 0, rallyAt: 0, breaks: 0, gunnerDownAt: -1, day, seenAt: -999, seenX: 0, seenZ: 0, ok: [], x: 0, z: 0, pin: 0,
+      waiting: -1, rush: false, leg: null, heldFire: false, alertAt: 0, rallyAt: 0, breaks: 0, gunnerDownAt: -1, day, seenAt: -999, seenX: 0, seenZ: 0, ok: [], x: 0, z: 0, pin: 0, spread: 0,
     } as Squad;
     for (const m of c.squads[u.squad])
       for (let n = 0; n < m.count; n++)
@@ -161,6 +163,9 @@ export function refresh(s: Squad) {
   s.x = x / n;
   s.z = z / n;
   s.pin = pin / n;
+  let far = 0;
+  for (const m of s.ok) far = Math.max(far, (m.x - s.x) ** 2 + (m.z - s.z) ** 2);
+  s.spread = Math.sqrt(far);
 }
 
 export const inFight = (s: Squad) => s.state !== "out" && s.ok.length > 0;
@@ -170,12 +175,20 @@ export const nose = (h: Hull): Spot => ({ x: h.x + Math.sin(h.yaw) * 1.9, z: h.z
 /** Still driving and fighting. */
 export const rolling = (s: Squad): s is Squad & { hull: Hull } => !!s.hull && !s.hull.dead;
 export const gap = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
+/** Is a less than r metres from b? Same answer as `gap(a, b) < r`, but much quicker, so big fights use it. */
+export const within = (a: Spot, b: Spot, r: number) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < r * r;
+/** Squads' middles are only brought up to date once a step, and a tank's crew sit a little ahead of theirs. */
+export const LAG = 4;
+/** Is any man of this squad that close? Looks at each man only when the squad as a whole is near enough. */
+export const anyWithin = (s: Squad, b: Spot, r: number) => within(s, b, r + s.spread + LAG) && s.ok.some((m) => within(m, b, r));
 
 /** Read a number off a [distance, value] table, blending in between. */
 export function read(table: [number, number][], d: number): number {
   for (let i = 1; i < table.length; i++) {
-    const [d0, v0] = table[i - 1], [d1, v1] = table[i];
-    if (d <= d1) return v0 + ((v1 - v0) * (d - d0)) / (d1 - d0);
+    const p = table[i];
+    if (d > p[0]) continue;
+    const o = table[i - 1];
+    return o[1] + ((p[1] - o[1]) * (d - o[0])) / (p[0] - o[0]);
   }
   return table[table.length - 1][1];
 }

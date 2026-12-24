@@ -7,7 +7,7 @@ import { FIRE } from "../balance";
 import { between, makeRng } from "../rng";
 import { builtInFirePlan } from "./captain";
 import { makeBocage, takeCover, type FireField } from "./ground";
-import { gap, inFight, muster, passTheGun, refresh, rolling, standing, type Life, type Man, type Pose, type Side, type Squad, type SquadState } from "./men";
+import { inFight, LAG, muster, passTheGun, refresh, rolling, standing, type Life, type Man, type Pose, type Side, type Squad, type SquadState, within } from "./men";
 import { compileFirePlan, stanceOf, type FirePlan, type Holder } from "./orders";
 import { lookAround, pickTarget, shoot, throwGrenade, type Shot } from "./shooting";
 import { huntTanks, landBombs, workMortar } from "./heavy";
@@ -188,7 +188,7 @@ function deploy(f: Battle, surprised?: Side) {
 function steady(f: Battle, s: Squad) {
   if (s.pin > 0.6) s.nerve -= FIRE.NERVE_PINNED * f.dt;
   if (s.nerve >= s.nerveCap) return;
-  const boss = f.squads.find((o) => o !== s && o.side === s.side && o.kind === "hq" && (o.platoon === s.platoon || o.platoon === 0) && o.ok.some((m) => m.leader) && gap(o, s) < FIRE.OFFICER_REACH);
+  const boss = f.squads.find((o) => o !== s && o.side === s.side && o.kind === "hq" && (o.platoon === s.platoon || o.platoon === 0) && within(o, s, FIRE.OFFICER_REACH) && o.ok.some((m) => m.leader));
   const lift = (s.pin < 0.3 ? FIRE.NERVE_RECOVERS : 0) + (boss ? (FIRE.OFFICER_STEADIES * f.companies[s.side].captain.leadership) / 60 : 0);
   s.nerve = Math.min(s.nerveCap, s.nerve + lift * f.dt);
 }
@@ -197,7 +197,7 @@ function steady(f: Battle, s: Squad) {
 function handsUp(f: Battle) {
   for (const s of f.squads) {
     if (!s.ok.length || s.hull || s.state === "out" || s.pin < 0.45) continue;
-    const close = f.squads.filter((e) => e.side !== s.side && inFight(e)).flatMap((e) => e.ok).filter((m) => m.pin < 0.6 && gap(m, s) < FIRE.SURRENDER_RANGE).length;
+    const close = f.squads.reduce((n, e) => (e.side === s.side || !inFight(e) || !within(e, s, FIRE.SURRENDER_RANGE + e.spread + LAG) ? n : n + e.ok.filter((m) => m.pin < 0.6 && within(m, s, FIRE.SURRENDER_RANGE)).length), 0);
     if (close < s.ok.length * FIRE.SURRENDER_ODDS || close < 2) continue;
     f.log(s.side, "surrender", `${s.name}: ${s.ok.length} men put their hands up.`, s.i);
     for (const m of s.ok) m.life = "captured";

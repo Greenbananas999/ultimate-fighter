@@ -2,7 +2,7 @@
 import { FIRE } from "../balance";
 import { barrier, breakThrough, nextCover, sight, takeCover, type Spot } from "./ground";
 import { burst, strike, turn } from "./heavy";
-import { gap, inFight, nose, read, rolling, standing, type Hull, type Man, type Squad } from "./men";
+import { anyWithin, gap, inFight, nose, read, rolling, standing, type Hull, type Man, type Squad } from "./men";
 import { ahead, followPlan, known, type Battle } from "./squad";
 
 type Tank = Squad & { hull: Hull };
@@ -85,8 +85,8 @@ function drive(b: Battle, s: Tank) {
 /** The enemy squad most worth a shell: machine guns first, then whoever is near and in plain sight. */
 function nest(b: Battle, s: Tank): Squad | null {
   const h = s.hull, eye = nose(h), cost = (e: Squad) => gap(h, { x: e.seenX, z: e.seenZ }) * (e.kind === "mg" ? 0.6 : 1) + (b.t - e.seenAt);
-  const safe = (e: Squad) => !b.squads.some((o) => o.side === s.side && o !== s && o.ok.some((m) => gap(m, { x: e.seenX, z: e.seenZ }) < h.type.cannon.blast * 1.5));
-  return b.squads.filter((e) => e.side !== s.side && inFight(e) && !e.hull && known(b, e, FIRE.TANK_REMEMBERS) && safe(e) && sight(b.field, eye.x, eye.z, e.seenX, e.seenZ).clear).sort((p, q) => cost(p) - cost(q))[0] ?? null;
+  const safe = (e: Squad) => !b.squads.some((o) => o.side === s.side && o !== s && anyWithin(o, { x: e.seenX, z: e.seenZ }, h.type.cannon.blast * 1.5));
+  return b.squads.filter((e) => e.side !== s.side && inFight(e) && !e.hull && known(b, e, FIRE.TANK_REMEMBERS) && sight(b.field, eye.x, eye.z, e.seenX, e.seenZ).clear && safe(e)).sort((p, q) => cost(p) - cost(q))[0] ?? null;
 }
 
 /** Halt, lay the gun, fire: another tank first, otherwise the infantry it can see. */
@@ -115,7 +115,7 @@ function shootCannon(b: Battle, s: Tank) {
     s.men.forEach((m) => (m.lastShot = b.t));
     return strike(b, by, h, foe, cannon.penetration, "piercing", b.rng() < read(FIRE.TANK_HITS_TANK, d));
   }
-  if (d < 12 || b.squads.some((o) => o.side === s.side && o !== s && o.ok.some((m) => gap(m, mark) < cannon.blast * 1.3))) return;
+  if (d < 12 || b.squads.some((o) => o.side === s.side && o !== s && anyWithin(o, mark, cannon.blast * 1.3))) return;
   h.shells--;
   s.men.forEach((m) => (m.lastShot = b.t));
   const spread = 2 + d / 40;
