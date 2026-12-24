@@ -1,0 +1,78 @@
+{
+  "id": "rajput",
+  "name": "Rajput Warrior",
+  "era": "16th–17th century",
+  "origin": "Rajputana, India",
+  "blurb": "A warrior by birth who would sooner die than be taken. Four polished plates over his mail, a broad khanda in his fist and a punch dagger in his sash.",
+  "stats": {
+    "strength": 76,
+    "speed": 68,
+    "endurance": 76,
+    "training": 87,
+    "armor": 66,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Barchha (spear)",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 70,
+      "speed": 62,
+      "armorPiercing": 46,
+      "notes": "All-metal or steel-headed spear."
+    },
+    {
+      "name": "Khanda (broad sword)",
+      "range": "short",
+      "damage": 80,
+      "accuracy": 70,
+      "speed": 62,
+      "armorPiercing": 40,
+      "notes": "Straight and heavy at the blunt tip, stiffened along the back. Made to cut."
+    },
+    {
+      "name": "Katar (punch dagger)",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 74,
+      "speed": 78,
+      "armorPiercing": 60,
+      "notes": "Held by a crossbar so the whole fist drives the point through mail."
+    },
+    {
+      "name": "Dhal shield bash",
+      "range": "short",
+      "damage": 28,
+      "accuracy": 78,
+      "speed": 62,
+      "armorPiercing": 10,
+      "notes": "Small round shield of hide or steel."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Death before dishonour",
+      "effect": "morale",
+      "value": 12
+    },
+    {
+      "name": "Attacks without counting",
+      "effect": "attack",
+      "value": 5
+    },
+    {
+      "name": "Scorns retreat",
+      "effect": "defense",
+      "value": -4
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Khanda_(sword)",
+    "https://sahapedia.org/rajput-warriors-armoury-influences-experiments-and-adaptations",
+    "https://www.mehrangarh.org/collection/arms-armour/"
+  ],
+  "notes": "Armour 66 is a mail shirt with four strapped plates and a steel helmet, about level with the samurai. Training 87 for a hereditary warrior class. The khanda is one of the harder-hitting one-handed swords in the roster because its weight sits near the tip; the katar has high armour piercing because it was made to be punched through mail. The negative defence factor stands for the tradition of the last stand; it is a judgement, not a measurement. Matchlocks were known in this period but are left out on purpose.",
+  "addedBy": "claude"
+}

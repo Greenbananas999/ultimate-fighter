@@ -1,0 +1,79 @@
+{
+  "id": "shaolin-monk",
+  "name": "Shaolin Warrior Monk",
+  "era": "16th century (Ming dynasty)",
+  "origin": "Shaolin Monastery, China",
+  "blurb": "The monks whose staffs broke the coastal pirates in 1553. No armour, no fear, and a plain pole that is everywhere at once.",
+  "stats": {
+    "strength": 66,
+    "speed": 86,
+    "endurance": 90,
+    "training": 90,
+    "armor": 10,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Shaolin staff",
+      "range": "mid",
+      "damage": 60,
+      "accuracy": 80,
+      "speed": 80,
+      "armorPiercing": 32,
+      "notes": "The first weapon a student learned and the base for all the others."
+    },
+    {
+      "name": "Dao (sabre)",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 74,
+      "speed": 76,
+      "armorPiercing": 26,
+      "notes": "Monks also trained with the ordinary weapons of the Ming army."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "A lifetime of practice",
+      "effect": "defense",
+      "value": 9
+    },
+    {
+      "name": "Calm mind",
+      "effect": "morale",
+      "value": 8
+    },
+    {
+      "name": "Steady breath",
+      "effect": "stamina",
+      "value": 8
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://chinesemartialstudies.com/2012/11/21/the-book-club-the-shaolin-monastery-by-meir-shahar-chapters-3-4-monastic-violence-in-the-ming-dynasty/",
+    "https://saberandscroll.scholasticahq.com/article/28562-piety-over-piracy-the-shaolin-monks-victory-against-wokou/attachment/71914.pdf"
+  ],
+  "notes": "Armour 10 is bare cloth, level with the lowest in the roster. Training 90 and speed 86 are among the highest, which is what has to keep him alive. In July 1553, 120 monks are said to have killed over a hundred pirates for four of their own, but that account comes from an admirer. The staff has only modest armour piercing because it is a blunt wooden pole. Real monks fought in groups, and legends about them are later than the documents.",
+  "addedBy": "claude",
+  "look": {
+    "clothes": "robe",
+    "cloth": "#94622c",
+    "legCloth": "#8d8a80",
+    "trim": "#6e3a1c",
+    "wrapColor": "#d8d0bd",
+    "torso": "none",
+    "arms": "wraps",
+    "legs": "wraps",
+    "feet": "shoes",
+    "helmet": "none",
+    "hairStyle": "none",
+    "beardStyle": "none",
+    "build": "lean",
+    "age": 0.2,
+    "necklace": "#4a2414",
+    "neckwear": "beads",
+    "shield": "none",
+    "style": "agile"
+  }
+}

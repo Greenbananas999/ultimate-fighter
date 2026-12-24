@@ -4,6 +4,7 @@
  */
 import * as THREE from "three";
 import type { Look, Shield } from "./duelLook";
+import { worldShield } from "./duelShieldsWorld";
 import * as M from "./human/materials";
 
 type Kind = Exclude<Shield, "none">;
@@ -19,6 +20,12 @@ export const SHIELD_SIZE: Record<Kind, { hw: number; hh: number; front: number; 
   oval: { hw: 0.28, hh: 0.58, front: 0.02, round: true },
   feathered: { hw: 0.31, hh: 0.31, front: 0.04, round: true },
   wicker: { hw: 0.29, hh: 0.5, front: 0.05, round: false },
+  // The next five are built in duelShieldsWorld.ts.
+  arched: { hw: 0.25, hh: 0.45, front: 0.03, round: false },
+  thureos: { hw: 0.3, hh: 0.56, front: 0.05, round: true },
+  dhal: { hw: 0.23, hh: 0.23, front: 0.08, round: true },
+  lacquer: { hw: 0.24, hh: 0.42, front: 0.06, round: false },
+  hide: { hw: 0.25, hh: 0.25, front: 0.05, round: true },
 };
 
 /**
@@ -36,10 +43,15 @@ export const SHIELD_HOLD: Record<Kind, { fist: V3; axis: V3; fingers: V3; elbow:
   oval: GRIPPED,
   feathered: STRAPPED,
   wicker: GRIPPED,
+  arched: GRIPPED,
+  thureos: { ...GRIPPED, axis: [-1, 0, 0] },
+  dhal: GRIPPED,
+  lacquer: GRIPPED,
+  hide: { ...STRAPPED, fist: [-0.16, 0, -0.035] },
 };
 
 const PI = Math.PI;
-function add(g: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material | M.Stuff, x = 0, y = 0, z = 0) {
+export function add(g: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material | M.Stuff, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(geo, "mat" in mat ? mat.mat : mat);
   m.position.set(x, y, z);
   g.add(m);
@@ -47,7 +59,7 @@ function add(g: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material |
 }
 
 /** A curved board: `at(x, y)` gives its depth; `inside(u, v)` is above zero where there is board (u, v from -1 to 1). */
-function board(hw: number, hh: number, depth: (x: number, y: number) => number, round: boolean, thick = 0.012): { front: THREE.BufferGeometry; back: THREE.BufferGeometry } {
+export function board(hw: number, hh: number, depth: (x: number, y: number) => number, round: boolean, thick = 0.012): { front: THREE.BufferGeometry; back: THREE.BufferGeometry } {
   const N = 40, make = (dz: number, flip: boolean) => {
     const pos: number[] = [], uv: number[] = [], index: number[] = [];
     for (let r = 0; r <= N; r++) for (let c = 0; c <= N; c++) {
@@ -70,17 +82,17 @@ function board(hw: number, hh: number, depth: (x: number, y: number) => number, 
   return { front: make(0, false), back: make(-thick, true) };
 }
 /** A raised rim following the edge of a board. */
-function rim(pts: THREE.Vector3[], r: number, closed = true) {
+export function rim(pts: THREE.Vector3[], r: number, closed = true) {
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, closed, "catmullrom", 0.05), pts.length * 2, r, 8, closed);
 }
-const oval = (hw: number, hh: number, z: (x: number, y: number) => number, n = 48) => Array.from({ length: n }, (_, i) => {
+export const oval = (hw: number, hh: number, z: (x: number, y: number) => number, n = 48) => Array.from({ length: n }, (_, i) => {
   const a = (i / n) * PI * 2, x = Math.sin(a) * hw, y = Math.cos(a) * hh;
   return new THREE.Vector3(x, y, z(x, y));
 });
-const css = (c: string, by = 1) => `#${new THREE.Color(c).multiplyScalar(by).getHexString()}`;
+export const css = (c: string, by = 1) => `#${new THREE.Color(c).multiplyScalar(by).getHexString()}`;
 
 /** Boards running up and down, with gaps, grain and grime. */
-function planks(g: CanvasRenderingContext2D, w: number, h: number, color: string, n: number) {
+export function planks(g: CanvasRenderingContext2D, w: number, h: number, color: string, n: number) {
   for (let i = 0; i < n; i++) {
     g.fillStyle = css(color, 0.86 + 0.24 * Math.abs(Math.sin(i * 5.7)));
     g.fillRect((i / n) * w, 0, w / n, h);
@@ -96,6 +108,8 @@ function planks(g: CanvasRenderingContext2D, w: number, h: number, color: string
 export function buildShield(kind: Shield, color: string, trim: string, emblem: Look["emblem"] = "none"): THREE.Group {
   const g = new THREE.Group();
   if (kind === "none") return g;
+  const special = worldShield(kind, color, trim, emblem);
+  if (special) return special;
   const size = SHIELD_SIZE[kind], wood = M.wood("#6b4a2d"), strap = M.leather("#3a2415");
   const back = () => M.wood("#7a5836").mat;
   /** Strap for the forearm and a cord to grip near the edge. */
@@ -328,7 +342,7 @@ function planksGaps(c: CanvasRenderingContext2D, w: number, n: number) {
   for (let i = 1; i < n; i++) c.fillRect((i / n) * w - 1, 0, 2.5, w);
 }
 /** Split every triangle into four, a few times over. */
-function subdivide(geo: THREE.BufferGeometry, times: number): THREE.BufferGeometry {
+export function subdivide(geo: THREE.BufferGeometry, times: number): THREE.BufferGeometry {
   let g = geo.toNonIndexed();
   for (let t = 0; t < times; t++) {
     const p = g.attributes.position.array, out: number[] = [];
@@ -344,7 +358,7 @@ function subdivide(geo: THREE.BufferGeometry, times: number): THREE.BufferGeomet
 }
 
 /** Badges, drawn in two colours on a w by h picture. */
-function drawEmblem(c: CanvasRenderingContext2D, emblem: Look["emblem"], w: number, h: number, a: string, b: string) {
+export function drawEmblem(c: CanvasRenderingContext2D, emblem: Look["emblem"], w: number, h: number, a: string, b: string) {
   const x0 = w / 2, y0 = h / 2;
   c.fillStyle = c.strokeStyle = a;
   c.lineCap = "round";

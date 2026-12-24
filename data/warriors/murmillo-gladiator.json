@@ -1,0 +1,87 @@
+{
+  "id": "murmillo-gladiator",
+  "name": "Murmillo Gladiator",
+  "era": "1st century BC–3rd century AD",
+  "origin": "Roman Empire (arena)",
+  "blurb": "The heavyweight of the arena: a huge finned helmet, a legionary's big shield and a padded sword arm, with nothing at all over his chest.",
+  "stats": {
+    "strength": 82,
+    "speed": 55,
+    "endurance": 70,
+    "training": 88,
+    "armor": 50,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Gladius (short sword)",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 80,
+      "speed": 75,
+      "armorPiercing": 40,
+      "notes": "The same short stabbing sword the legions used."
+    },
+    {
+      "name": "Pugio (dagger)",
+      "range": "short",
+      "damage": 45,
+      "accuracy": 72,
+      "speed": 80,
+      "armorPiercing": 35,
+      "notes": "Last resort if the sword is lost."
+    },
+    {
+      "name": "Scutum shield bash",
+      "range": "short",
+      "damage": 32,
+      "accuracy": 80,
+      "speed": 50,
+      "armorPiercing": 10,
+      "notes": "The heavy curved shield, slammed into the other man."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Fights for the crowd",
+      "effect": "morale",
+      "value": 10
+    },
+    {
+      "name": "Big shield, small target",
+      "effect": "defense",
+      "value": 8
+    },
+    {
+      "name": "Heavy closed helmet",
+      "effect": "stamina",
+      "value": -6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://penelope.uchicago.edu/encyclopaedia_Romana/gladiators/murmillo.html",
+    "https://en.wikipedia.org/wiki/Murmillo"
+  ],
+  "notes": "Armour 50 averages a fully closed helmet, a padded right arm, a guard on the left shin and a legionary-size shield against a completely bare chest. Training 88 because gladiators were professionals who drilled for single combat, a little below the Roman legionary's 90. Strength is above the legionary's because sources describe murmillones as big, muscular men. The helmet and shield tire him, hence the stamina penalty. The dagger is a guess at a spare weapon; the sources only name the sword.",
+  "addedBy": "claude",
+  "look": {
+    "torso": "none",
+    "clothes": "loincloth",
+    "cloth": "#7a1f1c",
+    "trim": "#d0a24a",
+    "metal": "#b58a4a",
+    "sleeves": "none",
+    "trousers": false,
+    "arms": "manica",
+    "legs": "gladiator",
+    "feet": "bare",
+    "build": "heavy",
+    "helmet": "gladiator",
+    "crest": "#8f1a17",
+    "shield": "tower",
+    "shieldColor": "#1f3f66",
+    "emblem": "wings",
+    "style": "disciplined"
+  }
+}

@@ -10,7 +10,7 @@ const smooth = THREE.MathUtils.smoothstep;
 const PI = Math.PI;
 
 /** The bowl of a helmet: from the crown down `down` radians (PI/2 = level with the widest part). `peak` makes it pointed. */
-function bowl(k: Kit, o: { pad?: number; down?: number; peak?: number; ribs?: number; ribDepth?: number; cols?: number; rows?: number; edge?: (a: number) => number }) {
+export function bowl(k: Kit, o: { pad?: number; down?: number; peak?: number; ribs?: number; ribDepth?: number; cols?: number; rows?: number; edge?: (a: number) => number }) {
   const h = k.headSize, pad = o.pad ?? 0.017, cy = h.browY + 0.012, tall = h.top + pad - cy, deep = (h.front - h.back) / 2 + pad, wide = h.half + pad;
   return k.ring(o.cols ?? 72, o.rows ?? 22, -PI, PI, (v, a) => {
     const f = v * ((o.down ?? PI / 2) + (o.edge?.(a) ?? 0)), rib = 1 + (o.ribs ? Math.abs(Math.cos((a * o.ribs) / 2)) ** 8 * (o.ribDepth ?? 0.02) * Math.sin(Math.min(PI / 2, f)) : 0);
@@ -83,7 +83,7 @@ export function corinthian(k: Kit, color: string, crestColor: string | null) {
   if (crestColor) crest(k, crestColor, { from: 0.95, to: -2.15, tall: 0.115, lift: 0.014, wide: 0.021, box: M.metal(color, 0.6) });
 }
 /** A dark copy just inside a sheet, so you don't see through to nothing. */
-function inner(s: Surface): Surface {
+export function inner(s: Surface): Surface {
   const c = new Surface().append(s);
   for (let i = 0; i < c.count; i++) for (let d = 0; d < 3; d++) c.pos[i * 3 + d] -= c.nor[i * 3 + d] * 0.004;
   for (let t = 0; t < c.tri.length; t += 3) [c.tri[t], c.tri[t + 1]] = [c.tri[t + 1], c.tri[t]];
@@ -91,7 +91,7 @@ function inner(s: Surface): Surface {
 }
 
 /** Cheek guard hanging from the bowl over the side of the face. */
-function cheekGuards(k: Kit, stuff: Stuff, rim: Stuff | null, o: { front?: number; long?: number } = {}) {
+export function cheekGuards(k: Kit, stuff: Stuff, rim: Stuff | null, o: { front?: number; long?: number } = {}) {
   const h = k.headSize, long = o.long ?? 1;
   eachSide((_s, sign) => {
     const s = k.sheet(12, 16, (u, v) => {
@@ -430,7 +430,7 @@ function tassel(k: Kit, color: string, at: { x: number; y: number; z: number }, 
 }
 
 /** A fan of feathers growing from one spot. `lean` tips it back, `spread` opens the fan. */
-export function feathers(k: Kit, color: string, at: { x: number; y: number; z: number }, o: { count: number; long: number; lean: number; spread: number; bone?: string }) {
+export function feathers(k: Kit, color: string, at: { x: number; y: number; z: number }, o: { count: number; long: number; lean: number; spread: number; bone?: string; darkTip?: boolean }) {
   const s = new Surface(), hold = k.bone(o.bone ?? "head");
   for (let i = 0; i < o.count; i++) {
     const t = o.count === 1 ? 0 : i / (o.count - 1) - 0.5, side = t * o.spread, long = o.long * (1 - Math.abs(t) * 0.35) * (0.92 + 0.16 * Math.abs(Math.sin(i * 7.3)));
@@ -440,7 +440,7 @@ export function feathers(k: Kit, color: string, at: { x: number; y: number; z: n
       const v = r / rows, dir = new THREE.Vector3(Math.sin(side), Math.cos(side) * Math.cos(tip), Math.cos(side) * Math.sin(tip)).normalize();
       const across = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 0, 1)).normalize(), n = new THREE.Vector3().crossVectors(across, dir);
       const width = w * Math.min(1, 0.25 + v * 3) * Math.sqrt(Math.max(0.02, 1 - v ** 3)), ragged = Math.sin(r * 5 + i) * 0.0015;
-      for (const c of [-1, 0, 1]) s.point([p.x + across.x * width * c, p.y + across.y * width * c, p.z + across.z * width * c + (c ? -0.12 * width : 0) + ragged * c], [n.x, n.y, n.z], (c + 1) * 0.06 + i * 0.13, v * 0.8, hold);
+      for (const c of [-1, 0, 1]) s.point([p.x + across.x * width * c, p.y + across.y * width * c, p.z + across.z * width * c + (c ? -0.12 * width : 0) + ragged * c], [n.x, n.y, n.z], (c + 1) * 0.06 + i * 0.13, v * 0.8, hold, o.darkTip && v > 0.7 ? 0.1 : 1);
       p = p.clone().addScaledVector(dir, long / rows);
       tip += (o.lean * 1.15) / rows;
     }

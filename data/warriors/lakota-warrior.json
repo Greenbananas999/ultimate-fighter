@@ -1,0 +1,69 @@
+{
+  "id": "lakota-warrior",
+  "name": "Lakota Warrior",
+  "era": "18th–19th century",
+  "origin": "Great Plains, North America",
+  "blurb": "A buffalo hunter who could have eight arrows in the air at once and thought it braver to touch an enemy than to kill him.",
+  "stats": {
+    "strength": 70,
+    "speed": 86,
+    "endurance": 88,
+    "training": 82,
+    "armor": 24,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Sinew-backed bow",
+      "range": "long",
+      "damage": 56,
+      "accuracy": 82,
+      "speed": 86,
+      "armorPiercing": 42,
+      "notes": "Short and powerful, 50 to 70 pounds of pull, shot very fast."
+    },
+    {
+      "name": "Feathered lance",
+      "range": "mid",
+      "damage": 60,
+      "accuracy": 70,
+      "speed": 68,
+      "armorPiercing": 40,
+      "notes": "Held in one or both hands and jabbed, not couched like a knight's."
+    },
+    {
+      "name": "Stone-headed war club",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 72,
+      "speed": 68,
+      "armorPiercing": 46,
+      "notes": "An egg-shaped stone bound in shrunken rawhide on a long handle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Eight arrows in the air",
+      "effect": "accuracy",
+      "value": 8
+    },
+    {
+      "name": "Counting coup",
+      "effect": "morale",
+      "value": 8
+    },
+    {
+      "name": "Light on his feet",
+      "effect": "speed",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://centerofthewest.org/2017/07/21/plains-indian-weapons-part-bow-arrows/",
+    "https://centerofthewest.org/2017/07/31/plains-indian-weapons-part-2-stone-war-club/",
+    "https://centerofthewest.org/2017/08/08/plains-indian-weapons-part-3-lance/"
+  ],
+  "notes": "Armour 24 is a buffalo-hide shield and nothing more. The bow is the fastest in the roster: George Catlin described men who had eight arrows in flight before the first came down. Training 82 for a lifetime of hunting and raiding rather than drill. He was a horseman; here he fights on foot. Guns were common on the Plains by this time and are left out on purpose. The shield painting is made up, because real designs were personal and sacred.",
+  "addedBy": "claude"
+}

@@ -144,6 +144,10 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Clothes and armour are cut to fit that body and bend with it: tunics with pleats and folds, segmented and laced armour in separate plates, mail, scales, fur, full plate, laced sandals, boots. Helmets, shields and weapons are built in detail after real examples. Long hair, braids and beards are made of separate locks.
 - Two-handed weapons are held in both hands, and archers nock an arrow and draw the bow before they shoot.
 - New warriors dress themselves from their origin, armour and weapons, as before. An optional `look` block in the warrior file changes any part of it (people, age, build, hair, beard, clothes, armour, helmet, colours, shield).
+- **12 more warriors, 20 in all**: Murmillo Gladiator, Persian Immortal, Egyptian Khopesh Warrior, Gallic Warrior, Knight Templar, Mamluk, Rajput, Shaolin Monk, Han Halberdier, Gallowglass, Māori Toa and Lakota Warrior. Each has his own weapons, armour, sources and notes on what was guessed. Shields hang on the back while a man shoots his bow.
+
+![The twelve new fighters](docs/duel-fighters-new.jpg)
+
 - **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and at each time of day.
 - Replay-only: who wins and why has not changed. The first replay takes a few seconds to dress the fighters.
 

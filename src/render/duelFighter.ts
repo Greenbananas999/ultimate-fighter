@@ -339,7 +339,8 @@ export class Fighter {
       this.leftHandOn();
     }
     fig.root.updateMatrixWorld(true);
-    fig.faceShield(stance.yaw, tip, pose.shieldTilt, pose.shieldTurn);
+    fig.slingShield(this.kind === "bow");
+    if (this.kind !== "bow") fig.faceShield(stance.yaw, tip, pose.shieldTilt, pose.shieldTurn);
     {
       const target = 0.08 + Math.min(0.85, this.speed * 0.17) + Math.sin(time * 2.2 + this.who) * 0.03 - pose.lean * 0.5;
       this.capeSwing += (target - this.capeSwing) * Math.min(1, dt * 6 + (this.snap ? 1 : 0));
