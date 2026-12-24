@@ -1,0 +1,27 @@
+{
+  "id": "william-the-conqueror",
+  "name": "William the Conqueror",
+  "leadership": 88,
+  "tactics": 84,
+  "style": {
+    "character": "Hard, patient and organised. When a plan fails he tries another within the hour, and rides to the worst spot himself.",
+    "tactics": [
+      "Attacks in order: archers first, then foot, then knights (Hastings).",
+      "Pretends to run, then turns on whoever chases (Hastings, by William of Poitiers's account twice).",
+      "Shows his face to stop a panic and leads the counterattack (Hastings).",
+      "Keeps his divisions under their own lords, with his Normans in the centre (Hastings).",
+      "Goes on attacking all day until a strong line has been worn thin (Hastings)."
+    ],
+    "signature": "reserves",
+    "musings": [
+      "Archers, then foot, then horse. In that order.",
+      "I'm alive. Look at me!",
+      "They'll chase if we run. Let's run.",
+      "No wall stands for ever.",
+      "The ships are behind us. There's no going back."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Hastings"
+    ]
+  }
+}

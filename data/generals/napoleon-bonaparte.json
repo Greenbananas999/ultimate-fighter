@@ -1,0 +1,30 @@
+{
+  "id": "napoleon-bonaparte",
+  "name": "Napoleon Bonaparte",
+  "leadership": 97,
+  "tactics": 98,
+  "style": {
+    "character": "Sees the whole field at once and gambles only when he has already done the sums. Quick, restless and sure of himself.",
+    "tactics": [
+      "Weakens one wing on purpose so the enemy strips his centre to attack it (Austerlitz).",
+      "Hides his main force in mist and low ground until the moment comes (Austerlitz).",
+      "Splits the enemy army with one heavy blow at the centre, then turns on the halves (Austerlitz).",
+      "Masses guns at one spot to blast a hole for the infantry (Wagram, Friedland).",
+      "Holds the Guard and heavy cavalry back for the final stroke (Austerlitz).",
+      "Marches corps separately and brings them together on the battlefield (Ulm campaign)."
+    ],
+    "signature": "sledgehammer",
+    "musings": [
+      "Never interrupt him while he is making a mistake.",
+      "How long to climb that hill? Twenty minutes?",
+      "One sharp blow and the war is over.",
+      "Where is his centre? There. Now it isn't.",
+      "The Guard waits."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Austerlitz",
+      "https://en.wikipedia.org/wiki/Battle_of_Austerlitz_order_of_battle",
+      "https://www.historyofwar.org/articles/battles_austerlitz.html"
+    ]
+  }
+}

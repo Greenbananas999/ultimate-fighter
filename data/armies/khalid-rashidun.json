@@ -1,0 +1,131 @@
+{
+  "id": "khalid-rashidun",
+  "name": "Khalid ibn al-Walid's Rashidun Army",
+  "general": "khalid-ibn-al-walid",
+  "era": "AD 636 (Battle of the Yarmuk)",
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Mobile Guard",
+      "count": 4000,
+      "attack": 77,
+      "defense": 58,
+      "charge": 84,
+      "speed": 84,
+      "morale": 93,
+      "ranged": null,
+      "formation": { "turning": 90, "flexibility": 88, "cohesion": 84 },
+      "combat": { "stamina": 84, "aggression": 80, "relief": 74, "grit": 86, "basis": "unit", "record": "Khalid's own reserve. For days it rode from one broken wing to the next and put each of them right." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Ikrimah's Sworn Riders",
+      "count": 400,
+      "attack": 74,
+      "defense": 56,
+      "charge": 84,
+      "speed": 82,
+      "morale": 97,
+      "ranged": null,
+      "formation": { "turning": 84, "flexibility": 78, "cohesion": 76 },
+      "combat": { "stamina": 80, "aggression": 92, "relief": 40, "grit": 97, "basis": "unit", "record": "Four hundred men who swore to die rather than give way on the fourth day, and nearly all did or were wounded." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Right Wing Horse",
+      "count": 2000,
+      "attack": 68,
+      "defense": 50,
+      "charge": 74,
+      "speed": 82,
+      "morale": 80,
+      "ranged": null,
+      "formation": { "turning": 84, "flexibility": 80, "cohesion": 70 },
+      "combat": { "stamina": 74, "aggression": 70, "relief": 60, "grit": 68, "basis": "army", "record": "Light, fast horsemen with long lances. On the last day all the cavalry was massed into one blow." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Left Wing Horse",
+      "count": 2000,
+      "attack": 68,
+      "defense": 50,
+      "charge": 74,
+      "speed": 82,
+      "morale": 80,
+      "ranged": null,
+      "formation": { "turning": 84, "flexibility": 80, "cohesion": 70 },
+      "combat": { "stamina": 74, "aggression": 70, "relief": 60, "grit": 68, "basis": "army", "record": "Light, fast horsemen with long lances. On the last day all the cavalry was massed into one blow." }
+    },
+    {
+      "type": "spear",
+      "name": "Corps of Abu Ubayda",
+      "count": 6500,
+      "attack": 66,
+      "defense": 68,
+      "charge": 40,
+      "speed": 46,
+      "morale": 87,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 74 },
+      "combat": { "stamina": 78, "aggression": 56, "relief": 48, "grit": 80, "basis": "unit", "record": "The left of the centre, which held its ground through six days." }
+    },
+    {
+      "type": "spear",
+      "name": "Corps of Shurahbil",
+      "count": 6500,
+      "attack": 66,
+      "defense": 67,
+      "charge": 40,
+      "speed": 46,
+      "morale": 84,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 72 },
+      "combat": { "stamina": 76, "aggression": 56, "relief": 48, "grit": 74, "basis": "unit", "record": "The right of the centre. Pushed back on the third day and again on the fourth, and restored both times." }
+    },
+    {
+      "type": "spear",
+      "name": "Corps of Amr",
+      "count": 6000,
+      "attack": 65,
+      "defense": 66,
+      "charge": 40,
+      "speed": 46,
+      "morale": 82,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 70 },
+      "combat": { "stamina": 76, "aggression": 58, "relief": 48, "grit": 70, "basis": "unit", "record": "The right wing. Driven back to its camp and sent forward again, by some accounts by the women there." }
+    },
+    {
+      "type": "spear",
+      "name": "Corps of Yazid",
+      "count": 6000,
+      "attack": 65,
+      "defense": 66,
+      "charge": 40,
+      "speed": 46,
+      "morale": 81,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 70 },
+      "combat": { "stamina": 76, "aggression": 58, "relief": 48, "grit": 68, "basis": "unit", "record": "The left wing. Broken on the second day, then rallied when Khalid struck the attackers' flank." }
+    },
+    {
+      "type": "archer",
+      "name": "Yemeni Archers",
+      "count": 2500,
+      "attack": 30,
+      "defense": 26,
+      "charge": 10,
+      "speed": 54,
+      "morale": 76,
+      "ranged": { "range": 160, "damage": 40, "ammo": 24 },
+      "formation": { "turning": 74, "flexibility": 66, "cohesion": 60 },
+      "combat": { "stamina": 68, "aggression": 28, "relief": 45, "grit": 58, "basis": "army", "record": "Men from Yemen came in as reinforcements, and the army's foot archers did well against light horsemen." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Yaqusa",
+    "https://www.worldhistory.org/article/1563/battle-of-yarmouk/"
+  ],
+  "notes": "Modern estimates run from 15,000 to 40,000, with about 36,000 the most likely, which is the size used. Khalid arranged them as 36 infantry and 4 cavalry regiments; here they are grouped by corps. On the last day about 8,000 riders fought together, and the cavalry here adds up to about that. The share of archers is a guess. The 0 to 100 scores are judgement."
+}

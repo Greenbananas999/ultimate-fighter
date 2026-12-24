@@ -1,0 +1,105 @@
+{
+  "id": "shaka-zulu",
+  "name": "Shaka's Zulu Army",
+  "general": "shaka",
+  "era": "About 1819 (Zulu-Ndwandwe War)",
+  "regiments": [
+    {
+      "type": "infantry",
+      "name": "uFasimba (Right Horn)",
+      "count": 2500,
+      "attack": 75,
+      "defense": 50,
+      "charge": 74,
+      "speed": 62,
+      "morale": 93,
+      "ranged": { "range": 28, "damage": 30, "ammo": 1 },
+      "formation": { "turning": 74, "flexibility": 76, "cohesion": 78 },
+      "combat": { "stamina": 88, "aggression": 88, "relief": 58, "grit": 86, "basis": "army", "record": "Shaka's favourite regiment of young men. The horns were given to the youngest and fastest, who ran round the enemy." }
+    },
+    {
+      "type": "infantry",
+      "name": "iziChwe (Left Horn)",
+      "count": 2000,
+      "attack": 75,
+      "defense": 51,
+      "charge": 72,
+      "speed": 61,
+      "morale": 92,
+      "ranged": { "range": 28, "damage": 30, "ammo": 1 },
+      "formation": { "turning": 74, "flexibility": 76, "cohesion": 78 },
+      "combat": { "stamina": 86, "aggression": 86, "relief": 58, "grit": 86, "basis": "army", "record": "The regiment Shaka is said to have served in as a young warrior. The horns were given to the fastest men." }
+    },
+    {
+      "type": "infantry",
+      "name": "amaWombe (Chest)",
+      "count": 2500,
+      "attack": 70,
+      "defense": 54,
+      "charge": 62,
+      "speed": 56,
+      "morale": 88,
+      "ranged": { "range": 28, "damage": 30, "ammo": 1 },
+      "formation": { "turning": 74, "flexibility": 76, "cohesion": 78 },
+      "combat": { "stamina": 80, "aggression": 74, "relief": 58, "grit": 86, "basis": "army", "record": "Older men who formed the chest, which took the enemy's weight and held him in place." }
+    },
+    {
+      "type": "infantry",
+      "name": "Jubingwaqa (Chest)",
+      "count": 2500,
+      "attack": 69,
+      "defense": 53,
+      "charge": 62,
+      "speed": 56,
+      "morale": 85,
+      "ranged": { "range": 28, "damage": 30, "ammo": 1 },
+      "formation": { "turning": 74, "flexibility": 76, "cohesion": 78 },
+      "combat": { "stamina": 80, "aggression": 74, "relief": 56, "grit": 80, "basis": "army", "record": "Older men who formed the chest, which took the enemy's weight and held him in place." }
+    },
+    {
+      "type": "infantry",
+      "name": "uDlambedlu (Chest)",
+      "count": 2500,
+      "attack": 69,
+      "defense": 52,
+      "charge": 64,
+      "speed": 58,
+      "morale": 85,
+      "ranged": { "range": 28, "damage": 30, "ammo": 1 },
+      "formation": { "turning": 74, "flexibility": 76, "cohesion": 78 },
+      "combat": { "stamina": 82, "aggression": 76, "relief": 56, "grit": 78, "basis": "army", "record": "Part of the chest, the block that met the enemy head-on with the short stabbing spear." }
+    },
+    {
+      "type": "infantry",
+      "name": "uKhangela (Loins)",
+      "count": 2000,
+      "attack": 69,
+      "defense": 51,
+      "charge": 64,
+      "speed": 58,
+      "morale": 84,
+      "ranged": { "range": 28, "damage": 30, "ammo": 1 },
+      "formation": { "turning": 74, "flexibility": 76, "cohesion": 78 },
+      "combat": { "stamina": 84, "aggression": 74, "relief": 62, "grit": 76, "basis": "army", "record": "The loins, a reserve kept out of sight, by tradition with its back to the battle so nobody rushed in early." }
+    },
+    {
+      "type": "infantry",
+      "name": "Nkomendala (Loins)",
+      "count": 2000,
+      "attack": 66,
+      "defense": 49,
+      "charge": 62,
+      "speed": 60,
+      "morale": 80,
+      "ranged": { "range": 28, "damage": 30, "ammo": 1 },
+      "formation": { "turning": 74, "flexibility": 76, "cohesion": 78 },
+      "combat": { "stamina": 84, "aggression": 72, "relief": 60, "grit": 72, "basis": "army", "record": "The loins, a reserve kept out of sight. The traditional story of Gqokli Hill uses them as the decoy." }
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Shaka",
+    "https://en.wikipedia.org/wiki/Battle_of_Gqokli_Hill"
+  ],
+  "notes": "Very little about Shaka's early battles is certain. Most accounts were written long afterwards by people with reasons to exaggerate, and Dan Wylie argues that the famous story of Gqokli Hill was made up in 1955. The regiment names come from that tradition. The size is a guess between the 5,000 of the Gqokli story and the 50,000 he was said to command at his death in 1828. Which regiment stood where is also a guess. The army has no archers, horses or guns, but it moves faster than any other foot. The 0 to 100 scores are judgement."
+}
