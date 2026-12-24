@@ -13,6 +13,7 @@ import { TICK_SECONDS } from "../sim/balance";
 import type { DuelResult } from "../sim/duel";
 import { weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { attackFor, isStopped, type AttackClip, type Reaction } from "./duelPose";
+import { Gunplay } from "./duelGunplay";
 import { hash, Tempo } from "./duelTempo";
 import { buildWeapon } from "./duelWeapons";
 
@@ -27,6 +28,8 @@ export interface Beat {
   kind: WeaponKind;
   clip: AttackClip;
   ranged: boolean;
+  /** Fired from a gun. */
+  shot: boolean;
   hit: boolean;
   crit: boolean;
   kill: boolean;
@@ -87,6 +90,10 @@ const COVER_BLADE = 0.4;
 export const BLOW_DELAY = 0.12;
 /** Arrow and javelin speed, metres per second. */
 const MISSILE_SPEED = 30;
+/** Bullets on screen: far slower than real ones, but still too quick to follow. */
+const BULLET_SPEED = 260;
+/** Seconds either side of anything happening that are never hurried over. */
+const WAIT_MARGIN = 1.1;
 
 const smoothstep = (a: number, b: number, v: number) => {
   const u = Math.max(0, Math.min(1, (v - a) / (b - a)));
@@ -104,6 +111,8 @@ export class Choreo {
   /** When the replay clock reaches the end of the fight. */
   readonly end: number;
   private tempo: Tempo;
+  /** Who is aiming, firing and loading, when either man has a gun. */
+  readonly guns: Gunplay | null;
   /** When each hand-to-hand blow lands, in order. */
   private clashes: number[] = [];
   private angles: Float32Array;
@@ -117,7 +126,7 @@ export class Choreo {
     this.room = ELBOW_ROOM + (looks[0].shield !== "none" && looks[1].shield !== "none" ? SHIELD_ROOM : 0);
     const ev = fight.events;
     const isRanged = (actor: 0 | 1, weapon?: string) => warriors[actor].weapons.find((w) => w.name === weapon)?.range === "long";
-    this.tempo = new Tempo(ev.filter((e) => e.action === "attack" && !isRanged(e.actor, e.weapon)).map((e) => e.t), fight.seed);
+    this.tempo = new Tempo(ev.filter((e) => e.action === "attack" && !isRanged(e.actor, e.weapon)).map((e) => e.t), fight.seed, warriors.some((w) => w.weapons.some((x) => x.firearm)) ? this.waits() : []);
     this.end = this.tempo.toStage(fight.duration);
 
     // How long each weapon is from the hand to its point (measured off the same model the fighter carries).
@@ -131,18 +140,19 @@ export class Choreo {
       const kill = ev.slice(i + 1, i + 5).some((o) => o.actor === e.actor && o.t === e.t && o.action === "kill");
       const def = warriors[e.actor].weapons.find((w) => w.name === e.weapon);
       const kind = weaponKind(e.weapon ?? "", def?.range ?? "short");
-      const ranged = def?.range === "long";
+      const ranged = def?.range === "long", shot = !!def?.firearm;
       const pick = hash(fight.seed + i * 7919);
       const foe = e.actor === 0 ? 1 : 0;
       const shield = looks[foe].shield !== "none";
       const release = this.tempo.toStage(e.t) + (ranged ? 0 : BLOW_DELAY);
-      const impact = ranged ? release + Math.max(0.25, Math.min(1.1, this.simGap(e.t) / MISSILE_SPEED)) : release;
+      const impact = shot ? release + Math.max(0.03, this.simGap(e.t) / BULLET_SPEED) : ranged ? release + Math.max(0.25, Math.min(1.1, this.simGap(e.t) / MISSILE_SPEED)) : release;
       const clip = attackFor(kind, looks[e.actor].shield !== "none", pick);
       // A blow coming down from above is met high; a thrust or a rising cut is met in front and knocked aside.
       const high = clip === "slash" || clip === "heavy" || clip === "overarm" || clip === "throw";
       const block: Reaction = high ? "blockHigh" : "block", parry: Reaction = high ? "parry" : "parrySide";
       let reaction: Reaction;
       if (outcome.action === "hit") reaction = clip === "thrust" || clip === "bash" ? "gut" : "wound";
+      else if (shot) reaction = "flinch";
       else if (ranged) reaction = shield ? (pick % 3 ? block : "sidestep") : pick % 2 ? "sidestep" : "duck";
       else reaction = shield ? ([block, block, "dodge", parry] as Reaction[])[pick % 4] : ([parry, "dodge", "duck", "sidestep", parry] as Reaction[])[pick % 5];
       let spacing = 0;
@@ -150,7 +160,7 @@ export class Choreo {
         const length = lengthOf(kind, e.weapon ?? "");
         spacing = LUNGE + ARM + (outcome.action === "hit" ? length + COVER_BODY : reaction === parry ? length * 0.75 + COVER_BLADE : length + COVER_SHIELD);
       }
-      this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, reaction, pick, spacing });
+      this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, shot, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, reaction, pick, spacing });
     });
     // A defender who is busy striking can't also parry: he slips the blow instead.
     for (const b of this.beats) {
@@ -166,6 +176,7 @@ export class Choreo {
       this.killTime = killer.impact;
       this.loser = killer.actor === 0 ? 1 : 0;
     }
+    this.guns = warriors.some((w) => w.weapons.some((x) => x.firearm)) ? new Gunplay(fight, warriors, (t) => this.toStage(t), (t) => this.toFight(t)) : null;
     this.respace();
     this.clashes = this.beats.filter((b) => !b.ranged).map((b) => b.impact).sort((x, y) => x - y);
 
@@ -193,6 +204,21 @@ export class Choreo {
       const alive = this.killTime === null || t < this.killTime ? 1 : 0;
       this.angles[k] = this.angles[k - 1] + this.closeness(t) * alive * (shuffle * (1 - 0.6 * lull.rest) + prowl * lull.rest) * TICK_SECONDS;
     }
+  }
+
+  /** Spells when neither man moves, strikes or shoots (fight seconds). */
+  private waits(): [number, number][] {
+    const fr = this.fight.frames, busy = this.fight.events.filter((e) => e.action === "attack" || e.action === "misfire" || e.action === "advance" || e.action === "reload" || e.action === "reloaded").map((e) => e.t), out: [number, number][] = [];
+    let from: number | null = null;
+    for (let k = 1; k <= fr.length; k++) {
+      const still = k < fr.length && Math.abs(fr[k].pos[0] - fr[k - 1].pos[0]) + Math.abs(fr[k].pos[1] - fr[k - 1].pos[1]) < 0.01 && !busy.some((t) => Math.abs(t - fr[k].t) < 0.01);
+      if (still) from ??= fr[k].t;
+      else if (from !== null) {
+        out.push([from + WAIT_MARGIN, fr[k - 1].t - WAIT_MARGIN]);
+        from = null;
+      }
+    }
+    return out;
   }
 
   /** Replay clock → fight seconds (for the health bars, the play-by-play and the clock on screen). */
@@ -266,7 +292,7 @@ export class Choreo {
       if (dt < -0.6 || (dt > 1.2 && !b.kill)) continue;
       const stopped = !b.hit && !b.ranged && isStopped(b.reaction);
       if (b.actor === who) {
-        if (!b.ranged) along += (HANG_BACK + (b.kind === "spear" || b.kind === "polearm" ? STEP_IN_LONG : STEP_IN)) * bump(time, b.impact - 0.34, b.impact, b.impact + 0.55);
+        if (!b.ranged) along += (HANG_BACK + (b.kind === "spear" || b.kind === "polearm" || b.kind === "bayonet" ? STEP_IN_LONG : STEP_IN)) * bump(time, b.impact - 0.34, b.impact, b.impact + 0.55);
         if (stopped) along -= SHOVE * bump(time, b.impact, b.impact + 0.2, b.impact + 0.9); // his blow is turned and he is shoved off
         if (b.kill) along -= 0.5 * smoothstep(b.impact + 0.7, b.impact + 2, time); // the winner steps back from the body
         continue;

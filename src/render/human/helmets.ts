@@ -10,13 +10,13 @@ const smooth = THREE.MathUtils.smoothstep;
 const PI = Math.PI;
 
 /** The bowl of a helmet: from the crown down `down` radians (PI/2 = level with the widest part). `peak` makes it pointed. */
-function bowl(k: Kit, o: { pad?: number; down?: number; peak?: number; ribs?: number; ribDepth?: number; cols?: number; rows?: number; edge?: (a: number) => number }) {
+export function bowl(k: Kit, o: { pad?: number; down?: number; peak?: number; ribs?: number; ribDepth?: number; cols?: number; rows?: number; tile?: number; edge?: (a: number) => number }) {
   const h = k.headSize, pad = o.pad ?? 0.017, cy = h.browY + 0.012, tall = h.top + pad - cy, deep = (h.front - h.back) / 2 + pad, wide = h.half + pad;
   return k.ring(o.cols ?? 72, o.rows ?? 22, -PI, PI, (v, a) => {
     const f = v * ((o.down ?? PI / 2) + (o.edge?.(a) ?? 0)), rib = 1 + (o.ribs ? Math.abs(Math.cos((a * o.ribs) / 2)) ** 8 * (o.ribDepth ?? 0.02) * Math.sin(Math.min(PI / 2, f)) : 0);
     const s = Math.sin(Math.min(f, PI / 2)) * rib, y = f <= PI / 2 ? cy + tall * Math.cos(f) + (o.peak ?? 0) * (1 - f / (PI / 2)) ** 3 : cy - (f - PI / 2) * tall;
     return [wide * s, y, deep * s, h.midZ];
-  }, k.bone("head"), 0.35);
+  }, k.bone("head"), o.tile ?? 0.35);
 }
 
 /** Horsehair crest standing over the helmet from `from` to `to` (radians from straight up, + = towards the face). */

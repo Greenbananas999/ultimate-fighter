@@ -3,6 +3,7 @@
  * is at the origin), so the fighter's wrist decides where it points. Blades have their edges along Z.
  */
 import * as THREE from "three";
+import { buildGun, type GunParts } from "./duelGuns";
 import type { WeaponKind } from "./duelLook";
 import * as M from "./human/materials";
 
@@ -117,6 +118,10 @@ export interface WeaponModel {
   draw?: (to: THREE.Vector3 | null) => void;
   /** Thrown weapons: the part that leaves the hand (a spear-thrower stays behind). */
   missile?: THREE.Object3D;
+  /** Which way the handle runs through the main hand, thumb end first, if not straight along the weapon. */
+  handle?: THREE.Vector3;
+  /** Guns only: where the muzzle, lock and butt are. */
+  gun?: GunParts;
 }
 
 /** An axe head seen from the side: [z, y] outline swept to a thin edge at the front. */
@@ -133,6 +138,7 @@ function axeHead(outline: [number, number][], thickAt: (z: number) => number): T
 export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
   const g = new THREE.Group();
   const n = name.toLowerCase();
+  if (kind === "longgun" || kind === "pistol" || kind === "bayonet" || kind === "butt") return buildGun(kind, name);
   switch (kind) {
     case "saber": {
       const long = /katana|tachi|nodachi/.test(n);

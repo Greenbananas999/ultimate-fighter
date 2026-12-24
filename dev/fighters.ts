@@ -3,6 +3,7 @@
  * (open /dev/fighters.html while `npm run dev` is running); it is not part of the built app.
  *
  * In the address: ?ids=samurai,zulu-impi &view=full|face|chest|legs|back|side &weapon=0 &mood=0..3
+ * &aim=0..1 (guns: level it) &load=0..1 (guns: how far through reloading)
  * &noshield (see what is behind it) &clean (no buttons) &still (one picture)
  */
 import * as THREE from "three";
@@ -46,7 +47,7 @@ async function main() {
   ids.forEach((id, i) => {
     const warrior = WarriorSchema.parse(files[`../data/warriors/${id}.json`]);
     const weapon = warrior.weapons[Math.min(num("weapon", 0), warrior.weapons.length - 1)].name;
-    const still = { weaponAt: () => weapon, closeness: () => 1, rest: () => 0, beats: [], feints: [] } as unknown as Choreo;
+    const still = { weaponAt: () => weapon, closeness: () => 1, rest: () => 0, beats: [], feints: [], guns: q.has("aim") || q.has("load") ? { at: () => ({ aim: q.has("load") ? 0 : num("aim", 1), sinceShot: num("shot", 99), busy: q.has("load") ? { u: num("load", 0.5), weight: 1, what: "load" } : null }) } : null } as unknown as Choreo;
     const side = (i % 2) as 0 | 1, started = performance.now(), f = new Fighter(side, warrior, FIGHTER_COLORS[side], still);
     let triangles = 0, meshes = 0;
     f.figure.root.traverse((o) => {

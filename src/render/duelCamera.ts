@@ -20,6 +20,10 @@ export interface ShotInfo {
   loser: 0 | 1 | null;
   /** 0..1 "punch" from a recent heavy hit. */
   punch: number;
+  /** Which of them is in the middle of reloading a gun (worth a closer look). */
+  loading: [boolean, boolean];
+  /** True when either man has a gun (only then are there shots of a man brought down from far away). */
+  guns: boolean;
   /** Who throws or shoots next while they are far apart (the camera sits behind him). */
   shooter: 0 | 1;
   seed: number;
@@ -31,6 +35,10 @@ const SETTLE = 3.2;
 const MIN_HOLD = 1.25;
 /** Cutting from one fighter's shoulder to the other's is jarring, so that waits longer. */
 const SHOULDER_HOLD = 2.5;
+/** After a man is shot down from a distance, the camera stays with him this long before turning to the winner (seconds). */
+const FALLEN_HOLD = 2.6;
+/** While both men are loading, the camera looks from one to the other this often (real seconds). */
+const LOADING_HOLD = 3.6;
 /** Distance between the fighters at which the camera goes to the side-on fight shot, and back out of it. */
 const FIGHT_NEAR = 9;
 const FIGHT_FAR = 11.5;
@@ -91,20 +99,27 @@ export class DuelCamera {
   /** Which shot the director would like right now. */
   private choose(s: ShotInfo, gap: number): string {
     if (s.time < -0.05) return s.time < -s.intro / 2 ? "hero0" : "hero1";
+    if (s.guns && s.killTime !== null && s.loser !== null && gap > FIGHT_FAR && s.time > s.killTime - 0.02 && s.time < s.killTime + FALLEN_HOLD) return "fallen";
     if (s.killTime !== null && s.loser !== null && s.time > s.killTime + 1.3) return "aftermath";
     const far = this.shot === "fight" ? gap > FIGHT_FAR : gap > FIGHT_NEAR;
     if (!far) return "fight";
+    if ((s.loading[0] || s.loading[1]) && !(s.killTime !== null && s.time > s.killTime)) {
+      // Both at it: look from one to the other to see who will be first.
+      const on = this.shot === "load0" ? 0 : this.shot === "load1" ? 1 : null;
+      if (on === null) return s.loading[0] ? "load0" : "load1";
+      return s.loading[1 - on] && (!s.loading[on] || this.held > LOADING_HOLD) ? `load${1 - on}` : this.shot;
+    }
     if (this.shot.startsWith("shoulder") && gap < SHOULDER_SWAP) return this.shot;
     return `shoulder${s.shooter}`;
   }
 
   /** May the director go from the current shot to `next` yet? Every change of shot, cut or glide, waits its turn. */
   private allowed(next: string): boolean {
-    if (this.shot === "") return true;
+    if (this.shot === "" || next === "fallen") return true;
     return this.held >= (next.startsWith("shoulder") && this.shot.startsWith("shoulder") ? SHOULDER_HOLD : MIN_HOLD);
   }
   private glides(next: string): boolean {
-    return next === "fight" && this.shot.startsWith("shoulder");
+    return next === "fight" && (this.shot.startsWith("shoulder") || this.shot === "fallen");
   }
 
   update(realDt: number, s: ShotInfo) {
@@ -165,13 +180,25 @@ export class DuelCamera {
       const dist = 3.1 - u * 0.5;
       this.wantPos.set(chest.x + Math.sin(ang) * dist, chest.y - 0.45, chest.z + Math.cos(ang) * dist);
       this.wantLook.set(chest.x, chest.y + 0.12, chest.z);
+    } else if (shot.startsWith("load")) {
+      // Loading: close on the busy hands, creeping round him, with the enemy somewhere beyond.
+      const who = shot === "load0" ? 0 : 1, f = s.stances[who], chest = s.chests[who];
+      const ang = f.yaw + (who ? 1 : -1) * (0.85 + Math.min(0.5, this.held * 0.07));
+      this.wantPos.set(chest.x + Math.sin(ang) * 2.7, chest.y + 0.12, chest.z + Math.cos(ang) * 2.7);
+      this.wantLook.set(chest.x + Math.sin(f.yaw) * 0.25, chest.y - 0.02, chest.z + Math.cos(f.yaw) * 0.25);
+    } else if (shot === "fallen" && s.loser !== null) {
+      // Shot from a distance: we are beside the man who is hit.
+      const f = s.stances[s.loser], ang = f.yaw + 0.75 * (s.loser ? -1 : 1);
+      this.wantPos.set(f.x + Math.sin(ang) * 3.6, 0.85, f.z + Math.cos(ang) * 3.6);
+      this.wantLook.set(f.x, s.chests[s.loser].y * 0.7 + 0.2, f.z);
     } else if (shot === "aftermath" && s.loser !== null && s.killTime !== null) {
       // Aftermath: the winner seen from beyond the fallen, slowly pulling back.
       const w = s.stances[s.loser === 0 ? 1 : 0], chest = s.chests[s.loser === 0 ? 1 : 0], fallen = s.stances[s.loser];
       const dist = 4.6 + Math.min(2.5, (s.time - s.killTime - 1.3) * 0.5);
       const ang = w.yaw + 0.5 * this.side;
       this.wantPos.set(chest.x + Math.sin(ang) * dist, 0.6, chest.z + Math.cos(ang) * dist);
-      this.wantLook.set(chest.x + (fallen.x - chest.x) * 0.35, chest.y - 0.3, chest.z + (fallen.z - chest.z) * 0.35);
+      const towards = s.guns && gap > FIGHT_FAR ? 0 : 0.35; // too far off to get both men in
+      this.wantLook.set(chest.x + (fallen.x - chest.x) * towards, chest.y - 0.3, chest.z + (fallen.z - chest.z) * towards);
     } else if (shot.startsWith("shoulder")) {
       // Closing in: over the shoulder of whoever acts next.
       const who = shot === "shoulder0" ? 0 : 1;

@@ -273,8 +273,10 @@ export class Figure {
    * to the handle, bend the arm to suit, and let shoulders and skirts follow. Weapons and shields don't move.
    * `right`: the weapon is in the right hand. `left`: what the left hand holds. `along` is the spot on the
    * weapon (metres from the right hand) that the left hand grips; `nock` is where the right hand holds a bowstring.
+   * `handle` is the way the grip runs through the fist if it isn't straight along the weapon (guns), and `right` is
+   * somewhere else entirely for the right hand to be while the left holds the weapon (loading). `cradle`: a levelled gun lies across the left palm, with the forearm underneath it.
    */
-  finish(o: { dt: number; weapon: THREE.Object3D; kind: "normal" | "spear" | "bow"; left: "weapon" | "shield" | "bow" | "free"; along: number; speed: number; nock?: THREE.Vector3 | null }) {
+  finish(o: { dt: number; weapon: THREE.Object3D; kind: "normal" | "spear" | "bow"; left: "weapon" | "shield" | "bow" | "free"; along: number; speed: number; nock?: THREE.Vector3 | null; handle?: THREE.Vector3; right?: { at: THREE.Vector3; axis: THREE.Vector3 } | null; cradle?: boolean }) {
     this.root.updateMatrixWorld(true);
     const ease = o.dt > 0 ? 1 - Math.exp(-o.dt * 14) : 1;
     const axis = new THREE.Vector3(), point = new THREE.Vector3();
@@ -282,8 +284,9 @@ export class Figure {
     const keepR = this.gripR.matrixWorld.clone(), keepL = this.gripL.matrixWorld.clone();
     // Where the left hand belongs, noted before the right hand moves anything.
     const shaft = o.weapon.localToWorld(new THREE.Vector3(0, o.along, 0)), along = new THREE.Vector3(0, 1, 0).transformDirection(o.weapon.matrixWorld);
-    if (o.kind !== "bow") {
-      axis.set(0, 1, 0).transformDirection(o.weapon.matrixWorld);
+    if (o.right) this.hold(this.armR, o.right.at, o.right.axis, false, 1);
+    else if (o.kind !== "bow") {
+      axis.copy(o.handle ?? this.tmp.set(0, 1, 0)).transformDirection(o.weapon.matrixWorld);
       this.hold(this.armR, this.gripR.getWorldPosition(point), axis, o.kind === "spear", ease);
     } else if (o.nock) {
       // Drawing a bow: fingers hooked round the string, elbow high and behind.
@@ -294,7 +297,14 @@ export class Figure {
     if (o.left === "weapon") {
       // Reaching across: the elbow swings out in front, so the arm goes round the chest and not through it.
       const elbow = this.armL.lower.getWorldPosition(new THREE.Vector3()).add(this.tmp.set(0.12, -0.05, 0.4).transformDirection(this.chest.matrixWorld).multiplyScalar(0.4));
-      this.hold(this.armL, shaft, along, o.kind === "spear", ease, elbow);
+      let fingers: THREE.Vector3 | undefined;
+      const under = o.cradle ? 1 - THREE.MathUtils.smoothstep(Math.abs(along.y), 0.5, 0.78) : 0;
+      if (under > 0) {
+        const across = new THREE.Vector3(-1, 0, 0).transformDirection(o.weapon.matrixWorld), top = new THREE.Vector3(0, 0, -1).transformDirection(o.weapon.matrixWorld);
+        elbow.lerp(shaft.clone().addScaledVector(along, -0.16).addScaledVector(top, -0.26).addScaledVector(across, -0.07), under);
+        fingers = shaft.clone().sub(elbow).normalize().lerp(across.multiplyScalar(0.62).addScaledVector(along, 0.78), under).normalize();
+      }
+      this.hold(this.armL, shaft, along, o.kind === "spear", ease, elbow, fingers);
     } else if (o.left === "bow") {
       axis.set(0, 0, 1).transformDirection(this.gripL.matrixWorld);
       this.hold(this.armL, this.gripL.getWorldPosition(point), axis, false, ease);

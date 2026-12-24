@@ -29,6 +29,9 @@ export function guardPose(kind: WeaponKind, shield: boolean, style: FightStyle):
   else if (kind === "greataxe") p = { ...p, twist: -0.3, rRaise: 0.9, rOut: 0.2, rElbow: 1.7, blade: 0.25 };
   else if (kind === "bow") p = { ...p, hipsY: 0.9, lean: 0.03, twist: -0.3, rRaise: 0.3, rElbow: 0.9, lRaise: 0.7, lOut: 0.1, lElbow: 0.5 };
   else if (kind === "javelin") p = { ...p, rRaise: 1.6, rOut: 0.4, rElbow: 1.9, blade: 1.35 };
+  else if (kind === "longgun") p = { ...p, hipsY: 0.89, lean: 0.06, twist: -0.35, rRaise: -0.12, rOut: 0.22, rElbow: 1.35, blade: 0.75, bladeRoll: -0.45 }; // held ready across the body
+  else if (kind === "bayonet" || kind === "butt") p = { ...p, twist: -0.62, rRaise: -0.5, rOut: 0.12, rElbow: 1.5, blade: 1.36, bladeRoll: -0.35 }; // on guard: point at the enemy's chest
+  else if (kind === "pistol") p = { ...p, hipsY: 0.88, twist: 0.1, rRaise: 0.35, rOut: 0.15, rElbow: 1.5, blade: 0.5, lRaise: 0.25, lOut: 0.35, lElbow: 0.7 };
   else if (kind === "saber" && !shield) p = { ...p, twist: -0.05, rRaise: 0.8, rOut: 0.05, rElbow: 1.15, blade: 0.95 }; // blade centred on the enemy's eyes
   // Temperament shows in the stance.
   if (style === "wild") p = { ...p, hipsY: p.hipsY - 0.03, lean: p.lean + 0.1, rOut: p.rOut + 0.15 };
@@ -87,6 +90,23 @@ const SHOOT: Clip = [
   [0.3, { hipsY: 0.9, twist: -0.6, lRaise: 1.4, lElbow: 0.1, rRaise: 1.3, rOut: 0.5, rElbow: 1.6 }],
   [0.7, {}],
 ];
+/** The kick of a gun into the shoulder. He is already aiming, so this only adds the jolt. */
+const FIRE: Clip = [[-0.05, {}], [0, {}], [0.06, { lean: -0.1, hipsZ: -0.05, headPitch: -0.05 }], [0.45, {}]];
+/** Up from the hip with the butt of a musket: the muzzle swings back over his shoulder. */
+const BUTT: Clip = [
+  [-0.42, {}],
+  [-0.16, { rRaise: -0.3, rOut: 0.45, rElbow: 1.5, blade: 0.35, twist: -0.85, lean: 0.12, hipsY: 0.8, hipsZ: -0.1 }],
+  [0, { rRaise: 1.15, rOut: 0.05, rElbow: 0.75, blade: -1.15, twist: 0.65, lean: 0.3, hipsY: 0.8, hipsZ: 0.24 }],
+  [0.13, { rRaise: 1.5, rOut: -0.1, rElbow: 0.8, blade: -1.35, twist: 0.85, lean: 0.32, hipsZ: 0.24 }],
+  [0.5, {}],
+];
+/** How the body stands behind a levelled gun: side-on for a long one, arm out for a pistol. */
+export const AIMING: Record<"longgun" | "pistol", Partial<Pose>> = {
+  longgun: { hipsY: 0.9, lean: 0.07, twist: -0.62, headPitch: 0.1, rRaise: 1.0, rOut: 0.75, rElbow: 1.9, lRaise: 1.35, lOut: 0.1, lElbow: 0.6 },
+  pistol: { hipsY: 0.91, lean: 0.02, twist: 0.6, headPitch: 0.03, rRaise: 1.5, rOut: 0.12, rElbow: 0.14, blade: 1.57, lRaise: -0.2, lOut: 0.45, lElbow: 1.5 },
+};
+/** And while his hands are busy loading: feet planted, head down over the lock. */
+export const LOADING: Partial<Pose> = { hipsY: 0.91, lean: 0.12, twist: -0.12, headPitch: 0.32, bladeRoll: 0 };
 const THROW: Clip = [
   [-0.45, {}],
   [-0.16, { rRaise: 2.9, rOut: 0.3, rElbow: 1.5, blade: 1.25, twist: -0.9, lean: -0.25, hipsZ: -0.16, lRaise: 1.3, lElbow: 0.3 }],
@@ -95,13 +115,16 @@ const THROW: Clip = [
   [0.6, {}],
 ];
 
-export type AttackClip = "slash" | "backhand" | "heavy" | "thrust" | "overarm" | "bash" | "shoot" | "throw";
-export const ATTACKS: Record<AttackClip, Clip> = { slash: SLASH, backhand: BACKHAND, heavy: HEAVY, thrust: THRUST, overarm: OVERARM, bash: BASH, shoot: SHOOT, throw: THROW };
+export type AttackClip = "slash" | "backhand" | "heavy" | "thrust" | "overarm" | "bash" | "shoot" | "throw" | "fire" | "butt";
+export const ATTACKS: Record<AttackClip, Clip> = { slash: SLASH, backhand: BACKHAND, heavy: HEAVY, thrust: THRUST, overarm: OVERARM, bash: BASH, shoot: SHOOT, throw: THROW, fire: FIRE, butt: BUTT };
 
 /** Which move a weapon uses. `pick` is a steady number from the fight seed so the same fight replays the same way. */
 export function attackFor(kind: WeaponKind, shield: boolean, pick: number): AttackClip {
   switch (kind) {
     case "bow": return "shoot";
+    case "longgun": case "pistol": return "fire";
+    case "bayonet": return "thrust";
+    case "butt": return "butt";
     case "javelin": return "throw";
     case "shield": return "bash";
     case "spear": return shield ? "overarm" : "thrust";
@@ -142,7 +165,7 @@ function landedVersion(clip: Clip): Clip {
 }
 export const LANDED = Object.fromEntries(Object.entries(ATTACKS).map(([name, clip]) => [name, landedVersion(clip)])) as Record<AttackClip, Clip>;
 
-export type Reaction = "wound" | "gut" | "parry" | "parrySide" | "block" | "blockHigh" | "dodge" | "duck" | "sidestep";
+export type Reaction = "wound" | "gut" | "parry" | "parrySide" | "block" | "blockHigh" | "dodge" | "duck" | "sidestep" | "flinch";
 /** True when the defender stops the blow with shield or steel (as opposed to getting out of its way). */
 export const isStopped = (r: Reaction) => r === "block" || r === "blockHigh" || r === "parry" || r === "parrySide";
 
@@ -181,6 +204,8 @@ export const REACTIONS: Record<Reaction, Clip> = {
     [0.17, { lRaise: 2.3, lOut: 0.35, lElbow: 0.7, twist: -0.3, lean: 0.0, hipsY: 0.82, headPitch: 0.05, shieldTilt: 0.6, shieldTurn: 0.6 }],
     [0.55, {}],
   ],
+  /** A bullet has gone past: he ducks his head, too late for it to matter. */
+  flinch: [[0, {}], [0.09, { lean: 0.22, headPitch: 0.35, hipsY: 0.83, bend: 0.1 }], [0.24, { lean: 0.14, headPitch: 0.2 }], [0.6, {}]],
   dodge: [[-0.2, {}], [0, { lean: -0.5, hipsZ: -0.24, hipsY: 0.88, rOut: 0.55, lOut: 0.75, lRaise: 0.5, headPitch: -0.12 }], [0.14, { lean: -0.35, hipsZ: -0.2 }], [0.5, {}]],
   duck: [[-0.18, {}], [0, { hipsY: 0.56, lean: 0.6, headPitch: -0.35, lRaise: 1.0, lElbow: 1.6 }], [0.14, { hipsY: 0.6, lean: 0.5, headPitch: -0.3 }], [0.5, {}]],
   sidestep: [[-0.22, {}], [0, { bend: 0.32, hipsX: 0.08, hipsY: 0.8, twist: -0.3 }], [0.15, { bend: 0.2 }], [0.5, {}]],

@@ -5,6 +5,7 @@
  */
 import type { Warrior, Weapon } from "../data/schemas";
 import * as B from "./balance";
+import { gunMove, misfires, newGunner, type Gun, type Gunner } from "./duelGuns";
 import { between, makeRng, type Rng } from "./rng";
 import type { DuelSliders } from "./sliders";
 
@@ -13,7 +14,7 @@ export type Side = 0 | 1;
 export interface DuelEvent {
   t: number;
   actor: Side;
-  action: "advance" | "retreat" | "attack" | "hit" | "miss" | "switchWeapon" | "kill";
+  action: "advance" | "retreat" | "attack" | "hit" | "miss" | "switchWeapon" | "kill" | "reload" | "reloaded" | "misfire";
   weapon?: string;
   damage?: number;
   crit?: boolean;
@@ -49,6 +50,7 @@ interface Fighter {
   ammo: Map<Weapon, number>;
   moving: "advance" | "retreat" | null;
   preferredDistance: number;
+  gunner: Gunner;
 }
 
 function makeFighter(w: Warrior, pos: number): Fighter {
@@ -61,16 +63,18 @@ function makeFighter(w: Warrior, pos: number): Fighter {
     pos,
     cooldown: 0,
     weapon: null,
-    ammo: new Map(w.weapons.filter((x) => x.range === "long").map((x) => [x, B.LONG_RANGE_AMMO])),
+    ammo: new Map(w.weapons.filter((x) => x.range === "long" && !x.firearm).map((x) => [x, B.LONG_RANGE_AMMO])),
     moving: null,
     preferredDistance: best?.range === "mid" ? B.PREFERRED_MID_DISTANCE : B.PREFERRED_SHORT_DISTANCE,
+    gunner: newGunner(w),
   };
 }
 
-/** Best weapon for the current distance, or null if nothing can reach. */
+/** Best weapon for the current distance, or null if nothing can reach. Guns are handled in duelGuns.ts. */
 function pickWeapon(f: Fighter, distance: number): { weapon: Weapon; offRange: boolean } | null {
   const band = B.rangeBand(distance);
   const usable = f.w.weapons.filter((w) => {
+    if (w.firearm) return false;
     if (w.range === "long") return band === "long" && distance <= B.LONG_RANGE_MAX && (f.ammo.get(w) ?? 0) > 0;
     if (w.range === "special") return band === "short";
     return w.range === band;
@@ -92,6 +96,9 @@ function woundFactor(f: Fighter, sliders: DuelSliders): number {
   return 1 - B.WOUNDED_PENALTY * (1 - Math.max(0, grit));
 }
 
+/** Has he anything left to shoot or throw? */
+const canShoot = (f: Fighter) => f.gunner.guns.some((g) => g.loaded > 0) || [...f.ammo.values()].some((n) => n > 0);
+
 export function simulateDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true): DuelResult {
   const rng: Rng = makeRng(seed);
   const f: [Fighter, Fighter] = [makeFighter(a, 0), makeFighter(b, sliders.distance)];
@@ -106,6 +113,43 @@ export function simulateDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed:
   let winner: Side | null = null;
   let killWeapon: string | null = null;
 
+  /** One pull of the trigger. */
+  const shoot = (side: Side, me: Fighter, foe: Fighter, gun: Gun, distance: number, fatigue: number) => {
+    const { weapon, spec } = gun;
+    if (misfires(gun, sliders, rng)) {
+      me.cooldown = B.GUN_REPRIME_SECONDS;
+      log({ t, actor: side, action: "misfire", weapon: weapon.name });
+      return;
+    }
+    gun.loaded--;
+    me.cooldown = B.attackCooldown(weapon);
+    log({ t, actor: side, action: "attack", weapon: weapon.name });
+    const atk = (B.attackSkill(me.w, weapon) + B.xFactor(me.w, "accuracy", sliders)) * fatigue;
+    const def = (B.defenseSkill(foe.w) + B.xFactor(foe.w, "speed", sliders)) * B.GUN_DODGE_SHARE;
+    // Wet powder is already covered by misfires, so rain doesn't spoil the aim as well.
+    const sight = terrain.longAccuracy * (sliders.weather === "rain" ? 1 : weather.longAccuracy);
+    let chance = B.hitChance(atk, def) * sight * (1 - B.GUN_FAR_LOSS * Math.min(1, distance / spec.reach));
+    if (foe.moving === "advance") chance *= B.GUN_CHARGED_ACCURACY;
+    if (foe.gunner.guns.some((g) => g.loaded > 0 && distance <= g.spec.reach)) chance *= B.GUN_UNDER_FIRE_ACCURACY;
+    if (rng() >= B.applyRandomness(chance, sliders.randomness)) {
+      log({ t, actor: side, action: "miss", weapon: weapon.name });
+      return;
+    }
+    const crit = rng() < B.GUN_VITAL_CHANCE;
+    const dmg = weapon.damage * B.GUN_DAMAGE_SCALE * between(rng, 1 - spread, 1 + spread) * (1 - B.armorBlock(foe.w.stats.armor, weapon.armorPiercing)) * (crit ? B.GUN_VITAL_MULTIPLIER : 1);
+    wound(side, foe, weapon.name, dmg, crit);
+  };
+  /** Take the damage off, and end the fight if that was the last of him. */
+  const wound = (side: Side, foe: Fighter, weapon: string, amount: number, crit: boolean) => {
+    const dmg = Math.max(0.5, Math.round(amount * 10) / 10);
+    foe.hp = Math.max(0, foe.hp - dmg);
+    log({ t, actor: side, action: "hit", weapon, damage: dmg, crit });
+    if (foe.hp > 0) return;
+    winner = side;
+    killWeapon = weapon;
+    log({ t, actor: side, action: "kill", weapon });
+  };
+
   while (t < B.MAX_FIGHT_SECONDS && winner === null) {
     // Randomise who acts first each tick so neither side gets a built-in edge.
     const order: Side[] = rng() < 0.5 ? [0, 1] : [1, 0];
@@ -119,7 +163,30 @@ export function simulateDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed:
       me.stamina = Math.max(0, me.stamina - B.STAMINA_DRAIN_PER_SECOND * B.TICK_SECONDS * B.staminaDrain(me.w.stats.endurance) * weather.stamina * Math.max(0.3, 1 - B.xFactor(me.w, "stamina", sliders) / 50));
       me.cooldown = Math.max(0, me.cooldown - B.TICK_SECONDS);
 
-      const choice = pickWeapon(me, distance);
+      // ── Guns first: hold fire, shoot, reload, or put the gun aside.
+      let standing = false, closing = false;
+      if (me.gunner.guns.length) {
+        const foeStands = foe.gunner.loading !== null || (foe.gunner.guns.length > 0 && foe.moving !== "advance");
+        const move = gunMove(me.w, me.gunner, me.cooldown, { distance, arrival: distance / (B.moveSpeed(foe.w.stats.speed) * terrain.move), foeComing: !foeStands, foeShoots: canShoot(foe), foeHasGun: foe.gunner.guns.length > 0 }, rng);
+        if (move.do !== "none") {
+          const name = move.gun.weapon.name;
+          if (move.gun.weapon !== me.weapon) {
+            me.weapon = move.gun.weapon;
+            log({ t, actor: side, action: "switchWeapon", weapon: name });
+          }
+          if (move.do === "load" && move.started) log({ t, actor: side, action: "reload", weapon: name });
+          if (move.do === "loaded") log({ t, actor: side, action: "reloaded", weapon: name });
+          if (move.do === "fire") shoot(side, me, foe, move.gun, distance, fatigue);
+          closing = move.do === "close";
+          standing = !closing;
+        }
+      }
+      if (standing) {
+        me.moving = null;
+        continue;
+      }
+
+      const choice = closing ? null : pickWeapon(me, distance);
       if (choice && choice.weapon !== me.weapon) {
         me.weapon = choice.weapon;
         log({ t, actor: side, action: "switchWeapon", weapon: choice.weapon.name });
@@ -154,14 +221,7 @@ export function simulateDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed:
             between(rng, 1 - spread, 1 + spread) *
             (1 - B.armorBlock(foe.w.stats.armor, weapon.armorPiercing));
           if (crit) dmg *= B.CRIT_MULTIPLIER;
-          dmg = Math.max(0.5, Math.round(dmg * 10) / 10);
-          foe.hp = Math.max(0, foe.hp - dmg);
-          log({ t, actor: side, action: "hit", weapon: weapon.name, damage: dmg, crit });
-          if (foe.hp <= 0) {
-            winner = side;
-            killWeapon = weapon.name;
-            log({ t, actor: side, action: "kill", weapon: weapon.name });
-          }
+          wound(side, foe, weapon.name, dmg, crit);
         } else {
           log({ t, actor: side, action: "miss", weapon: weapon.name });
         }

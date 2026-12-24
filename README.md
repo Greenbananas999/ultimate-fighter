@@ -136,6 +136,17 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The director never changes shot more often than about once a second, and during the fighting the camera lets the pair circle in front of it instead of swinging round with every step.
 - Still replay-only: who hits, for how much and who wins come straight from the sim (`src/render/duel*.ts`).
 
+**Guns in 1v1 duels**
+
+![The seven gun fighters, and a musket duel](docs/duel-guns.jpg)
+
+- Seven new fighters: British Redcoat, Continental Soldier, Union Infantryman, Confederate Infantryman, Caribbean Pirate, American Rifleman (1944) and German Rifleman (1944). They can fight each other or any older warrior.
+- A gun hits hard and nearly ignores shields and armor, but a musket gives one shot and then about 16 to 20 seconds of reloading, so most men fix on the bayonet and charge if the first shot misses. The rules are in `src/sim/duelGuns.ts`, the numbers in the "Guns in duels" part of `src/sim/balance.ts`.
+- Flintlocks sometimes misfire, and far more often in rain. Percussion caps mind the wet much less, and modern cartridges hardly at all.
+- Musket men come out roughly even with each other and win between about 30% and 65% of their duels against ancient warriors, depending on who it is. The 1944 riflemen win about 85 to 100% against everyone older. Fights between the original eight come out exactly as before.
+- In the replay they level the gun, fire with flash and smoke, and go through the real drill: tear the cartridge, prime, pour, ram. The camera moves in while they load. Muskets, rifles, pistols, bayonets, coats, hats and helmets are all modelled for this.
+- New guns are one `firearm` block in a warrior file. `/add-warrior` and the AI scout both know it. In the fighter workshop add `&aim=1` or `&load=0.5` to see a man aiming or loading.
+
 **Realistic duel fighters**
 
 ![The eight fighters before and after](docs/duel-fighters.jpg)

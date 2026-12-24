@@ -6,7 +6,7 @@
 import type { Warrior, Weapon } from "../data/schemas";
 import type { BeardStyle, HairStyle } from "./human/face";
 
-export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband";
+export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm";
 export type Shield = "none" | "round" | "roundwood" | "tower" | "kite" | "oval" | "feathered" | "wicker";
 /** How they carry themselves: drilled and economical, wild and heavy, or light on their feet. */
 export type FightStyle = "disciplined" | "wild" | "agile";
@@ -40,9 +40,9 @@ export interface Look {
   sleeves: "none" | "short" | "long";
   /** Covered legs (trousers, hakama, leg armour) instead of bare. */
   trousers: boolean;
-  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast";
+  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast" | "coat" | "sackcoat" | "fieldjacket" | "shirt";
   arms: "bare" | "bracers" | "metal" | "splints" | "plate" | "wraps" | "rings" | "tufts";
-  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts";
+  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts" | "breeches" | "gaiters";
   feet: "bare" | "sandals" | "shoes" | "boots" | "tabi";
   helmet: Helmet;
   /** Colour of the crest, plume, horns or feathers (null = none). */
@@ -54,6 +54,8 @@ export interface Look {
   shieldColor: string;
   /** What is painted on the shield or coat. */
   emblem: "none" | "cross" | "lambda" | "wings" | "spiral" | "steps" | "sun";
+  /** Belts and pouches: white crossbelts, a cartridge box on a sling, canvas webbing, or a strap full of pistols. */
+  kit: "none" | "crossbelts" | "cartridge" | "webbing" | "baldric";
   // ── Everything else ──
   armor: Armor;
   style: FightStyle;
@@ -61,6 +63,11 @@ export interface Look {
 
 /** Recognisable cultures. First match wins; anything else gets a sensible generic soldier. */
 const CULTURES: { match: RegExp; look: Partial<Look> }[] = [
+  // Gunpowder ages first, so that "British Redcoat" isn't dressed as an English knight.
+  { match: /redcoat|continental soldier|minuteman|grenadier guard|napoleonic|musketman/, look: { people: "northern", cloth: "#8e2320", trim: "#1f3a63", metal: "#c9a24a", legCloth: "#e6dfcc", clothes: "none", sleeves: "long", trousers: true, torso: "coat", arms: "bare", legs: "gaiters", feet: "shoes", helmet: "tricorne", hairStyle: "tied", beardStyle: "none", kit: "crossbelts" } },
+  { match: /union infantry|confederate|civil war/, look: { people: "northern", cloth: "#1d2740", trim: "#2a3654", metal: "#c9a24a", legCloth: "#6f8aa6", clothes: "none", sleeves: "long", trousers: true, torso: "sackcoat", arms: "bare", legs: "trousers", feet: "shoes", helmet: "kepi", beardStyle: "full", kit: "cartridge" } },
+  { match: /pirate|buccaneer|corsair/, look: { cloth: "#d9cfb8", trim: "#8c2a22", legCloth: "#3a3f52", clothes: "none", sleeves: "long", trousers: true, torso: "shirt", arms: "bare", legs: "breeches", feet: "shoes", helmet: "bandana", crest: "#8c2a22", hairStyle: "long", beardStyle: "full", kit: "baldric" } },
+  { match: /wwii|ww2|second world war|1944/, look: { people: "northern", cloth: "#6f6c4c", trim: "#5f5c3e", metal: "#4a5038", legCloth: "#6a5d43", clothes: "none", sleeves: "long", trousers: true, torso: "fieldjacket", arms: "bare", legs: "gaiters", feet: "shoes", helmet: "steelpot", hairStyle: "cropped", kit: "webbing" } },
   { match: /spart|hoplite|greek|greece|macedon|athen/, look: { people: "mediterranean", cloth: "#7d1a18", trim: "#c9a24a", metal: "#b98a45", clothes: "tunic", sleeves: "short", torso: "muscle", arms: "bracers", legs: "greaves", feet: "sandals", helmet: "crested", crest: "#8f1a17", shield: "round", shieldColor: "#a87a38", emblem: "lambda", cape: "#7d1a18", skin: "#c18f68", hair: "#1f140d", hairStyle: "long", beardStyle: "full" } },
   { match: /roman|legion|rome|praetorian|gladiator/, look: { people: "mediterranean", cloth: "#7f2019", trim: "#c79a48", metal: "#b4b9be", clothes: "tunic", sleeves: "short", torso: "banded", trousers: false, arms: "bracers", legs: "bare", feet: "sandals", helmet: "imperial", crest: "#9a1c18", shield: "tower", shieldColor: "#8a1b17", emblem: "wings", skin: "#c4946e", hair: "#241710", hairStyle: "cropped", beardStyle: "stubble" } },
   { match: /samurai|japan|ronin|ninja|ashigaru/, look: { people: "eastasian", cloth: "#20233a", legCloth: "#262a45", trim: "#a3231f", metal: "#2b2b31", clothes: "tunic", sleeves: "long", trousers: true, torso: "lacquered", arms: "splints", legs: "splints", feet: "tabi", helmet: "kabuto", crest: "#d4af37", skin: "#d0a47c", hair: "#0e0d0f", hairStyle: "topknot", beardStyle: "goatee" } },
@@ -86,26 +93,31 @@ function hashHue(id: string): number {
 const SHIELD_WORD = /shield|aspis|scutum|buckler|chimalli|isihlangu|pavise|targe/;
 
 /** The way a weapon is drawn and swung. */
-export type WeaponKind = "sword" | "saber" | "shortsword" | "axe" | "greataxe" | "club" | "spear" | "shortspear" | "polearm" | "bow" | "javelin" | "shield";
+export type WeaponKind = "sword" | "saber" | "shortsword" | "axe" | "greataxe" | "club" | "spear" | "shortspear" | "polearm" | "bow" | "javelin" | "shield" | "longgun" | "pistol" | "bayonet" | "butt";
 
 export function weaponKind(name: string, range: Weapon["range"]): WeaponKind {
   const n = name.toLowerCase();
+  // A soldier's musket is three weapons in one: it shoots, stabs with the bayonet and clubs with the butt.
+  if (range === "long" && /pistol|revolver/.test(n)) return "pistol";
+  if (range === "long" && /musket|rifle|carbine|arquebus|blunderbuss|shotgun|flintlock|\b(smg|gun)\b/.test(n)) return "longgun";
+  if (/bayonet/.test(n)) return "bayonet";
+  if (/\bbutt\b/.test(n)) return "butt";
   if (/shield bash|\bbash\b/.test(n) || (SHIELD_WORD.test(n) && range !== "long")) return "shield";
-  if (/bow|yumi/.test(n)) return "bow";
+  if (/bow(?!ie)|yumi/.test(n)) return "bow";
   if (range === "long") return "javelin"; // thrown: javelins, darts, assegai, sling stones
   if (/poleaxe|halberd|naginata|glaive|bill\b|tepoztopilli/.test(n)) return "polearm";
   if (/iklwa|stabbing spear/.test(n)) return "shortspear";
   if (/spear|dory|yari|pilum|javelin|lance|pike|sarissa|assegai|trident/.test(n) || range === "mid") return "spear";
   if (/dane axe|great ?axe|two-handed axe|bardiche/.test(n)) return "greataxe";
-  if (/axe|tomahawk|francisca/.test(n)) return "axe";
+  if (/axe|hatchet|tomahawk|francisca/.test(n)) return "axe";
   if (/mace|club|hammer|knobkerrie|iwisa|macuahuitl|morning ?star|flail|cudgel/.test(n)) return "club";
-  if (/katana|sabre|saber|scimitar|tachi|shamshir|falchion|kopis|kilij/.test(n)) return "saber";
+  if (/katana|sabre|cutlass|saber|scimitar|tachi|shamshir|falchion|kopis|kilij/.test(n)) return "saber";
   if (/gladius|xiphos|seax|dagger|knife|short sword|wakizashi|tanto/.test(n)) return "shortsword";
   return "sword";
 }
 
 /** Weapons held in both hands (when there is no shield on the other arm). */
-export const TWO_HANDED: WeaponKind[] = ["greataxe", "polearm", "spear", "bow"];
+export const TWO_HANDED: WeaponKind[] = ["greataxe", "polearm", "spear", "bow", "longgun", "bayonet", "butt"];
 
 export function lookFor(w: Warrior): Look {
   const text = `${w.id} ${w.name} ${w.origin}`.toLowerCase();
@@ -142,6 +154,7 @@ export function lookFor(w: Warrior): Look {
     shield: "none",
     shieldColor: `hsl(${hue}, 40%, 28%)`,
     emblem: "none",
+    kit: "none",
     cape: null,
     necklace: null,
     beard: false,

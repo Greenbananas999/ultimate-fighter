@@ -1,0 +1,90 @@
+{
+  "id": "german-rifleman-1944",
+  "name": "German Rifleman (1944)",
+  "era": "Second World War, 1944",
+  "origin": "Germany (WWII)",
+  "blurb": "An infantryman of the 1944 German army with the bolt-action Kar98k: accurate and sturdy, but a turn of the bolt for every shot.",
+  "stats": {
+    "strength": 68,
+    "speed": 60,
+    "endurance": 72,
+    "training": 74,
+    "armor": 8,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Kar98k rifle",
+      "range": "long",
+      "damage": 93,
+      "accuracy": 70,
+      "speed": 35,
+      "armorPiercing": 95,
+      "notes": "Bolt-action 7.92 mm Mauser. Five rounds, loaded from a clip.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 5,
+        "reload": 5,
+        "reloads": 12,
+        "reach": 450
+      }
+    },
+    {
+      "name": "Kar98k bayonet",
+      "range": "mid",
+      "damage": 50,
+      "accuracy": 60,
+      "speed": 60,
+      "armorPiercing": 35,
+      "notes": "S84/98 knife bayonet with a ten-inch blade."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 62,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The steel-shod end of the rifle, swung up at the jaw. For when he is too close for the bayonet."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Fieldcraft",
+      "effect": "speed",
+      "value": 3
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Karabiner_98k",
+    "https://www.thearmorylife.com/enemies-garand-vs-k98/"
+  ],
+  "addedBy": "claude",
+  "notes": "Matched to the American rifleman in everything but the rifle, so a duel between them is a fair test of the two guns. The Kar98k is slightly more accurate, but its speed is 35 because the bolt has to be worked after every shot, and it holds five rounds. His unit was built round its machine gun, which he does not have here.",
+  "look": {
+    "people": "northern",
+    "cloth": "#5c6352",
+    "trim": "#3d463c",
+    "metal": "#4b5148",
+    "legCloth": "#5a5f58",
+    "bootColor": "#1c1815",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "fieldjacket",
+    "arms": "bare",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "stahlhelm",
+    "crest": null,
+    "cape": null,
+    "shield": "none",
+    "hair": "#7a5a34",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "kit": "webbing",
+    "armor": "none",
+    "style": "disciplined"
+  }
+}

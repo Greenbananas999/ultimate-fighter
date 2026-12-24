@@ -1,0 +1,95 @@
+{
+  "id": "caribbean-pirate",
+  "name": "Caribbean Pirate",
+  "era": "Golden Age of Piracy, about 1690 to 1725",
+  "origin": "Caribbean",
+  "blurb": "A sailor gone bad, slung with loaded pistols because there is never time to reload on a crowded deck.",
+  "stats": {
+    "strength": 70,
+    "speed": 72,
+    "endurance": 65,
+    "training": 60,
+    "armor": 4,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Brace of flintlock pistols",
+      "range": "long",
+      "damage": 72,
+      "accuracy": 45,
+      "speed": 62,
+      "armorPiercing": 70,
+      "notes": "Three single-shot pistols on a sling, one after the other. Deadly across a deck, hopeless across a field.",
+      "firearm": {
+        "lock": "flintlock",
+        "shots": 3,
+        "reload": 40,
+        "reloads": 0,
+        "reach": 20,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Cutlass",
+      "range": "short",
+      "damage": 64,
+      "accuracy": 68,
+      "speed": 70,
+      "armorPiercing": 30,
+      "notes": "Short, heavy, slightly curved blade with a guard over the hand. Made for crowded decks."
+    },
+    {
+      "name": "Boarding axe",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 58,
+      "speed": 50,
+      "armorPiercing": 45,
+      "notes": "For cutting rigging, breaking doors, and arguments."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Fearsome reputation",
+      "effect": "morale",
+      "value": 6
+    },
+    {
+      "name": "Dirty fighting",
+      "effect": "attack",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.worldhistory.org/article/1825/pirate-weapons-in-the-golden-age-of-piracy/"
+  ],
+  "addedBy": "claude",
+  "notes": "Pistols are single-shot and were carried in numbers for that reason (Blackbeard is said to have carried six); this man has three and no time to reload. Their short reach means he has to walk into range. Training is modest at 60: pirates were sailors, not soldiers, but they fought often.",
+  "look": {
+    "people": "mediterranean",
+    "age": 0.35,
+    "cloth": "#d9cfb8",
+    "trim": "#8c2a22",
+    "metal": "#b99a52",
+    "legCloth": "#3a3f52",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "shirt",
+    "arms": "bare",
+    "legs": "breeches",
+    "feet": "shoes",
+    "helmet": "bandana",
+    "crest": "#8c2a22",
+    "cape": null,
+    "shield": "none",
+    "hair": "#1c120c",
+    "hairStyle": "long",
+    "beardStyle": "full",
+    "kit": "baldric",
+    "armor": "none",
+    "style": "wild"
+  }
+}
