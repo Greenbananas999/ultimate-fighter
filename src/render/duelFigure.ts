@@ -91,6 +91,7 @@ export class Figure {
   private q1 = new THREE.Quaternion();
   private q2 = new THREE.Quaternion();
   private tmp = new THREE.Vector3();
+  private tmp2 = new THREE.Vector3();
   private m1 = new THREE.Matrix4();
   private m2 = new THREE.Matrix4();
 
@@ -227,6 +228,11 @@ export class Figure {
     leg.end.quaternion.slerp(this.q1, blend);
   }
 
+  /** How far out of reach a point in the world is for the fist of this arm (0 or less = he can hold it). */
+  shortOf(arm: Limb, world: THREE.Vector3) {
+    return arm.upper.getWorldPosition(this.tmp2).distanceTo(world) - (arm.a + arm.b + 0.035);
+  }
+
   /** Bring the left hand onto a point in the world (the shaft of a two-handed weapon). */
   reachLeft(world: THREE.Vector3) {
     this.reach(this.armL, world);
@@ -274,13 +280,14 @@ export class Figure {
     const axis = new THREE.Vector3(), point = new THREE.Vector3();
     const shieldAt = this.shield ? this.shield.matrixWorld.clone() : null;
     const keepR = this.gripR.matrixWorld.clone(), keepL = this.gripL.matrixWorld.clone();
+    // Where the left hand belongs, noted before the right hand moves anything.
+    const shaft = o.weapon.localToWorld(new THREE.Vector3(0, o.along, 0)), along = new THREE.Vector3(0, 1, 0).transformDirection(o.weapon.matrixWorld);
     if (o.kind !== "bow") {
       axis.set(0, 1, 0).transformDirection(o.weapon.matrixWorld);
       this.hold(this.armR, this.gripR.getWorldPosition(point), axis, o.kind === "spear", ease);
     } else this.relax(this.armR);
     if (o.left === "weapon") {
-      axis.set(0, 1, 0).transformDirection(o.weapon.matrixWorld);
-      this.hold(this.armL, o.weapon.localToWorld(point.set(0, o.along, 0)), axis, false, ease);
+      this.hold(this.armL, shaft, along, o.kind === "spear", ease);
     } else if (o.left === "bow") {
       axis.set(0, 0, 1).transformDirection(this.gripL.matrixWorld);
       this.hold(this.armL, this.gripL.getWorldPosition(point), axis, false, ease);

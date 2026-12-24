@@ -7,7 +7,7 @@ import type { Look } from "../duelLook";
 import type { Body, Side } from "./body";
 import type { Stuff } from "./materials";
 import { Surface, type Hold } from "./surface";
-import { Tailor, type Cut, type ShellOptions } from "./tailor";
+import { Tailor, type Cut, type LimbPart, type ShellOptions } from "./tailor";
 
 /** One skinned part of the outfit. */
 export interface Piece {
@@ -37,6 +37,8 @@ export class Kit {
   readonly fixed: { bone: string; object: THREE.Object3D }[] = [];
   /** Patterns that hide the skin (and under-layers) beneath them. */
   readonly covers: Float32Array[] = [];
+  /** Where the skin is darkened by a shaved beard. */
+  shadow: Float32Array | null = null;
   readonly headSize: HeadSize;
   /** Height of the lowest full skirt so far: legs above this can't be seen. */
   under = 9;
@@ -104,20 +106,23 @@ export class Kit {
   }
 
   /**
-   * A stiff or hanging piece wrapped round the top of an arm: `from`/`to` run down the arm from the shoulder joint
-   * (below zero = towards the neck) and `a0`/`a1` go round it (0 = the outside, minus = behind, plus = in front).
-   * `off` says how far it stands off the arm at each spot (v: 0 = top edge, 1 = bottom edge).
+   * A clean-edged piece wrapped round part of an arm or leg. `from`/`to` run along the limb from its joint in metres
+   * (below zero = back past the joint) and `a0`/`a1` go round it (0 = the outside of the shoulder, the back of the
+   * forearm, the front of the leg; plus = forwards on an arm, outwards on a leg). `off` says how far it stands off
+   * at each spot (v: 0 = top edge, 1 = bottom edge), `turn` slides it round as it goes down, `narrow` pinches it.
    */
-  overArm(name: string, s: Side, stuff: Stuff, o: { from: number; to: number; a0: number; a1: number; off: (v: number, a: number) => number; cols?: number; rows?: number; hold: Hold; hem?: number; drop?: (a: number) => number; tucked?: boolean }): Surface {
-    const g = this.t.armGirth(s), sign = s === "R" ? -1 : 1, size = Math.abs(o.a1 - o.a0) * 0.1;
-    const sheet = this.sheet(o.cols ?? 28, o.rows ?? 8, (u, v) => {
-      const a = o.a0 + (o.a1 - o.a0) * (s === "R" ? u : 1 - u), t = o.from + (o.to + (o.drop?.(a) ?? 0) - o.from) * v;
-      return g.point(t, a, o.off(v, a));
+  onLimb(name: string, part: LimbPart, s: Side, stuff: Stuff, o: { from: number; to: number; a0: number; a1: number; off: (v: number, a: number) => number; cols?: number; rows?: number; hold: Hold; hem?: number; drop?: (a: number) => number; turn?: (v: number) => number; narrow?: (v: number) => number; tucked?: boolean }): Surface {
+    const g = this.t.limb(part, s), cols = o.cols ?? 28, rows = o.rows ?? 8, sign = s === "R" ? 1 : -1, size = Math.abs(o.a1 - o.a0) * (part === "shoulder" ? 0.1 : 0.06);
+    // Go round the way that leaves the outside of the piece facing out.
+    const flip = (s === "R") !== (part === "shoulder") ? 1 : 0;
+    const sheet = this.sheet(cols, rows, (u, v) => {
+      const a = (o.a0 + (o.a1 - o.a0) * (flip ? 1 - u : u)) * (o.narrow?.(v) ?? 1), t = o.from + (o.to + (o.drop?.(a) ?? 0) - o.from) * v;
+      return g.point(t, a + (o.turn?.(v) ?? 0), o.off(v, a));
     }, o.hold, 1, stuff.size);
     // Pattern runs evenly round and down the piece; the top edge lies in the shadow of whatever overlaps it.
     for (let i = 0; i < sheet.count; i++) {
-      if (o.tucked) sheet.tint[i * 2] = tuck(Math.floor(i / ((o.cols ?? 28) + 1)) / (o.rows ?? 8));
-      sheet.uv[i * 2] = (sheet.uv[i * 2] * size) * sign;
+      if (o.tucked) sheet.tint[i * 2] = tuck(Math.floor(i / (cols + 1)) / rows);
+      sheet.uv[i * 2] = sheet.uv[i * 2] * size * sign;
       sheet.uv[i * 2 + 1] *= Math.abs(o.to - o.from);
     }
     return this.add(name, sheet.hem(o.hem ?? 0.005), stuff);
@@ -151,12 +156,12 @@ export class Kit {
    * `length` is how far it stands off; it lies down along `droop`. Hair thins out towards the edge of the patch
    * over `fade` metres. `coarse` above 1 gives thick, clumped animal hair.
    */
-  fur(name: string, field: Float32Array, color: string, o: { length: number; layers?: number; off?: number; smooth?: number; droop?: number; fade?: number; coarse?: number; sparse?: boolean; hold?: Hold }) {
+  fur(name: string, field: Float32Array, color: string, o: { length: number; layers?: number; off?: number; smooth?: number; droop?: number; fade?: number; coarse?: number; hold?: Hold }) {
     const layers = o.layers ?? 9, off = o.off ?? 0.002, fade = o.fade ?? 0.008, all = new Surface();
     for (let q = 0; q < layers; q++) {
       const u = q / (layers - 1), lift = o.length * u * (1 - 0.25 * u), drop = (o.droop ?? 0.5) * o.length * u * u;
       // Hair is shorter near the edge of the patch, so it fades out instead of stopping in a step.
-      const s = this.t.shellOf(field, { off: (i) => off + lift * Math.min(1, Math.max(0.12, field[i] / (fade * 3))), smooth: o.smooth ?? 0, tile: 0.12 * (o.coarse ?? 1), hold: o.hold, tint: (i) => hairTint(o.sparse ? 0.45 + u * 0.4 : u, Math.min(1, Math.max(0, field[i] / fade))) });
+      const s = this.t.shellOf(field, { off: (i) => off + lift * Math.min(1, Math.max(0.12, field[i] / (fade * 3))), smooth: o.smooth ?? 0, tile: 0.12 * (o.coarse ?? 1), hold: o.hold, tint: (i) => hairTint(u, Math.min(1, Math.max(0, field[i] / fade))) });
       for (let i = 0; i < s.count; i++) s.pos[i * 3 + 1] -= drop;
       all.append(s);
     }

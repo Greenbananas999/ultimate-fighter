@@ -325,37 +325,29 @@ export function skin(kind: "caucasian" | "weathered" | "african" | "asian", tone
   return m;
 }
 
-/** Hair painted on thin strips. The picture is pale, so `color` decides the shade. `comb` paints in finer strands running down it. */
-export function strands(name: string, color: string, comb = false): THREE.MeshStandardMaterial {
-  let map: THREE.Texture = picture(name);
-  if (comb) {
-    const had = combed.get(name), img = map.image as HTMLImageElement;
-    if (had) map = had;
-    else {
-      const c = document.createElement("canvas"), w = (c.width = 1024), h = (c.height = 1024), g = c.getContext("2d")!;
-      g.drawImage(img, 0, 0, w, h);
-      g.globalCompositeOperation = "source-atop";
-      g.fillStyle = "rgba(120,112,104,0.55)";
-      g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 5200; i++) {
-        const x = hash(i, 1) * w, y = (hash(i, 2) * 1.2 - 0.3) * h, long = (0.25 + hash(i, 3) * 0.6) * h, bend = (hash(i, 4) - 0.5) * 18, dark = hash(Math.floor(x / 14), 5) * 0.6 + hash(i, 6) * 0.4;
-        g.strokeStyle = dark < 0.5 ? `rgba(18,12,8,${0.1 + hash(i, 7) * 0.3})` : `rgba(255,248,235,${0.06 + hash(i, 7) * 0.24})`;
-        g.lineWidth = 0.6 + hash(i, 8) * 1.8;
-        g.beginPath();
-        g.moveTo(x, y);
-        g.quadraticCurveTo(x + bend, y + long / 2, x + bend * 0.4, y + long);
-        g.stroke();
-      }
-      const t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.flipY = map.flipY;
-      t.anisotropy = 8;
-      combed.set(name, t);
-      map = t;
-    }
-  }
-  return new THREE.MeshStandardMaterial({ map, color: new THREE.Color(color).multiplyScalar(comb ? 1.7 : 1.3), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.62, metalness: 0 });
+/** Hair painted on thin strips. The picture is pale, so `color` decides the shade. */
+export function strands(name: string, color: string): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ map: picture(name), color: new THREE.Color(color).multiplyScalar(1.3), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.62, metalness: 0 });
 }
-const combed = new Map<string, THREE.Texture>();
+let lockPicture: THREE.Texture | null = null;
+/** Four different locks of straight hair side by side, root at the top, thinning to separate hairs at the tip. */
+export function lockHair(color: string): THREE.MeshStandardMaterial {
+  if (!lockPicture) {
+    const c = document.createElement("canvas"), w = (c.width = 512), h = (c.height = 512), g = c.getContext("2d")!;
+    for (let n = 0; n < 4; n++) for (let i = 0; i < 150; i++) {
+      const k = n * 200 + i, u = hash(k, 1), long = h * (0.62 + 0.38 * hash(k, 2) * (1 - Math.abs(u * 2 - 1) * 0.35)), x0 = (n + 0.07 + u * 0.86) * (w / 4), x1 = (n + 0.5 + (u - 0.5) * (0.5 + hash(k, 3) * 0.4)) * (w / 4), light = Math.round(110 + 130 * (hash(Math.floor(u * 11), n + 4) * 0.55 + hash(k, 5) * 0.45));
+      g.strokeStyle = `rgb(${light},${light},${light})`;
+      g.lineWidth = 1.2 + hash(k, 6) * 2.2;
+      g.beginPath();
+      g.moveTo(x0, 0);
+      g.quadraticCurveTo(x0 + (hash(k, 7) - 0.5) * 12, long * 0.55, x1, long);
+      g.stroke();
+    }
+    lockPicture = new THREE.CanvasTexture(c);
+    lockPicture.colorSpace = THREE.SRGBColorSpace;
+    lockPicture.anisotropy = 8;
+  }
+  return new THREE.MeshStandardMaterial({ map: lockPicture, color: new THREE.Color(color).multiplyScalar(1.5), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.55, metalness: 0 });
+}
 
 export const plain = (color: THREE.ColorRepresentation, roughness = 0.7, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });

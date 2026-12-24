@@ -48,6 +48,55 @@ function rope(k: Kit, color: string, pts: [number, number, number][], thick: num
   k.add("braid", s, m);
 }
 
+/** One lock of hair: a flat, slightly curved strip along a path, wide at the root and thin at the tip. */
+interface Lock {
+  path: THREE.Vector3[];
+  /** Which way is "out" at the root and the tip. */
+  out: [THREE.Vector3, THREE.Vector3];
+  width: number;
+  shade: number;
+}
+function locks(k: Kit, name: string, color: string, list: Lock[], hold: (v: number) => Hold) {
+  const all = new Surface(), rows = 16, cols = 4;
+  list.forEach((l, n) => {
+    const curve = new THREE.CatmullRomCurve3(l.path), pick = (n * 5) % 4, up = new THREE.Vector3();
+    const s = k.sheet(cols, rows, (u, v) => {
+      const c = curve.getPoint(v), dir = curve.getTangent(v), x = (u - 0.5) * 2;
+      up.lerpVectors(l.out[0], l.out[1], v).normalize();
+      const side = new THREE.Vector3().crossVectors(dir, up).normalize(), w = l.width * 0.5 * (0.7 + 0.5 * Math.sin(Math.min(1, v * 1.6) * Math.PI * 0.6)) * (1 - smooth(v, 0.55, 1) * 0.72);
+      return [c.x + side.x * x * w - up.x * x * x * w * 0.35, c.y + side.y * x * w - up.y * x * x * w * 0.35, c.z + side.z * x * w - up.z * x * x * w * 0.35];
+    }, (_u, v) => hold(v));
+    for (let i = 0; i < s.count; i++) {
+      const u = (i % (cols + 1)) / cols, v = Math.floor(i / (cols + 1)) / rows;
+      s.uv[i * 2] = (pick + 0.04 + u * 0.92) / 4;
+      s.uv[i * 2 + 1] = 1 - v;
+      s.tint[i * 2] = l.shade * (0.62 + 0.38 * smooth(v, 0, 0.3)) * (1 - 0.18 * Math.abs(u * 2 - 1));
+    }
+    all.append(s);
+  });
+  k.add(name, all, M.lockHair(color));
+}
+
+/** Long loose hair, parted in the middle and combed back over the skull, falling to the shoulders. */
+function longHair(k: Kit, color: string) {
+  const h = k.headSize, y = k.t.y, cy = h.browY + 0.012, tall = h.top - cy, deep = (h.front - h.back) / 2, list: Lock[] = [], n = 22;
+  const onSkull = (d: THREE.Vector3, off: number) => new THREE.Vector3(d.x * (h.half + off), cy + d.y * (tall + off), h.midZ + d.z * (deep + off));
+  for (let layer = 0; layer < 3; layer++) for (const side of [-1, 1]) for (let i = 0; i < n; i++) {
+    const t = (i + (layer * 0.33 + (side > 0 ? 0.17 : 0))) / n, wild = Math.sin(i * 12.9 + layer * 7.7 + side) * 0.5 + 0.5, off = 0.005 + layer * 0.0055 + wild * 0.003;
+    // Root along the parting, forehead to crown; the other end somewhere from the temple round to the nape.
+    const lean = 0.98 - t * 1.75, root = new THREE.Vector3(side * 0.07, Math.cos(lean), Math.sin(lean)).normalize(), a = 1.12 + (Math.PI - 1.05) * Math.min(1, t * 1.08), edge = new THREE.Vector3(side * Math.sin(a), -0.04, Math.cos(a)).normalize();
+    const path = [0, 0.25, 0.5, 0.75, 1].map((u) => onSkull(root.clone().lerp(edge, u).normalize(), off * (0.4 + 0.6 * u) + 0.004 * Math.sin(u * Math.PI)));
+    const last = path[4], back = smooth(a, 1.2, 2.4), fall = (y.neck - 0.13 - 0.05 * back - wild * 0.05), wave = 0.006 * Math.sin(i * 3.3 + layer);
+    // Down past the ear and jaw, in at the neck, out over the shoulder.
+    const drop = last.y - fall, z = (u: number) => last.z - 0.018 * u - 0.012 * back * u * u + wave;
+    path.push(new THREE.Vector3(last.x * (1 - 0.06 * back) + wave, last.y - drop * 0.35, z(0.35)), new THREE.Vector3(last.x * 0.98 + side * 0.012 * (1 - back) - wave, last.y - drop * 0.68, z(0.7) - 0.02 * back), new THREE.Vector3(last.x * 1.02 + side * 0.03 * (1 - back) + wave * 1.5, fall, z(1) + 0.03 * (1 - back) - 0.045 * back));
+    const outward = new THREE.Vector3(side * Math.sin(a), 0.15, Math.cos(a)).normalize();
+    list.push({ path, out: [root.clone().add(new THREE.Vector3(side * 0.3, 0, 0)).normalize(), outward], width: 0.034, shade: (0.55 + layer * 0.2) * (0.85 + 0.3 * wild) });
+  }
+  const head = k.t.bone("head"), chest = k.t.bone("chest");
+  locks(k, "long-hair", color, list, (v) => [[head, 1 - smooth(v, 0.5, 1) * 0.65], [chest, smooth(v, 0.5, 1) * 0.65]]);
+}
+
 export function hairdo(k: Kit, style: HairStyle, color: string) {
   const h = k.headSize, head = k.bone("head"), body = k.body;
   /** The part of the scalp hair grows on, up to the hairline. */
@@ -58,14 +107,17 @@ export function hairdo(k: Kit, style: HairStyle, color: string) {
     const ear = Math.hypot((z - h.midZ + 0.004) / 0.026, (y - h.eyeY + 0.014) / 0.034) - 1;
     return Math.min(y - edge, Math.abs(x) > h.half * 0.75 ? ear * 0.02 : 1);
   } });
-  const strands = (name: string, comb = false) => k.add("hair", fitted(body, `hair/${name}`, head), M.strands(`hair-${name}`, color, comb));
+  const strands = (name: string) => k.add("hair", fitted(body, `hair/${name}`, head), M.strands(`hair-${name}`, color));
   switch (style) {
     case "none": break;
     case "shaved": k.fur("scalp", scalp(), color, { length: 0.0025, layers: 3, off: 0.0006, droop: 0, hold: head }); break;
     case "cropped": k.fur("scalp", scalp(), color, { length: 0.009, layers: 7, off: 0.001, droop: 0.25, hold: head }); break;
     case "curly": k.fur("scalp", scalp(), color, { length: 0.02, layers: 10, off: 0.001, droop: 0, hold: head }); break;
     case "short": strands("short02"); k.fur("scalp", scalp(-0.004), color, { length: 0.005, layers: 3, off: 0.001, droop: 0.2, hold: head }); break;
-    case "long": strands("long01", true); k.fur("scalp", scalp(0.004), color, { length: 0.005, layers: 3, off: 0.001, droop: 0.2, hold: head }); break;
+    case "long":
+      k.fur("scalp", scalp(-0.002), color, { length: 0.004, layers: 4, off: 0.0006, droop: 0.2, fade: 0.01, hold: head });
+      longHair(k, color);
+      break;
     case "tied": strands("ponytail01"); break;
     case "topknot": {
       k.fur("scalp", scalp(), color, { length: 0.006, layers: 5, off: 0.001, droop: 0.1, hold: head });
@@ -78,13 +130,19 @@ export function hairdo(k: Kit, style: HairStyle, color: string) {
       eachSide((_s, sign) => rope(k, color, [[sign * (h.half - 0.004), h.eyeY - 0.03, h.midZ - 0.012], [sign * (h.half + 0.004), h.chinY + 0.004, h.midZ - 0.006], [sign * (h.half + 0.018), k.t.y.neck - 0.045, h.midZ + 0.045], [sign * (h.half + 0.012), k.t.y.neck - 0.15, h.midZ + 0.085]], 0.012, 9));
       break;
     case "tail":
-      // Long hair escaping from under a helmet, in a few heavy locks.
-      for (const x of [-0.05, -0.025, 0, 0.025, 0.05]) rope(k, color, [[x * 0.8, h.eyeY - 0.06, h.back + 0.014], [x, k.t.y.neck + 0.01, h.back + 0.002], [x * 1.25, k.t.y.neck - 0.08, h.back - 0.02], [x * 1.3, k.t.y.neck - 0.17 - Math.abs(x), h.back - 0.026]], 0.015, 5);
+      // Long hair escaping from under a helmet and lying down the back.
+      locks(k, "tail", color, Array.from({ length: 21 }, (_, i) => {
+        const u = (i % 11) / 10 - 0.5, under = i > 10, wild = Math.sin(i * 9.7), x = u * 0.13, z = h.back + 0.02 + u * u * 0.12, down = k.t.y.neck - 0.2 + Math.abs(u) * 0.12 + wild * 0.02, back = under ? 0 : 0.008;
+        return {
+          path: [new THREE.Vector3(x * 0.85, h.eyeY - 0.045, z), new THREE.Vector3(x, h.chinY + 0.01, z - 0.016 - back), new THREE.Vector3(x * 1.1 + wild * 0.004, k.t.y.neck - 0.03, z - 0.05 - back), new THREE.Vector3(x * 1.25 - wild * 0.006, down, z - 0.085 - back)],
+          out: [new THREE.Vector3(u, 0, -1).normalize(), new THREE.Vector3(u, 0.2, -1).normalize()], width: 0.036, shade: (under ? 0.6 : 0.95) + wild * 0.12,
+        };
+      }), (v) => [[k.t.bone("head"), 1 - v * 0.8], [k.t.bone("chest"), v * 0.8]]);
       break;
   }
 }
 
-/** Beards grow as layers of hair over the jaw; longer ones hang from the chin. */
+/** Beards grow as layers of hair over the jaw; longer ones hang from the chin. Stubble is only a shadow on the skin. */
 export function beard(k: Kit, style: BeardStyle, color: string) {
   if (style === "none") return;
   const h = k.headSize, face = h.eyeY - h.chinY, head = k.bone("head");
@@ -101,8 +159,26 @@ export function beard(k: Kit, style: BeardStyle, color: string) {
     }
     return f;
   } });
-  const [long, layers, fade] = { stubble: [0.0016, 4, 0.014], short: [0.008, 9, 0.011], full: [0.022, 14, 0.008], long: [0.03, 16, 0.008], moustache: [0.008, 9, 0.006], goatee: [0.014, 11, 0.007] }[style];
-  k.fur("beard", field, color, { length: long, layers, sparse: style === "stubble", off: 0.0006, droop: style === "stubble" ? 0.1 : 0.85, fade, hold: head });
+  if (style === "stubble") {
+    k.shadow = field;
+    return;
+  }
+  const [long, layers, fade] = { short: [0.008, 9, 0.011], full: [0.016, 10, 0.012], long: [0.018, 10, 0.012], moustache: [0.008, 9, 0.006], goatee: [0.014, 11, 0.007] }[style];
+  k.fur("beard", field, color, { length: long, layers, off: 0.0006, droop: 0.85, fade, hold: head });
+  if (style === "full" || style === "long") {
+    // Loose locks over the fur, falling from the jaw and gathering at the chin.
+    const p = k.body.pos, nor = k.body.normal, list: Lock[] = [];
+    let turn = 0;
+    for (let i = 0; i < k.t.n; i++) {
+      if (field[i] < 0.004 || (turn = (turn + 0.37) % 1) > 0.42) continue;
+      const root = new THREE.Vector3().fromArray(p, i * 3), out = new THREE.Vector3().fromArray(nor, i * 3), a = Math.abs(root.x), low = smooth(mouthY - root.y, -0.02, 0.03), wild = Math.sin(i * 7.7);
+      const len = (style === "long" ? 0.05 + 0.075 * low * (1 - a * 9) : 0.026 + 0.026 * low * (1 - a * 7)) * (0.85 + 0.25 * wild);
+      if (len < 0.012) continue;
+      const tip = new THREE.Vector3(root.x * (1 - 0.35 * low) + wild * 0.004, root.y - len, root.z + 0.012 * low + out.z * 0.006), mid = root.clone().lerp(tip, 0.45).addScaledVector(out, 0.009 + 0.005 * low);
+      list.push({ path: [root.clone().addScaledVector(out, 0.001), mid, tip], out: [out, new THREE.Vector3(out.x, 0.1, out.z + 0.4).normalize()], width: 0.0125, shade: 0.8 + 0.3 * wild });
+    }
+    locks(k, "beard-locks", color, list, () => head);
+  }
   if (style === "long") {
     for (const [x, len] of [[-0.022, 0.1], [0, 0.15], [0.022, 0.1]]) rope(k, color, [[x, h.chinY - 0.004, h.eyeZ - 0.012], [x * 1.1, h.chinY - 0.035, h.eyeZ + 0.004], [x * 0.9, h.chinY - 0.035 - len * 0.5, h.eyeZ + 0.004], [x * 0.7, h.chinY - 0.035 - len, h.eyeZ - 0.004]], x ? 0.0145 : 0.018, x ? 3 : 5);
   }

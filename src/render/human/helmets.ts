@@ -235,11 +235,11 @@ export function bascinet(k: Kit, color: string, trim: string, plume: string | nu
     const front = smooth(Math.cos(a), 0.1, 0.9);
     return [wide * 0.96 + v * 0.028, h.chinY + 0.03 - v * (h.chinY + 0.03 - y.neck - 0.035), deep * 0.93 + v * 0.016 + front * 0.006, h.midZ - v * 0.01];
   }, (_u, v) => [[k.t.bone("head"), 1 - v * 0.75], [k.t.bone("neck"), v * 0.55], [k.t.bone("chest"), v * 0.2]], 0.075), mail);
-  k.wear("aventail", { neck: 0.05, bottom: y.neck - 0.13, sleeve: 0.06, also: (_i, x, yy, z) => 0.235 - Math.hypot(x, z - k.body.at("neck").z, (yy - y.neck) * 1.1) }, mail, { off: 0.044, smooth: 12, hem: 0.004, see: true });
+  k.wear("aventail", { neck: 0.05, bottom: y.neck - 0.13, sleeve: 0.03, also: (_i, x, yy, z) => 0.2 - Math.hypot(x, z - k.body.at("neck").z, (yy - y.neck) * 1.1) }, mail, { off: 0.044, smooth: 12, hem: 0.004, see: true });
   if (o.visor !== false) {
     // The "pig-face" visor: a cone over the nose with slits for the eyes and holes to breathe.
     const v0 = k.ring(72, 34, -1.42, 1.42, (v, a) => {
-      const y1 = h.browY + 0.034, y2 = h.chinY - 0.012, c = Math.cos(a), yy = y1 + (y2 - y1) * v, snout = Math.exp(-(((yy - (h.eyeY - 0.047)) / 0.036) ** 2)) * Math.max(0, c) ** 5 * 0.088, jut = Math.exp(-(((yy - h.eyeY - 0.002) / 0.012) ** 2)) * 0.012 * smooth(c, 0.3, 0.7);
+      const y1 = h.browY + 0.034, y2 = h.chinY - 0.012, c = Math.cos(a), yy = y1 + (y2 - y1) * v, snout = Math.max(0, 1 - (Math.hypot(yy - (h.eyeY - 0.05), 0.008) - 0.008) / (yy > h.eyeY - 0.05 ? 0.052 : 0.075)) * Math.max(0, 1 - Math.abs(a) / 0.95) ** 1.15 * 0.115, jut = Math.exp(-(((yy - h.eyeY - 0.002) / 0.012) ** 2)) * 0.012 * smooth(c, 0.3, 0.7);
       return [wide + 0.007 - 0.012 * v * v, yy, deep + 0.008 + snout + jut, h.midZ];
     }, head, 0.35);
     const holes: number[] = [];

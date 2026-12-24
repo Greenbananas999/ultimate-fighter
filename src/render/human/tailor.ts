@@ -10,6 +10,7 @@ import type { Body, Side } from "./body";
 import { SIDES } from "./body";
 import { Surface, type Hold } from "./surface";
 
+export type LimbPart = "shoulder" | "forearm" | "thigh" | "shin";
 /** Which way round each part of the body the cloth is wrapped. */
 type Chart = "torso" | "head" | "armR" | "armL" | "legR" | "legL";
 const CHARTS: Chart[] = ["torso", "head", "armR", "armL", "legR", "legL"];
@@ -305,14 +306,15 @@ export class Tailor {
     return name.startsWith("finger") ? this.bone(`hand.${name.slice(-1)}`) : b;
   }
 
-  /** The bare skin, with everything hidden under clothes left out. `covered` holds one pattern per garment. */
-  skin(covered: Float32Array[], margin = 0.015): Surface {
+  /** The bare skin, with everything hidden under clothes left out. `covered` holds one pattern per garment, `stubble` where a shaved beard shows. */
+  skin(covered: Float32Array[], stubble: Float32Array | null, margin = 0.015): Surface {
     const d = this.body.data, p = this.body.pos, nor = this.body.normal, s = new Surface(), made = new Map<number, number>();
     const hidden = new Uint8Array(this.n);
     for (const f of covered) for (let i = 0; i < this.n; i++) if (f[i] > margin) hidden[i] = 1;
     // Soft shadow on the skin along the edge of every garment.
     const shade = Float32Array.from(this.cavity(0));
     for (const f of covered) for (let i = 0; i < this.n; i++) if (f[i] > -0.03 && f[i] !== -1) shade[i] *= 0.45 + 0.55 * Math.min(1, Math.max(0, -f[i] / 0.03));
+    if (stubble) for (let i = 0; i < this.n; i++) shade[i] *= 1 - 0.3 * Math.min(1, Math.max(0, (stubble[i] + 0.004) / 0.014));
     const uvs = d.uv;
     for (let q = 0; q < d.faces.length; q += 4) {
       const v = [d.faces[q], d.faces[q + 1], d.faces[q + 2], d.faces[q + 3]];
@@ -332,22 +334,26 @@ export class Tailor {
     return s;
   }
 
-  private arms = new Map<Side, { point: (t: number, a: number, off: number) => [number, number, number] }>();
+  private limbs = new Map<string, { point: (t: number, a: number, off: number) => [number, number, number] }>();
   /**
-   * The outline of the shoulder and arm. `point` finds a spot `t` metres down the arm from the shoulder joint,
-   * turned `a` round it (0 = outside, plus = in front), standing `off` from the skin.
+   * The outline of part of an arm or leg. `point` finds a spot `t` metres along from its joint, turned `a` round it
+   * (0 = the outside of an arm, the back of the forearm, or the front of a leg), standing `off` from the skin.
    */
-  armGirth(s: Side) {
-    const had = this.arms.get(s);
+  limb(part: LimbPart, s: Side) {
+    const had = this.limbs.get(part + s);
     if (had) return had;
-    const o = this.body.at(`upper.${s}`), axis = this.body.at(`fore.${s}`).clone().sub(o).normalize(), top = new THREE.Vector3(0, 1, 0).addScaledVector(axis, -axis.y).normalize(), front = new THREE.Vector3(0, 0, 1).addScaledVector(axis, -axis.z).normalize();
-    const T = 24, A = 36, T0 = -0.12, STEP = 0.02, r = new Float32Array((T + 1) * A), base = this.smoothed(14), p = new THREE.Vector3(), sign = s === "R" ? -1 : 1;
+    const [from, to] = { shoulder: ["upper", "fore"], forearm: ["fore", "hand"], thigh: ["thigh", "shin"], shin: ["shin", "foot"] }[part];
+    const o = this.body.at(`${from}.${s}`), axis = this.body.at(`${to}.${s}`).clone().sub(o).normalize(), sign = s === "R" ? -1 : 1;
+    const face = part === "shoulder" ? new THREE.Vector3(0, 1, 0) : part === "forearm" ? new THREE.Vector3().setFromMatrixColumn(this.body.frames.get(`twist.${s}`)!, 0).multiplyScalar(sign) : new THREE.Vector3(0, 0, 1);
+    const top = face.addScaledVector(axis, -face.dot(axis)).normalize(), front = new THREE.Vector3().crossVectors(axis, top).multiplyScalar(-sign);
+    if (part === "forearm") front.multiplyScalar(-1);
+    const T = 30, A = 36, T0 = -0.12, STEP = 0.02, r = new Float32Array((T + 1) * A), base = this.smoothed(part === "shoulder" ? 14 : 5), p = new THREE.Vector3(), leg = part === "thigh" || part === "shin", mine = leg ? this.leg[s] : this.arm[s];
     for (let i = 0; i < this.n; i++) {
-      if (base[i * 3] * sign < 0.04 || this.head[i] > 0.5 || (this.arm[s][i] < 0.5 && base[i * 3 + 1] < o.y - 0.16)) continue;
+      if (base[i * 3] * sign < (leg ? 0 : 0.04) || this.head[i] > 0.5 || (mine[i] < 0.5 && (part !== "shoulder" || base[i * 3 + 1] < o.y - 0.16))) continue;
       const t = p.fromArray(base, i * 3).sub(o).dot(axis);
       p.addScaledVector(axis, -t);
       const k = Math.round((t - T0) / STEP), a = Math.atan2(p.dot(front), p.dot(top));
-      if (k < 0 || k > T || (t < 0.02 && Math.abs(a) > 2)) continue;
+      if (k < 0 || k > T || p.length() > 0.2 || (part === "shoulder" && t < 0.02 && Math.abs(a) > 2)) continue;
       const m = ((Math.round((a / (Math.PI * 2)) * A) % A) + A) % A;
       r[k * A + m] = Math.max(r[k * A + m], p.length());
     }
@@ -369,7 +375,7 @@ export class Tailor {
       const q = o.clone().addScaledVector(axis, t).addScaledVector(top, Math.cos(a) * (at(t, a) + off)).addScaledVector(front, Math.sin(a) * (at(t, a) + off));
       return [q.x, q.y, q.z];
     } };
-    this.arms.set(s, made);
+    this.limbs.set(part + s, made);
     return made;
   }
 

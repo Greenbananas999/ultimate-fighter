@@ -53,6 +53,8 @@ export class Fighter {
   private q2 = new THREE.Quaternion();
   /** True when the left hand should be holding the weapon's shaft this frame. */
   private bothHands = false;
+  /** Where on the weapon the left hand is (metres from the right hand). */
+  private leftAt = 0;
 
   constructor(readonly who: 0 | 1, readonly warrior: Warrior, sideColor: string, private choreo: Choreo, look?: Look) {
     this.look = look ?? lookFor(warrior);
@@ -151,8 +153,22 @@ export class Fighter {
   /** After the weapon has been moved: put the second hand back on a two-handed weapon. */
   regrip() {
     if (!this.bothHands) return;
-    this.figure.reachLeft(this.weapon.object.localToWorld(this.tmp.set(0, this.weapon.offhand, 0)));
+    this.leftHandOn();
     this.figure.armL.upper.updateMatrixWorld(true);
+  }
+  /** Slide the left hand along the shaft to the spot nearest its usual grip that the arm can actually reach. */
+  private leftHandOn() {
+    const usual = this.weapon.offhand, least = Math.sign(usual) * Math.min(Math.abs(usual), 0.13);
+    let best = Infinity;
+    for (let i = 0; i <= 12; i++) {
+      const at = usual + ((least - usual) * i) / 12, short = this.figure.shortOf(this.figure.armL, this.weapon.object.localToWorld(this.tmp.set(0, at, 0)));
+      if (short < best - 1e-4) {
+        best = short;
+        this.leftAt = at;
+      }
+      if (short <= 0) break;
+    }
+    this.figure.reachLeft(this.weapon.object.localToWorld(this.tmp.set(0, this.leftAt, 0)));
   }
 
   /** World position of the chest (camera target, popups, missile aim). */
@@ -308,7 +324,7 @@ export class Fighter {
     this.bothHands = this.twoHanded && !dead && !showing && this.weapon.object.visible;
     if (this.bothHands) {
       fig.root.updateMatrixWorld(true);
-      fig.reachLeft(this.weapon.object.localToWorld(this.tmp.set(0, this.weapon.offhand, 0)));
+      this.leftHandOn();
     }
     fig.root.updateMatrixWorld(true);
     fig.faceShield(stance.yaw, tip, pose.shieldTilt, pose.shieldTurn);
@@ -325,7 +341,7 @@ export class Fighter {
   finish(dt: number) {
     const shield = this.look.shield !== "none";
     this.figure.finish({
-      dt, weapon: this.weapon.object, speed: this.speed, along: this.weapon.offhand,
+      dt, weapon: this.weapon.object, speed: this.speed, along: this.leftAt,
       kind: this.kind === "bow" ? "bow" : this.kind === "spear" || this.kind === "javelin" || this.kind === "polearm" || this.kind === "shortspear" ? "spear" : "normal",
       left: this.kind === "bow" ? "bow" : this.bothHands ? "weapon" : shield ? "shield" : "free",
     });

@@ -24,7 +24,7 @@ export function guardPose(kind: WeaponKind, shield: boolean, style: FightStyle):
   if (kind === "spear" || kind === "polearm") {
     p = shield
       ? { ...p, rRaise: 2.0, rOut: 0.45, rElbow: 2.0, blade: 1.85 } // overarm, point angled down at the enemy
-      : { ...p, twist: -0.55, rRaise: 0.15, rOut: 0.2, rElbow: 1.1, blade: 1.42 }; // couched at the hip in both hands
+      : { ...p, twist: -0.6, rRaise: -0.42, rOut: 0.3, rElbow: 1.45, blade: 1.42 }; // couched at the hip in both hands
   } else if (kind === "shortspear") p = { ...p, rRaise: 0.5, rElbow: 1.3, blade: 1.35 };
   else if (kind === "greataxe") p = { ...p, twist: -0.3, rRaise: 0.9, rOut: 0.2, rElbow: 1.7, blade: 0.25 };
   else if (kind === "bow") p = { ...p, hipsY: 0.9, lean: 0.03, twist: -0.3, rRaise: 0.3, rElbow: 0.9, lRaise: 0.7, lOut: 0.1, lElbow: 0.5 };
