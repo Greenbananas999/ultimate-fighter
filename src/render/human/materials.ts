@@ -131,15 +131,15 @@ export function leather(color: string, both = false): Stuff {
 /** Beaten metal: faint hammer marks, scratches and tarnish in the hollows. `polish` 0 = rough iron, 1 = mirror bright. */
 export function metal(color: string, polish = 0.6, both = false): Stuff {
   const t = makeTile("metal", 512, 1, (u, v, s) => {
-    const dents = cloud(u, v, 9, 4), grime = cloud(u, v, 4, 8);
+    const dents = cloud(u, v, 14, 4), grime = cloud(u, v, 5, 8) * 0.85 + noise(u, v, 23, 9) * 0.15;
     let scratch = 0;
     for (let k = 0; k < 5; k++) {
       const a = 0.6 + k * 1.1, line = frac((u * Math.round(Math.cos(a) * 5) + v * Math.round(Math.sin(a) * 5)) * 3 + hash(k, 3));
       scratch = Math.max(scratch, (1 - step(Math.abs(line - 0.5), 0, 0.012)) * step(noise(u, v, 7, 20 + k), 0.62, 0.8));
     }
-    s.h = dents * 2.2 - scratch * 0.12;
-    const dull = step(grime, 0.45, 0.75);
-    const c = 0.98 - dull * 0.22 + scratch * 0.05;
+    s.h = dents * 0.7 - scratch * 0.2 + (hash(Math.floor(u * 512), Math.floor(v * 512)) - 0.5) * 0.03;
+    const dull = step(grime, 0.42, 0.75);
+    const c = 0.97 - dull * 0.16 + scratch * 0.05;
     s.r = c;
     s.g = c - dull * 0.02;
     s.b = c - dull * 0.05;
@@ -320,14 +320,42 @@ export function skin(kind: "caucasian" | "weathered" | "african" | "asian", tone
   const normal = pores.normal.clone();
   normal.repeat.set(9, 9);
   normal.needsUpdate = true;
-  const m = new THREE.MeshPhysicalMaterial({ map: picture(`skin-${kind}`), color: tint, normalMap: normal, roughness: kind === "african" ? 0.46 : 0.54, metalness: 0, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color("#a03a20") });
-  m.normalScale.setScalar(0.5);
+  const m = new THREE.MeshPhysicalMaterial({ map: picture(`skin-${kind}`), color: tint, normalMap: normal, roughness: kind === "african" ? 0.52 : 0.58, metalness: 0, sheen: 0.3, sheenRoughness: 0.5, sheenColor: new THREE.Color("#a03a20") });
+  m.normalScale.setScalar(0.16);
   return m;
 }
 
-/** Hair painted on thin strips. The picture is pale, so `color` decides the shade. */
-export function strands(name: string, color: string): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ map: picture(name), color: new THREE.Color(color).multiplyScalar(1.5), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.6, metalness: 0 });
+/** Hair painted on thin strips. The picture is pale, so `color` decides the shade. `comb` paints in finer strands running down it. */
+export function strands(name: string, color: string, comb = false): THREE.MeshStandardMaterial {
+  let map: THREE.Texture = picture(name);
+  if (comb) {
+    const had = combed.get(name), img = map.image as HTMLImageElement;
+    if (had) map = had;
+    else {
+      const c = document.createElement("canvas"), w = (c.width = 1024), h = (c.height = 1024), g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0, w, h);
+      g.globalCompositeOperation = "source-atop";
+      g.fillStyle = "rgba(120,112,104,0.55)";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 5200; i++) {
+        const x = hash(i, 1) * w, y = (hash(i, 2) * 1.2 - 0.3) * h, long = (0.25 + hash(i, 3) * 0.6) * h, bend = (hash(i, 4) - 0.5) * 18, dark = hash(Math.floor(x / 14), 5) * 0.6 + hash(i, 6) * 0.4;
+        g.strokeStyle = dark < 0.5 ? `rgba(18,12,8,${0.1 + hash(i, 7) * 0.3})` : `rgba(255,248,235,${0.06 + hash(i, 7) * 0.24})`;
+        g.lineWidth = 0.6 + hash(i, 8) * 1.8;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.quadraticCurveTo(x + bend, y + long / 2, x + bend * 0.4, y + long);
+        g.stroke();
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.flipY = map.flipY;
+      t.anisotropy = 8;
+      combed.set(name, t);
+      map = t;
+    }
+  }
+  return new THREE.MeshStandardMaterial({ map, color: new THREE.Color(color).multiplyScalar(comb ? 1.7 : 1.3), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.62, metalness: 0 });
 }
+const combed = new Map<string, THREE.Texture>();
 
 export const plain = (color: THREE.ColorRepresentation, roughness = 0.7, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });

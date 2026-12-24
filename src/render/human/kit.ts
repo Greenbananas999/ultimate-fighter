@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import type { Look } from "../duelLook";
-import type { Body } from "./body";
+import type { Body, Side } from "./body";
 import type { Stuff } from "./materials";
 import { Surface, type Hold } from "./surface";
 import { Tailor, type Cut, type ShellOptions } from "./tailor";
@@ -38,6 +38,8 @@ export class Kit {
   /** Patterns that hide the skin (and under-layers) beneath them. */
   readonly covers: Float32Array[] = [];
   readonly headSize: HeadSize;
+  /** Height of the lowest full skirt so far: legs above this can't be seen. */
+  under = 9;
 
   constructor(readonly body: Body, readonly look: Look, readonly sideColor: string) {
     this.t = new Tailor(body);
@@ -74,7 +76,18 @@ export class Kit {
 
   /** Hang something from the belt. */
   hang(name: string, stuff: Stuff, o: Parameters<Tailor["skirt"]>[0]): Surface {
+    // A full skirt hides the hips and thighs, so nothing can poke through it.
+    if (o.from === undefined && o.bottom < this.under) {
+      this.under = o.bottom;
+      const p = this.body.pos;
+      this.covers.push(Float32Array.from({ length: this.t.n }, (_, i) => (this.t.arm.R[i] + this.t.arm.L[i] > 0.3 ? -1 : Math.min(p[i * 3 + 1] - o.bottom - 0.075, o.top - p[i * 3 + 1]))));
+    }
     return this.add(name, this.t.skirt({ tile: stuff.size, ...o }), stuff);
+  }
+
+  /** A stiff hoop round the trunk (belt, sash, one band of a cuirass). `lip` pushes its lower edge out. */
+  band(name: string, stuff: Stuff, o: { top: number; bottom: number; off: number; lip?: number; hold: Hold; hem?: number; rows?: number; wave?: (a: number, v: number) => number; tucked?: boolean }): Surface {
+    return this.add(name, this.t.skirt({ shade: o.tucked ? tuck : undefined, top: o.top, bottom: o.bottom, off: o.off, flare: o.lip, hold: o.hold, hem: o.hem ?? 0.005, rows: o.rows ?? 3, cols: 72, tile: stuff.size, snug: true, wave: o.wave }), stuff);
   }
 
   /** A hard object riding on one bone, modelled in place around the resting body. */
@@ -88,6 +101,26 @@ export class Kit {
     if (turn) m.rotation.set(...turn);
     this.fix(bone, m);
     return m;
+  }
+
+  /**
+   * A stiff or hanging piece wrapped round the top of an arm: `from`/`to` run down the arm from the shoulder joint
+   * (below zero = towards the neck) and `a0`/`a1` go round it (0 = the outside, minus = behind, plus = in front).
+   * `off` says how far it stands off the arm at each spot (v: 0 = top edge, 1 = bottom edge).
+   */
+  overArm(name: string, s: Side, stuff: Stuff, o: { from: number; to: number; a0: number; a1: number; off: (v: number, a: number) => number; cols?: number; rows?: number; hold: Hold; hem?: number; drop?: (a: number) => number; tucked?: boolean }): Surface {
+    const g = this.t.armGirth(s), sign = s === "R" ? -1 : 1, size = Math.abs(o.a1 - o.a0) * 0.1;
+    const sheet = this.sheet(o.cols ?? 28, o.rows ?? 8, (u, v) => {
+      const a = o.a0 + (o.a1 - o.a0) * (s === "R" ? u : 1 - u), t = o.from + (o.to + (o.drop?.(a) ?? 0) - o.from) * v;
+      return g.point(t, a, o.off(v, a));
+    }, o.hold, 1, stuff.size);
+    // Pattern runs evenly round and down the piece; the top edge lies in the shadow of whatever overlaps it.
+    for (let i = 0; i < sheet.count; i++) {
+      if (o.tucked) sheet.tint[i * 2] = tuck(Math.floor(i / ((o.cols ?? 28) + 1)) / (o.rows ?? 8));
+      sheet.uv[i * 2] = (sheet.uv[i * 2] * size) * sign;
+      sheet.uv[i * 2 + 1] *= Math.abs(o.to - o.from);
+    }
+    return this.add(name, sheet.hem(o.hem ?? 0.005), stuff);
   }
 
   /** A curved sheet: `at(u, v)` gives a point for u, v from 0 to 1. */
@@ -115,54 +148,69 @@ export class Kit {
 
   /**
    * Fur or beard: many thin layers over a patch of the body, each showing fewer hairs than the one below.
-   * `length` is how far it stands off; it lies down along `droop`.
+   * `length` is how far it stands off; it lies down along `droop`. Hair thins out towards the edge of the patch
+   * over `fade` metres. `coarse` above 1 gives thick, clumped animal hair.
    */
-  fur(name: string, field: Float32Array, color: string, o: { length: number; layers?: number; off?: number; smooth?: number; droop?: number; density?: number; hold?: Hold }) {
-    const layers = o.layers ?? 9;
-    for (let k = 0; k < layers; k++) {
-      const u = k / (layers - 1), lift = (o.off ?? 0.002) + o.length * u * (1 - 0.25 * u), drop = (o.droop ?? 0.5) * o.length * u * u;
+  fur(name: string, field: Float32Array, color: string, o: { length: number; layers?: number; off?: number; smooth?: number; droop?: number; fade?: number; coarse?: number; sparse?: boolean; hold?: Hold }) {
+    const layers = o.layers ?? 9, off = o.off ?? 0.002, fade = o.fade ?? 0.008, all = new Surface();
+    for (let q = 0; q < layers; q++) {
+      const u = q / (layers - 1), lift = o.length * u * (1 - 0.25 * u), drop = (o.droop ?? 0.5) * o.length * u * u;
       // Hair is shorter near the edge of the patch, so it fades out instead of stopping in a step.
-      const s = this.t.shellOf(field, { off: (i) => (o.off ?? 0.002) + (lift - (o.off ?? 0.002)) * Math.min(1, Math.max(0.12, field[i] / 0.03)), smooth: o.smooth ?? 0, tile: 0.12, hold: o.hold });
+      const s = this.t.shellOf(field, { off: (i) => off + lift * Math.min(1, Math.max(0.12, field[i] / (fade * 3))), smooth: o.smooth ?? 0, tile: 0.12 * (o.coarse ?? 1), hold: o.hold, tint: (i) => hairTint(o.sparse ? 0.45 + u * 0.4 : u, Math.min(1, Math.max(0, field[i] / fade))) });
       for (let i = 0; i < s.count; i++) s.pos[i * 3 + 1] -= drop;
-      this.add(`${name}-${k}`, s, hairLayer(color, u, o.density ?? 1), k === layers - 2 || k === 0);
+      all.append(s);
     }
+    return this.add(name, all, hair(color));
   }
   /** One layer of fur over any sheet (`u`: 0 = roots, 1 = tips). */
   layer(name: string, s: Surface, color: string, u: number) {
-    this.add(name, s, hairLayer(color, u, 1), u === 0 || u > 0.99);
+    for (let i = 0; i < s.count; i++) [s.tint[i * 2], s.tint[i * 2 + 1]] = hairTint(u, 1);
+    this.add(name, s, hair(color));
   }
 }
 
+/** Soft shadow at the top of a plate that slides under its neighbour (0 = top edge, 1 = bottom edge). */
+const tuck = (v: number) => 0.3 + 0.7 * THREE.MathUtils.smoothstep(v, 0.12, 0.55);
+/** Brightness and thickness of a layer of hair: roots are dark and solid, tips light and sparse. */
+const hairTint = (u: number, edge: number): [number, number] => [0.3 + u * 0.95, (u === 0 ? 4 : 0.5 / (0.2 + u * 0.62)) * (0.05 + 0.95 * edge)];
+
 let follicles: THREE.DataTexture | null = null;
 const hairMats = new Map<string, THREE.MeshStandardMaterial>();
-/** One layer of fur: the higher the layer, the fewer hairs reach it and the lighter their tips. */
-function hairLayer(color: string, u: number, density: number): THREE.Material {
+/** Hair seen end-on: a picture where each tiny cell is one hair, and its alpha says how long that hair is. */
+function hair(color: string): THREE.Material {
   if (!follicles) {
-    const n = 256, data = new Uint8Array(n * n * 4).fill(255);
-    // Each tiny cell is one hair; its alpha says how long the hair is.
+    const n = 512, cells = n / 2, data = new Uint8Array(n * n * 4).fill(255);
     let seed = 7;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let y = 0; y < n; y += 2) for (let x = 0; x < n; x += 2) {
-      const tall = 40 + rand() * 215, shade = 150 + rand() * 105;
-      for (let k = 0; k < 4; k++) {
-        const i = ((y + (k >> 1)) * n + x + (k & 1)) * 4;
+    // Hairs gather in tufts: longest at the middle of each tuft.
+    const tufts = Array.from({ length: 900 }, () => [rand() * cells, rand() * cells, 0.8 + rand() * 0.4]), near = new Float32Array(cells * cells).fill(0), tone = new Float32Array(cells * cells).fill(1);
+    for (const [tx, ty, shade] of tufts) for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
+      const x = (Math.floor(tx) + dx + cells) % cells, y = (Math.floor(ty) + dy + cells) % cells, k = 1 - Math.hypot(dx, dy) / 7;
+      if (k > near[y * cells + x]) {
+        near[y * cells + x] = k;
+        tone[y * cells + x] = shade;
+      }
+    }
+    for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
+      const k = near[y * cells + x], tall = 38 + (rand() * 130 + 85 * k) * (0.72 + 0.28 * k), shade = Math.min(255, (165 + rand() * 80) * tone[y * cells + x] * (0.8 + 0.2 * k));
+      for (let c = 0; c < 4; c++) {
+        const i = ((y * 2 + (c >> 1)) * n + x * 2 + (c & 1)) * 4;
         data[i] = data[i + 1] = data[i + 2] = shade;
-        data[i + 3] = k === 0 ? tall : tall * 0.8;
+        data[i + 3] = c === 0 ? tall : tall * 0.82;
       }
     }
     follicles = new THREE.DataTexture(data, n, n);
     follicles.wrapS = follicles.wrapT = THREE.RepeatWrapping;
+    follicles.repeat.set(0.5, 0.5);
     follicles.magFilter = THREE.LinearFilter;
     follicles.minFilter = THREE.LinearMipmapLinearFilter;
     follicles.generateMipmaps = true;
     follicles.needsUpdate = true;
   }
-  const key = `${color}${u.toFixed(2)}${density}`;
-  let m = hairMats.get(key);
+  let m = hairMats.get(color);
   if (!m) {
-    const c = new THREE.Color(color).multiplyScalar(0.45 + u * 0.75);
-    m = new THREE.MeshStandardMaterial({ color: c, map: follicles, alphaTest: u === 0 ? 0 : Math.min(0.9, (0.22 + u * 0.6) / density), roughness: 0.75, side: THREE.DoubleSide });
-    hairMats.set(key, m);
+    m = new THREE.MeshStandardMaterial({ color, map: follicles, vertexColors: true, alphaTest: 0.5, roughness: 0.78, side: THREE.DoubleSide });
+    hairMats.set(color, m);
   }
   return m;
 }

@@ -58,14 +58,14 @@ export function hairdo(k: Kit, style: HairStyle, color: string) {
     const ear = Math.hypot((z - h.midZ + 0.004) / 0.026, (y - h.eyeY + 0.014) / 0.034) - 1;
     return Math.min(y - edge, Math.abs(x) > h.half * 0.75 ? ear * 0.02 : 1);
   } });
-  const strands = (name: string, tint = color) => k.add("hair", fitted(body, `hair/${name}`, head), M.strands(`hair-${name}`, tint));
+  const strands = (name: string, comb = false) => k.add("hair", fitted(body, `hair/${name}`, head), M.strands(`hair-${name}`, color, comb));
   switch (style) {
     case "none": break;
     case "shaved": k.fur("scalp", scalp(), color, { length: 0.0025, layers: 3, off: 0.0006, droop: 0, hold: head }); break;
     case "cropped": k.fur("scalp", scalp(), color, { length: 0.009, layers: 7, off: 0.001, droop: 0.25, hold: head }); break;
     case "curly": k.fur("scalp", scalp(), color, { length: 0.02, layers: 10, off: 0.001, droop: 0, hold: head }); break;
     case "short": strands("short02"); k.fur("scalp", scalp(-0.004), color, { length: 0.005, layers: 3, off: 0.001, droop: 0.2, hold: head }); break;
-    case "long": strands("long01"); k.fur("scalp", scalp(0.004), color, { length: 0.005, layers: 3, off: 0.001, droop: 0.2, hold: head }); break;
+    case "long": strands("long01", true); k.fur("scalp", scalp(0.004), color, { length: 0.005, layers: 3, off: 0.001, droop: 0.2, hold: head }); break;
     case "tied": strands("ponytail01"); break;
     case "topknot": {
       k.fur("scalp", scalp(), color, { length: 0.006, layers: 5, off: 0.001, droop: 0.1, hold: head });
@@ -73,9 +73,8 @@ export function hairdo(k: Kit, style: HairStyle, color: string) {
       break;
     }
     case "braids":
-      strands("elvs_double_mh_braid");
-      break;
     case "sidebraids":
+      if (style === "braids") k.fur("scalp", scalp(), color, { length: 0.008, layers: 6, off: 0.001, droop: 0.3, hold: head });
       eachSide((_s, sign) => rope(k, color, [[sign * (h.half - 0.004), h.eyeY - 0.03, h.midZ - 0.012], [sign * (h.half + 0.004), h.chinY + 0.004, h.midZ - 0.006], [sign * (h.half + 0.018), k.t.y.neck - 0.045, h.midZ + 0.045], [sign * (h.half + 0.012), k.t.y.neck - 0.15, h.midZ + 0.085]], 0.012, 9));
       break;
     case "tail":
@@ -92,18 +91,18 @@ export function beard(k: Kit, style: BeardStyle, color: string) {
   const mouthY = h.chinY + face * 0.39, noseY = h.chinY + face * 0.57;
   const field = k.t.pattern({ parts: ["head"], also: (_i, x, y, z) => {
     const a = Math.abs(x), d = (z - h.midZ) / (h.front - h.midZ);
-    // Upper edge: sideburn by the ear, sweeping down the cheek, up to the moustache under the nose.
-    const cheek = a > 0.03 ? noseY - 0.002 - 0.012 * smooth(a, 0.055, 0.03) + 0.045 * smooth(d, 0.55, 0.12) : noseY - 0.0015;
-    let f = Math.min(cheek - y, y - (h.chinY - 0.035 + 0.02 * smooth(d, 0.3, 0)), (d + 0.02) * 0.09);
-    f = Math.min(f, (Math.hypot(a / 0.0265, (y - mouthY) / 0.0095) - 1) * 0.0095); // lips
+    // Moustache under the nose, drooping to the corners of the mouth; then the cheek line climbs to the sideburns.
+    const tash = noseY - 0.001 - 0.02 * smooth(a, 0.012, 0.042), cheek = mouthY + 0.002 + (noseY + 0.05 - mouthY) * Math.max(0, (a - 0.028) / 0.042) ** 1.35;
+    const upper = Math.max(tash - (a > 0.05 ? 1 : 0), cheek), lower = y - (h.chinY - 0.03 + 0.022 * smooth(d, 0.35, 0));
+    let f = Math.min(upper - y, lower, (d + 0.02) * 0.09, (Math.hypot(a / 0.026, (y - mouthY) / 0.0085) - 1) * 0.0085);
     if (style === "moustache" || style === "goatee") {
-      const tash = Math.min(noseY - 0.0015 - y, y - mouthY - 0.004 + a * 0.42, 0.036 - a), chin = Math.min(0.021 - a, mouthY - 0.013 - y, y - h.chinY + 0.02);
-      f = Math.min(f + 0.004, style === "goatee" ? Math.max(tash, chin) : tash);
+      const lip = Math.min(tash - y, y - mouthY - 0.002 + a * 0.5, 0.04 - a), chin = Math.min(0.02 - a - 0.25 * Math.max(0, y - h.chinY - 0.012), mouthY - 0.012 - y, y - h.chinY + 0.018);
+      f = style === "goatee" ? Math.max(lip, chin) : lip;
     }
     return f;
   } });
-  const o = { stubble: [0.0022, 3], short: [0.009, 8], full: [0.024, 13], long: [0.03, 15], moustache: [0.007, 7], goatee: [0.012, 9] }[style] as [number, number];
-  k.fur("beard", field, color, { length: o[0], layers: o[1], off: 0.0006, droop: style === "stubble" ? 0.1 : 0.85, hold: head });
+  const [long, layers, fade] = { stubble: [0.0016, 4, 0.014], short: [0.008, 9, 0.011], full: [0.022, 14, 0.008], long: [0.03, 16, 0.008], moustache: [0.008, 9, 0.006], goatee: [0.014, 11, 0.007] }[style];
+  k.fur("beard", field, color, { length: long, layers, sparse: style === "stubble", off: 0.0006, droop: style === "stubble" ? 0.1 : 0.85, fade, hold: head });
   if (style === "long") {
     for (const [x, len] of [[-0.022, 0.1], [0, 0.15], [0.022, 0.1]]) rope(k, color, [[x, h.chinY - 0.004, h.eyeZ - 0.012], [x * 1.1, h.chinY - 0.035, h.eyeZ + 0.004], [x * 0.9, h.chinY - 0.035 - len * 0.5, h.eyeZ + 0.004], [x * 0.7, h.chinY - 0.035 - len, h.eyeZ - 0.004]], x ? 0.0145 : 0.018, x ? 3 : 5);
   }

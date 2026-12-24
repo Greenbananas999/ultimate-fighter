@@ -2,7 +2,8 @@
  * Fighter workshop: look at any duel fighter up close, without running a fight. Only for development
  * (open /dev/fighters.html while `npm run dev` is running); it is not part of the built app.
  *
- * In the address: ?ids=samurai,zulu-impi &view=full|face|chest|legs|back|side &weapon=0 &mood=0..3 &clean (no buttons)
+ * In the address: ?ids=samurai,zulu-impi &view=full|face|chest|legs|back|side &weapon=0 &mood=0..3
+ * &noshield (see what is behind it) &clean (no buttons) &still (one picture)
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -54,6 +55,7 @@ async function main() {
       triangles += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3;
     });
     console.log(`${id}: built in ${Math.round(performance.now() - started)} ms, ${meshes} parts, ${Math.round(triangles)} triangles`);
+    if (q.has("noshield") && f.figure.shieldObject) f.figure.shieldObject.visible = false;
     scene.add(f.figure.root);
     fighters.push(f);
   });

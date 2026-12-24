@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Kit } from "./kit";
 import * as M from "./materials";
 import type { Stuff } from "./materials";
+import type { Hold } from "./surface";
 import { eachSide } from "./tailor";
 
 const smooth = THREE.MathUtils.smoothstep;
@@ -59,9 +60,10 @@ export function hem(k: Kit, stuff: Stuff, top: number, bottom: number, o: { off:
 
 /** Trousers. `loose` puffs them out; `end` is how far down the leg they go (default: the ankle). */
 export function trousers(k: Kit, stuff: Stuff, o: { loose?: number; end?: number; off?: number; gather?: number } = {}) {
-  const { leg, thigh } = k.t.length, loose = o.loose ?? 0.012, end = o.end ?? leg + 0.02, L = k.t.along.leg;
-  k.wear("trousers", { parts: ["torso", "legs"], top: k.t.y.belt + 0.04, leg: end }, stuff, {
-    smooth: loose > 0.03 ? 14 : 7,
+  const { leg, thigh } = k.t.length, loose = o.loose ?? 0.02, end = o.end ?? leg + 0.02, L = k.t.along.leg;
+  // Under a tunic only the part that shows is made.
+  k.wear("trousers", { parts: ["torso", "legs"], top: Math.min(k.t.y.belt + 0.04, k.under + 0.1), leg: end }, stuff, {
+    smooth: 16,
     hem: 0.005,
     off: (i, x, h) => {
       const t = k.t.leg.R[i] > 0.4 ? L.R[i] : k.t.leg.L[i] > 0.4 ? L.L[i] : 0;
@@ -93,7 +95,7 @@ export function wraps(k: Kit, color: string, where: "legs" | "arms", from: numbe
 /** A belt with a buckle. Heights are relative to the waist line. */
 export function belt(k: Kit, color: string, o: { width?: number; off?: number; at?: number; buckle?: string | null } = {}) {
   const w = o.width ?? 0.045, y = k.t.y.belt + (o.at ?? 0), off = o.off ?? 0.024;
-  k.wear("belt", { parts: ["torso", "legs"], bottom: y - w / 2, top: y + w / 2 }, M.leather(color), { off, smooth: 9, hem: 0.006, hold: k.bone("hips"), see: true });
+  k.band("belt", M.leather(color), { bottom: y - w / 2, top: y + w / 2, off, hem: 0.006, hold: k.bone("hips"), rows: 2 });
   if (o.buckle) {
     const g = k.t.girth(y), z = g.cz + g.r[0] + off + 0.003, m = M.metal(o.buckle, 0.7);
     k.stud("hips", new THREE.TorusGeometry(w * 0.52, 0.0045, 6, 4, Math.PI * 2).rotateZ(Math.PI / 4).scale(1.15, 0.95, 1), m, 0, y, z);
@@ -103,13 +105,15 @@ export function belt(k: Kit, color: string, o: { width?: number; off?: number; a
 
 /** A cloth sash in the fighter's side colour, knotted at the hip, so you can always tell the two men apart. */
 export function sash(k: Kit, off = 0.028, at = 0.03) {
-  const c = new THREE.Color(k.sideColor).lerp(new THREE.Color("#5a4a30"), 0.3), stuff = M.cloth(`#${c.getHexString()}`, "silk", true);
-  stuff.mat.emissive.copy(c).multiplyScalar(0.1);
+  // The same hue as his health bar, but dyed cloth rather than neon.
+  const hue = { h: 0, s: 0, l: 0 };
+  new THREE.Color(k.sideColor).getHSL(hue, THREE.SRGBColorSpace);
+  const stuff = M.cloth(`#${new THREE.Color().setHSL(hue.h, 0.55, 0.33, THREE.SRGBColorSpace).getHexString()}`, "silk", true);
   const y = k.t.y.belt + at, hold = k.bone("hips");
-  k.wear("sash", { parts: ["torso", "legs"], bottom: y - 0.021, top: y + 0.021 }, stuff, { off: (_i, x, h, z) => off + Math.sin(h * 260 + Math.atan2(x, z) * 2) * 0.0025, smooth: 9, hem: 0.006, hold, see: true });
+  k.band("sash", stuff, { bottom: y - 0.021, top: y + 0.021, off, hem: 0.006, hold, rows: 10, wave: (a, v) => 0.004 * Math.sin(v * Math.PI) + 0.0022 * Math.sin(v * 17 + Math.sin(a * 2 + 0.6) * 2.4) });
   const g = k.t.girth(y), a = 0.62, r = g.r[Math.round((a / (Math.PI * 2)) * 72)] + off;
   k.stud("hips", new THREE.SphereGeometry(0.021, 10, 8).scale(1.15, 1, 0.75), stuff, Math.sin(a) * r, y, g.cz + Math.cos(a) * r, [0, a, 0.3]);
-  for (const [d, len] of [[-0.05, 0.27], [0.07, 0.2]]) k.hang("sash-tail", stuff, { top: y - 0.005, bottom: y - len, from: a + d - 0.09, to: a + d + 0.09, cols: 4, rows: 8, off: off + 0.012, flare: 0.02, hem: 0.002, tile: 0.3 });
+  for (const [d, len] of [[-0.05, 0.27], [0.07, 0.2]]) k.hang("sash-tail", stuff, { top: y - 0.005, bottom: y - len, from: a + d - 0.09, to: a + d + 0.09, cols: 4, rows: 8, off: off + 0.022, flare: 0.075, hem: 0.002, tile: 0.3 });
 }
 
 /** Leather strips hanging from the waist (or the shoulders) with metal ends. */
@@ -124,19 +128,14 @@ export function strips(k: Kit, color: string, tip: string | null, o: { length: n
   }
 }
 /** Short strips over the top of each arm, below a cuirass. */
-export function shoulderStrips(k: Kit, color: string, tip: string | null) {
-  const stuff = M.leather(color, true), metal = tip ? M.metal(tip, 0.7) : null;
+export function shoulderStrips(k: Kit, color: string, tip: string | null, o: { length?: number } = {}) {
+  const stuff = M.leather(color, true), metal = tip ? M.metal(tip, 0.7, true) : null, n = 11, len = o.length ?? 0.125, w = 3.5 / n;
   eachSide((s) => {
-    const o = k.body.at(`upper.${s}`), axis = k.body.at(`fore.${s}`).clone().sub(o).normalize(), front = new THREE.Vector3(0, 0, 1).addScaledVector(axis, -axis.z).normalize(), up = new THREE.Vector3().crossVectors(axis, front);
-    const angle = (i: number) => {
-      const p = new THREE.Vector3().fromArray(k.body.pos, i * 3).sub(o);
-      return Math.atan2(p.dot(up), p.dot(front));
-    };
-    const n = 13;
-    for (let layer = 0; layer < 1; layer++) for (const [from, to, stuffy, off] of [[-0.03, 0.135, stuff, 0.02], [0.118, 0.137, metal, 0.0235]] as const) {
-      if (!stuffy) continue;
-      const parts = [s === "R" ? "armR" : "armL", "torso"] as ("armR" | "armL" | "torso")[];
-      k.wear("shoulder-strips", { parts, sleeve: to, armhole: 9, also: (i, x, y) => (Math.sign(x) !== (s === "R" ? -1 : 1) ? -1 : Math.min(k.t.along.arm[s][i] - from, y - o.y + 0.13, 0.4 - Math.abs((((angle(i) / (Math.PI * 2)) * n + n) % 1) - 0.5)) * 0.06) }, stuffy, { off: (i) => off + 0.02 * smooth(k.t.along.arm[s][i], 0, 0.13), smooth: 5, hem: 0.004, see: true });
+    const hold: Hold = [[k.t.bone(`shoulder.${s}`), 0.45], [k.t.bone(`upper.${s}`), 0.55]];
+    for (let layer = 0; layer < 2; layer++) for (let i = 0; i < n; i++) {
+      const a = (i - (n - 1) / 2 + (layer ? 0.5 : 0)) * w, to = 0.02 + len * (layer ? 0.62 : 1), off = (v: number) => 0.013 + layer * 0.005 + (i % 2) * 0.0015 + 0.026 * v;
+      k.overArm("shoulder-strips", s, stuff, { from: -0.04, to, a0: a - w * 0.45, a1: a + w * 0.45, off, cols: 3, rows: 6, hold, hem: 0.004 });
+      if (metal) k.overArm("strip-ends", s, metal, { from: to - 0.02, to: to + 0.003, a0: a - w * 0.47, a1: a + w * 0.47, off: () => off(0.95) + 0.0025, cols: 2, rows: 1, hold, hem: 0.005 });
     }
   });
 }

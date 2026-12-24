@@ -64,7 +64,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   const armoured = !["none", "pelt", "beast"].includes(look.torso);
   if (look.clothes === "tunic") {
     const hidden = look.legs === "plate" || look.torso === "plate";
-    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, kind: "wool", loose: armoured ? 0.008 : 0.016, pleats: 15 });
+    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, kind: "wool", loose: armoured ? 0.008 : 0.016, pleats: 15 });
   } else if (look.clothes === "robe") {
     // A long coat wrapped across the chest and tied with a sash.
     const stuff = M.cloth(look.cloth, "wool", true), edge = M.cloth(look.trim, "silk");
@@ -92,8 +92,9 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
       k.hang("tails", M.fur(dark ? "#4a3423" : look.trim, "none", true), { top: y.belt + 0.005, bottom: y.belt - 0.3 - 0.035 * Math.abs(Math.sin(i * 5.3)), from: a - 0.058, to: a + 0.058, cols: 3, rows: 9, off: 0.022 + (i % 2) * 0.006, flare: 0.035, hem: 0.007 });
     }
   }
-  if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare")) C.trousers(k, M.cloth(look.legCloth, "wool"), { loose: 0.018, gather: look.feet === "boots" || look.legs === "wraps" ? L.thigh + 0.12 : undefined });
+  if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare" && look.torso !== "beast")) C.trousers(k, M.cloth(look.legCloth, "wool"), { loose: 0.018, gather: look.feet === "boots" || look.legs === "wraps" ? L.thigh + 0.12 : undefined });
   if (look.legs === "splints") C.trousers(k, M.cloth(look.legCloth, "silk"), { loose: 0.05, gather: L.thigh + 0.1, end: L.thigh + 0.14 });
+  if (look.legs === "plate") C.trousers(k, M.cloth("#3a2f28", "wool"), { loose: 0.001, off: 0.004 });
   if (look.legs === "wraps") C.wraps(k, look.wrapColor, "legs", L.thigh + 0.05, L.leg + 0.01);
 
   // ── Armour ──
@@ -102,13 +103,13 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
       C.shoulderStrips(k, "#e6dcc4", look.trim);
       C.strips(k, "#e6dcc4", look.trim, { length: 0.215, count: 20, layers: 2, off: 0.024 });
       A.muscleCuirass(k, look.metal, look.trim);
-      waist = 0.034;
+      waist = 0.041;
       break;
     case "linen":
       C.shoulderStrips(k, "#e6dcc4", null);
       C.strips(k, "#e6dcc4", null, { length: 0.2, count: 20, layers: 2, off: 0.022 });
       A.linenCuirass(k, "#e6dcc4", look.trim);
-      waist = 0.026;
+      waist = 0.037;
       break;
     case "banded":
       A.bandedArmour(k, look.metal, look.trim);
@@ -144,24 +145,30 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
       // A fitted coat over the breastplate, in the knight's colours.
       const coat = M.cloth(look.cloth, "wool", true), cut = { neck: -0.03, scoop: 0.02, armhole: -0.02, bottom: y.belt - 0.09 };
       const chest = (_i: number, _x: number, h: number, z: number) => 0.027 + 0.02 * Math.exp(-(((h - y.chest - 0.09) / 0.12) ** 2)) * THREE.MathUtils.smoothstep(z, body.at("chest").z, body.at("chest").z + 0.1);
-      k.wear("surcoat", cut, coat, { off: chest, smooth: 16, hem: 0.008 });
-      k.add("surcoat-edge", k.t.shell(cut, { off: chest, smooth: 16 }).piping(0.0045), M.cloth(look.trim, "silk"));
-      if (look.emblem === "cross") for (const across of [true, false]) k.wear("emblem", { ...cut, bottom: across ? y.chest + 0.035 : y.belt + 0.035, neck: -0.05, armhole: -0.045, also: (_i, x, h, z) => (z < body.at("chest").z + 0.02 ? -1 : across ? 0.026 - Math.abs(h - y.chest - 0.085) : 0.026 - Math.abs(x)) }, M.cloth(look.trim, "linen"), { off: (i, x, h, z) => chest(i, x, h, z) + (across ? 0.0022 : 0.0026), smooth: 16, hem: 0.002, see: true });
+      k.wear("surcoat", cut, coat, { off: chest, smooth: 34, hem: 0.008 });
+      k.add("surcoat-edge", k.t.shell(cut, { off: chest, smooth: 34 }).piping(0.0045), M.cloth(look.trim, "silk"));
+      if (look.emblem === "cross") for (const across of [true, false]) k.wear("emblem", { ...cut, bottom: across ? y.chest + 0.035 : y.belt + 0.035, neck: -0.05, armhole: -0.045, also: (_i, x, h, z) => (z < body.at("chest").z + 0.02 ? -1 : across ? 0.026 - Math.abs(h - y.chest - 0.085) : 0.026 - Math.abs(x)) }, M.cloth(look.trim, "linen"), { off: (i, x, h, z) => chest(i, x, h, z) + (across ? 0.0022 : 0.0026), smooth: 34, hem: 0.002, see: true });
       C.hem(k, coat, y.belt - 0.03, y.belt - 0.235, { off: 0.041, flare: 0.045, pleats: 12, depth: 0.012 }, look.trim);
       waist = -1;
-      C.belt(k, "#2a1b12", { off: 0.048, at: -0.075, width: 0.04, buckle: "#d8b45a" });
+      C.belt(k, "#2a1b12", { off: 0.066, at: -0.08, width: 0.04, buckle: "#d8b45a" });
       break;
     }
     case "beast": {
       // Jaguar skin from wrist to ankle.
       const pelt = M.fur(look.cloth, "jaguar");
-      k.wear("beast-suit", { parts: ["torso", "arms", "legs"], neck: 0.02, sleeve: L.arm - 0.02, leg: L.leg - 0.03 }, pelt, { off: (i, x, h) => 0.009 + 0.004 * C.wobble(h * 2 + x, 4) + 0 * i, smooth: 4, hem: 0.007 });
-      waist = 0.03;
+      k.wear("beast-suit", { parts: ["torso", "arms", "legs"], neck: 0.02, sleeve: L.arm - 0.02, leg: L.leg - 0.03 }, pelt, { off: (_i, x, h) => 0.014 + 0.006 * C.wobble(h * 2 + x, 4), smooth: 12, hem: 0.007 });
+      // Loincloth over the suit, its ends hanging before and behind.
+      for (const a of [0, Math.PI]) {
+        const at = { from: a - 0.4, to: a + 0.4, cols: 10, off: 0.04, flare: 0.02, pleats: 14, depth: 0.004, hem: 0.004 };
+        k.hang("flap", M.cloth("#e4dac2", "linen", true), { top: y.belt, bottom: y.belt - 0.4, rows: 14, ...at });
+        for (const [b0, b1, c] of [[0.4, 0.44, look.trim], [0.35, 0.37, look.trim], [0.38, 0.4, "#9a2a1e"]] as const) k.hang("flap-border", M.cloth(c, "silk", true), { top: y.belt - b0, bottom: y.belt - b1, rows: 2, ...at, from: a - 0.41, to: a + 0.41, off: 0.0625, flare: 0.002 });
+      }
+      waist = 0.034;
       break;
     }
     case "pelt": {
       const field = k.t.pattern({ neck: 0.05, scoop: 0.06, sleeve: 0.1, also: (_i, x, h, z) => Math.min(0.3, h - (y.armpit - 0.02) - Math.max(0, z - body.at("chest").z) * 0.45 + Math.abs(x) * 0.18 + C.wobble(x * 3, 2) * 0.018) });
-      k.fur("pelt", field, look.cape ?? "#4f3d2b", { length: 0.052, layers: 13, off: 0.012, smooth: 8, droop: 0.7 });
+      k.fur("pelt", field, look.cape ?? "#4f3d2b", { length: 0.06, layers: 15, off: 0.012, smooth: 8, droop: 0.9, coarse: 2.1, fade: 0.02 });
       break;
     }
     case "none":
@@ -175,7 +182,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   if (look.arms === "bracers") C.bracers(k, look.torso === "muscle" || look.torso === "linen" ? "#5a3a22" : "#4a2f1c");
   if (look.arms === "metal") C.bracers(k, look.metal, { metal: true });
   if (look.arms === "splints") {
-    if (look.sleeves === "long") k.wear("sleeve-cloth", { parts: ["arms"], sleeveFrom: 0.1, sleeve: L.arm - 0.01 }, M.cloth(look.legCloth, "silk"), { off: 0.014, smooth: 7, hem: 0.004 });
+    if (look.sleeves === "long") k.wear("sleeve-cloth", { parts: ["arms"], sleeveFrom: 0.02, sleeve: L.arm - 0.01 }, M.cloth(look.legCloth, "linen"), { off: (i, x, h) => 0.019 + 0.007 * Math.max(0, C.wobble(h * 2 + x + i * 1e-5, 7)), smooth: 7, hem: 0.004 });
     A.splints(k, look.metal, look.legCloth, "forearms");
   }
   if (look.arms === "plate") A.plateArms(k, look.metal, "#c9a24a");
@@ -194,11 +201,12 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     // Bunches of cow tail tied above the elbows and below the knees.
     eachSide((s) => {
       const arm = s === "R" ? ("armR" as const) : ("armL" as const), leg = s === "R" ? ("legR" as const) : ("legL" as const);
-      if (look.arms === "tufts") k.fur("arm-tuft", k.t.pattern({ parts: [arm], sleeveFrom: L.upper - 0.1, sleeve: L.upper - 0.045 }), "#efe9da", { length: 0.05, layers: 9, off: 0.004, droop: 2.1, smooth: 4 });
-      if (look.legs === "tufts") k.fur("leg-tuft", k.t.pattern({ parts: [leg], legFrom: L.thigh + 0.055, leg: L.thigh + 0.12 }), "#efe9da", { length: 0.055, layers: 9, off: 0.004, droop: 2.6, smooth: 4 });
+      if (look.arms === "tufts") k.fur("arm-tuft", k.t.pattern({ parts: [arm], sleeveFrom: L.upper - 0.1, sleeve: L.upper - 0.045 }), "#efe9da", { length: 0.05, layers: 11, off: 0.004, droop: 2.1, smooth: 4, coarse: 1.6 });
+      if (look.legs === "tufts") k.fur("leg-tuft", k.t.pattern({ parts: [leg], legFrom: L.thigh + 0.055, leg: L.thigh + 0.12 }), "#efe9da", { length: 0.055, layers: 11, off: 0.004, droop: 2.6, smooth: 4, coarse: 1.6 });
     });
   }
   if (look.feet === "sandals") C.sandals(k, "#5a3a22", look.torso === "banded" ? 2 : 0);
+  if (look.legs === "plate") look = { ...look, feet: "bare" }; // the leg armour has its own steel shoes
   if (look.feet === "shoes") C.boots(k, "#4a3220", 0.035);
   if (look.feet === "boots") C.boots(k, look.bootColor, 0.27, { cuff: look.trim, loose: 0.012, toe: 0.004 });
   if (look.feet === "tabi") {
@@ -249,6 +257,10 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
 
   k.add("skin", k.t.skin(k.covers), own);
   if (look.paint !== "none") warPaint(own, look);
+  for (const f of k.fixed) f.object.traverse((o) => {
+    // Studs and buckles share materials with the clothes, which expect a brightness at every point.
+    if (o instanceof THREE.Mesh && !o.geometry.attributes.color) o.geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count * 4).fill(1), 4));
+  });
   const shield = look.shield === "none" ? null : buildShield(look.shield, look.shieldColor, look.trim, look.emblem);
   return { body, pieces: merge(k.pieces), fixed: k.fixed, shield, skin: [own], cape };
 }
@@ -301,9 +313,10 @@ function warPaint(mat: THREE.MeshPhysicalMaterial, look: Look) {
   mat.map = t;
 }
 
-/** Join pieces made of the same material, so the graphics card has fewer things to draw. */
+/** Join pieces made of the same material, so the graphics card has fewer things to draw. Pieces carry their own soft shadows. */
 function merge(pieces: Piece[]): Piece[] {
   const groups = new Map<string, Piece[]>();
+  for (const p of pieces) (p.material as THREE.MeshStandardMaterial).vertexColors = true;
   for (const p of pieces) {
     const key = `${p.material.uuid}${p.shadow !== false}${p.name === "cloak"}`;
     groups.set(key, [...(groups.get(key) ?? []), p]);
@@ -311,7 +324,7 @@ function merge(pieces: Piece[]): Piece[] {
   return [...groups.values()].map((g) => {
     if (g.length === 1) return g[0];
     const total = g.reduce((n, p) => n + p.geometry.attributes.position.count, 0), out = new THREE.BufferGeometry(), index: number[] = [];
-    for (const [name, size, type] of [["position", 3, Float32Array], ["normal", 3, Float32Array], ["uv", 2, Float32Array], ["skinIndex", 4, Uint16Array], ["skinWeight", 4, Float32Array]] as const) {
+    for (const [name, size, type] of [["position", 3, Float32Array], ["normal", 3, Float32Array], ["uv", 2, Float32Array], ["skinIndex", 4, Uint16Array], ["skinWeight", 4, Float32Array], ["color", 4, Float32Array]] as const) {
       const all = new type(total * size);
       let at = 0;
       for (const p of g) {

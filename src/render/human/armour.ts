@@ -8,6 +8,8 @@ import type { Hold } from "./surface";
 import { eachSide, type Cut } from "./tailor";
 
 const smooth = THREE.MathUtils.smoothstep;
+/** Rounds of smoothing for stiff pieces: enough to hide every muscle underneath. */
+const STIFF = 34;
 const bump = (x: number, at: number, width: number) => Math.exp(-(((x - at) / width) ** 2));
 const armPart = (s: Side) => (s === "R" ? "armR" : "armL");
 const legPart = (s: Side) => (s === "R" ? "legR" : "legL");
@@ -26,8 +28,7 @@ export function muscleCuirass(k: Kit, color: string, trim: string) {
     return 0.019 + front * (pec + middle + abs) + 0.012 * bump(v, -0.02, 0.05);
   };
   const cut: Cut = { neck: -0.018, scoop: 0.03, armhole: -0.022, bottom: low };
-  const s = k.wear("cuirass", cut, stuff, { off: carve, smooth: 3, hold, hem: 0.007 });
-  void s;
+  k.wear("cuirass", cut, stuff, { off: carve, smooth: 3, hold, hem: 0.007 });
   k.add("cuirass-rim", k.t.shell(cut, { off: carve, smooth: 3, hold }).piping(0.0058), M.metal(trim, 0.85));
   // Side hinges, shoulder clasps and nipple studs.
   const brass = M.metal(trim, 0.85);
@@ -41,10 +42,10 @@ export function muscleCuirass(k: Kit, color: string, trim: string) {
 export function linenCuirass(k: Kit, color: string, trim: string) {
   const y = k.t.y, stuff = M.cloth(color, "linen"), edge = M.cloth(trim, "silk"), hold = k.bone("chest");
   const cut: Cut = { neck: -0.03, scoop: 0.02, armhole: -0.03, bottom: y.belt - 0.01 };
-  k.wear("linen", cut, stuff, { off: 0.021, smooth: 14, hold, hem: 0.01 });
-  k.add("linen-rim", k.t.shell(cut, { off: 0.021, smooth: 14, hold }).piping(0.006), edge);
-  for (const at of [y.belt + 0.05, y.chest + 0.02]) k.wear("linen-band", { bottom: at, top: at + 0.022, armhole: -0.03 }, edge, { off: 0.0235, smooth: 14, hold, hem: 0.003, see: true });
-  eachSide((s) => k.wear("shoulder-flap", { neck: -0.012, bottom: y.armpit + 0.01, also: (_i, x) => (onSide(s, x) ? 0.034 - Math.abs(Math.abs(x) - 0.105) : -1) }, stuff, { off: 0.03, smooth: 14, hold, hem: 0.009, see: true }));
+  k.wear("linen", cut, stuff, { off: 0.021, smooth: STIFF, hold, hem: 0.01 });
+  k.add("linen-rim", k.t.shell(cut, { off: 0.021, smooth: STIFF, hold }).piping(0.006), edge);
+  for (const at of [y.belt + 0.05, y.chest + 0.02]) k.wear("linen-band", { bottom: at, top: at + 0.022, armhole: -0.03 }, edge, { off: 0.0235, smooth: STIFF, hold, hem: 0.003, see: true });
+  eachSide((s) => k.wear("shoulder-flap", { neck: -0.012, bottom: y.armpit + 0.01, also: (_i, x) => (onSide(s, x) ? 0.034 - Math.abs(Math.abs(x) - 0.105) : -1) }, stuff, { off: 0.03, smooth: STIFF, hold, hem: 0.009, see: true }));
 }
 
 /** Roman banded armour: steel hoops round the belly, plates over the chest and hoops over each shoulder. */
@@ -54,21 +55,17 @@ export function bandedArmour(k: Kit, color: string, trim: string) {
   // Each hoop tucks under the one above and flares at its lower edge.
   for (let i = 0; i < n; i++) {
     const a = low + i * h, b = a + h * 1.22;
-    k.wear("hoop", { bottom: a, top: b, armhole: -0.03 }, stuff, { off: (_i, _x, yy) => 0.019 + 0.0085 * ((b - yy) / (b - a)), smooth: 16, hold: i < 3 ? both : chest, hem: 0.005, see: i > 0 });
+    k.band("hoop", stuff, { bottom: a, top: b, off: 0.021, lip: 0.0085, hold: i < 3 ? both : chest, tucked: i < n - 1 });
   }
   k.covers.push(k.t.pattern({ bottom: low, top: top + 0.02, armhole: -0.03 }));
-  k.wear("breastplate", { bottom: top - 0.012, neck: -0.012, scoop: 0.02, armhole: -0.028 }, stuff, { off: 0.0275, smooth: 14, hold: chest, hem: 0.005 });
-  k.add("collar-rim", k.t.shell({ bottom: top - 0.012, neck: -0.012, scoop: 0.02, armhole: -0.028 }, { off: 0.0275, smooth: 14, hold: chest }).piping(0.004, (_x, yy) => yy > y.neck - 0.07), brass);
+  k.wear("breastplate", { bottom: top - 0.012, neck: -0.012, scoop: 0.02, armhole: -0.028 }, stuff, { off: 0.0275, smooth: STIFF, hold: chest, hem: 0.005 });
+  k.add("collar-rim", k.t.shell({ bottom: top - 0.012, neck: -0.012, scoop: 0.02, armhole: -0.028 }, { off: 0.0275, smooth: STIFF, hold: chest }).piping(0.004, (_x, yy) => yy > y.neck - 0.07), brass);
+  // Five hoops over each shoulder, every one tucked under its neighbour nearer the neck.
   eachSide((s) => {
-    const cap: Hold = [[k.t.bone(`shoulder.${s}`), 0.7], [k.t.bone("chest"), 0.3]], o = k.body.at(`upper.${s}`), axis = k.body.at(`fore.${s}`).clone().sub(o).normalize();
-    // Distance outwards over the shoulder.
-    const out = (x: number, yy: number) => (Math.abs(x) - Math.abs(o.x)) * 0.8 + (o.y - yy) * 0.6;
-    void axis;
-    const m = 5, step = 0.043, start = -0.075;
-    for (let i = 0; i < m; i++) {
-      const a = start + i * step, b = a + step * 1.3, deep = 0.1 - Math.abs(i - 1.5) * 0.012;
-      k.wear("shoulder-hoop", { parts: ["torso", armPart(s)], sleeve: 0.3, neck: -0.005, also: (_i, x, yy, z) => (onSide(s, x) ? Math.min(out(x, yy) - a, b - out(x, yy), yy - (o.y - deep) - Math.abs(z - o.z) * 0.1 - Math.max(0, out(x, yy)) * 0.75 + 0.0) : -1) }, stuff,
-        { off: (_i, x, yy) => 0.034 - i * 0.0012 + 0.008 * smooth(out(x, yy), a, b), smooth: 14, hold: cap, hem: 0.005, see: true });
+    const cap: Hold = [[k.t.bone(`shoulder.${s}`), 0.72], [k.t.bone("chest"), 0.28]], step = 0.036;
+    for (let i = 4; i >= 0; i--) {
+      const from = -0.088 + i * step, wide = 1.62 - Math.abs(i - 1.6) * 0.1;
+      k.overArm("shoulder-hoop", s, stuff, { from, to: from + step * 1.35, a0: -wide, a1: wide, off: (v, a) => 0.036 - i * 0.0014 + 0.005 * v - 0.004 * Math.abs(a / wide) ** 3, cols: 36, rows: 4, hold: cap, hem: 0.005, tucked: i > 0 });
     }
   });
   // Brass hooks and studs down the front, rosettes on the chest.
@@ -87,12 +84,12 @@ export function lacedArmour(k: Kit, plate: string, cord: string, o: { skirt?: nu
   if (o.solid) {
     // Horizontal lacquered plates riveted together, laced only at the top and bottom.
     const lac = M.metal(plate, 0.8), n = 6, top = y.armpit + 0.015, h = (top - y0) / n;
-    for (let i = 0; i < n; i++) k.wear("plate-row", { bottom: y0 + i * h, top: y0 + (i + 1.2) * h, armhole: -0.045 }, lac, { off: (_i, _x, yy) => 0.024 + 0.005 * (1 - (yy - y0 - i * h) / (h * 1.2)), smooth: 18, hold, hem: 0.004, see: i > 0 });
+    for (let i = 0; i < n; i++) k.band("plate-row", lac, { bottom: y0 + i * h, top: y0 + (i + 1.2) * h, off: 0.022, lip: 0.006, hold, hem: 0.004, tucked: true });
     k.covers.push(k.t.pattern({ bottom: y0, top: top + 0.02, armhole: -0.045 }));
-    k.wear("chest-lacing", { neck: -0.055, scoop: 0.02, armhole: -0.045, bottom: top - 0.01 }, stuff, { off: 0.03, smooth: 16, hold, hem: 0.006 });
-  } else k.wear("laced", cut, stuff, { off: 0.025, smooth: 16, hold, hem: 0.007 });
-  k.add("laced-rim", k.t.shell(cut, { off: o.solid ? 0.03 : 0.025, smooth: 16, hold }).piping(0.0055, (_x, yy) => yy > y0 + 0.02), rim);
-  eachSide((s) => k.wear("shoulder-strap", { neck: -0.01, bottom: y.armpit + 0.03, also: (_i, x) => (onSide(s, x) ? 0.026 - Math.abs(Math.abs(x) - 0.112) : -1) }, o.solid ? M.metal(plate, 0.8) : M.leather("#2a1d14"), { off: 0.032, smooth: 14, hold, hem: 0.006, see: true }));
+    k.wear("chest-lacing", { neck: -0.055, scoop: 0.02, armhole: -0.045, bottom: top - 0.01 }, stuff, { off: 0.03, smooth: STIFF, hold, hem: 0.006 });
+  } else k.wear("laced", cut, stuff, { off: 0.025, smooth: STIFF, hold, hem: 0.007 });
+  k.add("laced-rim", k.t.shell(cut, { off: o.solid ? 0.03 : 0.025, smooth: STIFF, hold }).piping(0.0055, (_x, yy) => yy > y0 + 0.02), rim);
+  eachSide((s) => k.wear("shoulder-strap", { neck: -0.01, bottom: y.armpit + 0.03, also: (_i, x) => (onSide(s, x) ? 0.026 - Math.abs(Math.abs(x) - 0.112) : -1) }, o.solid ? M.metal(plate, 0.8) : M.leather("#2a1d14"), { off: 0.032, smooth: STIFF, hold, hem: 0.006, see: true }));
   if (o.skirt) {
     const n = o.panels ?? 7, w = (Math.PI * 2) / n;
     for (let i = 0; i < n; i++) {
@@ -104,7 +101,7 @@ export function lacedArmour(k: Kit, plate: string, cord: string, o: { skirt?: nu
   if (o.shoulders === "sode") {
     // Big hanging shoulder shields.
     eachSide((s, sign) => {
-      const p = k.body.at(`upper.${s}`), W = 0.115, H = 0.27, hold: Hold = [[k.t.bone(`shoulder.${s}`), 0.55], [k.t.bone(`upper.${s}`), 0.45]];
+      const p = k.body.at(`upper.${s}`), W = 0.115, H = 0.27, hold: Hold = [[k.t.bone(`shoulder.${s}`), 0.85], [k.t.bone(`upper.${s}`), 0.15]];
       const sheet = k.sheet(8, 10, (u, v) => {
         const a = (u - 0.5) * 2;
         return [p.x + sign * (0.078 + v * 0.115 - a * a * 0.026), p.y + 0.055 - v * H * 0.93, p.z + a * W * sign * -1 + 0.005];
@@ -113,9 +110,11 @@ export function lacedArmour(k: Kit, plate: string, cord: string, o: { skirt?: nu
       k.add("sode-rim", sheet.piping(0.005), rim);
     });
   } else if (o.shoulders === "caps") {
+    // Curved flaps of the same plates, hung from the shoulder over the upper arm.
     eachSide((s) => {
-      const p = k.body.at(`upper.${s}`);
-      k.wear("shoulder-cap", { parts: ["torso", armPart(s)], sleeve: 0.17, also: (_i, x, yy, z) => (onSide(s, x) ? Math.min((Math.abs(x) - Math.abs(p.x)) * 0.8 + (p.y - yy) * 0.6 + 0.045, yy - p.y + 0.16 - Math.abs(z - p.z) * 0.4) : -1) }, stuff, { off: (i) => 0.026 + 0.016 * smooth(k.t.along.arm[s][i], 0, 0.17), smooth: 12, hold: [[k.t.bone(`shoulder.${s}`), 0.6], [k.t.bone(`upper.${s}`), 0.4]], hem: 0.006, see: true });
+      const hold: Hold = [[k.t.bone(`shoulder.${s}`), 0.55], [k.t.bone(`upper.${s}`), 0.45]];
+      const cap = k.overArm("shoulder-cap", s, stuff, { from: -0.055, to: 0.185, a0: -1.45, a1: 1.45, off: (v, a) => 0.028 + 0.02 * v - 0.006 * Math.abs(a / 1.45) ** 3, cols: 28, rows: 12, hold, hem: 0.006, drop: (a) => -0.05 * Math.abs(a / 1.45) ** 2.2 });
+      k.add("shoulder-cap-rim", cap.piping(0.0045), rim);
     });
   }
 }
@@ -145,10 +144,8 @@ export function scaleShirt(k: Kit, color: string, o: { sleeve?: number; drop?: n
 function joint(k: Kit, bone: string, at: THREE.Vector3, r: number, forward: THREE.Vector3, stuff: Stuff, rim: Stuff) {
   const g = new THREE.Group();
   const cup = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.46).scale(1, 0.95, 1.15).rotateX(Math.PI / 2), stuff.mat);
-  const ridge = new THREE.Mesh(new THREE.TorusGeometry(r * 0.96, r * 0.045, 6, 20, Math.PI * 0.86).rotateZ(Math.PI * 0.07).rotateY(Math.PI / 2).rotateX(Math.PI / 2 - Math.PI / 2), rim.mat);
   const edge = new THREE.Mesh(new THREE.TorusGeometry(r * 0.985, r * 0.05, 6, 26).scale(1, 1.13, 1).translate(0, 0, r * 0.12), rim.mat);
-  ridge.visible = false;
-  g.add(cup, ridge, edge);
+  g.add(cup, edge);
   g.position.copy(at);
   g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), forward.clone().normalize());
   k.fix(bone, g);
@@ -158,10 +155,10 @@ function joint(k: Kit, bone: string, at: THREE.Vector3, r: number, forward: THRE
 export function plateArms(k: Kit, color: string, trim: string, o: { shoulders?: boolean } = {}) {
   const stuff = M.metal(color, 0.85), brass = M.metal(trim, 0.85), { upper, arm } = k.t.length;
   eachSide((s) => {
-    const part = armPart(s), p = k.body.at(`upper.${s}`);
+    const part = armPart(s);
     const lame = (from: number, to: number, off: number, lip: number, smoothness = 10, hold?: Hold) =>
       k.wear("arm-plate", { parts: [part], sleeveFrom: from, sleeve: to }, stuff, { off: (i) => off + lip * smooth(k.t.along.arm[s][i], from, to), smooth: smoothness, hem: 0.005, hold });
-    lame(0.13, upper - 0.035, 0.017, 0.002);
+    lame(0.09, upper - 0.035, 0.0185, 0.002);
     // Forearm: narrow at the wrist, flared at the elbow.
     k.wear("vambrace", { parts: [part], sleeveFrom: upper + 0.045, sleeve: arm - 0.03 }, stuff, { off: (i) => 0.012 + 0.007 * (1 - smooth(k.t.along.arm[s][i], upper + 0.045, upper + 0.12)), smooth: 8, hem: 0.005 });
     const e = k.body.at(`fore.${s}`), frame = k.body.frames.get(`fore.${s}`)!, back = new THREE.Vector3().setFromMatrixColumn(frame, 2).negate();
@@ -172,10 +169,10 @@ export function plateArms(k: Kit, color: string, trim: string, o: { shoulders?: 
     const f = k.body.frames.get(`hand.${s}`)!, side = new THREE.Vector3().setFromMatrixColumn(f, 0).multiplyScalar(s === "R" ? -1 : 1);
     k.wear("gauntlet-plate", { parts: [part], sleeveFrom: arm + 0.004, also: (i) => new THREE.Vector3().fromArray(k.body.normal, i * 3).dot(side) * 0.03 - 0.004 }, stuff, { off: 0.0075, smooth: 3, hem: 0.004, see: true });
     if (o.shoulders === false) return;
-    const outward = (x: number, yy: number) => (Math.abs(x) - Math.abs(p.x)) * 0.75 + (p.y - yy) * 0.65;
-    for (let i = 0; i < 4; i++) {
-      const a = -0.05 + i * 0.042, b = a + 0.056;
-      k.wear("spaulder", { parts: ["torso", part], sleeve: 0.24, also: (_i, x, yy, z) => (onSide(s, x) ? Math.min(outward(x, yy) - a, b - outward(x, yy), yy - p.y + 0.075 + i * 0.03 - Math.abs(z - p.z) * 0.25) : -1) }, stuff, { off: (_i, x, yy) => 0.034 - i * 0.002 + 0.007 * smooth(outward(x, yy), a, b), smooth: 14, hold: [[k.t.bone(`shoulder.${s}`), 0.75 - i * 0.15], [k.t.bone(`upper.${s}`), 0.25 + i * 0.15]], hem: 0.005, see: true });
+    // Shoulder: a domed cap and four lames that slide over each other as the arm lifts.
+    for (let q = 4; q >= 0; q--) {
+      const from = q ? -0.012 + q * 0.03 : -0.07, wide = 1.55 - q * 0.07;
+      k.overArm("spaulder", s, stuff, { from, to: q ? from + 0.043 : 0.03, a0: -wide, a1: wide, off: (v, a) => 0.036 - q * 0.0015 + (q ? 0.005 * v : 0.008 * Math.sin(v * Math.PI)) - 0.005 * Math.abs(a / wide) ** 3, cols: 32, rows: q ? 4 : 10, tucked: q > 0, hold: [[k.t.bone(`shoulder.${s}`), 0.8 - q * 0.13], [k.t.bone(`upper.${s}`), 0.2 + q * 0.13]], hem: 0.005 });
     }
   });
 }
@@ -191,12 +188,12 @@ export function plateLegs(k: Kit, color: string, trim: string) {
     joint(k, `shin.${s}`, k.body.at(`shin.${s}`).clone().add(new THREE.Vector3(0, 0.004, 0.012)), 0.075, new THREE.Vector3(0, 0, 1), stuff, brass);
     // Foot: overlapping lames to a point.
     const ankleZ = k.body.at("foot.L").z, n = 6;
-    k.wear("foot-base", { parts: [part], legFrom: leg - 0.02 }, M.leather("#241a13"), { off: 0.006, smooth: 14 });
+    k.wear("foot-base", { parts: [part], legFrom: leg - 0.02 }, M.leather("#241a13"), { off: 0.006, smooth: STIFF });
     for (let i = 0; i < n; i++) {
       const a = ankleZ - 0.025 + i * 0.037;
-      k.wear("sabaton", { parts: [part], legFrom: leg - 0.05, also: (_i, _x, h, z) => Math.min(z + (h - 0.05) * 0.35 - a, a + (i === n - 1 ? 0.2 : 0.048) - z - (h - 0.05) * 0.35, h - 0.008) }, stuff, { off: (_i, _x, h, z) => 0.0145 - i * 0.0008 + 0.004 * smooth(z + (h - 0.05) * 0.35, a, a + 0.045) + (i === n - 1 ? smooth(z, ankleZ + 0.19, ankleZ + 0.24) * 0.02 : 0), smooth: 14, hem: 0.004, see: true });
+      k.wear("sabaton", { parts: [part], legFrom: leg - 0.05, also: (_i, _x, h, z) => Math.min(z + (h - 0.05) * 0.35 - a, a + (i === n - 1 ? 0.2 : 0.048) - z - (h - 0.05) * 0.35, h - 0.008) }, stuff, { off: (_i, _x, h, z) => 0.0145 - i * 0.0008 + 0.004 * smooth(z + (h - 0.05) * 0.35, a, a + 0.045) + (i === n - 1 ? smooth(z, ankleZ + 0.19, ankleZ + 0.24) * 0.02 : 0), smooth: STIFF, hem: 0.004, see: true });
     }
-    k.wear("heel", { parts: [part], legFrom: leg - 0.03, also: (_i, _x, h, z) => Math.min(ankleZ - 0.012 - z + (h - 0.06) * 0.4, h - 0.008) }, stuff, { off: 0.0135, smooth: 14, hem: 0.004, see: true });
+    k.wear("heel", { parts: [part], legFrom: leg - 0.03, also: (_i, _x, h, z) => Math.min(ankleZ - 0.012 - z + (h - 0.06) * 0.4, h - 0.008) }, stuff, { off: 0.0135, smooth: STIFF, hem: 0.004, see: true });
   });
 }
 
@@ -205,12 +202,11 @@ export function greaves(k: Kit, color: string, trim: string | null, o: { knee?: 
   const stuff = M.metal(color, 0.75), { thigh, leg } = k.t.length;
   eachSide((s) => {
     const c = k.body.at(`shin.${s}`), f = k.body.at(`foot.${s}`);
-    const cut: Cut = { parts: [legPart(s)], legFrom: thigh + (o.knee === false ? 0.05 : -0.055), leg: leg - 0.004, also: (i, x, y, z) => {
+    const cut: Cut = { parts: [legPart(s)], legFrom: thigh + (o.knee === false ? 0.05 : -0.055), leg: leg - 0.004, also: (_i, x, y, z) => {
       const u = Math.min(1.1, Math.max(0, (c.y - y) / (c.y - f.y))), cx = c.x + (f.x - c.x) * u, cz = c.z + (f.z - c.z) * u;
-      void i;
       return (z - cz) + 0.032 - Math.abs(x - cx) * 0.12 - 0.05 * smooth(y, c.y - 0.02, c.y + 0.05);
     } };
-    const off = (i: number, x: number, y: number, z: number) => 0.0095 + 0.007 * bump(y, c.y + 0.004, 0.03) * smooth(z, c.z, c.z + 0.05) + 0.004 * bump(x, c.x + (f.x - c.x) * ((c.y - y) / (c.y - f.y)), 0.009) * smooth(z, c.z + 0.02, c.z + 0.05) + 0 * i;
+    const off = (_i: number, x: number, y: number, z: number) => 0.0095 + 0.007 * bump(y, c.y + 0.004, 0.03) * smooth(z, c.z, c.z + 0.05) + 0.004 * bump(x, c.x + (f.x - c.x) * ((c.y - y) / (c.y - f.y)), 0.009) * smooth(z, c.z + 0.02, c.z + 0.05);
     k.wear("greaves", cut, stuff, { off, smooth: 3, hem: 0.004 });
     if (trim) k.add("greaves-rim", k.t.shell(cut, { off, smooth: 3 }).piping(0.0035), M.metal(trim, 0.8));
   });
@@ -220,13 +216,13 @@ export function greaves(k: Kit, color: string, trim: string | null, o: { knee?: 
 export function splints(k: Kit, plate: string, cloth: string, where: "shins" | "forearms") {
   const metal = M.metal(plate, 0.8), under = M.cloth(cloth, "linen"), { thigh, leg, upper, arm } = k.t.length;
   eachSide((s) => {
-    const shin = where === "shins", a = shin ? thigh + 0.055 : upper + 0.05, b = shin ? leg - 0.02 : arm - 0.02, t = shin ? k.t.along.leg[s] : k.t.along.arm[s];
+    const shin = where === "shins", a = shin ? thigh + 0.055 : upper + 0.05, b = shin ? leg - 0.02 : arm - 0.02;
     const cut = (from: number, to: number, also?: Cut["also"]): Cut => (shin ? { parts: [legPart(s)], legFrom: from, leg: to, also } : { parts: [armPart(s)], sleeveFrom: from, sleeve: to, also });
     k.wear("splint-cloth", cut(a - 0.04, b + 0.03), under, { off: 0.008, smooth: 5, hem: 0.004 });
     const o = k.body.at(shin ? `shin.${s}` : `fore.${s}`), end = k.body.at(shin ? `foot.${s}` : `hand.${s}`), axis = end.clone().sub(o).normalize();
     const face = shin ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3().setFromMatrixColumn(k.body.frames.get(`twist.${s}`)!, 0).multiplyScalar(s === "R" ? -1 : 1);
     face.addScaledVector(axis, -face.dot(axis)).normalize();
-    const side = new THREE.Vector3().crossVectors(axis, face), p = new THREE.Vector3(), n = shin ? 5 : 5;
+    const side = new THREE.Vector3().crossVectors(axis, face), p = new THREE.Vector3(), n = 5;
     for (let i = 0; i < n; i++) {
       const at = (i - (n - 1) / 2) * 0.46;
       k.wear("splint", cut(a + Math.abs(at) * 0.02, b - 0.012, (_i, x, y, z) => {
@@ -235,7 +231,6 @@ export function splints(k: Kit, plate: string, cloth: string, where: "shins" | "
       }), metal, { off: 0.0125, smooth: 5, hem: 0.004, see: true });
     }
     for (const at of [a + 0.03, b - 0.03]) k.wear("splint-tie", cut(at, at + 0.011), M.leather("#15100c"), { off: 0.0155, smooth: 5, hem: 0.003, see: true });
-    void t;
     if (!shin) k.wear("hand-guard", cut(arm + 0.002, arm + 0.075, (i) => new THREE.Vector3().fromArray(k.body.normal, i * 3).dot(new THREE.Vector3().setFromMatrixColumn(k.body.frames.get(`hand.${s}`)!, 0).multiplyScalar(s === "R" ? -1 : 1)) * 0.03 - 0.008), metal, { off: 0.007, smooth: 3, hem: 0.004, see: true });
   });
 }

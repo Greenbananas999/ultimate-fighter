@@ -48,6 +48,8 @@ export interface ShellOptions {
   hem?: number;
   /** Stiff piece: carried by these bones only. */
   hold?: Hold;
+  /** Hair only: brightness and thickness at each skin point. */
+  tint?: (i: number) => [number, number];
 }
 
 export class Tailor {
@@ -190,6 +192,36 @@ export class Tailor {
     return a;
   }
 
+  private hollows = new Map<number, Float32Array>();
+  /** Soft shadow in hollows (armpits, the bend of an elbow, between muscles): 1 = open, lower = tucked away. */
+  cavity(rounds: number): Float32Array {
+    const had = this.hollows.get(rounds);
+    if (had) return had;
+    const p = this.smoothed(rounds), nor = rounds ? this.directions(p) : this.body.normal, n = this.n;
+    let a = new Float32Array(n), b = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const ns = this.neighbours[i];
+      let sum = 0;
+      for (const j of ns) {
+        const x = p[j * 3] - p[i * 3], y = p[j * 3 + 1] - p[i * 3 + 1], z = p[j * 3 + 2] - p[i * 3 + 2];
+        sum += (x * nor[i * 3] + y * nor[i * 3 + 1] + z * nor[i * 3 + 2]) / (Math.hypot(x, y, z) || 1);
+      }
+      a[i] = sum / (ns.length || 1);
+    }
+    for (let r = 0; r < 2; r++) {
+      for (let i = 0; i < n; i++) {
+        const ns = this.neighbours[i];
+        let sum = 0;
+        for (const j of ns) sum += a[j];
+        b[i] = a[i] * 0.4 + (sum / (ns.length || 1)) * 0.6;
+      }
+      [a, b] = [b, a];
+    }
+    for (let i = 0; i < n; i++) b[i] = Math.min(1.06, Math.max(0.35, 1 - (a[i] + 0.02) * 2.6));
+    this.hollows.set(rounds, b);
+    return b;
+  }
+
   /** Surface directions for a moved copy of the skin. */
   private directions(p: Float32Array): Float32Array {
     const { faces } = this.body.data, n = new Float32Array(p.length);
@@ -234,6 +266,7 @@ export class Tailor {
     const d = this.body.data, base = this.smoothed(o.smooth ?? 0), dir = o.smooth ? this.directions(base) : this.body.normal, tile = o.tile ?? 0.3;
     const s = new Surface(), made = new Map<string, number>(), f: number[] = [];
     const p = new Float32Array(this.n * 3);
+    const cavity = this.cavity(o.smooth ?? 0);
     for (let i = 0; i < this.n; i++) {
       const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2], off = typeof o.off === "number" ? o.off : o.off(i, x, y, z);
       p[i * 3] = x + dir[i * 3] * off;
@@ -253,7 +286,7 @@ export class Tailor {
         const wrap = high - flat[k][0] > round / 2 ? 1 : 0, key = `${i}${c}${wrap}`;
         let id = made.get(key);
         if (id === undefined) {
-          id = s.point([p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]], flat[k][0] + wrap * round, flat[k][1], hold(i));
+          id = s.point([p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]], flat[k][0] + wrap * round, flat[k][1], hold(i), ...(o.tint?.(i) ?? ([cavity[i]] as [number])));
           made.set(key, id);
           f.push(field[i]);
         }
@@ -277,6 +310,9 @@ export class Tailor {
     const d = this.body.data, p = this.body.pos, nor = this.body.normal, s = new Surface(), made = new Map<number, number>();
     const hidden = new Uint8Array(this.n);
     for (const f of covered) for (let i = 0; i < this.n; i++) if (f[i] > margin) hidden[i] = 1;
+    // Soft shadow on the skin along the edge of every garment.
+    const shade = Float32Array.from(this.cavity(0));
+    for (const f of covered) for (let i = 0; i < this.n; i++) if (f[i] > -0.03 && f[i] !== -1) shade[i] *= 0.45 + 0.55 * Math.min(1, Math.max(0, -f[i] / 0.03));
     const uvs = d.uv;
     for (let q = 0; q < d.faces.length; q += 4) {
       const v = [d.faces[q], d.faces[q + 1], d.faces[q + 2], d.faces[q + 3]];
@@ -286,7 +322,7 @@ export class Tailor {
         let id = made.get(t);
         if (id === undefined) {
           const h: Hold = [0, 1, 2, 3].map((m): [number, number] => [this.noFingers(d.bone[i * 4 + m]), d.weight[i * 4 + m] / 255]).filter((x) => x[1] > 0);
-          id = s.point([p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]], uvs[t * 2] / 65535, uvs[t * 2 + 1] / 65535, h);
+          id = s.point([p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]], uvs[t * 2] / 65535, uvs[t * 2 + 1] / 65535, h, Math.max(0.3, shade[i]));
           made.set(t, id);
         }
         return id;
@@ -294,6 +330,47 @@ export class Tailor {
       s.tri.push(ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]);
     }
     return s;
+  }
+
+  private arms = new Map<Side, { point: (t: number, a: number, off: number) => [number, number, number] }>();
+  /**
+   * The outline of the shoulder and arm. `point` finds a spot `t` metres down the arm from the shoulder joint,
+   * turned `a` round it (0 = outside, plus = in front), standing `off` from the skin.
+   */
+  armGirth(s: Side) {
+    const had = this.arms.get(s);
+    if (had) return had;
+    const o = this.body.at(`upper.${s}`), axis = this.body.at(`fore.${s}`).clone().sub(o).normalize(), top = new THREE.Vector3(0, 1, 0).addScaledVector(axis, -axis.y).normalize(), front = new THREE.Vector3(0, 0, 1).addScaledVector(axis, -axis.z).normalize();
+    const T = 24, A = 36, T0 = -0.12, STEP = 0.02, r = new Float32Array((T + 1) * A), base = this.smoothed(14), p = new THREE.Vector3(), sign = s === "R" ? -1 : 1;
+    for (let i = 0; i < this.n; i++) {
+      if (base[i * 3] * sign < 0.04 || this.head[i] > 0.5 || (this.arm[s][i] < 0.5 && base[i * 3 + 1] < o.y - 0.16)) continue;
+      const t = p.fromArray(base, i * 3).sub(o).dot(axis);
+      p.addScaledVector(axis, -t);
+      const k = Math.round((t - T0) / STEP), a = Math.atan2(p.dot(front), p.dot(top));
+      if (k < 0 || k > T || (t < 0.02 && Math.abs(a) > 2)) continue;
+      const m = ((Math.round((a / (Math.PI * 2)) * A) % A) + A) % A;
+      r[k * A + m] = Math.max(r[k * A + m], p.length());
+    }
+    // Fill the gaps from their neighbours, then even out.
+    for (let pass = 0; pass < 10; pass++) {
+      const old = Float32Array.from(r);
+      for (let k = 0; k <= T; k++) for (let m = 0; m < A; m++) {
+        const near = [old[k * A + ((m + 1) % A)], old[k * A + ((m + A - 1) % A)], old[Math.max(0, k - 1) * A + m], old[Math.min(T, k + 1) * A + m]].filter((x) => x > 0), i = k * A + m;
+        if (!near.length) continue;
+        const mean = near.reduce((x, y) => x + y, 0) / near.length;
+        r[i] = old[i] > 0 ? Math.max(old[i] * 0.985, old[i] * 0.5 + mean * 0.5) : mean;
+      }
+    }
+    const at = (t: number, a: number) => {
+      const k = Math.min(T - 0.001, Math.max(0, (t - T0) / STEP)), m = ((((a / (Math.PI * 2)) % 1) + 1) % 1) * A, k0 = Math.floor(k), m0 = Math.floor(m) % A, fk = k - k0, fm = m - Math.floor(m), m1 = (m0 + 1) % A;
+      return (r[k0 * A + m0] * (1 - fm) + r[k0 * A + m1] * fm) * (1 - fk) + (r[(k0 + 1) * A + m0] * (1 - fm) + r[(k0 + 1) * A + m1] * fm) * fk;
+    };
+    const made = { point: (t: number, a: number, off: number): [number, number, number] => {
+      const q = o.clone().addScaledVector(axis, t).addScaledVector(top, Math.cos(a) * (at(t, a) + off)).addScaledVector(front, Math.sin(a) * (at(t, a) + off));
+      return [q.x, q.y, q.z];
+    } };
+    this.arms.set(s, made);
+    return made;
   }
 
   /** Distance from the body's middle line to its surface at a height, all the way round (72 steps, hips and thighs only). */
@@ -324,15 +401,16 @@ export class Tailor {
 
   /**
    * Something hung from the belt. It is a tube from `top` down to `bottom`; pleats, strips and gaps come from the options.
+   * `snug` follows the body in and out; `hold` makes it a stiff hoop on given bones.
    * The front and back halves are carried by separate helper bones so knees push the cloth instead of poking through.
    */
-  skirt(o: { top: number; bottom: number; off?: number; flare?: number; pleats?: number; depth?: number; cols?: number; rows?: number; tile?: number; hem?: number; from?: number; to?: number; stiff?: number; hang?: (a: number) => number }): Surface {
+  skirt(o: { top: number; bottom: number; off?: number; flare?: number; pleats?: number; depth?: number; cols?: number; rows?: number; tile?: number; hem?: number; from?: number; to?: number; stiff?: number; hold?: Hold; snug?: boolean; wave?: (a: number, v: number) => number; shade?: (v: number) => number }): Surface {
     const s = new Surface(), cols = o.cols ?? 72, rows = o.rows ?? 10, off = o.off ?? 0.012, tile = o.tile ?? 0.3;
-    const from = o.from ?? 0, to = o.to ?? Math.PI * 2, whole = to - from > Math.PI * 1.99;
+    const from = o.from ?? 0, to = o.to ?? Math.PI * 2;
     const lines: { cz: number; r: Float32Array }[] = [];
     for (let k = 0; k <= rows; k++) lines.push(this.girth(o.top + (o.bottom - o.top) * (k / rows)));
     // Cloth never swings back in under the widest point above it.
-    for (let k = 1; k <= rows; k++) for (let m = 0; m < 72; m++) lines[k].r[m] = Math.max(lines[k].r[m], lines[k - 1].r[m] * 0.995);
+    if (!o.snug) for (let k = 1; k <= rows; k++) for (let m = 0; m < 72; m++) lines[k].r[m] = Math.max(lines[k].r[m], lines[k - 1].r[m] * 0.995);
     const id = (n: string) => this.bone(n), hips = id("hips");
     for (let k = 0; k <= rows; k++) {
       const v = k / rows;
@@ -340,11 +418,12 @@ export class Tailor {
         const a = from + (to - from) * (c / cols), at = ((((a / (Math.PI * 2)) % 1) + 1) % 1) * 72, m = Math.floor(at) % 72, u = at - Math.floor(at);
         const line = lines[k], r = line.r[m] * (1 - u) + line.r[(m + 1) % 72] * u;
         const pleat = o.pleats ? Math.sin(a * o.pleats + Math.sin(a * 3) * 0.7) * (o.depth ?? 0.012) * Math.min(1, v * 1.6) : 0;
-        const reach = r + off + (o.flare ?? 0) * v + pleat;
-        const y = o.top + (o.bottom - (o.hang?.(a) ?? 0) - o.top) * v, x = Math.sin(a) * reach, z = line.cz + Math.cos(a) * reach;
+        const reach = r + off + (o.flare ?? 0) * v + pleat + (o.wave?.(a, v) ?? 0);
+        const y = o.top + (o.bottom - o.top) * v, x = Math.sin(a) * reach, z = line.cz + Math.cos(a) * reach;
         // Lower cloth follows the leg on its side; the middle is shared between both.
         const give = Math.min(1, v * 1.25) * (o.stiff === undefined ? 0.9 : 1 - o.stiff), left = THREE.MathUtils.smoothstep(x, -0.09, 0.09), front = THREE.MathUtils.smoothstep(Math.cos(a), -0.35, 0.35);
-        s.point([x, y, z], [Math.sin(a), 0, Math.cos(a)], (a / (Math.PI * 2)) * Math.round(1.2 / tile), y / tile, [[hips, 1 - give], [id("skirtF.L"), give * front * left], [id("skirtF.R"), give * front * (1 - left)], [id("skirtB.L"), give * (1 - front) * left], [id("skirtB.R"), give * (1 - front) * (1 - left)]].filter((h) => h[1] > 0) as Hold);
+        s.point([x, y, z], [Math.sin(a), 0, Math.cos(a)], (a / (Math.PI * 2)) * Math.round(1.2 / tile), y / tile, o.hold ?? [[hips, 1 - give], [id("skirtF.L"), give * front * left], [id("skirtF.R"), give * front * (1 - left)], [id("skirtB.L"), give * (1 - front) * left], [id("skirtB.R"), give * (1 - front) * (1 - left)]].filter((h) => h[1] > 0) as Hold,
+          o.shade?.(v) ?? (0.55 + 0.45 * Math.min(1, v * 5 + (o.snug ? 1 : 0))) * (1 + (pleat / (o.depth ?? 0.012)) * 0.22));
       }
     }
     const w = cols + 1;
@@ -354,7 +433,6 @@ export class Tailor {
     }
     s.smoothNormals();
     if (o.hem) s.hem(o.hem);
-    void whole;
     return s;
   }
 }

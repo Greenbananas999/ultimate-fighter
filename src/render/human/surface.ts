@@ -15,12 +15,15 @@ export class Surface {
   bone: number[] = [];
   share: number[] = [];
   tri: number[] = [];
+  /** Brightness at each point (soft shadow in creases and under edges) and, for hair only, thickness. */
+  tint: number[] = [];
 
   get count() {
     return this.pos.length / 3;
   }
 
-  point(p: ArrayLike<number>, n: ArrayLike<number>, u: number, v: number, hold: Hold): number {
+  point(p: ArrayLike<number>, n: ArrayLike<number>, u: number, v: number, hold: Hold, shade = 1, thick = 1): number {
+    this.tint.push(shade, thick);
     this.pos.push(p[0], p[1], p[2]);
     this.nor.push(n[0], n[1], n[2]);
     this.uv.push(u, v);
@@ -47,7 +50,7 @@ export class Surface {
     for (const [bone, s] of this.holdOf(a)) mix.set(bone, (mix.get(bone) ?? 0) + s * (1 - u));
     for (const [bone, s] of this.holdOf(b)) mix.set(bone, (mix.get(bone) ?? 0) + s * u);
     const n = m(this.nor, 3), len = Math.hypot(n[0], n[1], n[2]) || 1, uv = m(this.uv, 2);
-    return this.point(m(this.pos, 3), n.map((x) => x / len), uv[0], uv[1], [...mix]);
+    return this.point(m(this.pos, 3), n.map((x) => x / len), uv[0], uv[1], [...mix], ...(m(this.tint, 2) as [number, number]));
   }
 
   /** Keep only the part where `field` (one number per point) is above zero, cutting triangles cleanly along the line. */
@@ -105,7 +108,7 @@ export class Surface {
       let v = inner.get(i);
       if (!v) {
         const p = this.pos.slice(i * 3, i * 3 + 3), n = this.nor.slice(i * 3, i * 3 + 3), h = this.holdOf(i), u = this.uv[i * 2], w = this.uv[i * 2 + 1];
-        v = [this.point(p, n, u, w, h), this.point(p.map((x, k) => x - n[k] * thick), n.map((x) => -x * 0.3), u, w + thick, h)];
+        v = [this.point(p, n, u, w, h), this.point(p.map((x, k) => x - n[k] * thick), n.map((x) => -x * 0.3), u, w + thick, h, 0.35)];
         inner.set(i, v);
       }
       return v;
@@ -146,6 +149,7 @@ export class Surface {
     push(this.pos, other.pos);
     push(this.nor, other.nor);
     push(this.uv, other.uv);
+    push(this.tint, other.tint);
     push(this.bone, other.bone);
     push(this.share, other.share);
     for (const t of other.tri) this.tri.push(t + base);
@@ -176,6 +180,9 @@ export class Surface {
     g.setAttribute("uv", pack(this.uv, 2, new Float32Array(n * 2)));
     g.setAttribute("skinIndex", pack(this.bone, 4, new Uint16Array(n * 4)));
     g.setAttribute("skinWeight", pack(this.share, 4, new Float32Array(n * 4)));
+    const c = new Float32Array(n * 4), t = this.tint;
+    for (let i = 0; i < slot.length; i++) if (slot[i] >= 0) c.set([t[i * 2], t[i * 2], t[i * 2], t[i * 2 + 1]], slot[i] * 4);
+    g.setAttribute("color", new THREE.BufferAttribute(c, 4));
     g.setIndex(index);
     return g;
   }

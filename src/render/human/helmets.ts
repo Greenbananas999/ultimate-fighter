@@ -41,7 +41,11 @@ function crest(k: Kit, color: string, o: { from: number; to: number; tall: numbe
   }
   k.add("crest", brush, hair);
   if (o.box) {
-    const box = k.sheet(40, 4, (u, v) => place(o.from + (o.to - o.from) * u, o.lift + (v === 0 || v === 1 ? -0.012 : 0.006), (v * 2 - 1) * w * 0.8), k.bone("head"), 0.3, 0.35);
+    // A ridge of metal standing on the helmet, which the hair is set into.
+    const box = k.sheet(48, 6, (u, v) => {
+      const top = v > 0.2 && v < 0.8, ends = smooth(Math.min(u, 1 - u), 0, 0.03);
+      return place(o.from + (o.to - o.from) * u, top ? (o.lift + 0.006) * ends : -0.006, (v < 0.5 ? -1 : 1) * (v === 0.5 ? 0 : w * 0.8 * (top ? Math.min(1, Math.abs(v * 2 - 1) / 0.6) : 1.15)));
+    }, k.bone("head"), 0.3, 0.35);
     k.add("crest-box", box, o.box);
   }
 }
@@ -76,7 +80,7 @@ export function corinthian(k: Kit, color: string, crestColor: string | null) {
   k.add("helmet", s, stuff);
   k.add("helmet-rim", s.piping(0.0033), M.metal(color, 0.95));
   k.add("helmet-lining", inner(s), M.plain("#120c08", 0.95));
-  if (crestColor) crest(k, crestColor, { from: 0.95, to: -2.15, tall: 0.115, lift: 0.028, wide: 0.021, box: M.metal(color, 0.6) });
+  if (crestColor) crest(k, crestColor, { from: 0.95, to: -2.15, tall: 0.115, lift: 0.014, wide: 0.021, box: M.metal(color, 0.6) });
 }
 /** A dark copy just inside a sheet, so you don't see through to nothing. */
 function inner(s: Surface): Surface {
@@ -193,14 +197,14 @@ export function kabuto(k: Kit, plate: string, cord: string, gold: string | null,
   if (o.mask !== false) {
     // Half-mask over nose, cheeks and chin, with a bristling moustache.
     const field = k.t.pattern({ parts: ["head"], also: (_i, x, y, z) => {
-      const a = Math.abs(x), top = h.eyeY - 0.016 - Math.max(0, a - 0.03) * 0.35 + 0.004 * smooth(a, 0.018, 0.008), mouth = Math.hypot(a / 0.024, (y - (h.chinY + (h.eyeY - h.chinY) * 0.39)) / 0.0085) - 1;
-      return Math.min(top - y, y - h.chinY + 0.016, z - h.midZ - 0.012, mouth * 0.012);
+      const a = Math.abs(x), top = h.eyeY - 0.016 - Math.max(0, a - 0.03) * 0.35 + 0.004 * smooth(a, 0.018, 0.008), jaw = y - h.chinY + 0.016;
+      return Math.min(top - y, jaw, z - h.midZ - 0.012);
     } });
     const lac = M.metal("#5e1512", 0.72, true);
     k.add("mask", k.t.shellOf(field, { off: 0.0065, smooth: 2, hold: head, hem: 0.004 }), lac);
     k.add("mask-rim", k.t.shellOf(field, { off: 0.0065, smooth: 2, hold: head }).piping(0.0022), au);
     const lip = k.t.pattern({ parts: ["head"], also: (_i, x, y, z) => (z < h.midZ + 0.03 ? -1 : Math.min(0.007 - Math.abs(y - (h.chinY + (h.eyeY - h.chinY) * 0.505) + Math.abs(x) * 0.32), 0.036 - Math.abs(x))) });
-    k.fur("mask-moustache", lip, "#d8d2c4", { length: 0.016, layers: 7, off: 0.0065, droop: 0.75, hold: head });
+    k.fur("mask-moustache", lip, "#d8d2c4", { length: 0.016, layers: 7, off: 0.0065, droop: 0.75, fade: 0.003, hold: head });
     // Throat guard.
     k.add("throat", k.ring(30, 5, -1.25, 1.25, (v, a) => [h.half * 0.8 + 0.006 + v * 0.024, h.chinY + 0.002 - v * 0.062, 0.078 + v * 0.03 + 0.006 * Math.cos(a), h.midZ + 0.014], k.bone("neck"), 0.15).hem(0.004), laced);
   }
@@ -315,7 +319,7 @@ export function furCap(k: Kit, color: string, furColor: string, trim: string, o:
   k.add("helmet", bowl(k, { pad: 0.018, peak: 0.06, ribs: o.metal === false ? 0 : 8, ribDepth: 0.02 }), stuff);
   k.stud("head", new THREE.CylinderGeometry(0.004, 0.011, 0.05, 10).translate(0, 0.022, 0), gold, 0, h.top + 0.072, h.midZ);
   k.stud("head", new THREE.SphereGeometry(0.011, 12, 8), gold, 0, h.top + 0.078, h.midZ);
-  feathers(k, "#7a1f1a", { x: 0, y: h.top + 0.112, z: h.midZ }, { count: 14, long: 0.11, lean: -1.5, spread: 3.1, hair: true });
+  tassel(k, "#7a1f1a", { x: 0, y: h.top + 0.108, z: h.midZ }, 0.13);
   // Fur brim and flaps, as layers of hair over a rolled edge.
   const roll = (off: number) => k.ring(72, 10, -PI, PI, (v, a) => {
     const t = v * PI, r = 0.012 + off;
@@ -413,17 +417,29 @@ export function beastHood(k: Kit, pelt: Stuff, plumes: string | null) {
   }
 }
 
-/** A fan of feathers (or a tuft of horsehair) growing from one spot. `lean` tips it back, `spread` opens the fan. */
-export function feathers(k: Kit, color: string, at: { x: number; y: number; z: number }, o: { count: number; long: number; lean: number; spread: number; hair?: boolean; bone?: string }) {
+/** A horsehair tassel: strands spring up from one point and fall all the way round. */
+function tassel(k: Kit, color: string, at: { x: number; y: number; z: number }, long: number) {
+  const m = M.fur(color, "none", true), n = 46;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4, wide = 0.55 + 0.45 * Math.abs(Math.sin(i * 7.7)), len = long * (0.8 + 0.3 * Math.abs(Math.sin(i * 3.1)));
+    k.add("tassel", k.sheet(1, 8, (u, v) => {
+      const out = 0.034 * wide * Math.sin(Math.min(1, v * 1.7) * PI * 0.5), y = at.y + 0.022 * Math.sin(Math.min(1, v * 2.4) * PI * 0.62) - Math.max(0, v - 0.22) * len, w = (u - 0.5) * 0.0085 * (1 - v * 0.55);
+      return [at.x + Math.sin(a) * out + Math.cos(a) * w, y, at.z + Math.cos(a) * out - Math.sin(a) * w];
+    }, k.bone("head"), 0.03, m.size), m);
+  }
+}
+
+/** A fan of feathers growing from one spot. `lean` tips it back, `spread` opens the fan. */
+export function feathers(k: Kit, color: string, at: { x: number; y: number; z: number }, o: { count: number; long: number; lean: number; spread: number; bone?: string }) {
   const s = new Surface(), hold = k.bone(o.bone ?? "head");
   for (let i = 0; i < o.count; i++) {
     const t = o.count === 1 ? 0 : i / (o.count - 1) - 0.5, side = t * o.spread, long = o.long * (1 - Math.abs(t) * 0.35) * (0.92 + 0.16 * Math.abs(Math.sin(i * 7.3)));
-    const rows = 12, w = o.hair ? 0.006 : Math.min(0.03, o.long * 0.075), base = s.count;
+    const rows = 12, w = Math.min(0.03, o.long * 0.075), base = s.count;
     let p = new THREE.Vector3(at.x, at.y, at.z), tip = o.lean * 0.25;
     for (let r = 0; r <= rows; r++) {
       const v = r / rows, dir = new THREE.Vector3(Math.sin(side), Math.cos(side) * Math.cos(tip), Math.cos(side) * Math.sin(tip)).normalize();
       const across = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 0, 1)).normalize(), n = new THREE.Vector3().crossVectors(across, dir);
-      const width = w * (o.hair ? 1 - v * 0.6 : Math.min(1, 0.25 + v * 3) * Math.sqrt(Math.max(0.02, 1 - v ** 3))), ragged = o.hair ? 0 : Math.sin(r * 5 + i) * 0.0015;
+      const width = w * Math.min(1, 0.25 + v * 3) * Math.sqrt(Math.max(0.02, 1 - v ** 3)), ragged = Math.sin(r * 5 + i) * 0.0015;
       for (const c of [-1, 0, 1]) s.point([p.x + across.x * width * c, p.y + across.y * width * c, p.z + across.z * width * c + (c ? -0.12 * width : 0) + ragged * c], [n.x, n.y, n.z], (c + 1) * 0.06 + i * 0.13, v * 0.8, hold);
       p = p.clone().addScaledVector(dir, long / rows);
       tip += (o.lean * 1.15) / rows;
