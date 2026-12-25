@@ -2,6 +2,7 @@
   "id": "german-panzergrenadier-1944",
   "name": "German Panzergrenadier Company",
   "nation": "Germany",
+  "branch": "Panzergrenadiers",
   "era": "France, 1944",
   "blurb": "Eight men and two MG 42s in every half-track. More firepower than any other infantry here, but few men to lose.",
   "captain": {

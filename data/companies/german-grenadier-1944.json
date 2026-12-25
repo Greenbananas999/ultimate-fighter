@@ -2,6 +2,7 @@
   "id": "german-grenadier-1944",
   "name": "German Grenadier Company",
   "nation": "Germany",
+  "branch": "Grenadiers",
   "era": "Normandy, 1944",
   "blurb": "Small 9-man squads built around one fast-firing MG 42. The riflemen, with bolt-action Kar98ks, are there to protect and feed it.",
   "captain": {
