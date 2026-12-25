@@ -7,6 +7,7 @@
     "character": "Fierce and vengeful, but cautious enough to make the enemy climb.",
     "tactics": [ "Forms up on a hillside below a walled town and waits (Munda).", "Moves a legion across the line to prop up a failing wing (Munda)." ],
     "signature": "defend",
+    "stand": "stubborn",
     "musings": [ "Let him climb.", "For my father.", "Hold the hill." ],
     "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Munda" ]
   }

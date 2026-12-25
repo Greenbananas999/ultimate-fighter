@@ -59,7 +59,7 @@ export function buildRoster(raw: RawFiles): Roster {
 /** A general who fought differently with this army plans that way, whatever the usual habit. The general's own file is left as it is. */
 function withArmy(general: General, signature?: Army["signature"]): General {
   if (!signature || !general.style) return general;
-  return { ...general, style: { ...general.style, signature }, habits: general.habits && { ...general.habits, plan: undefined } };
+  return { ...general, style: { ...general.style, signature, adapts: undefined }, habits: general.habits && { ...general.habits, plan: undefined } };
 }
 
 function setUp(b: BattleFile, generals: General[], troops: Record<string, Omit<Regiment, "name" | "count">>, maps: Battlefield[]): HistoricalBattle | string[] {

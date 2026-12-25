@@ -13,6 +13,7 @@
       "Sends the archers in hand to hand once the enemy is packed too tight to swing (Agincourt)."
     ],
     "signature": "defend",
+    "stand": "stubborn",
     "musings": [
       "Few enough to feed. Enough to win.",
       "Mud. Good.",

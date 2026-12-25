@@ -11,6 +11,7 @@
       "Dismounts his men to shoot, then remounts for a charge (Parwan)."
     ],
     "signature": "hammer",
+    "stand": "stubborn",
     "musings": [ "Their standard. There.", "The river is at our backs. Good. No one runs.", "Again! Once more!" ],
     "sources": [ "https://en.wikipedia.org/wiki/Battle_of_the_Indus", "https://en.wikipedia.org/wiki/Battle_of_Parwan" ]
   }

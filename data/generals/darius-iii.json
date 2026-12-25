@@ -12,7 +12,47 @@
       "Stands in the centre with the guard and the hired Greeks (Issus, Gaugamela)."
     ],
     "signature": "defend",
-    "musings": [ "We have the numbers.", "The horsemen will go round him.", "Keep the guard close.", "The ground is level. I had it levelled." ],
-    "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Issus", "https://en.wikipedia.org/wiki/Battle_of_Gaugamela" ]
+    "adapts": [
+      {
+        "when": [
+          "open-ground",
+          "stronger-horse"
+        ],
+        "plan": "envelop",
+        "because": "With flat ground and far more horsemen he attacked, sending huge cavalry wings round both ends (Gaugamela)."
+      },
+      {
+        "when": [
+          "stronger-horse"
+        ],
+        "plan": "horse-wing",
+        "because": "Behind a river he let the foot hold and massed the cavalry on one wing (Issus)."
+      }
+    ],
+    "stand": "careful",
+    "musings": [
+      "We have the numbers.",
+      "The horsemen will go round him.",
+      "Keep the guard close.",
+      "The ground is level. I had it levelled."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Issus",
+      "https://en.wikipedia.org/wiki/Battle_of_Gaugamela"
+    ]
+  },
+  "habits": {
+    "reserve": 50,
+    "reach": 10
+  },
+  "training": {
+    "battles": [
+      "issus",
+      "gaugamela"
+    ],
+    "before": 69,
+    "after": 74,
+    "unseenBefore": 66,
+    "unseenAfter": 68
   }
 }
