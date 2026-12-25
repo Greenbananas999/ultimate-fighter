@@ -170,6 +170,11 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look; fa
     }
     if (style === "agile" && !gun) add(at + 0.8, swingSound[kind], i, 0.7 * soft);
     gear(at + 1.35, i, 0.6 * soft);
+    // (In a small squad nobody follows him straight away, so he fills the wait himself.)
+    if (Math.min(-0.75, ...frame.salutes.filter((o) => o > at)) - at > 2.2) {
+      add(at + 1.8, "breath", i, soft);
+      gear(at + 2.3, i, 0.6 * soft);
+    }
     // Then they all drop into their guard.
     add(-0.75 + (i % 5) * 0.06, "breath", i, 0.7 * soft);
     gear(-0.45 + (i % 5) * 0.05, i, 0.8 * soft);
@@ -185,7 +190,11 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look; fa
     gear(at + 0.8 + late, i, 0.7 * soft);
     if (shouts) cry(at + 2.05 + late, i, "shout", 0.9);
     else gear(at + 2.1 + late, i, 0.5 * soft);
-    for (const [after, loud] of [[1.2, 1], [2.3, 0.9], [3.3, 0.75], [4.2, 0.5]]) if (after !== 2.3 || !shouts) add(at + after + late, "breath", i, loud * soft);
+    // He breathes ever more calmly until the last picture, but holds his breath to shout.
+    for (let t = at + 1.2 + late, loud = 1; t < frame.end - 0.8; t += 1.05, loud *= 0.88) if (!shouts || Math.abs(t - (at + 2.3 + late)) > 0.4) add(t, "breath", i, loud * soft);
+    // A squad cheers as the camera rises over the field: every man of a wild one, one or two of a proud one.
+    if (won.length > 1 && (shouts || n < 2) && frame.end - at > 6) cry(frame.end - 2.9 + late, i, "shout", 0.75);
+    if (n < 5) gear(frame.end - 1.9 + late, i, 0.5 * soft);
   });
 
   return cues;
