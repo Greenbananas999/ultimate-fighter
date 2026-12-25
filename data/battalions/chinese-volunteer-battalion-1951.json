@@ -8,7 +8,7 @@
   "grounds": ["hills", "farmland"],
   "blurb": "Three big companies that attack one after another at the same spot. Many men, many grenades, almost no artillery.",
   "commander": {
-    "name": "Battalion Commander Sun Dehai",
+    "name": "Commander Sun Dehai",
     "leadership": 76,
     "tactics": 72,
     "character": "Marched with the army since he was fifteen. Sends one company to hold them and two to break in, and accepts the price.",
@@ -30,7 +30,7 @@
       "company": "chinese-volunteers-1951",
       "letter": "1st",
       "captain": {
-        "name": "Company Commander Zhao Guoqiang",
+        "name": "Commander Zhao Guoqiang",
         "leadership": 74,
         "tactics": 70,
         "character": "A veteran of the civil war. Finds the seam between two platoons and pushes squad after squad into it until it gives.",
@@ -43,7 +43,7 @@
       "company": "chinese-volunteers-1951",
       "letter": "2nd",
       "captain": {
-        "name": "Company Commander Liu Shan",
+        "name": "Commander Liu Shan",
         "leadership": 72,
         "tactics": 68,
         "character": "Always first up the slope.",
@@ -56,7 +56,7 @@
       "company": "chinese-volunteers-1951",
       "letter": "3rd",
       "captain": {
-        "name": "Company Commander Wang Fa",
+        "name": "Commander Wang Fa",
         "leadership": 73,
         "tactics": 71,
         "character": "Patient, looks for the gap.",

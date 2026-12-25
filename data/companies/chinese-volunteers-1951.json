@@ -8,7 +8,7 @@
   "grounds": ["hills", "farmland"],
   "blurb": "Tough foot soldiers with submachine guns, grenades and very little else. No radios: bugles and whistles. They come in close, squad after squad, before the shells can stop them.",
   "captain": {
-    "name": "Company Commander Zhao Guoqiang",
+    "name": "Commander Zhao Guoqiang",
     "leadership": 74,
     "tactics": 70,
     "character": "A veteran of the civil war. Finds the seam between two platoons and pushes squad after squad into it until it gives.",

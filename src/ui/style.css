@@ -397,8 +397,8 @@ body.battle-mode::before { display: none; }
 .pop-row button.on { color: var(--green); border-color: var(--green); background: rgba(77, 255, 138, .08); }
 .war { margin: 18px 0 0; }
 .war header { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
-.war h2 { margin: 4px 0; font-size: 16px; } .war header .back { margin: 0 0 6px; font-size: 11px; }
-.ground-pick .pop-row { flex-wrap: wrap; } .ground-pick .pop-row .meta { flex-basis: 90px; } .ground-pick .pop-row button { flex-basis: 95px; }
+.war h2 { margin: 4px 0; padding: 0; border: none; font-size: 16px; } .war header .back { margin: 0 0 6px; font-size: 11px; }
+.ground-pick .pop-row { flex: 1 1 100%; flex-wrap: wrap; } .ground-pick .pop-row .meta { flex-basis: 90px; } .ground-pick .pop-row button { flex-basis: 95px; }
 .ground-pick .blurb { margin: 6px 0 0; }
 .pop-row small { display: block; font-size: 9.5px; }
 .pop-box details { margin-top: 8px; } .pop-box summary { cursor: pointer; color: var(--dim); font-size: 11px; }

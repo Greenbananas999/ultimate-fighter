@@ -43,10 +43,10 @@ export function newForce(m: Modern, war: War, nation: string, like?: Force | nul
   const branch = branchesOf(m, war, nation)[0], sizes = sizesOf(m, war, nation, branch);
   return { war, nation, branch, size: like && sizes.includes(like.size) ? like.size : sizes[0], support: "tanks", dugIn: false };
 }
-/** The two main opponents of a war. */
+/** The two main opponents of a war, both in the biggest size that both have. Fighters without battalions start in their hiding places. */
 export function opponents(m: Modern, war: War): FirePick["sides"] {
-  const [a, b] = nationsOf(m, war), first = newForce(m, war, a);
-  return [first, newForce(m, war, b ?? a, first)];
+  const [a, b = a] = nationsOf(m, war), first = newForce(m, war, a), second = newForce(m, war, b, first);
+  return second.size === first.size ? [first, second] : [newForce(m, war, a, second), { ...second, dugIn: true }];
 }
 /** To start with: Normandy. */
 export function firstPick(m: Modern): FirePick {

@@ -82,7 +82,7 @@
     { "name": "2nd 60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m60" }
   ],
   "noQuarter": true,
-  "look": { "cloth": "#4b4a46", "trousers": "#39414f", "helmet": "#a03b32", "gear": "#5a5140", "hat": "scarf", "stock": "#5a3d25" },
+  "look": { "cloth": "#4b4a46", "trousers": "#39414f", "helmet": "#cbbfa8", "gear": "#5a5140", "hat": "scarf", "stock": "#5a3d25" },
   "confidence": "medium",
   "sources": [
     "https://www.mca-marines.org/wp-content/uploads/TDG-Weapons-Guide.pdf",
