@@ -12,6 +12,7 @@ import { seeded } from "../battleWorld";
 import { buildArena, type Arena } from "../duelArena";
 import { LENS } from "../duelCamera";
 import { BLOW_DELAY } from "../duelChoreo";
+import { obstaclesAmong } from "../coverShapes";
 import { Contacts } from "../duelContact";
 import { CRIT, KILL, paceAt, type SlowMoment } from "../duelEdit";
 import { Effects } from "../duelEffects";
@@ -78,6 +79,7 @@ export class SquadScene {
     });
     this.contacts = new Contacts(this.fighters, ch);
     this.contacts.rehearse();
+    this.rehearseDeaths();
     this.chests = men.map(() => new THREE.Vector3());
     this.trails = men.map(() => new Trail("#ffffff"));
     this.tags = men.map((_, i) => tag(ch.team(i)));
@@ -97,6 +99,22 @@ export class SquadScene {
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();
+  }
+
+  /** How everybody who dies goes down, worked out beforehand. */
+  private rehearseDeaths() {
+    const ch = this.choreo, obstacles = obstaclesAmong(this.arena.solid, this.fight.cover, this.arena.place.id);
+    this.fighters.forEach((f, i) => {
+      const death = ch.dies(i);
+      if (!death) return;
+      const killer = ch.beats.find((b) => b.kill && b.target === i)!.actor;
+      f.rehearseFall((time, dt) => {
+        const v = this.vitals(time)[i];
+        f.update(time, dt, ch.stances(time)[i], v.hp / f.warrior.stats.health, v.stamina / 100, -1);
+        f.finish();
+      }, ch.stances(death.at)[killer], obstacles);
+      ch.lay(i, f.fallen!);
+    });
   }
 
   /** Slow motion for the last man to fall, and for the heaviest of the killing blows before that. */
@@ -129,7 +147,7 @@ export class SquadScene {
   }
 
   get endTime() {
-    const kills = this.choreo.beats.filter((b) => b.kill).map((b) => b.impact), cheers = this.choreo.men.map((_, i) => this.choreo.wonAt(i) ?? 0);
+    const ch = this.choreo, kills = ch.beats.filter((b) => b.kill).map((b) => Math.max(b.impact, ch.down(b.target) - 2)), cheers = this.choreo.men.map((_, i) => this.choreo.wonAt(i) ?? 0);
     return Math.max(...(this.fight.winner === null ? [this.choreo.end] : cheers), ...kills) + OUTRO_SECONDS;
   }
   reset() {
@@ -179,7 +197,7 @@ export class SquadScene {
       } else this.trails[i].update(time, null, null);
       this.tags[i].position.set(this.chests[i].x, this.chests[i].y + 1, this.chests[i].z);
     });
-    this.effects.update(time, this.lastTime, stances);
+    this.effects.update(time, this.lastTime);
     this.smoke.update(time);
     this.particles.update(dt);
     this.cam.update(realDt, time);

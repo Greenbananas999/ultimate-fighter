@@ -12,7 +12,8 @@ import type { Warrior } from "../data/schemas";
 import { TICK_SECONDS } from "../sim/balance";
 import type { DuelResult } from "../sim/duel";
 import { weaponKind, type Look, type WeaponKind } from "./duelLook";
-import { attackFor, FALL, isStopped, type AttackClip, type Reaction } from "./duelPose";
+import { planDeath, type Death } from "./duelDeath";
+import { attackFor, isStopped, type AttackClip, type Reaction } from "./duelPose";
 import { CoverStage } from "./coverStage";
 import type { Place } from "./arena/places";
 import { Gunplay } from "./duelGunplay";
@@ -72,6 +73,8 @@ export interface Script {
   steps(who: number): Steps | null;
   /** When he has won and may celebrate (null if he never does). */
   wonAt(who: number): number | null;
+  /** When the blow that kills him lands, and how he goes down (null if he lives). */
+  dies(who: number): { at: number; death: Death } | null;
   /** The enemy his weapon has to be kept out of right now, if any. */
   rival(who: number, time: number): number | null;
   /** How the two stand as this blow lands, while the blows are being rehearsed; call `respace` after changing its `spacing`. */
@@ -159,6 +162,8 @@ export class Choreo implements Script {
   /** When the killing blow lands, or null if nobody died. */
   readonly killTime: number | null = null;
   readonly loser: 0 | 1 | null = null;
+  /** How the loser dies (see duelDeath). */
+  readonly death: Death | null = null;
   /** When the replay clock reaches the end of the fight. */
   readonly end: number;
   private tempo: Tempo;
@@ -231,6 +236,7 @@ export class Choreo implements Script {
     if (killer) {
       this.killTime = killer.impact;
       this.loser = killer.actor === 0 ? 1 : 0;
+      this.death = planDeath(killer, (this.stage?.at(this.loser, this.toFight(killer.impact)).crouch ?? 0) * (1 - this.closeness(killer.impact)));
     }
     this.guns = warriors.some((w) => w.weapons.some((x) => x.firearm)) ? new Gunplay(fight, warriors, (t) => this.toStage(t), (t) => this.toFight(t)) : null;
     this.respace();
@@ -384,7 +390,12 @@ export class Choreo implements Script {
         continue;
       }
       const side = b.pick % 2 ? 1 : -1;
-      if (b.kill) along -= 0.45 * smoothstep(b.impact, b.impact + 0.5, time);
+      if (b.kill) {
+        // Knocked back at once, then stumbling, until his legs give way.
+        const d = this.death!, u = Math.max(0, Math.min(1, dt / d.gives));
+        along -= d.back * (0.35 * smoothstep(0, 0.3, u) + 0.65 * u);
+        across += d.aside * smoothstep(0, 1, u);
+      }
       else if (b.hit) along -= (b.crit ? 0.6 : 0.35) * bump(time, b.impact, b.impact + 0.16, b.impact + 0.95);
       else if (b.reaction === "dodge") along -= 0.5 * bump(time, b.impact - 0.22, b.impact, b.impact + 0.7);
       else if (b.reaction === "sidestep") across += side * 0.6 * bump(time, b.impact - 0.24, b.impact, b.impact + 0.8);
@@ -404,6 +415,9 @@ export class Choreo implements Script {
   }
   wonAt(who: number): number | null {
     return who === this.loser ? null : this.killTime;
+  }
+  dies(who: number): { at: number; death: Death } | null {
+    return who === this.loser ? { at: this.killTime!, death: this.death! } : null;
   }
   rival(who: number): number {
     return 1 - who;
@@ -448,7 +462,7 @@ export class Choreo implements Script {
       for (let k = 0; k < n; k++) ({ x: x[k], z: z[k] } = stage.outside({ x: x[k], z: z[k] }, stage.at(i, this.toFight(k * STEP_DT))));
     });
     const blows = this.beats.filter((b) => !b.ranged).map((b) => b.impact).sort((x, y) => x - y);
-    const steps = eased.map((t, i) => new Steps(t, (time) => plans[Math.max(0, Math.min(n - 1, Math.round(time / STEP_DT)))][i], blows, this.loser === i ? this.killTime! + FALL[0] * 0.6 : Infinity, stage ? (body, foot) => stage.foothold(body, foot) : undefined)) as [Steps, Steps];
+    const steps = eased.map((t, i) => new Steps(t, (time) => plans[Math.max(0, Math.min(n - 1, Math.round(time / STEP_DT)))][i], blows, this.loser === i ? this.killTime! + this.death!.gives + 0.2 : Infinity, stage ? (body, foot) => stage.foothold(body, foot) : undefined)) as [Steps, Steps];
     return { tracks: eased, steps };
   }
   /** The same straight from the plan, before the footwork is worked out (for rehearsing the blows). */
