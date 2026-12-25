@@ -193,3 +193,6 @@ export function title(w: World, u: { side: Side; division: string; name: string 
   const all = w.front.sides[u.side].divisions, twice = all.filter((d) => d.units.some((x) => x.name === u.name)).length > 1;
   return twice ? `${u.name}, ${all.find((d) => d.id === u.division)!.name.replace(/ \(.*/, "")},` : u.name;
 }
+/** Some counters are several brigades: "the 59th and 70th Brigades break", not "breaks". */
+export const plural = (name: string) => / and |(Brigades|Regiments|Groups|Grenadiers|Fusiliers|Marines|Battalions|Forces|Panzergrenadiers)$/i.test(name);
+export const says = (w: World, u: { side: Side; division: string; name: string }, one: string, many: string) => `${title(w, u)} ${plural(u.name) ? many : one}`;

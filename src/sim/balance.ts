@@ -1648,6 +1648,9 @@ export const FRONT = {
   /** Hours a unit waits for help before it tries anyway, if it has at least this share of the weight it wants. */
   WAIT: 7, WAIT_SHARE: 0.5,
 
+  /** Kilometres off that troops notice the enemy, and that aircraft do in flying weather. An AI general is only told about enemies seen this way. */
+  SEEN: 9, SEEN_BY_AIR: 40,
+
   /** A Firefight you watched: how far it moves the tug of war when one side wins it. */
   WATCHED_PUSH: 0.7, WATCHED_NERVE: 6,
 };

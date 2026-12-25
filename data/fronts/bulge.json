@@ -483,7 +483,7 @@
       "task": "Break through before the Americans can react, take Bastogne for its roads, and get across the Meuse at Dinant. Fuel is short and the fog that grounds the enemy's aircraft won't last.",
       "knows": "One worn-out American division holds the whole front opposite, with gaps between its villages. Patrols cross the Our every night without being seen. American reserves are few and far away for the first two or three days. Once the sky clears, their aircraft will be over every road.",
       "surprise": {"hours": 30, "factor": 1.35},
-      "supply": [{"at": [50.05, 6.33], "rate": 0.75}, {"at": [49.95, 6.33], "rate": 0.7}, {"at": [50.2, 6.33], "rate": 0.7}, {"at": [50.33, 6.33], "rate": 0.6}],
+      "supply": [{"at": [50.05, 6.33], "rate": 0.5}, {"at": [49.95, 6.33], "rate": 0.45}, {"at": [50.2, 6.33], "rate": 0.45}, {"at": [50.33, 6.33], "rate": 0.4}],
       "fights": {
         "infantry": "german-grenadier-battalion-1944",
         "airborne": "german-grenadier-battalion-1944",

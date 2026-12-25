@@ -17,6 +17,14 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ## What works now
 
+**The Front — whole divisions on a real map**
+- Main menu → Front: the Bulge (1944), Kursk (1943), the Somme (1916) and Desert Storm (1991). Counters are regiments or brigades with their real names, moving hour by hour over a map made from measured heights, woods, rivers and roads.
+- Two AI generals write new orders every round (half a day to a day). They only know about enemies their own troops or aircraft can see. Without Claude Code both armies follow the orders their real generals gave. You only watch.
+- Once a round the most important clash is offered as a Firefight, and any burst on the map can be clicked. A battalion from each side fights it in 3D, and the result goes back into the battle: the front moves and the days after it are worked out again.
+- The end screen sets the result beside history. `npx tsx scripts/front.ts <battle> [runs] [--log] [--map]` runs battles without the screen. With the historical orders the Germans usually fall short at the Bulge and always at Kursk, the Somme usually fails, and Kuwait is freed. Losses are the right order of size but not exact: too many at the Somme, too few for the defenders at Kursk and the Bulge.
+- New for Firefight as well: American mechanized infantry of 1991, the Iraqi Republican Guard and Iraqi line infantry, with Bradleys, BMP-1s, T-55s and T-72s.
+- Files: `data/fronts/` (the battles), `data/regions/` (their maps, made by `scripts/regions/build.py`), rules in `src/sim/front/`, map drawing in `src/render/front/`, screens in `src/ui/front/`, numbers under FRONT in `src/sim/balance.ts`.
+
 **Milestone 1 — skeleton + data**
 - Vite + TypeScript app with a lab-style main menu (Duel, Battle and Archive are placeholders for later milestones).
 - zod schemas for warriors and armies (`src/data/schemas.ts`). Every file in `data/` is validated at load time.
