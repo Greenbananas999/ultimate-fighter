@@ -24,7 +24,7 @@ const BULK: Record<Shape, Bulk> = {
   stone: { thick: 0.32, wide: 0.42, high: 2.5 },
 };
 /** Places with old walls get walls to hide behind; the rest get boulders. */
-const WALLED = /pass|ruin|desert|temple|arena/;
+const WALLED = /^(pass|desert|jungle|sands)$/;
 export const shapeOf = (p: Piece, place: string): Shape => (p.stuff === "wood" ? (p.tall ? "tree" : "logs") : p.tall ? "stone" : WALLED.test(place) ? "wall" : "boulder");
 export const bulkOf = (p: Piece, place: string): Bulk => BULK[shapeOf(p, place)];
 
