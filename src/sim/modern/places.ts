@@ -100,10 +100,12 @@ function house(rng: Rng, x: number, z: number, w: number, d: number): CoverLine[
 /** A few farms or compounds in the fields between the rows. */
 const farms = (rng: Rng, big: boolean, n: number, zs: number[]) => Array.from({ length: big ? n * 2 : n }, () => house(rng, between(rng, -edge(big) + 90, edge(big) - 90), zs[Math.floor(rng() * zs.length)] + between(rng, -8, 8), between(rng, 14, 24), between(rng, 10, 15))).flat();
 
+/** Every hill of a ridge has this name. */
+export const RIDGE = "the ridge";
 /** A long ridge: round hills in a row, close enough to run together. */
 function ridge(rng: Rng, big: boolean, z: number, high: number, thick: number): Hill[] {
   const out: Hill[] = [];
-  for (let x = -edge(big) - 60; x <= edge(big) + 60; x += thick * 0.8) out.push({ kind: "hill", name: "the ridge", x, z: z + between(rng, -5, 5), r: thick * between(rng, 0.92, 1.1), h: (high / 1.55) * between(rng, 0.8, 1.15) });
+  for (let x = -edge(big) - 60; x <= edge(big) + 60; x += thick * 0.8) out.push({ kind: "hill", name: RIDGE, x, z: z + between(rng, -5, 5), r: thick * between(rng, 0.92, 1.1), h: (high / 1.55) * between(rng, 0.8, 1.15) });
   return out;
 }
 const rises = (rng: Rng, big: boolean, n: number, low: number, high: number): Hill[] => Array.from({ length: big ? n * 2 : n }, () => ({ kind: "hill" as const, name: "the rise", x: between(rng, -edge(big), edge(big)), z: between(rng, big ? -380 : -200, big ? 380 : 200), r: between(rng, 90, 160), h: between(rng, low, high) }));
