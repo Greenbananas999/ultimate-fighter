@@ -14,7 +14,7 @@ export interface Loading {
   close: () => void;
 }
 
-export function showLoading(state: DuelState): Loading {
+export function showLoading(a: string, b: string): Loading {
   const counter = el("div", { class: "big-counter" }, "0");
   const fill = el("div", { class: "fill" });
   const doing = el("p", { class: "flavor" });
@@ -22,7 +22,7 @@ export function showLoading(state: DuelState): Loading {
   const skip = el("button", { class: "back", hidden: "" }, "SKIP TO THE STATS ▶");
   const screen = el("div", { class: "duel-loading-screen" },
     el("section", { class: "running" },
-      el("p", { class: "meta" }, `${state.a!.name.toUpperCase()}  VS  ${state.b!.name.toUpperCase()}`),
+      el("p", { class: "meta" }, `${a.toUpperCase()}  VS  ${b.toUpperCase()}`),
       el("h2", {}, "SIMULATED FIGHTS"),
       counter,
       el("div", { class: "bar huge" }, fill),

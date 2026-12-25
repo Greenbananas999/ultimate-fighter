@@ -16,10 +16,11 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
   const state = newDuelState();
   let place: Place; // where this fight happens; watching it again keeps it
 
+  const curtain = () => showLoading(state.a!.name, state.b!.name);
   const select = () => renderSelect(root, warriors, state, { back: toMenu, next: tape });
   const tape = () => renderTape(root, state, { back: select, run });
   async function run() {
-    const loading = showLoading(state);
+    const loading = curtain();
     place = state.place ?? nextPlace();
     // Fetch the fighters' bodies and the scenery while the simulations run. (If that fails, the replay says so.)
     void loadHuman().catch(() => undefined);
@@ -34,7 +35,7 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
     }
     window.scrollTo(0, 0);
   }
-  function watch(summary: BatchSummary, loading = showLoading(state)) {
+  function watch(summary: BatchSummary, loading = curtain()) {
     loading.count(state.runs);
     renderReplay(root, summary.representative, state.a!, state.b!, place, loading, (problem) => showResults(summary, problem));
   }
