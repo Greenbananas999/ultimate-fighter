@@ -1,0 +1,908 @@
+{
+  "id": "kursk",
+  "name": "Kursk",
+  "title": "The southern drive on Oboyan and Prokhorovka",
+  "war": "World War II",
+  "start": "1943-07-05T04:00",
+  "hours": 288,
+  "roundHours": 24,
+  "hexKm": 3,
+  "pace": 1,
+  "stack": 2,
+  "blurb": "The best-equipped panzer divisions Germany ever put side by side run into three belts of mines, trenches and anti-tank guns. Behind them waits a whole tank army.",
+  "region": {
+    "west": 35.75,
+    "south": 50.45,
+    "east": 37.35,
+    "north": 51.3,
+    "rivers": [
+      {"name": "Psel", "of": ["Псёл"], "big": true},
+      {"name": "Vorskla", "of": ["Ворскла"]},
+      {"name": "Donets", "of": ["Северский Донец"], "big": true},
+      {"name": "Pena", "of": ["Пена"]},
+      {"name": "Korocha", "of": ["Короча"]},
+      {"name": "Koren", "of": ["Корень"]},
+      {"name": "Razumnaya", "of": ["Разумная"]},
+      {"name": "Vorsklitsa", "of": ["Ворсклица"]}
+    ]
+  },
+  "places": [
+    {"id": "oboyan", "name": "Oboyan", "at": [51.211, 36.276], "size": 3, "worth": 4},
+    {"id": "prokhorovka", "name": "Prokhorovka", "at": [51.035, 36.732], "size": 2, "worth": 3},
+    {"id": "korocha", "name": "Korocha", "at": [50.811, 37.195], "size": 2, "worth": 3},
+    {"id": "ivnya", "name": "Ivnya", "at": [51.062, 36.137], "size": 1, "worth": 2},
+    {"id": "zorinskie", "name": "Zorinskie Dvory", "at": [51.077, 36.304], "size": 1, "worth": 2},
+    {"id": "yakovlevo", "name": "Yakovlevo", "at": [50.853, 36.453], "size": 1, "worth": 1},
+    {"id": "verkhopenye", "name": "Verkhopenye", "at": [50.951, 36.289], "size": 1, "worth": 1},
+    {"id": "cherkasskoye", "name": "Cherkasskoye", "at": [50.804, 36.164], "size": 1, "worth": 1},
+    {"id": "luchki", "name": "Luchki", "at": [50.926, 36.505], "size": 1, "worth": 1},
+    {"id": "rzhavets", "name": "Rzhavets", "at": [50.872, 36.836], "size": 1, "worth": 1},
+    {"id": "kochetovka", "name": "Kochetovka", "at": [51.025, 36.43], "size": 1, "worth": 1},
+    {"id": "belgorod", "name": "Belgorod", "at": [50.596, 36.587], "size": 4},
+    {"id": "tomarovka", "name": "Tomarovka", "at": [50.683, 36.232], "size": 2},
+    {"id": "butovo", "name": "Butovo", "at": [50.767, 36.173], "size": 1},
+    {"id": "bykovka", "name": "Bykovka", "at": [50.804, 36.437], "size": 1},
+    {"id": "pokrovka", "name": "Pokrovka", "at": [50.892, 36.433], "size": 1},
+    {"id": "syrtsevo", "name": "Syrtsevo", "at": [50.9, 36.27], "size": 1},
+    {"id": "novenkoye", "name": "Novenkoye", "at": [50.979, 36.154], "size": 1},
+    {"id": "teterevino", "name": "Teterevino", "at": [50.985, 36.545], "size": 0},
+    {"id": "belenikhino", "name": "Belenikhino", "at": [50.94, 36.625], "size": 1},
+    {"id": "gostishchevo", "name": "Gostishchevo", "at": [50.776, 36.654], "size": 1},
+    {"id": "sabynino", "name": "Sabynino", "at": [50.764, 36.735], "size": 0},
+    {"id": "melikhovo", "name": "Melikhovo", "at": [50.699, 36.792], "size": 1},
+    {"id": "kazachye", "name": "Kazachye", "at": [50.816, 36.874], "size": 1},
+    {"id": "krutoylog", "name": "Krutoy Log", "at": [50.52, 36.735], "size": 1},
+    {"id": "pravorot", "name": "Pravorot", "at": [50.979, 36.74], "size": 0},
+    {"id": "borisovka", "name": "Borisovka", "at": [50.609, 36.012], "size": 2},
+    {"id": "rakitnoye", "name": "Rakitnoye", "at": [50.834, 35.832], "size": 1}
+  ],
+  "line": {
+    "course": [
+      [50.8, 35.75],
+      [50.785, 35.95],
+      [50.775, 36.1],
+      [50.77, 36.2],
+      [50.755, 36.3],
+      [50.735, 36.42],
+      [50.72, 36.5],
+      [50.65, 36.57],
+      [50.625, 36.64],
+      [50.57, 36.665],
+      [50.53, 36.69],
+      [50.45, 36.73]
+    ],
+    "south": 0
+  },
+  "belts": [
+    {
+      "name": "First Soviet belt",
+      "side": 1,
+      "strength": 1.6,
+      "course": [[50.82, 35.75], [50.81, 35.95], [50.8, 36.1], [50.8, 36.28], [50.775, 36.38], [50.765, 36.5], [50.71, 36.58], [50.64, 36.68], [50.57, 36.72], [50.47, 36.77]]
+    },
+    {
+      "name": "Second Soviet belt",
+      "side": 1,
+      "strength": 1.3,
+      "course": [[50.95, 35.8], [50.91, 36.08], [50.9, 36.27], [50.89, 36.44], [50.93, 36.53], [50.86, 36.66], [50.76, 36.76], [50.66, 36.84], [50.52, 36.88]]
+    },
+    {
+      "name": "Third Soviet belt",
+      "side": 1,
+      "strength": 1.0,
+      "course": [[51.06, 35.95], [51.05, 36.15], [51.04, 36.4], [51.03, 36.55], [50.98, 36.7], [50.88, 36.85], [50.75, 36.98], [50.6, 37.05]]
+    }
+  ],
+  "weather": [
+    {"day": 0, "sky": "heat", "move": 1, "air": [0.6, 0.4]},
+    {"day": 3, "sky": "rain", "move": 0.7, "air": [0.4, 0.4]},
+    {"day": 4, "sky": "cloud", "move": 0.9, "air": [0.5, 0.4]},
+    {"day": 7, "sky": "rain", "move": 0.7, "air": [0.4, 0.45]},
+    {"day": 9, "sky": "cloud", "move": 0.85, "air": [0.35, 0.5]}
+  ],
+  "grounds": {"open": "farmland", "wood": "farmland", "town": "farmland", "hill": "farmland"},
+  "deadly": 1.25,
+  "goal": {
+    "side": 0,
+    "win": 11,
+    "lose": 7,
+    "won": "The southern face is torn open and the road to Kursk lies ahead.",
+    "lost": "The panzers have been ground down in the belts, well short of Kursk.",
+    "draw": "The Germans are deep in the defences, but not through them."
+  },
+  "sides": [
+    {
+      "nation": "Germany",
+      "army": "Army Group South",
+      "adjective": "German",
+      "color": "#4aa3ff",
+      "commander": {
+        "name": "Erich von Manstein",
+        "character": "The finest operational mind in the German army and knows it. Thinks in weeks and hundreds of kilometres, masses armour on narrow fronts and prefers a battle of movement. Never liked attacking a salient whose defenders had three months to get ready.",
+        "musings": [
+          "Three months late. They will be waiting.",
+          "Mass the armour. Don't tap, strike.",
+          "The mines first, then the guns, then the tanks.",
+          "Kempf must cover the right.",
+          "Their reserves will come through Prokhorovka.",
+          "How many Panthers still run?",
+          "Keep the wedge moving.",
+          "The Psel is the last river."
+        ]
+      },
+      "task": "Break through all three Soviet defence belts, destroy the armoured reserves, and open the road north to Kursk through Oboyan or Prokhorovka.",
+      "knows": "The Soviets know you are coming and have built three belts of mines, trenches and anti-tank strongpoints, the first two held by Guards rifle divisions. Their tank army stands behind the second belt. More armour is somewhere to the north-east and will arrive within a week. The Donets covers the right flank until Kempf's divisions are across it.",
+      "supply": [{"at": [50.62, 36.03], "rate": 1}, {"at": [50.6, 36.45], "rate": 1}, {"at": [50.49, 36.55], "rate": 1}],
+      "fights": {"infantry": "german-grenadier-battalion-1944", "mech": "german-panzergrenadier-battalion-1944", "armor": "german-panzergrenadier-battalion-1944"},
+      "divisions": [
+        {
+          "id": "3pz",
+          "name": "3rd Panzer Division",
+          "short": "3Pz",
+          "quality": 74,
+          "nerve": 76,
+          "guns": 48,
+          "units": [
+            {"name": "6th Panzer Regiment", "kind": "armor", "men": 1800, "tanks": 90, "at": [50.72, 36.05], "worth": 1.2},
+            {"name": "3rd Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": [50.735, 36.06]},
+            {"name": "394th Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": [50.73, 36.02]}
+          ]
+        },
+        {
+          "id": "gd",
+          "name": "Grossdeutschland Division",
+          "short": "GD",
+          "quality": 84,
+          "nerve": 86,
+          "guns": 72,
+          "units": [
+            {"name": "Grossdeutschland Panzer Regiment", "kind": "armor", "men": 2200, "tanks": 130, "at": [50.735, 36.16], "worth": 1.5},
+            {"name": "10th Panzer Brigade (Panthers)", "kind": "armor", "men": 1800, "tanks": 160, "at": [50.72, 36.15], "worth": 1.4},
+            {"name": "Grenadier Regiment", "kind": "mech", "men": 3400, "at": [50.755, 36.14]},
+            {"name": "Fusilier Regiment", "kind": "mech", "men": 3400, "at": [50.75, 36.11]}
+          ]
+        },
+        {
+          "id": "11pz",
+          "name": "11th Panzer Division",
+          "short": "11Pz",
+          "quality": 76,
+          "nerve": 78,
+          "guns": 48,
+          "units": [
+            {"name": "15th Panzer Regiment", "kind": "armor", "men": 1800, "tanks": 105, "at": [50.73, 36.22], "worth": 1.2},
+            {"name": "110th Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": [50.745, 36.21]},
+            {"name": "111th Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": [50.745, 36.25]}
+          ]
+        },
+        {
+          "id": "332id",
+          "name": "332nd Infantry Division",
+          "short": "332",
+          "quality": 56,
+          "nerve": 64,
+          "guns": 36,
+          "units": [
+            {"name": "676th and 677th Infantry", "kind": "infantry", "men": 5200, "at": [50.75, 35.95]},
+            {"name": "678th Infantry", "kind": "infantry", "men": 2600, "at": [50.77, 35.86]}
+          ]
+        },
+        {
+          "id": "167id",
+          "name": "167th Infantry Division",
+          "short": "167",
+          "quality": 62,
+          "nerve": 68,
+          "guns": 48,
+          "units": [
+            {"name": "315th Infantry", "kind": "infantry", "men": 2800, "at": [50.725, 36.32]},
+            {"name": "331st and 339th Infantry", "kind": "infantry", "men": 5200, "at": [50.72, 36.36]}
+          ]
+        },
+        {
+          "id": "lah",
+          "name": "Leibstandarte SS Division",
+          "short": "LAH",
+          "quality": 82,
+          "nerve": 88,
+          "guns": 60,
+          "units": [
+            {"name": "1st SS Panzer Regiment", "kind": "armor", "men": 2200, "tanks": 125, "at": [50.68, 36.4], "worth": 1.45},
+            {"name": "1st SS Panzergrenadier Regiment", "kind": "mech", "men": 3300, "at": [50.7, 36.39]},
+            {"name": "2nd SS Panzergrenadier Regiment", "kind": "mech", "men": 3300, "at": [50.7, 36.42]}
+          ]
+        },
+        {
+          "id": "dr",
+          "name": "Das Reich SS Division",
+          "short": "DR",
+          "quality": 82,
+          "nerve": 88,
+          "guns": 60,
+          "units": [
+            {"name": "2nd SS Panzer Regiment", "kind": "armor", "men": 2200, "tanks": 145, "at": [50.675, 36.46], "worth": 1.3},
+            {"name": "Deutschland Regiment", "kind": "mech", "men": 3300, "at": [50.695, 36.45]},
+            {"name": "Der Führer Regiment", "kind": "mech", "men": 3300, "at": [50.69, 36.48]}
+          ]
+        },
+        {
+          "id": "tk",
+          "name": "Totenkopf SS Division",
+          "short": "TK",
+          "quality": 80,
+          "nerve": 88,
+          "guns": 60,
+          "units": [
+            {"name": "3rd SS Panzer Regiment", "kind": "armor", "men": 2200, "tanks": 140, "at": [50.65, 36.51], "worth": 1.35},
+            {"name": "Totenkopf Regiment", "kind": "mech", "men": 3300, "at": [50.67, 36.52]},
+            {"name": "Eicke Regiment", "kind": "mech", "men": 3300, "at": [50.66, 36.54]}
+          ]
+        },
+        {
+          "id": "168id",
+          "name": "168th Infantry Division",
+          "short": "168",
+          "quality": 58,
+          "nerve": 64,
+          "guns": 36,
+          "units": [
+            {"name": "417th and 429th Infantry", "kind": "infantry", "men": 5000, "at": [50.61, 36.61]},
+            {"name": "442nd Infantry", "kind": "infantry", "men": 2500, "at": [50.63, 36.58]}
+          ]
+        },
+        {
+          "id": "6pz",
+          "name": "6th Panzer Division",
+          "short": "6Pz",
+          "quality": 76,
+          "nerve": 78,
+          "guns": 48,
+          "units": [
+            {"name": "11th Panzer Regiment", "kind": "armor", "men": 1800, "tanks": 107, "at": [50.575, 36.6], "worth": 1.2},
+            {"name": "4th Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": [50.585, 36.62]},
+            {"name": "114th Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": [50.58, 36.63]}
+          ]
+        },
+        {
+          "id": "19pz",
+          "name": "19th Panzer Division",
+          "short": "19Pz",
+          "quality": 74,
+          "nerve": 76,
+          "guns": 48,
+          "units": [
+            {"name": "27th Panzer Regiment", "kind": "armor", "men": 1700, "tanks": 82, "at": [50.55, 36.62], "worth": 1.2},
+            {"name": "73rd Panzergrenadier Regiment", "kind": "mech", "men": 2200, "at": [50.56, 36.64]},
+            {"name": "74th Panzergrenadier Regiment", "kind": "mech", "men": 2200, "at": [50.55, 36.64]}
+          ]
+        },
+        {
+          "id": "7pz",
+          "name": "7th Panzer Division",
+          "short": "7Pz",
+          "quality": 76,
+          "nerve": 78,
+          "guns": 48,
+          "units": [
+            {"name": "25th Panzer Regiment", "kind": "armor", "men": 1800, "tanks": 105, "at": [50.51, 36.62], "worth": 1.2},
+            {"name": "6th Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": [50.53, 36.65]},
+            {"name": "7th Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": [50.52, 36.66]},
+            {"name": "503rd Heavy Panzer Battalion", "kind": "armor", "men": 700, "tanks": 45, "at": [50.54, 36.61], "worth": 3.2}
+          ]
+        },
+        {
+          "id": "106id",
+          "name": "106th Infantry Division",
+          "short": "106",
+          "quality": 58,
+          "nerve": 64,
+          "guns": 40,
+          "units": [
+            {"name": "239th and 240th Infantry", "kind": "infantry", "men": 5200, "at": [50.49, 36.68]},
+            {"name": "241st Infantry", "kind": "infantry", "men": 2500, "at": [50.475, 36.69]}
+          ]
+        }
+      ],
+      "plan": [
+        {
+          "round": 0,
+          "orders": [
+            {
+              "who": ["gd", "3pz"],
+              "do": "attack",
+              "at": "cherkasskoye",
+              "then": "syrtsevo",
+              "effort": "main",
+              "why": "Straight through the first belt, tanks behind the grenadiers."
+            },
+            {"who": ["11pz"], "do": "attack", "at": "cherkasskoye", "then": "syrtsevo", "why": "On Grossdeutschland's right shoulder."},
+            {"who": ["332id"], "do": "hold", "why": "Guard the left."},
+            {"who": ["167id"], "do": "attack", "at": "bykovka", "why": "Fill the gap between the two panzer corps."},
+            {"who": ["lah", "dr"], "do": "attack", "at": "bykovka", "then": "yakovlevo", "effort": "main", "why": "The Belgorod road is the shortest way through."},
+            {"who": ["tk"], "do": "attack", "at": "gostishchevo", "why": "Push the shoulder out to the Donets."},
+            {"who": ["168id"], "do": "attack", "at": "sabynino", "why": "Pin the defenders at Belgorod."},
+            {"who": ["6pz", "19pz", "7pz"], "do": "attack", "at": "krutoylog", "then": "melikhovo", "why": "Over the Donets and north, to cover the flank."},
+            {"who": ["106id"], "do": "attack", "at": "krutoylog", "why": "Hold the bridgehead open."}
+          ]
+        },
+        {
+          "round": 2,
+          "orders": [
+            {"who": ["lah"], "do": "attack", "at": "luchki", "then": "teterevino", "effort": "main", "why": "Through the second belt before their tanks arrive."},
+            {"who": ["dr"], "do": "attack", "at": "luchki", "then": "belenikhino", "why": "Widen the hole to the east."},
+            {"who": ["gd", "11pz"], "do": "attack", "at": "syrtsevo", "then": "verkhopenye", "effort": "main", "why": "Up the Oboyan road."},
+            {"who": ["3pz"], "do": "attack", "at": "syrtsevo", "then": "novenkoye", "why": "Clear the bend of the Pena."},
+            {"who": ["167id"], "do": "hold", "at": "yakovlevo", "why": "Take over the shoulder."}
+          ]
+        },
+        {
+          "round": 4,
+          "orders": [
+            {"who": ["gd"], "do": "attack", "at": "verkhopenye", "then": "zorinskie", "effort": "main", "why": "Oboyan is twenty kilometres away."},
+            {"who": ["11pz"], "do": "attack", "at": "zorinskie", "then": "oboyan", "why": "Along the highway."},
+            {"who": ["tk"], "do": "attack", "at": "kochetovka", "why": "Get across the Psel."},
+            {"who": ["6pz", "19pz", "7pz"], "do": "attack", "at": "melikhovo", "then": "rzhavets", "why": "Kempf has to catch up."}
+          ]
+        },
+        {
+          "round": 5,
+          "orders": [
+            {
+              "who": ["lah", "dr"],
+              "do": "attack",
+              "at": "teterevino",
+              "then": "prokhorovka",
+              "effort": "main",
+              "why": "Turn north-east and meet their reserves on good tank ground."
+            },
+            {"who": ["tk"], "do": "attack", "at": "kochetovka", "then": "prokhorovka", "why": "Over the Psel and round the north."},
+            {"who": ["3pz"], "do": "attack", "at": "novenkoye", "then": "ivnya", "why": "The left flank is dragging."}
+          ]
+        },
+        {
+          "round": 7,
+          "orders": [
+            {"who": ["6pz", "19pz", "7pz"], "do": "attack", "at": "rzhavets", "then": "pravorot", "why": "Join hands with the SS corps."},
+            {"who": ["lah", "dr", "tk"], "do": "attack", "at": "prokhorovka", "effort": "main", "why": "Break them here and the road is open."}
+          ]
+        },
+        {"round": 10, "orders": [{"who": ["lah", "dr", "tk"], "do": "hold", "at": "teterevino", "to": "belenikhino", "why": "There is nothing left to push with."}]}
+      ]
+    },
+    {
+      "nation": "Soviet Union",
+      "army": "Voronezh Front",
+      "adjective": "Soviet",
+      "color": "#ff5a4d",
+      "commander": {
+        "name": "Nikolai Vatutin",
+        "character": "Restless and aggressive, a staff officer who wants to be a cavalryman. Throws in counterattacks early and often, sometimes too early, but dug his tanks in this time when others wanted to charge.",
+        "musings": [
+          "Let them come. The mines are laid.",
+          "Dig the tanks in up to the turret.",
+          "Every hill is an anti-tank fort.",
+          "Katukov wants to counterattack. Not yet.",
+          "Bleed them in every belt.",
+          "Where is Rotmistrov?",
+          "Hit their flanks, not their nose.",
+          "Not one step to Kursk."
+        ]
+      },
+      "task": "Hold the three defence belts, wear the panzers down, and then destroy them with the armoured reserves that are on their way. Oboyan, Prokhorovka and Korocha must not fall.",
+      "knows": "Deserters and spies have given away the day and nearly the hour. The main blow falls between Tomarovka and Belgorod, with a second across the Donets further south. The 5th Guards Army and 5th Guards Tank Army are marching from the rear and should arrive around the 11th.",
+      "trucks": false,
+      "supply": [
+        {"at": "oboyan", "rate": 1},
+        {"at": [51.28, 36.75], "rate": 1},
+        {"at": [50.85, 37.32], "rate": 0.9},
+        {"at": [51.1, 35.8], "rate": 0.8},
+        {"at": [50.55, 37.3], "rate": 0.8}
+      ],
+      "fights": {"infantry": "soviet-rifle-battalion-1944", "mech": "soviet-rifle-battalion-1944", "armor": "soviet-rifle-battalion-1944"},
+      "divisions": [
+        {
+          "id": "71gr",
+          "name": "71st Guards Rifle Division",
+          "short": "71G",
+          "quality": 62,
+          "nerve": 72,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.8, 35.93]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.8, 36.06]}
+          ]
+        },
+        {
+          "id": "67gr",
+          "name": "67th Guards Rifle Division",
+          "short": "67G",
+          "quality": 62,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": "cherkasskoye"},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.79, 36.27]}
+          ]
+        },
+        {
+          "id": "52gr",
+          "name": "52nd Guards Rifle Division",
+          "short": "52G",
+          "quality": 62,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.755, 36.36]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.75, 36.45]}
+          ]
+        },
+        {
+          "id": "375rd",
+          "name": "375th Rifle Division",
+          "short": "375",
+          "quality": 60,
+          "nerve": 72,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.73, 36.56]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.68, 36.6]}
+          ]
+        },
+        {
+          "id": "81gr",
+          "name": "81st Guards Rifle Division",
+          "short": "81G",
+          "quality": 64,
+          "nerve": 76,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.63, 36.66]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.6, 36.69]}
+          ]
+        },
+        {
+          "id": "78gr",
+          "name": "78th Guards Rifle Division",
+          "short": "78G",
+          "quality": 60,
+          "nerve": 72,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.56, 36.71]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.53, 36.73]}
+          ]
+        },
+        {
+          "id": "72gr",
+          "name": "72nd Guards Rifle Division",
+          "short": "72G",
+          "quality": 60,
+          "nerve": 72,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.5, 36.74]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.475, 36.76]}
+          ]
+        },
+        {
+          "id": "90gr",
+          "name": "90th Guards Rifle Division",
+          "short": "90G",
+          "quality": 62,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": "syrtsevo"},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.88, 36.18]}
+          ]
+        },
+        {
+          "id": "51gr",
+          "name": "51st Guards Rifle Division",
+          "short": "51G",
+          "quality": 62,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": "yakovlevo"},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": "luchki"}
+          ]
+        },
+        {
+          "id": "89gr",
+          "name": "89th Guards Rifle Division",
+          "short": "89G",
+          "quality": 62,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.8, 36.62]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": "gostishchevo"}
+          ]
+        },
+        {
+          "id": "73gr",
+          "name": "73rd Guards Rifle Division",
+          "short": "73G",
+          "quality": 62,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": "krutoylog"},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.57, 36.8]}
+          ]
+        },
+        {
+          "id": "213rd",
+          "name": "213th Rifle Division",
+          "short": "213",
+          "quality": 56,
+          "nerve": 66,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.55, 36.85]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.5, 36.87]}
+          ]
+        },
+        {
+          "id": "15gr",
+          "name": "15th Guards Rifle Division",
+          "short": "15G",
+          "quality": 62,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.62, 36.9], "arrives": 60},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.58, 36.93], "arrives": 60}
+          ]
+        },
+        {
+          "id": "3mc",
+          "name": "3rd Mechanized Corps",
+          "short": "3M",
+          "quality": 64,
+          "nerve": 76,
+          "guns": 60,
+          "units": [
+            {"name": "1st and 3rd Mechanized Brigades", "kind": "mech", "men": 7000, "tanks": 80, "at": [50.93, 36.33]},
+            {"name": "10th Mechanized Brigade", "kind": "mech", "men": 3300, "tanks": 40, "at": [50.91, 36.22]},
+            {"name": "49th Tank Brigade", "kind": "armor", "men": 3000, "tanks": 90, "at": "verkhopenye"}
+          ]
+        },
+        {
+          "id": "6tc",
+          "name": "6th Tank Corps",
+          "short": "6T",
+          "quality": 64,
+          "nerve": 76,
+          "guns": 36,
+          "units": [
+            {"name": "22nd and 112th Tank Brigades", "kind": "armor", "men": 3500, "tanks": 110, "at": [50.93, 36.12]},
+            {"name": "200th Tank and 6th Motor Rifle Brigades", "kind": "armor", "men": 5000, "tanks": 60, "at": [50.9, 36.05]}
+          ]
+        },
+        {
+          "id": "31tc",
+          "name": "31st Tank Corps",
+          "short": "31T",
+          "quality": 60,
+          "nerve": 72,
+          "guns": 24,
+          "units": [
+            {"name": "100th and 237th Tank Brigades", "kind": "armor", "men": 3000, "tanks": 110, "at": [50.97, 36.43]},
+            {"name": "242nd Tank Brigade", "kind": "armor", "men": 1700, "tanks": 60, "at": [50.95, 36.5]}
+          ]
+        },
+        {
+          "id": "5gtc",
+          "name": "5th Guards Tank Corps",
+          "short": "5GT",
+          "quality": 68,
+          "nerve": 78,
+          "guns": 36,
+          "units": [
+            {"name": "20th and 21st Guards Tank Brigades", "kind": "armor", "men": 3500, "tanks": 130, "at": [50.96, 36.55]},
+            {"name": "22nd Guards Tank and 6th Guards Motor Rifle", "kind": "armor", "men": 5000, "tanks": 70, "at": [50.94, 36.6]}
+          ]
+        },
+        {
+          "id": "2gtc",
+          "name": "2nd Guards Tank Corps",
+          "short": "2GT",
+          "quality": 66,
+          "nerve": 78,
+          "guns": 36,
+          "units": [
+            {"name": "4th and 25th Guards Tank Brigades", "kind": "armor", "men": 3500, "tanks": 130, "at": "gostishchevo"},
+            {"name": "26th Guards Tank and 4th Guards Motor Rifle", "kind": "armor", "men": 5000, "tanks": 60, "at": [50.82, 36.68]}
+          ]
+        },
+        {
+          "id": "183rd",
+          "name": "183rd Rifle Division",
+          "short": "183",
+          "quality": 60,
+          "nerve": 72,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": "prokhorovka"},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.98, 36.62]}
+          ]
+        },
+        {
+          "id": "93gr",
+          "name": "93rd Guards Rifle Division",
+          "short": "93G",
+          "quality": 62,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.86, 36.72], "arrives": 40},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": "rzhavets", "arrives": 40}
+          ]
+        },
+        {
+          "id": "305rd",
+          "name": "305th Rifle Division",
+          "short": "305",
+          "quality": 56,
+          "nerve": 68,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.74, 36.95]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [50.7, 36.98]}
+          ]
+        },
+        {
+          "id": "107rd",
+          "name": "107th Rifle Division",
+          "short": "107",
+          "quality": 56,
+          "nerve": 68,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [50.68, 37.02]},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": "korocha"}
+          ]
+        },
+        {
+          "id": "309rd",
+          "name": "309th Rifle Division",
+          "short": "309",
+          "quality": 58,
+          "nerve": 70,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [51.0, 36.33], "arrives": 54},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [51.02, 36.4], "arrives": 54}
+          ]
+        },
+        {
+          "id": "204rd",
+          "name": "204th Rifle Division",
+          "short": "204",
+          "quality": 58,
+          "nerve": 70,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [51.02, 36.2], "arrives": 78},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": "ivnya", "arrives": 78}
+          ]
+        },
+        {
+          "id": "2tc",
+          "name": "2nd Tank Corps",
+          "short": "2T",
+          "quality": 62,
+          "nerve": 74,
+          "guns": 36,
+          "units": [
+            {"name": "26th and 169th Tank Brigades", "kind": "armor", "men": 3500, "tanks": 110, "at": "prokhorovka", "arrives": 76},
+            {"name": "99th Tank and 58th Motor Rifle", "kind": "armor", "men": 4500, "tanks": 50, "at": "prokhorovka", "arrives": 80}
+          ]
+        },
+        {
+          "id": "10tc",
+          "name": "10th Tank Corps",
+          "short": "10T",
+          "quality": 64,
+          "nerve": 76,
+          "guns": 36,
+          "units": [
+            {"name": "178th and 183rd Tank Brigades", "kind": "armor", "men": 3500, "tanks": 120, "at": [51.05, 36.45], "arrives": 70},
+            {"name": "186th Tank and 11th Motor Rifle", "kind": "armor", "men": 4500, "tanks": 50, "at": [51.03, 36.36], "arrives": 76}
+          ]
+        },
+        {
+          "id": "9ab",
+          "name": "9th Guards Airborne Division",
+          "short": "9GA",
+          "quality": 72,
+          "nerve": 84,
+          "guns": 40,
+          "units": [
+            {"name": "23rd and 26th Guards Airborne", "kind": "infantry", "men": 5500, "at": "prokhorovka", "arrives": 140},
+            {"name": "28th Guards Airborne", "kind": "infantry", "men": 3000, "at": "prokhorovka", "arrives": 146}
+          ]
+        },
+        {
+          "id": "95gr",
+          "name": "95th Guards Rifle Division",
+          "short": "95G",
+          "quality": 68,
+          "nerve": 80,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [51.05, 36.56], "arrives": 142},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [51.04, 36.62], "arrives": 142}
+          ]
+        },
+        {
+          "id": "97gr",
+          "name": "97th Guards Rifle Division",
+          "short": "97G",
+          "quality": 66,
+          "nerve": 78,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": "kochetovka", "arrives": 140},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [51.05, 36.38], "arrives": 140}
+          ]
+        },
+        {
+          "id": "42gr",
+          "name": "42nd Guards Rifle Division",
+          "short": "42G",
+          "quality": 66,
+          "nerve": 78,
+          "guns": 40,
+          "units": [
+            {"name": "1st Brigade Group", "kind": "infantry", "men": 4000, "at": [51.08, 36.7], "arrives": 148},
+            {"name": "2nd Brigade Group", "kind": "infantry", "men": 4000, "at": [51.06, 36.78], "arrives": 148}
+          ]
+        },
+        {
+          "id": "18tc",
+          "name": "18th Tank Corps",
+          "short": "18T",
+          "quality": 64,
+          "nerve": 78,
+          "guns": 36,
+          "units": [
+            {"name": "110th, 170th and 181st Tank Brigades", "kind": "armor", "men": 4800, "tanks": 150, "at": [51.08, 36.68], "arrives": 158},
+            {"name": "32nd Motor Rifle Brigade", "kind": "mech", "men": 3200, "tanks": 20, "at": [51.09, 36.72], "arrives": 160}
+          ]
+        },
+        {
+          "id": "29tc",
+          "name": "29th Tank Corps",
+          "short": "29T",
+          "quality": 66,
+          "nerve": 80,
+          "guns": 36,
+          "units": [
+            {"name": "25th, 31st and 32nd Tank Brigades", "kind": "armor", "men": 4800, "tanks": 170, "at": [51.07, 36.8], "arrives": 158},
+            {"name": "53rd Motor Rifle Brigade", "kind": "mech", "men": 3300, "tanks": 20, "at": [51.08, 36.83], "arrives": 160}
+          ]
+        },
+        {
+          "id": "5gmc",
+          "name": "5th Guards Mechanized Corps",
+          "short": "5GM",
+          "quality": 66,
+          "nerve": 78,
+          "guns": 48,
+          "units": [
+            {"name": "10th and 11th Guards Mechanized", "kind": "mech", "men": 6500, "tanks": 90, "at": [50.98, 36.9], "arrives": 162},
+            {"name": "12th Guards Mechanized and 24th Guards Tank", "kind": "mech", "men": 5000, "tanks": 110, "at": [51.0, 36.95], "arrives": 162}
+          ]
+        }
+      ],
+      "plan": [
+        {
+          "round": 0,
+          "orders": [
+            {
+              "who": ["71gr", "67gr", "52gr", "375rd", "81gr", "78gr", "72gr"],
+              "do": "hold",
+              "stand": true,
+              "why": "Hold the first belt and make them pay for every mine."
+            },
+            {"who": ["90gr"], "do": "hold", "at": "syrtsevo", "why": "Second belt. Dig."},
+            {"who": ["51gr"], "do": "hold", "at": "yakovlevo", "to": "luchki", "why": "Second belt, across the Belgorod road."},
+            {"who": ["89gr"], "do": "hold", "at": "gostishchevo", "why": "Cover the corner by the Donets."},
+            {"who": ["73gr", "213rd"], "do": "hold", "at": "krutoylog", "to": "melikhovo", "why": "Second belt behind the Donets."},
+            {"who": ["3mc"], "do": "reserve", "at": "syrtsevo", "why": "Tanks dug in behind the rifles."},
+            {"who": ["6tc"], "do": "reserve", "at": "novenkoye", "why": "Behind the Pena, ready."},
+            {"who": ["31tc"], "do": "reserve", "at": "pokrovka", "why": "Close the Belgorod road if it opens."},
+            {"who": ["5gtc"], "do": "reserve", "at": "luchki", "why": "Move up behind the 51st Guards."},
+            {"who": ["2gtc"], "do": "reserve", "at": "gostishchevo", "why": "On the flank of the SS corps."},
+            {"who": ["183rd"], "do": "hold", "at": "prokhorovka", "to": "belenikhino", "why": "Third belt."},
+            {"who": ["305rd"], "do": "hold", "at": "kazachye", "to": "melikhovo", "why": "Third belt in the east."},
+            {"who": ["107rd"], "do": "hold", "at": "korocha", "why": "Guard Korocha."}
+          ]
+        },
+        {
+          "round": 2,
+          "orders": [
+            {"who": ["3mc"], "do": "hold", "at": "syrtsevo", "to": "pokrovka", "why": "No charges. Fire from the pits."},
+            {"who": ["31tc"], "do": "hold", "at": "pokrovka", "to": "luchki", "why": "Link the two halves of the line."},
+            {"who": ["5gtc", "2gtc"], "do": "attack", "at": "yakovlevo", "why": "Into the side of the SS corps."},
+            {"who": ["93gr"], "do": "hold", "at": "rzhavets", "to": "belenikhino", "why": "Fill the gap by the Donets."},
+            {"who": ["15gr"], "do": "hold", "at": "melikhovo", "why": "Stop Kempf."}
+          ]
+        },
+        {
+          "round": 3,
+          "orders": [
+            {"who": ["10tc"], "do": "hold", "at": "kochetovka", "to": "zorinskie", "why": "Block the Oboyan road."},
+            {"who": ["309rd"], "do": "hold", "at": "zorinskie", "why": "Astride the highway."},
+            {"who": ["2tc"], "do": "attack", "at": "teterevino", "why": "Hit them as they turn."},
+            {"who": ["6tc", "90gr"], "do": "hold", "at": "novenkoye", "to": "verkhopenye", "why": "Hold the bend and threaten their flank."},
+            {"who": ["204rd"], "do": "hold", "at": "ivnya", "why": "Stop the left wing."}
+          ]
+        },
+        {
+          "round": 4,
+          "orders": [
+            {"who": ["3mc", "67gr", "31tc", "51gr"], "do": "delay", "at": "zorinskie", "why": "Step by step up the road."},
+            {"who": ["5gtc", "2gtc"], "do": "hold", "at": "belenikhino", "to": "prokhorovka", "why": "Behind the railway embankment."}
+          ]
+        },
+        {
+          "round": 6,
+          "orders": [
+            {"who": ["9ab", "183rd"], "do": "hold", "at": "prokhorovka", "why": "The paratroopers hold the town."},
+            {"who": ["95gr", "42gr"], "do": "hold", "at": "kochetovka", "to": "prokhorovka", "why": "Throw them back over the Psel."},
+            {"who": ["97gr"], "do": "hold", "at": "zorinskie", "to": "kochetovka", "why": "Relieve the men who have held since the fifth."},
+            {"who": ["5gmc"], "do": "reserve", "at": "pravorot", "why": "Rotmistrov's reserve."}
+          ]
+        },
+        {
+          "round": 7,
+          "orders": [
+            {
+              "who": ["18tc", "29tc", "2tc", "2gtc"],
+              "do": "attack",
+              "at": "teterevino",
+              "then": "yakovlevo",
+              "effort": "main",
+              "why": "Everything at once, straight into them, close enough that Tigers don't matter."
+            },
+            {"who": ["5gmc"], "do": "attack", "at": "rzhavets", "why": "Stop Kempf before he gets behind us."},
+            {"who": ["10tc", "6tc", "5gtc"], "do": "attack", "at": "verkhopenye", "why": "Cut into the flank of the Oboyan attack."}
+          ]
+        },
+        {
+          "round": 9,
+          "orders": [{"who": ["18tc", "29tc", "2tc", "2gtc"], "do": "hold", "at": "prokhorovka", "to": "belenikhino", "why": "Hold what we have. They are finished."}]
+        }
+      ]
+    }
+  ],
+  "history": {
+    "result": "The Germans broke two belts and part of the third, but never reached Oboyan or Prokhorovka. After the tank battle of 12 July Hitler called the offensive off.",
+    "held": {
+      "oboyan": 1,
+      "prokhorovka": 1,
+      "korocha": 1,
+      "ivnya": 1,
+      "zorinskie": 1,
+      "yakovlevo": 0,
+      "verkhopenye": 0,
+      "cherkasskoye": 0,
+      "luchki": 0,
+      "rzhavets": 0,
+      "kochetovka": 1
+    },
+    "losses": [29000, 90000]
+  },
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Operation_Citadel",
+    "https://en.wikipedia.org/wiki/Battle_of_Kursk_order_of_battle",
+    "https://en.wikipedia.org/wiki/Battle_of_Prokhorovka",
+    "https://apps.dtic.mil/sti/pdfs/ADA377291.pdf"
+  ],
+  "notes": "The southern half of the battle, 5 to 16 July 1943. German counters are regiments, Soviet ones are half divisions and brigade groups. Tank numbers are rounded from published returns and the tank worth scores (Panther, Tiger, long-barrelled Panzer IV against the T-34) are judgement; the Panthers are marked down because so many broke down. Some rifle divisions of the 40th, 69th and 7th Guards Armies are left out, and so is most of the fighting south of Belgorod. Losses for comparison are rounded from figures that historians still argue about, especially the Soviet ones. Firefights borrow the 1944 battalions, which are close but a year too late."
+}

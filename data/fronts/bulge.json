@@ -1,0 +1,842 @@
+{
+  "id": "bulge",
+  "name": "The Bulge",
+  "title": "Bastogne and the road to the Meuse",
+  "war": "World War II",
+  "start": "1944-12-16T05:00",
+  "hours": 264,
+  "roundHours": 24,
+  "hexKm": 2.5,
+  "stack": 2,
+  "blurb": "Three German divisions come out of the fog against one tired American regiment. Everything they need to reach the Meuse has to pass through a few road junctions, and the biggest of them is Bastogne.",
+  "region": {
+    "west": 4.85,
+    "south": 49.62,
+    "east": 6.35,
+    "north": 50.36,
+    "rivers": [
+      {"name": "Meuse", "of": ["La Meuse"], "big": true},
+      {"name": "Our", "of": ["Our", "L'Our"]},
+      {"name": "Clerve", "of": ["Clerve"]},
+      {"name": "Wiltz", "of": ["Wiltz"]},
+      {"name": "Sûre", "of": ["Sûre", "La Sûre", "Sauer - Sûre"]},
+      {"name": "Ourthe", "of": ["L'Ourthe", "L'Ourthe orientale", "L'Ourthe occidentale"]},
+      {"name": "Lesse", "of": ["Lesse", "La Lesse"]},
+      {"name": "Salm", "of": ["La Salm"]},
+      {"name": "Alzette", "of": ["Alzette"]},
+      {"name": "Prüm", "of": ["Prüm"]},
+      {"name": "Semois", "of": ["la Semois"]},
+      {"name": "Lomme", "of": ["La Lomme"]}
+    ]
+  },
+  "places": [
+    {"id": "bastogne", "name": "Bastogne", "at": [50.002, 5.717], "size": 3, "worth": 4},
+    {"id": "dinant", "name": "Dinant", "at": [50.259, 4.913], "size": 2, "worth": 4},
+    {"id": "ciney", "name": "Ciney", "at": [50.296, 5.101], "size": 2, "worth": 2},
+    {"id": "celles", "name": "Celles", "at": [50.231, 5.006], "size": 1, "worth": 1},
+    {"id": "marche", "name": "Marche", "at": [50.227, 5.342], "size": 2, "worth": 2},
+    {"id": "rochefort", "name": "Rochefort", "at": [50.155, 5.175], "size": 2, "worth": 1},
+    {"id": "hotton", "name": "Hotton", "at": [50.269, 5.446], "size": 1},
+    {"id": "laroche", "name": "La Roche", "at": [50.182, 5.576], "size": 1, "worth": 1},
+    {"id": "houffalize", "name": "Houffalize", "at": [50.132, 5.789], "size": 1, "worth": 1},
+    {"id": "noville", "name": "Noville", "at": [50.064, 5.762], "size": 1},
+    {"id": "champs", "name": "Champs", "at": [50.039, 5.669], "size": 0},
+    {"id": "sibret", "name": "Sibret", "at": [49.968, 5.635], "size": 0},
+    {"id": "longvilly", "name": "Longvilly", "at": [50.025, 5.837], "size": 1},
+    {"id": "allerborn", "name": "Allerborn", "at": [50.036, 5.87], "size": 0},
+    {"id": "clervaux", "name": "Clervaux", "at": [50.055, 6.028], "size": 1, "worth": 1},
+    {"id": "marnach", "name": "Marnach", "at": [50.054, 6.062], "size": 0},
+    {"id": "hosingen", "name": "Hosingen", "at": [50.014, 6.091], "size": 0},
+    {"id": "wiltz", "name": "Wiltz", "at": [49.967, 5.932], "size": 2, "worth": 1},
+    {"id": "dasburg", "name": "Dasburg", "at": [50.048, 6.133], "size": 0},
+    {"id": "diekirch", "name": "Diekirch", "at": [49.869, 6.16], "size": 2, "worth": 1},
+    {"id": "ettelbruck", "name": "Ettelbruck", "at": [49.849, 6.094], "size": 2},
+    {"id": "heiderscheid", "name": "Heiderscheid", "at": [49.887, 5.977], "size": 0},
+    {"id": "harlange", "name": "Harlange", "at": [49.931, 5.788], "size": 0},
+    {"id": "martelange", "name": "Martelange", "at": [49.831, 5.738], "size": 1},
+    {"id": "bigonville", "name": "Bigonville", "at": [49.852, 5.792], "size": 0},
+    {"id": "arlon", "name": "Arlon", "at": [49.683, 5.817], "size": 3},
+    {"id": "redange", "name": "Redange", "at": [49.765, 5.891], "size": 1},
+    {"id": "neufchateau", "name": "Neufchâteau", "at": [49.84, 5.436], "size": 2},
+    {"id": "libramont", "name": "Libramont", "at": [49.916, 5.376], "size": 1},
+    {"id": "sthubert", "name": "Saint-Hubert", "at": [50.025, 5.374], "size": 1},
+    {"id": "ortheuville", "name": "Ortheuville", "at": [50.08, 5.535], "size": 0},
+    {"id": "stvith", "name": "St. Vith", "at": [50.28, 6.126], "size": 2, "worth": 1},
+    {"id": "vielsalm", "name": "Vielsalm", "at": [50.284, 5.916], "size": 1},
+    {"id": "manhay", "name": "Manhay", "at": [50.293, 5.676], "size": 1},
+    {"id": "gouvy", "name": "Gouvy", "at": [50.186, 5.943], "size": 1},
+    {"id": "arzfeld", "name": "Arzfeld", "at": [50.087, 6.268], "size": 1},
+    {"id": "neuerburg", "name": "Neuerburg", "at": [50.011, 6.295], "size": 1},
+    {"id": "vianden", "name": "Vianden", "at": [49.934, 6.207], "size": 1}
+  ],
+  "line": {
+    "course": [
+      [50.36, 6.31],
+      [50.27, 6.25],
+      [50.19, 6.165],
+      [50.13, 6.145],
+      [50.05, 6.115],
+      [50.0, 6.125],
+      [49.95, 6.165],
+      [49.9, 6.215],
+      [49.865, 6.285],
+      [49.845, 6.3],
+      [49.8, 6.33],
+      [49.62, 6.35]
+    ],
+    "west": 0
+  },
+  "belts": [],
+  "weather": [
+    {"day": 0, "sky": "fog", "move": 0.85, "air": [0, 0]},
+    {"day": 1, "sky": "cloud", "move": 0.8, "air": [0, 0]},
+    {"day": 4, "sky": "snow", "move": 0.75, "air": [0, 0]},
+    {"day": 7, "sky": "clear", "move": 0.95, "air": [0.8, 0.1]},
+    {"day": 10, "sky": "clear", "move": 1, "air": [0.7, 0]}
+  ],
+  "grounds": {"open": "farmland", "wood": "farmland", "town": "farmland", "hill": "hills"},
+  "deadly": 1,
+  "goal": {
+    "side": 1,
+    "win": 11,
+    "lose": 7,
+    "won": "The panzers have a road to the Meuse, and Bastogne can't stop them any more.",
+    "lost": "The offensive has burned itself out short of the Meuse.",
+    "draw": "The bulge is deep, but it leads nowhere yet."
+  },
+  "sides": [
+    {
+      "nation": "United States",
+      "army": "US Third Army and VIII Corps",
+      "adjective": "American",
+      "color": "#4aa3ff",
+      "commander": {
+        "name": "George Patton",
+        "character": "Aggressive, impatient and quick to turn a whole army around. Hates standing still, hates retreating even more, and wants to hit the enemy's flank with everything, now. VIII Corps on the ground belongs to the steadier Troy Middleton, who chose to hold the road junctions.",
+        "musings": [
+          "They've stuck their head in a meat grinder.",
+          "Hold the crossroads. Nothing moves without them.",
+          "Third Army can turn north in two days.",
+          "Hit them in the flank, not the nose.",
+          "Get me Middleton on the phone.",
+          "A division a day. We can do it.",
+          "Where the hell is the sun?",
+          "Bastogne stays ours."
+        ]
+      },
+      "task": "Stop the German drive to the Meuse. Hold the road junctions, Bastogne most of all, until reserves arrive, then strike the German flank from the south and reach whoever is cut off.",
+      "knows": "This was a quiet sector for tired and green divisions, so the front is thinly held. Eisenhower is sending the airborne divisions by truck. The 10th and 4th Armored and the infantry of Third Army can come up from the south in the first week, and the 84th Infantry and 2nd Armored from the north.",
+      "supply": [
+        {"at": [49.64, 5.8], "rate": 1},
+        {"at": [49.75, 5.0], "rate": 1},
+        {"at": [50.34, 5.0], "rate": 1},
+        {"at": [50.34, 5.6], "rate": 1},
+        {"at": [49.64, 6.12], "rate": 1}
+      ],
+      "airdrop": true,
+      "fights": {
+        "infantry": "us-infantry-battalion-1944",
+        "airborne": "us-infantry-battalion-1944",
+        "armor": "us-armored-infantry-battalion-1944",
+        "mech": "us-armored-infantry-battalion-1944",
+        "cavalry": "us-armored-infantry-battalion-1944",
+        "recon": "us-armored-infantry-battalion-1944"
+      },
+      "divisions": [
+        {
+          "id": "28id",
+          "name": "28th Infantry Division",
+          "short": "28",
+          "quality": 55,
+          "nerve": 62,
+          "guns": 48,
+          "units": [
+            {"name": "112th Infantry", "kind": "infantry", "men": 3200, "at": [50.145, 6.13]},
+            {"name": "1/110th Infantry", "kind": "infantry", "men": 1100, "tanks": 10, "at": "marnach"},
+            {"name": "3/110th Infantry", "kind": "infantry", "men": 1050, "tanks": 8, "at": "hosingen"},
+            {"name": "2/110th Infantry", "kind": "infantry", "men": 950, "tanks": 16, "at": "clervaux"},
+            {"name": "109th Infantry", "kind": "infantry", "men": 3100, "tanks": 8, "at": [49.905, 6.19]}
+          ]
+        },
+        {
+          "id": "9ad",
+          "name": "9th Armored Division",
+          "short": "9A",
+          "quality": 56,
+          "nerve": 62,
+          "guns": 36,
+          "units": [
+            {"name": "Combat Command R", "kind": "armor", "men": 2000, "tanks": 55, "at": "allerborn"},
+            {"name": "Combat Command A", "kind": "armor", "men": 2400, "tanks": 55, "at": [49.8, 6.28]},
+            {"name": "Combat Command B", "kind": "armor", "men": 2700, "tanks": 75, "at": "stvith", "arrives": 20}
+          ]
+        },
+        {
+          "id": "106id",
+          "name": "106th Infantry Division",
+          "short": "106",
+          "quality": 42,
+          "nerve": 50,
+          "guns": 30,
+          "units": [{"name": "424th Infantry", "kind": "infantry", "men": 3000, "at": [50.215, 6.205]}]
+        },
+        {
+          "id": "7ad",
+          "name": "7th Armored Division",
+          "short": "7A",
+          "quality": 66,
+          "nerve": 68,
+          "guns": 54,
+          "units": [
+            {"name": "Combat Command B", "kind": "armor", "men": 2800, "tanks": 75, "at": "vielsalm", "arrives": 34},
+            {"name": "Combat Command R", "kind": "armor", "men": 2500, "tanks": 55, "at": "vielsalm", "arrives": 40}
+          ]
+        },
+        {
+          "id": "viii",
+          "name": "VIII Corps Engineers",
+          "short": "VIII",
+          "quality": 48,
+          "nerve": 58,
+          "guns": 60,
+          "units": [
+            {"name": "44th Engineer Battalion", "kind": "infantry", "men": 600, "at": "wiltz"},
+            {"name": "158th Engineer Battalion", "kind": "infantry", "men": 620, "at": "longvilly", "arrives": 22},
+            {"name": "35th Engineer Battalion", "kind": "infantry", "men": 600, "at": "bastogne", "arrives": 26}
+          ]
+        },
+        {
+          "id": "10ad",
+          "name": "10th Armored Division",
+          "short": "10A",
+          "quality": 66,
+          "nerve": 68,
+          "guns": 36,
+          "units": [
+            {"name": "Combat Command B", "kind": "armor", "men": 2700, "tanks": 75, "at": "bastogne", "arrives": 62},
+            {"name": "Combat Command A", "kind": "armor", "men": 2700, "tanks": 75, "at": [49.8, 6.16], "arrives": 36}
+          ]
+        },
+        {
+          "id": "101ab",
+          "name": "101st Airborne Division",
+          "short": "101",
+          "quality": 86,
+          "nerve": 90,
+          "guns": 56,
+          "units": [
+            {"name": "501st Parachute Infantry", "kind": "airborne", "men": 2300, "at": "bastogne", "arrives": 67},
+            {"name": "506th Parachute Infantry", "kind": "airborne", "men": 2300, "at": "bastogne", "arrives": 71},
+            {"name": "502nd Parachute Infantry", "kind": "airborne", "men": 2300, "at": "champs", "arrives": 74},
+            {"name": "327th Glider Infantry", "kind": "airborne", "men": 2900, "at": "sibret", "arrives": 76},
+            {
+              "name": "705th Tank Destroyer Battalion",
+              "kind": "armor",
+              "men": 650,
+              "tanks": 32,
+              "at": "champs",
+              "arrives": 84,
+              "worth": 1.3,
+              "fights": "us-armored-infantry-battalion-1944"
+            }
+          ]
+        },
+        {
+          "id": "82ab",
+          "name": "82nd Airborne Division",
+          "short": "82",
+          "quality": 86,
+          "nerve": 90,
+          "guns": 56,
+          "units": [
+            {"name": "505th Parachute Infantry", "kind": "airborne", "men": 2300, "at": "vielsalm", "arrives": 100},
+            {"name": "504th and 508th Parachute Infantry", "kind": "airborne", "men": 4200, "at": "manhay", "arrives": 92},
+            {"name": "325th Glider Infantry", "kind": "airborne", "men": 2700, "at": "manhay", "arrives": 96}
+          ]
+        },
+        {
+          "id": "3ad",
+          "name": "3rd Armored Division",
+          "short": "3A",
+          "quality": 70,
+          "nerve": 72,
+          "guns": 54,
+          "units": [
+            {"name": "Combat Command R", "kind": "armor", "men": 2600, "tanks": 70, "at": "hotton", "arrives": 100},
+            {"name": "Combat Command A", "kind": "armor", "men": 3000, "tanks": 90, "at": "manhay", "arrives": 130}
+          ]
+        },
+        {
+          "id": "84id",
+          "name": "84th Infantry Division",
+          "short": "84",
+          "quality": 64,
+          "nerve": 70,
+          "guns": 48,
+          "units": [
+            {"name": "334th Infantry", "kind": "infantry", "men": 3200, "tanks": 15, "at": "marche", "arrives": 124},
+            {"name": "335th Infantry", "kind": "infantry", "men": 3200, "tanks": 15, "at": "marche", "arrives": 134},
+            {"name": "333rd Infantry", "kind": "infantry", "men": 3200, "tanks": 15, "at": "hotton", "arrives": 140}
+          ]
+        },
+        {
+          "id": "2ad",
+          "name": "2nd Armored Division",
+          "short": "2A",
+          "quality": 76,
+          "nerve": 78,
+          "guns": 72,
+          "units": [
+            {"name": "Combat Command A", "kind": "armor", "men": 4400, "tanks": 150, "at": "ciney", "arrives": 178},
+            {"name": "Combat Command B", "kind": "armor", "men": 4400, "tanks": 150, "at": "ciney", "arrives": 196},
+            {"name": "4th Cavalry Group", "kind": "cavalry", "men": 1500, "tanks": 30, "at": "ciney", "arrives": 182}
+          ]
+        },
+        {
+          "id": "29br",
+          "name": "British 29th Armoured Brigade",
+          "short": "29B",
+          "quality": 68,
+          "nerve": 70,
+          "guns": 24,
+          "units": [{"name": "29th Armoured Brigade", "kind": "armor", "men": 3000, "tanks": 110, "at": "dinant", "arrives": 140}]
+        },
+        {
+          "id": "75id",
+          "name": "75th Infantry Division",
+          "short": "75",
+          "quality": 46,
+          "nerve": 60,
+          "guns": 48,
+          "units": [{"name": "289th and 290th Infantry", "kind": "infantry", "men": 6000, "at": "manhay", "arrives": 200}]
+        },
+        {
+          "id": "4ad",
+          "name": "4th Armored Division",
+          "short": "4A",
+          "quality": 80,
+          "nerve": 80,
+          "guns": 60,
+          "units": [
+            {"name": "Combat Command A", "kind": "armor", "men": 3300, "tanks": 80, "at": "arlon", "arrives": 128},
+            {"name": "Combat Command B", "kind": "armor", "men": 3300, "tanks": 80, "at": "neufchateau", "arrives": 126},
+            {"name": "Reserve Command", "kind": "armor", "men": 2400, "tanks": 50, "at": "arlon", "arrives": 160}
+          ]
+        },
+        {
+          "id": "26id",
+          "name": "26th Infantry Division",
+          "short": "26",
+          "quality": 58,
+          "nerve": 66,
+          "guns": 48,
+          "units": [
+            {"name": "104th Infantry", "kind": "infantry", "men": 3100, "tanks": 10, "at": "redange", "arrives": 130},
+            {"name": "328th Infantry", "kind": "infantry", "men": 3100, "tanks": 10, "at": "redange", "arrives": 130},
+            {"name": "101st Infantry", "kind": "infantry", "men": 3100, "at": "redange", "arrives": 150}
+          ]
+        },
+        {
+          "id": "80id",
+          "name": "80th Infantry Division",
+          "short": "80",
+          "quality": 68,
+          "nerve": 72,
+          "guns": 60,
+          "units": [
+            {"name": "319th Infantry", "kind": "infantry", "men": 3100, "tanks": 12, "at": [49.75, 6.07], "arrives": 126},
+            {"name": "318th Infantry", "kind": "infantry", "men": 3100, "tanks": 12, "at": [49.75, 6.13], "arrives": 126},
+            {"name": "317th Infantry", "kind": "infantry", "men": 3100, "at": [49.72, 6.1], "arrives": 140}
+          ]
+        },
+        {
+          "id": "5id",
+          "name": "5th Infantry Division",
+          "short": "5",
+          "quality": 72,
+          "nerve": 74,
+          "guns": 60,
+          "units": [
+            {"name": "10th Infantry", "kind": "infantry", "men": 3100, "tanks": 15, "at": [49.75, 6.28], "arrives": 176},
+            {"name": "2nd and 11th Infantry", "kind": "infantry", "men": 6000, "tanks": 15, "at": [49.75, 6.31], "arrives": 184}
+          ]
+        },
+        {
+          "id": "35id",
+          "name": "35th Infantry Division",
+          "short": "35",
+          "quality": 66,
+          "nerve": 70,
+          "guns": 48,
+          "units": [{"name": "134th and 137th Infantry", "kind": "infantry", "men": 5800, "tanks": 15, "at": "arlon", "arrives": 236}]
+        }
+      ],
+      "plan": [
+        {
+          "round": 0,
+          "orders": [
+            {"who": ["28id"], "do": "hold", "stand": true, "why": "Hold the villages on the ridge road. Every hour here is an hour for Bastogne."},
+            {"who": ["9ad/combat-command-r"], "do": "hold", "at": "allerborn", "why": "Block the Clervaux road short of Bastogne."},
+            {"who": ["9ad/combat-command-a"], "do": "hold", "why": "Hold the southern shoulder."},
+            {"who": ["106id"], "do": "hold", "why": "Hold on, and keep touch with St. Vith."},
+            {"who": ["viii/44th-engineer-battalion"], "do": "hold", "at": "wiltz", "why": "Engineers fight as infantry today."}
+          ]
+        },
+        {
+          "round": 1,
+          "orders": [
+            {"who": ["9ad/combat-command-b", "7ad"], "do": "hold", "at": "stvith", "why": "St. Vith has the only good roads in the north."},
+            {"who": ["viii"], "do": "hold", "at": "longvilly", "why": "Anything that can hold a rifle goes on the Clervaux road."},
+            {"who": ["28id/112th-infantry"], "do": "delay", "at": "vielsalm", "why": "Fall back with St. Vith's defenders, not away from them."},
+            {"who": ["28id/109th-infantry"], "do": "delay", "at": "diekirch", "why": "Give ground slowly and keep the shoulder."}
+          ]
+        },
+        {
+          "round": 2,
+          "orders": [
+            {"who": ["10ad/combat-command-b"], "do": "hold", "at": "longvilly", "why": "Three teams on three roads east of Bastogne."},
+            {"who": ["viii"], "do": "hold", "at": "bastogne", "why": "Everyone into the ring around the town."},
+            {"who": ["10ad/combat-command-a", "9ad/combat-command-a"], "do": "hold", "at": "diekirch", "why": "Keep the southern shoulder shut."},
+            {
+              "who": ["28id/1-110th-infantry", "28id/2-110th-infantry", "28id/3-110th-infantry"],
+              "do": "delay",
+              "at": "bastogne",
+              "why": "What is left of the 110th falls back on Bastogne."
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "orders": [
+            {"who": ["101ab", "10ad/combat-command-b", "viii"], "do": "hold", "at": "bastogne", "stand": true, "why": "Hold Bastogne. Seven roads meet there."},
+            {"who": ["82ab"], "do": "hold", "at": "vielsalm", "to": "manhay", "why": "A line along the Salm that St. Vith can fall back through."},
+            {"who": ["28id/109th-infantry"], "do": "hold", "at": "ettelbruck", "why": "Hold the bridges Third Army will need."}
+          ]
+        },
+        {
+          "round": 4,
+          "orders": [
+            {"who": ["3ad"], "do": "hold", "at": "hotton", "to": "manhay", "why": "Nobody crosses the Ourthe here."},
+            {
+              "who": ["9ad/combat-command-b", "7ad", "106id", "28id/112th-infantry"],
+              "do": "delay",
+              "at": "vielsalm",
+              "why": "St. Vith has cost them five days. Bring those men out."
+            }
+          ]
+        },
+        {
+          "round": 5,
+          "orders": [
+            {"who": ["84id"], "do": "hold", "at": "marche", "to": "hotton", "why": "Marche covers the road to Namur."},
+            {"who": ["29br"], "do": "hold", "at": "dinant", "why": "Guard the Meuse bridges."},
+            {"who": ["4ad"], "do": "attack", "at": "martelange", "why": "Straight up the Arlon road."},
+            {"who": ["26id"], "do": "attack", "at": "heiderscheid", "why": "Into the flank through the woods."},
+            {"who": ["80id"], "do": "attack", "at": "ettelbruck", "why": "Take back the Sûre crossings."}
+          ]
+        },
+        {
+          "round": 6,
+          "orders": [
+            {"who": ["4ad"], "do": "attack", "at": "bastogne", "effort": "main", "why": "Drive like hell to Bastogne."},
+            {"who": ["26id"], "do": "attack", "at": "wiltz", "why": "Cut the roads feeding the siege."},
+            {"who": ["80id"], "do": "attack", "at": "heiderscheid", "then": "diekirch", "why": "Widen the shoulder."}
+          ]
+        },
+        {
+          "round": 7,
+          "orders": [
+            {"who": ["2ad"], "do": "attack", "at": "celles", "why": "Catch the spearhead while it's out of fuel."},
+            {"who": ["29br"], "do": "attack", "at": "celles", "why": "Meet 2nd Armored at Celles."},
+            {"who": ["5id", "10ad/combat-command-a", "9ad/combat-command-a"], "do": "attack", "at": "diekirch", "why": "Take back Diekirch and the shoulder."}
+          ]
+        },
+        {
+          "round": 8,
+          "orders": [
+            {"who": ["2ad"], "do": "attack", "at": "celles", "then": "rochefort", "effort": "main", "why": "Cut off the point of the bulge."},
+            {"who": ["82ab", "75id", "7ad"], "do": "hold", "at": "manhay", "to": "hotton", "why": "Shorter line, more reserves."}
+          ]
+        },
+        {"round": 10, "orders": [{"who": ["35id"], "do": "attack", "at": "harlange", "why": "Come up beside 4th Armored and widen the corridor."}]}
+      ]
+    },
+    {
+      "nation": "Germany",
+      "army": "Fifth Panzer Army",
+      "adjective": "German",
+      "color": "#ff5a4d",
+      "commander": {
+        "name": "Hasso von Manteuffel",
+        "character": "Small, sharp and a master of moving tanks at night. Prefers to slip infantry through the gaps before dawn, let the panzers follow, and go round strongpoints. Doubts the Meuse can be reached and watches his fuel.",
+        "musings": [
+          "No long bombardment. Let them sleep.",
+          "The infantry finds the gaps, the tanks go through.",
+          "The Our bridges decide the first day.",
+          "Fuel for ninety miles, if that.",
+          "Go round Bastogne if it won't open.",
+          "The weather is our air force.",
+          "Speed. Before their reserves wake up.",
+          "Which road is still free?"
+        ]
+      },
+      "task": "Break through before the Americans can react, take Bastogne for its roads, and get across the Meuse at Dinant. Fuel is short and the fog that grounds the enemy's aircraft won't last.",
+      "knows": "One worn-out American division holds the whole front opposite, with gaps between its villages. Patrols cross the Our every night without being seen. American reserves are few and far away for the first two or three days. Once the sky clears, their aircraft will be over every road.",
+      "surprise": {"hours": 30, "factor": 1.35},
+      "supply": [{"at": [50.05, 6.33], "rate": 0.75}, {"at": [49.95, 6.33], "rate": 0.7}, {"at": [50.2, 6.33], "rate": 0.7}, {"at": [50.33, 6.33], "rate": 0.6}],
+      "fights": {
+        "infantry": "german-grenadier-battalion-1944",
+        "airborne": "german-grenadier-battalion-1944",
+        "armor": "german-panzergrenadier-battalion-1944",
+        "mech": "german-panzergrenadier-battalion-1944",
+        "recon": "german-panzergrenadier-battalion-1944"
+      },
+      "divisions": [
+        {
+          "id": "2pz",
+          "name": "2nd Panzer Division",
+          "short": "2Pz",
+          "quality": 74,
+          "nerve": 78,
+          "guns": 40,
+          "units": [
+            {"name": "3rd Panzer Regiment", "kind": "armor", "men": 1900, "tanks": 95, "at": [50.055, 6.16]},
+            {"name": "2nd Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": [50.065, 6.145]},
+            {"name": "304th Panzergrenadier Regiment", "kind": "mech", "men": 2300, "at": "dasburg"},
+            {"name": "2nd Reconnaissance Battalion", "kind": "recon", "men": 900, "at": [50.06, 6.19]}
+          ]
+        },
+        {
+          "id": "plehr",
+          "name": "Panzer Lehr Division",
+          "short": "PzL",
+          "quality": 74,
+          "nerve": 74,
+          "guns": 36,
+          "units": [
+            {"name": "Panzer Lehr Regiment 130", "kind": "armor", "men": 1700, "tanks": 75, "at": [50.0, 6.2]},
+            {"name": "901st Panzergrenadier Regiment", "kind": "mech", "men": 2100, "at": [50.01, 6.18]},
+            {"name": "902nd Panzergrenadier Regiment", "kind": "mech", "men": 2100, "at": [50.02, 6.2]},
+            {"name": "Panzer Lehr Reconnaissance Battalion", "kind": "recon", "men": 900, "at": [49.99, 6.18]}
+          ]
+        },
+        {
+          "id": "26vg",
+          "name": "26th Volksgrenadier Division",
+          "short": "26VG",
+          "quality": 68,
+          "nerve": 76,
+          "guns": 54,
+          "units": [
+            {"name": "39th Fusilier Regiment", "kind": "infantry", "men": 3000, "at": [49.995, 6.135]},
+            {"name": "77th Volksgrenadier Regiment", "kind": "infantry", "men": 3000, "at": [50.03, 6.125]},
+            {"name": "78th Volksgrenadier Regiment", "kind": "infantry", "men": 3000, "at": [50.0, 6.15]},
+            {"name": "26th Reconnaissance Battalion", "kind": "recon", "men": 900, "tanks": 14, "at": [50.02, 6.16]}
+          ]
+        },
+        {
+          "id": "116pz",
+          "name": "116th Panzer Division",
+          "short": "116",
+          "quality": 72,
+          "nerve": 74,
+          "guns": 36,
+          "units": [
+            {"name": "16th Panzer Regiment", "kind": "armor", "men": 1800, "tanks": 85, "at": [50.16, 6.21]},
+            {"name": "60th Panzergrenadier Regiment", "kind": "mech", "men": 2200, "at": [50.15, 6.175]},
+            {"name": "156th Panzergrenadier Regiment", "kind": "mech", "men": 2200, "at": [50.165, 6.18]},
+            {"name": "116th Reconnaissance Battalion", "kind": "recon", "men": 900, "at": [50.17, 6.22]}
+          ]
+        },
+        {
+          "id": "560vg",
+          "name": "560th Volksgrenadier Division",
+          "short": "560",
+          "quality": 50,
+          "nerve": 62,
+          "guns": 40,
+          "units": [
+            {"name": "1128th Volksgrenadier Regiment", "kind": "infantry", "men": 2900, "at": [50.115, 6.16]},
+            {"name": "1130th Volksgrenadier Regiment", "kind": "infantry", "men": 2900, "at": [50.125, 6.175]},
+            {"name": "1129th Volksgrenadier Regiment", "kind": "infantry", "men": 2700, "at": [50.12, 6.3], "arrives": 48}
+          ]
+        },
+        {
+          "id": "5fj",
+          "name": "5th Parachute Division",
+          "short": "5FJ",
+          "quality": 56,
+          "nerve": 68,
+          "guns": 48,
+          "units": [
+            {"name": "14th Parachute Regiment", "kind": "airborne", "men": 3300, "at": [49.96, 6.18]},
+            {"name": "15th Parachute Regiment", "kind": "airborne", "men": 3300, "tanks": 15, "at": [49.95, 6.215]},
+            {"name": "13th Parachute Regiment", "kind": "airborne", "men": 3100, "at": [49.97, 6.24]}
+          ]
+        },
+        {
+          "id": "352vg",
+          "name": "352nd Volksgrenadier Division",
+          "short": "352",
+          "quality": 54,
+          "nerve": 64,
+          "guns": 48,
+          "units": [
+            {"name": "915th Volksgrenadier Regiment", "kind": "infantry", "men": 2900, "tanks": 6, "at": [49.925, 6.235]},
+            {"name": "916th Volksgrenadier Regiment", "kind": "infantry", "men": 2900, "at": [49.895, 6.24]},
+            {"name": "914th Volksgrenadier Regiment", "kind": "infantry", "men": 2700, "at": [49.92, 6.27]}
+          ]
+        },
+        {
+          "id": "276vg",
+          "name": "276th Volksgrenadier Division",
+          "short": "276",
+          "quality": 48,
+          "nerve": 58,
+          "guns": 40,
+          "units": [{"name": "986th and 988th Volksgrenadier Regiments", "kind": "infantry", "men": 5200, "at": [49.845, 6.315]}]
+        },
+        {
+          "id": "62vg",
+          "name": "62nd Volksgrenadier Division",
+          "short": "62",
+          "quality": 48,
+          "nerve": 60,
+          "guns": 40,
+          "units": [
+            {"name": "190th Volksgrenadier Regiment", "kind": "infantry", "men": 2900, "at": [50.225, 6.255]},
+            {"name": "183rd Volksgrenadier Regiment", "kind": "infantry", "men": 2900, "at": [50.245, 6.27]},
+            {"name": "164th Volksgrenadier Regiment", "kind": "infantry", "men": 2700, "at": [50.2, 6.28]}
+          ]
+        },
+        {
+          "id": "18vg",
+          "name": "18th Volksgrenadier Division",
+          "short": "18",
+          "quality": 50,
+          "nerve": 62,
+          "guns": 48,
+          "units": [
+            {"name": "294th Volksgrenadier Regiment", "kind": "infantry", "men": 2900, "tanks": 14, "at": [50.3, 6.32], "arrives": 28},
+            {"name": "295th Volksgrenadier Regiment", "kind": "infantry", "men": 2700, "at": [50.31, 6.33], "arrives": 40}
+          ]
+        },
+        {
+          "id": "fbb",
+          "name": "Führer Begleit Brigade",
+          "short": "FBB",
+          "quality": 74,
+          "nerve": 78,
+          "guns": 28,
+          "units": [
+            {"name": "Escort Panzergrenadiers", "kind": "mech", "men": 3200, "at": [50.3, 6.33], "arrives": 62},
+            {"name": "Escort Panzer Battalion", "kind": "armor", "men": 1200, "tanks": 70, "at": [50.29, 6.33], "arrives": 60}
+          ]
+        },
+        {
+          "id": "9ss",
+          "name": "9th SS Panzer Division",
+          "short": "9SS",
+          "quality": 66,
+          "nerve": 76,
+          "guns": 48,
+          "units": [
+            {"name": "9th SS Panzer Regiment", "kind": "armor", "men": 1900, "tanks": 70, "at": [50.345, 6.2], "arrives": 108},
+            {"name": "19th and 20th SS Panzergrenadiers", "kind": "mech", "men": 5000, "at": [50.345, 6.15], "arrives": 104}
+          ]
+        },
+        {
+          "id": "2ss",
+          "name": "2nd SS Panzer Division",
+          "short": "2SS",
+          "quality": 76,
+          "nerve": 80,
+          "guns": 54,
+          "units": [
+            {"name": "2nd SS Panzer Regiment", "kind": "armor", "men": 2000, "tanks": 95, "at": [50.16, 6.3], "arrives": 112},
+            {"name": "4th SS Panzergrenadiers", "kind": "mech", "men": 2600, "at": [50.15, 6.32], "arrives": 108},
+            {"name": "3rd SS Panzergrenadiers", "kind": "mech", "men": 2600, "at": [50.14, 6.32], "arrives": 112}
+          ]
+        },
+        {
+          "id": "fgb",
+          "name": "Führer Grenadier Brigade",
+          "short": "FGB",
+          "quality": 68,
+          "nerve": 74,
+          "guns": 20,
+          "units": [{"name": "Führer Grenadier Brigade", "kind": "mech", "men": 4200, "tanks": 55, "at": [49.93, 6.3], "arrives": 140}]
+        },
+        {
+          "id": "79vg",
+          "name": "79th Volksgrenadier Division",
+          "short": "79",
+          "quality": 44,
+          "nerve": 56,
+          "guns": 30,
+          "units": [{"name": "208th and 212th Volksgrenadier Regiments", "kind": "infantry", "men": 5000, "at": [49.92, 6.33], "arrives": 158}]
+        },
+        {
+          "id": "9pz",
+          "name": "9th Panzer Division",
+          "short": "9Pz",
+          "quality": 68,
+          "nerve": 72,
+          "guns": 36,
+          "units": [
+            {"name": "33rd Panzer Regiment", "kind": "armor", "men": 1700, "tanks": 70, "at": [50.05, 6.33], "arrives": 176},
+            {"name": "10th and 11th Panzergrenadiers", "kind": "mech", "men": 4000, "at": [50.04, 6.33], "arrives": 170}
+          ]
+        },
+        {
+          "id": "15pg",
+          "name": "15th Panzergrenadier Division",
+          "short": "15PG",
+          "quality": 70,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "115th Panzergrenadier Regiment", "kind": "mech", "men": 2600, "tanks": 22, "at": [50.02, 6.32], "arrives": 172},
+            {"name": "104th Panzergrenadier Regiment", "kind": "mech", "men": 2500, "tanks": 20, "at": [50.03, 6.33], "arrives": 192}
+          ]
+        }
+      ],
+      "plan": [
+        {
+          "round": 0,
+          "orders": [
+            {
+              "who": ["2pz"],
+              "do": "attack",
+              "at": "clervaux",
+              "then": "bastogne",
+              "effort": "main",
+              "why": "Over the Our at Dasburg and straight down the Clervaux road."
+            },
+            {"who": ["26vg"], "do": "attack", "at": "hosingen", "then": "wiltz", "why": "Open the ridge road for the Panzer Lehr."},
+            {"who": ["plehr"], "do": "attack", "at": "wiltz", "then": "bastogne", "why": "Through the 26th's bridgehead as soon as there is a bridge."},
+            {"who": ["116pz", "560vg"], "do": "attack", "at": "gouvy", "then": "houffalize", "why": "Cross at Ouren and run for the Ourthe."},
+            {"who": ["5fj"], "do": "attack", "at": "wiltz", "then": "harlange", "why": "Wall off the south against Patton."},
+            {"who": ["352vg", "276vg"], "do": "attack", "at": "diekirch", "why": "Take the Sûre crossings and dig in."},
+            {"who": ["62vg"], "do": "attack", "at": "stvith", "why": "Close on St. Vith from the south."}
+          ]
+        },
+        {
+          "round": 1,
+          "orders": [
+            {"who": ["18vg"], "do": "attack", "at": "stvith", "why": "St. Vith has the railway we need."},
+            {"who": ["560vg"], "do": "attack", "at": "gouvy", "then": "laroche", "why": "Keep up with the panzers."}
+          ]
+        },
+        {
+          "round": 2,
+          "orders": [
+            {"who": ["fbb"], "do": "attack", "at": "stvith", "why": "End it at St. Vith."},
+            {"who": ["116pz"], "do": "attack", "at": "houffalize", "then": "hotton", "why": "There is nobody in front of them."},
+            {"who": ["5fj"], "do": "hold", "at": "harlange", "to": "heiderscheid", "why": "Patton will come from the south. Be there first."}
+          ]
+        },
+        {
+          "round": 3,
+          "orders": [
+            {"who": ["2pz"], "do": "attack", "at": "noville", "then": "ortheuville", "why": "If Bastogne won't open, go round it to the north."},
+            {"who": ["plehr"], "do": "attack", "at": "bastogne", "effort": "main", "why": "Take the town before the paratroopers settle in."},
+            {"who": ["26vg"], "do": "attack", "at": "bastogne", "why": "Push in from the east with the Lehr."}
+          ]
+        },
+        {
+          "round": 4,
+          "orders": [
+            {"who": ["2pz"], "do": "attack", "at": "ortheuville", "then": "marche", "effort": "main", "why": "The Meuse, not the town."},
+            {
+              "who": ["plehr/panzer-lehr-regiment-130", "plehr/902nd-panzergrenadier-regiment", "plehr/panzer-lehr-reconnaissance-battalion"],
+              "do": "attack",
+              "at": "sthubert",
+              "then": "rochefort",
+              "why": "Round the south of Bastogne and west."
+            },
+            {"who": ["plehr/901st-panzergrenadier-regiment", "26vg"], "do": "surround", "at": "bastogne", "why": "The Volksgrenadiers keep them shut in."},
+            {"who": ["9ss"], "do": "attack", "at": "vielsalm", "why": "Push the Salm line back."},
+            {"who": ["116pz", "560vg"], "do": "attack", "at": "hotton", "why": "A bridge over the Ourthe, any bridge."}
+          ]
+        },
+        {
+          "round": 5,
+          "orders": [
+            {"who": ["2ss"], "do": "attack", "at": "manhay", "why": "The crossroads at Manhay opens the north."},
+            {"who": ["26vg", "plehr/901st-panzergrenadier-regiment"], "do": "attack", "at": "bastogne", "why": "They are surrounded and short of shells. Press."},
+            {"who": ["fgb", "352vg"], "do": "hold", "at": "heiderscheid", "to": "ettelbruck", "why": "Stop Patton at the Sûre."},
+            {"who": ["18vg", "62vg"], "do": "attack", "at": "vielsalm", "why": "Follow them as they go."},
+            {"who": ["fbb"], "do": "attack", "at": "laroche", "then": "marche", "why": "West, to widen the spearhead."}
+          ]
+        },
+        {
+          "round": 6,
+          "orders": [
+            {"who": ["2pz"], "do": "attack", "at": "celles", "then": "dinant", "effort": "main", "why": "Five miles from the Meuse. Go."},
+            {
+              "who": ["plehr/panzer-lehr-regiment-130", "plehr/902nd-panzergrenadier-regiment", "plehr/panzer-lehr-reconnaissance-battalion"],
+              "do": "attack",
+              "at": "rochefort",
+              "then": "ciney",
+              "why": "Cover the 2nd Panzer's left."
+            },
+            {"who": ["79vg"], "do": "hold", "at": "diekirch", "why": "Hold the hinge."}
+          ]
+        },
+        {
+          "round": 7,
+          "orders": [
+            {"who": ["116pz"], "do": "attack", "at": "marche", "why": "Without Marche the spearhead hangs in the air."},
+            {"who": ["9pz"], "do": "attack", "at": "marche", "why": "Up to the spearhead before it is cut off."},
+            {
+              "who": ["15pg", "26vg", "plehr/901st-panzergrenadier-regiment"],
+              "do": "attack",
+              "at": "bastogne",
+              "effort": "main",
+              "why": "One big attack, all round the ring."
+            }
+          ]
+        },
+        {
+          "round": 9,
+          "orders": [
+            {
+              "who": ["2pz", "plehr/panzer-lehr-regiment-130", "plehr/902nd-panzergrenadier-regiment", "9pz"],
+              "do": "withdraw",
+              "at": "rochefort",
+              "why": "No fuel, no sky. Bring back what still moves."
+            },
+            {"who": ["fbb"], "do": "attack", "at": "bastogne", "why": "Everything on Bastogne now."}
+          ]
+        }
+      ]
+    }
+  ],
+  "history": {
+    "result": "The Germans got within a few miles of the Meuse at Celles and no further. Bastogne held through a week of siege, and Patton's 4th Armored reached it on 26 December.",
+    "held": {
+      "bastogne": 0,
+      "dinant": 0,
+      "ciney": 0,
+      "celles": 0,
+      "marche": 0,
+      "rochefort": 1,
+      "laroche": 1,
+      "houffalize": 1,
+      "clervaux": 1,
+      "wiltz": 1,
+      "diekirch": 1,
+      "stvith": 1
+    },
+    "losses": [25000, 28000]
+  },
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Siege_of_Bastogne",
+    "https://www.army.mil/cmh-pg/books/wwii/7-8/7-8_21.htm",
+    "https://ibiblio.org/hyperwar/USA/CSI/CSI-Bastogne/MITCHELL.asp.html",
+    "https://historynet.com/battle-of-the-bulge-us-army-28th-infantry-divisions-110th-regimental-combat-team-upset-the-german-timetable/"
+  ],
+  "notes": "Covers the southern and middle part of the Bulge, from St. Vith to the Sûre, 16 to 27 December. Counters are regiments, combat commands and a few battalions; men and tanks are rounded from published division strengths and are estimates, as are quality and nerve scores. Arrival hours follow the dates in the Army's official history, rounded. Patton stands for the whole American side here, although VIII Corps, First Army and the British brigade had their own commanders. The loss figures for comparison are a rough share of the whole battle's losses for this sector and these dates, not a documented count. Woods, roads and rivers are today's, without the motorways."
+}

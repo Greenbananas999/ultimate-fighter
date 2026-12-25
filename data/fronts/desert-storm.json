@@ -1,0 +1,862 @@
+{
+  "id": "desert-storm",
+  "name": "Desert Storm",
+  "title": "The hundred hours to free Kuwait",
+  "war": "Gulf War",
+  "start": "1991-02-24T04:00",
+  "hours": 100,
+  "roundHours": 12,
+  "hexKm": 10,
+  "pace": 2,
+  "stack": 3,
+  "blurb": "A coalition army slides two hundred kilometres into empty desert and swings round behind the largest army in the Middle East. The question is whether it can close the door before the Guard gets out.",
+  "region": {
+    "west": 44.3,
+    "south": 28.3,
+    "east": 48.6,
+    "north": 31.15,
+    "minorRoads": false,
+    "rivers": [{"name": "Euphrates", "of": ["الفرات", "نهر الفرات"], "big": true}, {"name": "Shatt al-Arab", "of": ["شط العرب", "نهر شط العرب"], "big": true}]
+  },
+  "places": [
+    {"id": "kuwait-city", "name": "Kuwait City", "at": [29.36, 47.97], "size": 4, "worth": 4},
+    {"id": "safwan", "name": "Safwan", "at": [30.116, 47.716], "size": 1, "worth": 3},
+    {"id": "busayyah", "name": "Al Busayyah", "at": [30.12, 46.1], "size": 1, "worth": 2},
+    {"id": "jalibah", "name": "Jalibah Airfield", "at": [30.55, 46.6], "size": 1, "worth": 2},
+    {"id": "highway8", "name": "Highway 8 roadblock", "at": [30.95, 45.9], "size": 0, "worth": 2},
+    {"id": "medina-ridge", "name": "Medina Ridge", "at": [30.05, 47.05], "size": 0, "worth": 2},
+    {"id": "jahra", "name": "Al Jahra", "at": [29.347, 47.672], "size": 3, "worth": 2},
+    {"id": "as-salman", "name": "As Salman", "at": [30.5, 44.55], "size": 2, "worth": 1},
+    {"id": "easting", "name": "73 Easting", "at": [29.75, 46.87], "size": 0, "worth": 1},
+    {"id": "basra", "name": "Basra", "at": [30.495, 47.809], "size": 4, "worth": 1},
+    {"id": "nasiriyah", "name": "Nasiriyah", "at": [31.044, 46.24], "size": 4},
+    {"id": "tallil", "name": "Tallil Airfield", "at": [30.94, 46.09], "size": 1},
+    {"id": "cobra", "name": "Base Cobra", "at": [30.1, 44.9], "size": 0},
+    {"id": "norfolk", "name": "Objective Norfolk", "at": [29.85, 47.0], "size": 0},
+    {"id": "umm-qasr", "name": "Umm Qasr", "at": [30.032, 47.921], "size": 2},
+    {"id": "zubayr", "name": "Az Zubayr", "at": [30.392, 47.703], "size": 3},
+    {"id": "hafar", "name": "Hafar al-Batin", "at": [28.433, 45.963], "size": 3},
+    {"id": "khafji", "name": "Khafji", "at": [28.423, 48.493], "size": 2},
+    {"id": "al-jaber", "name": "Al Jaber Airfield", "at": [28.935, 47.79], "size": 1},
+    {"id": "rumaila", "name": "Rumaila", "at": [30.4, 47.3], "size": 1},
+    {"id": "wafra", "name": "Al Wafra", "at": [28.6, 48.05], "size": 1}
+  ],
+  "line": {"course": [[29.47, 44.3], [29.18, 44.71], [29.15, 45.6], [29.1, 46.57], [29.02, 47.46], [28.75, 47.58], [28.54, 47.72], [28.55, 48.6]], "south": 0},
+  "belts": [
+    {
+      "name": "Saddam Line",
+      "side": 1,
+      "strength": 1.0,
+      "course": [[29.22, 45.85], [29.2, 46.55], [29.12, 47.0], [29.1, 47.48], [28.85, 47.62], [28.64, 47.8], [28.64, 48.42]]
+    },
+    {"name": "Second line", "side": 1, "strength": 0.7, "course": [[29.22, 47.3], [29.05, 47.62], [28.82, 47.82], [28.8, 48.35]]}
+  ],
+  "weather": [
+    {"day": 0, "sky": "cloud", "move": 1, "air": [1, 0]},
+    {"day": 1, "sky": "rain", "move": 0.85, "air": [0.75, 0]},
+    {"day": 2, "sky": "smoke", "move": 0.85, "air": [0.7, 0]},
+    {"day": 3, "sky": "cloud", "move": 1, "air": [0.9, 0]}
+  ],
+  "grounds": {"open": "desert", "wood": "desert", "town": "town", "hill": "desert"},
+  "deadly": 0.45,
+  "goal": {
+    "side": 0,
+    "win": 12,
+    "lose": 6,
+    "won": "Kuwait is free and the army that took it is broken.",
+    "lost": "The coalition has been stopped in the sand and Kuwait is still occupied.",
+    "draw": "Kuwait is half free, and much of the Iraqi army is still in the field."
+  },
+  "sides": [
+    {
+      "nation": "Coalition",
+      "army": "US Central Command",
+      "adjective": "Coalition",
+      "color": "#4aa3ff",
+      "commander": {
+        "name": "Norman Schwarzkopf",
+        "character": "Huge, loud and impatient, with a temper his staff dread and a real horror of wasting soldiers. Studied Cannae. Wants the Guard destroyed, and thinks his armor is always moving too slowly.",
+        "musings": [
+          "Go round them, not through them.",
+          "Where is the Guard?",
+          "VII Corps is too slow. Get me Franks.",
+          "The Marines are ahead of schedule.",
+          "Shut the gate at Basra.",
+          "No one gets killed for a sand dune.",
+          "They still think we're coming from the sea.",
+          "Keep the fuel trucks up."
+        ]
+      },
+      "task": "Free Kuwait and destroy the Republican Guard. Fix the defenders on the Kuwaiti border, swing the heavy corps through the empty desert to the west, and cut the roads to Basra.",
+      "knows": "The Iraqi line of trenches, wire and mines runs from the coast to a little way west of the Wadi al-Batin, and then simply stops. The infantry in it has been bombed for five weeks and is short of food and water. Armored divisions stand behind it, and the Republican Guard waits near the Iraq-Kuwait border south-west of Basra.",
+      "surprise": {"hours": 48, "factor": 1.3},
+      "supply": [{"at": [28.35, 44.6], "rate": 1.3}, {"at": "hafar", "rate": 1.4}, {"at": [28.4, 47.0], "rate": 1.3}, {"at": "khafji", "rate": 1.2}],
+      "airdrop": true,
+      "fights": {
+        "infantry": "us-mechanized-battalion-1991",
+        "mech": "us-mechanized-battalion-1991",
+        "armor": "us-mechanized-battalion-1991",
+        "recon": "us-mechanized-battalion-1991",
+        "airmobile": "us-mechanized-battalion-1991",
+        "airborne": "us-mechanized-battalion-1991"
+      },
+      "divisions": [
+        {
+          "id": "daguet",
+          "name": "French 6th Light Division (Daguet)",
+          "short": "DAG",
+          "quality": 78,
+          "nerve": 82,
+          "guns": 54,
+          "units": [
+            {"name": "Daguet East and West Groups", "kind": "mech", "men": 6500, "tanks": 44, "at": [29.42, 44.36], "worth": 1.4},
+            {"name": "2nd Brigade, 82nd Airborne", "kind": "airborne", "men": 3500, "at": [29.4, 44.45]}
+          ]
+        },
+        {
+          "id": "82ab",
+          "name": "82nd Airborne Division",
+          "short": "82A",
+          "quality": 84,
+          "nerve": 86,
+          "guns": 54,
+          "units": [{"name": "1st Brigade", "kind": "airborne", "men": 3500, "at": [29.3, 44.4]}, {"name": "3rd Brigade", "kind": "airborne", "men": 3500, "at": [29.25, 44.45]}]
+        },
+        {
+          "id": "101ab",
+          "name": "101st Airborne Division",
+          "short": "101",
+          "quality": 84,
+          "nerve": 86,
+          "guns": 54,
+          "units": [
+            {"name": "1st Brigade", "kind": "airmobile", "men": 3800, "at": [29.17, 44.8]},
+            {"name": "2nd Brigade", "kind": "airmobile", "men": 3800, "at": [29.12, 44.85]},
+            {"name": "3rd Brigade", "kind": "airmobile", "men": 3800, "at": [29.12, 44.75]}
+          ]
+        },
+        {
+          "id": "24id",
+          "name": "24th Infantry Division",
+          "short": "24",
+          "quality": 84,
+          "nerve": 84,
+          "guns": 72,
+          "units": [
+            {"name": "197th Brigade", "kind": "mech", "men": 4800, "tanks": 58, "at": [29.13, 45.15], "worth": 3.2},
+            {"name": "1st Brigade", "kind": "mech", "men": 4800, "tanks": 116, "at": [29.13, 45.25], "worth": 3.2},
+            {"name": "2nd Brigade", "kind": "armor", "men": 4800, "tanks": 130, "at": [29.12, 45.35], "worth": 3.2}
+          ]
+        },
+        {
+          "id": "3acr",
+          "name": "3rd Armored Cavalry",
+          "short": "3AC",
+          "quality": 84,
+          "nerve": 84,
+          "guns": 24,
+          "units": [{"name": "3rd Armored Cavalry Regiment", "kind": "recon", "men": 4500, "tanks": 123, "at": [29.12, 45.48], "worth": 3.2}]
+        },
+        {
+          "id": "1ad",
+          "name": "1st Armored Division",
+          "short": "1AD",
+          "quality": 84,
+          "nerve": 84,
+          "guns": 96,
+          "units": [
+            {"name": "1st Brigade", "kind": "mech", "men": 4800, "tanks": 105, "at": [29.12, 45.68], "worth": 3.2},
+            {"name": "2nd Brigade", "kind": "armor", "men": 4800, "tanks": 125, "at": [29.05, 45.62], "worth": 3.2},
+            {"name": "3rd Brigade", "kind": "armor", "men": 4800, "tanks": 125, "at": [29.05, 45.72], "worth": 3.2}
+          ]
+        },
+        {
+          "id": "3ad",
+          "name": "3rd Armored Division",
+          "short": "3AD",
+          "quality": 84,
+          "nerve": 84,
+          "guns": 96,
+          "units": [
+            {"name": "1st Brigade", "kind": "mech", "men": 4800, "tanks": 105, "at": [29.12, 45.85], "worth": 3.2},
+            {"name": "2nd Brigade", "kind": "armor", "men": 4800, "tanks": 125, "at": [29.05, 45.85], "worth": 3.2},
+            {"name": "3rd Brigade", "kind": "armor", "men": 4800, "tanks": 125, "at": [29.05, 45.92], "worth": 3.2}
+          ]
+        },
+        {
+          "id": "2acr",
+          "name": "2nd Armored Cavalry",
+          "short": "2AC",
+          "quality": 86,
+          "nerve": 86,
+          "guns": 48,
+          "units": [{"name": "2nd Armored Cavalry Regiment", "kind": "recon", "men": 4500, "tanks": 125, "at": [29.12, 45.77], "worth": 3.2}]
+        },
+        {
+          "id": "1id",
+          "name": "1st Infantry Division",
+          "short": "1ID",
+          "quality": 84,
+          "nerve": 84,
+          "guns": 120,
+          "units": [
+            {"name": "1st Brigade", "kind": "mech", "men": 4800, "tanks": 116, "at": [29.1, 46.1], "worth": 3.2},
+            {"name": "2nd Brigade", "kind": "armor", "men": 4800, "tanks": 116, "at": [29.1, 46.2], "worth": 3.2},
+            {"name": "3rd Brigade", "kind": "armor", "men": 4800, "tanks": 116, "at": [29.03, 46.15], "worth": 3.2}
+          ]
+        },
+        {
+          "id": "1uk",
+          "name": "British 1st Armoured Division",
+          "short": "1UK",
+          "quality": 84,
+          "nerve": 86,
+          "guns": 96,
+          "units": [
+            {"name": "7th Armoured Brigade", "kind": "armor", "men": 6000, "tanks": 117, "at": [28.95, 46.12], "worth": 2.6},
+            {"name": "4th Armoured Brigade", "kind": "mech", "men": 6000, "tanks": 59, "at": [28.95, 46.2], "worth": 2.6}
+          ]
+        },
+        {
+          "id": "1cd",
+          "name": "1st Cavalry Division",
+          "short": "1CD",
+          "quality": 82,
+          "nerve": 82,
+          "guns": 54,
+          "units": [
+            {"name": "1st Brigade", "kind": "armor", "men": 4800, "tanks": 116, "at": [29.02, 46.52], "worth": 3.2},
+            {"name": "2nd Brigade", "kind": "armor", "men": 4800, "tanks": 116, "at": [29.0, 46.45], "worth": 3.2}
+          ]
+        },
+        {
+          "id": "egypt",
+          "name": "Egyptian Corps",
+          "short": "EGY",
+          "quality": 58,
+          "nerve": 62,
+          "guns": 96,
+          "units": [
+            {"name": "3rd Mechanized Division", "kind": "mech", "men": 11000, "tanks": 130, "at": [28.98, 46.75], "worth": 1.3},
+            {"name": "4th Armored Division", "kind": "armor", "men": 10000, "tanks": 190, "at": [28.95, 46.85], "worth": 1.3}
+          ]
+        },
+        {
+          "id": "jfcn",
+          "name": "Saudi and Kuwaiti Northern Force",
+          "short": "JFN",
+          "quality": 54,
+          "nerve": 62,
+          "guns": 48,
+          "units": [
+            {"name": "Force Khalid", "kind": "mech", "men": 8000, "tanks": 110, "at": [28.93, 47.1], "worth": 1.2},
+            {"name": "9th Syrian Division", "kind": "armor", "men": 9000, "tanks": 120, "at": [28.88, 46.95], "worth": 0.7}
+          ]
+        },
+        {
+          "id": "2md",
+          "name": "2nd Marine Division",
+          "short": "2MD",
+          "quality": 82,
+          "nerve": 88,
+          "guns": 72,
+          "units": [
+            {"name": "6th Marines", "kind": "infantry", "men": 5200, "tanks": 30, "at": [28.72, 47.5], "worth": 2},
+            {"name": "8th Marines", "kind": "infantry", "men": 5000, "tanks": 30, "at": [28.66, 47.55], "worth": 2},
+            {"name": "Tiger Brigade, US Army", "kind": "armor", "men": 4500, "tanks": 116, "at": [28.7, 47.46], "worth": 3.2}
+          ]
+        },
+        {
+          "id": "1md",
+          "name": "1st Marine Division",
+          "short": "1MD",
+          "quality": 82,
+          "nerve": 88,
+          "guns": 72,
+          "units": [
+            {"name": "Task Force Ripper", "kind": "mech", "men": 4500, "tanks": 60, "at": [28.55, 47.7], "worth": 1.6},
+            {"name": "Task Force Papa Bear", "kind": "mech", "men": 4500, "tanks": 45, "at": [28.5, 47.75], "worth": 1.6},
+            {"name": "Task Forces Taro and Grizzly", "kind": "infantry", "men": 5500, "at": [28.5, 47.85]}
+          ]
+        },
+        {
+          "id": "jfce",
+          "name": "Joint Forces East",
+          "short": "JFE",
+          "quality": 56,
+          "nerve": 64,
+          "guns": 48,
+          "units": [
+            {"name": "8th and 10th Saudi Brigades", "kind": "mech", "men": 8000, "tanks": 90, "at": [28.5, 48.3], "worth": 1.3},
+            {"name": "2nd National Guard Brigade", "kind": "mech", "men": 4500, "at": [28.5, 48.38]}
+          ]
+        }
+      ],
+      "plan": [
+        {
+          "round": 0,
+          "orders": [
+            {"who": ["daguet"], "do": "attack", "at": "as-salman", "why": "Guard the far left of the whole army."},
+            {"who": ["82ab"], "do": "attack", "at": "as-salman", "why": "Follow the French and open the road."},
+            {"who": ["101ab"], "do": "attack", "at": "cobra", "then": "highway8", "why": "By helicopter to a fuel base in the desert, then on to the Euphrates."},
+            {"who": ["24id"], "do": "attack", "at": "highway8", "then": "tallil", "effort": "main", "why": "Across the empty desert to the river."},
+            {"who": ["3acr"], "do": "attack", "at": "jalibah", "why": "Between the two corps."},
+            {"who": ["2acr", "1ad", "3ad"], "do": "attack", "at": "busayyah", "effort": "main", "why": "Round the end of their line."},
+            {"who": ["1id"], "do": "attack", "at": "easting", "why": "Cut lanes through the mines and wire."},
+            {"who": ["1uk"], "do": "attack", "at": "easting", "why": "Through the lanes and turn right."},
+            {"who": ["1cd"], "do": "attack", "at": "easting", "effort": "probe", "why": "Make them think the blow falls up the wadi."},
+            {"who": ["egypt", "jfcn"], "do": "attack", "at": "jahra", "effort": "normal", "why": "Straight at the western border."},
+            {"who": ["1md"], "do": "attack", "at": "al-jaber", "then": "kuwait-city", "why": "Pin them in Kuwait. Don't race."},
+            {"who": ["2md"], "do": "attack", "at": "jahra", "why": "Through both belts and take the high road out of the city."},
+            {"who": ["jfce"], "do": "attack", "at": "wafra", "then": "kuwait-city", "why": "Up the coast road."}
+          ]
+        },
+        {
+          "round": 3,
+          "orders": [
+            {"who": ["2acr"], "do": "attack", "at": "easting", "then": "norfolk", "effort": "main", "why": "Find the Guard."},
+            {"who": ["3ad"], "do": "attack", "at": "easting", "then": "norfolk", "effort": "main", "why": "Turn east. Hit the Tawakalna."},
+            {"who": ["1ad"], "do": "attack", "at": "busayyah", "then": "medina-ridge", "effort": "main", "why": "Wheel round the town and go for the Medina."},
+            {"who": ["1id"], "do": "attack", "at": "norfolk", "then": "safwan", "why": "Pass through the cavalry in the dark."},
+            {"who": ["24id"], "do": "attack", "at": "highway8", "then": "jalibah", "effort": "main", "why": "Turn right at the river."},
+            {"who": ["1uk"], "do": "attack", "at": "easting", "then": "jahra", "why": "Clear the armor behind the infantry."}
+          ]
+        },
+        {
+          "round": 5,
+          "orders": [
+            {"who": ["1md"], "do": "attack", "at": "kuwait-city", "why": "The airport and the city."},
+            {"who": ["jfce", "egypt", "jfcn"], "do": "attack", "at": "kuwait-city", "why": "Arab troops go in first."},
+            {"who": ["2md"], "do": "attack", "at": "jahra", "why": "Shut the road north at Mutla Ridge."},
+            {"who": ["24id", "3acr"], "do": "attack", "at": "jalibah", "then": "rumaila", "effort": "main", "why": "East along Highway 8."},
+            {"who": ["3ad", "2acr"], "do": "attack", "at": "norfolk", "then": "medina-ridge", "effort": "main", "why": "Straight through them."},
+            {"who": ["1ad"], "do": "attack", "at": "medina-ridge", "then": "rumaila", "effort": "main", "why": "Keep going all night."},
+            {"who": ["1cd"], "do": "attack", "at": "busayyah", "then": "medina-ridge", "why": "Come round the west and join the chase."}
+          ]
+        },
+        {
+          "round": 7,
+          "orders": [
+            {"who": ["1id", "1uk"], "do": "attack", "at": "safwan", "effort": "main", "why": "Cut the Basra road."},
+            {"who": ["3ad", "1ad"], "do": "attack", "at": "medina-ridge", "then": "rumaila", "effort": "main", "why": "Finish the Guard."}
+          ]
+        }
+      ]
+    },
+    {
+      "nation": "Iraq",
+      "army": "Iraqi Army in Kuwait",
+      "adjective": "Iraqi",
+      "color": "#ff5a4d",
+      "commander": {
+        "name": "Ayad al-Rawi",
+        "character": "Republican Guard general and hero of the war with Iran. Loyal, brave and used to fighting from prepared ground. Bad news reaches Baghdad slowly, and orders come back slower.",
+        "musings": [
+          "It will come up the wadi. Or from the sea.",
+          "The infantry must hold two days.",
+          "Baghdad does not answer.",
+          "Turn the tanks to the west.",
+          "The Guard must not be lost.",
+          "No one has seen an aircraft of ours.",
+          "How did they cross that desert?",
+          "Keep the Basra road open."
+        ]
+      },
+      "task": "Hold Kuwait as long as you can and make the coalition pay in blood. Above all, keep the Republican Guard alive and the road to Basra open.",
+      "knows": "The coalition has gathered in Saudi Arabia and its aircraft have been overhead for five weeks. An attack is expected straight into Kuwait, up the Wadi al-Batin, or from the sea. The desert to the west is thought to be impassable, and nobody has been able to look there.",
+      "trucks": false,
+      "supply": [{"at": "basra", "rate": 0.75}, {"at": "nasiriyah", "rate": 0.5}],
+      "fights": {"infantry": "iraqi-infantry-battalion-1991", "mech": "iraqi-guard-battalion-1991", "armor": "iraqi-guard-battalion-1991"},
+      "divisions": [
+        {
+          "id": "45id",
+          "name": "45th Infantry Division",
+          "short": "45",
+          "quality": 28,
+          "nerve": 28,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": "as-salman", "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [30.4, 44.7], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "49id",
+          "name": "49th Infantry Division",
+          "short": "49",
+          "quality": 24,
+          "nerve": 20,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [30.55, 45.35], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": "nasiriyah", "worth": 0.4}
+          ]
+        },
+        {
+          "id": "48id",
+          "name": "48th Infantry Division",
+          "short": "48",
+          "quality": 24,
+          "nerve": 18,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.2, 46.1], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.35, 46.1], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "25id",
+          "name": "25th Infantry Division",
+          "short": "25",
+          "quality": 24,
+          "nerve": 18,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.2, 46.3], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.35, 46.32], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "27id",
+          "name": "27th Infantry Division",
+          "short": "27",
+          "quality": 24,
+          "nerve": 18,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.2, 46.45], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.35, 46.5], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "26id",
+          "name": "26th Infantry Division",
+          "short": "26",
+          "quality": 24,
+          "nerve": 18,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.2, 45.9], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.4, 45.9], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "31id",
+          "name": "31st Infantry Division",
+          "short": "31",
+          "quality": 24,
+          "nerve": 18,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.25, 46.62], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.45, 46.7], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "20id",
+          "name": "20th Infantry Division",
+          "short": "20",
+          "quality": 26,
+          "nerve": 22,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.12, 46.8], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.25, 46.85], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "30id",
+          "name": "30th Infantry Division",
+          "short": "30",
+          "quality": 26,
+          "nerve": 22,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.1, 46.95], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.22, 47.02], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "16id",
+          "name": "16th Infantry Division",
+          "short": "16",
+          "quality": 26,
+          "nerve": 22,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.08, 47.12], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.2, 47.18], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "36id",
+          "name": "36th Infantry Division",
+          "short": "36",
+          "quality": 26,
+          "nerve": 24,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.18, 47.4], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.28, 47.4], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "7id",
+          "name": "7th Infantry Division",
+          "short": "7",
+          "quality": 26,
+          "nerve": 22,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.92, 47.55], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.02, 47.58], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "14id",
+          "name": "14th Infantry Division",
+          "short": "14",
+          "quality": 26,
+          "nerve": 22,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.8, 47.62], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.92, 47.68], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "29id",
+          "name": "29th Infantry Division",
+          "short": "29",
+          "quality": 26,
+          "nerve": 22,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.65, 47.75], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.8, 47.8], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "42id",
+          "name": "42nd Infantry Division",
+          "short": "42",
+          "quality": 26,
+          "nerve": 22,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.62, 47.9], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.8, 47.92], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "8id",
+          "name": "8th Infantry Division",
+          "short": "8",
+          "quality": 26,
+          "nerve": 22,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.62, 48.05], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.8, 48.05], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "18id",
+          "name": "18th Infantry Division",
+          "short": "18",
+          "quality": 26,
+          "nerve": 24,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.62, 48.3], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [28.8, 48.25], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "19id",
+          "name": "19th Infantry Division",
+          "short": "19",
+          "quality": 26,
+          "nerve": 24,
+          "guns": 20,
+          "units": [
+            {"name": "Forward Brigades", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.05, 48.1], "worth": 0.4},
+            {"name": "Reserve Brigade", "kind": "infantry", "men": 3200, "tanks": 8, "at": [29.2, 48.05], "worth": 0.4}
+          ]
+        },
+        {
+          "id": "12ad",
+          "name": "12th Armored Division",
+          "short": "12",
+          "quality": 38,
+          "nerve": 38,
+          "guns": 36,
+          "units": [
+            {"name": "37th Armored Brigade", "kind": "armor", "men": 2600, "tanks": 75, "at": [29.55, 46.45], "worth": 0.5},
+            {"name": "50th Armored Brigade", "kind": "armor", "men": 2600, "tanks": 75, "at": [29.6, 46.6], "worth": 0.5},
+            {"name": "46th Mechanized Brigade", "kind": "mech", "men": 2600, "tanks": 30, "at": [29.65, 46.5], "worth": 0.5}
+          ]
+        },
+        {
+          "id": "52ad",
+          "name": "52nd Armored Division",
+          "short": "52",
+          "quality": 36,
+          "nerve": 32,
+          "guns": 30,
+          "units": [
+            {"name": "Armored Brigades", "kind": "armor", "men": 3000, "tanks": 80, "at": [29.4, 46.35], "worth": 0.5},
+            {"name": "52nd Mechanized Brigade", "kind": "mech", "men": 3000, "tanks": 25, "at": [29.5, 46.3], "worth": 0.5}
+          ]
+        },
+        {
+          "id": "17ad",
+          "name": "17th Armored Division",
+          "short": "17",
+          "quality": 40,
+          "nerve": 40,
+          "guns": 36,
+          "units": [
+            {"name": "59th and 70th Armored Brigades", "kind": "armor", "men": 3200, "tanks": 110, "at": [29.7, 47.3], "worth": 0.5},
+            {"name": "99th Mechanized Brigade", "kind": "mech", "men": 3200, "tanks": 30, "at": [29.65, 47.4], "worth": 0.5}
+          ]
+        },
+        {
+          "id": "10ad",
+          "name": "10th Armored Division",
+          "short": "10",
+          "quality": 40,
+          "nerve": 42,
+          "guns": 36,
+          "units": [
+            {"name": "17th Armored Brigade", "kind": "armor", "men": 2600, "tanks": 90, "at": [29.9, 47.25], "worth": 0.65},
+            {"name": "42nd Armored Brigade", "kind": "armor", "men": 2600, "tanks": 90, "at": [29.85, 47.35], "worth": 0.65},
+            {"name": "24th Mechanized Brigade", "kind": "mech", "men": 2600, "tanks": 30, "at": [29.8, 47.3], "worth": 0.65}
+          ]
+        },
+        {
+          "id": "6ad",
+          "name": "6th Armored Division",
+          "short": "6",
+          "quality": 38,
+          "nerve": 36,
+          "guns": 36,
+          "units": [
+            {"name": "16th and 30th Armored Brigades", "kind": "armor", "men": 3200, "tanks": 110, "at": [29.32, 47.45], "worth": 0.5},
+            {"name": "25th Mechanized Brigade", "kind": "mech", "men": 3200, "tanks": 30, "at": [29.35, 47.55], "worth": 0.5}
+          ]
+        },
+        {
+          "id": "3arm",
+          "name": "3rd Armored Division",
+          "short": "3",
+          "quality": 42,
+          "nerve": 42,
+          "guns": 36,
+          "units": [
+            {"name": "6th and 12th Armored Brigades", "kind": "armor", "men": 3200, "tanks": 130, "at": [29.2, 47.85], "worth": 0.65},
+            {"name": "8th Mechanized Brigade", "kind": "mech", "men": 3200, "tanks": 30, "at": [29.3, 47.8], "worth": 0.65}
+          ]
+        },
+        {
+          "id": "1mech",
+          "name": "1st Mechanized Division",
+          "short": "1M",
+          "quality": 40,
+          "nerve": 38,
+          "guns": 36,
+          "units": [
+            {"name": "34th Armored Brigade", "kind": "armor", "men": 3200, "tanks": 80, "at": [29.12, 47.65], "worth": 0.5},
+            {"name": "1st and 27th Mechanized Brigades", "kind": "mech", "men": 3200, "tanks": 40, "at": [29.05, 47.72], "worth": 0.5}
+          ]
+        },
+        {
+          "id": "5mech",
+          "name": "5th Mechanized Division",
+          "short": "5M",
+          "quality": 38,
+          "nerve": 34,
+          "guns": 30,
+          "units": [
+            {"name": "26th Armored Brigade", "kind": "armor", "men": 3200, "tanks": 60, "at": [28.95, 47.95], "worth": 0.5},
+            {"name": "15th and 20th Mechanized Brigades", "kind": "mech", "men": 3200, "tanks": 40, "at": [29.0, 48.05], "worth": 0.5}
+          ]
+        },
+        {
+          "id": "tawakalna",
+          "name": "Tawakalna Division (Republican Guard)",
+          "short": "TAW",
+          "quality": 54,
+          "nerve": 68,
+          "guns": 72,
+          "units": [
+            {"name": "9th Armored Brigade", "kind": "armor", "men": 3400, "tanks": 120, "at": [29.72, 47.1], "worth": 0.8},
+            {"name": "18th Mechanized Brigade", "kind": "mech", "men": 3400, "tanks": 42, "at": [29.8, 46.98], "worth": 0.8},
+            {"name": "29th Mechanized Brigade", "kind": "mech", "men": 3400, "tanks": 42, "at": [29.95, 46.98], "worth": 0.8}
+          ]
+        },
+        {
+          "id": "medina",
+          "name": "Medina Division (Republican Guard)",
+          "short": "MED",
+          "quality": 54,
+          "nerve": 68,
+          "guns": 72,
+          "units": [
+            {"name": "2nd Armored Brigade", "kind": "armor", "men": 3400, "tanks": 120, "at": [30.15, 47.15], "worth": 0.8},
+            {"name": "10th Armored Brigade", "kind": "armor", "men": 3400, "tanks": 120, "at": [30.05, 47.25], "worth": 0.8},
+            {"name": "14th Mechanized Brigade", "kind": "mech", "men": 3400, "tanks": 44, "at": [30.12, 47.28], "worth": 0.8}
+          ]
+        },
+        {
+          "id": "hammurabi",
+          "name": "Hammurabi Division (Republican Guard)",
+          "short": "HAM",
+          "quality": 56,
+          "nerve": 68,
+          "guns": 72,
+          "units": [
+            {"name": "8th and 17th Armored Brigades", "kind": "armor", "men": 4500, "tanks": 200, "at": [30.35, 47.25], "worth": 0.8},
+            {"name": "15th Mechanized Brigade", "kind": "mech", "men": 4500, "tanks": 60, "at": [30.4, 47.35], "worth": 0.8}
+          ]
+        },
+        {
+          "id": "adnan",
+          "name": "Adnan and Nebuchadnezzar Divisions (Republican Guard)",
+          "short": "ADN",
+          "quality": 48,
+          "nerve": 62,
+          "guns": 54,
+          "units": [
+            {"name": "Adnan Division", "kind": "infantry", "men": 7000, "tanks": 20, "at": [30.45, 46.95], "worth": 0.6},
+            {"name": "Nebuchadnezzar Division", "kind": "infantry", "men": 7000, "tanks": 20, "at": [30.55, 46.8], "worth": 0.6}
+          ]
+        },
+        {
+          "id": "faw",
+          "name": "Al Faw Division (Republican Guard)",
+          "short": "FAW",
+          "quality": 48,
+          "nerve": 60,
+          "guns": 36,
+          "units": [{"name": "Al Faw Division", "kind": "infantry", "men": 7000, "tanks": 20, "at": [30.35, 47.05], "worth": 0.6}]
+        },
+        {
+          "id": "city",
+          "name": "Kuwait City Garrison",
+          "short": "CTY",
+          "quality": 30,
+          "nerve": 26,
+          "guns": 24,
+          "units": [
+            {"name": "11th Infantry Division", "kind": "infantry", "men": 6000, "at": "kuwait-city"},
+            {"name": "Popular Army and special forces", "kind": "infantry", "men": 4000, "at": "jahra"}
+          ]
+        },
+        {
+          "id": "basra",
+          "name": "Basra Garrison",
+          "short": "BAS",
+          "quality": 32,
+          "nerve": 44,
+          "guns": 36,
+          "units": [
+            {"name": "51st Mechanized Division", "kind": "mech", "men": 5000, "tanks": 60, "at": "zubayr", "worth": 0.4},
+            {"name": "2nd Infantry Division", "kind": "infantry", "men": 6000, "tanks": 10, "at": "basra", "worth": 0.4}
+          ]
+        }
+      ],
+      "plan": [
+        {
+          "round": 0,
+          "orders": [
+            {
+              "who": ["48id", "25id", "27id", "26id", "31id", "20id", "30id", "16id", "36id", "7id", "14id", "29id", "42id", "8id", "18id"],
+              "do": "hold",
+              "why": "Hold the line of trenches."
+            },
+            {"who": ["19id"], "do": "hold", "at": "kuwait-city", "why": "Watch for the Marines from the sea."},
+            {"who": ["45id"], "do": "hold", "at": "as-salman", "why": "Hold the town."},
+            {"who": ["49id"], "do": "hold", "at": "nasiriyah", "to": "highway8", "why": "Guard the river road."},
+            {"who": ["city"], "do": "hold", "at": "kuwait-city", "to": "jahra", "why": "Hold the capital."},
+            {"who": ["basra"], "do": "hold", "at": "basra", "to": "zubayr", "why": "Hold Basra."},
+            {"who": ["12ad", "52ad", "17ad", "10ad", "6ad", "3arm", "1mech", "5mech"], "do": "reserve", "why": "Behind the line, dug in against the bombing."},
+            {"who": ["tawakalna", "medina", "hammurabi", "adnan", "faw"], "do": "reserve", "why": "Stay hidden and wait for the real blow."}
+          ]
+        },
+        {
+          "round": 2,
+          "orders": [
+            {"who": ["5mech", "1mech"], "do": "attack", "at": "al-jaber", "why": "Out of the smoke and into the Marines."},
+            {"who": ["3arm", "6ad"], "do": "hold", "at": "jahra", "to": "kuwait-city", "why": "Block the way to the city."}
+          ]
+        },
+        {
+          "round": 3,
+          "orders": [
+            {"who": ["tawakalna"], "do": "hold", "at": "easting", "to": "norfolk", "stand": true, "why": "Face west and hold them while the rest get out."},
+            {"who": ["12ad"], "do": "hold", "at": "easting", "why": "Beside the Guard."},
+            {"who": ["medina"], "do": "hold", "at": "medina-ridge", "why": "Second line, behind the ridge."},
+            {"who": ["adnan"], "do": "hold", "at": "jalibah", "to": "rumaila", "why": "Guard the northern flank."},
+            {"who": ["hammurabi", "faw"], "do": "reserve", "at": "rumaila", "why": "Guard the way to Basra."}
+          ]
+        },
+        {
+          "round": 4,
+          "orders": [
+            {
+              "who": [
+                "48id",
+                "25id",
+                "27id",
+                "26id",
+                "31id",
+                "20id",
+                "30id",
+                "16id",
+                "36id",
+                "7id",
+                "14id",
+                "29id",
+                "42id",
+                "8id",
+                "18id",
+                "19id",
+                "city",
+                "5mech",
+                "1mech",
+                "3arm",
+                "6ad",
+                "17ad"
+              ],
+              "do": "withdraw",
+              "at": "safwan",
+              "why": "Baghdad has ordered everyone out of Kuwait."
+            },
+            {"who": ["10ad"], "do": "hold", "at": "safwan", "why": "Cover the road out."}
+          ]
+        },
+        {
+          "round": 6,
+          "orders": [
+            {"who": ["hammurabi", "faw"], "do": "hold", "at": "rumaila", "to": "zubayr", "why": "Last line in front of Basra."},
+            {"who": ["medina"], "do": "hold", "at": "medina-ridge", "stand": true, "why": "Buy a few more hours."}
+          ]
+        }
+      ]
+    }
+  ],
+  "history": {
+    "result": "Kuwait was free in a hundred hours. The Tawakalna Division was destroyed and the Medina badly hurt, but the ceasefire came before the road to Basra was shut, and much of the Guard got away.",
+    "held": {"kuwait-city": 0, "safwan": 1, "busayyah": 0, "jalibah": 0, "highway8": 0, "medina-ridge": 0, "jahra": 0, "as-salman": 0, "easting": 0, "basra": 1},
+    "losses": [1000, 100000]
+  },
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Gulf_War_order_of_battle_ground_campaign",
+    "https://www.army.mil/cmh-pg/reference/DS-Poster.htm",
+    "https://en.wikipedia.org/wiki/Battle_of_73_Easting",
+    "https://en.wikipedia.org/wiki/Battle_of_Medina_Ridge"
+  ],
+  "notes": "24 to 28 February 1991. Coalition counters are brigades, Iraqi ones are brigades or groups of them. Iraqi strengths are reduced for desertion and five weeks of bombing, and are estimates: nobody knows exactly how many men were left. Places inside Iraq such as 73 Easting and Medina Ridge are put at about the right spot. The marks for how well each army fought are judgement. Most of the Iraqi losses were prisoners. In a Firefight every coalition unit is played by the same American battalion, British, French and Arab ones included."
+}
