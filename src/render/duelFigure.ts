@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { Grip, seatOf, type ArmPlace, type ArmShape, type GripTask, type HandJob, type Pin } from "./duelGrip";
 import type { Look } from "./duelLook";
 import { SHIELD_HOLD } from "./duelShields";
-import { SIDES, type Body, type Side } from "./human/body";
+import { SIDES, type Body, type BodySpec, type Side } from "./human/body";
 import { dress, type Outfit } from "./human/outfit";
 
 const EULER = new THREE.Euler();
@@ -19,6 +19,8 @@ export interface Pose {
   /** Hips shifted forward (+) or back (-), and sideways. */
   hipsZ: number;
   hipsX: number;
+  /** The whole man, hips and all, turned to his right (+) so that he stands side-on. His feet stay where they are. */
+  turn: number;
   /** Spine: bend forward (+), tilt sideways, and turn the chest (+ brings the right shoulder forward). */
   lean: number;
   bend: number;
@@ -46,7 +48,7 @@ export interface Pose {
   shieldTurn: number;
 }
 
-export const POSE_KEYS: (keyof Pose)[] = ["hipsY", "hipsZ", "hipsX", "lean", "bend", "twist", "headPitch", "headYaw", "rRaise", "rSweep", "rOut", "rElbow", "lRaise", "lSweep", "lOut", "lElbow", "blade", "bladeRoll", "aim", "shieldTilt", "shieldTurn"];
+export const POSE_KEYS: (keyof Pose)[] = ["hipsY", "hipsZ", "hipsX", "turn", "lean", "bend", "twist", "headPitch", "headYaw", "rRaise", "rSweep", "rOut", "rElbow", "lRaise", "lSweep", "lOut", "lElbow", "blade", "bladeRoll", "aim", "shieldTilt", "shieldTurn"];
 
 interface Limb {
   side: Side;
@@ -62,11 +64,15 @@ interface Limb {
 export interface GripStyle {
   seat: THREE.Quaternion;
   seatLeft: THREE.Quaternion;
+  /** How the right hand sits when he aims (a gun's stock is gripped more slantwise then). */
+  seatAiming: THREE.Quaternion;
   /** How freely each hand turns round the handle (radians). */
   turn: number;
   turnLeft: number;
   /** How far the left hand may slide down or up from its usual place (metres). */
   slide: [number, number];
+  /** How far the left wrist bends back to carry it on the palm (radians). */
+  cock: number;
   /** Can be held thumb-backwards (a spear raised over the shoulder). */
   flips: boolean;
   /** Where the weapon starts and ends along itself, and whether it is held right up against him (a gun, a bow). */
@@ -85,10 +91,12 @@ export interface Holding {
   along: number;
   /** How exactly the weapon has to stay where it is: 1 for a levelled gun or a drawn bow. */
   firm: number;
+  /** How far a gun is up at his shoulder, 0 to 1. */
+  aiming: number;
   /** Where the weapon is touching something, or about to. */
   pin: Pin | null;
-  /** Where the right elbow should be (a point in the world) and how much that matters, 0 to 1. Otherwise the pose decides. */
-  elbow?: { at: THREE.Vector3; pull: number };
+  /** Where an elbow should be (a point in the world) and how much that matters, 0 to 1. Otherwise the pose decides. */
+  elbows: Partial<Record<Side, { at: THREE.Vector3; pull: number }>>;
   /** The right hand is somewhere else: at a point, closed round something running along `axis`, knuckles facing `front`. */
   right: { at: THREE.Vector3; axis: THREE.Vector3; front?: THREE.Vector3 } | null;
 }
@@ -138,9 +146,9 @@ export class Figure {
   private m1 = new THREE.Matrix4();
   private m2 = new THREE.Matrix4();
 
-  /** `seed` gives each warrior his own face; `bothHands` closes the left hand round something too. */
-  constructor(readonly look: Look, sideColor: string, strength: number, seed: string, bothHands: boolean) {
-    this.outfit = dress(look, sideColor, strength, seed, bothHands);
+  /** `seed` gives each warrior his own face; `grip` is what his hands are shaped to hold. */
+  constructor(readonly look: Look, sideColor: string, strength: number, seed: string, grip: BodySpec["grip"]) {
+    this.outfit = dress(look, sideColor, strength, seed, grip);
     const h = (this.human = this.outfit.body), at = (n: string) => h.at(n).clone();
     this.root.add(this.body);
     // The skeleton, with the same joints as the body that was just shaped.
@@ -219,7 +227,7 @@ export class Figure {
     this.hips.position.set(p.hipsX, p.hipsY, p.hipsZ);
     this.spine.rotation.set(p.lean * 0.5, p.twist * 0.35, p.bend * 0.5);
     this.chest.rotation.set(p.lean * 0.5, p.twist * 0.65, p.bend * 0.5);
-    const nod = p.headPitch - p.lean * 0.6, turn = p.headYaw - p.twist * 0.8, tilt = -p.bend * 0.6;
+    const nod = p.headPitch - p.lean * 0.6, turn = p.headYaw - p.twist * 0.8 + p.turn, tilt = -p.bend * 0.6;
     this.neck.rotation.set(nod * 0.45, turn * 0.45, tilt * 0.45);
     this.head.rotation.set(nod * 0.55, turn * 0.55, tilt * 0.55);
     this.armR.upper.rotation.set(-p.rRaise, p.rSweep, -p.rOut);
@@ -271,6 +279,50 @@ export class Figure {
     leg.end.quaternion.slerp(this.q1, blend);
   }
 
+  /**
+   * How far his head, hair and headgear stick out to his right between two heights (metres, measured from the
+   * joint at the top of his neck). An archer draws the string back beside this, not through it.
+   */
+  headRoom(low: number, high: number): number {
+    const joint = this.human.at("head"), head = this.human.data.bones.indexOf("head"), p = this.tmp;
+    let out = 0;
+    const look = (pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, counts: (i: number) => boolean, at?: THREE.Matrix4) => {
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i);
+        if (at) p.applyMatrix4(at);
+        p.sub(joint);
+        if (p.y > low && p.y < high && Math.abs(p.z) < 0.14 && -p.x > out && counts(i)) out = -p.x;
+      }
+    };
+    for (const { geometry: g } of this.outfit.pieces) {
+      const index = g.getAttribute("skinIndex"), weight = g.getAttribute("skinWeight");
+      look(g.getAttribute("position"), (i) => [0, 1, 2, 3].some((k) => index.getComponent(i, k) === head && weight.getComponent(i, k) > 0.5));
+    }
+    for (const { bone: name, object } of this.outfit.fixed) {
+      if (name !== "head") continue;
+      object.updateMatrixWorld(true);
+      const from = this.m1.copy(object.parent!.matrixWorld).invert().clone();
+      object.traverse((m) => m instanceof THREE.Mesh && look(m.geometry.getAttribute("position"), () => true, from.clone().multiply(m.matrixWorld)));
+    }
+    return out;
+  }
+
+  /** Where his right eye is, in the world. */
+  eye(out: THREE.Vector3): THREE.Vector3 {
+    this.head.updateWorldMatrix(true, false);
+    return this.head.localToWorld(out.copy(this.human.at("eye.R")).sub(this.human.at("head")));
+  }
+  /** Cheek down on the stock of a gun pointing `ahead`: neck forward, chin up again, head over to the right. */
+  cheekDown(ahead: THREE.Vector3, amount: number) {
+    const left = new THREE.Vector3(0, 1, 0).cross(ahead).normalize();
+    for (const [part, nod, tilt] of [[this.neck, 0.62, 0.18], [this.head, -0.52, 0.2]] as const) {
+      part.updateWorldMatrix(true, false);
+      // A turn about a direction in the world, made by this joint.
+      const holder = part.parent!.getWorldQuaternion(new THREE.Quaternion()), turn = new THREE.Quaternion().setFromAxisAngle(ahead, tilt * amount).multiply(this.q1.setFromAxisAngle(left, nod * amount));
+      part.quaternion.premultiply(holder.clone().invert().multiply(turn).multiply(holder));
+    }
+  }
+
   /** The shield on his arm, if he carries one (for collision checks). */
   get shieldObject(): THREE.Object3D | null {
     return this.shield;
@@ -304,6 +356,8 @@ export class Figure {
   private places: [ArmPlace, ArmPlace] = [newPlace(), newPlace()];
   /** What each arm did last, so that letting go and taking hold are movements and not jumps. */
   private habits = { R: newHabit(), L: newHabit() };
+  /** True when the right hand last came back to a weapon that the left had kept hold of. */
+  private comesBack = false;
   /** How far the right hand has turned round to hold a spear thumb-backwards (0 to 1; below 0 = not known yet), now and a picture ago. */
   private flip = -1;
   private flipWas = -1;
@@ -333,11 +387,12 @@ export class Figure {
     const task: GripTask = { at: new THREE.Vector3(), turn: new THREE.Quaternion(), give: LOOSE, pin: null, ends: null, hands: [] };
     const job = (arm: Limb, seat: THREE.Quaternion, turn: number, at = 0, slide: [number, number] = [0, 0], flip = 0): HandJob => ({ arm: this.shape(arm), seat, turn, at, slide, flip, hinge: new THREE.Vector3(1, 0, 0).applyQuaternion(arm.upper.quaternion) });
     const lean = (hand: HandJob, at: THREE.Vector3) => {
-      if (!o.elbow) return hand;
-      const from = this.chest.worldToLocal(o.elbow.at.clone()).sub(hand.arm.shoulder), hinge = at.clone().sub(hand.arm.shoulder).cross(from).normalize();
+      const elbow = o.elbows[hand.arm.side > 0 ? "R" : "L"];
+      if (!elbow) return hand;
+      const from = this.chest.worldToLocal(elbow.at.clone()).sub(hand.arm.shoulder), hinge = at.clone().sub(hand.arm.shoulder).cross(from).normalize();
       if (hinge.dot(hand.hinge) < -0.9) hand.hinge.negate();
-      hand.hinge.lerp(hinge, o.elbow.pull).normalize();
-      hand.wring = 0.6 * o.elbow.pull;
+      hand.hinge.lerp(hinge, elbow.pull).normalize();
+      hand.wring = 0.6 * elbow.pull;
       return hand;
     };
     const world = () => new THREE.Matrix4().compose(task.at, task.turn, ONE).premultiply(this.chest.matrixWorld);
@@ -363,9 +418,13 @@ export class Figure {
         const want = !o.both && crook < (this.flip > 0.5 ? 0.15 : -0.25) ? 1 : 0;
         this.flip = this.flip < 0 || o.dt <= 0 ? want : this.flip + clamp(want - this.flip, -o.dt * 6, o.dt * 6);
       } else this.flip = 0;
-      task.hands.push(lean(job(this.armR, grip.seat, grip.turn, 0, [0, 0], this.flip), task.at));
+      task.hands.push(lean(job(this.armR, grip.seat.clone().slerp(grip.seatAiming, o.aiming), grip.turn, 0, [0, 0], this.flip), task.at));
     }
-    if (o.both) task.hands.push(job(this.armL, grip.seatLeft, grip.turnLeft, o.along, grip.slide));
+    if (o.both) {
+      const under = lean(job(this.armL, grip.seatLeft, grip.turnLeft, o.along, grip.slide), this.tmp.set(0, o.along, 0).applyQuaternion(task.turn).add(task.at));
+      under.cock = grip.cock;
+      task.hands.push(under);
+    }
     if (task.hands.length) {
       const list = o.kind === "bow" ? [left] : o.right ? [left] : [right, left];
       solvers.main.solve(task, list, o.dt, again);
@@ -385,7 +444,7 @@ export class Figure {
       const other: GripTask = { at: new THREE.Vector3(), turn: new THREE.Quaternion(), give: o.right.front ? STRING : REACHING, pin: null, ends: null, byFace: true, hands: [job(this.armR, SQUARE, o.right.front ? 0.6 : 9)] };
       if (o.right.front) this.m1.makeBasis(new THREE.Vector3().crossVectors(o.right.axis, o.right.front), o.right.axis, o.right.front).setPosition(o.right.at);
       inChest(this.m1, other.at, other.turn);
-      if (o.right.front) lean(other.hands[0], other.at);
+      lean(other.hands[0], other.at);
       solvers.right.solve(other, [right], o.dt, again);
       this.bendTo(this.armR, right);
       rightDoes = "busy";
@@ -403,8 +462,10 @@ export class Figure {
       leftDoes = "shield";
     } else solvers.left.forget();
     if (leftDoes === "free") this.relax(this.armL);
-    // Moving over to something new, a hand takes what it holds along with it.
-    const carried = rightDoes === weapon.uuid ? this.bones.get("hand.R")! : null, inFist = carried && this.palm(carried).invert().multiply(inHand);
+    // Moving over to something new, a hand takes what it holds along with it. Not if the other hand has it already, though: a
+    // rifle stays where it is while his right hand comes back to it from the bolt.
+    if (!again && this.habits.R.doing !== rightDoes) this.comesBack = this.habits.L.doing === weapon.uuid;
+    const carried = rightDoes === weapon.uuid && !this.comesBack ? this.bones.get("hand.R")! : null, inFist = carried && this.palm(carried).invert().multiply(inHand);
     this.easeArm(this.armR, rightDoes, o.dt, again);
     this.easeArm(this.armL, leftDoes, o.dt, again);
     if (carried && this.habits.R.left > 0) inHand.copy(this.palm(carried)).multiply(inFist!);

@@ -19,7 +19,7 @@ export type Clip = [number, Part][];
  * 3.14 - blade round. Keep the second 0.6 to 1.6 bigger than the first (for a spear held overarm: 6.28 - blade).
  */
 export const STAND: Pose = {
-  hipsY: 0.93, hipsZ: 0, hipsX: 0, lean: 0, bend: 0, twist: 0, headPitch: 0, headYaw: 0,
+  hipsY: 0.93, hipsZ: 0, hipsX: 0, turn: 0, lean: 0, bend: 0, twist: 0, headPitch: 0, headYaw: 0,
   rRaise: 0.08, rSweep: 0, rOut: 0.16, rElbow: 0.3, lRaise: 0.1, lSweep: 0, lOut: 0.14, lElbow: 0.3, blade: 2.1, bladeRoll: 0, aim: 0, shieldTilt: 0, shieldTurn: 0,
 };
 /** How a weapon is held: in one hand, over the shoulder in one hand, in both close together, or in both spread along a shaft. */
@@ -144,10 +144,11 @@ const BASH: Clip = [
 ];
 const SHOOT: Clip = [
   [-0.75, {}],
-  [-0.45, { hipsY: 0.9, lean: 0, twist: -0.6, lRaise: 1.5, lOut: 0, lElbow: 0.05, rRaise: 1.45, rOut: 0.1, rElbow: 1.1 }],
-  [-0.08, { hipsY: 0.9, lean: -0.04, twist: -0.8, lRaise: 1.52, lOut: 0, lElbow: 0.03, rRaise: 1.5, rOut: 0.25, rElbow: 2.55 }],
-  [0, { hipsY: 0.9, lean: -0.03, twist: -0.78, lRaise: 1.5, lOut: 0, lElbow: 0.03, rRaise: 1.6, rOut: 0.5, rElbow: 2.2 }],
-  [0.3, { hipsY: 0.9, twist: -0.65, lRaise: 1.4, lElbow: 0.1, rRaise: 1.3, rOut: 0.5, rElbow: 1.6 }],
+  // (duelFighter puts the bow on the enemy and the string hand beside the jaw. The arms here only show which way the elbows go.)
+  [-0.45, { hipsY: 0.9, turn: 0.45, lean: 0, twist: -0.65, lRaise: 1.5, lOut: 0.5, lElbow: 0.05, rRaise: 1.2, rOut: 0.3, rElbow: 1.2 }],
+  [-0.08, { hipsY: 0.9, turn: 0.55, lean: -0.02, twist: -0.8, lRaise: 1.5, lOut: 0.7, lElbow: 0.03, rRaise: 1.0, rOut: 1.2, rElbow: 2.3 }],
+  [0, { hipsY: 0.9, turn: 0.55, lean: -0.02, twist: -0.8, lRaise: 1.5, lOut: 0.7, lElbow: 0.03, rRaise: 1.0, rOut: 1.2, rElbow: 2.2 }],
+  [0.3, { hipsY: 0.9, turn: 0.45, twist: -0.65, lRaise: 1.4, lOut: 0.5, lElbow: 0.1, rRaise: 0.15, rOut: 0.6, rElbow: 1.6 }],
   [0.7, {}],
 ];
 /** The kick of a gun into the shoulder. He is already aiming, so this only adds the jolt. */
@@ -156,13 +157,13 @@ const FIRE: Clip = [[-0.05, {}], [0, {}], [0.06, { lean: -0.1, hipsZ: -0.05, hea
 const BUTT: Clip = [
   [-0.42, {}],
   [-0.16, { rRaise: -0.3, rOut: 0.45, rElbow: 1.4, blade: 0.45, bladeRoll: -0.2, twist: -0.85, lean: 0.12, hipsY: 0.8, hipsZ: -0.1 }],
-  [0, { rRaise: 1.05, rOut: 0.1, rElbow: 0.9, blade: -0.45, bladeRoll: -0.3, twist: 0.55, lean: 0.3, hipsY: 0.8, hipsZ: 0.24 }],
-  [0.13, { rRaise: 1.3, rOut: 0, rElbow: 0.95, blade: -0.65, bladeRoll: -0.3, twist: 0.7, lean: 0.32, hipsZ: 0.24 }],
+  [0, { rRaise: 0.95, rOut: 0.1, rElbow: 1.45, blade: -0.65, bladeRoll: -0.3, twist: 0.45, lean: 0.3, hipsY: 0.8, hipsZ: 0.24 }],
+  [0.13, { rRaise: 1.15, rOut: 0, rElbow: 1.4, blade: -0.7, bladeRoll: -0.3, twist: 0.6, lean: 0.32, hipsZ: 0.24 }],
   [0.5, {}],
 ];
 /** How the body stands behind a levelled gun: side-on for a long one, arm out for a pistol. */
 export const AIMING: Record<"longgun" | "pistol", Partial<Pose>> = {
-  longgun: { hipsY: 0.9, lean: 0.07, twist: -0.6, headPitch: 0.1, rRaise: 1.0, rOut: 0.75, rElbow: 1.9, lRaise: 1.35, lOut: 0.1, lElbow: 0.6 },
+  longgun: { hipsY: 0.9, turn: 0.5, lean: 0.08, twist: -0.6, headPitch: 0.03, rRaise: 1.0, rOut: 2.0, rElbow: 1.9, lRaise: 1.35, lOut: 0.1, lElbow: 0.6 },
   pistol: { hipsY: 0.91, lean: 0.02, twist: 0.6, headPitch: 0.03, rRaise: 1.5, rOut: 0.12, rElbow: 0.14, blade: 1.57, lRaise: -0.2, lOut: 0.45, lElbow: 1.5 },
 };
 /** And while his hands are busy loading: feet planted, head down over the lock. */

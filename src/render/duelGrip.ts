@@ -52,6 +52,8 @@ export interface HandJob {
   flip: number;
   /** Extra twist of the forearm he puts up with for this (radians): with the elbow held high the palm has to turn right in. */
   wring?: number;
+  /** Extra bend of the wrist towards the back of the hand (radians): for a gun lying across an open palm. */
+  cock?: number;
 }
 /** A spot this far along the weapon (metres) that should not move, and how much that matters (0 to 1). */
 export interface Pin {
@@ -172,7 +174,9 @@ export class Grip {
       const joined = i >= WEAPON + HAND * this.hands, quick = i < WEAPON && task.pin ? 1 + 9 * task.pin.hold : 1;
       let left = this.x[i] - this.before[i];
       if (i >= WEAPON && (i - WEAPON) % HAND === 0) left = Math.atan2(Math.sin(left), Math.cos(left)); // the short way round
-      this.shown[i] = this.x[i] - (first || joined || dt <= 0 || !RATE[i] ? 0 : over(left, RATE[i] * dt * quick));
+      // (The other hand has taken over: the weapon itself still can't jump.)
+      const free = i < WEAPON ? !this.hands : first || joined;
+      this.shown[i] = this.x[i] - (free || dt <= 0 || !RATE[i] ? 0 : over(left, RATE[i] * dt * quick));
     }
     this.hands = task.hands.length;
     this.side = side;
@@ -331,8 +335,9 @@ export class Grip {
     const ease = job.flip > 0.02 && job.flip < 0.98 ? 0.15 : 1; // he is changing his grip: let it through
     r[k++] = (over(turned, EASY.twist * RAD + (job.wring ?? 0)) / (9 * RAD)) * ease;
     r[k++] = turned / (110 * RAD + (job.wring ?? 0) * 4);
-    r[k++] = (over(flex, EASY.flex * RAD) / (7 * RAD)) * ease;
-    r[k++] = flex / (60 * RAD);
+    const cock = job.cock ?? 0;
+    r[k++] = ((flex < -cock ? Math.min(0, flex + cock + EASY.flex * RAD) : Math.max(0, flex - EASY.flex * RAD)) / (7 * RAD)) * ease;
+    r[k++] = (flex + cock * 0.6) / (60 * RAD);
     r[k++] = ((tip > EASY.down * RAD ? tip - EASY.down * RAD : tip < -EASY.up * RAD ? tip + EASY.up * RAD : 0) / (6 * RAD)) * ease;
     r[k++] = (tip - 6 * RAD) / (55 * RAD);
     r[k++] = Math.max(0, slant - EASY.slant * RAD) / (5 * RAD) + Math.min(0, slant) / (3 * RAD);

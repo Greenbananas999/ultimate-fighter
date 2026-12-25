@@ -44,7 +44,7 @@ const PEOPLES: Record<People, { mix: BodySpec["ancestry"]; skin: "caucasian" | "
 /** Features that vary from man to man. */
 const QUIRKS = ["oval", "rectangular", "gaunt", "chin", "cleft", "longchin", "hump", "big-nose", "wide-mouth", "thin-lips", "folds", "bags", "brow", "cheekbones"];
 
-function bodyFor(look: Look, strength: number, seed: string, bothHands: boolean): Body {
+function bodyFor(look: Look, strength: number, seed: string, grip: BodySpec["grip"]): Body {
   const people = PEOPLES[look.people];
   let h = 2166136261;
   const rand = () => {
@@ -56,12 +56,12 @@ function bodyFor(look: Look, strength: number, seed: string, bothHands: boolean)
   for (const [name, amount] of Object.entries(people.face)) shapes[name] = (shapes[name] ?? 0) + amount * (0.6 + rand() * 0.6);
   for (const q of QUIRKS) if (rand() < 0.4) shapes[q] = (shapes[q] ?? 0) + rand() * 0.7;
   const heavy = { lean: -0.45, average: 0, strong: 0.1, heavy: 0.5 }[look.build];
-  return new Body({ ancestry: people.mix, age: look.age, muscle: Math.min(1, 0.35 + strength / 130 + (look.build === "strong" ? 0.15 : 0)), weight: heavy, shapes, grip: [1, bothHands ? 1 : 0.55] });
+  return new Body({ ancestry: people.mix, age: look.age, muscle: Math.min(1, 0.35 + strength / 130 + (look.build === "strong" ? 0.15 : 0)), weight: heavy, shapes, grip });
 }
 
-/** `seed` gives each warrior his own face; `bothHands` closes the left hand too. */
-export function dress(look: Look, sideColor: string, strength: number, seed: string, bothHands: boolean): Outfit {
-  const body = bodyFor(look, strength, seed, bothHands), k = new Kit(body, look, sideColor), y = k.t.y, L = k.t.length;
+/** `seed` gives each warrior his own face; `grip` is what his hands are shaped to hold. */
+export function dress(look: Look, sideColor: string, strength: number, seed: string, grip: BodySpec["grip"]): Outfit {
+  const body = bodyFor(look, strength, seed, grip), k = new Kit(body, look, sideColor), y = k.t.y, L = k.t.length;
   const own = M.skin(PEOPLES[look.people].skin, look.skin);
   let cape: Outfit["cape"], waist = 0.02;
   const kneeDrop = y.belt - y.knee;

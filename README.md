@@ -166,6 +166,11 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ![How five fighters held their weapons before and after](docs/duel-grips.jpg)
 
+- Archers stand side-on and draw the string back beside the jaw, outside the face and whatever they wear on their heads, with the elbow straight behind the arrow (`drawBow` in `src/render/duelFighter.ts`).
+- Riflemen and musket men put the butt in the shoulder and the cheek on the stock, hold the grip with the right elbow low, and carry the gun on an open left palm. The gun stays put while the right hand works the bolt or loads, and a bayonet is drawn back rather than swung aside when somebody is in its way.
+
+![Three archers and three gunmen before and after](docs/duel-bows-guns.jpg)
+
 - New warriors dress themselves from their origin, armour and weapons, as before. An optional `look` block in the warrior file changes any part of it (people, age, build, hair, beard, clothes, armour, helmet, colours, shield).
 - **12 more warriors, 20 in all**: Murmillo Gladiator, Persian Immortal, Egyptian Khopesh Warrior, Gallic Warrior, Knight Templar, Mamluk, Rajput, Shaolin Monk, Han Halberdier, Gallowglass, Māori Toa and Lakota Warrior. Each has his own weapons, armour, sources and notes on what was guessed. Shields hang on the back while a man shoots his bow.
 - **Another 12 warriors, 39 in all** (counting the seven with guns): Assyrian Soldier, Dacian Falxman, Benin Warrior, Inca Warrior, Landsknecht, Ottoman Janissary, Ethiopian Warrior, Shinobi, Polish Winged Hussar, Mohawk Warrior, Scottish Highlander and Hawaiian Koa. They bring new weapons (falx, Zweihänder, shotel, sling, shuriken, shark-tooth club, basket-hilted sword and more), five new shields and twelve new kinds of headgear. The Janissary has a matchlock musket, the Mohawk a trade musket without a bayonet, and the Highlander a steel pistol. Pictures: `docs/duel-fighters-third.jpg`.

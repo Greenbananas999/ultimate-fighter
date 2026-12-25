@@ -18,9 +18,11 @@ export interface BodySpec {
   weight: number;
   /** Extra face and body shapes by name, usually 0 to 1. */
   shapes: Record<string, number>;
-  /** How far each hand is closed: 1 = fist round a handle, 0.35 = relaxed. [right, left] */
-  grip: [number, number];
+  /** What each hand is shaped for. [right, left] */
+  grip: [HandShape, HandShape];
 }
+/** "fist" closes round a handle; "cradle" is open under a gun's stock; "loose" is empty. */
+export type HandShape = "fist" | "cradle" | "loose";
 
 /** Height of the hip joint above the ground with straight legs. Fixes the size of every fighter. */
 export const HIP_HEIGHT = 0.985;
@@ -140,24 +142,25 @@ export class Body {
   }
 
   /** Close a hand: each finger joint folds in turn, taking the rest of the finger with it. */
-  private curl(s: Side, amount: number) {
+  private curl(s: Side, shape: HandShape) {
     const d = this.data, frame = this.frames.get(`hand.${s}`)!;
     const wrist = this.at(`hand.${s}`);
     const palmX = new THREE.Vector3().setFromMatrixColumn(frame, 0).multiplyScalar(s === "R" ? 1 : -1); // out of the palm
     const thumbZ = new THREE.Vector3().setFromMatrixColumn(frame, 2);
     const knuckles = new THREE.Vector3().setFromMatrixColumn(frame, 1).negate();
-    const moves = new Map<number, THREE.Matrix4>();
+    const moves = new Map<number, THREE.Matrix4>(), amount = shape === "loose" ? 0.55 : 1, open = shape === "cradle";
     for (let f = 1; f <= 5; f++) {
       const chain = [1, 2, 3, 4].map((k) => this.at(`finger${f}-${k}.${s}`).clone());
       const dir = chain[1].clone().sub(chain[0]).normalize();
       // Fingers fold about an axis across the palm, far enough to close round a handle as thick as a broomstick.
-      const axis = new THREE.Vector3().crossVectors(dir, palmX).normalize(), bend = [1.12 + (f - 2) * 0.05, 1.25, 1.0];
+      const axis = new THREE.Vector3().crossVectors(dir, palmX).normalize();
+      const bend = open ? [0.88 + (f - 2) * 0.04, 0.6, 0.35] : [1.12 + (f - 2) * 0.05, 1.25, 1.0];
       const m = new THREE.Matrix4();
       for (let k = 0; k < 3; k++) {
         const at = chain[k].clone().applyMatrix4(m), turn = new THREE.Quaternion();
         if (f === 1) {
           // The thumb comes round the other side of the handle and lies over the fingers.
-          const [out, on, up] = THUMB[k], now = chain[k + 1].clone().applyMatrix4(m).sub(at).normalize();
+          const [out, on, up] = (open ? THUMB_OPEN : THUMB)[k], now = chain[k + 1].clone().applyMatrix4(m).sub(at).normalize();
           turn.setFromUnitVectors(now, palmX.clone().multiplyScalar(out).addScaledVector(knuckles, on).addScaledVector(thumbZ, up).normalize());
           turn.slerp(new THREE.Quaternion(), 1 - amount);
         } else turn.setFromAxisAngle(axis, bend[k] * amount);
@@ -181,7 +184,7 @@ export class Body {
       if (touched) out.toArray(this.pos, i * 3);
     }
     // The handle sits in the crook of the fingers: between the middle of the palm and the bent middle finger.
-    const inPalm = this.at(`finger3-1.${s}`).clone().lerp(wrist, 0.18).addScaledVector(palmX, 0.028);
+    const inPalm = this.at(`finger3-1.${s}`).clone().lerp(wrist, open ? 0.42 : 0.18).addScaledVector(palmX, open ? 0.042 : 0.028);
     this.fist[s].copy(inPalm).applyMatrix4(frame.clone().invert());
     this.fist[s].z = 0;
   }
@@ -212,6 +215,8 @@ export class Body {
 
 /** Which way each joint of a gripping thumb points: out from the palm, on towards the knuckles, up towards the thumb's side. */
 const THUMB = [[2.6, 1.9, 1.2], [2.4, 1.9, -1.6], [-0.3, 2.4, -2.1]];
+/** And of one that lies up the side of a gun's stock. */
+const THUMB_OPEN = [[2.2, 0.6, 1.6], [2.2, 1.2, 1.4], [1.6, 1.4, 1.6]];
 
 /** Axes for a limb: -Y runs from `a` to `b`, X is the hinge (as near to `hinge` as it can be). */
 export function limbFrame(a: THREE.Vector3, b: THREE.Vector3, hinge: THREE.Vector3): THREE.Matrix4 {
