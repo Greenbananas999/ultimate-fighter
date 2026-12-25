@@ -1,0 +1,81 @@
+{
+  "id": "richard-jaffa",
+  "name": "Richard's Last Stand at Jaffa",
+  "general": "richard-the-lionheart",
+  "campaign": "Jaffa, 1192",
+  "era": "AD 1192 (Battle of Jaffa, Third Crusade)",
+  "continent": "europe",
+  "year": 1192,
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Richard's Mounted Knights",
+      "count": 15,
+      "attack": 84,
+      "defense": 74,
+      "charge": 95,
+      "speed": 74,
+      "morale": 98,
+      "ranged": null,
+      "formation": { "turning": 84, "flexibility": 78, "cohesion": 88 },
+      "combat": { "stamina": 78, "aggression": 84, "relief": 60, "grit": 97, "basis": "unit", "record": "There were horses for only about a dozen knights. Richard led them out himself when the enemy tired." }
+    },
+    {
+      "type": "infantry",
+      "name": "Knights on Foot",
+      "count": 65,
+      "attack": 83,
+      "defense": 82,
+      "charge": 44,
+      "speed": 38,
+      "morale": 95,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 88 },
+      "combat": { "stamina": 72, "aggression": 58, "relief": 48, "grit": 94, "basis": "unit", "record": "Knights without horses, who knelt in the front rank among the spears." }
+    },
+    {
+      "type": "spear",
+      "name": "Kneeling Spearmen",
+      "count": 320,
+      "attack": 64,
+      "defense": 82,
+      "charge": 34,
+      "speed": 42,
+      "morale": 90,
+      "ranged": null,
+      "formation": { "turning": 56, "flexibility": 46, "cohesion": 78 },
+      "combat": { "stamina": 74, "aggression": 46, "relief": 66, "grit": 90, "basis": "unit", "record": "Knelt behind their shields with spear butts dug into the sand and tent pegs hammered in front. Seven charges turned away from them." }
+    },
+    {
+      "type": "archer",
+      "name": "Genoese Crossbowmen",
+      "count": 1000,
+      "attack": 38,
+      "defense": 56,
+      "charge": 12,
+      "speed": 46,
+      "morale": 86,
+      "ranged": { "range": 190, "damage": 58, "ammo": 26 },
+      "formation": { "turning": 66, "flexibility": 58, "cohesion": 72 },
+      "combat": { "stamina": 76, "aggression": 26, "relief": 60, "grit": 82, "basis": "unit", "record": "Worked in pairs behind the spears, one shooting while the other loaded. The horsemen never got through." }
+    },
+    {
+      "type": "archer",
+      "name": "Pisan Crossbowmen",
+      "count": 1000,
+      "attack": 38,
+      "defense": 56,
+      "charge": 12,
+      "speed": 46,
+      "morale": 86,
+      "ranged": { "range": 190, "damage": 58, "ammo": 26 },
+      "formation": { "turning": 66, "flexibility": 58, "cohesion": 72 },
+      "combat": { "stamina": 76, "aggression": 26, "relief": 60, "grit": 82, "basis": "unit", "record": "Worked in pairs behind the spears, one shooting while the other loaded. The horsemen never got through." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Jaffa_(1192)"
+  ],
+  "notes": "The sources give 55 to 80 knights, a few hundred spearmen and about 2,000 Genoese and Pisan crossbowmen, 2,400 men in all, with only a handful of horses. They came by sea in a hurry to save the town. The tent pegs are not in the rules; the spearmen get a higher defense score instead. The 0 to 100 scores are judgement."
+}

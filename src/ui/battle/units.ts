@@ -34,7 +34,7 @@ export function unitTable(army: Army): HTMLElement {
   });
   const heads = Object.entries(HELP).map(([name, title]) => el("th", { title }, name));
   return el("div", { class: "unit-table" },
-    el("strong", {}, `${army.general.name.toUpperCase()}: HOW THE UNITS MOVE AND FIGHT`),
+    el("strong", {}, `${[army.general.name, army.campaign].filter(Boolean).join(", ").toUpperCase()}: HOW THE UNITS MOVE AND FIGHT`),
     el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "UNIT"), el("th", {}, "MEN"), ...heads, el("th", { title: BASIS_HELP }, "BASED ON"))), el("tbody", {}, ...rows)),
     el("p", { class: "meta" }, "WALK AND RUSH ARE IN METRES PER SECOND. HOVER A HEADING TO SEE WHAT IT MEANS, OR A UNIT TO SEE ITS RECORD."));
 }
