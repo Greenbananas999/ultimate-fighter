@@ -71,7 +71,7 @@ export function hem(k: Kit, stuff: Stuff, top: number, bottom: number, o: { off:
 export function trousers(k: Kit, stuff: Stuff, o: { loose?: number; end?: number; off?: number; gather?: number } = {}) {
   const { leg, thigh } = k.t.length, loose = o.loose ?? 0.02, end = o.end ?? leg + 0.02, L = k.t.along.leg;
   // A close layer beneath closes the gap that shows at the crotch when he strides.
-  if (k.under < k.t.y.belt) k.wear("trousers", { parts: ["torso", "legs"], top: k.t.y.belt - 0.1, leg: 0.32, also: (_i, x) => 0.065 - Math.abs(x) }, stuff, { off: 0.0035, smooth: 4, see: true });
+  if (k.under < k.t.y.belt) k.wear("trousers", { parts: ["torso", "legs"], top: Math.min(k.t.y.belt - 0.1, k.under + 0.17), leg: 0.32, also: (_i, x) => 0.065 - Math.abs(x) }, stuff, { off: 0.0035, smooth: 4, see: true });
   // Under a tunic only the part that shows is made.
   k.wear("trousers", { parts: ["torso", "legs"], top: Math.min(k.t.y.belt + 0.04, k.under + (loose > 0.03 ? 0.07 : 0.09)), leg: end }, stuff, {
     smooth: 22,
