@@ -98,6 +98,16 @@ export class GunSmoke {
     this.glow.scale.setScalar(0.4);
   }
 
+  /** A bullet hits cover: splinters or stone chips fly back towards the man who fired, and dust hangs where it struck. */
+  chips(at: THREE.Vector3, back: THREE.Vector3, wood: boolean, many: number) {
+    const r = this.rand, [red, green, blue] = wood ? [0.55, 0.4, 0.24] : [0.62, 0.6, 0.57];
+    for (let i = 0; i < 16 * many; i++) {
+      const sp = 1.2 + r() * 3.4;
+      this.particles.spawn(at.x, at.y, at.z, back.x * sp + (r() - 0.5) * 2.6, 0.6 + r() * 2.8, back.z * sp + (r() - 0.5) * 2.6, 0.35 + r() * 0.5, wood ? 0.035 : 0.028, 0, red, green, blue, 1);
+    }
+    for (let i = 0; i < 7 * many; i++) this.particles.spawn(at.x, at.y, at.z, back.x * (0.3 + r()) + (r() - 0.5) * 0.7, 0.2 + r() * 0.7, back.z * (0.3 + r()) + (r() - 0.5) * 0.7, 0.6 + r() * 0.8, 0.12, 0.35, red, green, blue, 0.35);
+  }
+
   /** A bullet hits the ground. */
   dirt(at: THREE.Vector3) {
     const r = this.rand;

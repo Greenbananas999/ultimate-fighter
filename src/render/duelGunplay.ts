@@ -89,11 +89,12 @@ export class Gunplay {
         }
         if (e.action === "reload" || e.action === "misfire") {
           const lasts = e.action === "reload" ? gun.reload : GUN_REPRIME_SECONDS;
-          const next = mine.slice(i + 1).find((x) => x.action === "reloaded" || x.action === "attack" || x.action === "switchWeapon" || x.action === "advance");
+          const next = mine.slice(i + 1).find((x) => x.action === "reloaded" || x.action === "attack" || x.action === "switchWeapon" || x.action === "advance" || x.action === "dash" || x.action === "charge");
           const until = Math.min(e.t + lasts, next?.t ?? fight.duration);
           this.busy[who].push({ from: at + (e.action === "reload" ? 0.35 : STAY), to: toStage(until), t0: e.t, lasts, finished: next?.action === "reloaded" || (next?.action === "attack" && next.weapon === e.weapon), what: e.action === "reload" ? "load" : "prime" });
         }
       });
+      if (fight.cover) this.behindCover(who, mine, toStage);
       // He can't be levelling the gun while his hands are full. If the shot comes hard on the heels of the
       // loading, the hands finish a little sooner, so the gun is up and steady when it goes off.
       for (const a of this.aims[who]) for (const b of this.busy[who]) {
@@ -104,6 +105,19 @@ export class Gunplay {
       }
     }
     this.events.sort((a, b) => a.at - b.at);
+  }
+
+  /** With cover, the gun only comes up once he has stopped running or risen from hiding, stays up while he watches, and drops as he ducks. */
+  private behindCover(who: 0 | 1, mine: DuelResult["events"], toStage: (t: number) => number) {
+    const moves = mine.filter((e) => ["dash", "rush", "charge", "arrive", "duck", "up", "reload"].includes(e.action)), at = moves.map((e) => toStage(e.t));
+    for (const a of this.aims[who]) {
+      const shot = this.shotsIn(who, a), before = at.filter((t) => t <= shot + 0.01).pop(), after = at.find((t) => t > shot + 0.01);
+      if (before !== undefined) a.from = Math.max(a.from, Math.min(before + 0.05, shot - EASE));
+      if (after !== undefined) a.to = Math.min(a.to, Math.max(shot + 0.1, after));
+    }
+    moves.forEach((e, i) => {
+      if (e.action === "up") this.aims[who].push({ from: at[i] + 0.05, to: at[i + 1] ?? toStage(e.t + 60) });
+    });
   }
 
   /** When the first shot (or misfire) of this spell of aiming goes off. */
@@ -171,6 +185,18 @@ const HOLDS: Record<Hold, { at: THREE.Vector3; to: THREE.Vector3; top: THREE.Vec
   low: { at: V(-0.17, 1.12, 0.17), to: V(0.62, -0.5, 0.55).normalize(), top: V(0.35, 0.8, 0.3) },
   ground: { at: V(0.13, 0.37, 0.3), to: V(-0.02, 1, 0.06).normalize(), top: V(0, 0, -1) },
 };
+/** Down behind cover the butt stands to his right, so the barrel clears his bent head. */
+const GROUND_LOW = { at: V(-0.2, 0.37, 0.36), to: V(-0.12, 1, -0.05).normalize(), top: V(0, 0, -1) };
+/** With a tree or a wall right in front of him the gun lies across his body. */
+const ACROSS = V(0.86, 0.4, 0.25).normalize();
+/** How much lower everything is when he is right down. */
+const SUNK = 0.5;
+/** Where a hold is when he crouches by `crouch` and is tucked in behind something by `tuck` (both 0 to 1). */
+function held(h: Hold, root: THREE.Matrix4, crouch: number, tuck: number): THREE.Matrix4 {
+  const { at, to, top } = HOLDS[h], ground = h === "ground";
+  const p = ground ? at.clone().lerp(GROUND_LOW.at, crouch) : at.clone().setY(at.y - SUNK * crouch), d = ground ? to.clone().lerp(GROUND_LOW.to, crouch).normalize() : h === "ready" ? to.clone() : to.clone().lerp(ACROSS, tuck).normalize();
+  return pointing(p.applyMatrix4(root), d.transformDirection(root), top.clone().transformDirection(root));
+}
 
 export interface GunPlacing {
   /** The gun's place in the world. */
@@ -196,14 +222,13 @@ export function between(a: THREE.Matrix4, b: THREE.Matrix4, k: number): THREE.Ma
 }
 
 /** The gun held ready across the body, muzzle up, when there is nobody to shoot yet. */
-export const ready = (root: THREE.Matrix4, gun: GunParts) => {
+export const ready = (root: THREE.Matrix4, gun: GunParts, crouch = 0, tuck = 0) => {
   // (A short gun with a pistol grip is carried muzzle down, so it doesn't stand in front of his face.)
-  const h = HOLDS[gun.foregrip || (gun.fore ?? 0) < -0.04 ? "low" : "ready"];
-  return pointing(h.at.clone().applyMatrix4(root), h.to.clone().transformDirection(root), h.top.clone().transformDirection(root));
+  return held(gun.foregrip || (gun.fore ?? 0) < -0.04 ? "low" : "ready", root, crouch, tuck);
 };
 
 /** Work out one instant of the drill. `root` is the fighter's place in the world, `head` and `hips` his. */
-export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root: THREE.Matrix4, head: THREE.Vector3, hips: THREE.Vector3): GunPlacing {
+export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root: THREE.Matrix4, head: THREE.Vector3, hips: THREE.Vector3, crouch = 0, tuck = 0): GunPlacing {
   const steps = busy.what === "prime" ? PRIME : gun.load === "clip" ? CLIP : gun.load === "mag" ? MAGAZINE : gun.load === "shells" ? SHELLS : gun.pan ? FLINT : CAP;
   // With a lever or a loading gate on the right side the right hand loads; otherwise the left does.
   const byLeft = steps === MAGAZINE || (steps === SHELLS && !gun.lever);
@@ -212,7 +237,7 @@ export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root:
   const [end, hold, hand] = steps[i], [start, hold0, hand0] = i ? steps[i - 1] : ([0, steps[0][1], "grip"] as Step);
   // Hands move quickly and then pause, rather than drifting.
   const k = ease(((busy.u - start) / (end - start)) * 1.25);
-  const place = (h: Hold) => pointing(HOLDS[h].at.clone().applyMatrix4(root), HOLDS[h].to.clone().transformDirection(root), HOLDS[h].top.clone().transformDirection(root));
+  const place = (h: Hold) => held(h, root, crouch, tuck), rodOut = ROD_OUT - 0.24 * crouch; // (he can't reach as high from down there)
   const m = hold === hold0 ? place(hold) : between(place(hold0), place(hold), k);
   const along = V(0, 1, 0).transformDirection(m), up = V(0, 0, -1).transformDirection(m);
   const onGun = (p: THREE.Vector3) => p.clone().applyMatrix4(m), local = (x: number, y: number, z: number) => V(x, y, z).transformDirection(root).multiplyScalar(Math.hypot(x, y, z));
@@ -227,7 +252,7 @@ export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root:
       case "bolt": return onGun(gun.lock).add(local(-0.035, 0, 0));
       case "back": return onGun(gun.lock).add(local(-0.035, 0, 0)).addScaledVector(along, -0.085);
       case "muzzle": return onGun(gun.muzzle).addScaledVector(along, 0.03);
-      case "top": return onGun(gun.muzzle).addScaledVector(along, ROD_OUT);
+      case "top": return onGun(gun.muzzle).addScaledVector(along, rodOut);
       case "home": return onGun(gun.muzzle).addScaledVector(along, ROD_IN);
     }
   };

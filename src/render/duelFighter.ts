@@ -117,6 +117,12 @@ export class Fighter {
   /** The way the enemy is (his body may be turned side-on to it). */
   private yaw = 0;
   /** Guns: where the right hand is when it isn't on the grip, and whether the gun is being placed by the drill. */
+  /** Flat-out running between cover: how much of it shows (0 to 1), and where he is in his stride. */
+  private sprint = 0;
+  private stride = 0;
+  /** How far down he is behind his cover (0 to 1). */
+  private crouch = 0;
+  private tuck = 0;
   private loadHand: { at: THREE.Vector3; axis: THREE.Vector3 } | null = null;
   private loadLeft: { at: THREE.Vector3; axis: THREE.Vector3 } | null = null;
   private gunPlaced = false;
@@ -316,6 +322,18 @@ export class Fighter {
       if (gunner.aim > 0) mix(pose, { ...pose, ...AIMING[this.kind === "pistol" ? "pistol" : "longgun"] }, gunner.aim, pose);
       if (gunner.busy) mix(pose, { ...pose, ...LOADING }, gunner.busy.weight, pose);
     }
+    const crouch = stance.crouch ?? 0, lean = stance.lean ?? 0;
+    this.crouch = crouch;
+    this.tuck = (stance.tuck ?? 0) * (1 - (gunner?.aim ?? 0));
+    if (crouch > 0) {
+      // Down on his haunches, back bent, head low (but still looking ahead when he aims).
+      const aiming = gunner?.aim ?? 0;
+      pose.hipsY -= crouch * 0.53;
+      pose.hipsZ -= crouch * 0.1;
+      pose.lean += crouch * (0.42 - 0.3 * aiming);
+      pose.headPitch += crouch * 0.12 * (1 - aiming);
+    }
+    pose.bend += 0.16 * lean;
     // Between exchanges he straightens up a little and lets the guard ease, then sinks back in to engage.
     const rest = time > 0 ? ch.rest(time) : 0;
     pose.hipsY += 0.035 * rest;
@@ -412,15 +430,16 @@ export class Fighter {
     fig.body.position.y = tip * 0.06;
 
     // ── Footwork ──
-    this.stepFeet(time, dt, stance, vx, vz, dead ? 0 : 1);
+    this.stepFeet(time, dt, stance, vx, vz, dead ? 0 : 1, crouch);
+    const stepping = this.sprintFeet(dt, stance, vx, vz, dead);
     const lift = (f: Foot) => (f.stepping ? Math.sin(Math.min(1, (time - f.t0) / f.dur) * Math.PI) : 0);
     const stepHeight = 0.07 + run * 0.14;
     const cos = Math.cos(facing), sin = Math.sin(facing);
     [fig.legL, fig.legR].forEach((leg, i) => {
       const f = this.feet[i];
       const dx = f.x - stance.x, dz = f.z - stance.z;
-      const up = lift(f);
-      fig.placeFoot(leg, dx * cos - dz * sin, fig.ankle + up * stepHeight, dx * sin + dz * cos, up * 0.35, (i ? -0.6 + pose.turn * 0.5 : 0.12 + pose.turn * 0.5) * (1 - run));
+      const s = stepping[i], up = lift(f) * (1 - s.on);
+      fig.placeFoot(leg, dx * cos - dz * sin, fig.ankle + up * stepHeight + s.up, dx * sin + dz * cos, up * 0.35 + s.toe, (i ? -0.6 + pose.turn * 0.5 : 0.12 + pose.turn * 0.5) * (1 - run));
       if (tip > 0) fig.limpLeg(leg, i ? 0.15 : 0.5, i ? 0.3 : 0.9, tip);
     });
 
@@ -555,7 +574,7 @@ export class Fighter {
     let place = object.matrixWorld.clone();
     this.leftAt = this.weapon.offhand;
     if (this.kind === "longgun") {
-      place = between(place, ready(fig.root.matrixWorld, gun), up);
+      place = between(place, ready(fig.root.matrixWorld, gun, this.crouch, this.tuck), up);
       this.leftAt = gun.load === "ram" || gun.load === "clip" ? 0.36 : this.weapon.offhand;
     }
     if (now && now.aim > 0) {
@@ -575,7 +594,7 @@ export class Fighter {
       place = between(place, pointing(at, ahead, up), now.aim);
     }
     if (now?.busy && gun.load !== "none") {
-      const d = drill(gun, now.busy, fig.root.matrixWorld, fig.head.getWorldPosition(new THREE.Vector3()), fig.hips.getWorldPosition(new THREE.Vector3())), w = now.busy.weight;
+      const d = drill(gun, now.busy, fig.root.matrixWorld, fig.head.getWorldPosition(new THREE.Vector3()), fig.hips.getWorldPosition(new THREE.Vector3()), this.crouch, this.tuck), w = now.busy.weight;
       place = between(place, d.gun, w);
       this.leftAt += (d.left - this.leftAt) * w;
       if (d.hand) {
@@ -661,17 +680,36 @@ export class Fighter {
     if (playClip(VICTORY[this.look.style], since, base, out)) Object.assign(pose, out);
   }
 
+  /** Running for cover: long strides, each foot landing ahead of him, driving back and swinging through under him. */
+  private sprintFeet(dt: number, stance: Stance, vx: number, vz: number, dead: boolean): { on: number; up: number; toe: number }[] {
+    const speed = Math.hypot(vx, vz), want = stance.running && !dead && speed > 1.8 ? 1 : 0;
+    this.sprint = this.snap ? 0 : this.sprint + THREE.MathUtils.clamp(want - this.sprint, -dt * 7, dt * 7);
+    if (this.sprint <= 0 || speed < 0.1) return [{ on: 0, up: 0, toe: 0 }, { on: 0, up: 0, toe: 0 }];
+    const long = 1.3 + 0.2 * speed, ground = 0.42, ux = vx / speed, uz = vz / speed;
+    this.stride = (this.stride + (speed * dt) / long) % 1;
+    return this.feet.map((f, i) => {
+      const p = (this.stride + i * 0.5) % 1, half = (ground * long) / 2, side = i ? -0.07 : 0.07;
+      const u = Math.max(0, (p - ground) / (1 - ground)), ahead = 0.08 + (p < ground ? half - (p / ground) * 2 * half : half * (2 * u * u * (3 - 2 * u) - 1));
+      f.x += (stance.x + ux * ahead + uz * side - f.x) * this.sprint;
+      f.z += (stance.z + uz * ahead - ux * side - f.z) * this.sprint;
+      f.stepping = false;
+      // (The heel kicks up behind him, then the foot comes through low.)
+      return { on: this.sprint, up: this.sprint * 0.34 * Math.sin(Math.PI * Math.pow(u, 0.7)), toe: this.sprint * (p < ground ? Math.max(0, p / ground - 0.6) * 1.2 : 0.5 + 0.6 * Math.sin(Math.PI * u) - u * 0.8) };
+    });
+  }
+
   /**
    * Feet stay planted until the body has moved far enough from them, then step, one at a time.
    * That is what makes circling and lunging read as footwork rather than sliding.
    */
-  private stepFeet(time: number, dt: number, stance: Stance, vx: number, vz: number, alive: number) {
+  private stepFeet(time: number, dt: number, stance: Stance, vx: number, vz: number, alive: number, crouch: number) {
     const cos = Math.cos(stance.yaw), sin = Math.sin(stance.yaw);
     const speed = Math.hypot(vx, vz);
     const dur = Math.max(0.11, Math.min(0.26, 0.26 - speed * 0.025));
     const reach = speed > 2 ? 0.42 : 0.2;
     this.feet.forEach((f, i) => {
-      const [sx, sz] = i === 0 ? STANCE_L : STANCE_R;
+      // (Low down, his feet are further apart: one flat in front, one on its toes behind.)
+      const [sx, sz] = (i === 0 ? STANCE_L : STANCE_R).map((v) => v * (1 + crouch * 0.55));
       const ix = stance.x + sx * cos + sz * sin, iz = stance.z - sx * sin + sz * cos;
       if (this.snap) {
         f.x = ix;

@@ -1,0 +1,84 @@
+/**
+ * Where the two men are in a gun duel with cover, and how they carry themselves: which way they face, how far they
+ * crouch, how far they lean out. Worked out once from the finished fight, then smoothed so nobody jerks or snaps round.
+ * Times in here are fight seconds.
+ */
+import { TICK_SECONDS } from "../sim/balance";
+import type { DuelResult } from "../sim/duel";
+import { bulkOf, surface } from "./coverShapes";
+
+export interface Placed {
+  x: number;
+  z: number;
+  yaw: number;
+  /** 0 = upright, 1 = tucked right down. */
+  crouch: number;
+  /** 0 = square behind his cover, 1 = leaning out round it to his right. */
+  lean: number;
+  /** 1 = right up against his cover (so a long gun has to be held across). */
+  tuck: number;
+  running: boolean;
+}
+
+/** How low he gets: tucked in behind low cover, shooting over it, caught in the open, running. */
+const TUCKED = 1, OVER = 0.66, CAUGHT = 0.75, DASHING = 0.16;
+/** How close his chest comes to what he hides behind (metres). */
+const HUG = 0.58, HUG_TALL = 0.68;
+/** How far past the edge of tall cover his chest is when he leans out. */
+const PAST = 0.2;
+/** Radians a second he can turn, and how much of a change of height or lean he makes in a second. */
+const TURN = 7, SINK = 3.2;
+/** Extra pictures worked out between two of the fight's own. */
+const FINE = 4;
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const towards = (from: number, to: number, most: number) => from + Math.max(-most, Math.min(most, to - from));
+
+export class CoverStage {
+  private tracks: [Placed[], Placed[]] = [[], []];
+  private readonly step = TICK_SECONDS / FINE;
+
+  constructor(fight: DuelResult, place: string) {
+    const fr = fight.frames, pieces = fight.cover!;
+    for (const who of [0, 1] as const) {
+      const raw: Placed[] = [];
+      let yaw = who ? -Math.PI / 2 : Math.PI / 2, crouch = 0, lean = 0, tuck = 0;
+      for (let k = 0; k < (fr.length - 1) * FINE + 1; k++) {
+        const i = Math.floor(k / FINE), u = (k % FINE) / FINE, a = fr[i].men![who], b = fr[Math.min(fr.length - 1, i + 1)].men![who], now = u < 0.5 ? a : b;
+        let x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u;
+        const running = a.pose === "run" && Math.hypot(b.x - a.x, b.z - a.z) > 0.3, p = now.behind >= 0 ? pieces[now.behind] : null;
+        const facing = running ? Math.atan2(b.x - a.x, b.z - a.z) : Math.atan2(now.look[0] - x, now.look[1] - z);
+        yaw += Math.max(-TURN * this.step, Math.min(TURN * this.step, wrap(facing - yaw)));
+        const low = p && !p.tall, want = now.pose === "run" ? DASHING : now.pose === "down" ? (low ? TUCKED : 0) : now.pose === "up" ? (low ? OVER : 0) : now.pose === "crouch" ? CAUGHT : 0;
+        crouch = towards(crouch, want, SINK * this.step);
+        const out = p?.tall && now.pose === "up" ? 1 : 0;
+        lean = towards(lean, out, SINK * this.step);
+        tuck = towards(tuck, p && !running ? 1 : 0, SINK * this.step);
+        if (p) {
+          // The fight treats cover as round. Bring him right up to the thing that is really standing there, and out past its edge to shoot.
+          const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, bulk = bulkOf(p, place), ease = lean * lean * (3 - 2 * lean);
+          const close = surface(bulk, dx, dz) + (p.tall ? HUG_TALL : HUG) - d, aside = (surface(bulk, dz, -dx) + PAST) * ease;
+          x += (dx / d) * close + (dz / d) * aside;
+          z += (dz / d) * close - (dx / d) * aside;
+        }
+        raw.push({ x, z, yaw, crouch, lean, tuck, running });
+      }
+      // Rub off the corners of his path.
+      const reach = 5;
+      this.tracks[who] = raw.map((r, k) => {
+        let x = 0, z = 0, n = 0;
+        for (let j = -reach; j <= reach; j++) {
+          const q = raw[Math.max(0, Math.min(raw.length - 1, k + j))], w = 1 + reach - Math.abs(j);
+          x += q.x * w; z += q.z * w; n += w;
+        }
+        return { ...r, x: x / n, z: z / n };
+      });
+    }
+  }
+
+  at(who: 0 | 1, t: number): Placed {
+    const tr = this.tracks[who], f = Math.max(0, Math.min(tr.length - 1, t / this.step)), k = Math.floor(f), a = tr[k], b = tr[Math.min(tr.length - 1, k + 1)], u = f - k;
+    const mix = (p: number, q: number) => p + (q - p) * u;
+    return { x: mix(a.x, b.x), z: mix(a.z, b.z), yaw: mix(a.yaw, b.yaw), crouch: mix(a.crouch, b.crouch), lean: mix(a.lean, b.lean), tuck: mix(a.tuck, b.tuck), running: a.running };
+  }
+}

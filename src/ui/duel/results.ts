@@ -66,6 +66,9 @@ function describe(e: DuelEvent, names: [string, string]): string | null {
   const t = `[${e.t.toFixed(2).padStart(6)}s]`;
   switch (e.action) {
     case "advance": return `${t} ${who} advances.`;
+    case "dash": return `${t} ${who} runs for cover.`;
+    case "rush": return `${t} ${who} runs round the side of ${foe}'s cover.`;
+    case "charge": return `${t} ${who} charges.`;
     case "retreat": return `${t} ${who} backs off to keep the spear point between them.`;
     case "switchWeapon": return `${t} ${who} readies the ${e.weapon}.`;
     case "hit": return `${t} ${who} hits ${foe} ${e.rounds && e.rounds > 1 ? `${e.rounds} times ` : ""}with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;

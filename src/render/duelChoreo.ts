@@ -13,6 +13,8 @@ import { TICK_SECONDS } from "../sim/balance";
 import type { DuelResult } from "../sim/duel";
 import { weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { attackFor, isStopped, type AttackClip, type Reaction } from "./duelPose";
+import { CoverStage } from "./coverStage";
+import { placeFor } from "./arena/places";
 import { Gunplay } from "./duelGunplay";
 import { hash, Tempo } from "./duelTempo";
 import { buildWeapon } from "./duelWeapons";
@@ -46,6 +48,9 @@ export interface Beat {
    * 0 = leave the distance alone (missiles, shield bashes, clean misses).
    */
   spacing: number;
+  /** Gun duels with cover: the piece this shot struck or went through, and where it was aimed. */
+  piece?: number;
+  aimed?: [number, number];
 }
 
 /** A fake attack during a breather: a step in and a half-swing to test the other man. Purely for show. */
@@ -60,6 +65,12 @@ export interface Stance {
   z: number;
   /** Direction the fighter faces (radians, 0 = +Z). */
   yaw: number;
+  /** Gun duels with cover: how far he crouches (0 to 1), leans out to his right (0 to 1), and whether he is running. */
+  crouch?: number;
+  lean?: number;
+  running?: boolean;
+  /** 1 = close up against his cover, so a long gun is held across the body. */
+  tuck?: number;
 }
 
 // ── Acting room (metres). None of this feeds back into the fight. ──
@@ -122,11 +133,14 @@ export class Choreo {
   private origin: number;
   private phase: number;
   private room: number;
+  /** In a gun duel with cover: where each man really is. */
+  private stage: CoverStage | null = null;
   /** The blows that set their own striking distance, widest first. */
   private spaced: Beat[] = [];
 
   constructor(private fight: DuelResult, private warriors: [Warrior, Warrior], looks: [Look, Look]) {
     this.room = ELBOW_ROOM + (looks[0].shield !== "none" && looks[1].shield !== "none" ? SHIELD_ROOM : 0);
+    if (fight.cover) this.stage = new CoverStage(fight, placeFor(fight.seed).id);
     const ev = fight.events;
     const isRanged = (actor: 0 | 1, weapon?: string) => warriors[actor].weapons.find((w) => w.name === weapon)?.range === "long";
     this.tempo = new Tempo(ev.filter((e) => e.action === "attack" && !isRanged(e.actor, e.weapon)).map((e) => e.t), fight.seed, warriors.some((w) => w.weapons.some((x) => x.firearm)) ? this.waits() : []);
@@ -163,7 +177,7 @@ export class Choreo {
         const length = lengthOf(kind, e.weapon ?? "");
         spacing = LUNGE + ARM + (outcome.action === "hit" ? length + COVER_BODY : reaction === parry ? length * 0.75 + COVER_BLADE : length + COVER_SHIELD);
       }
-      this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, shot, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, rounds: e.rounds ?? 1, hits: outcome.action === "hit" ? (outcome.rounds ?? 1) : 0, reaction, pick, spacing });
+      this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, shot, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, rounds: e.rounds ?? 1, hits: outcome.action === "hit" ? (outcome.rounds ?? 1) : 0, reaction, pick, spacing, piece: outcome.piece, aimed: e.x === undefined ? undefined : [e.x, e.z!] });
     });
     // A defender who is busy striking can't also parry: he slips the blow instead.
     for (const b of this.beats) {
@@ -192,7 +206,8 @@ export class Choreo {
 
     // Centre the arena on where the fight ends up, so the close fighting happens in the middle.
     const last = fight.frames[fight.frames.length - 1];
-    this.origin = last ? (last.pos[0] + last.pos[1]) / 2 : 0;
+    // (With cover standing about, the ground stays where it is.)
+    this.origin = last && !this.stage ? (last.pos[0] + last.pos[1]) / 2 : 0;
     this.phase = (fight.seed % 1000) / 159;
 
     // Circling: work out, tick by tick, how far round the pair has turned. They only circle when close:
@@ -203,18 +218,26 @@ export class Choreo {
       const t = k * TICK_SECONDS;
       const lull = this.lull(t);
       const shuffle = 0.6 * Math.sin(t * 0.9 + this.phase) + 0.4 * Math.sin(t * 0.37 + this.phase * 2.1) + 0.25;
+      const roomy = this.clearAround(t);
       const prowl = (hash(fight.seed + lull.k * 613) % 2 ? 1 : -1) * PROWL;
       const alive = this.killTime === null || t < this.killTime ? 1 : 0;
-      this.angles[k] = this.angles[k - 1] + this.closeness(t) * alive * (shuffle * (1 - 0.6 * lull.rest) + prowl * lull.rest) * TICK_SECONDS;
+      this.angles[k] = this.angles[k - 1] + this.closeness(t) * alive * roomy * (shuffle * (1 - 0.6 * lull.rest) + prowl * lull.rest) * TICK_SECONDS;
     }
+  }
+
+  /** With cover about, they only circle where nothing stands in their way (1 = plenty of room, 0 = none). */
+  private clearAround(time: number): number {
+    if (!this.stage) return 1;
+    const [a, b] = this.simSpots(this.toFight(time)), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
+    return smoothstep(2.2, 3.4, Math.min(9, ...this.fight.cover!.map((p) => Math.hypot(p.x - x, p.z - z) - p.r)));
   }
 
   /** Spells when neither man moves, strikes or shoots (fight seconds). */
   private waits(): [number, number][] {
-    const fr = this.fight.frames, busy = this.fight.events.filter((e) => e.action === "attack" || e.action === "misfire" || e.action === "advance" || e.action === "reload" || e.action === "reloaded").map((e) => e.t), out: [number, number][] = [];
+    const fr = this.fight.frames, busy = this.fight.events.filter((e) => e.action === "attack" || e.action === "misfire" || e.action === "advance" || e.action === "up" || e.action === "dash" || e.action === "rush" || e.action === "charge" || e.action === "reload" || e.action === "reloaded").map((e) => e.t), out: [number, number][] = [];
     let from: number | null = null;
     for (let k = 1; k <= fr.length; k++) {
-      const still = k < fr.length && Math.abs(fr[k].pos[0] - fr[k - 1].pos[0]) + Math.abs(fr[k].pos[1] - fr[k - 1].pos[1]) < 0.01 && !busy.some((t) => Math.abs(t - fr[k].t) < 0.01);
+      const still = k < fr.length && [0, 1].every((i) => (fr[k].men ? Math.hypot(fr[k].men![i].x - fr[k - 1].men![i].x, fr[k].men![i].z - fr[k - 1].men![i].z) < 0.05 : Math.abs(fr[k].pos[i] - fr[k - 1].pos[i]) < 0.005)) && !busy.some((t) => Math.abs(t - fr[k].t) < 0.01);
       if (still) from ??= fr[k].t;
       else if (from !== null) {
         out.push([from + WAIT_MARGIN, fr[k - 1].t - WAIT_MARGIN]);
@@ -240,7 +263,17 @@ export class Choreo {
     const k = Math.floor(f), k2 = Math.min(fr.length - 1, k + 1), u = f - k;
     return [fr[k].pos[0] + (fr[k2].pos[0] - fr[k].pos[0]) * u, fr[k].pos[1] + (fr[k2].pos[1] - fr[k].pos[1]) * u];
   }
+  /** The same on the ground, [x, z] each. */
+  private simSpots(fightTime: number): [[number, number], [number, number]] {
+    if (!this.stage) return this.simPos(fightTime).map((x) => [x, 0]) as [[number, number], [number, number]];
+    const a = this.stage.at(0, fightTime), b = this.stage.at(1, fightTime);
+    return [[a.x, a.z], [b.x, b.z]];
+  }
   private simGap(fightTime: number): number {
+    if (this.stage) {
+      const [p, q] = this.simSpots(fightTime);
+      return Math.hypot(p[0] - q[0], p[1] - q[1]);
+    }
     const [a, b] = this.simPos(fightTime);
     return Math.abs(b - a);
   }
@@ -326,9 +359,12 @@ export class Choreo {
     const t = Math.max(0, time);
     const [a, b] = this.simPos(this.toFight(t));
     const mid = (a + b) / 2 - this.origin;
+    const men = this.stage && ([0, 1] as const).map((i) => this.stage!.at(i, this.toFight(t)));
     const f0 = this.footwork(0, t), f1 = this.footwork(1, t);
     // Each fighter's own distance from the middle, so a lunge moves the man who lunges and nobody else.
-    const base = (Math.abs(b - a) + this.room) / 2;
+    // (With cover the extra room between them only opens up once they are close.)
+    const near = men ? this.closeness(t) : 1, apart = men ? Math.hypot(men[1].x - men[0].x, men[1].z - men[0].z) : Math.abs(b - a);
+    const base = (apart + this.room * near) / 2;
     let h0 = base - f0.along, h1 = base - f1.along;
     // As a blow comes in, the attacker judges his distance so the point arrives on its target, not short of it or through it.
     // (When two blows land together the closer distance wins: a long weapon can be drawn back, a short one can't be stretched.)
@@ -342,6 +378,15 @@ export class Choreo {
     const squeeze = Math.max(0, 0.7 - (h0 + h1)) / 2; // never closer than chest to chest
     h0 += squeeze;
     h1 += squeeze;
+    if (men) {
+      const mx = (men[0].x + men[1].x) / 2, mz = (men[0].z + men[1].z) / 2, line = Math.atan2(men[1].z - men[0].z, men[1].x - men[0].x) + this.angle(t) * near, cx = Math.cos(line), cz = Math.sin(line);
+      const at = [{ x: mx - cx * h0 - cz * f0.across, z: mz - cz * h0 + cx * f0.across }, { x: mx + cx * h1 + cz * f1.across, z: mz + cz * h1 - cx * f1.across }];
+      return at.map((p, i) => {
+        // Face to face he watches his man; otherwise he looks where he believes him to be, or where he is running.
+        const m = men[i], foe = Math.atan2(at[1 - i].x - p.x, at[1 - i].z - p.z), off = Math.atan2(Math.sin(foe - m.yaw), Math.cos(foe - m.yaw));
+        return { ...p, yaw: m.yaw + off * near, crouch: m.crouch * (1 - near), lean: m.lean, running: m.running, tuck: m.tuck * (1 - near) };
+      }) as [Stance, Stance];
+    }
     const turn = this.angle(t);
     const ax = Math.cos(turn), az = Math.sin(turn); // the line from fighter 0 to fighter 1
     const dir = b >= a ? 1 : -1;
