@@ -7,6 +7,7 @@ import { SQUAD } from "../../sim/balance";
 import type { SquadEvent, SquadResult, SquadSetup, Team } from "../../sim/squad/types";
 import { layTown } from "../../sim/town/lay";
 import type { Place } from "../arena/places";
+import { RING } from "../arena/sky";
 import { Particles } from "../battleFx";
 import { seeded } from "../battleWorld";
 import { buildArena, type Arena } from "../duelArena";
@@ -29,7 +30,8 @@ import { Film } from "./shots";
 
 /** Seconds of build-up: the camera goes past each team in turn. */
 export const INTRO_SECONDS = 6;
-const OUTRO_SECONDS = 6;
+/** The cheering: the best man, then the whole field. */
+const OUTRO_SECONDS = 7.5;
 /** At least this long (seconds) between two slow-downs. */
 const SLOW_APART = 6;
 /** Below this many pictures a second the replay is drawn a little coarser, down to one dot for every dot of the screen... */
@@ -61,6 +63,7 @@ export class SquadScene {
   private pictureTime = 1 / 60;
   private drawn = 0;
   private warm = false;
+  private lens = 0;
   private v1 = new THREE.Vector3();
   private v2 = new THREE.Vector3();
   private resizeObs: ResizeObserver;
@@ -99,12 +102,17 @@ export class SquadScene {
     this.effects.popup = (at, text, crit) => this.onPopup?.(at, text, crit);
     this.pickSlows();
 
-    this.cam = new SquadCamera(this.camera, this.renderer.domElement, new Film(ch, [...fight.cover, ...this.arena.scenery], this.arena.solid, INTRO_SECONDS, this.endTime), ch);
+    this.cam = new SquadCamera(this.camera, this.renderer.domElement, new Film(ch, [...fight.cover, ...this.arena.scenery], this.arena.solid, INTRO_SECONDS, this.endTime, this.room(place)), ch);
     this.cam.controls.maxDistance = 17 * this.arena.scale;
     this.effects.shake = (amount) => this.cam.addShake(amount * 0.8);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();
+  }
+
+  /** How far from the middle the camera can go before it runs into the painted trees or the wall of the place. */
+  private room({ wall, bare }: Place): number {
+    return Math.min(wall || Infinity, bare ? Infinity : RING) * this.arena.scale - 1.5;
   }
 
   /** How everybody who dies goes down, worked out beforehand. */
@@ -208,6 +216,10 @@ export class SquadScene {
     this.smoke.update(time);
     this.particles.update(dt);
     this.cam.update(realDt, time);
+    if (this.camera.fov !== this.lens) {
+      this.lens = this.camera.fov;
+      this.particles.setScale(this.container.clientHeight * this.renderer.getPixelRatio(), this.lens);
+    }
     this.lighter.forEach((l, i) => this.fighters[i].figure.root.visible && l.update(this.camera));
     this.arena.update(time, this.cam.look, this.camera.position, stances);
     this.lastTime = time;
