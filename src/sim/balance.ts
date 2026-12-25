@@ -1223,3 +1223,112 @@ export const VILLAGE_COVER = 0.45;
 /** Everyone has to squeeze over a bridge, but at least their feet stay dry. */
 export const BRIDGE_SPEED = 0.65;
 export const BRIDGE_HALF_WIDTH = 14;
+
+// ═══════════════════════════════════════════════════════════════════════
+// COVER IN GUN DUELS (src/sim/cover)
+// Nobody has exact figures for most of this, so unless a line says otherwise it is an informed guess.
+// ═══════════════════════════════════════════════════════════════════════
+export const DUEL_COVER = {
+  /** The fight moves forward in steps of this many seconds (finer than a sword duel, because ducking is quick). */
+  TICK: 0.125,
+
+  // ── What the cover is ──
+  /** Radius in metres. Low = a log or broken wall, about a metre high. Tall = a tree or pillar. */
+  LOW_RADIUS: 0.85,
+  TALL_RADIUS: 0.4,
+  /** Share of pieces that are tall, and share that are wood (the rest are stone). */
+  TALL_SHARE: 0.45,
+  WOOD_SHARE: 0.5,
+  /** Duels that start closer than this (metres) have no room for cover. */
+  MIN_DISTANCE: 9,
+  /** A modern rifle bullet gets through wood this often, and then does this share of its damage. Lead balls and pistols never do. */
+  THROUGH_WOOD: 0.3,
+  THROUGH_WOOD_DAMAGE: 0.5,
+  /** Weapons with at least this much armour-piercing count as "a modern rifle" if they fire cartridges. */
+  THROUGH_WOOD_PIERCING: 85,
+
+  // ── The body as a target. Each part's share of a standing man's front, adding up to 1. ──
+  BODY: { head: 0.1, torso: 0.45, arms: 0.17, legs: 0.28 },
+  /** How much of each part shows (0 = hidden, 1 = all of it)... */
+  SHOWS: {
+    /** ...firing over low cover */
+    overLow: { head: 1, torso: 0.35, arms: 0.8, legs: 0 },
+    /** ...leaning round tall cover */
+    roundTall: { head: 0.8, torso: 0.3, arms: 0.6, legs: 0.2 },
+    /** ...crouching in the open */
+    crouched: { head: 1, torso: 0.8, arms: 0.8, legs: 0.5 },
+    /** ...standing, with something low between him and the shooter. */
+    farLow: { head: 1, torso: 0.8, arms: 1, legs: 0.2 },
+  },
+  /** Damage by where it lands, times the normal bullet damage. A torso hit can also strike the heart or lungs (GUN_VITAL_CHANCE). */
+  HURTS: { head: 2.6, torso: 1, arms: 0.4, legs: 0.5 },
+  /** After an arm wound his aim is this good, and after a leg wound he runs this fast. */
+  ARM_WOUND: 0.65,
+  LEG_WOUND: 0.55,
+
+  // ── Shooting ──
+  /** Resting the gun on something solid steadies it. */
+  RESTED: 1.15,
+  /** A man running across is this much harder to hit (one running straight at the gun: GUN_CHARGED_ACCURACY), and a running man's own shots this much worse. */
+  AT_A_RUNNER: 0.55,
+  ON_THE_RUN: 0.3,
+  /** While the enemy has a loaded gun or an arrow ready, nobody aims as well as on the range. */
+  SHOT_AT: 0.7,
+  /** A shot fired before the aim is steady. */
+  SNAP: 0.5,
+  /** With this many shots still in the gun he needn't make each one count, so he aims for only this share of the time. */
+  PLENTY: 3,
+  PLENTY_AIM: 0.65,
+  /** ...and he keeps shooting at the cover the enemy ducked behind, about this often a second, for this many seconds. */
+  KEEP_HIM_DOWN: 0.4,
+  KEEP_HIM_DOWN_FOR: 6,
+  /** Seconds to rise or lean out, and to notice an enemy who isn't where he was expected. */
+  RISE: 0.35,
+  FIND_AGAIN: [0.5, 1.4] as [number, number],
+
+  // ── Keeping heads down: 0 = calm, 1 = face in the dirt ──
+  /** A near miss adds this much, a hit this much. Trained men take it better. */
+  PIN_NEAR: 0.24,
+  PIN_HIT: 0.45,
+  /** A bullet striking the cover in front of him counts for this share of a near miss. */
+  PIN_ON_COVER: 0.6,
+  /** It wears off by this much a second. */
+  PIN_FADES: 0.13,
+  /** Above the first he stays down. Below the second he dares to look again. */
+  PIN_STOPS: 0.6,
+  PIN_RESUMES: 0.32,
+  /** A fully frightened man's aim is this much worse. */
+  PIN_AIM: 0.5,
+
+  // ── Moving ──
+  /** A dash is this much faster than a jog. A leg wound and tiredness slow it. */
+  DASH: 1.35,
+  /** Speed (metres a second) while shuffling round behind his cover. */
+  SHUFFLE: 1.6,
+  /** With his hands full of cartridge and ramrod he shuffles at this share of that, so he can be caught from the side. */
+  SHUFFLE_LOADING: 0.3,
+  /** He hears running feet this close, even with his head down. */
+  HEARS: 7,
+
+  // ── Choices ──
+  /** Chance that an average man shoots first, from where he stands, before running for cover. */
+  SHOOT_FIRST: 0.25,
+  /** Seconds he keeps his head down between shots, from boldest to most careful. */
+  STAY_DOWN: [0.5, 2.6] as [number, number],
+  /** Seconds he waits behind his cover for a mark to show before ducking again. */
+  WATCH: [1.2, 3.5] as [number, number],
+  /** Seconds without anyone being hit before he tries somewhere else, from boldest to most careful. */
+  FED_UP: [5, 16] as [number, number],
+  /** Nobody can stand it for ever: after the first figure (seconds) everyone grows bolder, and by the second even careful men are reckless. */
+  RESTLESS: [40, 85] as [number, number],
+  /** Knowing the enemy's gun is empty, a careful man goes for him this often, and a reckless one always. */
+  PRESS: 0.6,
+  /** Longest dash he will risk, in metres. */
+  LONGEST_DASH: 13,
+  /** A man without a gun stops creeping up and charges from this close (metres). */
+  CHARGE_FROM: 9,
+  /** With the enemy's gun empty, he runs round to about this many metres from him, where the cover no longer helps. */
+  SURE_SHOT: 7,
+  /** Coming round the side, he stops and shoots as soon as he can see him from this close. */
+  STOP_AND_SHOOT: 12,
+};
