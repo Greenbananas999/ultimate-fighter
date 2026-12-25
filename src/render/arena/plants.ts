@@ -4,15 +4,21 @@ import { heightAt } from "./ground";
 import { picture } from "./load";
 import type { Place } from "./places";
 
-/** The square of plants.webp with the fern frond on it. */
-const FERN = 3;
+/** The square of the plant picture with the leaf that arches over (fern or banana). */
+const ARCHING = 3;
+
+/** Colours of fallen and falling leaves. Petals keep their own colour. */
+const LYING = { plants: ["#d9a441", "#b8692c", "#8a4a26", "#c9832f", "#6d4128", "#e0bb55"], lush: ["#ffffff", "#fff4f6", "#f3e2e6"] };
+const FALLING = { plants: ["#e2b04a", "#c97a33", "#a85a2c", "#e6c766"], lush: ["#ffffff", "#fff0f4"] };
+/** Petals are smaller than leaves, and not as bright. */
+const SMALL = { plants: 1, lush: 0.5 }, BRIGHT = { plants: 1.3, lush: 0.85 };
 
 export interface Blow {
   time: { value: number };
 }
 
 /** Two or three crossed sheets; the picture is chosen per plant in the shader. */
-function tuft(sheets: number, tall: boolean): THREE.BufferGeometry {
+export function tuft(sheets: number, tall: boolean): THREE.BufferGeometry {
   const pos: number[] = [], uv: number[] = [], index: number[] = [], rows = tall ? 3 : 2;
   for (let s = 0; s < sheets; s++) {
     const a = (s / sheets) * Math.PI, c = Math.cos(a) / 2, d = Math.sin(a) / 2;
@@ -34,7 +40,7 @@ function tuft(sheets: number, tall: boolean): THREE.BufferGeometry {
 }
 
 /** One fern frond, arching up and over. */
-function frond(): THREE.BufferGeometry {
+export function frond(): THREE.BufferGeometry {
   const pos: number[] = [], uv: number[] = [], normal: number[] = [], index: number[] = [];
   for (let r = 0; r < 5; r++) {
     const v = r / 4, bend = v * 1.5;
@@ -50,8 +56,8 @@ function frond(): THREE.BufferGeometry {
 }
 
 /** Material for plants. `shade` is the picture of the stones' shadows. */
-function leafy(blow: Blow, sway: number, shade?: THREE.Texture, shadeSize = 1): THREE.MeshLambertMaterial {
-  const mat = new THREE.MeshLambertMaterial({ map: picture("plants"), alphaToCoverage: true, side: THREE.DoubleSide });
+export function leafy(greenery: string, blow: Blow, sway: number, shade?: THREE.Texture, shadeSize = 1): THREE.MeshLambertMaterial {
+  const mat = new THREE.MeshLambertMaterial({ map: picture(greenery), alphaToCoverage: true, side: THREE.DoubleSide });
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { time: blow.time, shadeMap: { value: shade ?? null }, shadeSize: { value: shadeSize } });
     s.vertexShader = s.vertexShader
@@ -78,7 +84,7 @@ function leafy(blow: Blow, sway: number, shade?: THREE.Texture, shadeSize = 1): 
 }
 
 /** Scatter `list` over the ground. */
-function scatter(geo: THREE.BufferGeometry, mat: THREE.Material, list: { matrix: THREE.Matrix4; cell: number; color: THREE.Color }[]): THREE.InstancedMesh {
+export function scatter(geo: THREE.BufferGeometry, mat: THREE.Material, list: { matrix: THREE.Matrix4; cell: number; color: THREE.Color }[]): THREE.InstancedMesh {
   const mesh = new THREE.InstancedMesh(geo, mat, list.length);
   list.forEach((p, i) => {
     mesh.setMatrixAt(i, p.matrix);
@@ -90,10 +96,11 @@ function scatter(geo: THREE.BufferGeometry, mat: THREE.Material, list: { matrix:
   return mesh;
 }
 
-/** `free` says whether something may stand at a spot (not in the fighters' way, not inside a stone). */
-export function buildPlants(place: Place, scale: number, rand: () => number, blow: Blow, shade: THREE.Texture, shadeSize: number, free: (x: number, z: number, from: number) => boolean): THREE.Group {
+/** `free` says whether something may stand at a spot (not in the fighters' way, not inside a stone). In a town, `corner` names spots at the foot of a wall, where most of the weeds grow. */
+export function buildPlants(place: Place, scale: number, rand: () => number, blow: Blow, shade: THREE.Texture, shadeSize: number, free: (x: number, z: number, from: number) => boolean, corner?: () => [number, number]): THREE.Group {
   const group = new THREE.Group(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
-  const grown = [], ferns = [], green = leafy(blow, 0.11, shade, shadeSize);
+  const land = (x: number, z: number) => heightAt(x, z, place.town ? Infinity : scale);
+  const grown = [], ferns = [], kind = place.greenery, green = leafy(kind, blow, 0.11, shade, shadeSize);
   for (const p of place.plants) {
     const color = new THREE.Color(p.color);
     let heart: [number, number] = [0, 0];
@@ -102,45 +109,45 @@ export function buildPlants(place: Place, scale: number, rand: () => number, blo
       const loose = i % 7 === 0;
       if (loose) {
         const r = (p.from + (24 - p.from) * Math.sqrt(rand())) * scale, a = rand() * Math.PI * 2;
-        heart = [Math.sin(a) * r, Math.cos(a) * r];
+        heart = corner && rand() < 0.6 ? corner() : [Math.sin(a) * r, Math.cos(a) * r];
       }
       const spread = loose ? 0 : 0.25 + rand() * 1.5, b = rand() * Math.PI * 2, x = heart[0] + Math.sin(b) * spread, z = heart[1] + Math.cos(b) * spread;
       // They thin out towards the trampled middle.
-      if (!free(x, z, p.from) || rand() > (Math.hypot(x, z) / scale - p.from) / 4 + 0.12) continue;
+      if (!free(x, z, p.from) || (!place.town && rand() > (Math.hypot(x, z) / scale - p.from) / 4 + 0.12)) continue;
       const h = (p.height[0] + (p.height[1] - p.height[0]) * rand() ** 1.6) * (0.8 + spread * -0.15 + 0.3), w = h * (p.cell === 2 || p.cell === 0 ? 1.5 : 1) * (0.85 + rand() * 0.4);
       const tone = color.clone().multiplyScalar(0.75 + rand() * 0.5);
-      if (p.cell === FERN) {
+      if (p.cell === ARCHING) {
         const fronds = 6 + Math.floor(rand() * 4);
         for (let k = 0; k < fronds; k++) {
           const s = h * (0.75 + rand() * 0.5) * 1.3;
           turn.setFromAxisAngle(up, (k / fronds) * Math.PI * 2 + rand() * 0.6);
-          ferns.push({ matrix: new THREE.Matrix4().compose(at.set(x, heightAt(x, z, scale) - 0.02, z), turn, size.set(s, s * (0.7 + rand() * 0.6), s)), cell: p.cell, color: tone });
+          ferns.push({ matrix: new THREE.Matrix4().compose(at.set(x, land(x, z) - 0.02, z), turn, size.set(s, s * (0.7 + rand() * 0.6), s)), cell: p.cell, color: tone });
         }
         continue;
       }
       turn.setFromAxisAngle(up, rand() * Math.PI);
-      grown.push({ matrix: new THREE.Matrix4().compose(at.set(x, heightAt(x, z, scale) - 0.02, z), turn, size.set(w, h, w)), cell: p.cell, color: tone });
+      grown.push({ matrix: new THREE.Matrix4().compose(at.set(x, land(x, z) - 0.02, z), turn, size.set(w, h, w)), cell: p.cell, color: tone });
     }
   }
   if (grown.length) group.add(scatter(tuft(3, true), green, grown));
   if (ferns.length) group.add(scatter(frond(), green, ferns));
 
-  const lying = [], tint = ["#d9a441", "#b8692c", "#8a4a26", "#c9832f", "#6d4128", "#e0bb55"], tip = new THREE.Euler();
+  const lying = [], tint = LYING[kind], tip = new THREE.Euler();
   for (let i = 0; i < place.leaves * scale; i++) {
-    const r = (0.3 + 23 * Math.sqrt(rand())) * scale, a = rand() * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r, s = 0.07 + rand() * 0.075;
+    const r = (0.3 + 23 * Math.sqrt(rand())) * scale, a = rand() * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r, s = (0.07 + rand() * 0.075) * SMALL[kind];
     if (!free(x, z, 0)) continue;
     turn.setFromEuler(tip.set((rand() - 0.5) * 0.5, rand() * 6.3, (rand() - 0.5) * 0.5));
-    lying.push({ matrix: new THREE.Matrix4().compose(at.set(x, heightAt(x, z, scale) + 0.002, z), turn, size.setScalar(s)), cell: 4 + Math.floor(rand() * 3), color: new THREE.Color(tint[Math.floor(rand() * tint.length)]).multiplyScalar(1.3) });
+    lying.push({ matrix: new THREE.Matrix4().compose(at.set(x, land(x, z) + 0.002, z), turn, size.setScalar(s)), cell: 4 + Math.floor(rand() * 3), color: new THREE.Color(tint[Math.floor(rand() * tint.length)]).multiplyScalar(BRIGHT[kind]) });
   }
-  if (lying.length) group.add(scatter(tuft(1, false), leafy(blow, 0, shade, shadeSize), lying));
+  if (lying.length) group.add(scatter(tuft(1, false), leafy(kind, blow, 0, shade, shadeSize), lying));
   return group;
 }
 
-/** Leaves drifting down from the trees. */
-export function buildFalling(count: number, rand: () => number, blow: Blow) {
-  const tint = ["#e2b04a", "#c97a33", "#a85a2c", "#e6c766"];
-  const bits = Array.from({ length: count }, () => ({ x: (rand() - 0.5) * 24, y: rand() * 9, z: (rand() - 0.5) * 24, fall: 0.45 + rand() * 0.5, spin: 0.7 + rand() * 1.8, phase: rand() * 6.3, size: 0.07 + rand() * 0.06 }));
-  const mesh = scatter(tuft(1, false), leafy(blow, 0), bits.map(() => ({ matrix: new THREE.Matrix4(), cell: 4 + Math.floor(rand() * 3), color: new THREE.Color(tint[Math.floor(rand() * tint.length)]).multiplyScalar(1.4) })));
+/** Leaves or petals drifting down from the trees. */
+export function buildFalling({ falling: count, greenery }: Place, rand: () => number, blow: Blow) {
+  const tint = FALLING[greenery];
+  const bits = Array.from({ length: count }, () => ({ x: (rand() - 0.5) * 24, y: rand() * 9, z: (rand() - 0.5) * 24, fall: 0.45 + rand() * 0.5, spin: 0.7 + rand() * 1.8, phase: rand() * 6.3, size: (0.07 + rand() * 0.06) * SMALL[greenery] * 1.15 }));
+  const mesh = scatter(tuft(1, false), leafy(greenery, blow, 0), bits.map(() => ({ matrix: new THREE.Matrix4(), cell: 4 + Math.floor(rand() * 3), color: new THREE.Color(tint[Math.floor(rand() * tint.length)]).multiplyScalar(BRIGHT[greenery] * 1.08) })));
   mesh.receiveShadow = false;
   const m = new THREE.Matrix4(), at = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3();
   return {

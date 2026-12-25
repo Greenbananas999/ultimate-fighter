@@ -2,6 +2,7 @@
 import type { Warrior } from "../data/schemas";
 import { simulateDuel, type DuelResult } from "./duel";
 import type { DuelSliders } from "./sliders";
+import type { TownId } from "./town/plan";
 
 /** One finished run, sent with progress updates so the running screen can show real results. */
 export interface RunSample {
@@ -33,6 +34,8 @@ export function runBatch(
   runs: number,
   baseSeed: number,
   onProgress?: (done: number, sample: RunSample) => void,
+  /** The town they fight in, if any. */
+  where?: TownId,
 ): BatchSummary {
   const start = performance.now();
   const wins: [number, number] = [0, 0];
@@ -43,7 +46,7 @@ export function runBatch(
 
   for (let i = 0; i < runs; i++) {
     const seed = (baseSeed + i * 7919) >>> 0;
-    const r = simulateDuel(a, b, sliders, seed, false);
+    const r = simulateDuel(a, b, sliders, seed, false, where);
     results.push({ seed, winner: r.winner, duration: r.duration, killWeapon: r.killWeapon });
     totalDuration += r.duration;
     if (r.winner === null) draws++;
@@ -65,7 +68,7 @@ export function runBatch(
   const candidates = results.filter((r) => r.winner === overall && r.killWeapon === topWeapon);
   const pool = candidates.length ? candidates : results;
   const pick = pool.reduce((best, r) => (Math.abs(r.duration - avgDuration) < Math.abs(best.duration - avgDuration) ? r : best));
-  const representative = simulateDuel(a, b, sliders, pick.seed, true);
+  const representative = simulateDuel(a, b, sliders, pick.seed, true, where);
 
   return { runs, wins, draws, killsByWeapon: kills, avgDuration, durationBuckets, baseSeed, representative, ms: performance.now() - start };
 }

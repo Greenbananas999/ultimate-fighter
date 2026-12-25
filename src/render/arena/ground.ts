@@ -8,7 +8,7 @@ import { EYE, FAR } from "./sky";
 /** Where the real ground starts and finishes melting into the painted ground (metres from the middle). */
 const MELT = [17, 25.5];
 
-/** How high the ground is at a spot. Dead flat where they fight, gently uneven outside. */
+/** How high the ground is at a spot. Dead flat where they fight, gently uneven outside. (In towns it is flat throughout: pass `Infinity` as the scale.) */
 export function heightAt(x: number, z: number, scale: number): number {
   const r = Math.hypot(x, z) / scale, ease = (a: number, b: number) => {
     const t = Math.min(1, Math.max(0, (r - a) / (b - a)));
@@ -22,11 +22,11 @@ export function heightAt(x: number, z: number, scale: number): number {
 export function buildGround(place: Place, scale: number, shade: THREE.Texture, shadeSize: number, noiseMap: THREE.Texture): { mesh: THREE.Mesh; men: THREE.Vector4 } {
   const edge = place.wall ? place.wall * 1.02 : 34;
   const rings = [0, 1.5, 3, 5, 7, 9, 10.5, 12, 13.5, 15, 16.5, 18, 19.5, 21, 22.5, 24, 27, 30, 34, 40, 48, 61].filter((r) => r < edge).concat(edge).map((r) => r * scale);
-  const cols = 96, pos: number[] = [], turn: number[] = [], index: number[] = [];
+  const cols = 96, bumps = place.town ? Infinity : scale, pos: number[] = [], turn: number[] = [], index: number[] = [];
   rings.forEach((r, i) => {
     for (let c = 0; c <= cols; c++) {
       const a = (c / cols - 0.5) * Math.PI * 2, x = Math.sin(a) * r, z = -Math.cos(a) * r, k = i * (cols + 1) + c;
-      pos.push(x, heightAt(x, z, scale), z);
+      pos.push(x, heightAt(x, z, bumps), z);
       turn.push(c / cols);
       if (i && c < cols) index.push(k, k - cols - 1, k + 1, k + 1, k - cols - 1, k - cols);
     }
@@ -45,7 +45,7 @@ export function buildGround(place: Place, scale: number, shade: THREE.Texture, s
     Object.assign(s.uniforms, {
       outer: { value: picture(outer) }, outerN: { value: picture(`${outer}-n`) }, inner: { value: picture(inner) }, innerN: { value: picture(`${inner}-n`) },
       painted: { value: picture(`${place.id}-far`) }, noiseMap: { value: noiseMap }, shadeMap: { value: shade }, shadeSize: { value: shadeSize },
-      tile: { value: new THREE.Vector2(...place.tile) }, tintA: { value: new THREE.Vector3(...place.tint[0]) }, tintB: { value: new THREE.Vector3(...place.tint[1]) }, worn: { value: place.worn },
+      tile: { value: new THREE.Vector2(...place.tile) }, tintA: { value: new THREE.Vector3(...place.tint[0]) }, tintB: { value: new THREE.Vector3(...place.tint[1]) }, worn: { value: place.worn }, lane: { value: place.town ? 1 : 0 },
       melt: { value: new THREE.Vector2(MELT[0], MELT[1]).multiplyScalar(scale) }, eye: { value: EYE * scale }, men: { value: men }, sun: { value: new THREE.Vector2(...place.sun) },
     });
     s.vertexShader = s.vertexShader
@@ -54,7 +54,7 @@ export function buildGround(place: Place, scale: number, shade: THREE.Texture, s
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", /* glsl */ `#include <common>
         uniform sampler2D outer, outerN, inner, innerN, painted, noiseMap, shadeMap;
-        uniform vec2 tile, melt, sun; uniform vec4 men; uniform vec3 tintA, tintB; uniform float worn, shadeSize, eye;
+        uniform vec2 tile, melt, sun; uniform vec4 men; uniform vec3 tintA, tintB; uniform float worn, lane, shadeSize, eye;
         varying float vTurn; varying vec3 vSpot;
         vec3 lean;
         vec3 bumps(sampler2D pic, vec2 at) { vec3 n = texture2D(pic, at).xyz * 2.0 - 1.0; return vec3(n.x, n.z, n.y); }`)
@@ -62,7 +62,8 @@ export function buildGround(place: Place, scale: number, shade: THREE.Texture, s
         vec3 big = texture2D(noiseMap, vSpot.xz * 0.023).rgb, mid = texture2D(noiseMap, vSpot.xz * 0.11 + 0.4).rgb;
         float patchy = smoothstep(0.38, 0.62, big.g * 0.7 + mid.r * 0.3), far = length(vSpot.xz);
         float painting = smoothstep(melt.x, melt.y, far + (mid.r - 0.5) * 7.0);
-        float trampled = 1.0 - smoothstep(-2.4, 2.4, far + (big.r - 0.5) * 7.0 + (mid.b - 0.5) * 7.0 - worn);
+        // Worn in the middle. In a town it is the street that is worn, all the way along.
+        float trampled = 1.0 - smoothstep(-2.4, 2.4, mix(far + (big.r - 0.5) * 7.0 + (mid.b - 0.5) * 7.0 - worn, (abs(vSpot.z) + (mid.b - 0.5) * 2.4 - worn) * 5.0, lane));
         vec2 a = vSpot.xz / tile.x, b = vSpot.xz / tile.y + 0.21;
         // The outer picture is laid twice, the second time turned and at another size, in soft patches: hides the repeat.
         vec3 around = mix(texture2D(outer, a).rgb, texture2D(outer, vec2(-a.y, a.x) * 0.73 + 0.37).rgb, patchy) * tintA * (0.78 + 0.44 * big.b);

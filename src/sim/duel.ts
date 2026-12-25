@@ -11,6 +11,7 @@ import type { CoverAction } from "./cover/shots";
 import { gunMove, misfires, newGunner, type Gun, type Gunner } from "./duelGuns";
 import { between, makeRng, type Rng } from "./rng";
 import type { DuelSliders } from "./sliders";
+import type { TownId } from "./town/plan";
 
 export type Side = 0 | 1;
 
@@ -54,6 +55,8 @@ export interface DuelResult {
   frames: DuelFrame[];
   /** Gun duels only: the cover standing about. When it is there, every frame has `men`. */
   cover?: Piece[];
+  /** The town it was fought in, house to house. */
+  town?: TownId;
 }
 
 interface Fighter {
@@ -118,8 +121,9 @@ const canShoot = (f: Fighter) => f.gunner.guns.some((g) => g.loaded > 0) || [...
 /** Anyone with a gun in the fight, and room to run: then there is cover, and both men use it. */
 const usesCover = (a: Warrior, b: Warrior, s: DuelSliders) => s.distance >= B.DUEL_COVER.MIN_DISTANCE && [a, b].some((w) => w.weapons.some((x) => x.firearm));
 
-export const simulateDuel = (a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true): DuelResult =>
-  (usesCover(a, b, sliders) ? simulateCoverDuel : simulateOpenDuel)(a, b, sliders, seed, record);
+/** `where` = the town they are in, if they are in one: men with guns then fight from house to house. */
+export const simulateDuel = (a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true, where?: TownId): DuelResult =>
+  usesCover(a, b, sliders) ? simulateCoverDuel(a, b, sliders, seed, record, where) : simulateOpenDuel(a, b, sliders, seed, record);
 
 /** A duel on open ground, along a straight line: every fight without guns, and gun duels at close quarters. */
 export function simulateOpenDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true): DuelResult {

@@ -102,3 +102,50 @@ def save(rgb, path, q=82, alpha=None):
 def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def clear_sky(name, W, squeeze=0.0):
+    """The cloudless sky painted together with a place, enlarged; the sun's own disc is not in it."""
+    c, _ = load(WORK + name + "_sky.exr")
+    c = c[..., :3]
+    h, w = c.shape[:2]
+    c = cv2.GaussianBlur(np.concatenate([c[:, -16:], c, c[:, :16]], 1), (0, 0), 2.0)[:, 16:-16]
+    H = int(W * (E1 - E0) / 360)
+    return np.maximum(0, cv2.resize(np.concatenate([c[:, -1:], c, c[:, :1]], 1), (W + 2 * max(1, W // w), H), interpolation=cv2.INTER_CUBIC)[:, max(1, W // w) : max(1, W // w) + W])
+
+
+def shafts(far, m, el, bright=0.55, q=4):
+    """Shafts of light: smear the bright gaps away from the sun, which stands `el` degrees up. `m` = degrees from the sun."""
+    H, W = far.shape[:2]
+    h2, w2 = H // q, W // q
+    roll = int(round((0.5 - SUN_U) * w2))
+    src = cv2.resize((np.clip(far - bright, 0, 1) * np.exp(-m / 16)).astype(np.float32), (w2, h2), interpolation=cv2.INTER_AREA)
+    src = np.roll(src, roll, 1)
+    cx, cy = w2 / 2, (E1 - el) / (E1 - E0) * h2
+    acc = np.zeros_like(src)
+    X, Y = np.meshgrid(np.arange(w2, dtype=np.float32), np.arange(h2, dtype=np.float32))
+    for i in range(28):
+        s = 1 - i * 0.022
+        acc += cv2.remap(src, (cx + (X - cx) * s).astype(np.float32), (cy + (Y - cy) * s).astype(np.float32), cv2.INTER_LINEAR) * (1 - i / 28)
+    return cv2.resize(np.roll(acc, -roll, 1) / 14, (W, H))
+
+
+def near_ring(name, W, far, grade, q=85, start=0.65):
+    """Colour and save the near ring, and save a picture of near and far together to check by eye."""
+    H = far.shape[0]
+    c, z = load(WORK + name + "_near.exr")
+    al = np.clip(c[..., 3:], 0, 1)
+    n = shoulder(grade(c[..., :3] / np.maximum(al, 1e-4), z.reshape(*c.shape[:2], -1)[..., :1]), start)
+    save(n, OUT + name + "-near.webp", q, al)
+    top = int((E1 - 42) / (E1 - E0) * H)
+    v = far.copy()
+    k = min(c.shape[0], H - top)
+    v[top : top + k] = v[top : top + k] * (1 - al[:k]) + (n * al)[:k]
+    look(name, v, W)
+
+
+def look(name, v, W):
+    H = v.shape[0]
+    q = int(H * 0.42)
+    o = np.vstack([np.roll(v, -int(s * W), 1)[q:, : W // 2] for s in (0.62, 0.12)])
+    save(o, WORK + "look_" + name + ".jpg", 92)

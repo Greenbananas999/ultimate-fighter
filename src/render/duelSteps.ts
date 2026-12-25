@@ -78,6 +78,11 @@ export interface Track {
   yaw: Float64Array;
 }
 
+interface Spot {
+  x: number;
+  z: number;
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const smooth = (v: number) => { const u = clamp(v, 0, 1); return u * u * (3 - 2 * u); };
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -87,8 +92,8 @@ export class Steps {
   private dashes: Dash[] = [];
   private n: number;
 
-  /** `stance` tells how he carries himself at a moment, `blows` when he strikes or is struck at; after `last` he takes no more steps (he is going down). */
-  constructor(private track: Track, private stance: (time: number) => Stance, private blows: number[], last = Infinity) {
+  /** `stance` tells how he carries himself at a moment, `blows` when he strikes or is struck at; after `last` he takes no more steps (he is going down); `foothold` keeps his feet out of walls. */
+  constructor(private track: Track, private stance: (time: number) => Stance, private blows: number[], last = Infinity, private foothold = (_body: Spot, foot: Spot): Spot => foot) {
     this.n = track.x.length;
     this.findDashes();
     this.plan(Math.min(last, (this.n - 1) * STEP_DT));
@@ -159,7 +164,7 @@ export class Steps {
   }
 
   private plan(end: number) {
-    const now = [0, 1].map((i) => this.plants[i][0] = { ...this.home(i, 0), on: -Infinity, off: Infinity, dash: null, roll: 0 }) as [Plant, Plant];
+    const now = [0, 1].map((i) => this.plants[i][0] = { ...this.home(i, 0), ...this.foothold(this.at(0), this.home(i, 0)), on: -Infinity, off: Infinity, dash: null, roll: 0 }) as [Plant, Plant];
     const put = (i: number, p: Plant) => { this.plants[i].push(p); now[i] = p; };
     let busyTill = 0, dash = 0, blow = 0;
     for (let t = 0; t < end; t += STEP_DT) {
@@ -198,7 +203,7 @@ export class Steps {
             now[i].roll = 0.15; // (picked up flat and thrown forwards)
           }
           const p = this.landing(i, now[i], land, LUNGE_EARLY, now[1 - i], true);
-          put(i, { ...p, x: p.x + lunge.x * LUNGE_REACH, z: p.z + lunge.z * LUNGE_REACH });
+          put(i, { ...p, ...this.foothold(this.at(land), { x: p.x + lunge.x * LUNGE_REACH, z: p.z + lunge.z * LUNGE_REACH }) });
           busyTill = land + 0.02;
           continue;
         }
@@ -260,7 +265,7 @@ export class Steps {
       x = at.x + (dx / d) * most;
       z = at.z + (dz / d) * most;
     }
-    return { x, z, yaw: from.yaw + wrap(h.yaw - from.yaw), on, off: Infinity, dash: null, roll: 0 };
+    return { ...this.foothold(at, { x, z }), yaw: from.yaw + wrap(h.yaw - from.yaw), on, off: Infinity, dash: null, roll: 0 };
   }
 
   /** The footfalls of a run, worked out from the count of strides. */
@@ -287,7 +292,7 @@ export class Steps {
         const on = this.when(d, p);
         if (on >= d.to - 0.02 || on === Infinity) break;
         const f = this.dashFoot(d, i, on, 0), off = this.when(d, p + ground);
-        const plant: Plant = { x: f.x, z: f.z, yaw: from.yaw + wrap(f.yaw - from.yaw), on, off, dash: d, roll: runFoot(RUN_GROUND, 3).toe };
+        const plant: Plant = { ...this.foothold(this.at(on), f), yaw: from.yaw + wrap(f.yaw - from.yaw), on, off, dash: d, roll: runFoot(RUN_GROUND, 3).toe };
         put(i, plant);
         from = plant;
       }

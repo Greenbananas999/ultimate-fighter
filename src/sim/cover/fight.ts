@@ -3,10 +3,13 @@
  */
 import type { Warrior } from "../../data/schemas";
 import * as B from "../balance";
-import { DUEL_COVER as C } from "../balance";
+import { DUEL_COVER as C, DUEL_TOWN as T } from "../balance";
 import { between, makeRng } from "../rng";
 import type { DuelSliders } from "../sliders";
-import { behind, gap, layCover, showing, walk, type Piece, type Pose } from "./ground";
+import { layTown } from "../town/lay";
+import { townGround } from "../town/ground";
+import type { TownId } from "../town/plan";
+import { gap, layCover, openGround, type Piece, type Pose } from "./ground";
 import { armed, creeping, makeMan, ready, type Arm, type Man } from "./man";
 import { choose, think } from "./mind";
 import { saving, shoot, strike, take, type CoverEvent, type Fight } from "./shots";
@@ -15,7 +18,7 @@ import { saving, shoot, strike, take, type CoverEvent, type Fight } from "./shot
 export interface ManNow { x: number; z: number; pose: Pose; behind: number; look: [number, number]; creep?: true }
 export interface CoverFrame { t: number; pos: [number, number]; hp: [number, number]; stamina: [number, number]; men: [ManNow, ManNow] }
 /** The same shape as any other duel's result (see duel.ts), with the cover and the men's places added. */
-export interface CoverDuel { seed: number; winner: 0 | 1 | null; duration: number; killWeapon: string | null; hpLeft: [number, number]; cover: Piece[]; events: CoverEvent[]; frames: CoverFrame[] }
+export interface CoverDuel { seed: number; winner: 0 | 1 | null; duration: number; killWeapon: string | null; hpLeft: [number, number]; cover: Piece[]; town?: TownId; events: CoverEvent[]; frames: CoverFrame[] }
 /** Pictures are kept every quarter of a second, as in other duels. */
 const KEEP_EVERY = B.TICK_SECONDS / C.TICK;
 
@@ -36,18 +39,25 @@ function setPose(f: Fight, m: Man, pose: Pose) {
 
 /** Saving his shot, he waits while the man is hiding, or running about too far off. */
 const saveIt = (f: Fight, me: Man, foe: Man, d: number, arm: Arm) =>
-  saving(me, foe, arm) && d > B.GUN_HOLD_FIRE * (2 - me.w.stats.training / 100) && (foe.pose === "run" || (f.t < C.RESTLESS[0] && showing(me, foe, f.pieces).share < C.GOOD_MARK));
+  saving(me, foe, arm) && d > B.GUN_HOLD_FIRE * (2 - me.w.stats.training / 100) && (foe.pose === "run" || (f.t < C.RESTLESS[0] && f.ground.showing(me, foe).share < C.GOOD_MARK));
 
 /** What he can see and hear this instant. */
 function look(f: Fight, me: Man, foe: Man) {
-  const before = me.sees, blind = me.pose === "down" && me.behind !== null && showing(me, foe, f.pieces).share < 0.5;
-  me.sees = !blind && me.rising <= 0 && showing(me, foe, f.pieces).share > 0;
+  const before = me.sees, blind = me.pose === "down" && me.behind !== null && f.ground.showing(me, foe).share < 0.5;
+  me.sees = !blind && me.rising <= 0 && f.ground.showing(me, foe).share > 0;
   if (me.sees) {
+    me.saw = f.t;
     // He pops up and the other man isn't where he was: it takes a moment to find him.
     if (!before && gap(me.known, foe) > 1.5) me.aim = Math.max(me.aim, 0) + between(f.rng, ...C.FIND_AGAIN);
-    me.known = { x: foe.x, z: foe.z, t: f.t };
+    const { x, z } = f.ground.at(foe);
+    me.known = { x, z, t: f.t };
   } else if (foe.pose === "run" && gap(me, foe) < C.HEARS) me.known = { x: foe.x, z: foe.z, t: f.t };
-  me.hisCover = f.pieces.find((p) => gap(p, me.known) < p.r + 0.9) ?? me.hisCover;
+  else if (f.ground.town && f.t - me.known.t > T.LISTEN) {
+    // Lost him among the houses. A boot on a floorboard, a bolt drawn back: he has a rough idea, better the nearer it is.
+    const rough = gap(me, foe) * T.ROUGHLY, x = foe.x + (f.rng() - 0.5) * 2 * rough, z = foe.z + (f.rng() - 0.5) * 2 * rough;
+    me.known = { x, z, t: f.t };
+  }
+  me.hisCover = f.ground.pieces.find((p) => Math.abs(p.x - me.known.x) < p.r + 0.9 && gap(p, me.known) < p.r + 0.9) ?? me.hisCover;
 }
 
 /** Hand to hand: spearmen and bayonets try to keep him off, swordsmen try to get inside. Same numbers as a sword duel. */
@@ -56,8 +66,8 @@ function footwork(f: Fight, me: Man, foe: Man, step: number) {
   const d = gap(me, foe), want = close(me)?.range === "mid" ? B.PREFERRED_MID_DISTANCE : B.PREFERRED_SHORT_DISTANCE;
   if (d > want + 0.1) {
     const past = d > B.SHORT_RANGE_MAX && want < B.SHORT_RANGE_MAX && foe.w.weapons.some((w) => w.range === "mid");
-    walk(me, foe, Math.min(d - want, step * (past ? B.PUSH_PAST_SPEAR_SPEED : 1)), f.pieces);
-  } else if (d < want - 0.4 && d > B.SHORT_RANGE_MAX) walk(me, { x: me.x * 2 - foe.x, z: me.z * 2 - foe.z }, step * B.RETREAT_SPEED_FACTOR, f.pieces);
+    f.ground.walk(me, foe, Math.min(d - want, step * (past ? B.PUSH_PAST_SPEAR_SPEED : 1)));
+  } else if (d < want - 0.4 && d > B.SHORT_RANGE_MAX) f.ground.giveGround(me, { x: me.x * 2 - foe.x, z: me.z * 2 - foe.z }, step * B.RETREAT_SPEED_FACTOR);
 }
 
 function act(f: Fight, me: Man, foe: Man) {
@@ -71,7 +81,7 @@ function act(f: Fight, me: Man, foe: Man) {
   look(f, me, foe);
 
   // ── Face to face: a loaded pistol, then cold steel.
-  if (d <= B.MID_RANGE_MAX && (me.sees || foe.sees)) {
+  if (d <= B.MID_RANGE_MAX && (me.sees || foe.sees) && f.ground.clear(me, foe)) {
     const point = me.arms.find((a) => a.loaded > 0 && a.spec && (a.spec.pistol || d > B.SHORT_RANGE_MAX));
     me.behind = null;
     if (me.task.do !== "charge") me.task = { do: "charge", allIn: true };
@@ -89,22 +99,22 @@ function act(f: Fight, me: Man, foe: Man) {
   if (me.task.do === "shoot" && me.behind && me.pin > C.PIN_STOPS && armed(foe)) me.task = { do: "hide", until: f.t + 0.5 };
   if (me.task.do === "load" && !armed(foe) && f.t - me.known.t < 1 && gap(me, me.known) < B.GUN_RELOAD_ROOM) me.task = { do: "charge", allIn: true };
   // Caught loading by a man with a gun who has come round the side: go for him, or run.
-  if (me.task.do === "load" && me.task.left > 1 && armed(foe) && me.sees && d < C.STOP_AND_SHOOT && showing(foe, me, f.pieces).share > 0.5) {
-    const close = d < 4 + me.bold * 6, to = choose(me, f.pieces, "hide", f.rng);
+  if (me.task.do === "load" && me.task.left > 1 && armed(foe) && me.sees && d < C.STOP_AND_SHOOT && f.ground.showing(foe, me).share > 0.5) {
+    const close = d < 4 + me.bold * 6, to = choose(me, f.ground, "hide", f.rng);
     me.behind = null;
     foe.emptyUntil = f.t + me.task.arm.spec!.reload; // the other man sees that he never finished
     me.task = close || !to ? { do: "charge", allIn: true } : { do: "dash", to };
-    f.log({ t: f.t, actor: me.i, action: me.task.do === "dash" ? "dash" : "charge", piece: to && !close ? f.pieces.indexOf(to) : undefined, ...(me.w.sneaks && me.task.do === "dash" ? { creep: true as const } : {}) });
+    f.log({ t: f.t, actor: me.i, action: me.task.do === "dash" ? "dash" : "charge", piece: to && !close ? f.ground.pieces.indexOf(to) : undefined, ...(me.w.sneaks && me.task.do === "dash" ? { creep: true as const } : {}) });
   }
   // Flanked: he can see the man who has got round him, or has just been shot at from the side.
-  if (me.behind && (me.task.do === "hide" || me.task.do === "load") && me.pin < C.PIN_STOPS && me.sees && showing(foe, me, f.pieces).share > 0.5 && ready(me, d)) me.task = { do: "shoot", shots: 2, until: f.t + 3 };
+  if (me.behind && (me.task.do === "hide" || me.task.do === "load") && me.pin < C.PIN_STOPS && me.sees && f.ground.showing(foe, me).share > 0.5 && ready(me, d)) me.task = { do: "shoot", shots: 2, until: f.t + 3 };
   if (me.task.do === "think") {
-    const next = think(me, foe, f.pieces, f.t, f.rng);
+    const next = think(me, foe, f.ground, f.t, f.rng);
     if (next.do === "dash" || next.do === "charge" || next.do === "rush") {
       if (me.behind) me.left.push(me.behind);
       me.behind = null;
       me.aim = -1;
-      f.log({ t: f.t, actor: me.i, action: next.do, piece: next.do === "dash" ? f.pieces.indexOf(next.to) : undefined, ...(me.w.sneaks && next.do !== "charge" ? { creep: true as const } : {}) });
+      f.log({ t: f.t, actor: me.i, action: next.do, piece: next.do === "dash" ? f.ground.pieces.indexOf(next.to) : undefined, ...(me.w.sneaks && next.do !== "charge" ? { creep: true as const } : {}) });
     }
     if (next.do === "load") {
       me.aim = -1;
@@ -115,23 +125,23 @@ function act(f: Fight, me: Man, foe: Man) {
   }
 
   // Behind cover he keeps shuffling round so that it stays between him and where he thinks the enemy is.
-  if (me.behind) walk(me, behind(me.behind, me.known), C.SHUFFLE * (me.task.do === "load" ? C.SHUFFLE_LOADING : 1) * dt, f.pieces);
+  if (me.behind) f.ground.walk(me, f.ground.behind(me.behind, me.known), C.SHUFFLE * (me.task.do === "load" ? C.SHUFFLE_LOADING : 1) * dt);
 
   const task = me.task;
   switch (task.do) {
     case "dash": {
       me.pose = "run";
-      if (!walk(me, behind(task.to, me.known), speed * C.DASH * dt, f.pieces)) return;
+      if (!f.ground.walk(me, f.ground.behind(task.to, me.known), speed * C.DASH * dt)) return;
       me.behind = task.to;
       me.since = me.arrived = f.t;
-      f.log({ t: f.t, actor: me.i, action: "arrive", piece: f.pieces.indexOf(task.to) });
+      f.log({ t: f.t, actor: me.i, action: "arrive", piece: f.ground.pieces.indexOf(task.to) });
       setPose(f, me, "down");
       me.task = { do: "think" };
       return;
     }
     case "rush":
       me.pose = "run";
-      if (!(me.sees && d < C.STOP_AND_SHOOT && showing(me, foe, f.pieces).share > 0.6) && !walk(me, task.to, speed * C.DASH * dt, f.pieces)) return;
+      if (!(me.sees && d < C.STOP_AND_SHOOT && f.ground.showing(me, foe).share > 0.6) && !f.ground.walk(me, task.to, speed * C.DASH * dt)) return;
       if (me.sees) {
         me.aim = aimTime(me, f) * 0.4;
         me.task = { do: "shoot", shots: 3, until: f.t + 4 };
@@ -145,9 +155,10 @@ function act(f: Fight, me: Man, foe: Man) {
         shoot(f, me, foe, arm);
         return;
       }
-      if (walk(me, me.sees ? foe : me.known, speed * C.DASH * dt, f.pieces) && !me.sees) me.known = { x: foe.x, z: foe.z, t: f.t }; // he got there and has to look about
+      if (f.ground.walk(me, me.sees ? foe : me.known, speed * C.DASH * dt) && !me.sees) me.known = { x: foe.x, z: foe.z, t: f.t }; // he got there and has to look about
       // Think again if there is something to shoot, or the other man has loaded.
       if (!arm && !me.arms.some((a) => a.loaded > 0)) return;
+      if (f.ground.town && !me.sees) return; // on through the houses until he finds him
       if (!task.allIn && f.t >= me.emptyUntil && d > C.SURE_SHOT * 1.5) me.task = { do: "think" };
       return;
     }
@@ -173,7 +184,7 @@ function act(f: Fight, me: Man, foe: Man) {
       if (!arm || f.t > task.until) return void (me.task = { do: "think" });
       if (!me.sees) {
         // Nothing to see, but he knows where the man went: keep his head down.
-        if (arm.spec && arm.loaded > C.PLENTY && me.rising <= 0 && me.cooldown === 0 && f.t - me.known.t < C.KEEP_HIM_DOWN_FOR && f.rng() < C.KEEP_HIM_DOWN * dt) shoot(f, me, foe, arm);
+        if (arm.spec && arm.loaded > C.PLENTY && me.rising <= 0 && me.cooldown === 0 && f.t - me.known.t < C.KEEP_HIM_DOWN_FOR && f.ground.views(me, me.known) && f.rng() < C.KEEP_HIM_DOWN * dt) shoot(f, me, foe, arm);
         return;
       }
       take(f, me, arm.weapon);
@@ -188,9 +199,10 @@ function act(f: Fight, me: Man, foe: Man) {
   }
 }
 
-export function simulateCoverDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true, tweak?: (men: [Man, Man]) => void): CoverDuel {
+export function simulateCoverDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true, where?: TownId, tweak?: (men: [Man, Man]) => void): CoverDuel {
   const rng = makeRng(seed), half = sliders.distance / 2, events: CoverEvent[] = [], frames: CoverFrame[] = [];
-  const f: Fight = { t: 0, rng, sliders, pieces: layCover(sliders.distance, rng), log: (e) => void (record && events.push(e)), winner: null, killWeapon: null };
+  const ground = where ? townGround(layTown(where, seed)) : openGround(layCover(sliders.distance, rng));
+  const f: Fight = { t: 0, rng, sliders, ground, log: (e) => void (record && events.push(e)), winner: null, killWeapon: null };
   const men: [Man, Man] = [makeMan(0, a, -half, half, sliders, rng), makeMan(1, b, half, -half, sliders, rng)];
   tweak?.(men);
   for (let tick = 0; f.t < B.MAX_FIGHT_SECONDS && f.winner === null; tick++) {
@@ -204,10 +216,10 @@ export function simulateCoverDuel(a: Warrior, b: Warrior, sliders: DuelSliders, 
       men[i].dz = men[i].z - z;
     }
     if (record && (tick % KEEP_EVERY === 0 || f.winner !== null)) {
-      const now = (m: Man): ManNow => ({ x: m.x, z: m.z, pose: m.pose, behind: m.behind ? f.pieces.indexOf(m.behind) : -1, look: [m.known.x, m.known.z], ...(creeping(m) ? { creep: true as const } : {}) });
+      const now = (m: Man): ManNow => ({ x: m.x, z: m.z, pose: m.pose, behind: m.behind ? f.ground.pieces.indexOf(m.behind) : -1, look: [m.known.x, m.known.z], ...(creeping(m) ? { creep: true as const } : {}) });
       const [p, q] = men;
       frames.push({ t: f.t, pos: [p.x, q.x], hp: [p.hp, q.hp], stamina: [Math.round(p.stamina), Math.round(q.stamina)], men: [now(p), now(q)] });
     }
   }
-  return { seed, winner: f.winner, duration: f.t, killWeapon: f.killWeapon, hpLeft: [men[0].hp, men[1].hp], cover: f.pieces, events, frames };
+  return { seed, winner: f.winner, duration: f.t, killWeapon: f.killWeapon, hpLeft: [men[0].hp, men[1].hp], cover: ground.pieces, town: where, events, frames };
 }

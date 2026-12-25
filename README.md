@@ -171,14 +171,16 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Fighters are jointed figures (hips, spine, head, two-part arms and legs) instead of capsules. Each warrior gets his own look worked out from the data he already has: colours, armour weight, helmet (Corinthian crest, kabuto, great helm, fur cap, jaguar hood…), shield, cape, beard and weapon models. A warrior file can override any of it with an optional `look` block; new warriors work with no extra effort (`src/render/duelLook.ts`).
 - They fight like people: circling, stepping in to strike and back out of reach, feet that plant and step, lunges, overhead cuts, thrusts, shield bashes, bow draws and javelin throws. The defender parries, blocks with his shield, ducks, sidesteps or leans away on a miss, and staggers on a hit. Tired fighters breathe hard and drop their guard; wounded ones hunch.
 - Temperament shows: drilled fighters salute and stand composed, wild ones roar and swing big, agile ones bounce on their toes. Each has a pre-fight flourish and a victory pose.
-- The kill: slow motion, the loser staggers, sinks to his knees and falls; the camera holds on the winner over the body.
+- The kill: slow motion, the loser staggers, sinks to his knees and falls. Time slows only for the blow itself, the camera stays until the body is down, and then turns to the winner.
 - Director camera: a hero shot and name card for each fighter, over-the-shoulder shots while they close, a low circling two-shot for the fighting, push-ins on heavy hits. Drag the view to take the camera yourself; DIRECTOR hands it back. SLOW-MO can be switched off.
+- Slow motion is planned ahead (`src/render/duelEdit.ts`, with its knobs at the top): always the killing blow, then critical hits, then a plain hit here and there, at least three to five seconds apart. It eases in before the blow and out again after it.
+- In a long fight the camera takes a new angle during a breather, about every ten seconds. Far apart, it uses a longer lens over the shoulder so the enemy is more than a dot. A man who breaks cover is picked up just before he runs.
 - A duelling ground of standing stones with torches, embers, long shadows and one of four moods (dusk, moonlight, misty dawn, storm light) picked from the fight's seed.
 - Footwork: every step is planned before the replay starts (`src/render/duelSteps.ts`). A foot on the ground stays exactly where it is, the next one lands where the body is about to be, the hips move over the leg that carries him, and a lunge is one big step that lands with the blow. Going in fast they run with proper strides. The knobs are at the top of that file.
 - Exchanges and breathers: the fighters trade two to four blows, break apart, prowl round each other, sometimes feint to test the other man, then close again. To make room for that the replay runs about 40% longer than the fight's own clock (the on-screen clock slows during a breather); the blows, their order and their results are untouched. The pacing knobs are at the top of `src/render/duelTempo.ts`.
-- Active defence: a shield is punched out to meet a thrust and sweeps it aside, or thrown up overhead to catch a cut; blades parry high or beat a thrust wide. A stopped blow bounces off, the attacker is shoved back, and the moment gets a touch of slow motion.
+- Active defence: a shield is punched out to meet a thrust and sweeps it aside, or thrown up overhead to catch a cut; blades parry high or beat a thrust wide. A stopped blow bounces off, the attacker is shoved back, and the fight carries on at full speed.
 - Solid objects: weapons no longer pass through shields, blades or bodies. Before the replay starts each blow is rehearsed, so the fighters stand at the right distance for that weapon (a spear strikes from spear distance, a short sword from close in). As the blow lands the weapon is steered so its point arrives exactly on the shield, the parrying blade or the body, the sparks and blood come from that spot, and a blow that lands bites and is pulled back instead of swinging through. A collision check then keeps any weapon from poking through the other man's shield or body (`src/render/duelContact.ts`). A blow that hits a shield-bearer is one that got past his shield, so the shield is caught wide. Javelins and arrows that are blocked stop on the shield.
-- The director never changes shot more often than about once a second, and during the fighting the camera lets the pair circle in front of it instead of swinging round with every step.
+- The director holds every shot for at least two seconds (only a man shot down from far off cuts in sooner), and during the fighting the camera lets the pair circle in front of it instead of swinging round with every step.
 - Still replay-only: who hits, for how much and who wins come straight from the sim (`src/render/duel*.ts`).
 
 **Guns in 1v1 duels**
@@ -238,17 +240,32 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ![The twelve new fighters](docs/duel-fighters-new.jpg)
 
-- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the four places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
+- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the fourteen places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
 - Replay-only: who wins and why has not changed. The first replay takes a few seconds to dress the fighters.
 
-**Four places to fight a duel**
+**Fourteen places to fight a duel**
 
-![The four duelling grounds](docs/duel-places.jpg)
+![The fourteen duelling grounds](docs/duel-places.jpg)
 
 - Duels now happen in real surroundings instead of on a bare field: **sea cliffs at sunset** with an old stone circle, a **mountain lake by moonlight** among pine trees, **misty autumn woods** with leaves coming down, and a **snowy pass** below a ruined castle. The light, camera and staging are as before.
-- The ground is made from photographs of real grass, leaves, earth and snow, worn down in the middle. Boulders, standing stones, ruined walls, fallen trunks, grass that moves in the wind, banners, and iron torches with living flames stand around it. Armour reflects the place it is in.
-- The fight's seed picks the place, so the same replay always looks the same. Fights that start far apart get a bigger clearing. It is scenery only: it never changes who wins.
-- The places are described in `src/render/arena/places.ts`; where the pictures come from is in `src/render/arena/CREDITS.md`, and how to draw another place is in `scripts/arena/README.md`.
+- Six more places came later: a **golden savanna** under a snow-capped mountain, **desert ruins** half buried in sand, a **cherry blossom garden** with a red gate, pagoda and falling petals, a **rain forest** with a stepped temple, a **northern fjord** under the northern lights, and a **Roman arena** with a full crowd.
+- Four towns came last, and those are more than scenery (see below): a **medieval village** after the rain, a **farming hamlet** in high summer, a **WWII town** in ruins with smoke over it, and a **dusty Iraqi town** with palms and a mosque.
+- The ground is made from photographs of real grass, leaves, sand, earth and snow, worn down in the middle. Boulders, standing stones, ruined walls, fallen trunks, grass that moves in the wind, banners, and iron torches with living flames stand around it. Armour reflects the place it is in.
+- **Pick a map** under TERRAIN in the battle conditions, or leave it on "Random map". A map you pick also sets the ground: the autumn woods and the rain forest count as forest (it blocks shots and slows everyone), the snowy pass as hills, the rest as open field. A random map always counts as open field, unless you choose forest, hills or mud for it.
+- **Left alone, the place is random.** The fourteen places are shuffled like a pack of cards and dealt one per duel, so you see all of them before any comes back, and never the same one twice in a row. "Watch the fight again" keeps the place that fight was in. The browser remembers where the pack was, so it carries on next time. (`http://localhost:5173/?place=ww2` starts with a map already picked.)
+- Fights that start far apart get a bigger clearing. Apart from gunfights in the four towns, a random place is scenery only and never changes who wins.
+- The places are described in `src/render/arena/places.ts`, and the shuffle is in `src/ui/duel/rotation.ts`; where the pictures come from is in `src/render/arena/CREDITS.md`, and how to draw another place is in `scripts/arena/README.md`.
+
+**House to house**
+
+![Gunmen fighting from windows, doorways and street corners in the four towns](docs/duel-towns.jpg)
+
+- In the four towns, men with guns fight through the houses. Every wall, door, window, shell hole and yard wall is real for the fight as well as for the eye: what you can see through, he can shoot through, and nothing else. The street is laid out afresh in one of eight ways per town.
+- They shoot from inside through windows and doorways, round the corners of houses, over yard walls and from behind carts, rubble, barrels and concrete barriers, and run from house to house by the doors. Out of sight they lose track of each other, listen for footsteps, and go looking. Swordsmen use the houses to get close.
+- Stone, brick and mud walls stop everything; a modern rifle can shoot through the thin walls of the medieval village and the wooden barns.
+- All the simulated duels are then fought in that town too, so the odds belong to the place. Two 1944 riflemen fight for 17 to 29 seconds on average, depending on the town. Men without guns, and duels that start closer than 9 metres, fight on an open square between the houses, with the same results as anywhere else.
+- The camera shots of a town fight are planned before it starts (`src/render/town/shots.ts`), so walls don't get in the way: behind a man in his room, outside his window, or down the street he runs along.
+- The rules are in `src/sim/town/` (numbers under `DUEL_TOWN` in `src/sim/balance.ts`), the houses are built in `src/render/town/`. `npx tsx scripts/coverduel.ts <id> <id> [runs] --town=ww2` fights a pair in a town without pictures.
 
 **Another twelve armies (32 in all)**
 - Ramesses II, Pyrrhus, Han Xin, William Wallace, Timur, Joan of Arc, Pachacuti (Inca), Cuitláhuac (Aztecs), Suleiman, Takeda Shingen, Frederick the Great and Wellington, each with a researched general.

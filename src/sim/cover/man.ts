@@ -37,6 +37,8 @@ export interface Man extends Body {
   /** Where he last saw or heard the enemy, and when. This is all he has to go on. */
   known: Spot & { t: number };
   sees: boolean;
+  /** When he last had the enemy in sight. */
+  saw: number;
   /** How he moved in the last moment. */
   dx: number;
   dz: number;
@@ -78,7 +80,7 @@ export function makeMan(i: 0 | 1, w: Warrior, x: number, foe: number, s: DuelSli
     arms: w.weapons.filter((k) => k.range === "long").map((k) => (k.firearm
       ? { weapon: k, spec: k.firearm, loaded: k.firearm.shots, reloads: k.firearm.reloads, reach: k.firearm.reach }
       : { weapon: k, spec: null, loaded: B.LONG_RANGE_AMMO, reloads: 0, reach: B.LONG_RANGE_MAX })),
-    holding: null, task: { do: "think" }, known: { x: foe, z: 0, t: 0 }, sees: true, dx: 0, dz: 0, emptyUntil: -1, pin: 0, wounds: {},
+    holding: null, task: { do: "think" }, known: { x: foe, z: 0, t: 0 }, sees: true, saw: 0, dx: 0, dz: 0, emptyUntil: -1, pin: 0, wounds: {},
     usesCover: true, bold: boldness(w, s, rng), since: 0, arrived: 0, left: [], hisCover: null, askAgain: 0, decided: false,
   };
 }
