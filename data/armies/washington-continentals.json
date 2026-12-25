@@ -3,6 +3,8 @@
   "name": "George Washington's Continental Army",
   "general": "george-washington",
   "era": "1778 (Battle of Monmouth, Revolutionary War)",
+  "continent": "north-america",
+  "year": 1778,
   "regiments": [
     {
       "type": "line",

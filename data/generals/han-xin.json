@@ -1,0 +1,28 @@
+{
+  "id": "han-xin",
+  "name": "Han Xin",
+  "leadership": 90,
+  "tactics": 97,
+  "style": {
+    "character": "Patient, proud and always one trick ahead. He would rather look foolish in the morning than lose by evening.",
+    "tactics": [
+      "Puts his men with a river behind them so they have to fight (Jingxing).",
+      "Pretends to be beaten to pull the enemy out of a strong camp (Jingxing).",
+      "Sends a hidden force of riders to take what the enemy leaves behind (Jingxing).",
+      "Threatens to cross in one place and crosses in another (Anyi, against Wei).",
+      "Uses spies to learn the enemy's plan before making his own (Jingxing)."
+    ],
+    "signature": "envelop",
+    "musings": [
+      "Let them laugh at where I stand.",
+      "Put men where they must fight, and they fight.",
+      "Drop a few banners. Make it look real.",
+      "Who guards his camp?",
+      "Give me more men. The more the better."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Jingxing",
+      "https://en.wikipedia.org/wiki/Han_Xin"
+    ]
+  }
+}

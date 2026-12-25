@@ -2,6 +2,7 @@
   "id": "us-rifle-1944",
   "name": "US Rifle Company",
   "nation": "United States",
+  "branch": "Infantry",
   "era": "Normandy, 1944",
   "blurb": "Big 12-man squads where almost everyone has a semi-automatic M1 rifle, with one BAR for automatic fire.",
   "captain": {

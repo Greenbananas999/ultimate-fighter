@@ -2,6 +2,7 @@
   "id": "german-grenadier-battalion-1944",
   "name": "German Grenadier Battalion",
   "nation": "Germany",
+  "branch": "Grenadiers",
   "era": "Normandy, 1944",
   "blurb": "Fewer men but far more machine guns, with big 12 cm mortars behind them. Thin on artillery shells.",
   "commander": {

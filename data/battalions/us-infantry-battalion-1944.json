@@ -2,6 +2,7 @@
   "id": "us-infantry-battalion-1944",
   "name": "US Infantry Battalion",
   "nation": "United States",
+  "branch": "Infantry",
   "era": "Normandy, 1944",
   "blurb": "Three big rifle companies with heavy machine guns, 81 mm mortars and a platoon of five Shermans behind them, and plenty of howitzers on the radio.",
   "commander": {

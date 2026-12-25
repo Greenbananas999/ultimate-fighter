@@ -119,6 +119,8 @@ export function renderResults(
   a: Warrior,
   b: Warrior,
   go: { rematch: () => void; settings: () => void; newMatch: () => void; menu: () => void; watch: () => void },
+  /** Why the 3D fight could not be shown, if it couldn't. */
+  problem?: string,
 ) {
   const names: [string, string] = [a.name, b.name];
   const winner = s.wins[0] === s.wins[1] ? null : s.wins[0] > s.wins[1] ? 0 : 1;
@@ -131,10 +133,11 @@ export function renderResults(
     x.addEventListener("click", fn);
     return x;
   };
-  const watch = btn("▶ WATCH THE FIGHT IN 3D", go.watch, "back watch");
+  const watch = btn("▶ WATCH THE FIGHT AGAIN", go.watch, "back watch");
 
   root.replaceChildren(
-    el("header", { class: "title" }, el("h1", {}, "VERDICT"), el("p", {}, `// ${s.runs.toLocaleString()} SIMULATIONS COMPLETE · ${s.ms.toFixed(0)} MS COMPUTE`)),
+    el("header", { class: "title" }, el("h1", {}, "FINAL STATS"), el("p", {}, `// ${s.runs.toLocaleString()} SIMULATIONS COMPLETE · ${s.ms.toFixed(0)} MS COMPUTE`)),
+    problem ? el("p", { class: "hint" }, problem) : "",
     el(
       "section",
       { class: "verdict" },

@@ -1,0 +1,28 @@
+{
+  "id": "timur",
+  "name": "Timur",
+  "leadership": 95,
+  "tactics": 95,
+  "style": {
+    "character": "Cold, exact and tireless in spite of a lame leg. He plans campaigns like chess and shows no mercy at the end of them.",
+    "tactics": [
+      "Marches round behind the enemy and takes over his camp and wells (Ankara).",
+      "Cuts off the enemy's water before the battle (Ankara, by turning a stream).",
+      "Wears attacks down with volleys from horse archers (Ankara).",
+      "Persuades the enemy's allies to change sides in mid-battle (Ankara).",
+      "Surrounds a beaten army so its leader can't get away (Ankara)."
+    ],
+    "signature": "feint",
+    "musings": [
+      "Where does he drink?",
+      "The battle was won last week, on the march.",
+      "Half of his men would rather be mine.",
+      "Let him attack uphill, thirsty.",
+      "Chess is slower than this."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Ankara",
+      "https://en.wikipedia.org/wiki/Timurid_Empire"
+    ]
+  }
+}

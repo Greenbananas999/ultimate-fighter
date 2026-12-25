@@ -1,0 +1,28 @@
+{
+  "id": "william-wallace",
+  "name": "William Wallace",
+  "leadership": 87,
+  "tactics": 78,
+  "style": {
+    "character": "Fierce and stubborn, with a raider's patience. He refuses to talk and waits for the enemy to make the mistake.",
+    "tactics": [
+      "Lets part of the enemy cross a narrow bridge, then attacks before the rest can follow (Stirling Bridge).",
+      "Rushes down from high ground at the right moment (Stirling Bridge).",
+      "Seizes the way back so the enemy is trapped (Stirling Bridge).",
+      "Forms rings of long spears against cavalry (Falkirk).",
+      "Raids from the forest and disappears again (Ettrick Forest)."
+    ],
+    "signature": "defend",
+    "musings": [
+      "How many can cross at once? Two?",
+      "Not yet. Let more of them over.",
+      "We didn't come here to talk.",
+      "Spears low. Horses won't touch it.",
+      "Mind their bowmen."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Stirling_Bridge",
+      "https://en.wikipedia.org/wiki/William_Wallace"
+    ]
+  }
+}

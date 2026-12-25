@@ -1,0 +1,28 @@
+{
+  "id": "joan-of-arc",
+  "name": "Joan of Arc",
+  "leadership": 95,
+  "tactics": 68,
+  "style": {
+    "character": "Certain, blunt and brave. She wants to attack today, and her men believe her.",
+    "tactics": [
+      "Attacks at once while the men are eager, and keeps attacking (Orléans).",
+      "Goes in front with her banner so everyone can see her (Les Tourelles, Orléans).",
+      "Takes strongpoints one by one until the siege collapses (Orléans).",
+      "Sends the vanguard straight at archers before they are ready (Patay, led by La Hire).",
+      "Uses guns to batter defences before the assault (Orléans)."
+    ],
+    "signature": "sledgehammer",
+    "musings": [
+      "Why are we still talking? Go.",
+      "When my banner touches the wall, it is ours.",
+      "It's only an arrow.",
+      "Before their stakes are in. Now.",
+      "The captains worry too much."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Siege_of_Orl%C3%A9ans",
+      "https://en.wikipedia.org/wiki/Battle_of_Patay"
+    ]
+  }
+}

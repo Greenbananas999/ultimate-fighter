@@ -2,6 +2,7 @@
   "id": "us-armored-infantry-battalion-1944",
   "name": "US Armored Infantry Battalion",
   "nation": "United States",
+  "branch": "Armored Infantry",
   "era": "France, 1944",
   "blurb": "Three half-track companies with Shermans and armored cars. Drives up, jumps out and has a machine gun on every vehicle.",
   "commander": {

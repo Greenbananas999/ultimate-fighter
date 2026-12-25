@@ -20,7 +20,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 **Milestone 1 — skeleton + data**
 - Vite + TypeScript app with a lab-style main menu (Duel, Battle and Archive are placeholders for later milestones).
 - zod schemas for warriors and armies (`src/data/schemas.ts`). Every file in `data/` is validated at load time.
-- A broken or invalid data file shows a red "DATA FILE REJECTED" panel listing each problem. The rest of the roster still loads.
+- A broken or invalid data file is left out without a message in the app, and everything else still loads. `npm run validate` (or the browser console) says what is wrong with it.
 - 4 warriors: Spartan Hoplite and Roman Legionary (hand-made), Samurai and Viking Berserker (added with `/add-warrior`).
 - 1 army: Hannibal's Carthaginian Army (added with `/add-army`).
 - `/add-warrior` and `/add-army` slash commands in `.claude/commands/`.
@@ -33,7 +33,8 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 **Milestone 3 — lab UI**
 - Skippable fake boot sequence (once per browser tab).
-- Duel flow: pick fighters from cards → tale of the tape (side-by-side stats, weapons by range, X-factors, confidence and notes) with battle-condition sliders → dramatic running screen with a big counter and a live feed of real run results → verdict screen with win split, kills by weapon, fight-length chart and a play-by-play.
+- Duel flow: pick fighters from cards → tale of the tape (side-by-side stats, weapons by range, X-factors, confidence and notes) with battle-condition sliders → loading screen that counts the simulated fights while the 3D fight loads → the fight in 3D → final stats with win split, kills by weapon, fight-length chart and a play-by-play.
+- The duel and army select screens can group their cards by continent, time period, fighting style, and armor (duels) or army size (battles), all on one page (`src/ui/grouping.ts`). Continent and period come from the optional `continent` and `year` in the data files.
 - Rematch, change conditions or pick a new matchup from the results.
 - Spear fighters now back off to keep their point out front, and closing past a spear is slow, so spears soften opponents before the sword fight.
 
@@ -41,18 +42,18 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Main menu → Battle: pick two armies (Alexander, Caesar, Hannibal), optionally "Run 100 battles" for win odds, then deploy.
 - Regiment-level battle engine (`src/sim/battle.ts`): light troops screen the front, cavalry on the wings waits for the lines to lock and then hits flanks and rears, spears punish cavalry, archers and slingers shoot until approached, legions throw a pilum volley before contact. Morale drops from losses, flank and rear attacks, nearby routs and losing the general; regiments break and run.
 - Three.js battlefield (`src/render/battleScene.ts`): one capsule per 10 men in InstancedMeshes, mounted troops as horse-and-rider capsules, banners (gold for the general), cosmetic hills, arrows in flight, corpses left on the field, routing regiments scatter.
-- HUD: pause/1×/2×/4×/8×, replay, army strength bars, live regiment cards with morale and state, end-of-battle summary.
+- HUD: pause/1×/2×/4×/8×, replay, army strength bars, live regiment cards with morale and state (in a drop-down for each side, closed at first), end-of-battle summary.
 - Headless: `npx tsx scripts/battle.ts <army> <army> [runs] [--log]`.
 
 **Battle visuals pass — realistic first, with a little drama**
 - Soldiers are low-poly men with heads, shields and weapons (swordsmen, spearmen, bowmen, horse and rider) instead of plain capsules, lit by a low warm sun with real shadows, on a meadow ringed by woods under a hazy sky. Shadows switch themselves off on slow computers.
 - Each man chases his own place in the ranks, so formations march, wheel and close up like people rather than sliding blocks. Shaken regiments visibly stand looser before they break.
-- Charges lean in, speed up and kick up dust. On impact the shock ripples back through the ranks and the camera trembles slightly if you are close.
+- Charges lean in, speed up and kick up dust. On impact the shock ripples back through the ranks.
 - Melee has a proper battle line: the two sides press against each other instead of passing through, front ranks strike in their own rhythm, steel glints, the fallen topple over where the fighting is.
 - Routs: men go pale, turn and run their own way, the banner goes down.
 - Archers loose in volleys; arrows arc and stay stuck in the ground.
 - Coloured ground markings under every regiment (front edge glows while fighting, a wedge points at the target while charging) so you can read the battle from far away.
-- Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
+- Camera: W A S D moves it, Q and E turn it, and it never shakes (WWII firefights too). Moving it turns FOLLOW off. FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
 
 **Battles closer to the real thing**
@@ -95,6 +96,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - **Where it stands:** with the real orders the right side usually wins 10 of the 15 battles that had a winner. Issus, Cannae, Pharsalus, Munda and Pickett's Charge come out wrong. (Before retreats, walls and weather it was 12: Issus and Munda have slipped.) Ancient losers die in far too small numbers, and most musket battles are too bloody. The generals ship untrained, because better battle rules will change what they learn.
 
 **Firefights — WWII, from a platoon to a battalion, squad by squad**
+- The set-up screen works like the army screen: click a nation and a small box opens beside its card, with its type of unit, size, heavy weapons, whether it is dug in, and which side it fights for. The two sides can be different sizes. Add a nation by adding files; a company and a battalion with the same `nation` and `branch` are offered as sizes of one unit.
 - Main menu → Firefight: a whole battalion a side (490 to 725 men), one company, or one platoon, in the Normandy hedgerows. Four forces to pick from: US infantry, US armored infantry in half-tracks, German grenadiers, and German Panzergrenadiers in half-tracks.
 - A battalion has three companies, each with its own captain. The colonel gives every company a job (attack, keep them busy, hold, or wait in reserve), sends in the reserve where a company breaks through or is in trouble, and has howitzers on the radio. The field is about twice as wide and twice as deep as a company's.
 - Specialists: engineers who blow holes in hedges (one squad has a flamethrower), scouts, snipers who pick off leaders and gunners, and anti-tank guns towed by trucks. Vehicles: half-tracks, trucks, jeeps, armoured cars, a half-track with a short 75, and Panzer IVs beside the Shermans and StuGs. Men ride up, then get out before the shooting. Bullets go through thin sides; wheels need a gate to get through a hedge.
@@ -122,7 +124,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 **Troop movement — real speeds, real drill**
 - At 1× units move at real speeds: foot walks at about 1.2 metres a second, horse trots at about 3.7, and both go 1.8 times faster for the last rush. The two lines take a few minutes to meet, so use 2× or 4× for the approach. Most battles last 15 to 25 minutes, and none longer than 90.
-- Every unit has three formation stats (0 to 100): **turning** (how smartly it wheels as one block), **flexibility** (how well it splits into smaller blocks) and **cohesion** (how well it keeps ranks and recovers from a scramble). They sit in a `formation` block in the army file; leave it out and the unit gets typical values for its type. The army select screen lists them.
+- Every unit has three formation stats (0 to 100): **turning** (how smartly it wheels as one block), **flexibility** (how well it splits into smaller blocks) and **cohesion** (how well it keeps ranks and recovers from a scramble). They sit in a `formation` block in the army file; leave it out and the unit gets typical values for its type. The army select screen lists them in a drop-down under the armies.
 - A regiment turns like a gate, and the man on the outer end never goes faster than marching pace. Flexible units make big turns in pieces: blocks march to the new line one after another. The phalanx can't, so it is slow to turn.
 - Men can face about on the spot, but the unit is disordered for a while, and fights worse. The same goes for a unit caught halfway through changing front.
 - The line stays level on the advance, units go round friends who are standing in the way, and the losing side of a melee gives ground a step or two at a time.
@@ -160,12 +162,16 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The two men in a duel replay are now modelled on a real human body (free MakeHuman data, see `src/render/human/CREDITS.md`) with real faces, eyes, skin and hands that close round what they hold. Every warrior gets his own face, age and build.
 - Clothes and armour are cut to fit that body and bend with it: tunics with pleats and folds, segmented and laced armour in separate plates, mail, scales, fur, full plate, laced sandals, boots. Helmets, shields and weapons are built in detail after real examples. Long hair, braids and beards are made of separate locks.
 - Two-handed weapons are held in both hands, and archers nock an arrow and draw the bow before they shoot.
+- Hands, wrists and elbows are worked out from the weapon for every picture (`src/render/duelGrip.ts`), so nobody bends a joint further than a real person can. The fist stays closed round the handle, the second hand stays on the shaft, and spears over the shoulder are held thumb-backwards. The angles that suit each move are explained at the top of `src/render/duelPose.ts`.
+
+![How five fighters held their weapons before and after](docs/duel-grips.jpg)
+
 - New warriors dress themselves from their origin, armour and weapons, as before. An optional `look` block in the warrior file changes any part of it (people, age, build, hair, beard, clothes, armour, helmet, colours, shield).
 - **12 more warriors, 20 in all**: Murmillo Gladiator, Persian Immortal, Egyptian Khopesh Warrior, Gallic Warrior, Knight Templar, Mamluk, Rajput, Shaolin Monk, Han Halberdier, Gallowglass, Māori Toa and Lakota Warrior. Each has his own weapons, armour, sources and notes on what was guessed. Shields hang on the back while a man shoots his bow.
 
 ![The twelve new fighters](docs/duel-fighters-new.jpg)
 
-- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the four places.
+- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the four places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
 - Replay-only: who wins and why has not changed. The first replay takes a few seconds to dress the fighters.
 
 **Four places to fight a duel**
@@ -177,8 +183,13 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The fight's seed picks the place, so the same replay always looks the same. Fights that start far apart get a bigger clearing. It is scenery only: it never changes who wins.
 - The places are described in `src/render/arena/places.ts`; where the pictures come from is in `src/render/arena/CREDITS.md`, and how to draw another place is in `scripts/arena/README.md`.
 
-**Twelve more armies**
-- 20 armies to choose from. The new ones, each with a researched general: Pausanias (Greeks at Plataea), Vercingetorix, Attila, Khalid ibn al-Walid, Harold Godwinson, William the Conqueror, Saladin, Richard the Lionheart, Henry V, Oda Nobunaga, Napoleon and Shaka.
+**Another twelve armies (32 in all)**
+- Ramesses II, Pyrrhus, Han Xin, William Wallace, Timur, Joan of Arc, Pachacuti (Inca), Cuitláhuac (Aztecs), Suleiman, Takeda Shingen, Frederick the Great and Wellington, each with a researched general.
+- Rivals for armies already here: Shingen v Nobunaga, Wellington v Napoleon, Joan v Henry V, Pyrrhus v Hannibal. Wallace fits the real Stirling Bridge map (pick him first, so he gets Abbey Craig).
+- Every army file now records a `continent` (where the people came from) and a `year` (negative for BC), ready for grouping the selection screen.
+
+**The first twelve more armies**
+- Added first, each with a researched general: Pausanias (Greeks at Plataea), Vercingetorix, Attila, Khalid ibn al-Walid, Harold Godwinson, William the Conqueror, Saladin, Richard the Lionheart, Henry V, Oda Nobunaga, Napoleon and Shaka.
 - They come at their historical size, or a share of it where the real army was too big for the field (Vercingetorix, Napoleon). So Hastings (7,500 a side) and Agincourt (8,500 English) are small, and those armies lose to ones four or five times as large. Each file's `notes` says what is known and what is a guess.
 - Good matches: William v Harold on the real Hastings map (Harold wins about 6 in 10; pick William first, so Harold gets the ridge), Henry V v Richard, Caesar v Vercingetorix, Alexander v Pausanias, Attila v Khalid.
 
@@ -194,7 +205,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - In 3D: muskets shouldered on the march and levelled to fire, a kneeling front rank, volleys that ripple down the line, drifting smoke, field guns that recoil, hollow squares, and lines that close ranks as men fall.
 
 **Milestone 5 — 3D duel replay**
-- "Watch the fight in 3D" on the verdict screen replays the representative fight from its event log (`src/render/duelScene.ts`).
+- The 3D fight comes straight after the loading screen, and "Watch the fight again" on the final stats replays it. It shows the representative fight from its event log (`src/render/duelScene.ts`).
 - Low-poly fighters (capsule body, sphere head, helmet) carry a shape for their current weapon: spear, sword, axe, bow or shield. They walk in, thrust, swing, bash, shoot arrows or throw javelins, flash red and stagger when hit, sidestep misses, and fall on the killing blow.
 - Health and stamina bars, floating damage numbers (gold for criticals), a live play-by-play, pause/0.5×/1×/2× and replay.
 
@@ -205,7 +216,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Known balance issues are tracked in `BACKLOG.md`.
 
 **Milestone 7 — optional AI extras**
-- **AI commentary**: on the duel verdict screen, "🎙 AI COMMENTARY" writes a play-by-play of the representative fight and a short "why it went this way".
+- **AI commentary**: on the final stats screen, "🎙 AI COMMENTARY" writes a play-by-play of the representative fight and a short "why it went this way".
 - **Scout a warrior**: on the menu, "Add a Warrior" → type a name → the AI searches the web, fills in the stats, checks the file against the same rules as `npm run validate`, and saves `data/warriors/<id>.json`. Always eyeball the numbers after.
 - Both run through a tiny server built into `npm run dev` (`server/`), so they only work there, not in a static build. If no AI is set up, the buttons simply don't show.
 

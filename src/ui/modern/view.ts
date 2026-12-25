@@ -6,6 +6,7 @@ import type { FireField } from "../../sim/modern/ground";
 import type { SquadState } from "../../sim/modern/men";
 import type { Holder } from "../../sim/modern/orders";
 import { el } from "../dom";
+import { rollUp } from "../rollUp";
 import { showFirePlans, type FirePlans } from "./plans";
 
 const STATE: Record<SquadState, string> = {
@@ -25,7 +26,7 @@ export function renderFireView(root: HTMLElement, companies: [Company, Company],
   for (const e of result.events) if (worth.has(e.kind) && (e.kind === "reserve" || e.kind === "halt" || e.t - (captions.at(-1)?.t ?? -99) > CAPTION_GAP)) captions.push(e);
   const stage = el("div", { class: "stage" }), clock = el("span", { class: "clock" }, "0:00"), caption = el("div", { class: "moment-caption" }), endBox = el("div", { class: "end-box", hidden: "" });
   const strength = [0, 1].map((s) => el("div", { class: "fill", style: `background:${SIDE_COLORS[s]}` })), strengthText = [0, 1].map(() => el("span", {}));
-  const panels = [el("div", { class: "reg-panel left" }), el("div", { class: "reg-panel right" })];
+  const panels = [0, 1].map(() => el("div", { class: "reg-list" }));
   let speed = 1, resume = 1, time = 0, closePlans: (() => void) | null = null;
 
   const button = (label: string, fn: () => void, title = "") => {
@@ -48,7 +49,7 @@ export function renderFireView(root: HTMLElement, companies: [Company, Company],
     cleanup();
     then();
   };
-  const follow = button("◎ FOLLOW", () => (scene.rig.follow ? scene.rig.setFollow(false) : scene.watch(-1)), "Camera follows the shooting. Right-drag to pan turns this off.");
+  const follow = button("◎ FOLLOW", () => (scene.rig.follow ? scene.rig.setFollow(false) : scene.watch(-1)), "Camera follows the shooting. Moving it yourself (W A S D or right-drag) turns this off.");
   follow.classList.add("on");
   // The fight waits while the plans are open.
   const openPlans = () => {
@@ -89,8 +90,8 @@ export function renderFireView(root: HTMLElement, companies: [Company, Company],
     el("div", { class: "hud-top" }, bar(0),
       el("div", { class: "hud-mid" }, clock, el("div", { class: "speed" }, ...speedBtns, button("↺", replay, "Replay from the start"), button("◀ EXIT", leave(go.back))), el("div", { class: "speed" }, follow, button("⤢ WHOLE FIELD", () => scene.overview()), button("☰ BATTLE PLANS", openPlans))),
       bar(1)),
-    ...panels, caption,
-    el("p", { class: "hud-hint" }, "DRAG TO ROTATE · RIGHT-DRAG TO PAN · SCROLL TO ZOOM · CLICK A SQUAD TO FOLLOW IT · BAR = NERVE LEFT · SPACE TO PAUSE"), endBox));
+    rollUp("BLUE SQUADS", "reg-panel left", panels[0]), rollUp("RED SQUADS", "reg-panel right", panels[1]), caption,
+    el("p", { class: "hud-hint" }, "W A S D TO MOVE · Q E OR DRAG TO ROTATE · SCROLL TO ZOOM · OPEN A SQUAD LIST AND CLICK A SQUAD TO FOLLOW IT · BAR = NERVE LEFT · SPACE TO PAUSE"), endBox));
   const scene = new FirefightScene(stage, result, companies, setup.field);
   scene.rig.onFollowChange = (on) => follow.classList.toggle("on", on);
   setSpeed(1);
@@ -111,7 +112,7 @@ export function renderFireView(root: HTMLElement, companies: [Company, Company],
       el("div", { class: "banner", style: w === null ? "" : `color:${SIDE_COLORS[w]}` }, w === null ? "STALEMATE" : `${companies[w].captain.name.toUpperCase()} WINS`),
       el("p", {}, `${result.ending} (${fmt(result.duration)})`),
       ...([0, 1] as const).map((s) => el("p", {}, `${companies[s].captain.name}: ${result.starting[s]} men, ${result.killed[s]} killed, ${result.wounded[s]} wounded, ${result.captured[s]} captured`)),
-      el("div", { class: "actions" }, big("☰ BATTLE PLANS", openPlans), big("↺ WATCH AGAIN", replay), big("⚔ SAME PLANS, NEW LUCK", leave(go.again)), big("✎ NEW PLANS", leave(go.replan)), big("◀ COMPANY SELECT", leave(go.back))));
+      el("div", { class: "actions" }, big("☰ BATTLE PLANS", openPlans), big("↺ WATCH AGAIN", replay), big("⚔ SAME PLANS, NEW LUCK", leave(go.again)), big("✎ NEW PLANS", leave(go.replan)), big("◀ CHOOSE UNITS", leave(go.back))));
     endBox.hidden = false;
   }
   function hud() {

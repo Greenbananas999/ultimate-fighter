@@ -229,6 +229,7 @@ export const ArmyFileSchema = z.object({
   name: z.string().min(1),
   general: slug,
   era: z.string().min(1),
+  ...placeInTime,
   regiments: z.array(RegimentSchema).min(1),
   confidence,
   sources: z.array(z.string()),

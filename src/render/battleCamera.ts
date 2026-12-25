@@ -1,9 +1,9 @@
 /**
  * Camera operator. You can always drag, pan and zoom by hand (OrbitControls). On top of that it can:
  *  - follow the fighting (or one regiment) by gliding the look-at point along,
- *  - swoop in low for a dramatic moment and pull back out afterwards,
- *  - shake very slightly when a charge hits.
- * Touching the mouse always wins: a pan turns following off, any drag cancels a swoop.
+ *  - swoop in low for a dramatic moment and pull back out afterwards.
+ * W A S D slide it over the field and Q E turn it, for as long as they are held.
+ * The person always wins: a pan or W A S D turns following off, any drag or key cancels a swoop.
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -11,6 +11,12 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 /** How quickly the camera catches up with what it follows (higher = snappier). */
 const FOLLOW_RATE = 1.6;
 const SHOT_RATE = 1.8;
+/** W A S D: how much of the distance to the ground it covers each second, so it feels the same near and far. */
+const PAN_RATE = 0.7;
+/** Q E: how far it turns each second, in radians (about 80 degrees). */
+const TURN_RATE = 1.4;
+/** By place on the keyboard, so other keyboard layouts work too. */
+const CAMERA_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE"]);
 
 export class CameraRig {
   readonly controls: OrbitControls;
@@ -19,13 +25,12 @@ export class CameraRig {
   private goalDist: number | null = null;
   private goalPolar: number | null = null;
   private saved: { dist: number; polar: number } | null = null;
-  private shake = 0;
-  private shakeOffset = new THREE.Vector3();
+  private held = new Set<string>();
   private off = new THREE.Vector3();
   private sph = new THREE.Spherical();
-  private clock = 0;
 
-  constructor(private camera: THREE.PerspectiveCamera, private dom: HTMLElement) {
+  /** `ground` gives the height of the land, so the camera rides over hills instead of through them. */
+  constructor(private camera: THREE.PerspectiveCamera, private dom: HTMLElement, private ground: (x: number, z: number) => number) {
     const c = (this.controls = new OrbitControls(camera, dom));
     c.maxPolarAngle = Math.PI * 0.485;
     c.minDistance = 18;
@@ -34,12 +39,50 @@ export class CameraRig {
     c.zoomToCursor = true;
     dom.addEventListener("pointerdown", this.onPointer);
     dom.addEventListener("wheel", this.onWheel, { passive: true });
+    window.addEventListener("keydown", this.onKeyDown);
+    window.addEventListener("keyup", this.onKeyUp);
+    window.addEventListener("blur", this.letGo);
+  }
+
+  private onKeyDown = (e: KeyboardEvent) => {
+    // Leave shortcuts such as Ctrl+S and typing in a box alone.
+    if (!CAMERA_KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select")) return;
+    this.held.add(e.code);
+  };
+  private onKeyUp = (e: KeyboardEvent) => this.held.delete(e.code);
+  private letGo = () => this.held.clear();
+
+  private dropShot() {
+    this.goalDist = this.goalPolar = null;
+    this.saved = null;
+  }
+
+  /** Move and turn by whichever keys are down. */
+  private steer(dt: number) {
+    const down = (code: string) => (this.held.has(code) ? 1 : 0);
+    const ahead = down("KeyW") - down("KeyS"), aside = down("KeyD") - down("KeyA"), turn = down("KeyQ") - down("KeyE");
+    if (!ahead && !aside && !turn) return;
+    this.dropShot();
+    const target = this.controls.target;
+    this.readOffset();
+    if (turn) {
+      this.sph.theta += turn * TURN_RATE * dt;
+      this.camera.position.copy(target).add(this.off.setFromSpherical(this.sph));
+    }
+    if (ahead || aside) {
+      this.setFollow(false);
+      const step = (PAN_RATE * this.sph.radius * dt) / Math.hypot(ahead, aside), sin = Math.sin(this.sph.theta), cos = Math.cos(this.sph.theta);
+      const x = target.x + (aside * cos - ahead * sin) * step, z = target.z - (aside * sin + ahead * cos) * step;
+      this.off.set(x, target.y + this.ground(x, z) - this.ground(target.x, target.z), z).sub(target);
+      target.add(this.off);
+      this.camera.position.add(this.off);
+    }
   }
 
   private onPointer = (e: PointerEvent) => {
     // A drag means "I'll take it from here": stop any swoop. A pan (right-drag) also stops following.
-    this.goalDist = this.goalPolar = null;
-    this.saved = null;
+    this.dropShot();
     if (e.button === 2 || e.ctrlKey || e.metaKey || e.shiftKey) this.setFollow(false);
   };
   private onWheel = () => {
@@ -78,10 +121,6 @@ export class CameraRig {
     this.saved = null;
   }
 
-  addShake(amount: number) {
-    this.shake = Math.max(this.shake, amount);
-  }
-
   get distance() {
     return this.camera.position.distanceTo(this.controls.target);
   }
@@ -94,7 +133,7 @@ export class CameraRig {
   /** `dt` is real seconds since the last frame; `lookAt` is where a following camera wants to look. */
   update(dt: number, lookAt: THREE.Vector3 | null) {
     const cam = this.camera, target = this.controls.target;
-    cam.position.sub(this.shakeOffset);
+    this.steer(dt);
     if (this.follow && lookAt) {
       const k = 1 - Math.exp(-dt * FOLLOW_RATE);
       this.off.copy(lookAt).sub(target).multiplyScalar(k);
@@ -115,19 +154,14 @@ export class CameraRig {
       cam.position.copy(target).add(this.off.setFromSpherical(this.sph));
     }
     this.controls.update();
-    // A small, quickly fading tremble. Scaled by distance so it looks the same near or far.
-    this.clock += dt;
-    this.shake *= Math.exp(-dt * 4);
-    if (this.shake > 0.002) {
-      const s = this.shake * this.distance * 0.012;
-      this.shakeOffset.set(Math.sin(this.clock * 47) * s, Math.sin(this.clock * 61 + 1) * s, Math.sin(this.clock * 53 + 2) * s);
-      cam.position.add(this.shakeOffset);
-    } else this.shakeOffset.set(0, 0, 0);
   }
 
   dispose() {
     this.dom.removeEventListener("pointerdown", this.onPointer);
     this.dom.removeEventListener("wheel", this.onWheel);
+    window.removeEventListener("keydown", this.onKeyDown);
+    window.removeEventListener("keyup", this.onKeyUp);
+    window.removeEventListener("blur", this.letGo);
     this.controls.dispose();
   }
 }

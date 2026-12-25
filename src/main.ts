@@ -12,7 +12,8 @@ const app = document.querySelector<HTMLDivElement>("#app")!;
 const roster = loadRoster();
 const { maps } = roster;
 const modern = loadModern();
-roster.errors.push(...modern.errors);
+// Files that don't load are simply left out. The reasons go to the browser console and `npm run validate`.
+for (const e of [...roster.errors, ...modern.errors]) console.warn(`Left out ${e.file}: ${e.problems.join("; ")}`);
 
 function showMenu() {
   renderMenu(app, roster);

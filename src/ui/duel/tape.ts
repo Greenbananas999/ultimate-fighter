@@ -104,7 +104,7 @@ export function renderTape(root: HTMLElement, state: DuelState, go: { back: () =
   const b = state.b!;
   const back = el("button", { class: "back" }, "◀ CHANGE FIGHTERS");
   back.addEventListener("click", go.back);
-  const run = el("button", { class: "mode run big" }, el("strong", {}, "▶ BEGIN SIMULATION"));
+  const run = el("button", { class: "mode run big" }, el("strong", {}, "⚔ FIGHT"));
   run.addEventListener("click", go.run);
 
   root.replaceChildren(

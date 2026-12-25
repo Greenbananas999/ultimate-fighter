@@ -3,6 +3,8 @@
   "name": "Vercingetorix's Gallic Coalition",
   "general": "vercingetorix",
   "era": "52 BC (Gergovia and Alesia, Gallic Wars)",
+  "continent": "europe",
+  "year": -52,
   "regiments": [
     {
       "type": "infantry",

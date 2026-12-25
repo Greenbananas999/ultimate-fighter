@@ -1,0 +1,28 @@
+{
+  "id": "pachacuti",
+  "name": "Pachacuti",
+  "leadership": 93,
+  "tactics": 88,
+  "style": {
+    "character": "Calm when others run. He stayed to defend the city his father had abandoned, then rebuilt the world around it.",
+    "tactics": [
+      "Splits the army in three: one part attacks in front, two go round to strike the rear (Inca practice).",
+      "Pretends to retreat, then closes from both sides (Inca practice).",
+      "Opens with slings, then sends in the maces (Inca practice).",
+      "Makes the enemy believe the very stones are fighting for him (defence of Cusco).",
+      "Follows a won defence with an attack that ends the war (Yahuar Pampa)."
+    ],
+    "signature": "envelop",
+    "musings": [
+      "Even the stones will stand up for us.",
+      "Silence until I give the sign.",
+      "One in front. Two behind.",
+      "My father ran. I will not.",
+      "Earth-shaker. I like the sound of it."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Inca_army",
+      "https://en.wikipedia.org/wiki/Pachacuti"
+    ]
+  }
+}

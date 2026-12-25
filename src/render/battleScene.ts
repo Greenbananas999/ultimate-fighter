@@ -222,7 +222,7 @@ export class BattleScene {
 
     this.scene.fog = new THREE.Fog(HORIZON, 700, 2300);
     this.camera = new THREE.PerspectiveCamera(42, 1, 2, 7500);
-    this.rig = new CameraRig(this.camera, this.renderer.domElement);
+    this.rig = new CameraRig(this.camera, this.renderer.domElement, groundHeight);
     this.sun = buildLights(this.scene);
     const dome = buildSky();
     this.scene.add(dome, buildGround(field), buildTrees(field), ...buildRivers(field), ...buildPlaces(field), buildWalls(field), buildCamps(SIDE_COLORS));
@@ -424,14 +424,12 @@ export class BattleScene {
         v.engageStart = time;
         v.charged = v.prev === "charging";
         if (dt > 0) {
-          // The crash: a wall of dust along the line, and the ground trembles if we are close.
+          // The crash: a wall of dust along the line.
           const puffs = Math.min(70, cols * 0.5) * (v.charged ? 1 : 0.4);
           for (let n = 0; n < puffs; n++) {
             const lx = (rand() - 0.5) * cols * spacing, wx = s.x + lx * cos + front * sin, wz = s.z - lx * sin + front * cos;
             this.particles.dust(wx, groundHeight(wx, wz), wz, v.mounted ? 2 : 1.4, rand);
           }
-          const t = this.rig.controls.target;
-          if (v.charged && Math.hypot(s.x - t.x, s.z - t.z) < this.rig.distance * 0.7) this.rig.addShake(v.mounted ? 1 : 0.5);
         }
       }
       if (s.state === "routing" && v.routStart < 0) {

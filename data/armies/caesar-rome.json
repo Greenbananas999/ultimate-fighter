@@ -3,6 +3,8 @@
   "name": "Julius Caesar's Gallic War Legions",
   "general": "julius-caesar",
   "era": "1st century BC (52 BC, Gallic Wars)",
+  "continent": "europe",
+  "year": -52,
   "regiments": [
     {
       "type": "infantry",

@@ -81,7 +81,7 @@ export class FirefightScene {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     box.append(this.renderer.domElement);
     this.scene.fog = new THREE.Fog(HORIZON, 380, 1700);
-    this.rig = new CameraRig(this.camera, this.renderer.domElement);
+    this.rig = new CameraRig(this.camera, this.renderer.domElement, groundHeight);
     this.rig.controls.minDistance = 7;
     this.big = !!field.half;
     this.rig.controls.maxDistance = this.big ? 1400 : 800;
@@ -329,13 +329,9 @@ export class FirefightScene {
       fx.spawn(from.x, from.y, from.z, dx * 3, 0, dz * 3, 0.14, gun ? 3.2 : 1.5, 1, 1, 0.82, 0.5, 1);
       // Smoke goes forward from a gun, backward from a rocket.
       for (let n = 0; n < 6; n++) fx.spawn(from.x, from.y, from.z, dx * (gun ? 5 : -6) * this.rand() + (this.rand() - 0.5) * 3, 0.5 + this.rand(), dz * (gun ? 5 : -6) * this.rand() + (this.rand() - 0.5) * 3, 1.6 + this.rand(), 0.8, 3, 0.8, 0.79, 0.75, 0.35);
-      if (gun) this.rig.addShake(0.08 * Math.max(0, 1 - Math.hypot(this.camera.position.x - x, this.camera.position.z - z) / 260));
     }
     fx.spawn(s.x, y + 0.6, s.z, 0, 0, 0, 0.16 + size * 0.04, 5 * size, 3, 1, 0.8, 0.45, 1);
     for (let n = 0; n < 9 * size; n++) fx.spawn(s.x, y + 0.3, s.z, (this.rand() - 0.5) * 7 * size, (2 + this.rand() * 5) * size, (this.rand() - 0.5) * 7 * size, 1.8 + this.rand() * 1.8, 1.6 * size, 4 * size, 0.33, 0.29, 0.23, 0.6);
-    // Far-off shells don't shake the ground here.
-    const off = Math.hypot(this.camera.position.x - s.x, this.camera.position.z - s.z);
-    this.rig.addShake(0.12 * size * Math.max(0, 1 - off / 260));
   }
   /** Smoke bombs keep pouring out white smoke until they burn out. */
   private smoke(time: number, dt: number) {

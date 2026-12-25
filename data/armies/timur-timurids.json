@@ -1,0 +1,133 @@
+{
+  "id": "timur-timurids",
+  "name": "Timur's Army",
+  "general": "timur",
+  "era": "AD 1402 (Battle of Ankara)",
+  "continent": "asia",
+  "year": 1402,
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Timur's Guard",
+      "count": 3000,
+      "attack": 80,
+      "defense": 70,
+      "charge": 88,
+      "speed": 78,
+      "morale": 95,
+      "ranged": { "range": 140, "damage": 38, "ammo": 9 },
+      "formation": { "turning": 90, "flexibility": 88, "cohesion": 92 },
+      "combat": { "stamina": 84, "aggression": 74, "relief": 78, "grit": 92, "basis": "type", "record": "Picked horsemen who stood round Timur in the centre." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Chagatai Armoured Horse",
+      "count": 4000,
+      "attack": 75,
+      "defense": 65,
+      "charge": 86,
+      "speed": 76,
+      "morale": 87,
+      "ranged": { "range": 140, "damage": 34, "ammo": 8 },
+      "formation": { "turning": 86, "flexibility": 84, "cohesion": 86 },
+      "combat": { "stamina": 80, "aggression": 76, "relief": 72, "grit": 78, "basis": "army", "record": "The Chagatai clans were the core of every army Timur led, and were known for their discipline." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Right Wing of Miran Shah",
+      "count": 5000,
+      "attack": 66,
+      "defense": 53,
+      "charge": 70,
+      "speed": 86,
+      "morale": 84,
+      "ranged": { "range": 150, "damage": 41, "ammo": 28 },
+      "formation": { "turning": 93, "flexibility": 90, "cohesion": 82 },
+      "combat": { "stamina": 86, "aggression": 58, "relief": 80, "grit": 72, "basis": "unit", "record": "Led by Timur's son at Ankara. Their arrows broke up the Ottoman attacks." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Left Wing of Shah Rukh",
+      "count": 5000,
+      "attack": 66,
+      "defense": 53,
+      "charge": 70,
+      "speed": 86,
+      "morale": 84,
+      "ranged": { "range": 150, "damage": 41, "ammo": 28 },
+      "formation": { "turning": 93, "flexibility": 90, "cohesion": 82 },
+      "combat": { "stamina": 86, "aggression": 58, "relief": 80, "grit": 72, "basis": "unit", "record": "Led by Timur's youngest son at Ankara." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Vanguard of the Grandsons",
+      "count": 5000,
+      "attack": 66,
+      "defense": 53,
+      "charge": 70,
+      "speed": 86,
+      "morale": 86,
+      "ranged": { "range": 150, "damage": 41, "ammo": 28 },
+      "formation": { "turning": 93, "flexibility": 90, "cohesion": 82 },
+      "combat": { "stamina": 86, "aggression": 58, "relief": 80, "grit": 72, "basis": "unit", "record": "Timur's grandsons led the front of the army at Ankara." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Tribal Horse Archers",
+      "count": 4000,
+      "attack": 58,
+      "defense": 45,
+      "charge": 60,
+      "speed": 87,
+      "morale": 70,
+      "ranged": { "range": 150, "damage": 38, "ammo": 26 },
+      "formation": { "turning": 90, "flexibility": 88, "cohesion": 70 },
+      "combat": { "stamina": 80, "aggression": 48, "relief": 72, "grit": 50, "basis": "army", "record": "Turks and Tatars who went where the winning was. At Ankara many changed over to Timur." }
+    },
+    {
+      "type": "elephant",
+      "name": "Indian War Elephants",
+      "count": 400,
+      "attack": 83,
+      "defense": 64,
+      "charge": 90,
+      "speed": 45,
+      "morale": 70,
+      "ranged": null,
+      "formation": { "turning": 42, "flexibility": 12, "cohesion": 40 },
+      "combat": { "stamina": 52, "aggression": 70, "relief": 0, "grit": 50, "basis": "unit", "record": "Thirty-two beasts brought back from the sack of Delhi and paraded at the front." }
+    },
+    {
+      "type": "infantry",
+      "name": "Iranian Levy Foot",
+      "count": 7000,
+      "attack": 50,
+      "defense": 48,
+      "charge": 32,
+      "speed": 45,
+      "morale": 58,
+      "ranged": null,
+      "formation": { "turning": 48, "flexibility": 38, "cohesion": 54 },
+      "combat": { "stamina": 58, "aggression": 44, "relief": 34, "grit": 44, "basis": "army", "record": "Townsmen and villagers called up to swell the army for the big campaigns." }
+    },
+    {
+      "type": "archer",
+      "name": "Foot Archers",
+      "count": 4000,
+      "attack": 28,
+      "defense": 24,
+      "charge": 8,
+      "speed": 50,
+      "morale": 66,
+      "ranged": { "range": 160, "damage": 39, "ammo": 24 },
+      "formation": { "turning": 68, "flexibility": 58, "cohesion": 58 },
+      "combat": { "stamina": 62, "aggression": 24, "relief": 42, "grit": 48, "basis": "type", "record": "Shot from behind shields and ditches while the cavalry did its work." }
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Ankara",
+    "https://en.wikipedia.org/wiki/Timurid_Empire"
+  ],
+  "notes": "A share of the real army. A modern estimate for Ankara is about 140,000 men, mostly cavalry, which wouldn't fit on the field, so this is about 37,000 with the same weight of horsemen. The commands and the 32 elephants are in the sources; the sizes are guesses. The game counts elephants by the men who go with them. The 0 to 100 scores are judgement."
+}

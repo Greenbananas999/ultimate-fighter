@@ -1,0 +1,94 @@
+{
+  "id": "wallace-scots",
+  "name": "William Wallace's Scottish Army",
+  "general": "william-wallace",
+  "era": "AD 1297 (Battle of Stirling Bridge)",
+  "continent": "europe",
+  "year": 1297,
+  "regiments": [
+    {
+      "type": "spear",
+      "name": "Wallace's Spearmen",
+      "count": 2000,
+      "attack": 67,
+      "defense": 75,
+      "charge": 52,
+      "speed": 47,
+      "morale": 90,
+      "ranged": null,
+      "formation": { "turning": 46, "flexibility": 34, "cohesion": 80 },
+      "combat": { "stamina": 76, "aggression": 78, "relief": 32, "grit": 86, "basis": "unit", "record": "Ran down from the high ground, threw back the English knights who had crossed, and took the end of the bridge." }
+    },
+    {
+      "type": "spear",
+      "name": "Moray's Northern Spearmen",
+      "count": 2000,
+      "attack": 66,
+      "defense": 74,
+      "charge": 50,
+      "speed": 47,
+      "morale": 87,
+      "ranged": null,
+      "formation": { "turning": 46, "flexibility": 34, "cohesion": 78 },
+      "combat": { "stamina": 76, "aggression": 74, "relief": 32, "grit": 82, "basis": "unit", "record": "Andrew Moray had already cleared the north. Ran down from the high ground, threw back the English knights who had crossed, and took the end of the bridge." }
+    },
+    {
+      "type": "spear",
+      "name": "Common Army of Scotland",
+      "count": 1500,
+      "attack": 58,
+      "defense": 68,
+      "charge": 42,
+      "speed": 46,
+      "morale": 74,
+      "ranged": null,
+      "formation": { "turning": 38, "flexibility": 24, "cohesion": 66 },
+      "combat": { "stamina": 68, "aggression": 64, "relief": 24, "grit": 66, "basis": "army", "record": "At Falkirk the rings of spears held off the knights, and only broke under the longbows." }
+    },
+    {
+      "type": "infantry",
+      "name": "Axemen",
+      "count": 400,
+      "attack": 68,
+      "defense": 46,
+      "charge": 58,
+      "speed": 50,
+      "morale": 80,
+      "ranged": null,
+      "formation": { "turning": 54, "flexibility": 42, "cohesion": 52 },
+      "combat": { "stamina": 68, "aggression": 82, "relief": 30, "grit": 70, "basis": "type", "record": "Men with long axes who went in when the spears had stopped a charge." }
+    },
+    {
+      "type": "archer",
+      "name": "Ettrick Archers",
+      "count": 400,
+      "attack": 30,
+      "defense": 26,
+      "charge": 12,
+      "speed": 53,
+      "morale": 72,
+      "ranged": { "range": 185, "damage": 42, "ammo": 22 },
+      "formation": { "turning": 74, "flexibility": 66, "cohesion": 60 },
+      "combat": { "stamina": 68, "aggression": 28, "relief": 42, "grit": 62, "basis": "army", "record": "Bowmen of the forest. At Falkirk they were ridden down when the Scottish horse left them." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Scottish Horse",
+      "count": 200,
+      "attack": 66,
+      "defense": 56,
+      "charge": 72,
+      "speed": 74,
+      "morale": 56,
+      "ranged": null,
+      "formation": { "turning": 74, "flexibility": 68, "cohesion": 58 },
+      "combat": { "stamina": 58, "aggression": 54, "relief": 40, "grit": 34, "basis": "unit", "record": "Too few and too lightly armed for English knights. At Falkirk they left the field." }
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Stirling_Bridge",
+    "https://en.wikipedia.org/wiki/William_Wallace"
+  ],
+  "notes": "The sources give no trustworthy count of the Scots. This army is 6,500, a guess on the small side, with very few horsemen. It is the smallest army in the game. The axemen are a guess. Stirling Bridge is one of the real battlefields: pick Wallace first, so that he gets Abbey Craig on the northern bank. The 0 to 100 scores are judgement."
+}
