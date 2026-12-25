@@ -11,24 +11,12 @@ import { seatOf, type Pin } from "./duelGrip";
 import { holdAs } from "./duelGuns";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { AIMING, attackMoves, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, holdOf, isStopped, LOADING, mix, playClip, reactionMoves, STAND, standPose, VICTORY } from "./duelPose";
-import { creepFoot, runFoot, runPose, strideLength } from "./duelRun";
+import { runPose } from "./duelRun";
 import { SHIELD_SIZE } from "./duelShields";
+import { BALL } from "./duelSteps";
 import { buildWeapon, type WeaponModel } from "./duelWeapons";
 
-interface Foot {
-  x: number;
-  z: number;
-  // A step in progress: from → to over `dur` seconds, started at `t0`.
-  fx: number;
-  fz: number;
-  tx: number;
-  tz: number;
-  t0: number;
-  dur: number;
-  stepping: boolean;
-}
 const smooth = (v: number) => THREE.MathUtils.smoothstep(v, 0, 1);
-const newFoot = (): Foot => ({ x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, t0: 0, dur: 0.2, stepping: false });
 
 /** How the hands go on each kind of weapon. Knuckles line up with a blade's edge; a round shaft can be held any way. */
 function gripStyle(kind: WeaponKind, model: WeaponModel): GripStyle {
@@ -67,8 +55,12 @@ function gripStyle(kind: WeaponKind, model: WeaponModel): GripStyle {
 const DRAW = { height: -0.115, ahead: 0, hand: 0.06 };
 /** The lowest the middle of a weapon's shaft goes (metres off the ground). */
 const FLOOR = 0.03;
-/** Where the feet want to be, relative to the body: left foot leading. [sideways, forwards] */
-const STANCE_L = [0.17, 0.2], STANCE_R = [-0.17, -0.22];
+/** How far his hips move over towards the foot that carries him (a share of the way, and at most so many metres). */
+const SHIFT = 0.3, SHIFT_MOST = 0.055;
+/** How far up on the toes a foot goes before his hips have to come down instead (radians). */
+const TIPTOE = 0.6;
+/** How far ahead he feels for the ground (seconds), how far his hips go down to reach it (metres), and how briskly. */
+const SOON = [0.05, 0.1, 0.15], SINK_MOST = 0.22, SPRING = 16;
 
 export class Fighter {
   readonly figure: Figure;
@@ -85,7 +77,8 @@ export class Fighter {
   private guard: Pose = { ...STAND };
   private changing = 0;
   private thrown = false;
-  private feet: [Foot, Foot] = [newFoot(), newFoot()]; // left, right
+  /** How far his hips have moved over the foot that carries him, sideways and ahead, and how far he had to sink to reach. */
+  private over = { x: 0, z: 0, sink: 0, sinking: 0 };
   private snap = true;
   private px = 0;
   private pz = 0;
@@ -123,6 +116,8 @@ export class Fighter {
   /** How much of that is upright running rather than creeping. */
   private upright = 0;
   private stride = 0;
+  /** How far his left foot is ahead of his right (metres). */
+  private legsApart = 0;
   /** How far down he is behind his cover (0 to 1). */
   private crouch = 0;
   private tuck = 0;
@@ -286,7 +281,6 @@ export class Fighter {
       const v = Math.hypot(stance.x - this.px, stance.z - this.pz) / dt;
       this.speed += (v - this.speed) * Math.min(1, dt * 8);
     }
-    const vx = dt > 0 ? (stance.x - this.px) / dt : 0, vz = dt > 0 ? (stance.z - this.pz) / dt : 0;
     this.px = stance.x;
     this.pz = stance.z;
     fig.root.position.set(stance.x, 0, stance.z);
@@ -305,12 +299,21 @@ export class Fighter {
     const beatRate = style === "agile" ? 5.2 : style === "wild" ? 3.4 : 2.6;
     const tired = 1 - stamina, hurt = 1 - hp;
     if (run > 0) {
-      const swing = Math.sin(time * 11 + this.who * 3);
-      pose.lean += 0.3 * run;
+      // The arms swing with the opposite legs, and he leans into it a little.
+      const swing = THREE.MathUtils.clamp(this.legsApart / 0.8, -1, 1);
+      pose.lean += 0.12 * run;
+      pose.twist += 0.12 * swing * run;
       pose.rRaise += (0.2 + swing * 0.35 - pose.rRaise * 0.5) * run;
       pose.lRaise += (0.3 - swing * 0.45 - pose.lRaise * 0.4) * run;
       pose.hipsY += 0.04 * run;
     }
+    // Running for cover (see duelRun.ts), or creeping there with short, low steps.
+    const dash = stance.running ? (ch.steps(this.who)?.running(time) ?? null) : null, creeps = dash?.creep ? 0 : 1;
+    if (dash) {
+      this.upright = this.sprint <= 0 ? creeps : this.upright + THREE.MathUtils.clamp(creeps - this.upright, -dt * 5, dt * 5);
+      this.stride = dash.stride;
+    }
+    this.sprint = this.snap ? 0 : this.sprint + THREE.MathUtils.clamp((dash ? 1 : 0) - this.sprint, -dt * 7, dt * 7);
     const upright = this.sprint * this.upright;
     if (upright > 0) mix(pose, { ...pose, ...runPose(guard, this.stride, hold, shield, !!this.weapon.gun?.butt && this.kind === "longgun", this.kind === "bow") }, upright, pose);
     // Breathing and readiness: lighter fighters bounce, tired ones heave, wounded ones hunch.
@@ -425,8 +428,9 @@ export class Fighter {
     fig.setFlush(Math.max(0, flush));
     this.thrown = hidden;
     (this.weapon.missile ?? this.weapon.object).visible = !hidden;
-    fig.setPose(pose);
     const facing = (fig.root.rotation.y = stance.yaw - pose.turn);
+    const feet = this.stand(time, dt, stance, facing, pose, dead);
+    fig.setPose(pose);
 
     // ── Going down: tip the whole body over once the knees have given way ──
     const tip = fall * fall * (3 - 2 * fall);
@@ -434,17 +438,10 @@ export class Fighter {
     fig.body.rotation.x = (backwards ? -1 : 1) * tip * 1.42;
     fig.body.position.y = tip * 0.06;
 
-    // ── Footwork ──
-    this.stepFeet(time, dt, stance, vx, vz, dead ? 0 : 1, crouch);
-    const stepping = this.sprintFeet(dt, stance, vx, vz, dead);
-    const lift = (f: Foot) => (f.stepping ? Math.sin(Math.min(1, (time - f.t0) / f.dur) * Math.PI) : 0);
-    const stepHeight = 0.07 + run * 0.14;
-    const cos = Math.cos(facing), sin = Math.sin(facing);
+    // ── Legs ──
     [fig.legL, fig.legR].forEach((leg, i) => {
-      const f = this.feet[i];
-      const dx = f.x - stance.x, dz = f.z - stance.z;
-      const s = stepping[i], up = lift(f) * (1 - s.on);
-      fig.placeFoot(leg, dx * cos - dz * sin, fig.ankle + up * stepHeight + s.up, dx * sin + dz * cos, up * 0.35 + s.toe, (i ? -0.6 + pose.turn * 0.5 : 0.12 + pose.turn * 0.5) * (1 - run));
+      const f = feet[i];
+      fig.placeFoot(leg, f.x, f.y, f.z, f.toe, f.turn);
       if (tip > 0) fig.limpLeg(leg, i ? 0.15 : 0.5, i ? 0.3 : 0.9, tip);
     });
 
@@ -679,65 +676,75 @@ export class Fighter {
     return this.nocked ? nock : null;
   }
 
+  /**
+   * Stand him on his feet. They are where his steps have put them (see duelSteps); the body is what gives: the hips
+   * come over the foot that carries him, a heel comes up when he leaves it behind, and if that is not enough he sinks.
+   * Returns where each ankle goes, in his own frame.
+   */
+  private stand(time: number, dt: number, stance: Stance, facing: number, pose: Pose, dead: boolean) {
+    const fig = this.figure, steps = this.choreo.steps(this.who), cos = Math.cos(facing), sin = Math.sin(facing);
+    const spots = (at: number) => {
+      const body = at === time || !steps ? stance : steps.body(at);
+      return ([0, 1] as const).map((i) => {
+        // (While the blows are rehearsed he has no steps yet, and just stands on guard.)
+        const f = steps?.foot(i, at);
+        if (!f) return { x: i ? -0.17 : 0.17, z: i ? -0.22 : 0.2, up: 0, toe: 0, turn: i ? -0.6 : 0.12, y: fig.ankle, down: true, bears: 1 };
+        const dx = f.x - body.x, dz = f.z - body.z;
+        return { x: dx * cos - dz * sin, z: dx * sin + dz * cos, up: f.up, toe: f.toe, turn: Math.atan2(Math.sin(f.yaw - facing), Math.cos(f.yaw - facing)), y: 0, down: f.down, bears: f.bears };
+      });
+    };
+    const feet = spots(time);
+    this.legsApart = feet[0].z - feet[1].z;
+    // His weight goes over the foot he stands on.
+    const down = feet.filter((f) => f.down), over = this.over, soon = this.snap || dt <= 0 ? 1 : Math.min(1, dt * 9);
+    const lean = (way: "x" | "z") => (down.length && !dead ? THREE.MathUtils.clamp((down.reduce((sum, f) => sum + f[way], 0) / down.length) * SHIFT, -SHIFT_MOST, SHIFT_MOST) : 0);
+    over.x += (lean("x") - over.x) * soon;
+    over.z += (lean("z") * 0.6 - over.z) * soon;
+    pose.hipsX += over.x;
+    pose.hipsZ += over.z;
+    // Can both legs reach? First the heel comes up, then the hips go down.
+    const reach = (feet: ReturnType<typeof spots>) => {
+      let sink = 0;
+      feet.forEach((f, i) => {
+        const leg = i ? fig.legR : fig.legL, long = (leg.a + leg.b) * 0.992, hip = leg.upper.position;
+        const raised = (toe: number) => {
+          // (He turns about the ball of the foot, which stays where it is. Toes up, he is on his heel.)
+          const sin = Math.sin(toe), cos = Math.cos(toe), up = toe > 0 ? sin * BALL - (1 - cos) * fig.ankle : 0, on = toe > 0 ? (1 - cos) * BALL + sin * fig.ankle : 0;
+          return { x: f.x + Math.sin(f.turn) * on, y: fig.ankle + f.up + up, z: f.z + Math.cos(f.turn) * on };
+        };
+        const short = (p: { x: number; y: number; z: number }) => {
+          const flat = Math.hypot(p.x - pose.hipsX - hip.x, p.z - pose.hipsZ - hip.z);
+          return pose.hipsY + hip.y - p.y - Math.sqrt(Math.max(0, long * long - flat * flat));
+        };
+        let at = raised(f.toe);
+        // (Only a foot he is leaving behind goes up on its toes. One in front of him stays flat.)
+        const behind = (pose.hipsX + hip.x - f.x) * Math.sin(f.turn) + (pose.hipsZ + hip.z - f.z) * Math.cos(f.turn) > 0;
+        if (behind) for (let toe = Math.max(0, f.toe); toe < TIPTOE && short(at) > 0; ) at = raised((f.toe = toe += 0.02));
+        sink = Math.max(sink, short(at) * f.bears);
+        Object.assign(f, at);
+      });
+      return sink;
+    };
+    // He bends his knees for a long step before the foot is down, so his hips dip and rise and never drop.
+    let sink = 0;
+    if (!dead && steps && dt > 0) for (const soon of SOON) sink = Math.max(sink, reach(spots(time + soon)));
+    sink = Math.min(Math.max(sink, reach(feet)), SINK_MOST);
+    if (dead || !steps) over.sink = over.sinking = 0;
+    else if (this.snap || dt <= 0) (over.sink = sink), (over.sinking = 0);
+    else {
+      // (A spring without any bounce.)
+      const pull = (sink - over.sink) * SPRING * SPRING - 2 * SPRING * over.sinking;
+      over.sinking += pull * Math.min(dt, 0.03);
+      over.sink += over.sinking * dt;
+    }
+    pose.hipsY -= over.sink;
+    return feet;
+  }
+
   private victory(since: number, pose: Pose, base: Pose, out: Pose) {
     if (since < 0.5) return;
     Object.assign(base, pose);
     if (playClip(VICTORY[this.look.style], since, base, out)) Object.assign(pose, out);
-  }
-
-  /** Running for cover (see duelRun.ts), or creeping there with short, low steps. */
-  private sprintFeet(dt: number, stance: Stance, vx: number, vz: number, dead: boolean): { on: number; up: number; toe: number }[] {
-    const speed = Math.hypot(vx, vz), want = stance.running && !dead && speed > 1.8 ? 1 : 0;
-    if (want && this.sprint <= 0) this.upright = stance.creep ? 0 : 1;
-    else if (want) this.upright += THREE.MathUtils.clamp((stance.creep ? 0 : 1) - this.upright, -dt * 5, dt * 5);
-    this.sprint = this.snap ? 0 : this.sprint + THREE.MathUtils.clamp(want - this.sprint, -dt * 7, dt * 7);
-    if (this.sprint <= 0 || speed < 0.1) return [{ on: 0, up: 0, toe: 0 }, { on: 0, up: 0, toe: 0 }];
-    const short = 1.3 + 0.2 * speed, long = short + (strideLength(speed) - short) * this.upright, ux = vx / speed, uz = vz / speed;
-    this.stride = (this.stride + (speed * dt) / long) % 1;
-    return this.feet.map((f, i) => {
-      const p = (this.stride + i * 0.5) % 1, side = i ? -0.07 : 0.07, low = creepFoot(p, long), high = runFoot(p, long), at = (k: "ahead" | "up" | "toe") => low[k] + (high[k] - low[k]) * this.upright;
-      f.x += (stance.x + ux * at("ahead") + uz * side - f.x) * this.sprint;
-      f.z += (stance.z + uz * at("ahead") - ux * side - f.z) * this.sprint;
-      f.stepping = false;
-      return { on: this.sprint, up: this.sprint * at("up"), toe: this.sprint * at("toe") };
-    });
-  }
-
-  /**
-   * Feet stay planted until the body has moved far enough from them, then step, one at a time.
-   * That is what makes circling and lunging read as footwork rather than sliding.
-   */
-  private stepFeet(time: number, dt: number, stance: Stance, vx: number, vz: number, alive: number, crouch: number) {
-    const cos = Math.cos(stance.yaw), sin = Math.sin(stance.yaw);
-    const speed = Math.hypot(vx, vz);
-    const dur = Math.max(0.11, Math.min(0.26, 0.26 - speed * 0.025));
-    const reach = speed > 2 ? 0.42 : 0.2;
-    this.feet.forEach((f, i) => {
-      // (Low down, his feet are further apart: one flat in front, one on its toes behind.)
-      const [sx, sz] = (i === 0 ? STANCE_L : STANCE_R).map((v) => v * (1 + crouch * 0.55));
-      const ix = stance.x + sx * cos + sz * sin, iz = stance.z - sx * sin + sz * cos;
-      if (this.snap) {
-        f.x = ix;
-        f.z = iz;
-        f.stepping = false;
-        return;
-      }
-      if (f.stepping) {
-        const u = Math.min(1, (time - f.t0) / f.dur);
-        const e = u * u * (3 - 2 * u);
-        f.x = f.fx + (f.tx - f.fx) * e;
-        f.z = f.fz + (f.tz - f.fz) * e;
-        if (u >= 1 || u < 0) f.stepping = false;
-        return;
-      }
-      if (dt <= 0 || !alive) return;
-      const off = Math.hypot(ix - f.x, iz - f.z);
-      const other = this.feet[1 - i];
-      if (off > reach && (!other.stepping || off > 0.8)) {
-        // Step to where the body will be by the time the foot lands.
-        Object.assign(f, { fx: f.x, fz: f.z, tx: ix + vx * dur * 1.3, tz: iz + vz * dur * 1.3, t0: time, dur, stepping: true });
-      }
-    });
   }
 }
 
