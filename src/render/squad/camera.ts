@@ -37,7 +37,7 @@ export class SquadCamera {
   }
 
   update(realDt: number, time: number) {
-    const up = this.choreo.men.map((_, i) => i).filter((i) => this.choreo.up(i, time)), mid = this.film.middle(up.length ? up : [0], time);
+    const up = this.choreo.men.map((_, i) => i).filter((i) => this.choreo.up(i, time)), mid = this.film.angles.middle(up.length ? up : [0], time);
     this.want.set(mid.x, 1.1, mid.z);
     if (!this.auto) {
       // Taken over: it keeps up with the fight, the rest is the mouse's.
@@ -57,9 +57,9 @@ export class SquadCamera {
       this.pos.set(eye.x, s.high, eye.z);
       this.look.set(look.x, 1.15, look.z);
     } else {
-      const m = this.film.middle(s.men, time), angle = s.angle + s.drift * (time - (s.from + s.to) / 2), far = s.far * (1 - 0.05 * Math.min(1, (time - s.from) / 5));
-      this.pos.set(m.x + Math.sin(angle) * far, s.high, m.z + Math.cos(angle) * far);
-      this.look.set(m.x, s.kind === "wide" ? 0.8 : 0.98, m.z);
+      const { eye, look } = this.film.angles.view(s, time);
+      this.pos.set(eye.x, eye.y, eye.z);
+      this.look.set(look.x, look.y, look.z);
     }
     this.camera.position.copy(this.pos);
     this.clock += realDt;

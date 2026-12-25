@@ -1,18 +1,18 @@
 /**
  * The film of a squad duel, planned before it plays: which men to look at when, and from where. Every death gets the
- * camera in time, the quiet in between goes to whichever knot of men is busiest, and now and then to everybody at once.
- * For each shot many places for the camera are tried, and the one that sees its men best wins.
+ * camera in time. In between, close shots of whoever is trading blows or firing take turns with broad views of the whole field,
+ * and when nobody is fighting there is only the broad view. (Where the camera stands for each shot is worked out in angles.ts.)
  */
 import type { Piece } from "../../sim/cover/ground";
 import type { Team } from "../../sim/squad/types";
 import type { Solid } from "../town/solid";
-import { hash } from "../duelTempo";
+import { Angles, near, type Spot } from "./angles";
 import type { SquadChoreo } from "./choreo";
 
 export interface Shot {
   from: number;
   to: number;
-  kind: "team" | "kill" | "group" | "wide" | "winners";
+  kind: "team" | "kill" | "group" | "aim" | "wide" | "winners";
   /** The men it is about. The camera looks at the middle of them and moves along with it. */
   men: number[];
   /** Where the camera is, seen from there: compass angle (radians), distance and height (metres), and how fast it circles (radians a second). */
@@ -20,11 +20,21 @@ export interface Shot {
   far: number;
   high: number;
   drift: number;
+  /** Over the first man's shoulder towards this one. Then `far` is how far behind him, and `angle` how many metres to the side. */
+  target?: number;
 }
 
 // ── Knobs ──
-/** How long a shot lasts when nothing calls it away (seconds), and the shortest one. */
-const LONG = 5.5, SHORT = 2.2;
+/** The shortest shot, and how long a close one and a broad one may last (seconds). */
+const SHORT = 2.2, CLOSE = 4.6, BROAD = 4.2;
+/** After this long close by (seconds) it is time for a broad view of the field. */
+const CLOSE_MOST = 7;
+/** No cut sooner than this after the last one (seconds), if it can be helped. */
+const HURRY = 1.6;
+/** Two men falling at once fit in one closer picture if they are no further apart than this (metres). */
+const BOTH = 9;
+/** A man is on the move if he gets this far each second (metres). */
+const RUNS = 0.7;
 /** The camera is on a man at least this long before he falls, and stays this long after. */
 const BEFORE = 1.7, AFTER = 1.5;
 /** The last death of all gets longer, until the body is down. */
@@ -33,26 +43,20 @@ const AFTER_LAST = 2.4;
 const SHOOTER = 1.6;
 /** Men this close together (metres) belong to the same knot. */
 const KNOT = 3.4;
-/** Everybody at once only makes a picture when they are no more spread out than this (metres). */
-const WIDE_MOST = 15;
-/** The picture is this much wider than it is high at least, and the lens takes in this much from top to bottom (its tangent, half of it). */
-const ASPECT = 1.6, LENS = Math.tan((19 * Math.PI) / 180);
-const HEIGHTS = [1.15, 1.9, 3.1];
-
-type Spot = { x: number; z: number };
-const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-
-/** How near a spot is to the straight line between two others, and how far along (0 to 1). */
-function near(p: Spot, a: Spot, b: Spot): [number, number] {
-  const ex = b.x - a.x, ez = b.z - a.z, u = Math.max(0, Math.min(1, ((p.x - a.x) * ex + (p.z - a.z) * ez) / (ex * ex + ez * ez || 1)));
-  return [Math.hypot(a.x + ex * u - p.x, a.z + ez * u - p.z), u];
-}
+/** Further apart than this (metres) the attacker and his target don't fit in one close picture. */
+const TOGETHER = 6;
+/** How much there is to see in a blow that hurts, one that doesn't, a shot, and a man who takes to his heels. */
+const HIT = 2.5, BLOW = 1.4, FIRED = 1, FLED = 1.5;
+/** A close shot needs at least this much going on. With less, the camera shows the field: nobody is watched while he only loads or waits. */
+const ENOUGH = 1.4;
 
 export class Film {
   readonly shots: Shot[] = [];
   private all: number[];
+  readonly angles: Angles;
 
-  constructor(private choreo: SquadChoreo, private cover: Piece[], private solid: Solid | null, intro: number, private end: number) {
+  constructor(private choreo: SquadChoreo, private cover: Piece[], solid: Solid | null, intro: number, private end: number) {
+    this.angles = new Angles(choreo, cover, solid);
     this.all = choreo.men.map((_, i) => i);
     for (const team of [0, 1] as Team[]) this.shots.push({ from: -intro + (team * intro) / 2, to: -intro / 2 + (team * intro) / 2, kind: "team", men: this.all.filter((i) => choreo.team(i) === team), drift: 0, ...this.pastFaces(team) });
     this.plan();
@@ -86,139 +90,125 @@ export class Film {
     return best;
   }
 
-  /** The middle of the men a shot is about. (Averaged over a second, so the camera doesn't follow every step.) */
-  middle(men: number[], t: number): Spot {
-    let x = 0, z = 0, n = 0;
-    for (let k = -4; k <= 4; k++) for (const i of men) {
-      const at = Math.max(0, t + k * 0.16), m = this.choreo.at(i, at), w = 5 - Math.abs(k);
-      x += m.x * w;
-      z += m.z * w;
-      n += w;
-    }
-    return { x: x / n, z: z / n };
-  }
   at(t: number): Shot {
     return this.shots.find((s) => t < s.to) ?? this.shots[this.shots.length - 1];
   }
 
   private plan() {
-    const { choreo: ch, end } = this, winner = ch.fight.winner;
-    // What must not be missed: every death, and a man taking to his heels unless somebody is dying just then.
-    const deaths = ch.beats.filter((b) => b.kill).map((b) => (this.gap(b.actor, b.target, b.impact) < 6 ? { at: b.impact, men: [b.target, b.actor] } : { at: b.impact, men: [b.target], shooter: b.actor }));
-    const flights = ch.fight.events.filter((e) => e.action === "flee" && deaths.every((d) => Math.abs(d.at - e.t) > 2.5)).map((e) => ({ at: e.t + 0.8, men: [e.actor] }));
-    const marks: { at: number; men: number[]; shooter?: number }[] = [...deaths, ...flights].sort((a, b) => a.at - b.at), last = marks[marks.length - 1]?.at ?? 0;
+    const { choreo: ch, end } = this, winner = ch.fight.winner, gap = (a: number, b: number, t: number) => this.angles.gap(a, b, t);
+    // What must not be missed: every death.
+    const marks = ch.beats.filter((b) => b.kill).map((b) => (gap(b.actor, b.target, b.impact) < TOGETHER ? { at: b.impact, men: [b.target, b.actor] } : { at: b.impact, men: [b.target], shooter: b.actor }));
+    const last = marks[marks.length - 1]?.at ?? 0;
     const winners = winner === null ? [] : this.all.filter((i) => ch.wonAt(i) !== null), finish = Math.min(end - 3, Math.max(last + AFTER_LAST, winners.length ? Math.min(...winners.map((i) => ch.wonAt(i)!)) + 0.2 : ch.end));
     /** Until the body is down. */
     const lasts = (m: { at: number; men: number[] }) => Math.max(m.at + (m.at === last ? AFTER_LAST : AFTER), ch.fallen(m.men[0], m.at) ? ch.down(m.men[0]) + 0.4 : 0);
-    let t = 0, k = 0, quiet = 0;
+    let t = 0, k = 0, broad = 0;
     while (t < finish - 0.05) {
       while (marks[k] && marks[k].at < t + 0.2) k++;
       const next = marks[k], due = next ? next.at - (next.shooter === undefined ? BEFORE : SHOOTER + 0.6) : Infinity;
       if (next && due - t < SHORT) {
-        // Shot from far off: first the man who fires, if there is time, and at the shot we are with the man he hits.
+        // Shot from far off: first over the shoulder of the man who fires, if there is time, and at the shot we are with the man he hits.
         if (next.shooter !== undefined && next.at - t >= SHOOTER) {
-          this.add("group", this.all.filter((i) => ch.up(i, next.at) && this.gap(i, next.shooter!, next.at) < 2.2), t, next.at - 0.03, next.at - 0.1);
-          t = next.at - 0.03;
+          const cut = next.at - 0.03;
+          // (The fight always opens with the whole field.)
+          if (t === 0 && cut > SHOOTER * 2) this.wide(0, (t = broad = cut - SHOOTER));
+          if (t - broad < CLOSE_MOST) this.fires(next.shooter, next.men[0], t, cut);
+          else this.wide(t, (broad = cut));
+          t = cut;
         }
         // One death after another close by stays in the same shot.
         let to = lasts(next);
         const men = [...next.men];
-        while (marks[k + 1] && marks[k + 1].at < Math.min(to + BEFORE, t + LONG) && marks[k + 1].men.every((m) => men.some((o) => this.gap(m, o, marks[k + 1].at) < KNOT && this.gap(m, o, t) < KNOT * 1.4))) {
+        while (marks[k + 1] && marks[k + 1].at < Math.min(to + BEFORE, t + CLOSE + 1) && marks[k + 1].men.every((m) => men.some((o) => gap(m, o, marks[k + 1].at) < KNOT && gap(m, o, t) < KNOT * 1.4))) {
           k++;
           for (const m of marks[k].men) if (!men.includes(m)) men.push(m);
           to = Math.max(to, lasts(marks[k]));
         }
         // (Another one elsewhere: go there in time, once this man is on his way down.)
         if (marks[k + 1]) to = Math.max(marks[k].at + 0.8, Math.min(to, marks[k + 1].at - 0.7));
-        for (const m of [...men]) for (const o of this.all) if (men.length < 4 && !men.includes(o) && ch.up(o, next.at) && this.gap(m, o, next.at) < 2.4) men.push(o);
-        this.add("kill", men, t, Math.min(to, finish), next.at);
-        t = Math.min(to, finish);
+        for (const m of [...men]) for (const o of this.all) if (men.length < 4 && !men.includes(o) && ch.up(o, next.at) && gap(m, o, next.at) < 2.4) men.push(o);
+        // (Two at once in different places: no hurried cut, but both in one picture, from afar if need be.)
+        let afar = false;
+        if (marks[k + 1] && to - t < HURRY && marks[k + 1].at - marks[k].at < AFTER + BEFORE && marks[k + 1].at !== last) {
+          to = lasts(marks[++k]);
+          afar = gap(marks[k].men[0], men[0], next.at) > BOTH;
+          men.push(...marks[k].men.filter((m) => !men.includes(m)));
+        }
+        to = Math.min(to, finish);
+        // When many fall in a row, one of them is seen from afar, so that the whole field isn't lost from sight.
+        if (afar || (t - broad > CLOSE_MOST * 1.3 && marks[k].at !== last && next.shooter === undefined)) this.wide(t, (broad = to), next.at);
+        else this.add("kill", men, t, to, next.at);
+        t = to;
         k++;
         continue;
       }
-      let to = Math.min(t + LONG, due, finish);
-      if (due - to < SHORT) to = Math.min(due, finish);
-      const up = this.all.filter((i) => ch.up(i, t) && ch.up(i, to)), spread = Math.max(0, ...up.map((a) => Math.max(...up.map((b) => this.gap(a, b, to)))));
-      if (quiet % 3 === 1 && spread < WIDE_MOST && up.length > 2) this.add("wide", up, t, to);
-      else this.add("group", this.busiest(t, to), t, to);
-      quiet++;
-      t = to;
+      const limit = Math.min(due, finish), stop = (long: number) => (limit - t - long < SHORT ? Math.min(limit, t + long + SHORT) : t + long), busy = this.busiest(t, limit);
+      const wasBroad = this.shots[this.shots.length - 1].kind === "wide";
+      if (busy && (wasBroad || (t > 0 && t - broad < CLOSE_MOST))) {
+        const to = limit - busy.to < SHORT ? Math.min(limit, busy.to + SHORT) : busy.to;
+        if (busy.target === undefined) this.add("group", busy.men, t, to, busy.key);
+        else this.fires(busy.men[0], busy.target, t, to);
+        t = to;
+      } else {
+        // The whole field, until there is something to see close by again. In a long lull, now and then, a man on the move.
+        const from = t;
+        t = stop(BROAD);
+        const runner = wasBroad ? this.runner(from, t) : null;
+        if (runner) {
+          this.shots.push(runner);
+          continue;
+        }
+        this.wide(from, t);
+        broad = t;
+      }
     }
     // And the men who are left, cheering.
-    const best = [...winners].sort((a, b) => ch.fight.tally[b].kills - ch.fight.tally[a].kills)[0], cheer = best === undefined ? this.all.filter((i) => ch.up(i, finish)) : winners.filter((i) => this.gap(i, best, finish) < 5);
+    const best = [...winners].sort((a, b) => ch.fight.tally[b].kills - ch.fight.tally[a].kills)[0], cheer = best === undefined ? this.all.filter((i) => ch.up(i, finish)) : winners.filter((i) => gap(i, best, finish) < 5);
     this.add("winners", cheer.length ? cheer : this.all, finish, end);
   }
 
-  private gap(a: number, b: number, t: number): number {
-    const p = this.choreo.at(a, t), q = this.choreo.at(b, t);
-    return Math.hypot(p.x - q.x, p.z - q.z);
+  private add(kind: Shot["kind"], men: number[], from: number, to: number, key?: number) {
+    if (to - from > 0.05) this.shots.push(this.angles.best(kind, men, from, to, this.shots[this.shots.length - 1], key));
+  }
+  /** Everybody who is still in the fight. */
+  private wide(from: number, to: number, key?: number) {
+    const ch = this.choreo, up = this.all.filter((i) => ch.up(i, from)), here = up.filter((i) => !ch.fight.events.some((e) => e.action === "flee" && e.actor === i && e.t < from));
+    this.add("wide", here.length ? here : up.length ? up : this.all, from, to, key);
+  }
+  /** A man firing at another far off: over his shoulder, or from beside him if the view is blocked. */
+  private fires(who: number, target: number, from: number, to: number) {
+    const over = this.angles.over(who, target, from, to);
+    if (over) this.shots.push(over);
+    else this.add("group", this.all.filter((i) => this.choreo.up(i, to) && this.angles.gap(i, who, to) < 2.2), from, to, to - 0.1);
   }
 
-  /** The knot of men with the most going on, and rather not the one we have just been looking at. */
-  private busiest(from: number, to: number): number[] {
-    const ch = this.choreo, mid = (from + to) / 2, before = this.shots[this.shots.length - 1], up = this.all.filter((i) => ch.up(i, from) && ch.up(i, mid));
-    let best = up.slice(0, 1), most = -Infinity;
-    for (const i of up) {
-      const men = up.filter((o) => this.gap(i, o, mid) < KNOT).sort((a, b) => this.gap(i, a, mid) - this.gap(i, b, mid)).slice(0, 4), busy = ch.beatsOf(i).filter((b) => b.release > from && b.release < to);
-      const foes = men.some((m) => ch.team(m) !== ch.team(i)) ? 3 : 0, moves = ch.fight.events.filter((e) => e.actor === i && e.t > from && e.t < to && (e.action === "dash" || e.action === "charge" || e.action === "reload")).length;
-      const worth = busy.length + busy.filter((b) => b.hit).length * 1.5 + foes + moves * 1.5 + men.length * 0.3 - (before.kind === "group" ? men.filter((m) => before.men.includes(m)).length * 0.9 : 0) + (hash(i * 31 + Math.round(from * 8)) % 10) / 10;
-      if (worth > most) [best, most] = [men, worth];
+  /** Over the shoulder of whoever covers the most ground, towards the nearest enemy. Nothing if nobody goes anywhere. */
+  private runner(from: number, to: number): Shot | null {
+    const ch = this.choreo, up = this.all.filter((i) => ch.up(i, from) && ch.up(i, to)), way = (i: number) => Math.hypot(ch.at(i, to).x - ch.at(i, from).x, ch.at(i, to).z - ch.at(i, from).z);
+    for (const i of up.filter((m) => way(m) > (to - from) * RUNS).sort((a, b) => way(b) - way(a))) {
+      const foe = up.filter((o) => ch.team(o) !== ch.team(i)).sort((a, b) => this.angles.gap(i, a, to) - this.angles.gap(i, b, to))[0], over = foe === undefined ? null : this.angles.over(i, foe, from, to);
+      if (over) return over;
     }
-    return best.length ? best : this.all;
+    return null;
   }
 
-  /** Find the best place to film these men from, and add the shot. */
-  private add(kind: Shot["kind"], men: number[], from: number, to: number, key = (from + to) / 2) {
-    if (to - from < 0.05) return;
-    const ch = this.choreo, before = this.shots[this.shots.length - 1], looks = Math.max(3, Math.min(10, Math.ceil((to - from) / 0.6))), times = Array.from({ length: looks }, (_, k) => from + ((to - from) * (k + 0.5)) / looks);
-    times.push(key, key, key);
-    const spots = times.map((t) => ({ mid: this.middle(men, t), men: this.all.filter((i) => ch.seen(i, t)).map((i) => ({ ...ch.at(i, t), i, down: ch.fallen(i, t) })) }));
-    const pair = men.length > 1 ? Math.atan2(ch.at(men[1], key).x - ch.at(men[0], key).x, ch.at(men[1], key).z - ch.at(men[0], key).z) : null, facing = kind === "winners" && ch.fight.winner !== null ? (ch.team(men[0]) ? -Math.PI / 2 : Math.PI / 2) : ch.at(men[0], key).yaw;
-    let best: Shot | null = null, most = -Infinity;
-    for (let a = 0; a < 24; a++) for (const high of HEIGHTS) {
-      const angle = (a / 24) * 2 * Math.PI, sin = Math.sin(angle), cos = Math.cos(angle);
-      // Far enough back to get them all in.
-      let far = kind === "wide" ? 7 : 4.3;
-      for (const s of spots) for (const m of s.men) if (men.includes(m.i)) {
-        const dx = m.x - s.mid.x, dz = m.z - s.mid.z;
-        far = Math.max(far, (Math.abs(dx * cos - dz * sin) + 0.8) / (LENS * ASPECT) + dx * sin + dz * cos, dx * sin + dz * cos + 3);
-      }
-      far = Math.min(far, 17);
-      const up = high + Math.max(0, far - 5) * 0.09;
-      let seen = 0, bad = 0;
-      for (const s of spots) {
-        const eye = { x: s.mid.x + sin * far, z: s.mid.z + cos * far };
-        for (const p of this.cover) if (Math.hypot(p.x - eye.x, p.z - eye.z) < p.r + 0.7) bad += 1;
-        for (const m of s.men) if (Math.hypot(m.x - eye.x, m.z - eye.z) < 1.4) bad += 0.7;
-        if (this.solid && this.solid.hit(s.mid.x, 1.3, s.mid.z, eye.x, up, eye.z) < 1) bad += 2;
-        for (const m of s.men) {
-          if (!men.includes(m.i)) continue;
-          const chest = m.down ? 0.4 : (kind === "winners" ? 0.8 : 1.15) - m.crouch * 0.4;
-          let clear = 1;
-          for (const o of s.men) {
-            if (o.i === m.i || o.down) continue;
-            const [d, u] = near(o, eye, m);
-            if (u < 0.97 && d < 0.42 && up + (chest - up) * u < 1.75) clear *= men.includes(o.i) ? 0.35 : 0.2;
-          }
-          for (const p of this.cover) {
-            const [d, u] = near(p, eye, m);
-            if (u < 0.99 && d < p.r + 0.15 && (p.tall || up + (chest - up) * u < 1.05)) clear *= 0.15;
-          }
-          seen += clear / men.length;
-        }
-      }
-      let worth = (seen / spots.length) * 5 - (bad / spots.length) * 6 + 5 / far - (high > 3 ? 0.7 : 0) - Math.max(0, far - 12) * 0.15;
-      // Two men fighting are best seen from the side; a man alone, or a cheering one, from in front.
-      if (pair !== null && kind !== "winners") worth += Math.abs(Math.sin(angle - pair)) * 0.9;
-      else worth += Math.cos(wrap(angle - facing - 0.6)) * (kind === "winners" ? 1.6 : 0.7);
-      // Stay on the same side of the field, so left stays left, and don't cut to nearly the same picture.
-      if (before.kind !== "team") {
-        if (Math.sign(cos) === Math.sign(Math.cos(before.angle))) worth += 0.8;
-        if (Math.abs(wrap(angle - before.angle)) < 0.45 && men.some((m) => before.men.includes(m)) && Math.abs(far - before.far) < 2.5) worth -= 0.7;
-      }
-      if (worth > most) [best, most] = [{ from, to, kind, men, angle, far, high: up, drift: 0 }, worth];
+  /** Where the most is going on from now on, if it is enough for a close shot, and until when it is worth watching. */
+  private busiest(from: number, limit: number): { men: number[]; target?: number; to: number; key: number } | null {
+    const ch = this.choreo, before = this.shots[this.shots.length - 1], most = Math.min(from + CLOSE, limit);
+    const soon = ch.beats.filter((b) => b.release > from + 0.2 && b.release < most), flights = ch.fight.events.filter((e) => e.action === "flee" && e.t > from && e.t < most);
+    let best: ReturnType<Film["busiest"]> = null, top = ENOUGH;
+    for (const b of soon) {
+      const far = this.angles.gap(b.actor, b.target, b.release) > TOGETHER, men = far ? [b.actor] : [b.actor, b.target];
+      if (!far) for (const o of this.all) if (men.length < 4 && !men.includes(o) && ch.up(o, b.release) && men.slice(0, 2).some((m) => this.angles.gap(m, o, b.release) < 2.4)) men.push(o);
+      const own = soon.filter((o) => men.includes(o.actor) && (far || men.includes(o.target))), first = own[0].release, end = Math.max(...own.map((o) => Math.min(o.impact, o.release + 0.6)));
+      let worth = own.reduce((sum, o) => sum + (o.ranged ? FIRED : o.hit ? HIT : BLOW), 0) + (far ? 0 : 1) + flights.filter((e) => men.includes(e.actor)).length * FLED;
+      // Waiting for it to begin is dull, and so are the same men again.
+      worth -= Math.max(0, first - from - 1.2) * 1.2;
+      if (before.kind !== "wide") worth -= men.filter((m) => before.men.includes(m)).length * 0.5;
+      // One marksman after another: rather one from the other side.
+      if (far && before.target !== undefined && ch.team(before.men[0]) === ch.team(b.actor)) worth -= this.angles.gap(before.men[0], b.actor, from) < 4 ? 3 : 1;
+      if (worth > top) [best, top] = [{ men, target: far ? b.target : undefined, to: Math.max(from + SHORT, Math.min(end + 0.9, limit)), key: b.impact }, worth];
     }
-    best!.drift = (hash(Math.round(from * 100) + men[0]) % 2 ? 1 : -1) * Math.min(0.05, 0.2 / (to - from));
-    this.shots.push(best!);
+    return best;
   }
 }
