@@ -3,6 +3,7 @@ import type { Company, UnitKind } from "../../data/companies";
 import { toOwn } from "../plan";
 import { hides, type FireField } from "./ground";
 import { commandable, type FirePlan, type FOrder, type Stance } from "./orders";
+import { overTheTop } from "./whistle";
 
 /** Which side of the middle fields has more hedge to creep up behind: 1 = his right, -1 = his left. */
 function hiddenSide(field: FireField, side: 0 | 1, middle = 0): 1 | -1 {
@@ -24,11 +25,13 @@ export const handOf = (platoons: number[][], find: (kind: UnitKind) => number[])
 export function builtInFirePlan(c: Company, side: 0 | 1, stance: Stance, field: FireField, way = c.captain.signature): FirePlan {
   const ids = commandable(c), no = (test: (u: Company["units"][number]) => boolean) => ids.map((i, k) => ({ u: c.units[i], k: k + 1 })).filter(({ u }) => test(u)).map(({ k }) => k);
   const platoons = [...new Set(ids.filter((i) => c.units[i].kind === "rifle").map((i) => c.units[i].platoon))].map((p) => no((u) => u.kind === "rifle" && u.platoon === p));
-  return companyPlan(handOf(platoons, (kind) => no((u) => u.kind === kind)), side, stance, field, way);
+  return companyPlan(handOf(platoons, (kind) => no((u) => u.kind === kind)), side, stance, field, way, 0, c);
 }
 
 /** A company's plan on its own stretch of the front, `middle` metres to the right of the field's centre. */
-export function companyPlan(hand: Hand, side: 0 | 1, stance: Stance, field: FireField, way: Company["captain"]["signature"], middle = 0): FirePlan {
+export function companyPlan(hand: Hand, side: 0 | 1, stance: Stance, field: FireField, way: Company["captain"]["signature"], middle = 0, c?: Company): FirePlan {
+  // An army that fights from trenches has its own two plans, in whistle.ts.
+  if (c?.trenches && (way === "over-the-top" || way === "stormtroop")) return overTheTop(hand, stance, field, c, middle);
   const { platoons, guns, mortars, tanks } = hand;
   // With a single platoon the squads take the platoons' jobs.
   const parts = platoons.length > 1 ? platoons : platoons[0].map((u) => [u]);

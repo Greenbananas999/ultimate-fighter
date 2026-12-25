@@ -1,0 +1,122 @@
+{
+  "id": "russian-infantry-1916",
+  "name": "Russian Infantry Company",
+  "nation": "Russia",
+  "branch": "Infantry",
+  "war": "World War I",
+  "era": "Galicia and the Brusilov offensive, 1916",
+  "grounds": ["farmland", "hills"],
+  "blurb": "Big companies of riflemen with hardly a machine gun between them, short of shells and sometimes of rifles. What they have is numbers, grenadier parties and ground they have dug for two years.",
+  "captain": {
+    "name": "Kpt. Nikolai Pyatkin",
+    "leadership": 62,
+    "tactics": 58,
+    "character": "Has more men than weapons and knows it. Digs deep, pushes grenadier parties out into the shell holes at night, and goes forward in a solid mass when he is told to, because that is what he is given to work with.",
+    "signature": "over-the-top",
+    "musings": [
+      "Two men to a rifle in the second line. Again.",
+      "The guns have ten shells apiece. Ten.",
+      "Grenadiers out to the shell holes before dark.",
+      "They have three machine guns to our one.",
+      "Deeper. Dig deeper, it costs nothing.",
+      "If the wire is not cut we go anyway. Those are the orders.",
+      "Masks on the wagon, two miles back. Of course.",
+      "Hold until the Siberians come up."
+    ]
+  },
+  "stats": { "training": 50, "nerve": 64, "fieldcraft": 56 },
+  "trenches": { "wire": 2, "support": true, "cutters": 22 },
+  "guns": {
+    "mosin": { "name": "Mosin-Nagant rifle", "kind": "rifle", "range": 500, "perMinute": 6, "burst": 1, "accuracy": 54, "pinning": 19, "ammo": 70 },
+    "maxim": { "name": "Maxim M1910 on its wheeled mount", "kind": "mg", "range": 2000, "perMinute": 14, "burst": 10, "accuracy": 60, "pinning": 98, "ammo": 2000 },
+    "madsen": { "name": "Madsen light machine gun", "kind": "auto", "range": 700, "perMinute": 10, "burst": 7, "accuracy": 52, "pinning": 74, "ammo": 450 },
+    "nagant-pistol": { "name": "Nagant revolver", "kind": "pistol", "range": 30, "perMinute": 7, "burst": 1, "accuracy": 16, "pinning": 5, "ammo": 14 },
+    "mosin-scoped": { "name": "Mosin-Nagant with scope", "kind": "scoped", "range": 750, "perMinute": 3, "burst": 1, "accuracy": 78, "pinning": 38, "ammo": 50 }
+  },
+  "mortars": {
+    "trench-mortar": { "name": "47 mm Lichonin mortar", "range": 400, "minRange": 70, "perMinute": 3, "rounds": 20, "smoke": 0, "blast": 11 }
+  },
+  "squads": {
+    "otdelenie": [
+      { "role": "Section leader", "gun": "mosin", "team": 1, "leader": true },
+      { "role": "Rifleman", "gun": "mosin", "team": 1, "count": 6 },
+      { "role": "Rifleman", "gun": "mosin", "team": 0, "count": 5 }
+    ],
+    "grenadier-party": [
+      { "role": "Grenadier leader", "gun": "mosin", "team": 1, "leader": true, "grenades": 6 },
+      { "role": "Grenadier", "gun": "mosin", "team": 1, "count": 5, "grenades": 12 },
+      { "role": "Grenade carrier", "gun": "mosin", "team": 0, "count": 4, "grenades": 12 }
+    ],
+    "madsen-team": [
+      { "role": "Gun leader", "gun": "mosin", "team": 0, "leader": true },
+      { "role": "Machine gunner", "gun": "madsen", "team": 0 },
+      { "role": "Assistant gunner", "gun": "nagant-pistol", "team": 0 },
+      { "role": "Ammunition carrier", "gun": "mosin", "team": 0, "count": 2 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "nagant-pistol", "leader": true },
+      { "role": "Runner", "gun": "mosin", "count": 2, "grenades": 0 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "nagant-pistol", "leader": true },
+      { "role": "Sergeant major", "gun": "mosin", "team": 0 },
+      { "role": "Signaller", "gun": "mosin", "team": 0, "grenades": 0 },
+      { "role": "Runner", "gun": "mosin", "count": 3, "grenades": 0 },
+      { "role": "Stretcher bearer", "gun": "nagant-pistol", "team": 0, "grenades": 0 }
+    ],
+    "maxim-team": [
+      { "role": "Gun leader", "gun": "nagant-pistol", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "maxim", "team": 0 },
+      { "role": "Assistant gunner", "gun": "nagant-pistol", "team": 0 },
+      { "role": "Belt carrier", "gun": "mosin", "team": 0, "count": 4 }
+    ],
+    "mortar-team": [
+      { "role": "Mortar leader", "gun": "nagant-pistol", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "nagant-pistol", "team": 0, "grenades": 0 },
+      { "role": "Bomb carrier", "gun": "mosin", "team": 1, "count": 2, "grenades": 0 }
+    ],
+    "scout-party": [
+      { "role": "Scout leader", "gun": "mosin", "team": 1, "leader": true, "grenades": 3 },
+      { "role": "Scout", "gun": "mosin", "team": 1, "count": 3, "grenades": 3 }
+    ],
+    "sniper-pair": [
+      { "role": "Sniper", "gun": "mosin-scoped", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "mosin", "team": 0, "grenades": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "otdelenie" },
+    { "name": "2nd Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "otdelenie" },
+    { "name": "3rd Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "otdelenie" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "1st Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "otdelenie" },
+    { "name": "2nd Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "otdelenie" },
+    { "name": "3rd Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "otdelenie" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "1st Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "otdelenie" },
+    { "name": "2nd Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "otdelenie" },
+    { "name": "3rd Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "otdelenie" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "1st Section, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "otdelenie" },
+    { "name": "2nd Section, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "otdelenie" },
+    { "name": "Grenadier Party, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "grenadier-party" },
+    { "name": "4th Platoon HQ", "kind": "hq", "platoon": 4, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "Maxim Gun", "kind": "mg", "platoon": 0, "squad": "maxim-team" },
+    { "name": "Madsen Gun", "kind": "rifle", "platoon": 0, "squad": "madsen-team" },
+    { "name": "47 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-team", "weapon": "trench-mortar" },
+    { "name": "Scout Party", "kind": "scout", "platoon": 0, "squad": "scout-party" },
+    { "name": "Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "sniper-pair" }
+  ],
+  "artillery": { "name": "76 mm field guns", "guns": 6, "salvos": 6, "delay": 80, "every": 16, "blast": 13, "creeping": false, "gas": { "name": "Gas shell", "strength": 0.8 } },
+  "look": { "cloth": "#7d7550", "trousers": "#6f6a4a", "helmet": "#6b6548", "gear": "#5d4b32", "hat": "cap", "stock": "#4a3220" },
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Imperial_Russian_Army",
+    "https://en.wikipedia.org/wiki/Mosin%E2%80%93Nagant",
+    "https://en.wikipedia.org/wiki/PM_M1910",
+    "https://en.wikipedia.org/wiki/Madsen_machine_gun",
+    "https://en.wikipedia.org/wiki/Brusilov_offensive"
+  ],
+  "notes": "Confidence is low: Russian establishments changed constantly and units in the field were further from their paper strength than any other army's. A company of four platoons, 150 men, is modelled on the 1914 establishment of about 220 with the usual shortfall taken off. The thin machine gun allowance is the point of this file: a regiment's machine gun command had eight Maxims for four battalions, so one Maxim and one imported Madsen with a company is already the good end of it, against three light guns in a German company of 1918. Rifles were short enough in 1915-16 that drafts arrived unarmed, which is in the captain's words but not in the numbers, because every man here has a rifle. Russia had no tanks of its own in this war, so this army has none, and its artillery has the fewest salvos of the four, no creeping barrage and the weakest gas, which is where its shell shortage shows. Captain Pyatkin is invented. Company strength, rates of fire, ammunition, accuracy, pinning, blast sizes and the three scores are judgement, not sourced figures."
+}

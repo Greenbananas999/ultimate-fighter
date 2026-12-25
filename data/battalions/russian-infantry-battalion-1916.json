@@ -1,0 +1,407 @@
+{
+  "id": "russian-infantry-battalion-1916",
+  "name": "Russian Infantry Battalion",
+  "nation": "Russia",
+  "branch": "Infantry",
+  "war": "World War I",
+  "era": "Galicia and the Brusilov offensive, 1916",
+  "grounds": [
+    "farmland",
+    "hills",
+    "town"
+  ],
+  "blurb": "Four big rifle companies with a handful of Maxims between them, short of shells, short of officers and sometimes short of rifles. No tanks. What it has is numbers and deep ground.",
+  "commander": {
+    "name": "Polk. Sergei Ostrovsky",
+    "leadership": 60,
+    "tactics": 64,
+    "character": "Has fought with everything short since 1914 and has stopped complaining about it. Puts sappers out at night to cut the wire by hand because he cannot rely on his guns to do it, then goes over in one heavy push.",
+    "signature": "over-the-top",
+    "musings": [
+      "Sappers out tonight. The guns will not cut that wire.",
+      "Ten shells a gun. Make them count or do not fire.",
+      "Three companies forward, one behind. One push.",
+      "Where are the officers? Where are any officers?",
+      "Dig. It is the only thing we have enough of.",
+      "Their machine guns are the whole battle.",
+      "Grenadier parties into the shell holes before dawn.",
+      "If we take the first line we will hold the first line."
+    ]
+  },
+  "stats": {
+    "training": 50,
+    "nerve": 66,
+    "fieldcraft": 58
+  },
+  "trenches": {
+    "wire": 2,
+    "support": true,
+    "cutters": 22
+  },
+  "companies": [
+    {
+      "company": "russian-infantry-1916",
+      "letter": "1st",
+      "captain": {
+        "name": "Kpt. Nikolai Pyatkin",
+        "leadership": 62,
+        "tactics": 58,
+        "character": "Has more men than weapons and knows it. Digs deep and goes forward in a mass when he is told to.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    },
+    {
+      "company": "russian-infantry-1916",
+      "letter": "2nd",
+      "captain": {
+        "name": "Kpt. Andrei Zubov",
+        "leadership": 60,
+        "tactics": 55,
+        "character": "Trusts his grenadier parties and almost nothing else. Sends them out at night and keeps the rest in the trench.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    },
+    {
+      "company": "russian-infantry-1916",
+      "letter": "3rd",
+      "captain": {
+        "name": "Shtabs-kpt. Ivan Loshkin",
+        "leadership": 57,
+        "tactics": 60,
+        "character": "An old sergeant with a commission because the officers are dead. Knows every man and spends none of them gladly.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    },
+    {
+      "company": "russian-infantry-1916",
+      "letter": "4th",
+      "captain": {
+        "name": "Prap. Pyotr Gavrilov",
+        "leadership": 49,
+        "tactics": 47,
+        "character": "Six weeks of training and in command of a hundred and fifty men. Does exactly what the last order said.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    }
+  ],
+  "guns": {
+    "mosin": {
+      "name": "Mosin-Nagant rifle",
+      "kind": "rifle",
+      "range": 500,
+      "perMinute": 6,
+      "burst": 1,
+      "accuracy": 54,
+      "pinning": 19,
+      "ammo": 70
+    },
+    "maxim": {
+      "name": "Maxim M1910 on its wheeled mount",
+      "kind": "mg",
+      "range": 2000,
+      "perMinute": 14,
+      "burst": 10,
+      "accuracy": 60,
+      "pinning": 98,
+      "ammo": 2000
+    },
+    "madsen": {
+      "name": "Madsen light machine gun",
+      "kind": "auto",
+      "range": 700,
+      "perMinute": 10,
+      "burst": 7,
+      "accuracy": 52,
+      "pinning": 74,
+      "ammo": 450
+    },
+    "nagant-pistol": {
+      "name": "Nagant revolver",
+      "kind": "pistol",
+      "range": 30,
+      "perMinute": 7,
+      "burst": 1,
+      "accuracy": 16,
+      "pinning": 5,
+      "ammo": 14
+    },
+    "mosin-scoped": {
+      "name": "Mosin-Nagant with scope",
+      "kind": "scoped",
+      "range": 750,
+      "perMinute": 3,
+      "burst": 1,
+      "accuracy": 78,
+      "pinning": 38,
+      "ammo": 50
+    }
+  },
+  "mortars": {
+    "trench-mortar": {
+      "name": "47 mm Lichonin mortar",
+      "range": 400,
+      "minRange": 70,
+      "perMinute": 3,
+      "rounds": 20,
+      "smoke": 0,
+      "blast": 11
+    }
+  },
+  "squads": {
+    "battalion-hq": [
+      {
+        "role": "Battalion commander",
+        "gun": "nagant-pistol",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Adjutant",
+        "gun": "nagant-pistol",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Artillery liaison officer",
+        "gun": "nagant-pistol",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Signaller",
+        "gun": "mosin",
+        "team": 1,
+        "grenades": 0,
+        "count": 2
+      },
+      {
+        "role": "Runner",
+        "gun": "mosin",
+        "team": 1,
+        "grenades": 0,
+        "count": 5
+      },
+      {
+        "role": "Stretcher bearer",
+        "gun": "nagant-pistol",
+        "team": 1,
+        "grenades": 0,
+        "count": 2
+      }
+    ],
+    "maxim-team": [
+      {
+        "role": "Gun leader",
+        "gun": "nagant-pistol",
+        "team": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "maxim",
+        "team": 0
+      },
+      {
+        "role": "Assistant gunner",
+        "gun": "nagant-pistol",
+        "team": 0
+      },
+      {
+        "role": "Belt carrier",
+        "gun": "mosin",
+        "team": 1,
+        "count": 4
+      }
+    ],
+    "mortar-team": [
+      {
+        "role": "Mortar leader",
+        "gun": "nagant-pistol",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "nagant-pistol",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Bomb carrier",
+        "gun": "mosin",
+        "team": 1,
+        "grenades": 0,
+        "count": 2
+      }
+    ],
+    "snipers": [
+      {
+        "role": "Sniper",
+        "gun": "mosin-scoped",
+        "team": 0,
+        "grenades": 1,
+        "leader": true
+      },
+      {
+        "role": "Observer",
+        "gun": "mosin",
+        "team": 0,
+        "grenades": 1
+      }
+    ],
+    "sappers": [
+      {
+        "role": "Sapper leader",
+        "gun": "mosin",
+        "team": 1,
+        "grenades": 4,
+        "leader": true
+      },
+      {
+        "role": "Machine gunner",
+        "gun": "madsen",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Wire cutter",
+        "gun": "mosin",
+        "team": 1,
+        "grenades": 2,
+        "count": 5
+      },
+      {
+        "role": "Sapper",
+        "gun": "mosin",
+        "team": 0,
+        "grenades": 4,
+        "count": 4
+      }
+    ]
+  },
+  "units": [
+    {
+      "name": "Battalion HQ",
+      "kind": "hq",
+      "platoon": 0,
+      "squad": "battalion-hq"
+    },
+    {
+      "name": "1st Maxim Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "maxim-team"
+    },
+    {
+      "name": "2nd Maxim Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "maxim-team"
+    },
+    {
+      "name": "3rd Maxim Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "maxim-team"
+    },
+    {
+      "name": "4th Maxim Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "maxim-team"
+    },
+    {
+      "name": "1st 47 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-team",
+      "weapon": "trench-mortar"
+    },
+    {
+      "name": "2nd 47 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-team",
+      "weapon": "trench-mortar"
+    },
+    {
+      "name": "1st Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "2nd Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "1st Sapper Party",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "sappers",
+      "charges": 3
+    },
+    {
+      "name": "2nd Sapper Party",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "sappers",
+      "charges": 3
+    }
+  ],
+  "artillery": {
+    "name": "76 mm field guns",
+    "guns": 8,
+    "salvos": 8,
+    "delay": 90,
+    "every": 18,
+    "blast": 13,
+    "creeping": false,
+    "gas": {
+      "name": "Gas shell",
+      "strength": 0.8
+    }
+  },
+  "paperStrength": 1000,
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Imperial_Russian_Army",
+    "https://en.wikipedia.org/wiki/PM_M1910",
+    "https://en.wikipedia.org/wiki/Madsen_machine_gun",
+    "https://en.wikipedia.org/wiki/Brusilov_offensive",
+    "https://en.wikipedia.org/wiki/Shell_Crisis_of_1915"
+  ],
+  "notes": "Four rifle companies, the Russian establishment, on about 1,000 men against a paper 1,100 and far fewer in the field. Confidence is low because Russian units were further from their establishment than any other army's and the records disagree. The four Maxims are the share a battalion could expect from the regiment's machine gun command, which held eight guns for four battalions; against the German battalion's twelve MG 08s and three light guns a company, that is the whole story of this army. There are no tanks because Russia fielded none of its own in this war. The artillery is the weakest of the four, with the fewest salvos, the longest delay, no creeping barrage and the weakest gas, which is the shell crisis in game terms. Against that, the sappers cut wire by hand at night, which is why the battalion carries two parties of them. Officers are invented. Rates of fire, ammunition, accuracy, pinning, blast sizes and the three scores are judgement, not sourced figures."
+}

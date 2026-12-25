@@ -3,13 +3,14 @@
  * The 3D view only replays the snapshots; it never decides anything.
  */
 import { strength, type Company, type FieldGun, type GroundKind, type UnitKind, type Vehicle } from "../../data/companies";
-import { FIRE } from "../balance";
+import { FIRE, TRENCH } from "../balance";
 import { between, makeRng } from "../rng";
 import { builtInFirePlan } from "./captain";
 import { battalionPlan } from "./battalion";
 import { callArtillery, startGuns } from "./artillery";
 import { colonelsLook, haltTheSpent } from "./colonel";
-import { sizeOf, takeCover, type FireField } from "./ground";
+import { sizeOf, takeCover, underCover, type FireField } from "./ground";
+import { driftGas } from "./gas";
 import { inFight, inside, LAG, muster, onFoot, passTheGun, passTheRockets, refresh, rolling, standing, type Life, type Man, type Pose, type Side, type Squad, type SquadState, within } from "./men";
 import { compileFirePlan, stanceOf, type FirePlan, type Holder } from "./orders";
 import { lookAround, pickTarget, shoot, throwGrenade, type Shot } from "./shooting";
@@ -106,7 +107,10 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
 
   deploy(fight, setup.surprised);
   startGuns(fight);
-  const edge = sizeOf(ground).depth + 40, limit = ground.half ? FIRE.BIG_MAX_SECONDS : FIRE.MAX_SECONDS;
+  // Trench fighting took all day: both the time limit and the quiet it takes to call it off are longer.
+  const trenchWar = !!(a.trenches || b.trenches), edge = sizeOf(ground).depth + 40;
+  const limit = ground.half ? (trenchWar ? TRENCH.BIG_MAX_SECONDS : FIRE.BIG_MAX_SECONDS) : trenchWar ? TRENCH.MAX_SECONDS : FIRE.MAX_SECONDS;
+  const quiet = trenchWar ? TRENCH.QUIET_SECONDS : FIRE.QUIET_SECONDS;
   const snap = () => {
     if (!record) return;
     const ms = new Float32Array(men.length * MAN_FIELDS), ss = new Float32Array(squads.length * SQUAD_FIELDS);
@@ -164,11 +168,12 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
     }
     callArtillery(fight);
     landBombs(fight);
+    driftGas(fight);
     haltTheSpent(fight);
     colonelsLook(fight);
     squads.forEach(refresh);
     handsUp(fight);
-    [winner, ending] = verdict(fight, setup.holder, starting, lastHit);
+    [winner, ending] = verdict(fight, setup.holder, starting, lastHit, quiet);
     snap();
   }
   if (!ending) [winner, ending] = settled(fight, setup.holder, "Time runs out");
@@ -199,6 +204,7 @@ function deploy(f: Battle, surprised?: Side) {
     const { spots, covered } = takeCover(f.field, at, { x: at.x, z: at.z + dir * 60 }, s.men.length, 20);
     s.men.forEach((m, k) => ([m.x, m.z, m.to, m.pose] = [spots[k].x, spots[k].z, spots[k], "kneel"]));
     s.covered = covered;
+    s.sunken = underCover(f.field, spots[0].x, spots[0].z);
     s.dugIn = !f.attacking[s.side] && s.side !== surprised;
     if (s.side === surprised) s.alertAt = Infinity;
     s.goal = at;
@@ -234,7 +240,7 @@ function handsUp(f: Battle) {
   }
 }
 
-function verdict(f: Battle, holder: Holder, starting: [number, number], lastHit: number): [Side | null, string] {
+function verdict(f: Battle, holder: Holder, starting: [number, number], lastHit: number, quiet: number): [Side | null, string] {
   const left = ([0, 1] as const).map((side) => f.squads.reduce((n, s) => n + (s.side === side && inFight(s) ? s.ok.length : 0), 0) / starting[side]);
   for (const side of [0, 1] as const) {
     const foe = side ? 0 : 1;
@@ -245,7 +251,7 @@ function verdict(f: Battle, holder: Holder, starting: [number, number], lastHit:
     const limit = (hopes ? FIRE.BATTALION_LIMIT : big ? FIRE.BATTALION_CALLED_OFF : FIRE.ATTACK_CALLED_OFF) + (f.companies[side].stats.nerve - 60) * FIRE.ATTACK_NERVE;
     if (holder === foe && 1 - left[side] > limit && !crumbling(f, foe)) return [foe, `${f.companies[side].captain.name} calls off the attack.`];
   }
-  return f.t - lastHit > FIRE.QUIET_SECONDS ? settled(f, holder, "The firing dies away") : [null, ""];
+  return f.t - lastHit > quiet ? settled(f, holder, "The firing dies away") : [null, ""];
 }
 /** Nobody calls off an attack while most of the enemy's squads are running or gone. */
 const crumbling = (f: Battle, side: Side) => {
@@ -275,7 +281,7 @@ export interface FireOdds { runs: number; wins: [number, number]; draws: number;
 export function runFirefights(a: Company, b: Company, holder: Holder, runs: number, seed: number, kind: GroundKind | "auto", onProgress?: (done: number) => void): FireOdds {
   const o: FireOdds = { runs, wins: [0, 0], draws: 0, minutes: 0, lost: [0, 0], killed: [0, 0] };
   for (let i = 0; i < runs; i++) {
-    const field = groundFor(a, b, (seed + i * 7919) >>> 0, kind);
+    const field = groundFor(a, b, (seed + i * 7919) >>> 0, kind, holder);
     const plans: [FirePlan, FirePlan] = [standardPlan(a, 0, holder, field), standardPlan(b, 1, holder, field)];
     const r = simulateFirefight(a, b, (seed + i * 104729) >>> 0, { field, holder, plans }, false);
     if (r.winner === null) o.draws++;
