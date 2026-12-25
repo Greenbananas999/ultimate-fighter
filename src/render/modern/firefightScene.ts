@@ -1,7 +1,7 @@
 /** 3D firefight. Replays a FireResult man by man and never changes the outcome. */
 import * as THREE from "three";
 import type { Company, UnitKind } from "../../data/companies";
-import { FIRE } from "../../sim/balance";
+import { FIRE, GAS } from "../../sim/balance";
 import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult, type TankInfo } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
 import type { SquadState } from "../../sim/modern/men";
@@ -64,6 +64,9 @@ export class FirefightScene {
   private bearers = new Set<number>();
   /** Every smoke bomb of the fight, in order. */
   private clouds: Shot[];
+  /** Every gas shell of the fight, in order, with the wind that carries its cloud away. */
+  private gasShells: Shot[] = [];
+  private wind = { x: 0, z: 0 };
   private nextShot = 0;
   private nextThrow = 0;
   private nextPass = 0;
@@ -131,6 +134,8 @@ export class FirefightScene {
     this.fell = new Float32Array(result.men.length).fill(-1);
     this.bigGun = this.firstGunners();
     this.clouds = result.shots.filter((s) => s.what === "smoke");
+    this.gasShells = result.shots.filter((s) => s.what === "gas");
+    this.wind = field.wind ?? { x: 0, z: 0 };
     this.rig.place(new THREE.Vector3(0, 0, this.big ? -60 : -40), this.big ? 430 : 230, this.big ? 0.92 : 1.02, -2.75);
     // From the middle of a battalion field both sides are out of sight, so start above one of the companies.
     if (this.big) this.watchCompany(0, 2);
@@ -199,6 +204,7 @@ export class FirefightScene {
     this.bearers.clear();
     for (const p of this.result.rocketPassed) if (p.t <= time) this.bearers.add(p.man);
     this.smoke(time, dt);
+    this.gas(time, dt);
 
     for (const m of this.meshes.values()) m.count = 0;
     this.launchers.count = this.mortars.count = 0;
@@ -345,6 +351,17 @@ export class FirefightScene {
       if (age > FIRE.SMOKE_SECONDS || this.rand() > dt * 7) continue;
       const a = this.rand() * Math.PI * 2, d = Math.min(1, 0.25 + age / 12) * FIRE.SMOKE_RADIUS * Math.sqrt(this.rand()), x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d;
       this.particles.spawn(x, groundHeight(x, z) + 1.5, z, (this.rand() - 0.5) * 0.8, 0.35 + this.rand() * 0.4, (this.rand() - 0.5) * 0.8, 7 + this.rand() * 4, 4, 9, 0.9, 0.9, 0.88, 0.5);
+    }
+  }
+  /** Gas lies low where the shell burst, drifts downwind, spreads and thins out until there is nothing left of it. */
+  private gas(time: number, dt: number) {
+    for (const s of this.gasShells) {
+      if (s.t > time) return;
+      const age = time - s.t, thick = 1 - age * GAS.FADES;
+      if (thick < 0.08 || this.rand() > dt * 9) continue;
+      const r = Math.min(GAS.RADIUS[1], GAS.RADIUS[0] + age * 0.35), a = this.rand() * Math.PI * 2, d = r * Math.sqrt(this.rand());
+      const x = s.x + this.wind.x * age + Math.sin(a) * d, z = s.z + this.wind.z * age + Math.cos(a) * d;
+      this.particles.spawn(x, groundHeight(x, z) + 0.5, z, this.wind.x * 0.6, 0.1 + this.rand() * 0.25, this.wind.z * 0.6, 9 + this.rand() * 5, 3.5, 8, 0.78, 0.82, 0.44, 0.34 * thick);
     }
   }
   /** A jet of burning fuel from the man to the target, then black smoke. */

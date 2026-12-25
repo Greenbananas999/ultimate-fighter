@@ -7,7 +7,7 @@ import { FIRE, TRENCH } from "../balance";
 import { between, makeRng } from "../rng";
 import { builtInFirePlan } from "./captain";
 import { battalionPlan } from "./battalion";
-import { callArtillery, startGuns } from "./artillery";
+import { callArtillery, ownShells, startGuns } from "./artillery";
 import { colonelsLook, haltTheSpent } from "./colonel";
 import { sizeOf, takeCover, underCover, type FireField } from "./ground";
 import { driftGas } from "./gas";
@@ -167,6 +167,7 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
       shoot(fight, m);
     }
     callArtillery(fight);
+    ownShells(fight);
     landBombs(fight);
     driftGas(fight);
     haltTheSpent(fight);

@@ -89,6 +89,29 @@ export function barrageLine(b: Battle, side: Side): number | null {
   return b.t < TRENCH.BOMBARDMENT ? g.z : null;
 }
 
+/**
+ * Men who press too close behind their own creeping barrage get caught by it. A squad that has walked
+ * inside the safe distance has, in the time between one lift of the barrage and the next, about one
+ * shell fall among it, and that shell does half the usual blast because it is falling short rather than
+ * being aimed at them.
+ */
+export function ownShells(b: Battle) {
+  for (const side of [0, 1] as Side[]) {
+    const line = barrageLine(b, side), gun = b.batteries[side];
+    if (line === null || !gun) continue;
+    const dir = ahead(side);
+    for (const s of b.squads) {
+      if (s.side !== side || !inFight(s) || s.hull) continue;
+      if (dir * s.z < dir * line - TRENCH.LIFT_FOLLOW) continue;
+      if (b.rng() > b.dt / TRENCH.LIFT_SECONDS) continue;
+      const m = s.ok[Math.floor(b.rng() * s.ok.length)];
+      if (!m) continue;
+      b.bombs.push({ lands: b.t + 0.4, x: m.x, z: m.z, by: m, blast: gun.type.blast * TRENCH.OWN_SHELLS, what: "howitzer" });
+      b.log(side, "short", `${s.name} is walking into its own barrage.`, s.i);
+    }
+  }
+}
+
 /** An officer who can still look up and talk into a radio. */
 const observer = (b: Battle, side: Side): Man | undefined =>
   b.squads.filter((s) => s.side === side && s.kind === "hq" && inFight(s) && s.pin < FIRE.PIN_HALTS).flatMap((s) => s.ok).find((m) => m.leader);
