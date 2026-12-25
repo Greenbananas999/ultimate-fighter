@@ -1,0 +1,113 @@
+{
+  "id": "iraqi-republican-guard",
+  "name": "Iraqi Republican Guard",
+  "era": "Gulf War, 1991",
+  "origin": "Iraq (Republican Guard)",
+  "continent": "asia",
+  "year": 1991,
+  "blurb": "One of Saddam Hussein's best-paid and best-armed soldiers, hardened by eight years of war with Iran.",
+  "stats": {
+    "strength": 68,
+    "speed": 64,
+    "endurance": 74,
+    "training": 64,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Tabuk AK rifle",
+      "range": "long",
+      "damage": 74,
+      "accuracy": 56,
+      "speed": 74,
+      "armorPiercing": 86,
+      "notes": "The Iraqi-made Kalashnikov, 7.62 mm, thirty rounds.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 30,
+        "reload": 3.5,
+        "reloads": 5,
+        "reach": 300,
+        "burst": 3
+      }
+    },
+    {
+      "name": "Tariq pistol",
+      "range": "long",
+      "damage": 54,
+      "accuracy": 58,
+      "speed": 80,
+      "armorPiercing": 52,
+      "notes": "An Iraqi-made 9 mm Beretta copy, eight rounds.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 8,
+        "reload": 3,
+        "reloads": 2,
+        "reach": 40,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The wooden end of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Veteran of the Iran war",
+      "effect": "defense",
+      "value": 4
+    },
+    {
+      "name": "The Guard",
+      "effect": "morale",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Republican_Guard_(Iraq)",
+    "https://middleeastmilitaria.com/iraqi-berets.html",
+    "https://middleeastmilitaria.com/saddam-era-iraqi-green-combat-uniforms.html",
+    "https://en.wikipedia.org/wiki/List_of_former_equipment_of_the_Iraqi_Army"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. A rival for the Desert Storm Marine. The Guard was better trained and supplied than the rest of the Iraqi army but shot less well than the Marines it faced. He wears a black beret, which collectors say was the Guard's normal colour; the maroon one often shown was not. In battle many wore a helmet. No badges are shown. The pistol is an extra that mostly officers carried.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#1b1b1d",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "neareastern",
+    "age": 0.3,
+    "build": "average",
+    "cloth": "#69694a",
+    "trim": "#55553a",
+    "metal": "#6c6a4e",
+    "legCloth": "#69694a",
+    "bootColor": "#1d1b19",
+    "skin": "#b5835a",
+    "torso": "fatigues",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "beret",
+    "hair": "#15100c",
+    "hairStyle": "short",
+    "beardStyle": "moustache",
+    "kit": "chestrig",
+    "style": "disciplined"
+  }
+}

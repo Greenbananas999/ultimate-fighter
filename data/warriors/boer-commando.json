@@ -1,0 +1,102 @@
+{
+  "id": "boer-commando",
+  "name": "Boer Commando",
+  "era": "Second Boer War, 1900",
+  "origin": "South Africa (Boer republics)",
+  "continent": "africa",
+  "year": 1900,
+  "blurb": "A farmer who brought his own horse, hat and hunting eye, and never stood in a line in his life.",
+  "stats": {
+    "strength": 70,
+    "speed": 66,
+    "endurance": 82,
+    "training": 70,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Boer Mauser rifle",
+      "range": "long",
+      "damage": 88,
+      "accuracy": 82,
+      "speed": 38,
+      "armorPiercing": 94,
+      "notes": "The Model 1895 in 7 mm, five rounds from a clip, sighted to 2,000 metres.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 5,
+        "reload": 4.5,
+        "reloads": 10,
+        "reach": 600
+      }
+    },
+    {
+      "name": "Hunting knife",
+      "range": "short",
+      "damage": 50,
+      "accuracy": 64,
+      "speed": 72,
+      "armorPiercing": 26,
+      "notes": "For skinning game."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 56,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The hard end of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Hunter's eye",
+      "effect": "accuracy",
+      "value": 5
+    },
+    {
+      "name": "Shoots from cover",
+      "effect": "defense",
+      "value": 7
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.americanrifleman.org/articles/2016/6/1/the-guns-of-the-boer-commandos/",
+    "https://nzhistory.govt.nz/media/photo/boer-mauser-rifle",
+    "https://athlonoutdoors.com/article/second-boer-war-rifles/"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. British accounts called anyone within 600 yards of a Boer firing line a dead man. He carries no bayonet: Boers avoided hand-to-hand fighting, so his knife and rifle butt are weak. The jacket, hat and bandolier are his own clothes, not a uniform.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#7a6a4e",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "northern",
+    "age": 0.55,
+    "build": "strong",
+    "cloth": "#6b5a43",
+    "trim": "#54452f",
+    "metal": "#4a3a28",
+    "legCloth": "#8a7c62",
+    "bootColor": "#3a2417",
+    "torso": "sackcoat",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "slouch",
+    "hair": "#6b4a2a",
+    "hairStyle": "short",
+    "beardStyle": "long",
+    "kit": "bandolier",
+    "style": "disciplined"
+  }
+}

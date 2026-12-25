@@ -27,8 +27,8 @@ export class Campaign {
   coming!: [Desk, Desk];
   /** Hours into the battle on screen. */
   time = 0;
-  /** Clashes that were already offered or fought as a Firefight. */
-  readonly offered = new Set<string>();
+  /** Rounds whose biggest clash was already offered as a Firefight. */
+  readonly offered = new Set<number>();
   readonly watched: Watched[] = [];
   /** News from the rounds before this one. */
   readonly past: FrontEvent[] = [];

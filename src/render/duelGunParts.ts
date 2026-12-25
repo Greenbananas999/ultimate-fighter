@@ -175,3 +175,10 @@ export const sights = (g: THREE.Object3D, mat: THREE.Material, back: number, fro
   add(g, box(0.003, 0.012, tall), mat, 0, front, z - tall / 2);
   for (const s of [-1, 1]) add(g, box(0.004, 0.012, tall * 0.8), mat, s * 0.005, back, z - tall * 0.4);
 };
+/** A knife bayonet under the barrel. */
+export function knifeBayonet(g: THREE.Object3D, muzzle: number, z: number, tip: number, handle: THREE.Material) {
+  add(g, box(0.02, 0.105, 0.026), handle, 0, muzzle - 0.04, z + 0.026);
+  add(g, box(0.014, 0.008, 0.062), blued(), 0, muzzle + 0.016, z + 0.012);
+  add(g, new THREE.TorusGeometry(0.0115, 0.003, 6, 18).rotateX(PI / 2), blued(), 0, muzzle + 0.016, z);
+  add(g, plate([[-0.012, 0], [0.011, 0], [0.011, tip - muzzle - 0.06], [-0.012, tip - muzzle - 0.02]], 0.0035), bright(), 0, muzzle + 0.02, z + 0.027);
+}

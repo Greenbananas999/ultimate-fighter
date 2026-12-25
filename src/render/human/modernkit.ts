@@ -115,7 +115,7 @@ export function chestRig(k: Kit, color: string) {
   magazines(k, stuff, h, 0.046, [-0.58, 0, 0.58], [0.082, 0.18, 0.03], "spine");
   magazines(k, stuff, h - 0.03, 0.046, [-1.12, 1.12], [0.055, 0.1, 0.03], "spine");
   const line = (hh: number, z: number) => (z > front ? 0.088 : 0.088 * smooth(hh, y.belt + 0.2, y.neck));
-  for (const s of [-1, 1]) cutOut(k, "rig-strap", { neck: -0.004, armhole: -0.004, bottom: h + 0.05 }, stuff, 0.045, [(x, hh, z) => 0.016 - Math.abs(x * s - line(hh, z))], 0.004);
+  for (const s of [-1, 1]) cutOut(k, "rig-strap", { neck: -0.004, armhole: -0.004, bottom: h + 0.05 }, stuff, 0.045, [(x, hh, z) => x * s - line(hh, z) + 0.016, (x, hh, z) => line(hh, z) + 0.016 - x * s], 0.004);
 }
 
 /** Wooden powder bottles hanging on cords from a strap: one charge in each. */

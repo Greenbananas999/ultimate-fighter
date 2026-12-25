@@ -1,0 +1,103 @@
+{
+  "id": "japanese-soldier-ww2",
+  "name": "Japanese Soldier (WWII)",
+  "era": "Second World War, about 1942",
+  "origin": "Japan (Imperial Army)",
+  "continent": "asia",
+  "year": 1942,
+  "blurb": "An infantryman drilled above all to close in and settle it with the bayonet.",
+  "stats": {
+    "strength": 68,
+    "speed": 70,
+    "endurance": 86,
+    "training": 76,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Type 38 Arisaka rifle",
+      "range": "long",
+      "damage": 86,
+      "accuracy": 66,
+      "speed": 36,
+      "armorPiercing": 93,
+      "notes": "A long 6.5 mm rifle with little kick, five rounds.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 5,
+        "reload": 5,
+        "reloads": 10,
+        "reach": 450
+      }
+    },
+    {
+      "name": "Type 30 bayonet",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 76,
+      "speed": 70,
+      "armorPiercing": 42,
+      "notes": "A sword bayonet with a forty-centimetre blade on a very long rifle: he outreaches most men."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 66,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The hard end of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Bayonet charge",
+      "effect": "attack",
+      "value": 9
+    },
+    {
+      "name": "No surrender",
+      "effect": "morale",
+      "value": 14
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Type_30_bayonet",
+    "https://ibiblio.org/hyperwar/Japan/IJA/HB/HB-11.html",
+    "https://www.nps.gov/parkhistory/online_books/wapa/extContent/wapa/guides/offensive/sec5.htm"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. His bayonet numbers are the best of any rifleman because the army trained for it more than most. A charge across open ground against automatic weapons usually failed, and it does here too. He wears the field cap with its sun flaps in place of a helmet, so his armor is 0. The star on the cap is left off.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "eastasian",
+    "age": 0.15,
+    "build": "lean",
+    "cloth": "#7c7448",
+    "trim": "#6a6340",
+    "metal": "#6a5a38",
+    "legCloth": "#7c7448",
+    "wrapColor": "#5a3a22",
+    "skin": "#cda078",
+    "torso": "fieldjacket",
+    "legs": "wraps",
+    "feet": "shoes",
+    "helmet": "fieldcap",
+    "hair": "#0e0d0f",
+    "hairStyle": "cropped",
+    "beardStyle": "stubble",
+    "kit": "cartridgeboxes",
+    "style": "wild"
+  }
+}

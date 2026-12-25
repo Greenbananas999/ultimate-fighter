@@ -21,7 +21,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Main menu → Front: the Bulge (1944), Kursk (1943), the Somme (1916) and Desert Storm (1991). Counters are regiments or brigades with their real names, moving hour by hour over a map made from measured heights, woods, rivers and roads.
 - Two AI generals write new orders every round (half a day to a day). They only know about enemies their own troops or aircraft can see. Without Claude Code both armies follow the orders their real generals gave. You only watch.
 - **One solid front line** (`src/sim/front/line.ts`, guidelines and sources in `docs/how-front-lines-move.md`): divisions attack level with their neighbours, reserves plug gaps, troops left sticking out fall back, cut-off regiments try to get home, and empty ground goes to whoever is really there. Pockets like Bastogne can still happen, but they are rare.
-- Once a round the most important clash is offered as a Firefight, and any burst on the map can be clicked. A battalion from each side fights it in 3D, and the result goes back into the battle: the front moves and the days after it are worked out again.
+- The map stays clear while the battle plays and never stops for you. Once a round the most important clash appears as a small box in the bottom right corner, and goes away by itself at the end of the round. Click WATCH, or any burst on the map, and a battalion from each side fights it in 3D; the result goes back into the battle and the days after it are worked out again. News reports are off until you press NEWS, and then show in the bottom left corner.
 - The end screen sets the result beside history. `npx tsx scripts/front.ts <battle> [runs] [--log] [--map]` runs battles without the screen. With the historical orders the Germans fall short at the Bulge and at Kursk, the Somme fails, and Kuwait City is usually freed, though the Coalition reaches its full target in only about six battles of ten. Losses are the right order of size but not exact: too many Allies at the Somme, too few on both sides at the Bulge.
 - New for Firefight as well: American mechanized infantry of 1991, the Iraqi Republican Guard and Iraqi line infantry, with Bradleys, BMP-1s, T-55s and T-72s.
 - Files: `data/fronts/` (the battles), `data/regions/` (their maps, made by `scripts/regions/build.py`), rules in `src/sim/front/`, map drawing in `src/render/front/`, screens in `src/ui/front/`, numbers under FRONT in `src/sim/balance.ts`.
@@ -204,6 +204,15 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - In the replay, box magazines and drums are swapped, shells are pushed in, levers and pumps are worked and pistol slides move. The new guns are in `src/render/duelGunsModern.ts` and `duelGunsOld.ts`, the hand weapons in `duelWeaponsModern.ts`, the clothes, kit and hats in `src/render/human/modernwear.ts`, `modernkit.ts` and `hatsModern.ts`.
 - The owner asked for a slight boost for the IRA Volunteer and a slight cut for the Taliban Fighter: about 5 points on a few numbers each, which moves their win rates by 1 to 3 points in a hundred. The files say which numbers.
 - Against warriors without guns, the matchlock and long-rifle men win about 50 to 75% of duels, Florida Man about 67%, and the rest 77 to 100%. Older fighters fight each other exactly as before.
+
+**12 more soldiers, 71 fighters in all**
+
+![The twelve new soldiers, lined up and in duels](docs/duel-soldiers.jpg)
+
+- Provisional IRA Volunteer (AR-15), North Korean Soldier, US Marine (Desert Storm), SAS Trooper (1980), US Soldier (Vietnam), Afghan Mujahideen, Finnish Sniper (1940), Japanese Soldier (WWII), German Stormtrooper (1918), Boer Commando, French Foreign Legionnaire (about 1900) and Iraqi Republican Guard (1991).
+- Their guns are in `src/render/duelGunsArmies.ts`, their clothes, webbing and headgear in `src/render/human/soldierwear.ts`, `soldierkit.ts` and `hatsSoldiers.ts`.
+- Against warriors without guns they win about 84 to 100% of duels. Against other gunmen, the men with bolt-action or single-loading rifles win about 49 to 55%, the Provisional IRA Volunteer 56%, and the men with automatic guns 70 to 78%.
+- Not in yet: grenades are only drawn on the belt, the early M16's jamming is left out, and the Finn's snow camouflage helps him in every place, not only in snow.
 
 **Taking cover in gun duels**
 

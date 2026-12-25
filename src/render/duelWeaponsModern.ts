@@ -1,4 +1,4 @@
-/** Hand weapons of the gunmen: knives, sabres, a kukri, a machete, a sharpened spade and a baseball bat. Returns null for anything it doesn't know. */
+/** Hand weapons of the gunmen: knives, a trench club, sabres, a kukri, a machete, a sharpened spade and a baseball bat. Returns null for anything it doesn't know. */
 import * as THREE from "three";
 import { add, ash, ball, blade, bone, brass, darkwood, hide, point, rod, shared, steel, turned, wound, type WeaponModel } from "./duelWeapons";
 import { grip, plank } from "./duelWeaponsWorld";
@@ -72,6 +72,24 @@ export function modernWeapon(name: string): WeaponModel | null {
     add(g, new THREE.ConeGeometry(0.0085, 0.022, 6).rotateX(PI), brass(), 0, -0.062, 0);
     add(g, blade({ from: 0.048, to: 0.22, width: (v) => 0.025 * point(v, 0.55, 0.85), thick: (v) => 0.0065 - 0.002 * v }, 24), blackened());
     return { object: g, edge: [0.08, 0.22], offhand: -0.09 };
+  }
+  if (/trench club/.test(n)) {
+    // Turned ash like a tent mallet, an iron collar at each end of the head, and rows of boot nails.
+    add(g, turned([[0.002, -0.125], [0.0185, -0.12], [0.0165, -0.1], [0.0135, -0.08], [0.0135, 0.06], [0.0155, 0.2], [0.021, 0.27], [0.0285, 0.3], [0.0305, 0.34], [0.0305, 0.42], [0.026, 0.445], [0.002, 0.452]], 24), ash());
+    wound(g, -0.075, 0.05, 0.0148, hide(), 12);
+    for (const y of [0.302, 0.425]) add(g, new THREE.CylinderGeometry(0.0318, 0.0318, 0.013, 24), blackened(), 0, y, 0);
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) {
+      const a = ((i + (r % 2) / 2) / 9) * PI * 2;
+      add(g, new THREE.ConeGeometry(0.0062, 0.016, 4).rotateX(PI / 2), blackened(), Math.sin(a) * 0.036, 0.323 + r * 0.0265, Math.cos(a) * 0.036).rotation.y = a;
+    }
+    return { object: g, edge: [0.28, 0.45], offhand: -0.09 };
+  }
+  if (/puukko/.test(n)) {
+    // The Finnish belt knife: curly birch, no guard, a short straight blade.
+    add(g, turned([[0.003, -0.066], [0.0155, -0.062], [0.013, -0.045], [0.0145, -0.01], [0.0125, 0.034], [0.0115, 0.042]]).scale(0.78, 1, 1.12), shared("birch", () => M.wood("#b98d55")));
+    for (const y of [-0.064, 0.042]) add(g, new THREE.CylinderGeometry(0.0125, 0.0125, 0.006, 20).scale(0.78, 1, 1.12), brass(), 0, y, 0);
+    add(g, blade({ from: 0.044, to: 0.16, width: (v) => 0.021 * point(v, 0.68, 0.7), thick: () => 0.0042, single: true }, 24), steel());
+    return { object: g, edge: [0.06, 0.16], offhand: -0.08 };
   }
   if (/commando dagger/.test(n)) {
     add(g, turned([[0.004, -0.07], [0.008, -0.067], [0.0085, -0.055], [0.0125, -0.02], [0.0108, 0.03], [0.0085, 0.044]], 20), blackened());
