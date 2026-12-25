@@ -21,6 +21,8 @@ import { surroundings } from "../duelLight";
 import { lookFor } from "../duelLook";
 import { FIGHTER_COLORS } from "../duelScene";
 import { GunSmoke } from "../duelSmoke";
+import { planCues } from "../../sound/cues";
+import { FightSound } from "../../sound/fightSound";
 import { SquadCamera } from "./camera";
 import { SquadChoreo } from "./choreo";
 import { Film } from "./shots";
@@ -37,6 +39,7 @@ export class SquadScene {
   readonly renderer: THREE.WebGLRenderer;
   readonly cam: SquadCamera;
   readonly choreo: SquadChoreo;
+  readonly sound: FightSound;
   slowMotion = true;
   onPopup?: (pos: THREE.Vector3, text: string, crit: boolean) => void;
   private scene = new THREE.Scene();
@@ -94,6 +97,8 @@ export class SquadScene {
     this.cam = new SquadCamera(this.camera, this.renderer.domElement, new Film(ch, [...fight.cover, ...this.arena.scenery], this.arena.solid, INTRO_SECONDS, this.endTime), ch);
     this.cam.controls.maxDistance = 17 * this.arena.scale;
     this.effects.shake = (amount) => this.cam.addShake(amount * 0.8);
+    ch.stances(0); // (works out the footsteps)
+    this.sound = new FightSound(planCues(ch, men.map((warrior, i) => ({ warrior, look: looks[i] })), fight.events.map((e) => ({ ...e, at: e.t })), this.arena.place, fight.cover, fight.seed), ch.beats.filter((b) => b.kill).map((b) => b.impact), this.arena.place);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();
@@ -184,6 +189,8 @@ export class SquadScene {
     this.particles.update(dt);
     this.cam.update(realDt, time);
     this.arena.update(time, this.cam.look, this.camera.position, stances);
+    this.camera.updateMatrixWorld();
+    this.sound.update(time, this.lastTime, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
     this.lastTime = time;
     this.renderer.render(this.scene, this.camera);
   }
@@ -195,6 +202,7 @@ export class SquadScene {
   }
 
   dispose() {
+    this.sound.dispose();
     this.resizeObs.disconnect();
     this.cam.dispose();
     this.renderer.dispose();

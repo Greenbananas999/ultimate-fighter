@@ -7,6 +7,7 @@ import type { Place } from "../../render/arena/places";
 import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
 import { loadHuman } from "../../render/human/data";
 import { el } from "../dom";
+import { soundButton } from "../soundButton";
 import type { Loading } from "./loading";
 
 /** How long the winner is shown before the final stats come up by themselves, in milliseconds. */
@@ -98,7 +99,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       card,
       el("div", { class: "hud-top" },
         fighterBar(0, a),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back), el("div", { class: "speed" }, directorBtn, slowBtn, skipBtn)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back), el("div", { class: "speed" }, directorBtn, slowBtn, skipBtn), soundButton()),
         fighterBar(1, b)),
       pbp,
       el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"),
@@ -129,6 +130,8 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
         popups.append(n);
         setTimeout(() => n.remove(), 1200);
       };
+      await step(0.85, "TUNING THE EARS");
+      await ready.sound.load();
       await step(0.9, "TAKING THEIR PLACES");
       if (closed) return;
       ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain

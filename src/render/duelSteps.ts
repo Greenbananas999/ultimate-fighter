@@ -309,6 +309,11 @@ export class Steps {
     return { stride: p - Math.floor(p), creep: d.creep };
   }
 
+  /** Every time a foot comes down: when, where, and how hard (0 to 1). */
+  footfalls(): { at: number; x: number; z: number; hard: number }[] {
+    return this.plants.flatMap((list) => list.slice(1).map((p, i) => ({ at: p.on, x: p.x, z: p.z, hard: p.dash ? (p.dash.creep ? 0.3 : 1) : clamp(0.25 + Math.hypot(p.x - list[i].x, p.z - list[i].z) * 0.5, 0.25, 0.7) }))).sort((a, b) => a.at - b.at);
+  }
+
   /** Where his body is. */
   body(t: number): { x: number; z: number } {
     return this.at(t);

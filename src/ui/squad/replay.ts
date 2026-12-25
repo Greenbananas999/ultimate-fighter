@@ -6,6 +6,7 @@ import { INTRO_SECONDS, SquadScene } from "../../render/squad/scene";
 import { teamOf, type SquadEvent, type SquadResult, type Team } from "../../sim/squad/types";
 import type { Loading } from "../duel/loading";
 import { el } from "../dom";
+import { soundButton } from "../soundButton";
 import { bestOf, namesOf, TEAMS, teamLine, type SquadState } from "./state";
 import { killTable } from "./table";
 
@@ -58,7 +59,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   root.replaceChildren(
     el("div", { class: "battle-wrap" }, stage, el("div", { class: "vignette" }), popups, card,
       el("div", { class: "hud-top" }, side(0),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button("FINAL STATS ▶", () => close())), el("div", { class: "speed" }, director, slow, skip)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button("FINAL STATS ▶", () => close())), el("div", { class: "speed" }, director, slow, skip), soundButton()),
         side(1)),
       feed, el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"), endBox));
 
@@ -84,6 +85,8 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
         popups.append(n);
         setTimeout(() => n.remove(), 1200);
       };
+      await step(0.85, "TUNING THE EARS");
+      await ready.sound.load();
       await step(0.9, "TAKING THEIR PLACES");
       if (closed) return;
       ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain

@@ -23,6 +23,8 @@ import { Trail } from "./duelFx";
 import { surroundings } from "./duelLight";
 import { lookFor } from "./duelLook";
 import { GunSmoke } from "./duelSmoke";
+import { planCues } from "../sound/cues";
+import { FightSound } from "../sound/fightSound";
 import { planShots } from "./town/shots";
 
 export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
@@ -39,6 +41,7 @@ export class DuelScene {
   readonly renderer: THREE.WebGLRenderer;
   readonly cam: DuelCamera;
   readonly choreo: Choreo;
+  readonly sound: FightSound;
   /** Which blows get slow motion (the knobs are in duelEdit), and what is worth a shot of its own. */
   private edit: FilmEdit;
   /** Slow motion on the big blows. */
@@ -99,6 +102,9 @@ export class DuelScene {
     this.effects = new Effects(this.scene, this.arena, this.fighters, this.chests, this.choreo, this.contacts, this.particles, this.smoke, this.rand, fight.cover ?? []);
     this.effects.shake = (amount) => this.cam.addShake(amount);
     this.effects.popup = (at, text, crit) => this.onPopup?.(at, text, crit);
+
+    this.choreo.place(0); // (works out the footsteps)
+    this.sound = new FightSound(planCues(this.choreo, [{ warrior: a, look: looks[0] }, { warrior: b, look: looks[1] }], fight.events.map((e) => ({ ...e, at: this.choreo.toStage(e.t) })), this.arena.place, fight.cover ?? [], fight.seed), this.choreo.killTime === null ? [] : [this.choreo.killTime], this.arena.place);
 
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
@@ -217,6 +223,8 @@ export class DuelScene {
       this.focus.set(near.x, 0, near.z);
     }
     this.arena.update(time, this.focus, this.camera.position, stances);
+    this.camera.updateMatrixWorld();
+    this.sound.update(time, this.lastTime, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
     this.lastTime = time;
     this.renderer.render(this.scene, this.camera);
   }
@@ -228,6 +236,7 @@ export class DuelScene {
   }
 
   dispose() {
+    this.sound.dispose();
     this.resizeObs.disconnect();
     this.cam.dispose();
     this.renderer.dispose();
