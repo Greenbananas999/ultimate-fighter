@@ -1,0 +1,108 @@
+{
+  "id": "caesar-britain",
+  "name": "Caesar's First Landing in Britain",
+  "general": "julius-caesar",
+  "campaign": "Britain, 55 BC",
+  "era": "55 BC (First invasion of Britain, Gallic Wars)",
+  "continent": "europe",
+  "year": -55,
+  "regiments": [
+    {
+      "type": "infantry",
+      "name": "Legio X (Right)",
+      "count": 2100,
+      "attack": 80,
+      "defense": 78,
+      "charge": 50,
+      "speed": 45,
+      "morale": 94,
+      "ranged": { "range": 25, "damage": 45, "ammo": 2 },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 86, "aggression": 72, "relief": 90, "grit": 92, "basis": "unit", "record": "Hung back in the ships until the eagle-bearer jumped into the sea and dared them to let it be taken." }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio X (Left)",
+      "count": 2100,
+      "attack": 80,
+      "defense": 78,
+      "charge": 50,
+      "speed": 45,
+      "morale": 93,
+      "ranged": { "range": 25, "damage": 45, "ammo": 2 },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 86, "aggression": 72, "relief": 90, "grit": 92, "basis": "unit", "record": "Hung back in the ships until the eagle-bearer jumped into the sea and dared them to let it be taken." }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio VII (Right)",
+      "count": 2100,
+      "attack": 80,
+      "defense": 78,
+      "charge": 50,
+      "speed": 45,
+      "morale": 89,
+      "ranged": { "range": 25, "damage": 45, "ammo": 2 },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 82, "aggression": 62, "relief": 90, "grit": 86, "basis": "unit", "record": "Ambushed by chariots while cutting corn, and held out until Caesar came with help." }
+    },
+    {
+      "type": "infantry",
+      "name": "Legio VII (Left)",
+      "count": 2100,
+      "attack": 80,
+      "defense": 78,
+      "charge": 50,
+      "speed": 45,
+      "morale": 89,
+      "ranged": { "range": 25, "damage": 45, "ammo": 2 },
+      "formation": { "turning": 75, "flexibility": 90, "cohesion": 85 },
+      "combat": { "stamina": 82, "aggression": 62, "relief": 90, "grit": 86, "basis": "unit", "record": "Ambushed by chariots while cutting corn, and held out until Caesar came with help." }
+    },
+    {
+      "type": "skirmisher",
+      "name": "Slingers from the Warships",
+      "count": 400,
+      "attack": 25,
+      "defense": 20,
+      "charge": 5,
+      "speed": 60,
+      "morale": 60,
+      "ranged": { "range": 150, "damage": 35, "ammo": 25 },
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 },
+      "combat": { "stamina": 60, "aggression": 20, "relief": 40, "grit": 42, "basis": "unit", "record": "Drove the Britons back from the beach with sling stones and arrows from the ships." }
+    },
+    {
+      "type": "archer",
+      "name": "Archers from the Warships",
+      "count": 400,
+      "attack": 25,
+      "defense": 25,
+      "charge": 5,
+      "speed": 50,
+      "morale": 65,
+      "ranged": { "range": 180, "damage": 40, "ammo": 25 },
+      "formation": { "turning": 70, "flexibility": 60, "cohesion": 60 },
+      "combat": { "stamina": 60, "aggression": 20, "relief": 40, "grit": 45, "basis": "unit", "record": "Drove the Britons back from the beach with sling stones and arrows from the ships." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Commius's Riders",
+      "count": 30,
+      "attack": 65,
+      "defense": 50,
+      "charge": 75,
+      "speed": 75,
+      "morale": 76,
+      "ranged": null,
+      "formation": { "turning": 72, "flexibility": 65, "cohesion": 65 },
+      "combat": { "stamina": 55, "aggression": 72, "relief": 45, "grit": 48, "basis": "unit", "record": "Thirty horsemen were all the cavalry Caesar had, because the ships with the rest were blown back to Gaul." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Julius_Caesar%27s_invasions_of_Britain",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Caesar/Gallic_War/4*.html"
+  ],
+  "notes": "Two legions, usually put at 7,000 to 10,000 men; this army is 9,230. The number of slingers and archers is a guess. The thirty riders are from Caesar's own account, so this army can win a fight but can't chase anybody, which was his own complaint. The 0 to 100 scores are judgement."
+}

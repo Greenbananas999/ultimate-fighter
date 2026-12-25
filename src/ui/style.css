@@ -148,6 +148,8 @@ select { font: inherit; font-size: 14px; background: #050b07; color: var(--green
 .back:disabled { opacity: .4; cursor: not-allowed; }
 /* ── Battle ── */
 .army-card { gap: 6px; }
+.army-card .campaign { font-size: 13px; }
+.slot .campaign { font-size: 13px; letter-spacing: 0; }
 .army-card .badge { align-self: flex-start; }
 .odds { margin: 14px 0 20px; }
 body.battle-mode #app { max-width: none; padding: 0; }

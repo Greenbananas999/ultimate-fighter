@@ -230,6 +230,10 @@ export const ArmyFileSchema = z.object({
   id: slug,
   name: z.string().min(1),
   general: slug,
+  /** Tells this army apart from the same general's others, such as "Britain, 55 BC". Needed when a general has more than one. */
+  campaign: z.string().min(1).max(40).optional(),
+  /** How the general fought with this army, when it wasn't the usual way. */
+  signature: z.enum(SIGNATURES).optional(),
   era: z.string().min(1),
   ...placeInTime,
   regiments: z.array(RegimentSchema).min(1),
