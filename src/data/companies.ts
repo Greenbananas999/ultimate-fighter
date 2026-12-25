@@ -5,7 +5,7 @@
 import { z } from "zod";
 
 /** In the order the set-up screen shows them. */
-export const WARS = ["World War I", "World War II", "Korean War", "Vietnam War", "Soviet-Afghan War", "Iraq War"] as const;
+export const WARS = ["World War I", "World War II", "Korean War", "Vietnam War", "Soviet-Afghan War", "Gulf War", "Iraq War"] as const;
 export type War = (typeof WARS)[number];
 /** Kinds of ground to fight on, see src/sim/modern/places.ts. */
 export const GROUNDS = ["bocage", "farmland", "desert", "jungle", "hills", "mountains", "town"] as const;
@@ -72,7 +72,7 @@ export const FieldGunSchema = z.object({ name: z.string().min(1), model: z.enum(
 export const VehicleSchema = z.object({
   name: z.string().min(1),
   /** Which 3D model to draw. */
-  model: z.enum(["sherman", "stug", "panzer4", "m3", "sdkfz251", "sdkfz251-9", "m8", "sdkfz222", "gmc", "opel", "jeep", "kubelwagen", "t34", "chiha", "m13", "r35", "m48", "abrams", "bmp2", "mark4", "mark4-female", "a7v", "renault-ft"]),
+  model: z.enum(["sherman", "stug", "panzer4", "m3", "sdkfz251", "sdkfz251-9", "m8", "sdkfz222", "gmc", "opel", "jeep", "kubelwagen", "t34", "chiha", "m13", "r35", "m48", "abrams", "bmp2", "bmp1", "t72", "t55", "bradley", "mark4", "mark4-female", "a7v", "renault-ft"]),
   /** Without a turret the whole vehicle has to turn to aim. */
   turret: z.boolean(),
   /** Armour in millimetres, counting its slope. */

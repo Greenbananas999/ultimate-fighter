@@ -1,0 +1,858 @@
+{
+  "id": "somme",
+  "name": "The Somme",
+  "title": "The first two weeks",
+  "war": "World War I",
+  "start": "1916-07-01T07:00",
+  "hours": 312,
+  "roundHours": 24,
+  "hexKm": 1,
+  "pace": 1,
+  "stack": 2,
+  "blurb": "After a week of shelling, whistles blow along twenty-five kilometres of front. In the north the wire is uncut and the machine guns survived. In the south, beside the French, something almost like a breakthrough happens.",
+  "region": {
+    "west": 2.52,
+    "south": 49.86,
+    "east": 2.98,
+    "north": 50.17,
+    "rivers": [{"name": "Somme", "of": ["La Somme Canalisée", "La Somme"], "big": true}, {"name": "Ancre", "of": ["Ancre"]}]
+  },
+  "places": [
+    {"id": "bapaume", "name": "Bapaume", "at": [50.104, 2.849], "size": 3, "worth": 5},
+    {"id": "pozieres", "name": "Pozières", "at": [50.04, 2.725], "size": 1, "worth": 2},
+    {"id": "thiepval", "name": "Thiepval", "at": [50.054, 2.689], "size": 1, "worth": 2},
+    {"id": "longueval", "name": "Longueval", "at": [50.026, 2.804], "size": 1, "worth": 2},
+    {"id": "contalmaison", "name": "Contalmaison", "at": [50.024, 2.731], "size": 1, "worth": 1},
+    {"id": "montauban", "name": "Montauban", "at": [50.007, 2.78], "size": 1, "worth": 1},
+    {"id": "mametz", "name": "Mametz", "at": [49.997, 2.735], "size": 1, "worth": 1},
+    {"id": "fricourt", "name": "Fricourt", "at": [49.999, 2.716], "size": 1, "worth": 1},
+    {"id": "boisselle", "name": "La Boisselle", "at": [50.021, 2.696], "size": 1, "worth": 1},
+    {"id": "serre", "name": "Serre", "at": [50.105, 2.671], "size": 1, "worth": 1},
+    {"id": "beaumont", "name": "Beaumont-Hamel", "at": [50.084, 2.657], "size": 1, "worth": 1},
+    {"id": "combles", "name": "Combles", "at": [50.01, 2.865], "size": 2, "worth": 1},
+    {"id": "flaucourt", "name": "Flaucourt", "at": [49.914, 2.863], "size": 1, "worth": 1},
+    {"id": "gommecourt", "name": "Gommecourt", "at": [50.14, 2.644], "size": 1},
+    {"id": "albert", "name": "Albert", "at": [50.002, 2.651], "size": 3},
+    {"id": "ovillers", "name": "Ovillers", "at": [50.031, 2.698], "size": 1},
+    {"id": "bazentin", "name": "Bazentin", "at": [50.031, 2.762], "size": 1},
+    {"id": "guillemont", "name": "Guillemont", "at": [50.015, 2.826], "size": 1},
+    {"id": "ginchy", "name": "Ginchy", "at": [50.024, 2.832], "size": 1},
+    {"id": "flers", "name": "Flers", "at": [50.049, 2.823], "size": 1},
+    {"id": "martinpuich", "name": "Martinpuich", "at": [50.05, 2.765], "size": 1},
+    {"id": "courcelette", "name": "Courcelette", "at": [50.059, 2.748], "size": 1},
+    {"id": "lesars", "name": "Le Sars", "at": [50.071, 2.781], "size": 1},
+    {"id": "grandcourt", "name": "Grandcourt", "at": [50.08, 2.708], "size": 1},
+    {"id": "miraumont", "name": "Miraumont", "at": [50.092, 2.73], "size": 1},
+    {"id": "puisieux", "name": "Puisieux", "at": [50.117, 2.694], "size": 1},
+    {"id": "hardecourt", "name": "Hardecourt", "at": [49.99, 2.817], "size": 1},
+    {"id": "maurepas", "name": "Maurepas", "at": [49.991, 2.848], "size": 1},
+    {"id": "curlu", "name": "Curlu", "at": [49.965, 2.816], "size": 1},
+    {"id": "hem", "name": "Hem", "at": [49.954, 2.838], "size": 1},
+    {"id": "frise", "name": "Frise", "at": [49.942, 2.82], "size": 1},
+    {"id": "herbecourt", "name": "Herbécourt", "at": [49.922, 2.84], "size": 1},
+    {"id": "dompierre", "name": "Dompierre", "at": [49.907, 2.807], "size": 1},
+    {"id": "assevillers", "name": "Assevillers", "at": [49.897, 2.834], "size": 1},
+    {"id": "estrees", "name": "Estrées", "at": [49.875, 2.824], "size": 1},
+    {"id": "belloy", "name": "Belloy", "at": [49.883, 2.854], "size": 1},
+    {"id": "barleux", "name": "Barleux", "at": [49.896, 2.892], "size": 1},
+    {"id": "biaches", "name": "Biaches", "at": [49.924, 2.908], "size": 1},
+    {"id": "peronne", "name": "Péronne", "at": [49.929, 2.932], "size": 3},
+    {"id": "bray", "name": "Bray", "at": [49.939, 2.718], "size": 1}
+  ],
+  "line": {
+    "course": [
+      [50.17, 2.632],
+      [50.14, 2.636],
+      [50.11, 2.655],
+      [50.09, 2.652],
+      [50.075, 2.66],
+      [50.055, 2.679],
+      [50.04, 2.683],
+      [50.022, 2.69],
+      [50.01, 2.703],
+      [50.0, 2.706],
+      [49.996, 2.72],
+      [49.992, 2.745],
+      [49.99, 2.79],
+      [49.982, 2.809],
+      [49.96, 2.809],
+      [49.945, 2.81],
+      [49.92, 2.797],
+      [49.9, 2.793],
+      [49.86, 2.795]
+    ],
+    "west": 0
+  },
+  "belts": [
+    {
+      "name": "German front line, north",
+      "side": 1,
+      "strength": 3.4,
+      "course": [[50.17, 2.64], [50.14, 2.644], [50.105, 2.668], [50.084, 2.66], [50.054, 2.69], [50.031, 2.697], [50.021, 2.697], [50.002, 2.714]]
+    },
+    {
+      "name": "German front line, south",
+      "side": 1,
+      "strength": 1.9,
+      "course": [[50.0, 2.72], [49.998, 2.74], [49.998, 2.77], [49.996, 2.8], [49.985, 2.818], [49.965, 2.818]]
+    },
+    {"name": "German front line, below the river", "side": 1, "strength": 1.3, "course": [[49.945, 2.818], [49.92, 2.808], [49.905, 2.806], [49.875, 2.815]]},
+    {
+      "name": "German second line",
+      "side": 1,
+      "strength": 2.7,
+      "course": [[50.15, 2.69], [50.115, 2.695], [50.08, 2.71], [50.06, 2.72], [50.04, 2.727], [50.033, 2.76], [50.027, 2.8], [50.015, 2.826], [49.992, 2.848], [49.955, 2.85]]
+    },
+    {"name": "German second line, below the river", "side": 1, "strength": 1.2, "course": [[49.94, 2.845], [49.922, 2.842], [49.897, 2.836], [49.875, 2.85]]},
+    {"name": "German third line", "side": 1, "strength": 2.4, "course": [[50.1, 2.76], [50.07, 2.78], [50.05, 2.822], [50.03, 2.86], [50.0, 2.885], [49.96, 2.895]]}
+  ],
+  "weather": [
+    {"day": 0, "sky": "clear", "move": 0.8, "air": [0.3, 0]},
+    {"day": 3, "sky": "rain", "move": 0.6, "air": [0.1, 0]},
+    {"day": 6, "sky": "mud", "move": 0.55, "air": [0.1, 0]},
+    {"day": 9, "sky": "cloud", "move": 0.7, "air": [0.25, 0.05]}
+  ],
+  "grounds": {"open": "farmland", "wood": "farmland", "town": "farmland", "hill": "farmland"},
+  "deadly": 1.0,
+  "regroup": 60,
+  "goal": {
+    "side": 0,
+    "win": 11,
+    "lose": 8,
+    "won": "The German lines are broken and cavalry can ride for Bapaume.",
+    "lost": "A few ruined villages, at a price nobody had imagined.",
+    "draw": "Real gains in the south, but the line has only bent."
+  },
+  "sides": [
+    {
+      "nation": "Britain and France",
+      "army": "British Fourth Army and French Sixth Army",
+      "adjective": "Allied",
+      "color": "#4aa3ff",
+      "commander": {
+        "name": "Henry Rawlinson",
+        "character": "An infantryman who believes in 'bite and hold': take a slice, let the enemy break himself on it, take another. Douglas Haig, above him, wants a breakthrough to Bapaume, and Rawlinson gives way more than he should. The French on his right have more heavy guns and more practice.",
+        "musings": [
+          "Bite, hold, then bite again.",
+          "A week of shelling. Nothing can live there.",
+          "Is the wire cut at Serre?",
+          "Haig wants Bapaume. I want the first ridge.",
+          "The New Army men have never done this.",
+          "The French are getting on faster.",
+          "Reinforce where it goes well.",
+          "Get the guns forward."
+        ]
+      },
+      "task": "Break the German front between Gommecourt and the Somme, seize the ridge from Thiepval to Longueval, and open the way to Bapaume. The French advance on both banks of the river to guard the right.",
+      "knows": "A week's bombardment has fallen on the German trenches. Patrols report the wire well cut in the south, badly cut in the north, and deep dugouts everywhere. The Germans have three lines of trenches and few reserves close by on the first day.",
+      "trucks": false,
+      "supply": [
+        {"at": [50.15, 2.54], "rate": 1.2},
+        {"at": [50.06, 2.54], "rate": 1.2},
+        {"at": "albert", "rate": 1.3},
+        {"at": "bray", "rate": 1.3},
+        {"at": [49.88, 2.6], "rate": 1.2}
+      ],
+      "fights": {"infantry": "british-infantry-battalion-1917"},
+      "divisions": [
+        {
+          "id": "46id",
+          "name": "46th Division",
+          "short": "46",
+          "quality": 50,
+          "nerve": 60,
+          "guns": 60,
+          "units": [
+            {"name": "137th Brigade", "kind": "infantry", "men": 3500, "at": [50.145, 2.625]},
+            {"name": "139th Brigade", "kind": "infantry", "men": 3500, "at": [50.152, 2.63]}
+          ]
+        },
+        {
+          "id": "56id",
+          "name": "56th Division",
+          "short": "56",
+          "quality": 60,
+          "nerve": 68,
+          "guns": 60,
+          "units": [
+            {"name": "168th Brigade", "kind": "infantry", "men": 3500, "at": [50.125, 2.625]},
+            {"name": "169th Brigade", "kind": "infantry", "men": 3500, "at": [50.132, 2.628]}
+          ]
+        },
+        {
+          "id": "31id",
+          "name": "31st Division",
+          "short": "31",
+          "quality": 52,
+          "nerve": 66,
+          "guns": 60,
+          "units": [
+            {"name": "93rd Brigade", "kind": "infantry", "men": 3600, "at": [50.095, 2.645]},
+            {"name": "94th Brigade", "kind": "infantry", "men": 3600, "at": [50.105, 2.645]},
+            {"name": "92nd Brigade", "kind": "infantry", "men": 3500, "at": [50.1, 2.61]}
+          ]
+        },
+        {
+          "id": "4id",
+          "name": "4th Division",
+          "short": "4",
+          "quality": 64,
+          "nerve": 72,
+          "guns": 60,
+          "units": [
+            {"name": "11th Brigade", "kind": "infantry", "men": 3600, "at": [50.088, 2.645]},
+            {"name": "10th Brigade", "kind": "infantry", "men": 3500, "at": [50.085, 2.63]},
+            {"name": "12th Brigade", "kind": "infantry", "men": 3500, "at": [50.09, 2.62]}
+          ]
+        },
+        {
+          "id": "29id",
+          "name": "29th Division",
+          "short": "29",
+          "quality": 66,
+          "nerve": 72,
+          "guns": 60,
+          "units": [
+            {"name": "87th Brigade", "kind": "infantry", "men": 3600, "at": [50.072, 2.655]},
+            {"name": "86th Brigade", "kind": "infantry", "men": 3600, "at": [50.079, 2.65]},
+            {"name": "88th Brigade", "kind": "infantry", "men": 3500, "at": [50.07, 2.635]}
+          ]
+        },
+        {
+          "id": "36id",
+          "name": "36th Ulster Division",
+          "short": "36",
+          "quality": 62,
+          "nerve": 80,
+          "guns": 60,
+          "units": [
+            {"name": "108th Brigade", "kind": "infantry", "men": 3600, "at": [50.062, 2.67]},
+            {"name": "109th Brigade", "kind": "infantry", "men": 3600, "at": [50.057, 2.672]},
+            {"name": "107th Brigade", "kind": "infantry", "men": 3500, "at": [50.055, 2.655]}
+          ]
+        },
+        {
+          "id": "32id",
+          "name": "32nd Division",
+          "short": "32",
+          "quality": 56,
+          "nerve": 66,
+          "guns": 60,
+          "units": [
+            {"name": "96th Brigade", "kind": "infantry", "men": 3600, "at": [50.05, 2.675]},
+            {"name": "97th Brigade", "kind": "infantry", "men": 3600, "at": [50.043, 2.677]},
+            {"name": "14th Brigade", "kind": "infantry", "men": 3500, "at": [50.04, 2.66]}
+          ]
+        },
+        {
+          "id": "8id",
+          "name": "8th Division",
+          "short": "8",
+          "quality": 64,
+          "nerve": 70,
+          "guns": 60,
+          "units": [
+            {"name": "70th Brigade", "kind": "infantry", "men": 3600, "at": [50.035, 2.685]},
+            {"name": "25th Brigade", "kind": "infantry", "men": 3600, "at": [50.029, 2.685]},
+            {"name": "23rd Brigade", "kind": "infantry", "men": 3600, "at": [50.024, 2.683]}
+          ]
+        },
+        {
+          "id": "34id",
+          "name": "34th Division",
+          "short": "34",
+          "quality": 56,
+          "nerve": 68,
+          "guns": 60,
+          "units": [
+            {"name": "101st Brigade", "kind": "infantry", "men": 3600, "at": [50.015, 2.69]},
+            {"name": "102nd Brigade", "kind": "infantry", "men": 3600, "at": [50.02, 2.685]},
+            {"name": "103rd Brigade", "kind": "infantry", "men": 3500, "at": [50.015, 2.67]}
+          ]
+        },
+        {
+          "id": "21id",
+          "name": "21st Division",
+          "short": "21",
+          "quality": 58,
+          "nerve": 68,
+          "guns": 60,
+          "units": [
+            {"name": "64th Brigade", "kind": "infantry", "men": 3600, "at": [50.007, 2.7]},
+            {"name": "63rd Brigade", "kind": "infantry", "men": 3600, "at": [50.003, 2.7]},
+            {"name": "62nd and 50th Brigades", "kind": "infantry", "men": 6500, "at": [49.997, 2.69]}
+          ]
+        },
+        {
+          "id": "7id",
+          "name": "7th Division",
+          "short": "7",
+          "quality": 68,
+          "nerve": 74,
+          "guns": 80,
+          "units": [
+            {"name": "20th Brigade", "kind": "infantry", "men": 3600, "at": [49.991, 2.735]},
+            {"name": "91st Brigade", "kind": "infantry", "men": 3600, "at": [49.989, 2.75]},
+            {"name": "22nd Brigade", "kind": "infantry", "men": 3500, "at": [49.988, 2.72]}
+          ]
+        },
+        {
+          "id": "18id",
+          "name": "18th Eastern Division",
+          "short": "18",
+          "quality": 70,
+          "nerve": 76,
+          "guns": 85,
+          "units": [
+            {"name": "54th Brigade", "kind": "infantry", "men": 3600, "at": [49.988, 2.765]},
+            {"name": "53rd Brigade", "kind": "infantry", "men": 3600, "at": [49.988, 2.775]},
+            {"name": "55th Brigade", "kind": "infantry", "men": 3600, "at": [49.987, 2.785]}
+          ]
+        },
+        {
+          "id": "30id",
+          "name": "30th Division",
+          "short": "30",
+          "quality": 68,
+          "nerve": 76,
+          "guns": 85,
+          "units": [
+            {"name": "21st Brigade", "kind": "infantry", "men": 3600, "at": [49.985, 2.795]},
+            {"name": "89th Brigade", "kind": "infantry", "men": 3600, "at": [49.983, 2.803]},
+            {"name": "90th Brigade", "kind": "infantry", "men": 3500, "at": [49.975, 2.79]}
+          ]
+        },
+        {
+          "id": "19id",
+          "name": "19th Western Division",
+          "short": "19",
+          "quality": 62,
+          "nerve": 72,
+          "guns": 60,
+          "units": [
+            {"name": "57th Brigade", "kind": "infantry", "men": 3500, "at": [50.0, 2.655]},
+            {"name": "58th Brigade", "kind": "infantry", "men": 3500, "at": [50.005, 2.65]},
+            {"name": "56th Brigade", "kind": "infantry", "men": 3500, "at": [49.995, 2.645]}
+          ]
+        },
+        {
+          "id": "49id",
+          "name": "49th Division",
+          "short": "49",
+          "quality": 54,
+          "nerve": 64,
+          "guns": 60,
+          "units": [
+            {"name": "146th Brigade", "kind": "infantry", "men": 3500, "at": [50.045, 2.64]},
+            {"name": "147th Brigade", "kind": "infantry", "men": 3500, "at": [50.05, 2.63]},
+            {"name": "148th Brigade", "kind": "infantry", "men": 3500, "at": [50.04, 2.62]}
+          ]
+        },
+        {
+          "id": "12id",
+          "name": "12th Eastern Division",
+          "short": "12",
+          "quality": 62,
+          "nerve": 70,
+          "guns": 60,
+          "units": [
+            {"name": "36th Brigade", "kind": "infantry", "men": 3500, "at": "albert", "arrives": 22},
+            {"name": "35th and 37th Brigades", "kind": "infantry", "men": 6800, "at": "albert", "arrives": 22}
+          ]
+        },
+        {
+          "id": "23id",
+          "name": "23rd Division",
+          "short": "23",
+          "quality": 60,
+          "nerve": 70,
+          "guns": 60,
+          "units": [
+            {"name": "69th Brigade", "kind": "infantry", "men": 3500, "at": "albert", "arrives": 44},
+            {"name": "68th and 24th Brigades", "kind": "infantry", "men": 6800, "at": "albert", "arrives": 44}
+          ]
+        },
+        {
+          "id": "17id",
+          "name": "17th Northern Division",
+          "short": "17",
+          "quality": 56,
+          "nerve": 66,
+          "guns": 60,
+          "units": [
+            {"name": "51st Brigade", "kind": "infantry", "men": 3500, "at": [49.985, 2.7], "arrives": 20},
+            {"name": "52nd Brigade", "kind": "infantry", "men": 3500, "at": [49.98, 2.69], "arrives": 20}
+          ]
+        },
+        {
+          "id": "9id",
+          "name": "9th Scottish Division",
+          "short": "9",
+          "quality": 70,
+          "nerve": 78,
+          "guns": 60,
+          "units": [
+            {"name": "27th Brigade", "kind": "infantry", "men": 3500, "at": [49.965, 2.75], "arrives": 50},
+            {"name": "26th and South African Brigades", "kind": "infantry", "men": 6800, "at": [49.965, 2.74], "arrives": 50}
+          ]
+        },
+        {
+          "id": "38id",
+          "name": "38th Welsh Division",
+          "short": "38",
+          "quality": 50,
+          "nerve": 64,
+          "guns": 60,
+          "units": [
+            {"name": "113th and 115th Brigades", "kind": "infantry", "men": 6800, "at": [49.98, 2.72], "arrives": 98},
+            {"name": "114th Brigade", "kind": "infantry", "men": 3500, "at": [49.975, 2.71], "arrives": 98}
+          ]
+        },
+        {
+          "id": "3id",
+          "name": "3rd Division",
+          "short": "3",
+          "quality": 64,
+          "nerve": 72,
+          "guns": 60,
+          "units": [
+            {"name": "8th and 9th Brigades", "kind": "infantry", "men": 6800, "at": [49.965, 2.755], "arrives": 160},
+            {"name": "76th Brigade", "kind": "infantry", "men": 3500, "at": [49.96, 2.75], "arrives": 160}
+          ]
+        },
+        {
+          "id": "fr39",
+          "name": "French 39th Division",
+          "short": "39F",
+          "quality": 72,
+          "nerve": 76,
+          "guns": 130,
+          "units": [
+            {"name": "77th Brigade", "kind": "infantry", "men": 5200, "at": [49.977, 2.81], "fights": "french-infantry-battalion-1918"},
+            {"name": "78th Brigade", "kind": "infantry", "men": 5000, "at": [49.972, 2.8], "fights": "french-infantry-battalion-1918"}
+          ]
+        },
+        {
+          "id": "fr11",
+          "name": "French 11th Division",
+          "short": "11F",
+          "quality": 76,
+          "nerve": 80,
+          "guns": 130,
+          "units": [
+            {"name": "22nd Brigade", "kind": "infantry", "men": 5200, "at": [49.965, 2.8], "fights": "french-infantry-battalion-1918"},
+            {"name": "21st Brigade", "kind": "infantry", "men": 5000, "at": [49.96, 2.79], "fights": "french-infantry-battalion-1918"}
+          ]
+        },
+        {
+          "id": "fr2c",
+          "name": "French 2nd Colonial Division",
+          "short": "2C",
+          "quality": 72,
+          "nerve": 76,
+          "guns": 140,
+          "units": [
+            {"name": "4th Colonial Brigade", "kind": "infantry", "men": 5200, "at": [49.925, 2.79], "fights": "french-infantry-battalion-1918"},
+            {"name": "22nd Colonial Brigade", "kind": "infantry", "men": 5000, "at": [49.935, 2.78], "fights": "french-infantry-battalion-1918"}
+          ]
+        },
+        {
+          "id": "fr3c",
+          "name": "French 3rd Colonial Division",
+          "short": "3C",
+          "quality": 72,
+          "nerve": 76,
+          "guns": 140,
+          "units": [
+            {"name": "5th Colonial Brigade", "kind": "infantry", "men": 5200, "at": [49.905, 2.785], "fights": "french-infantry-battalion-1918"},
+            {"name": "6th Colonial Brigade", "kind": "infantry", "men": 5000, "at": [49.91, 2.775], "fights": "french-infantry-battalion-1918"}
+          ]
+        },
+        {
+          "id": "fr61",
+          "name": "French 61st Division",
+          "short": "61F",
+          "quality": 62,
+          "nerve": 70,
+          "guns": 130,
+          "units": [
+            {"name": "121st Brigade", "kind": "infantry", "men": 5200, "at": [49.885, 2.785], "fights": "french-infantry-battalion-1918"},
+            {"name": "122nd Brigade", "kind": "infantry", "men": 5000, "at": [49.89, 2.775], "fights": "french-infantry-battalion-1918"}
+          ]
+        },
+        {
+          "id": "fr72",
+          "name": "French 72nd Division",
+          "short": "72F",
+          "quality": 62,
+          "nerve": 70,
+          "guns": 100,
+          "units": [{"name": "143rd and 144th Brigades", "kind": "infantry", "men": 9500, "at": [49.93, 2.76], "arrives": 100, "fights": "french-infantry-battalion-1918"}]
+        }
+      ],
+      "plan": [
+        {
+          "round": 0,
+          "orders": [
+            {"who": ["46id", "56id"], "do": "attack", "at": "gommecourt", "why": "Draw their guns away from the main attack."},
+            {"who": ["31id", "4id"], "do": "attack", "at": "serre", "why": "Take Serre and form the northern flank."},
+            {"who": ["29id"], "do": "attack", "at": "beaumont", "why": "Over the top at Beaumont-Hamel."},
+            {"who": ["36id", "32id"], "do": "attack", "at": "thiepval", "why": "The Thiepval ridge commands everything."},
+            {"who": ["8id"], "do": "attack", "at": "ovillers", "then": "pozieres", "why": "Astride the Bapaume road."},
+            {"who": ["34id"], "do": "attack", "at": "boisselle", "then": "contalmaison", "why": "Behind the great mine at La Boisselle."},
+            {"who": ["21id"], "do": "attack", "at": "fricourt", "why": "Pinch out Fricourt from the north."},
+            {"who": ["7id"], "do": "attack", "at": "mametz", "why": "Pinch out Fricourt from the south."},
+            {"who": ["18id", "30id"], "do": "attack", "at": "montauban", "effort": "main", "why": "Take the ridge at Montauban beside the French."},
+            {"who": ["19id", "49id"], "do": "reserve", "at": "albert", "why": "Ready to pass through if the line opens."},
+            {"who": ["fr39"], "do": "attack", "at": "hardecourt", "why": "Keep level with the British."},
+            {"who": ["fr11"], "do": "attack", "at": "curlu", "then": "hem", "why": "Along the north bank."},
+            {"who": ["fr2c", "fr3c"], "do": "attack", "at": "dompierre", "then": "herbecourt", "effort": "main", "why": "The plateau above Péronne."},
+            {"who": ["fr61"], "do": "attack", "at": "estrees", "why": "Cover the southern flank."}
+          ]
+        },
+        {
+          "round": 1,
+          "orders": [
+            {"who": ["46id", "56id", "31id", "4id", "29id", "36id"], "do": "hold", "why": "The north has failed. Hold and bury the dead."},
+            {"who": ["19id"], "do": "attack", "at": "boisselle", "why": "Finish La Boisselle."},
+            {"who": ["12id", "8id"], "do": "attack", "at": "ovillers", "why": "Ovillers again."},
+            {"who": ["17id", "21id"], "do": "attack", "at": "fricourt", "then": "contalmaison", "why": "They are leaving Fricourt. Follow."},
+            {"who": ["49id"], "do": "hold", "at": "thiepval", "why": "Keep the foothold at Thiepval."},
+            {"who": ["fr2c", "fr3c"], "do": "attack", "at": "herbecourt", "then": "flaucourt", "effort": "main", "why": "They are running. Keep on."},
+            {"who": ["fr61"], "do": "attack", "at": "assevillers", "then": "belloy", "why": "Up onto the plateau."}
+          ]
+        },
+        {
+          "round": 3,
+          "orders": [
+            {"who": ["23id", "19id"], "do": "attack", "at": "contalmaison", "effort": "main", "why": "Contalmaison is the key to the second line."},
+            {"who": ["7id", "38id"], "do": "attack", "at": "bazentin", "why": "Clear Mametz Wood."},
+            {"who": ["fr72", "fr2c"], "do": "attack", "at": "biaches", "why": "Look down on Péronne."},
+            {"who": ["18id", "30id"], "do": "hold", "at": "montauban", "why": "Wait for the French on the right."},
+            {"who": ["34id", "32id", "8id"], "do": "withdraw", "at": "albert", "why": "These divisions are finished for now."}
+          ]
+        },
+        {
+          "round": 7,
+          "orders": [
+            {"who": ["30id", "18id"], "do": "attack", "at": "guillemont", "why": "Trônes Wood first, to guard the next attack."},
+            {"who": ["23id", "17id"], "do": "attack", "at": "contalmaison", "then": "pozieres", "effort": "main", "why": "Take Contalmaison at last."},
+            {"who": ["fr39", "fr11"], "do": "attack", "at": "hardecourt", "then": "maurepas", "why": "With the British at Trônes Wood."}
+          ]
+        },
+        {
+          "round": 11,
+          "orders": [
+            {"who": ["9id", "3id"], "do": "attack", "at": "longueval", "effort": "main", "why": "A night march and a short, hard bombardment. Take them asleep."},
+            {"who": ["7id", "21id"], "do": "attack", "at": "bazentin", "why": "On the left of the dawn attack."}
+          ]
+        }
+      ]
+    },
+    {
+      "nation": "Germany",
+      "army": "German Second Army",
+      "adjective": "German",
+      "color": "#ff5a4d",
+      "commander": {
+        "name": "Fritz von Below",
+        "character": "Stern and stubborn, and under Falkenhayn's rule that no trench is given up. Orders every lost yard retaken at once, whatever it costs, and has seen this attack coming for weeks.",
+        "musings": [
+          "Not one foot of trench is given up.",
+          "Out of the dugouts the moment the shelling lifts.",
+          "The machine guns decide it.",
+          "Falkenhayn sends nothing. Everything is at Verdun.",
+          "Every lost trench is to be retaken tonight.",
+          "Watch the French below the river.",
+          "Hold Thiepval and they hold nothing.",
+          "Fresh regiments, straight from the trains."
+        ]
+      },
+      "task": "Hold the first line. Whatever is lost must be taken back by counterattack. Keep the Allies from the ridge between Thiepval and Longueval until reserves arrive from Verdun and the quiet sectors.",
+      "knows": "The attack has been obvious for weeks. The dugouts in the chalk are ten metres deep and most of the men are alive. The line is weakest in the south, on both sides of the river, where the French were not expected.",
+      "trucks": false,
+      "supply": [
+        {"at": [50.15, 2.95], "rate": 1},
+        {"at": "bapaume", "rate": 1.1},
+        {"at": [50.02, 2.96], "rate": 1},
+        {"at": [49.93, 2.96], "rate": 1},
+        {"at": [49.87, 2.96], "rate": 1}
+      ],
+      "fights": {"infantry": "german-infantry-battalion-1918"},
+      "divisions": [
+        {
+          "id": "2gr",
+          "name": "2nd Guard Reserve Division",
+          "short": "2GR",
+          "quality": 66,
+          "nerve": 74,
+          "guns": 50,
+          "units": [
+            {"name": "55th Reserve Regiment", "kind": "infantry", "men": 2700, "at": "gommecourt"},
+            {"name": "91st Reserve Regiment", "kind": "infantry", "men": 2700, "at": [50.15, 2.65]},
+            {"name": "77th Reserve Regiment", "kind": "infantry", "men": 2600, "at": [50.145, 2.665]}
+          ]
+        },
+        {
+          "id": "52id",
+          "name": "52nd Division",
+          "short": "52",
+          "quality": 68,
+          "nerve": 76,
+          "guns": 60,
+          "units": [
+            {"name": "170th Regiment", "kind": "infantry", "men": 2700, "at": [50.128, 2.65]},
+            {"name": "169th Regiment", "kind": "infantry", "men": 2700, "at": "serre"},
+            {"name": "66th Regiment", "kind": "infantry", "men": 2700, "at": "puisieux"}
+          ]
+        },
+        {
+          "id": "26rd",
+          "name": "26th Reserve Division",
+          "short": "26R",
+          "quality": 76,
+          "nerve": 84,
+          "guns": 75,
+          "units": [
+            {"name": "121st Reserve Regiment", "kind": "infantry", "men": 2800, "at": [50.093, 2.665]},
+            {"name": "119th Reserve Regiment", "kind": "infantry", "men": 2800, "at": "beaumont"},
+            {"name": "99th Reserve Regiment", "kind": "infantry", "men": 2900, "at": "thiepval"},
+            {"name": "180th Regiment", "kind": "infantry", "men": 2800, "at": "ovillers"},
+            {"name": "8th Bavarian Reserve Regiment", "kind": "infantry", "men": 2700, "at": "grandcourt"}
+          ]
+        },
+        {
+          "id": "28rd",
+          "name": "28th Reserve Division",
+          "short": "28R",
+          "quality": 70,
+          "nerve": 76,
+          "guns": 55,
+          "units": [
+            {"name": "110th Reserve Regiment", "kind": "infantry", "men": 2800, "at": "boisselle"},
+            {"name": "111th Reserve Regiment", "kind": "infantry", "men": 2800, "at": "fricourt"},
+            {"name": "109th Reserve Regiment", "kind": "infantry", "men": 2700, "at": "mametz"},
+            {"name": "23rd Regiment", "kind": "infantry", "men": 2700, "at": "contalmaison"}
+          ]
+        },
+        {
+          "id": "12id",
+          "name": "12th Division",
+          "short": "12",
+          "quality": 64,
+          "nerve": 70,
+          "guns": 50,
+          "units": [
+            {"name": "62nd Regiment", "kind": "infantry", "men": 2700, "at": "montauban"},
+            {"name": "63rd Regiment", "kind": "infantry", "men": 2700, "at": "curlu"},
+            {"name": "6th Bavarian Reserve Regiment", "kind": "infantry", "men": 2700, "at": "hardecourt"}
+          ]
+        },
+        {
+          "id": "121id",
+          "name": "121st Division",
+          "short": "121",
+          "quality": 58,
+          "nerve": 64,
+          "guns": 45,
+          "units": [
+            {"name": "60th Regiment", "kind": "infantry", "men": 2700, "at": "frise"},
+            {"name": "7th Reserve Regiment", "kind": "infantry", "men": 2600, "at": [49.917, 2.815]},
+            {"name": "56th Reserve Regiment", "kind": "infantry", "men": 2600, "at": "herbecourt"}
+          ]
+        },
+        {
+          "id": "11id",
+          "name": "11th Division",
+          "short": "11",
+          "quality": 62,
+          "nerve": 68,
+          "guns": 45,
+          "units": [
+            {"name": "10th Grenadier Regiment", "kind": "infantry", "men": 2700, "at": "dompierre"},
+            {"name": "38th Fusilier Regiment", "kind": "infantry", "men": 2700, "at": "estrees"},
+            {"name": "51st Regiment", "kind": "infantry", "men": 2600, "at": "assevillers"}
+          ]
+        },
+        {
+          "id": "185id",
+          "name": "185th Division",
+          "short": "185",
+          "quality": 66,
+          "nerve": 72,
+          "guns": 36,
+          "units": [
+            {"name": "186th Regiment", "kind": "infantry", "men": 2700, "at": "martinpuich", "arrives": 18},
+            {"name": "190th Regiment", "kind": "infantry", "men": 2700, "at": "bazentin", "arrives": 18}
+          ]
+        },
+        {
+          "id": "12rd",
+          "name": "12th Reserve Division",
+          "short": "12R",
+          "quality": 64,
+          "nerve": 72,
+          "guns": 50,
+          "units": [
+            {"name": "23rd and 38th Reserve Regiments", "kind": "infantry", "men": 5000, "at": "guillemont", "arrives": 14},
+            {"name": "51st Reserve Regiment", "kind": "infantry", "men": 2600, "at": "maurepas", "arrives": 14}
+          ]
+        },
+        {
+          "id": "3gd",
+          "name": "3rd Guard Division",
+          "short": "3G",
+          "quality": 80,
+          "nerve": 86,
+          "guns": 55,
+          "units": [
+            {"name": "Lehr Regiment", "kind": "infantry", "men": 2800, "at": "pozieres", "arrives": 44},
+            {"name": "9th Grenadier Regiment", "kind": "infantry", "men": 2800, "at": "martinpuich", "arrives": 44},
+            {"name": "Guard Fusiliers", "kind": "infantry", "men": 2800, "at": "bazentin", "arrives": 44}
+          ]
+        },
+        {
+          "id": "10bd",
+          "name": "10th Bavarian Division",
+          "short": "10B",
+          "quality": 66,
+          "nerve": 74,
+          "guns": 40,
+          "units": [
+            {"name": "16th Bavarian Regiment", "kind": "infantry", "men": 2700, "at": "longueval", "arrives": 16},
+            {"name": "6th Bavarian Regiment", "kind": "infantry", "men": 2600, "at": "ginchy", "arrives": 16}
+          ]
+        },
+        {
+          "id": "11rd",
+          "name": "11th Reserve Division",
+          "short": "11R",
+          "quality": 64,
+          "nerve": 72,
+          "guns": 50,
+          "units": [
+            {"name": "10th and 11th Reserve Regiments", "kind": "infantry", "men": 5000, "at": "maurepas", "arrives": 52},
+            {"name": "156th Regiment", "kind": "infantry", "men": 2600, "at": "combles", "arrives": 52}
+          ]
+        },
+        {
+          "id": "17rd",
+          "name": "17th Reserve Division",
+          "short": "17R",
+          "quality": 68,
+          "nerve": 74,
+          "guns": 50,
+          "units": [
+            {"name": "162nd and 163rd Regiments", "kind": "infantry", "men": 5200, "at": "barleux", "arrives": 60},
+            {"name": "76th Reserve Regiment", "kind": "infantry", "men": 2600, "at": "peronne", "arrives": 60}
+          ]
+        },
+        {
+          "id": "183id",
+          "name": "183rd Division",
+          "short": "183",
+          "quality": 64,
+          "nerve": 72,
+          "guns": 36,
+          "units": [
+            {"name": "183rd and 184th Regiments", "kind": "infantry", "men": 5000, "at": "bapaume", "arrives": 88},
+            {"name": "122nd Reserve Regiment", "kind": "infantry", "men": 2600, "at": "bapaume", "arrives": 88}
+          ]
+        },
+        {
+          "id": "44rd",
+          "name": "44th Reserve Division",
+          "short": "44R",
+          "quality": 64,
+          "nerve": 72,
+          "guns": 50,
+          "units": [{"name": "205th and 206th Reserve Regiments", "kind": "infantry", "men": 5000, "at": "peronne", "arrives": 84}]
+        },
+        {
+          "id": "7id",
+          "name": "7th Division",
+          "short": "7",
+          "quality": 70,
+          "nerve": 76,
+          "guns": 54,
+          "units": [
+            {"name": "26th and 27th Regiments", "kind": "infantry", "men": 5200, "at": "bapaume", "arrives": 240},
+            {"name": "165th Regiment", "kind": "infantry", "men": 2600, "at": "lesars", "arrives": 240}
+          ]
+        },
+        {
+          "id": "123id",
+          "name": "123rd Saxon Division",
+          "short": "123",
+          "quality": 62,
+          "nerve": 70,
+          "guns": 50,
+          "units": [{"name": "106th and 178th Regiments", "kind": "infantry", "men": 5200, "at": "combles", "arrives": 180}]
+        }
+      ],
+      "plan": [
+        {
+          "round": 0,
+          "orders": [
+            {"who": ["2gr", "52id", "26rd", "28rd", "12id", "121id", "11id"], "do": "hold", "stand": true, "why": "Hold the front line to the last man."},
+            {"who": ["12rd"], "do": "hold", "at": "guillemont", "to": "maurepas", "why": "Second line, behind the broken 12th Division."},
+            {"who": ["10bd"], "do": "hold", "at": "longueval", "to": "bazentin", "why": "Man the second line."},
+            {"who": ["185id"], "do": "hold", "at": "contalmaison", "to": "bazentin", "why": "Whatever is at hand goes to Contalmaison."}
+          ]
+        },
+        {
+          "round": 1,
+          "orders": [
+            {"who": ["121id", "11id"], "do": "hold", "at": "herbecourt", "to": "belloy", "why": "Fall back on the second line below the river."},
+            {"who": ["28rd"], "do": "delay", "at": "contalmaison", "why": "What is left of the 28th falls back on Contalmaison."},
+            {"who": ["12id"], "do": "delay", "at": "guillemont", "why": "Back to the second line."},
+            {"who": ["3gd"], "do": "hold", "at": "contalmaison", "to": "pozieres", "stand": true, "why": "The Guard goes in where it is worst."}
+          ]
+        },
+        {
+          "round": 2,
+          "orders": [
+            {"who": ["11rd"], "do": "hold", "at": "hardecourt", "to": "hem", "why": "Stop the French north of the river."},
+            {"who": ["17rd"], "do": "hold", "at": "barleux", "to": "biaches", "why": "Cover Péronne."},
+            {"who": ["44rd"], "do": "hold", "at": "barleux", "to": "estrees", "why": "The plateau south of the river."}
+          ]
+        },
+        {
+          "round": 4,
+          "orders": [
+            {"who": ["183id"], "do": "hold", "at": "pozieres", "to": "bazentin", "why": "Relieve the Guard."},
+            {"who": ["123id"], "do": "hold", "at": "guillemont", "to": "maurepas", "why": "Take over the right."},
+            {"who": ["7id"], "do": "hold", "at": "longueval", "to": "bazentin", "why": "Fresh men for the second line."}
+          ]
+        }
+      ]
+    }
+  ],
+  "history": {
+    "result": "57,000 British soldiers were hit on the first day, most of them in the north, for nothing. The southern corps and the French took their objectives. By 14 July the Allies held Fricourt, Mametz, Montauban and Contalmaison, and stood at the second line.",
+    "held": {
+      "bapaume": 1,
+      "pozieres": 1,
+      "thiepval": 1,
+      "longueval": 1,
+      "contalmaison": 0,
+      "montauban": 0,
+      "mametz": 0,
+      "fricourt": 0,
+      "boisselle": 0,
+      "serre": 1,
+      "beaumont": 1,
+      "combles": 1,
+      "flaucourt": 0
+    },
+    "losses": [100000, 50000]
+  },
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Albert_1916",
+    "https://en.wikipedia.org/wiki/First_day_on_the_Somme",
+    "https://www.longlongtrail.co.uk/battles/battles-of-the-western-front-in-france-and-flanders/the-battles-of-the-somme-1916/",
+    "https://www.historyofwar.org/articles/battles_albert1916.html"
+  ],
+  "notes": "1 to 14 July 1916. Allied counters are brigades, German ones regiments of three battalions. Gommecourt is included as the diversion it was. Trench strengths are judgement: strongest from Serre to La Boisselle, where the wire was least cut, and weakest below the river, where the Germans expected nothing. Arrival times of German reserves are rounded from dates in the sources. Firefights borrow the 1917 British and 1918 German battalions with the tanks taken away. The French use the 1918 French battalion."
+}

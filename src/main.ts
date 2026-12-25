@@ -1,9 +1,11 @@
 import { loadRoster } from "./data/loader";
+import { loadFronts } from "./data/frontFiles";
 import { loadModern } from "./data/modernFiles";
 import { runBoot } from "./ui/boot";
 import { startBattle } from "./ui/battle/flow";
 import { takePending } from "./ui/battle/maps";
 import { startDuel } from "./ui/duel/flow";
+import { startFront } from "./ui/front/flow";
 import { reopenGeneral, startHistory } from "./ui/history/flow";
 import { bindMenu, renderMenu } from "./ui/menu";
 import { startFirefight } from "./ui/modern/flow";
@@ -12,8 +14,9 @@ const app = document.querySelector<HTMLDivElement>("#app")!;
 const roster = loadRoster();
 const { maps } = roster;
 const modern = loadModern();
+const front = loadFronts(modern.battalions.map((b) => b.id));
 // Files that don't load are simply left out. The reasons go to the browser console and `npm run validate`.
-for (const e of [...roster.errors, ...modern.errors]) console.warn(`Left out ${e.file}: ${e.problems.join("; ")}`);
+for (const e of [...roster.errors, ...modern.errors, ...front.errors]) console.warn(`Left out ${e.file}: ${e.problems.join("; ")}`);
 
 function showMenu() {
   renderMenu(app, roster);
@@ -21,6 +24,7 @@ function showMenu() {
     duel: () => startDuel(app, roster.warriors, showMenu),
     battle: () => startBattle(app, roster.armies, maps, showMenu),
     firefight: () => startFirefight(app, modern, showMenu),
+    front: () => startFront(app, front.fronts, modern, showMenu),
     history: () => startHistory(app, roster, showMenu),
   });
 }

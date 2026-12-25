@@ -435,3 +435,40 @@ body.battle-mode::before { display: none; }
 .plan-company { margin: 14px 0 4px; font-size: 13px; color: var(--side); letter-spacing: .06em; }
 
 /* Shown over the arena while the duel fighters load. */
+
+/* Front mode: the war map */
+.front-grid { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+.front-card { font: inherit; color: var(--green); text-align: left; cursor: pointer; }
+.front-card:hover { border-color: var(--green); background: #123322; }
+.front-side { font-size: 12px; margin: 4px 0; padding-left: 8px; border-left: 3px solid var(--side); color: var(--dim); }
+.front-side strong { color: var(--side); }
+.front-wrap .hud-top { padding: 6px 16px; background: rgba(4,10,6,.88); }
+.front-clock { font-size: 17px; letter-spacing: .06em; color: var(--amber); }
+.front-sky { font-size: 11px; color: var(--dim); }
+.front-general { position: absolute; top: 84px; width: 270px; max-height: calc(100vh - 250px); overflow: auto; padding: 8px 12px 10px; background: rgba(6,14,9,.86); border: 1px solid var(--line); border-top: 3px solid var(--side); font-size: 12px; scrollbar-width: thin; }
+.front-general.left { left: 10px; } .front-general.right { right: 10px; }
+.front-general h2 { margin: 0; border: 0; padding: 0; color: var(--side); font-size: 15px; letter-spacing: .05em; }
+.front-thoughts { min-height: 62px; }
+.front-thoughts p { margin: 6px 0; color: #d9e6dc; font-style: italic; line-height: 1.4; animation: front-in .5s; }
+.front-thoughts p:not(:last-child) { opacity: .55; }
+.front-status { margin: 4px 0; font-size: 10px; color: var(--amber); letter-spacing: .05em; }
+.front-idea { margin: 6px 0; color: var(--green); line-height: 1.4; }
+.front-order-box { position: static; width: auto; max-height: none; background: none; border: 0; padding: 0; }
+.front-order { padding: 5px 0 5px 7px; border-left: 2px solid var(--line); margin: 4px 0; display: flex; flex-direction: column; gap: 2px; font-size: 11px; cursor: default; }
+.front-order.main { border-color: var(--side); }
+.front-order:hover { background: rgba(255,255,255,.06); }
+.front-order strong { color: var(--side); } .front-order em { color: var(--dim); font-style: normal; }
+.front-ticker { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(560px, 46vw); display: flex; flex-direction: column; gap: 2px; pointer-events: none; }
+.front-ticker p { margin: 0; padding: 3px 9px; font-size: 12px; background: rgba(6,14,9,.8); border-left: 3px solid var(--side); color: #bccfc1; }
+.front-ticker p.big { color: #fff; } .front-ticker time { color: var(--amber); margin-right: 8px; }
+.front-tip { position: fixed; z-index: 5; width: 280px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #d9e6dc; background: rgba(6,14,9,.95); border: 1px solid var(--green); pointer-events: none; }
+.front-tip em { color: var(--amber); }
+.front-clash, .front-wait { position: absolute; left: 50%; transform: translateX(-50%); background: rgba(6,14,9,.94); border: 1px solid var(--amber); text-align: center; }
+.front-clash { bottom: 24px; z-index: 3; width: min(460px, 90vw); padding: 8px 20px 14px; animation: front-in .3s; }
+.front-clash p { margin: 6px 0; font-size: 13px; }
+.front-clash .actions { display: flex; gap: 10px; justify-content: center; align-items: center; } .front-clash .actions button { margin: 0; padding: 10px 14px; }
+.front-wait { top: 92px; padding: 10px 22px; display: flex; gap: 16px; align-items: center; font-size: 13px; } .front-wait .back { margin: 0; }
+.front-table { margin: 10px auto; border-collapse: collapse; font-size: 12px; text-align: left; } .front-table td, .front-table th { padding: 2px 14px; border-bottom: 1px solid var(--line); } .front-table th { color: var(--amber); }
+.front-wrap .end-box { max-height: 92vh; overflow: auto; z-index: 4; }
+@keyframes front-in { from { opacity: 0; transform: translateY(6px); } }
+.front-clash, .front-wait { animation-name: none; }

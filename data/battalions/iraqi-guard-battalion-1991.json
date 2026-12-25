@@ -1,0 +1,458 @@
+{
+  "id": "iraqi-guard-battalion-1991",
+  "name": "Republican Guard Battalion",
+  "nation": "Iraq",
+  "branch": "Republican Guard",
+  "war": "Gulf War",
+  "era": "Iraq and Kuwait, February 1991",
+  "grounds": [
+    "desert",
+    "town"
+  ],
+  "blurb": "Company strongpoints with BMPs and T-72s in pits, covering each other across open sand.",
+  "commander": {
+    "name": "Lt. Col. Tariq al-Jubouri",
+    "leadership": 55,
+    "tactics": 50,
+    "character": "Stands where he was told to stand. Would counterattack if anyone gave him permission.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "Strongpoints in a triangle.",
+      "The wells burn. Good, smoke.",
+      "Runner to brigade. The radio is dead.",
+      "Face the tanks south.",
+      "South-west? There is nothing south-west.",
+      "Count the shells again.",
+      "Officers stay forward tonight.",
+      "If they come, we fight here."
+    ]
+  },
+  "stats": {
+    "training": 46,
+    "nerve": 52,
+    "fieldcraft": 38
+  },
+  "companies": [
+    {
+      "company": "iraqi-guard-1991",
+      "letter": "1st",
+      "captain": {
+        "name": "Capt. Khalid al-Dulaimi",
+        "leadership": 54,
+        "tactics": 47,
+        "character": "Fought Iran for four years and believes in deep holes and prepared ground. Nobody has told him where the Americans are.",
+        "signature": "ambush-and-counterattack",
+        "musings": [
+          "Tanks hull down behind the berm.",
+          "They must come from the south.",
+          "No engines. They hear everything.",
+          "The aircraft again.",
+          "Hold fire until they pass the marker.",
+          "Is anyone at division answering?",
+          "Water is two days late.",
+          "The Guard does not leave."
+        ]
+      },
+      "without": [
+        "mortar",
+        "tank"
+      ]
+    },
+    {
+      "company": "iraqi-guard-1991",
+      "letter": "2nd",
+      "captain": {
+        "name": "Capt. Omar Rashid",
+        "leadership": 54,
+        "tactics": 47,
+        "character": "Proud, and stubborn about ground.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": [
+        "mortar",
+        "tank"
+      ]
+    },
+    {
+      "company": "iraqi-guard-1991",
+      "letter": "3rd",
+      "captain": {
+        "name": "Lt. Saad Kareem",
+        "leadership": 54,
+        "tactics": 47,
+        "character": "Young and badly frightened, and hides it well.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": [
+        "mortar",
+        "tank"
+      ]
+    }
+  ],
+  "guns": {
+    "akm": {
+      "name": "AKM rifle",
+      "kind": "rifle",
+      "range": 350,
+      "perMinute": 11,
+      "burst": 2,
+      "accuracy": 40,
+      "pinning": 27,
+      "ammo": 450
+    },
+    "svd": {
+      "name": "SVD Dragunov rifle",
+      "kind": "scoped",
+      "range": 800,
+      "perMinute": 5,
+      "burst": 1,
+      "accuracy": 80,
+      "pinning": 44,
+      "ammo": 90
+    },
+    "pm": {
+      "name": "Makarov pistol",
+      "kind": "pistol",
+      "range": 40,
+      "perMinute": 8,
+      "burst": 1,
+      "accuracy": 20,
+      "pinning": 6,
+      "ammo": 16
+    },
+    "tank-mg": {
+      "name": "Vehicle machine gun",
+      "kind": "mg",
+      "range": 900,
+      "perMinute": 11,
+      "burst": 6,
+      "accuracy": 48,
+      "pinning": 82,
+      "ammo": 2500
+    }
+  },
+  "mortars": {
+    "m120": {
+      "name": "120 mm mortar",
+      "range": 5700,
+      "minRange": 300,
+      "perMinute": 3,
+      "rounds": 40,
+      "smoke": 6,
+      "blast": 19
+    }
+  },
+  "launchers": {
+    "ags17": {
+      "name": "AGS-17 grenade launcher",
+      "range": 1000,
+      "perMinute": 9,
+      "rounds": 87,
+      "blast": 5
+    }
+  },
+  "squads": {
+    "mortar-120": [
+      {
+        "role": "Mortar leader",
+        "gun": "akm",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Gunner",
+        "gun": "akm",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Ammunition bearer",
+        "gun": "akm",
+        "count": 3,
+        "team": 1,
+        "grenades": 0
+      }
+    ],
+    "grenade-launcher": [
+      {
+        "role": "Launcher leader",
+        "gun": "akm",
+        "team": 0,
+        "leader": true
+      },
+      {
+        "role": "AGS-17 gunner",
+        "gun": "pm",
+        "team": 0,
+        "launcher": "ags17"
+      },
+      {
+        "role": "Ammunition bearer",
+        "gun": "akm",
+        "team": 0
+      }
+    ],
+    "battalion-hq": [
+      {
+        "role": "Battalion commander",
+        "gun": "akm",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Staff officer",
+        "gun": "akm",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Artillery observer",
+        "gun": "akm",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Signaller",
+        "gun": "akm",
+        "count": 2,
+        "team": 1,
+        "grenades": 0
+      },
+      {
+        "role": "Messenger",
+        "gun": "akm",
+        "count": 3,
+        "team": 1,
+        "grenades": 0
+      }
+    ],
+    "engineers": [
+      {
+        "role": "Squad leader",
+        "gun": "akm",
+        "team": 1,
+        "leader": true,
+        "grenades": 4
+      },
+      {
+        "role": "Engineer",
+        "gun": "akm",
+        "count": 6,
+        "team": 1,
+        "grenades": 3
+      },
+      {
+        "role": "Engineer",
+        "gun": "akm",
+        "count": 2,
+        "team": 0,
+        "grenades": 3
+      }
+    ],
+    "scouts": [
+      {
+        "role": "Patrol leader",
+        "gun": "akm",
+        "team": 1,
+        "leader": true
+      },
+      {
+        "role": "Scout",
+        "gun": "akm",
+        "count": 5,
+        "team": 1
+      }
+    ],
+    "snipers": [
+      {
+        "role": "Sniper",
+        "gun": "svd",
+        "team": 0,
+        "leader": true,
+        "grenades": 1
+      },
+      {
+        "role": "Observer",
+        "gun": "akm",
+        "team": 0,
+        "grenades": 1
+      }
+    ],
+    "tank-crew": [
+      {
+        "role": "Tank commander",
+        "gun": "pm",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Gunner",
+        "gun": "tank-mg",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Driver",
+        "gun": "pm",
+        "team": 0,
+        "grenades": 0
+      }
+    ]
+  },
+  "units": [
+    {
+      "name": "1st 120 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-120",
+      "weapon": "m120"
+    },
+    {
+      "name": "2nd 120 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-120",
+      "weapon": "m120"
+    },
+    {
+      "name": "3rd 120 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-120",
+      "weapon": "m120"
+    },
+    {
+      "name": "1st Battalion AGS-17 Team",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "grenade-launcher"
+    },
+    {
+      "name": "2nd Battalion AGS-17 Team",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "grenade-launcher"
+    },
+    {
+      "name": "Battalion HQ",
+      "kind": "hq",
+      "platoon": 0,
+      "squad": "battalion-hq"
+    },
+    {
+      "name": "1st Sapper Squad",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "engineers",
+      "charges": 4
+    },
+    {
+      "name": "2nd Sapper Squad",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "engineers",
+      "charges": 4
+    },
+    {
+      "name": "1st Recon Squad",
+      "kind": "scout",
+      "platoon": 0,
+      "squad": "scouts"
+    },
+    {
+      "name": "2nd Recon Squad",
+      "kind": "scout",
+      "platoon": 0,
+      "squad": "scouts"
+    },
+    {
+      "name": "1st Sniper Pair",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "2nd Sniper Pair",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "1st T-72",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "t72"
+    },
+    {
+      "name": "2nd T-72",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "t72"
+    },
+    {
+      "name": "3rd T-72",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "t72"
+    },
+    {
+      "name": "4th T-72",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "t72"
+    },
+    {
+      "name": "5th T-72",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "t72"
+    }
+  ],
+  "artillery": {
+    "name": "122 mm howitzers",
+    "guns": 12,
+    "salvos": 6,
+    "delay": 240,
+    "every": 20,
+    "blast": 23
+  },
+  "paperStrength": 530,
+  "confidence": "medium",
+  "sources": [
+    "https://mcoecbamcoepwprd01.blob.core.usgovcloudapi.net/library/ABOLC_BA_2018/Research_Modules_B/73_Easting/Tawakalna_Division_Article.pdf",
+    "https://en.wikipedia.org/wiki/Battle_of_73_Easting",
+    "https://irp.fas.org/world/iraq/rg/"
+  ],
+  "notes": "Three companies, about 530 men on paper, with a weak company of T-72s attached as at 73 Easting. Officers are invented.",
+  "vehicles": {
+    "t72": {
+      "name": "T-72M1",
+      "model": "t72",
+      "turret": true,
+      "armour": {
+        "front": 400,
+        "side": 80
+      },
+      "speed": 7,
+      "breach": 18,
+      "cannon": {
+        "name": "125 mm gun",
+        "penetration": 330,
+        "perMinute": 4,
+        "shells": 22,
+        "piercing": 14,
+        "blast": 14
+      }
+    }
+  }
+}

@@ -1,0 +1,551 @@
+{
+  "id": "us-mechanized-1991",
+  "name": "US Mechanized Infantry Company",
+  "nation": "United States",
+  "branch": "Mechanized Infantry",
+  "war": "Gulf War",
+  "era": "Iraq and Kuwait, February 1991",
+  "grounds": [
+    "desert",
+    "town"
+  ],
+  "blurb": "Bradleys that see through night and sandstorm, with Abrams beside them. The infantry only gets out to clear the trenches.",
+  "captain": {
+    "name": "Capt. Daniel Hayes",
+    "leadership": 74,
+    "tactics": 76,
+    "character": "Has crossed the desert at Fort Irwin a dozen times against people who know it better. Keeps his line of vehicles dressed and shoots first.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Stay on line, gunners up.",
+      "Thermals show everything.",
+      "Is that a bunker or a truck?",
+      "Keep the plows forward.",
+      "Infantry stays buttoned up till the trench.",
+      "Watch for friendlies on the left.",
+      "They're giving up. Keep moving.",
+      "Sand in everything."
+    ]
+  },
+  "stats": {
+    "training": 80,
+    "nerve": 76,
+    "fieldcraft": 60
+  },
+  "guns": {
+    "m16": {
+      "name": "M16A2 rifle",
+      "kind": "rifle",
+      "range": 550,
+      "perMinute": 12,
+      "burst": 1,
+      "accuracy": 56,
+      "pinning": 24,
+      "ammo": 210
+    },
+    "m249": {
+      "name": "M249 machine gun",
+      "kind": "auto",
+      "range": 800,
+      "perMinute": 12,
+      "burst": 5,
+      "accuracy": 54,
+      "pinning": 70,
+      "ammo": 800
+    },
+    "m240": {
+      "name": "M60 machine gun",
+      "kind": "mg",
+      "range": 1000,
+      "perMinute": 12,
+      "burst": 7,
+      "accuracy": 52,
+      "pinning": 84,
+      "ammo": 1600
+    },
+    "m9": {
+      "name": "M9 pistol",
+      "kind": "pistol",
+      "range": 50,
+      "perMinute": 9,
+      "burst": 1,
+      "accuracy": 24,
+      "pinning": 6,
+      "ammo": 45
+    },
+    "tank-mg": {
+      "name": "Coaxial machine gun",
+      "kind": "mg",
+      "range": 900,
+      "perMinute": 11,
+      "burst": 6,
+      "accuracy": 48,
+      "pinning": 82,
+      "ammo": 2500
+    }
+  },
+  "mortars": {},
+  "rockets": {
+    "dragon": {
+      "name": "Dragon missile",
+      "range": 400,
+      "penetration": 450,
+      "reload": 25,
+      "blast": 4
+    },
+    "at4": {
+      "name": "AT4 rocket",
+      "range": 250,
+      "penetration": 400,
+      "reload": 12,
+      "blast": 4
+    }
+  },
+  "launchers": {
+    "m203": {
+      "name": "M203 grenade launcher",
+      "range": 150,
+      "perMinute": 4,
+      "rounds": 18,
+      "blast": 5
+    }
+  },
+  "vehicles": {
+    "abrams": {
+      "name": "M1A1 Abrams",
+      "model": "abrams",
+      "turret": true,
+      "armour": {
+        "front": 800,
+        "side": 350
+      },
+      "speed": 8,
+      "breach": 15,
+      "cannon": {
+        "name": "120 mm gun",
+        "penetration": 600,
+        "perMinute": 5,
+        "shells": 38,
+        "piercing": 8,
+        "blast": 14
+      }
+    },
+    "bradley": {
+      "name": "M2 Bradley",
+      "model": "bradley",
+      "turret": true,
+      "armour": {
+        "front": 60,
+        "side": 30
+      },
+      "speed": 9,
+      "breach": 20,
+      "cannon": {
+        "name": "25 mm cannon",
+        "penetration": 70,
+        "perMinute": 14,
+        "shells": 140,
+        "piercing": 60,
+        "blast": 3
+      }
+    }
+  },
+  "squads": {
+    "rifle": [
+      {
+        "role": "Squad leader",
+        "gun": "m16",
+        "team": 1,
+        "leader": true
+      },
+      {
+        "role": "Fire team leader",
+        "gun": "m16",
+        "team": 0,
+        "launcher": "m203"
+      },
+      {
+        "role": "Automatic rifleman",
+        "gun": "m249",
+        "team": 0
+      },
+      {
+        "role": "Rifleman",
+        "gun": "m16",
+        "count": 2,
+        "team": 0
+      },
+      {
+        "role": "Fire team leader",
+        "gun": "m16",
+        "team": 1,
+        "launcher": "m203"
+      },
+      {
+        "role": "Automatic rifleman",
+        "gun": "m249",
+        "team": 1
+      },
+      {
+        "role": "Rifleman",
+        "gun": "m16",
+        "count": 2,
+        "team": 1,
+        "grenades": 3
+      }
+    ],
+    "platoon-hq": [
+      {
+        "role": "Platoon commander",
+        "gun": "m16",
+        "team": 1,
+        "leader": true
+      },
+      {
+        "role": "Platoon sergeant",
+        "gun": "m16",
+        "team": 0
+      },
+      {
+        "role": "Radio operator",
+        "gun": "m16",
+        "team": 1
+      },
+      {
+        "role": "Corpsman",
+        "gun": "m16",
+        "team": 0,
+        "grenades": 0
+      }
+    ],
+    "machine-gun": [
+      {
+        "role": "Team leader",
+        "gun": "m16",
+        "team": 0,
+        "leader": true
+      },
+      {
+        "role": "Machine gunner",
+        "gun": "m240",
+        "team": 0
+      },
+      {
+        "role": "Ammunition man",
+        "gun": "m16",
+        "team": 0
+      }
+    ],
+    "company-hq": [
+      {
+        "role": "Company commander",
+        "gun": "m16",
+        "team": 1,
+        "leader": true
+      },
+      {
+        "role": "First sergeant",
+        "gun": "m16",
+        "team": 0
+      },
+      {
+        "role": "Forward observer",
+        "gun": "m16",
+        "team": 0
+      },
+      {
+        "role": "Radio operator",
+        "gun": "m16",
+        "count": 3,
+        "team": 1
+      }
+    ],
+    "tank-crew": [
+      {
+        "role": "Tank commander",
+        "gun": "m9",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Gunner",
+        "gun": "tank-mg",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Loader",
+        "gun": "m9",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Driver",
+        "gun": "m9",
+        "team": 0,
+        "grenades": 0
+      }
+    ],
+    "engineers": [
+      {
+        "role": "Squad leader",
+        "gun": "m16",
+        "team": 1,
+        "leader": true,
+        "grenades": 4
+      },
+      {
+        "role": "Engineer",
+        "gun": "m16",
+        "count": 6,
+        "team": 1,
+        "grenades": 3
+      },
+      {
+        "role": "Engineer",
+        "gun": "m16",
+        "count": 2,
+        "team": 0,
+        "grenades": 3
+      }
+    ],
+    "bradley-crew": [
+      {
+        "role": "Gunner",
+        "gun": "tank-mg",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Driver",
+        "gun": "m9",
+        "team": 0,
+        "grenades": 0
+      }
+    ]
+  },
+  "units": [
+    {
+      "name": "1st Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": {
+        "type": "at4",
+        "men": 1,
+        "each": 1
+      }
+    },
+    {
+      "name": "2nd Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": {
+        "type": "dragon",
+        "men": 1,
+        "each": 2
+      }
+    },
+    {
+      "name": "1st Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": {
+        "type": "at4",
+        "men": 1,
+        "each": 1
+      }
+    },
+    {
+      "name": "2nd Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": {
+        "type": "dragon",
+        "men": 1,
+        "each": 2
+      }
+    },
+    {
+      "name": "1st Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": {
+        "type": "at4",
+        "men": 1,
+        "each": 1
+      }
+    },
+    {
+      "name": "2nd Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": {
+        "type": "dragon",
+        "men": 1,
+        "each": 2
+      }
+    },
+    {
+      "name": "M60 Team, 1st Platoon",
+      "kind": "mg",
+      "platoon": 1,
+      "squad": "machine-gun"
+    },
+    {
+      "name": "M60 Team, 2nd Platoon",
+      "kind": "mg",
+      "platoon": 2,
+      "squad": "machine-gun"
+    },
+    {
+      "name": "M60 Team, 3rd Platoon",
+      "kind": "mg",
+      "platoon": 3,
+      "squad": "machine-gun"
+    },
+    {
+      "name": "1st Platoon HQ",
+      "kind": "hq",
+      "platoon": 1,
+      "squad": "platoon-hq"
+    },
+    {
+      "name": "2nd Platoon HQ",
+      "kind": "hq",
+      "platoon": 2,
+      "squad": "platoon-hq"
+    },
+    {
+      "name": "3rd Platoon HQ",
+      "kind": "hq",
+      "platoon": 3,
+      "squad": "platoon-hq"
+    },
+    {
+      "name": "Company HQ",
+      "kind": "hq",
+      "platoon": 0,
+      "squad": "company-hq"
+    },
+    {
+      "name": "Engineer Squad",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "engineers",
+      "charges": 5
+    },
+    {
+      "name": "1st M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    },
+    {
+      "name": "2nd M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    },
+    {
+      "name": "Bradley of 1st Squad, 1st Platoon",
+      "kind": "carrier",
+      "platoon": 1,
+      "squad": "bradley-crew",
+      "weapon": "bradley",
+      "carries": "1st Squad, 1st Platoon"
+    },
+    {
+      "name": "Bradley of 2nd Squad, 1st Platoon",
+      "kind": "carrier",
+      "platoon": 1,
+      "squad": "bradley-crew",
+      "weapon": "bradley",
+      "carries": "2nd Squad, 1st Platoon"
+    },
+    {
+      "name": "Bradley of 1st Squad, 2nd Platoon",
+      "kind": "carrier",
+      "platoon": 2,
+      "squad": "bradley-crew",
+      "weapon": "bradley",
+      "carries": "1st Squad, 2nd Platoon"
+    },
+    {
+      "name": "Bradley of 2nd Squad, 2nd Platoon",
+      "kind": "carrier",
+      "platoon": 2,
+      "squad": "bradley-crew",
+      "weapon": "bradley",
+      "carries": "2nd Squad, 2nd Platoon"
+    },
+    {
+      "name": "Bradley of 1st Squad, 3rd Platoon",
+      "kind": "carrier",
+      "platoon": 3,
+      "squad": "bradley-crew",
+      "weapon": "bradley",
+      "carries": "1st Squad, 3rd Platoon"
+    },
+    {
+      "name": "Bradley of 2nd Squad, 3rd Platoon",
+      "kind": "carrier",
+      "platoon": 3,
+      "squad": "bradley-crew",
+      "weapon": "bradley",
+      "carries": "2nd Squad, 3rd Platoon"
+    },
+    {
+      "name": "3rd M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    },
+    {
+      "name": "4th M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    }
+  ],
+  "artillery": {
+    "name": "155 mm howitzers",
+    "guns": 6,
+    "salvos": 10,
+    "delay": 70,
+    "every": 14,
+    "blast": 26
+  },
+  "protection": {
+    "stops": 0.18,
+    "killed": 0.15
+  },
+  "look": {
+    "cloth": "#b09a74",
+    "trousers": "#b09a74",
+    "helmet": "#b39d76",
+    "gear": "#5b6040",
+    "hat": "modern",
+    "stock": "#1f2123",
+    "vest": "#5a6142"
+  },
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_73_Easting",
+    "https://en.wikipedia.org/wiki/Battle_of_Norfolk",
+    "https://en.wikipedia.org/wiki/M2_Bradley",
+    "https://www.army.mil/cmh-pg/reference/DS-Poster.htm"
+  ],
+  "notes": "A Bradley company had thirteen vehicles but few men on foot: each platoon could put about two squads on the ground. Here six Bradleys carry the six squads and four Abrams are the tank platoon usually attached. Bradley TOW missiles are left out; its cannon and the Abrams do the work. Scores, accuracy and pinning are judgement. Captain Hayes is invented."
+}

@@ -1,0 +1,495 @@
+{
+  "id": "us-mechanized-battalion-1991",
+  "name": "US Mechanized Task Force",
+  "nation": "United States",
+  "branch": "Mechanized Infantry",
+  "war": "Gulf War",
+  "era": "Iraq and Kuwait, February 1991",
+  "grounds": [
+    "desert",
+    "town"
+  ],
+  "blurb": "Bradleys, Abrams, engineers and mortars under one colonel, rolling forward in a wall of vehicles.",
+  "commander": {
+    "name": "Lt. Col. James Whitaker",
+    "leadership": 76,
+    "tactics": 79,
+    "character": "Calm on the radio. Wants fire on the objective before anyone sees his vehicles.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Everyone on line at the phase line.",
+      "Guns first, then move.",
+      "Contact front. Take your time.",
+      "Don't outrun the fuel trucks.",
+      "Mark the prisoners and leave them.",
+      "Keep east of the wells.",
+      "Night suits us better than them.",
+      "Check your left before you shoot."
+    ]
+  },
+  "stats": {
+    "training": 80,
+    "nerve": 76,
+    "fieldcraft": 60
+  },
+  "companies": [
+    {
+      "company": "us-mechanized-1991",
+      "letter": "A",
+      "captain": {
+        "name": "Capt. Daniel Hayes",
+        "leadership": 74,
+        "tactics": 75,
+        "character": "Has crossed the desert at Fort Irwin a dozen times against people who know it better. Keeps his line of vehicles dressed and shoots first.",
+        "signature": "fix-and-flank",
+        "musings": [
+          "Stay on line, gunners up.",
+          "Thermals show everything.",
+          "Is that a bunker or a truck?",
+          "Keep the plows forward.",
+          "Infantry stays buttoned up till the trench.",
+          "Watch for friendlies on the left.",
+          "They're giving up. Keep moving.",
+          "Sand in everything."
+        ]
+      },
+      "without": [
+        "tank"
+      ]
+    },
+    {
+      "company": "us-mechanized-1991",
+      "letter": "B",
+      "captain": {
+        "name": "Capt. Luis Ortega",
+        "leadership": 74,
+        "tactics": 75,
+        "character": "Likes to be the first to call contact.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": [
+        "tank"
+      ]
+    },
+    {
+      "company": "us-mechanized-1991",
+      "letter": "C",
+      "captain": {
+        "name": "Capt. Brian Kowalski",
+        "leadership": 74,
+        "tactics": 75,
+        "character": "Careful with ammunition and people.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": [
+        "tank"
+      ]
+    }
+  ],
+  "guns": {
+    "m16": {
+      "name": "M16A2 rifle",
+      "kind": "rifle",
+      "range": 550,
+      "perMinute": 12,
+      "burst": 1,
+      "accuracy": 56,
+      "pinning": 24,
+      "ammo": 210
+    },
+    "m40": {
+      "name": "M24 sniper rifle",
+      "kind": "scoped",
+      "range": 900,
+      "perMinute": 4,
+      "burst": 1,
+      "accuracy": 90,
+      "pinning": 45,
+      "ammo": 80
+    },
+    "m9": {
+      "name": "M9 pistol",
+      "kind": "pistol",
+      "range": 50,
+      "perMinute": 9,
+      "burst": 1,
+      "accuracy": 24,
+      "pinning": 6,
+      "ammo": 45
+    },
+    "tank-mg": {
+      "name": "Tank machine gun",
+      "kind": "mg",
+      "range": 900,
+      "perMinute": 11,
+      "burst": 6,
+      "accuracy": 48,
+      "pinning": 82,
+      "ammo": 2500
+    },
+    "m2": {
+      "name": "M2 heavy machine gun",
+      "kind": "mg",
+      "range": 1500,
+      "perMinute": 10,
+      "burst": 5,
+      "accuracy": 54,
+      "pinning": 100,
+      "ammo": 900
+    }
+  },
+  "mortars": {
+    "m252": {
+      "name": "81 mm M252 mortar",
+      "range": 5600,
+      "minRange": 100,
+      "perMinute": 5,
+      "rounds": 60,
+      "smoke": 8,
+      "blast": 14
+    }
+  },
+  "vehicles": {
+    "abrams": {
+      "name": "M1A1 Abrams",
+      "model": "abrams",
+      "turret": true,
+      "armour": {
+        "front": 800,
+        "side": 350
+      },
+      "speed": 8,
+      "breach": 15,
+      "cannon": {
+        "name": "120 mm gun",
+        "penetration": 600,
+        "perMinute": 5,
+        "shells": 38,
+        "piercing": 8,
+        "blast": 14
+      }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      {
+        "role": "Gun leader",
+        "gun": "m16",
+        "team": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "m2",
+        "team": 0
+      },
+      {
+        "role": "Assistant gunner",
+        "gun": "m16",
+        "team": 0
+      },
+      {
+        "role": "Ammunition bearer",
+        "gun": "m16",
+        "count": 2,
+        "team": 1
+      }
+    ],
+    "mortar-81": [
+      {
+        "role": "Mortar leader",
+        "gun": "m16",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Gunner",
+        "gun": "m16",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Ammunition bearer",
+        "gun": "m16",
+        "count": 2,
+        "team": 1,
+        "grenades": 0
+      }
+    ],
+    "battalion-hq": [
+      {
+        "role": "Battalion commander",
+        "gun": "m16",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Staff officer",
+        "gun": "m16",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Artillery observer",
+        "gun": "m16",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Signaller",
+        "gun": "m16",
+        "count": 2,
+        "team": 1,
+        "grenades": 0
+      },
+      {
+        "role": "Messenger",
+        "gun": "m16",
+        "count": 3,
+        "team": 1,
+        "grenades": 0
+      }
+    ],
+    "tank-crew": [
+      {
+        "role": "Tank commander",
+        "gun": "m9",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Gunner",
+        "gun": "tank-mg",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Loader",
+        "gun": "m9",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Driver",
+        "gun": "m9",
+        "team": 0,
+        "grenades": 0
+      }
+    ],
+    "engineers": [
+      {
+        "role": "Squad leader",
+        "gun": "m16",
+        "team": 1,
+        "leader": true,
+        "grenades": 4
+      },
+      {
+        "role": "Engineer",
+        "gun": "m16",
+        "count": 6,
+        "team": 1,
+        "grenades": 3
+      },
+      {
+        "role": "Engineer",
+        "gun": "m16",
+        "count": 2,
+        "team": 0,
+        "grenades": 3
+      }
+    ],
+    "scouts": [
+      {
+        "role": "Patrol leader",
+        "gun": "m16",
+        "team": 1,
+        "leader": true
+      },
+      {
+        "role": "Scout",
+        "gun": "m16",
+        "count": 3,
+        "team": 1
+      }
+    ],
+    "snipers": [
+      {
+        "role": "Sniper",
+        "gun": "m40",
+        "team": 0,
+        "leader": true,
+        "grenades": 1
+      },
+      {
+        "role": "Observer",
+        "gun": "m16",
+        "team": 0,
+        "grenades": 1
+      }
+    ]
+  },
+  "units": [
+    {
+      "name": "1st Heavy Machine Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "heavy-mg"
+    },
+    {
+      "name": "2nd Heavy Machine Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "heavy-mg"
+    },
+    {
+      "name": "3rd Heavy Machine Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "heavy-mg"
+    },
+    {
+      "name": "1st 81 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-81",
+      "weapon": "m252"
+    },
+    {
+      "name": "2nd 81 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-81",
+      "weapon": "m252"
+    },
+    {
+      "name": "3rd 81 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-81",
+      "weapon": "m252"
+    },
+    {
+      "name": "4th 81 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-81",
+      "weapon": "m252"
+    },
+    {
+      "name": "1st M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    },
+    {
+      "name": "2nd M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    },
+    {
+      "name": "3rd M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    },
+    {
+      "name": "4th M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    },
+    {
+      "name": "Battalion HQ",
+      "kind": "hq",
+      "platoon": 0,
+      "squad": "battalion-hq"
+    },
+    {
+      "name": "1st Combat Engineer Squad",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "engineers",
+      "charges": 6
+    },
+    {
+      "name": "2nd Combat Engineer Squad",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "engineers",
+      "charges": 6
+    },
+    {
+      "name": "3rd Combat Engineer Squad",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "engineers",
+      "charges": 6
+    },
+    {
+      "name": "1st Scout Team",
+      "kind": "scout",
+      "platoon": 0,
+      "squad": "scouts"
+    },
+    {
+      "name": "2nd Scout Team",
+      "kind": "scout",
+      "platoon": 0,
+      "squad": "scouts"
+    },
+    {
+      "name": "1st Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "2nd Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "5th M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    },
+    {
+      "name": "6th M1A1 Abrams",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "abrams"
+    }
+  ],
+  "artillery": {
+    "name": "155 mm howitzers",
+    "guns": 6,
+    "salvos": 18,
+    "delay": 80,
+    "every": 15,
+    "blast": 26
+  },
+  "paperStrength": 820,
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_73_Easting",
+    "https://en.wikipedia.org/wiki/Battle_of_Norfolk",
+    "https://en.wikipedia.org/wiki/M2_Bradley",
+    "https://www.army.mil/cmh-pg/reference/DS-Poster.htm"
+  ],
+  "notes": "Three Bradley companies with a company of Abrams cut down to six tanks, engineers, 81 mm mortars standing in for the 4.2 inch ones, and a battery on the radio. The colonel and captains are invented."
+}
