@@ -47,7 +47,7 @@ function broadleaf(piles: Piles, at: P3, rand: Rand, leaves: Leaf[]) {
 }
 
 function palm(piles: Piles, at: P3, rand: Rand, fronds: Leaf[]) {
-  const high = 5.5 + rand() * 2.5, a = rand() * 6.3, off = high * 0.12, v = (u: number) => new THREE.Vector3(at[0] + Math.cos(a) * off * u ** 1.7, at[1] + high * u, at[2] + Math.sin(a) * off * u ** 1.7);
+  const high = 5.5 + rand() * 2.5, a = rand() * 6.3, off = high * 0.12, v = (u: number) => new THREE.Vector3(at[0] + Math.cos(a) * off * Math.max(0, u) ** 1.7, at[1] + high * u, at[2] + Math.sin(a) * off * Math.max(0, u) ** 1.7);
   limb(piles, PALM_BARK, [v(-0.02), v(0.3), v(0.65), v(1)], 0.17, 0.12);
   // The stubs of old leaves all the way up.
   for (let i = 0; i < 46; i++) {

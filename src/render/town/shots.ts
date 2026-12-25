@@ -5,6 +5,7 @@
  * window, or down the street he runs along.
  */
 import type { Choreo, Stance } from "../duelChoreo";
+import type { FilmEdit } from "../duelEdit";
 import type { Solid } from "./solid";
 
 type Kind = "hero" | "wide" | "shoulder" | "run" | "load" | "fight" | "kill" | "struck" | "fallen" | "aftermath";
@@ -26,12 +27,16 @@ export interface Shot {
   lens: number;
 }
 
-/** Shots last between these times (seconds). Being hit is worth cutting away for sooner. */
-const HOLD = 1.3, SOON = 0.6, LONGEST = 5.5;
+/** Shots last between these times (seconds). Only a man shot dead from a distance is worth cutting away for sooner. */
+const HOLD = 2, LONGEST = 7;
+/** The last cut before a killing blow comes at least this long before it (seconds), so the blow itself is seen from one place. */
+const SETTLED = 1.4;
 /** This close, with nothing between them, it is a fight man to man (metres). */
 const HAND_TO_HAND = 5;
-/** A man shot from a distance is watched this long, and one who is only hit this long (seconds). */
+/** The camera stays on a dying man this long, until he is down, and on one who is only hit this long (seconds). */
 const FALLEN = 2.6, STRUCK = 1.2;
+/** The cut to a man shot from a distance comes this long before the bullet does (seconds). */
+const CUT_BEFORE = 0.04;
 /** How far the camera's own place has to be from any wall, and from the man (metres). */
 const BODY = 0.4, CLOSEST = 1.25;
 /** The usual lens, and the widest, used in small rooms (degrees). */
@@ -58,12 +63,14 @@ const ANGLES = Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2), NEA
 const EDGES = [[-0.09, 1.4], [0.09, 1.4], [-0.2, 1.2], [0.2, 1.2], [-0.42, 0.7], [0.42, 0.7]];
 /** Half the width of a man (metres), and what it costs if a door post or a corner hides part of him all the time. */
 const SHOULDER = 0.22, PARTLY = 5;
+/** Half the thickness of a wall (metres): the view has to pass its corners by this much. */
+const THICK = 0.17;
 /** What it costs to stand in a doorway, where the frame fills the picture, and how near that is (metres). */
 const DOORWAY = 6, IN_FRAME = 0.55;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 interface Moment { t: number; men: [Stance, Stance]; heads: [number, number] }
 
-export function planShots(choreo: Choreo, solid: Solid, intro: number, end: number, seed: number): Shot[] {
+export function planShots(choreo: Choreo, edit: FilmEdit, solid: Solid, intro: number, end: number, seed: number): Shot[] {
   const { killTime, loser } = choreo, winner = loser === null ? null : loser === 0 ? 1 : 0;
   const moments: Moment[] = [];
   for (let k = 0; k * STEP <= intro + end + 0.5; k++) {
@@ -81,17 +88,19 @@ export function planShots(choreo: Choreo, solid: Solid, intro: number, end: numb
   function wanted(t: number, last: Shot | undefined): [Kind, 0 | 1 | null] {
     if (t < -0.05) return ["hero", t < -intro / 2 - 0.05 ? 0 : 1];
     const m = at(t), near = gap(m) < HAND_TO_HAND && face(m);
-    if (killTime !== null && loser !== null && t > killTime - 0.9) {
-      if (t > killTime + (near ? 1.3 : FALLEN)) return ["aftermath", winner];
-      if (near) return ["kill", null];
-      if (t > killTime - 0.05) return ["fallen", loser];
+    if (killTime !== null && loser !== null && t > killTime - SETTLED - 0.2) {
+      if (t > killTime + FALLEN) return ["aftermath", winner];
+      const blow = at(killTime);
+      if (gap(blow) < HAND_TO_HAND && face(blow)) return ["kill", null];
+      if (t > killTime - CUT_BEFORE - STEP / 2) return ["fallen", loser];
     }
     if (near) return ["fight", null];
     if (t < 1.8 && gap(m) > 9 && !shots.some((s) => s.kind === "wide")) return ["wide", null];
-    const hit = hits.find((b) => t >= b.release - 0.02 && t < b.impact + STRUCK);
+    // (Too late for it once he has been hit.)
+    const hit = hits.find((b) => t >= b.release - 0.02 && t < b.impact + (last?.kind === "struck" ? STRUCK : 0.1));
     if (hit) return ["struck", hit.actor === 0 ? 1 : 0];
-    const loading = ([0, 1] as const).filter((i) => choreo.guns?.loading(i, t)), runs = ([0, 1] as const).filter((i) => m.men[i].running), same = (kind: Kind, who: (0 | 1)[]): [Kind, 0 | 1] => [kind, last?.kind === kind && who.includes(last.on as 0) && who.length > 1 ? last.on! : who[0]];
-    if (runs.length) return same("run", runs);
+    const loading = ([0, 1] as const).filter((i) => choreo.guns?.loading(i, t)), runner = edit.runner(t, last?.kind === "run" ? last.on : null), same = (kind: Kind, who: (0 | 1)[]): [Kind, 0 | 1] => [kind, last?.kind === kind && who.includes(last.on as 0) && who.length > 1 ? last.on! : who[0]];
+    if (runner !== null) return ["run", runner];
     if (loading.length) return same("load", loading);
     return ["shoulder", choreo.beats.find((b) => b.release > t - 0.4)?.actor ?? 0];
   }
@@ -103,10 +112,14 @@ export function planShots(choreo: Choreo, solid: Solid, intro: number, end: numb
     let to = t + STEP;
     for (; to < Math.min(end, t + LONGEST); to += STEP) {
       const [next, whom] = wanted(to, { kind, on } as Shot);
-      if ((next !== kind || whom !== on) && to - t >= (kind === "hero" ? 0 : next === "fallen" || next === "struck" || next === "kill" ? SOON : HOLD)) break;
+      if (next === kind && whom === on) continue;
+      if (next === "fallen" || kind === "hero") break;
+      if (to - t >= HOLD && !(killTime !== null && to > killTime - SETTLED && to < killTime + FALLEN)) break;
     }
     if (kind === "aftermath") to = end + 1;
     const shot = place(kind, on, t, to, shots[shots.length - 1]);
+    // (To the moment, because the slow motion starts with the cut.)
+    if (wanted(shot.to, shot)[0] === "fallen" && kind !== "fallen") shot.to = killTime! - CUT_BEFORE;
     shots.push(shot);
     t = shot.to;
   }
@@ -142,11 +155,12 @@ export function planShots(choreo: Choreo, solid: Solid, intro: number, end: numb
       return to - from;
     };
     /** How much of that time a shoulder or the top of his head is hidden (0 to 1). */
-    const partly = (c: Spot3, rides: boolean, long: number): number => {
+    const partly = (c: Spot3, rides: boolean, long: number, d: Spot3 = [0, 0, 0]): number => {
       const shown = film.slice(0, Math.max(1, Math.ceil((film.length * long) / Math.max(STEP, to - from)))), few = [...new Set([0, 0.33, 0.67, 1].map((u) => Math.round(u * (shown.length - 1))))];
       const bad = few.filter((k) => seen.some((i) => {
-        const m = film[k].men[i], h = film[k].heads[i], x = c[0] + (rides ? path[k][0] - start[0] : 0), z = c[2] + (rides ? path[k][2] - start[2] : 0), dx = m.x - x, dz = m.z - z, d = Math.hypot(dx, dz) || 1;
-        return [[SHOULDER, -0.38], [-SHOULDER, -0.38], [0, 0.2]].some(([p, q]) => solid.hit(x, c[1], z, m.x - (dz / d) * p, h + q, m.z + (dx / d) * p, true) < 1);
+        const u = k / Math.max(1, film.length - 1), m = film[k].men[i], h = film[k].heads[i], x = c[0] + d[0] * u + (rides ? path[k][0] - start[0] : 0), y = c[1] + d[1] * u, z = c[2] + d[2] * u + (rides ? path[k][2] - start[2] : 0);
+        const dx = m.x - x, dz = m.z - z, far = Math.hypot(dx, dz) || 1, px = -dz / far, pz = dx / far;
+        return [[1, -0.38], [-1, -0.38], [0, 0.2]].some(([p, q]) => solid.hit(x + px * p * THICK, y, z + pz * p * THICK, m.x + px * p * SHOULDER, h + q, m.z + pz * p * SHOULDER, true) < 1);
       }));
       return bad.length / few.length;
     };
@@ -190,7 +204,7 @@ export function planShots(choreo: Choreo, solid: Solid, intro: number, end: numb
     let drift: Spot3 = [0, 0, 0];
     for (const s of (seed + shots.length) % 2 ? [swing, -swing] : [-swing, swing]) {
       const cos = Math.cos(s), sin = Math.sin(s), d: Spot3 = [(dx * cos + dz * sin) * nearer - dx, kind === "wide" ? -1.5 : 0, (dz * cos - dx * sin) * nearer - dz];
-      if (solid.hit(...c.at, c.at[0] + d[0], c.at[1] + d[1], c.at[2] + d[2], true) === 1 && roomy(c.at[0] + d[0], c.at[1] + d[1], c.at[2] + d[2]) && clear(c.at, c.rides, d) >= c.long) { drift = d; break; }
+      if (solid.hit(...c.at, c.at[0] + d[0], c.at[1] + d[1], c.at[2] + d[2], true) === 1 && roomy(c.at[0] + d[0], c.at[1] + d[1], c.at[2] + d[2]) && clear(c.at, c.rides, d) >= c.long && partly(c.at, c.rides, c.long, d) <= partly(c.at, c.rides, c.long)) { drift = d; break; }
     }
     // Leave when he goes out of sight.
     const until = kind === "aftermath" ? to : Math.max(Math.min(to, from + c.long), Math.min(to, from + HOLD)), far = Math.hypot(dx, dz);

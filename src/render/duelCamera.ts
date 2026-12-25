@@ -26,6 +26,10 @@ export interface ShotInfo {
   loading: [boolean, boolean];
   /** True when either man has a gun (only then are there shots of a man brought down from far away). */
   guns: boolean;
+  /** Who is on a run worth following, if anyone. */
+  runner: 0 | 1 | null;
+  /** True in the quiet between two exchanges of blows. */
+  calm: boolean;
   /** Who throws or shoots next while they are far apart (the camera sits behind him). */
   shooter: 0 | 1;
   seed: number;
@@ -36,13 +40,32 @@ export interface ShotInfo {
 /** How quickly the camera settles on a moving shot (higher = tighter). */
 const SETTLE = 3.2;
 /** The shortest a shot is held before the director may cut to another one (real seconds). */
-const MIN_HOLD = 1.25;
+const MIN_HOLD = 2;
 /** Cutting from one fighter's shoulder to the other's is jarring, so that waits longer. */
 const SHOULDER_HOLD = 2.5;
+/** Over one man's shoulder this long (real seconds) with nothing new happening, the camera goes to the other man. */
+const SHOULDER_LONG = 7;
+/** No new shot this close to a killing blow from far off (seconds): it would be cut short. */
+const KILL_NEAR = 1.4;
+/** Hand to hand, the camera changes angle in a breather once it has held the same one this long (real seconds). */
+const ANGLE_HOLD = 9;
+/** ...going this far round (radians, about 26 degrees) to look past one of them at the other. */
+const ANGLE_TURN = 0.45;
+/** The fight shot stays until the body is down (seconds after the kill), then turns to the winner. */
+const BODY_DOWN = 2.5;
+/** The usual lens (degrees from top to bottom of the picture). A smaller number magnifies, like a telephoto lens. */
+export const LENS = 38;
+/** The lens over the shoulder when they are far apart, so the enemy is more than a dot; and the distances (metres) between which it changes. */
+const LONG_LENS = 19;
+const LENS_FROM = 11;
+const LENS_TO = 34;
 /** After a man is shot down from a distance, the camera stays with him this long before turning to the winner (seconds). */
 const FALLEN_HOLD = 2.6;
 /** While both men are loading, the camera looks from one to the other this often (real seconds). */
 const LOADING_HOLD = 3.6;
+/** One man loading alone: this long on his hands, then this long on the man coming for him (real seconds). */
+const LOADING_LONG = 6;
+const LOADING_AWAY = 3.5;
 /** Distance between the fighters at which the camera goes to the side-on fight shot, and back out of it. */
 const FIGHT_NEAR = 9;
 const FIGHT_FAR = 11.5;
@@ -56,6 +79,11 @@ const SHOULDER_SWAP = 18;
  * every step. Only when they have turned more than this (radians, about 30 degrees) does it follow.
  */
 const TURN_SLACK = 0.4;
+/** The fastest it follows them round (radians a second). */
+const TURN_FASTEST = 0.8;
+/** Further than this from side-on (radians) one man starts to hide the other, so it may hurry this many times faster. */
+const HIDING = 0.75;
+const HURRY = 1.3;
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -71,9 +99,12 @@ export class DuelCamera {
   private shot = "";
   /** Real seconds the current shot has been on screen. */
   private held = 0;
+  private lastTime = 0;
   /** How far it swung round to see past cover. */
   private swung = 0;
   private side = 1;
+  /** How far round from side-on the last "fightNear" was; the next one goes the other way. */
+  private turned = 0;
   /** Which way the fight shot looks from (compass angle around the pair). */
   private ang = 0;
   private shake = 0;
@@ -82,10 +113,15 @@ export class DuelCamera {
   private lastMid = new THREE.Vector3();
   /** Among houses the shots are planned beforehand (see town/shots.ts). */
   plan: Shot[] | null = null;
-  private readonly lens: number;
+  /** The lens the shot asks for. */
+  private wantLens = LENS;
+
+  /** The man a running shot is with, if that is the shot. */
+  get following(): 0 | 1 | null {
+    return this.shot === "run0" ? 0 : this.shot === "run1" ? 1 : null;
+  }
 
   constructor(private camera: THREE.PerspectiveCamera, private dom: HTMLElement) {
-    this.lens = camera.fov;
     this.controls = new OrbitControls(camera, dom);
     this.controls.enableDamping = true;
     this.controls.maxPolarAngle = Math.PI * 0.495;
@@ -102,7 +138,6 @@ export class DuelCamera {
     this.auto = on;
     if (!on) {
       this.controls.target.copy(this.look);
-      this.zoom(this.lens);
     }
     else this.shot = ""; // cut straight back to the director's shot
     this.onAutoChange(on);
@@ -116,25 +151,41 @@ export class DuelCamera {
   private choose(s: ShotInfo, gap: number): string {
     if (s.time < -0.05) return s.time < -s.intro / 2 ? "hero0" : "hero1";
     if (s.guns && s.killTime !== null && s.loser !== null && gap > (s.cover.length ? COVER_FAR : FIGHT_FAR) && s.time > s.killTime - 0.02 && s.time < s.killTime + FALLEN_HOLD) return "fallen";
-    if (s.killTime !== null && s.loser !== null && s.time > s.killTime + 1.3) return "aftermath";
-    const [closeBy, farOff] = s.cover.length ? [COVER_NEAR, COVER_FAR] : [FIGHT_NEAR, FIGHT_FAR], far = this.shot === "fight" ? gap > farOff : gap > closeBy;
-    if (!far) return "fight";
-    if ((s.loading[0] || s.loading[1]) && !(s.killTime !== null && s.time > s.killTime)) {
-      // Both at it: look from one to the other to see who will be first.
-      const on = this.shot === "load0" ? 0 : this.shot === "load1" ? 1 : null;
-      if (on === null) return s.loading[0] ? "load0" : "load1";
-      return s.loading[1 - on] && (!s.loading[on] || this.held > LOADING_HOLD) ? `load${1 - on}` : this.shot;
+    if (s.killTime !== null && s.loser !== null && s.time > s.killTime + BODY_DOWN) return "aftermath";
+    const [closeBy, farOff] = s.cover.length ? [COVER_NEAR, COVER_FAR] : [FIGHT_NEAR, FIGHT_FAR], far = this.close ? gap > farOff : gap > closeBy;
+    if (!far) {
+      // One long fight from one angle gets dull: now and then a breather brings a new one.
+      if (!this.close) return "fight";
+      const ending = s.killTime !== null && s.time > s.killTime - 2;
+      return this.held > ANGLE_HOLD && s.calm && !ending ? (this.shot === "fight" ? "fightNear" : "fight") : this.shot;
     }
+    if (s.killTime !== null && s.time > s.killTime) return this.shot;
     // Somebody breaks cover: run along beside him.
-    const runner = s.stances.findIndex((m) => m.running);
-    if (runner >= 0 && s.time > 0 && !(s.killTime !== null && s.time > s.killTime)) return this.shot === `run${1 - runner}` && s.stances[1 - runner].running ? this.shot : `run${runner}`;
+    if (s.runner !== null && s.time > -0.05) return `run${s.runner}`;
+    if (s.loading[0] || s.loading[1]) {
+      const on = this.shot === "load0" ? 0 : this.shot === "load1" ? 1 : null;
+      if (s.loading[0] && s.loading[1]) {
+        // Both at it: look from one to the other to see who will be first.
+        return on === null ? "load0" : this.held > LOADING_HOLD ? `load${1 - on}` : this.shot;
+      }
+      const who = s.loading[0] ? 0 : 1, away = `shoulder${1 - who}`;
+      if (on === who) return this.held > LOADING_LONG ? away : this.shot;
+      return this.shot === away && this.held < LOADING_AWAY ? this.shot : `load${who}`;
+    }
+    if (this.shot.startsWith("shoulder") && this.held > SHOULDER_LONG) return this.shot === "shoulder0" ? "shoulder1" : "shoulder0";
     if (this.shot.startsWith("shoulder") && gap < SHOULDER_SWAP) return this.shot;
     return `shoulder${s.shooter}`;
   }
 
+  /** Is this one of the two side-on fight shots? */
+  private get close(): boolean {
+    return this.shot.startsWith("fight");
+  }
+
   /** May the director go from the current shot to `next` yet? Every change of shot, cut or glide, waits its turn. */
-  private allowed(next: string): boolean {
-    if (this.shot === "" || next === "fallen") return true;
+  private allowed(next: string, s: ShotInfo): boolean {
+    if (this.shot === "" || next === "fallen" || this.shot.startsWith("hero")) return true;
+    if (s.killTime !== null && !next.startsWith("fight") && !this.close && s.time < s.killTime && s.time > s.killTime - KILL_NEAR) return false;
     return this.held >= (next.startsWith("shoulder") && this.shot.startsWith("shoulder") ? SHOULDER_HOLD : MIN_HOLD);
   }
   private glides(next: string): boolean {
@@ -153,6 +204,7 @@ export class DuelCamera {
       this.camera.position.add(this.wantLook);
       this.lastMid.copy(this.mid);
       this.controls.update();
+      this.zoom(LENS, 1 - Math.exp(-realDt * SETTLE));
       return;
     }
     this.lastMid.copy(this.mid);
@@ -161,20 +213,24 @@ export class DuelCamera {
 
     // Pick the shot, but never chop between shots faster than the eye can follow.
     let shot = this.choose(s, gap);
-    if (shot !== this.shot && !this.allowed(shot)) shot = this.shot;
+    if (shot !== this.shot && !this.allowed(shot, s)) shot = this.shot;
     const cut = shot !== this.shot && !this.glides(shot);
-    this.held = shot === this.shot ? this.held + realDt : 0;
+    this.held = shot === this.shot ? this.held + (s.time === this.lastTime ? 0 : realDt) : 0; // (a paused fight stays on its shot)
+    this.lastTime = s.time;
+    this.wantLens = LENS;
     this.frame(shot, s, gap, cut, realDt);
 
     // A new kind of shot is a cut; within a shot the camera glides.
     if (cut) {
       this.pos.copy(this.wantPos);
       this.look.copy(this.wantLook);
+      this.zoom(this.wantLens, 1);
     } else {
       // A fresh shot eases into its move over the first second rather than lurching off.
-      const k = 1 - Math.exp(-realDt * SETTLE * Math.min(1, 0.2 + this.held * 0.8));
+      const k = 1 - Math.exp(-realDt * SETTLE * Math.min(1, 0.08 + this.held * 0.6));
       this.pos.lerp(this.wantPos, k);
       this.look.lerp(this.wantLook, k);
+      this.zoom(this.wantLens, k);
     }
     this.shot = shot;
     this.aim(realDt);
@@ -193,10 +249,17 @@ export class DuelCamera {
     this.camera.lookAt(this.look);
   }
 
-  private zoom(degrees: number) {
-    if (Math.abs(this.camera.fov - degrees) < 0.01) return;
-    this.camera.fov = degrees;
+  /** Move the lens towards what is wanted by the share `k`. */
+  private zoom(lens: number, k: number) {
+    if (Math.abs(this.camera.fov - lens) < 0.01) return;
+    this.camera.fov += (lens - this.camera.fov) * k;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Which side of the line between the two men the camera is on now. Staying there keeps left on the left after a cut. */
+  private lineSide(s: ShotInfo): 1 | -1 {
+    const [a, b] = s.stances;
+    return (this.pos.x - this.mid.x) * (a.z - b.z) + (this.pos.z - this.mid.z) * (b.x - a.x) > 0 ? -1 : 1;
   }
 
   /** A planned shot: the camera's place is known, and it turns to keep the man (or both) in the picture. */
@@ -222,8 +285,8 @@ export class DuelCamera {
       this.wantLook.set(this.pos.x + Math.sin(turn) * far, me.y + (p.kind === "hero" ? 0.12 : p.kind === "aftermath" ? -0.25 : 0), this.pos.z + Math.cos(turn) * far);
     } else this.wantLook.set((a.x + b.x) / 2, p.kind === "wide" ? 0.8 : (s.chests[0].y + s.chests[1].y) / 2 - 0.1, (a.z + b.z) / 2);
     if (cut) this.look.copy(this.wantLook);
-    else this.look.lerp(this.wantLook, 1 - Math.exp(-realDt * (p.kind === "run" ? 9 : 5)));
-    this.zoom(p.lens);
+    else this.look.lerp(this.wantLook, 1 - Math.exp(-realDt * (p.on !== null && s.stances[p.on].running ? 9 : 5)));
+    this.zoom(p.lens, 1);
     this.aim(realDt);
   }
 
@@ -256,16 +319,18 @@ export class DuelCamera {
       this.wantLook.set(f.x + Math.sin(to) * 1.1, 0.95, f.z + Math.cos(to) * 1.1);
     } else if (shot === "fallen" && s.loser !== null) {
       // Shot from a distance: we are beside the man who is hit.
-      const f = s.stances[s.loser], ang = f.yaw + 0.75 * (s.loser ? -1 : 1);
+      if (entering) this.side = this.lineSide(s);
+      const f = s.stances[s.loser], ang = f.yaw + 0.75 * this.side * (s.loser ? -1 : 1);
       this.wantPos.set(f.x + Math.sin(ang) * 3.6, 0.85, f.z + Math.cos(ang) * 3.6);
       this.wantLook.set(f.x, s.chests[s.loser].y * 0.7 + 0.2, f.z);
     } else if (shot === "aftermath" && s.loser !== null && s.killTime !== null) {
       // Aftermath: the winner seen from beyond the fallen, slowly pulling back.
       const w = s.stances[s.loser === 0 ? 1 : 0], chest = s.chests[s.loser === 0 ? 1 : 0], fallen = s.stances[s.loser];
-      const dist = 4.6 + Math.min(2.5, (s.time - s.killTime - 1.3) * 0.5);
-      const ang = w.yaw + 0.5 * this.side;
+      if (entering) this.side = this.lineSide(s);
+      const apart = s.guns && gap > (s.cover.length ? COVER_NEAR : FIGHT_FAR), towards = apart ? 0 : 0.35; // too far off to get both men in
+      const dist = (apart ? 4.6 : Math.max(4.6, gap + 2.4)) + Math.min(2.5, (s.time - s.killTime - BODY_DOWN) * 0.5);
+      const ang = w.yaw + 0.5 * this.side * (s.loser ? 1 : -1);
       this.wantPos.set(chest.x + Math.sin(ang) * dist, 0.6, chest.z + Math.cos(ang) * dist);
-      const towards = s.guns && gap > (s.cover.length ? COVER_NEAR : FIGHT_FAR) ? 0 : 0.35; // too far off to get both men in
       this.wantLook.set(chest.x + (fallen.x - chest.x) * towards, chest.y - 0.3, chest.z + (fallen.z - chest.z) * towards);
     } else if (shot.startsWith("shoulder")) {
       // Closing in: over the shoulder of whoever acts next.
@@ -275,30 +340,41 @@ export class DuelCamera {
       const fx = Math.sin(to), fz = Math.cos(to);
       // (Behind cover we look past the shoulder he leans out from.)
       const sideways = s.cover.length ? -0.95 : who ? -0.9 : 0.9;
-      this.wantPos.set(chest.x - fx * 2.6 + fz * sideways, Math.max(chest.y, s.cover.length ? 1.05 : 0) + 0.5, chest.z - fz * 2.6 - fx * sideways);
-      this.wantLook.set(chest.x + fx * 7, 1.1, chest.z + fz * 7);
+      // Far apart, step back and use a longer lens: he stays the same size and the enemy grows.
+      const long = Math.max(0, Math.min(1, (gap - LENS_FROM) / (LENS_TO - LENS_FROM)));
+      this.wantLens = LENS + (LONG_LENS - LENS) * long;
+      const back = (2.6 * Math.tan((LENS * Math.PI) / 360)) / Math.tan((this.wantLens * Math.PI) / 360), ahead = 7 + long * 9;
+      this.wantPos.set(chest.x - fx * back + fz * sideways, Math.max(chest.y, s.cover.length ? 1.05 : 0) + 0.5, chest.z - fz * back - fx * sideways);
+      this.wantLook.set(chest.x + fx * ahead, 1.1, chest.z + fz * ahead);
     } else {
       // The fight: a low two-shot from the side, drifting round and breathing with the action.
-      const axis = Math.atan2(b.x - a.x, b.z - a.z);
+      // "fightNear" is the same from further round and closer in, looking past one man at the other.
+      const axis = Math.atan2(b.x - a.x, b.z - a.z), near = shot === "fightNear";
       const killing = s.killTime !== null && s.time > s.killTime - 0.7;
-      const sway = 0.3 * Math.sin(s.time * 0.23 + s.seed) + (killing ? (s.time - s.killTime! + 0.7) * 0.28 : 0);
-      if (this.shot !== "fight") {
-        // Pick the side of the line that needs the smaller camera move.
-        const px = -(b.z - a.z), pz = b.x - a.x;
-        this.side = (this.pos.x - this.mid.x) * px + (this.pos.z - this.mid.z) * pz >= 0 ? 1 : -1;
-        if (entering) this.side = s.seed % 2 ? 1 : -1;
-        this.ang = axis + this.side * (Math.PI / 2 + sway);
-      }
+      const sway = 0.3 * Math.sin(s.time * 0.23 + s.seed) * (near ? 0.4 : 1) + (killing ? Math.min(0.5, (s.time - s.killTime! + 0.7) * 0.28) : 0);
+      if (!this.close) this.side = entering && this.shot.startsWith("hero") ? (s.seed % 2 ? 1 : -1) : this.lineSide(s);
+      if (this.shot !== shot && near) this.turned = this.turned > 0 ? -ANGLE_TURN : ANGLE_TURN;
+      const ideal = axis + this.side * (Math.PI / 2 + sway) + (near ? this.turned : 0);
+      if (this.shot !== shot) this.ang = ideal;
       // Side-on is the ideal; the camera only follows once the pair has turned well away from it.
-      const off = wrap(axis + this.side * (Math.PI / 2 + sway) - this.ang);
-      const slack = killing ? 0.1 : TURN_SLACK;
-      if (Math.abs(off) > slack) this.ang += (off - Math.sign(off) * slack) * (1 - Math.exp(-realDt * 2.2));
-      let dist = Math.max(4.3, gap * 0.8 + 3.1);
+      const off = wrap(ideal - this.ang);
+      const slack = killing ? 0.1 : near ? TURN_SLACK / 2 : TURN_SLACK;
+      const hurry = Math.abs(wrap(axis + (this.side * Math.PI) / 2 - this.ang)) > HIDING ? HURRY : 1, most = TURN_FASTEST * hurry * realDt;
+      if (Math.abs(off) > slack) this.ang += Math.max(-most, Math.min(most, (off - Math.sign(off) * slack) * (1 - Math.exp(-realDt * 2.2 * hurry))));
+      let dist = Math.max(4.3, gap * 0.8 + 3.1) * (near ? 0.92 : 1);
       if (killing) dist = Math.min(dist, s.cover.length ? Math.max(4.5, gap * 0.9 + 1.2) : 4.5);
+      // As the dying man goes down the two are further apart: ease back so both stay in the picture.
+      const down = s.killTime !== null && s.loser !== null ? Math.max(0, Math.min(1, (s.time - s.killTime) / 1.6)) : 0;
+      dist += Math.max(0, gap + 2.9 - dist) * down;
       dist *= 1 - 0.14 * s.punch;
       const height = killing ? 0.8 : 0.95 + dist * 0.07;
       this.wantPos.set(this.mid.x + Math.sin(this.ang) * dist, height, this.mid.z + Math.cos(this.ang) * dist);
       this.wantLook.copy(this.mid);
+      // Follow the dying man down.
+      if (down > 0) {
+        const f = s.stances[s.loser!];
+        this.wantLook.set(this.mid.x + (f.x - this.mid.x) * 0.25 * down, this.mid.y - 0.35 * down, this.mid.z + (f.z - this.mid.z) * 0.25 * down);
+      }
     }
     if (s.cover.length && !shot.startsWith("hero")) this.stepClear(s, shot);
   }
@@ -306,7 +382,7 @@ export class DuelCamera {
   /** Swing round, a little at a time, until nothing stands between the camera and those it is looking at. */
   private stepClear(s: ShotInfo, shot: string) {
     const at = this.wantLook, dx = this.wantPos.x - at.x, dz = this.wantPos.z - at.z, ang = Math.atan2(dx, dz), far = Math.hypot(dx, dz), y = this.wantPos.y;
-    const shoulder = shot.startsWith("shoulder"), seen = shot === "fight" ? s.chests : shoulder ? [s.chests[shot === "shoulder0" ? 0 : 1]] : [at], step = shoulder ? 0.06 : 0.17;
+    const shoulder = shot.startsWith("shoulder"), seen = shot.startsWith("fight") ? s.chests : shoulder ? [s.chests[shot === "shoulder0" ? 0 : 1]] : [at], step = shoulder ? 0.06 : 0.17;
     const blocked = (a: number) => {
       const cx = at.x + Math.sin(a) * far, cz = at.z + Math.cos(a) * far;
       return s.cover.some((p) => {
