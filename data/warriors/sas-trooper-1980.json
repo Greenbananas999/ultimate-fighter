@@ -1,0 +1,112 @@
+{
+  "id": "sas-trooper-1980",
+  "name": "SAS Trooper",
+  "era": "Iranian Embassy siege, 1980",
+  "origin": "United Kingdom (22 SAS)",
+  "continent": "europe",
+  "year": 1980,
+  "blurb": "A black-clad soldier in a gas mask who comes through the window and is finished in minutes.",
+  "stats": {
+    "strength": 80,
+    "speed": 80,
+    "endurance": 84,
+    "training": 95,
+    "armor": 30,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "MP5 submachine gun",
+      "range": "long",
+      "damage": 54,
+      "accuracy": 80,
+      "speed": 90,
+      "armorPiercing": 54,
+      "notes": "9 mm, thirty rounds, very easy to hold steady in short bursts.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 30,
+        "reload": 2.5,
+        "reloads": 5,
+        "reach": 120,
+        "burst": 3
+      }
+    },
+    {
+      "name": "Browning Hi-Power pistol",
+      "range": "long",
+      "damage": 56,
+      "accuracy": 76,
+      "speed": 84,
+      "armorPiercing": 55,
+      "notes": "9 mm, worn low on the thigh.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 13,
+        "reload": 2.5,
+        "reloads": 3,
+        "reach": 45,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Commando dagger",
+      "range": "short",
+      "damage": 52,
+      "accuracy": 74,
+      "speed": 86,
+      "armorPiercing": 35,
+      "notes": "The slim double-edged fighting knife of the wartime commandos."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Killing house training",
+      "effect": "accuracy",
+      "value": 6
+    },
+    {
+      "name": "Speed and shock",
+      "effect": "attack",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.nam.ac.uk/explore/iranian-embassy-siege",
+    "https://armourersbench.com/tag/counter-terrorism/",
+    "https://gunsmagazine.com/guns/rifles/operation-nimrod/",
+    "https://en.wikipedia.org/wiki/Heckler_%26_Koch_MP5"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. His training is the highest of the gun fighters. The MP5 fires pistol bullets, so it is deadly up close and weak at long range, where rifles beat it. Armor 30 is a period vest; there was no helmet. That he carries the dagger is a guess. The gas mask is modelled on the round-eyed British pattern of the time. No badges are shown.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#17181a",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "northern",
+    "age": 0.3,
+    "build": "strong",
+    "cloth": "#1e1f22",
+    "trim": "#141517",
+    "metal": "#26282b",
+    "legCloth": "#1e1f22",
+    "bootColor": "#141312",
+    "torso": "combat",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "gasmask",
+    "hair": "#3a2718",
+    "hairStyle": "none",
+    "beardStyle": "none",
+    "kit": "platecarrier",
+    "style": "disciplined"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "id": "finnish-sniper",
+  "name": "Finnish Sniper",
+  "era": "Winter War, 1940",
+  "origin": "Finland",
+  "continent": "europe",
+  "year": 1940,
+  "blurb": "A farmer and hunter in a white snow suit, who lies still for hours and needs only one shot.",
+  "stats": {
+    "strength": 66,
+    "speed": 60,
+    "endurance": 88,
+    "training": 84,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "M/28-30 rifle",
+      "range": "long",
+      "damage": 93,
+      "accuracy": 92,
+      "speed": 26,
+      "armorPiercing": 95,
+      "notes": "The Civil Guard's own Mosin-Nagant, five rounds, used with plain iron sights.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 5,
+        "reload": 6,
+        "reloads": 8,
+        "reach": 550
+      }
+    },
+    {
+      "name": "Puukko knife",
+      "range": "short",
+      "damage": 48,
+      "accuracy": 68,
+      "speed": 80,
+      "armorPiercing": 24,
+      "notes": "The short belt knife every Finn carried."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The hard end of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "One shot",
+      "effect": "accuracy",
+      "value": 7
+    },
+    {
+      "name": "White on white",
+      "effect": "defense",
+      "value": 7
+    }
+  ],
+  "sneaks": true,
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Simo_H%C3%A4yh%C3%A4",
+    "https://www.americanrifleman.org/content/snipers-below-freezing-an-assessment-of-finnish-soviet-sniping-in-the-winter-war",
+    "https://rarehistoricalphotos.com/simo-hayha-white-death-1940/"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. Inspired by hunters like Simo Häyhä, who kept to iron sights because a telescope fogs up, glints and makes a man lift his head. This is a type, not Häyhä himself. He has the best aim in the game and one of the slowest rates of fire. The snow suit helps him on every map, which is generous: it would only hide him in snow.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "northern",
+    "age": 0.3,
+    "build": "average",
+    "cloth": "#dfe0dc",
+    "trim": "#a9aaa4",
+    "metal": "#8a8d86",
+    "legCloth": "#dfe0dc",
+    "bootColor": "#4a3524",
+    "torso": "parka",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "snowhood",
+    "hair": "#b08a4e",
+    "hairStyle": "none",
+    "beardStyle": "stubble",
+    "kit": "none",
+    "style": "disciplined"
+  }
+}

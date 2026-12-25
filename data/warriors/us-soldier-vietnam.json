@@ -1,0 +1,103 @@
+{
+  "id": "us-soldier-vietnam",
+  "name": "US Soldier (Vietnam)",
+  "era": "Vietnam War, 1968",
+  "origin": "United States (US Army)",
+  "continent": "north-america",
+  "year": 1968,
+  "blurb": "A drafted infantryman in jungle fatigues, with a light, fast-firing rifle and one eye on the tree line.",
+  "stats": {
+    "strength": 70,
+    "speed": 68,
+    "endurance": 72,
+    "training": 68,
+    "armor": 8,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "M16A1 rifle",
+      "range": "long",
+      "damage": 69,
+      "accuracy": 62,
+      "speed": 84,
+      "armorPiercing": 85,
+      "notes": "5.56 mm, twenty rounds, fully automatic. It could jam when dirty.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 20,
+        "reload": 3,
+        "reloads": 9,
+        "reach": 400,
+        "burst": 3
+      }
+    },
+    {
+      "name": "M7 bayonet",
+      "range": "mid",
+      "damage": 50,
+      "accuracy": 60,
+      "speed": 62,
+      "armorPiercing": 34,
+      "notes": "A knife bayonet on the end of the rifle."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The plastic stock of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Firepower",
+      "effect": "attack",
+      "value": 5
+    },
+    {
+      "name": "Watching each other's backs",
+      "effect": "morale",
+      "value": 4
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/M16",
+    "https://en.wikipedia.org/wiki/M-1956_Load-Carrying_Equipment",
+    "https://www.historyhit.com/vietnam-war-equipment/"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. A rival for the Viet Cong Guerrilla. He has less training than the Marine of 1991 because many men were drafted for one year. The jamming that the early M16 was known for is not in the rules. Armor 8 is the steel helmet. The helmet has its leaf-pattern cloth cover. No badges are shown.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#4a3f2a",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "northern",
+    "age": 0.08,
+    "build": "average",
+    "cloth": "#5f6643",
+    "trim": "#4d5436",
+    "metal": "#6b7048",
+    "legCloth": "#5f6643",
+    "bootColor": "#23211d",
+    "torso": "fatigues",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "steelpot",
+    "hair": "#5a3d24",
+    "hairStyle": "cropped",
+    "beardStyle": "stubble",
+    "kit": "fieldbelt",
+    "style": "agile"
+  }
+}

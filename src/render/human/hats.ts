@@ -81,10 +81,11 @@ export function bandana(k: Kit, color: string) {
   for (const [s, len] of [[-1, 0.15], [1, 0.115]]) k.add("cap-tail", k.sheet(4, 8, (u, v) => [0.012 + s * (0.006 + v * 0.032) + (u - 0.5) * (0.02 + v * 0.03), brow - 0.03 - v * len, z - deep - 0.012 - Math.sin(v * PI) * 0.014], (_u, v) => [[k.t.bone("head"), 1 - v * 0.6], [k.t.bone("neck"), v * 0.6]], 0.15), stuff);
 }
 
-/** The round American M1 helmet. */
-export function steelpot(k: Kit, color: string) {
-  const paint = M.metal(color, 0.05, true), pad = 0.03, { h, wide, deep, z, head } = size(k, pad), rim = h.browY + 0.004;
-  paint.mat.metalness = 0.15;
+/** The round American M1 helmet. `cover` = the second colour of a camouflage cloth cover, held on by an elastic band. */
+export function steelpot(k: Kit, color: string, cover: string | null = null) {
+  const paint = cover ? M.camo(color, cover, true) : M.metal(color, 0.05, true), pad = 0.03, { h, wide, deep, z, head } = size(k, pad), rim = h.browY + 0.004;
+  if (cover) k.add("helmet-band", k.ring(88, 3, -PI, PI, (v) => [wide + 0.0035, h.browY + 0.034 - v * 0.02, deep + 0.0035, z], head, 0.3).hem(0.002), M.cloth("#3f4430", "linen", true));
+  else paint.mat.metalness = 0.15;
   k.add("helmet", bowl(k, { tile: 0.3, pad, down: PI / 2 }), paint);
   k.add("helmet-rim", k.ring(96, 8, -PI, PI, (v, a) => {
     const front = Math.max(0, Math.cos(a)), low = 0.03 - 0.012 * front, f = 0.004 + 0.013 * front;
@@ -94,9 +95,11 @@ export function steelpot(k: Kit, color: string) {
 }
 
 /** The German helmet of the Second World War: a short peak in front, flared down over the ears and neck. No markings. */
-export function stahlhelm(k: Kit, color: string) {
-  const paint = M.metal(color, 0.05, true), pad = 0.026, { h, wide, deep, z, head } = size(k, pad);
-  paint.mat.metalness = 0.15;
+export function stahlhelm(k: Kit, color: string, patches: string | null = null) {
+  // (With `patches` it is the 1916 pattern: painted in blotches, with a hollow lug on each side.)
+  const paint = patches ? M.camo(color, patches, true) : M.metal(color, 0.05, true), pad = 0.026, { h, wide, deep, z, head } = size(k, pad);
+  if (patches) for (const s of [-1, 1]) k.stud("head", new THREE.CylinderGeometry(0.0085, 0.01, 0.02, 14).rotateZ(PI / 2), M.metal("#3c4034", 0.15), s * (wide + 0.006), h.browY + 0.034, z + 0.012);
+  else paint.mat.metalness = 0.15;
   k.add("helmet", bowl(k, { tile: 0.3, pad }), paint);
   k.add("helmet-rim", k.ring(108, 10, -PI, PI, (v, a) => {
     const back = smooth(Math.abs(a), 0.75, 1.35), low = 0.012 + 0.052 * back, flare = 0.02 * (1 - back) + (0.014 + 0.014 * smooth(Math.abs(a), 1.8, 3)) * back;

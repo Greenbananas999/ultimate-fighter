@@ -204,6 +204,15 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The owner asked for a slight boost for the IRA Volunteer and a slight cut for the Taliban Fighter: about 5 points on a few numbers each, which moves their win rates by 1 to 3 points in a hundred. The files say which numbers.
 - Against warriors without guns, the matchlock and long-rifle men win about 50 to 75% of duels, Florida Man about 67%, and the rest 77 to 100%. Older fighters fight each other exactly as before.
 
+**12 more soldiers, 71 fighters in all**
+
+![The twelve new soldiers, lined up and in duels](docs/duel-soldiers.jpg)
+
+- Provisional IRA Volunteer (AR-15), North Korean Soldier, US Marine (Desert Storm), SAS Trooper (1980), US Soldier (Vietnam), Afghan Mujahideen, Finnish Sniper (1940), Japanese Soldier (WWII), German Stormtrooper (1918), Boer Commando, French Foreign Legionnaire (about 1900) and Iraqi Republican Guard (1991).
+- Their guns are in `src/render/duelGunsArmies.ts`, their clothes, webbing and headgear in `src/render/human/soldierwear.ts`, `soldierkit.ts` and `hatsSoldiers.ts`.
+- Against warriors without guns they win about 84 to 100% of duels. Against other gunmen, the men with bolt-action or single-loading rifles win about 49 to 55%, the Provisional IRA Volunteer 56%, and the men with automatic guns 70 to 78%.
+- Not in yet: grenades are only drawn on the belt, the early M16's jamming is left out, and the Finn's snow camouflage helps him in every place, not only in snow.
+
 **Taking cover in gun duels**
 
 ![Men with guns shooting, loading and running between logs, boulders and trees](docs/duel-cover.jpg)

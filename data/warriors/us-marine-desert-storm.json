@@ -1,0 +1,103 @@
+{
+  "id": "us-marine-desert-storm",
+  "name": "US Marine (Desert Storm)",
+  "era": "Gulf War, 1991",
+  "origin": "United States (Marine Corps)",
+  "continent": "north-america",
+  "year": 1991,
+  "blurb": "A Marine rifleman in chocolate-chip camouflage and a flak vest, trained to make every round count.",
+  "stats": {
+    "strength": 76,
+    "speed": 68,
+    "endurance": 80,
+    "training": 80,
+    "armor": 24,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "M16A2 rifle",
+      "range": "long",
+      "damage": 70,
+      "accuracy": 74,
+      "speed": 80,
+      "armorPiercing": 88,
+      "notes": "5.56 mm, thirty rounds, in three-round bursts, with sights good to 800 metres.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 30,
+        "reload": 3,
+        "reloads": 6,
+        "reach": 500,
+        "burst": 3
+      }
+    },
+    {
+      "name": "M7 bayonet",
+      "range": "mid",
+      "damage": 50,
+      "accuracy": 66,
+      "speed": 64,
+      "armorPiercing": 34,
+      "notes": "A knife bayonet on the end of the rifle."
+    },
+    {
+      "name": "Ka-Bar combat knife",
+      "range": "short",
+      "damage": 56,
+      "accuracy": 72,
+      "speed": 78,
+      "armorPiercing": 32,
+      "notes": "The Marines' leather-handled fighting knife since 1942."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Every Marine a rifleman",
+      "effect": "accuracy",
+      "value": 5
+    },
+    {
+      "name": "Esprit de corps",
+      "effect": "morale",
+      "value": 8
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/M16",
+    "https://issuu.com/dellvzla/docs/liberating_kuwait/s/16527959",
+    "https://www.marines.mil/Portals/59/Publications/U.S.%20Marines%20in%20the%20Middle%20East%201991%20%20PCN%2019000311100.pdf"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. The Marines asked for the M16A2 and were the first to get it (1983). Armor 24 is the green camouflage fragment vest (many men wore a desert cover over it, left off here) and the Kevlar helmet: good against splinters, blades and some pistols, not rifle rounds. During the ground attack most men wore a chemical suit as well, which is left off here. The Ka-Bar is drawn as the game's plain combat knife. No badges are shown.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "chips",
+    "people": "northern",
+    "age": 0.12,
+    "build": "strong",
+    "cloth": "#b9a47e",
+    "trim": "#86684a",
+    "metal": "#4f5537",
+    "legCloth": "#b9a47e",
+    "bootColor": "#1d1b19",
+    "torso": "fatigues",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "kevlar",
+    "hair": "#4a3320",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "kit": "flakvest",
+    "style": "disciplined"
+  }
+}
