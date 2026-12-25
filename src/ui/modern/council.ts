@@ -20,9 +20,9 @@ import { showFirePlans, type FirePlans } from "./plans";
 const SHOW_MS = 9_000, SKIP_AFTER_MS = 4_000, THOUGHT_MS = 2_400, KEEP = 5;
 const HEADLINES = ["PATROLS CRAWL OUT", "MAP SPREAD ON THE GROUND", "CHECKING AMMUNITION", "WALKING THE GROUND", "WHISTLES AT THE READY"];
 
-export function briefCaptains(root: HTMLElement, companies: [Company, Company], field: FireField, holder: Holder, go: { back: () => void; ready: (plans: FirePlans) => void }) {
+export function briefCaptains(root: HTMLElement, companies: [Company, Company], field: FireField, holder: Holder, go: { back: () => void; ready: (plans: FirePlans) => void; /** What the way back is called. */ exit?: string }) {
   const stop = new AbortController(), start = performance.now();
-  const headline = el("p", { class: "flavor" }, HEADLINES[0] + "…"), back = el("button", { class: "back" }, "◀ COMPANY SELECT");
+  const headline = el("p", { class: "flavor" }, HEADLINES[0] + "…"), back = el("button", { class: "back" }, go.exit ?? "◀ COMPANY SELECT");
   const skip = el("button", { class: "mode run big", hidden: "" }, el("strong", {}, "ENOUGH TALK. GIVE THE ORDERS"));
   const fightBtn = el("button", { class: "mode run big" }, el("strong", {}, "⚔ START THE FIREFIGHT")), plansBtn = el("button", { class: "mode big" }, el("strong", {}, "SHOW BATTLE PLANS"));
   const ready = el("div", { class: "council-ready", hidden: "" }, plansBtn, fightBtn);

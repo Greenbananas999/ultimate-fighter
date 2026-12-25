@@ -1557,3 +1557,115 @@ export const DUEL_COVER = {
   /** Coming round the side, he stops and shoots as soon as he can see him from this close. */
   STOP_AND_SHOOT: 12,
 };
+
+// ── Front: whole divisions on a map ─────────────────────────────────────
+/**
+ * Front mode moves regiments hour by hour. An attack is a tug of war for one piece of ground: the attacker's weight
+ * is set against the defender's weight, and "push" creeps up or down every hour until one of them gives way.
+ */
+export const FRONT = {
+  /**
+   * Kilometres an hour a whole regiment really covers, day in, day out, halts and traffic jams included.
+   * In order: on a road, across open country, through woods. "truck" is infantry getting a lift behind the lines.
+   */
+  PACE: { foot: [1.2, 0.95, 0.6], wheels: [5, 2.2, 0.8], tracks: [4.5, 2.8, 0.6], air: [22, 22, 22], truck: [3.6, 1, 0.6] },
+  /** Steep country slows everyone: ground that rises and falls by this many metres inside a cell halves the pace. */
+  STEEP: 55,
+  MARSH: 0.35,
+  /** Hours to get over a river with no bridge, on foot and with vehicles: a small one, then a big one like the Meuse. */
+  RIVER: { small: [1, 3], big: [6, 14] },
+  /** Moving where the enemy is close by takes this many times longer. */
+  NEAR_ENEMY: 1.9,
+  /** And at night everything moves at this share of its daytime pace. */
+  NIGHT_MARCH: 0.7,
+
+  /** What things weigh in a fight. 1,000 rifles weigh 1. A Sherman weighs as much as this many thousand men in open country... */
+  TANK: 0.022,
+  /** ...and only this share of that in woods or streets. */
+  TANK_CLOSE: 0.4,
+  /** A gun or howitzer firing for them, shared among the division's units that are fighting. */
+  GUN: 0.045,
+  /** Weight of shells against men who have dug in deep: this much is lost for each point of dug-in strength. */
+  SHELLS_WASTED: 0.3,
+  /** Quality 60 counts as normal; every 10 points more or less is worth about 17% of a unit's weight. */
+  QUALITY: 60,
+  /** A unit with no nerve left still fights with this share of its weight, an exhausted or unsupplied one with these. */
+  NO_NERVE: 0.35, EXHAUSTED: 0.55, NO_SUPPLY: 0.35,
+  /** Attacking from several sides: this much more for each extra side. */
+  FLANKS: 0.15,
+
+  /** What helps a defender. Each is added on top: a wood, a town (per size), a steep slope, a river in front of him, and a full day's digging. */
+  WOOD: 0.4, TOWN: 0.18, SLOPE: 0.35, RIVER_LINE: 0.45, DUG: 0.7,
+  /** Trenches and minefields built before the battle, for each point of strength. They wear out as ground is fought over. */
+  BELT: 0.75,
+  /** Hours of quiet to dig in fully. */
+  DIG_HOURS: 30,
+
+  /** The attacker needs this much more weight than the defender to gain ground at all. Soldiers say three to one; that is for doing it quickly. */
+  NEEDED: 1.25,
+  /** How fast the tug of war moves: at twice the weight that is needed, ground changes hands in 1 divided by this many hours. */
+  PUSH: 0.16,
+  PUSH_MOST: 0.6,
+  /** Luck in any one hour. */
+  LUCK: 0.12,
+  /** At night the fighting drops to this share. */
+  NIGHT: 0.35,
+  /** A beaten attacker needs this many hours before he can try again. A battle file can ask for more (`regroup`). */
+  SPENT_HOURS: 11,
+  /** "Hold to the last man" makes a unit give way this much later. */
+  STAND: 1.9,
+
+  /** Share of the men in an even fight who are hit each hour, attacking and defending. */
+  LOSS_ATTACK: 0.0115, LOSS_DEFEND: 0.022,
+  /** And in a quiet hour, simply from being next to the enemy: shelling, patrols, snipers and frostbite. */
+  LOSS_CONTACT: 0.0014,
+  /** Tanks are knocked out this many times faster than men are hit. */
+  LOSS_TANKS: 2,
+  /** Better soldiers lose fewer men and cost the enemy more: every 10 points of quality between two sides changes both by this many times. */
+  SKILL: 1.35,
+  /** Mines, wire and trenches make attacking bloodier: this much more for each point of a belt's strength. */
+  BELT_BLOOD: 1.4,
+  /** Share of knocked-out tanks the workshops can bring back, and how many hours it takes. */
+  REPAIR: 0.45, REPAIR_HOURS: 70,
+  /** Nerve lost for each 1% of a unit's men lost, and for being driven back once. */
+  NERVE_LOSS: 0.9, NERVE_BEATEN: 6,
+  /** Nerve that comes back in a quiet hour. */
+  NERVE_REST: 0.35,
+  /** Below this a unit breaks and streams to the rear. */
+  NERVE_BREAKS: 14,
+  BROKEN_HOURS: 30,
+  /** With no way out, this share of the men is taken prisoner each time the position falls. */
+  TRAPPED: 0.4,
+  /** Caught by an attack this many times too strong, a unit is overrun and loses this share of its men as prisoners. */
+  OVERRUN: 3.4, OVERRUN_LOSS: 0.25,
+  /** That share is for steady troops of nerve 60. Shaky ones give up in greater numbers, up to this share. */
+  OVERRUN_MOST: 0.85,
+  /** Cut off, under fire and out of hope: up to this share of a unit gives itself up every hour, the most when it has no nerve left. */
+  GIVE_UP: 0.03,
+  /** Below this share of its men a unit is finished. */
+  FINISHED: 0.14,
+
+  /** Tiredness out of 100: for each hour of fighting, of marching, and what a quiet hour gives back. */
+  TIRED_FIGHT: 1.7, TIRED_MARCH: 0.7, TIRED_REST: 1.9,
+
+  /** Supply out of 1, which lasts about three days of hard fighting. Used per hour: living, fighting, and driving for units with vehicles. */
+  EAT: 0.003, SHOOT: 0.011, DRIVE: 0.013,
+  /** What comes up in an hour when the road is short and open, and how many hours of driving from the depot halves it. */
+  BRING: 0.032, FAR: 12,
+  /** What parachutes can bring a cut-off unit on a clear day. */
+  AIRDROP: 0.012,
+
+  /** Help from the air by day: weight added to an attack or defence, and how much it slows enemy columns. */
+  AIR: 0.45, AIR_ROADS: 0.9,
+
+  /** How strong an attack must look before a unit starts it: the main effort, an ordinary attack, a probe. */
+  DARE: { main: 0.65, normal: 0.85, probe: 1.4 },
+  /** Hours a unit waits for help before it tries anyway, if it has at least this share of the weight it wants. */
+  WAIT: 7, WAIT_SHARE: 0.5,
+
+  /** Kilometres off that troops notice the enemy, and that aircraft do in flying weather. An AI general is only told about enemies seen this way. */
+  SEEN: 9, SEEN_BY_AIR: 40,
+
+  /** A Firefight you watched: how far it moves the tug of war when one side wins it. */
+  WATCHED_PUSH: 0.7, WATCHED_NERVE: 6,
+};

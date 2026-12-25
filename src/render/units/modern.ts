@@ -32,7 +32,7 @@ function setFor(c: Company): Set {
     case "North Vietnam": return plain(F.northVietnam);
     case "Viet Cong": return plain(F.vietCong);
     case "Mujahideen": return plain(F.afghan);
-    case "Iraqi insurgents": return plain(F.iraq);
+    case "Iraq": case "Iraqi insurgents": return plain(F.iraq);
     // An army added later gets a made-up flag in the colors of its uniform.
     default: return plain(flag("flag", "spear", bands(c.look.helmet, "#f4f1e8", c.look.cloth), star("#b81f2d", 0.5, 0.5, 0.2)));
   }

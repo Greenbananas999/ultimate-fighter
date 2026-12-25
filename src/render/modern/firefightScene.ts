@@ -32,7 +32,7 @@ const WHEELED = new Set<UnitKind>(["tank", "car", "carrier"]);
 
 /** Short labels for the kinds of squad that have no number. */
 const TAGS: Partial<Record<UnitKind, string>> = { tank: "TANK", car: "CAR", mortar: "MORT", mg: "MG", gun: "AT", engineer: "ENG", scout: "SCOUT", sniper: "SNIPE" };
-const RIDES: Partial<Record<TankInfo["model"], string>> = { m3: "HT", sdkfz251: "HT", "sdkfz251-9": "HT 75", gmc: "TRUCK", opel: "TRUCK", jeep: "JEEP", kubelwagen: "CAR", bmp2: "BMP" };
+const RIDES: Partial<Record<TankInfo["model"], string>> = { m3: "HT", sdkfz251: "HT", "sdkfz251-9": "HT 75", gmc: "TRUCK", opel: "TRUCK", jeep: "JEEP", kubelwagen: "CAR", bmp2: "BMP", bmp1: "BMP", bradley: "BRADLEY" };
 
 export interface SquadFrame { ok: number; nerve: number; state: SquadState; pin: number; x: number; z: number }
 
