@@ -1,14 +1,14 @@
 /** The built-in captains: sound textbook plans, used when no AI is planning and for working out the odds. */
 import type { Company, UnitKind } from "../../data/companies";
 import { toOwn } from "../plan";
-import type { FireField } from "./ground";
+import { hides, type FireField } from "./ground";
 import { commandable, type FirePlan, type FOrder, type Stance } from "./orders";
 
 /** Which side of the middle fields has more hedge to creep up behind: 1 = his right, -1 = his left. */
 function hiddenSide(field: FireField, side: 0 | 1, middle = 0): 1 | -1 {
   let score = 0;
   for (const l of field.lines) {
-    if (l.style !== "hedge") continue;
+    if (!hides(l.style)) continue;
     const own = toOwn(side, (l.ax + l.bx) / 2, (l.az + l.bz) / 2), mid = { right: own.right - middle, forward: own.forward };
     const runsForward = Math.abs(l.bz - l.az) > Math.abs(l.bx - l.ax);
     if (runsForward && Math.abs(mid.forward) < 60 && Math.abs(mid.right) > 90 && (!field.half || Math.abs(mid.right) < 270)) score += Math.sign(mid.right) * Math.hypot(l.bx - l.ax, l.bz - l.az);
@@ -83,6 +83,17 @@ export function companyPlan(hand: Hand, side: 0 | 1, stance: Stance, field: Fire
       ],
     };
   }
+  // Where nobody can see across, there is no pinning them from afar: walk forward until somebody meets them.
+  if (field.thick) return { name: "Advance to contact", idea: "Move up through the trees with two groups side by side. Whoever meets them holds on, and the group behind goes round the side.", orders: [
+    ...order(first, -wide * 0.7, -205, "Straight up the middle until we bump into them.", [{ when: "start", do: "assault", note: "spread out and move up" }]),
+    ...order(second, wide * 0.7, -205, "Level with the first group so neither has an open side.", [{ when: "start", do: "assault", note: "keep level with them" }]),
+    ...order(guns, 0, -222, "The guns follow close, because in here they can only help from close by.", [{ when: "start", do: "move", right: 0, forward: -95 }, { when: "contact", do: "assault", note: "guns forward" }]),
+    ...order(spare, s * (small ? 95 : 170), -222, "Behind and to one side, ready to come in on their flank.", [{ when: "start", do: "move", right: s * (small ? 95 : 170), forward: -80 }, { when: "contact", do: "move", right: s * (small ? 95 : 170), forward: 20, note: "round the side, quietly" }, { when: "arrived", do: "assault", note: "roll them up" }]),
+    ...order(tanks, 0, -235, "Armor can crush a path and knock out the bunkers.", [{ when: "start", do: "assault" }]),
+    ...order(engineers, -s * 30, -222, "Charges for the bunkers.", [{ when: "start", do: "move", right: -s * 30, forward: -110 }, { when: "contact", do: "assault", note: "bring up the charges" }]),
+    ...eyes,
+    ...bombs(0),
+  ] };
   // With mortars and tanks to hand it pays to let them work for a few minutes before anyone moves.
   const wait = mortars.length || tanks.length ? [{ when: "time" as const, value: 200, do: "hold" as const, note: "wait for the shells to do their work" }] : [];
   const german = way === "ambush-and-counterattack";

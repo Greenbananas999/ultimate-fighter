@@ -133,7 +133,8 @@ export function huntTanks(b: Battle, s: Squad) {
   const armed = s.ok.filter((m) => m.rockets > 0);
   for (const m of s.men) (m.hunt = null), (m.rocketIn = Math.max(0, m.rocketIn - b.dt));
   if (!armed.length || !standing(s) || s.heldFire) return;
-  rocketNest(b, s, armed);
+  // With no armour about there is nothing to save them for.
+  rocketNest(b, s, armed, b.squads.some((e) => e.side !== s.side && !!e.hull && !e.hull.dead) ? FIRE.ROCKETS_KEPT : 0);
   const tanks = b.squads.filter((e): e is Squad & { hull: Hull } => e.side !== s.side && rolling(e) && inFight(e) && known(b, e, 20));
   for (const e of tanks) {
     const h = e.hull;
@@ -156,21 +157,37 @@ export function huntTanks(b: Battle, s: Squad) {
 }
 
 /** Rockets to spare? Then a machine gun or a foxhole across the hedge gets one too. A man keeps a few back for tanks. */
-function rocketNest(b: Battle, s: Squad, armed: Man[]) {
+function rocketNest(b: Battle, s: Squad, armed: Man[], kept: number) {
   const e = b.squads[s.target];
   if (!e || e.hull || !(e.kind === "mg" || e.piece || e.dugIn) || !known(b, e, 10)) return;
   for (const m of armed) {
     const r = m.rocket!, mark = e.ok.find((x) => x.spotted > b.t && (e.kind !== "mg" || x.gun.kind === "mg")) ?? e.ok.find((x) => x.spotted > b.t);
     if (!mark) return;
     const d = gap(m, mark);
-    if (m.rockets <= FIRE.ROCKETS_KEPT || m.rocketIn > 0 || d > r.range || d < 15 || m.pin > 0.5 || m.climb > 0 || !sight(b.field, m.x, m.z, mark.x, mark.z).clear || b.squads.some((o) => o.side === s.side && anyWithin(o, mark, 10))) continue;
+    if (r.blast === 0 || m.rockets <= kept || m.rocketIn > 0 || d > r.range || d < 15 || m.pin > 0.5 || m.climb > 0 || !sight(b.field, m.x, m.z, mark.x, mark.z).clear || b.squads.some((o) => o.side === s.side && anyWithin(o, mark, 10))) continue;
     m.rockets--;
     m.rocketIn = r.reload;
     m.lastShot = b.t;
     m.facing = Math.atan2(mark.x - m.x, mark.z - m.z);
     const off = (1 - read(FIRE.ROCKET_HITS, d / r.range)) * 9;
-    burst(b, m, mark.x + (b.rng() - 0.5) * off, mark.z + (b.rng() - 0.5) * off, FIRE.ROCKET_BLAST, "rocket", m);
+    burst(b, m, mark.x + (b.rng() - 0.5) * off, mark.z + (b.rng() - 0.5) * off, r.blast ?? FIRE.ROCKET_BLAST, "rocket", m);
   }
+}
+
+/** Rifle grenades, M79s and the like: small bursts lobbed onto men behind cover, a little too far away for a throw. */
+export function launch(b: Battle, m: Man) {
+  const g = m.launcher, e = b.squads[m.squad.target];
+  m.launchIn = Math.max(0, m.launchIn - b.dt);
+  if (!g || m.launches < 1 || m.launchIn > 0 || m.pin > FIRE.PIN_HALTS || m.pose === "run" || m.climb > 0 || !e || e.hull || !inFight(e) || !known(b, e, 8)) return;
+  const mark = e.ok.find((x) => x.spotted > b.t) ?? { x: e.seenX, z: e.seenZ }, d = gap(m, mark);
+  if (d < 20 || d > g.range || b.squads.some((o) => o.side === m.side && anyWithin(o, mark, FIRE.LAUNCHER_SAFETY)) || !sight(b.field, m.x, m.z, mark.x, mark.z).clear) return;
+  const off = (d / g.range) * FIRE.LAUNCHER_ERROR + 2, a = b.rng() * Math.PI * 2, r = off * Math.sqrt(b.rng());
+  m.launches--;
+  m.launchIn = (60 / g.perMinute) * (0.8 + b.rng() * 0.4);
+  m.reload = Math.max(m.reload, 3);
+  m.lastShot = b.t;
+  m.facing = Math.atan2(mark.x - m.x, mark.z - m.z);
+  burst(b, m, mark.x + Math.sin(a) * r, mark.z + Math.cos(a) * r, g.blast, "launched");
 }
 
 /** The shortest way round from one bearing to another. */

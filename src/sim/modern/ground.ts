@@ -1,60 +1,24 @@
 /**
- * Norman farmland: small fields boxed in by hedgerows on earth banks, with gates, stone walls and ditches.
- * Knows what blocks sight, what stops bullets and where a squad can take cover.
+ * The ground under a firefight: lines of cover (hedges, walls, ditches, house walls), hills and thick jungle.
+ * Knows what blocks sight, what stops bullets and where a squad can take cover. places.ts lays out the different kinds.
  */
 import { FIRE } from "../balance";
-import { groundAt, type Field } from "../field";
-import { between, makeRng } from "../rng";
+import type { GroundKind } from "../../data/companies";
+import { groundAt, heightAt, type Field } from "../field";
 
-export type LineStyle = "hedge" | "wall" | "ditch";
+export type LineStyle = "hedge" | "wall" | "ditch" | "house" | "bamboo";
+/** Nobody sees through these unless he is right up against them. */
+export const hides = (s: LineStyle) => s === "hedge" || s === "house" || s === "bamboo";
 export interface CoverLine { style: LineStyle; ax: number; az: number; bx: number; bz: number }
-export interface FireField { name: string; /** Woods and hills, in the same form as the older battlefields. */ base: Field; lines: CoverLine[]; /** Half its width and depth. Left out = the size for a single company. */ half?: { width: number; depth: number }; /** Goes up when a hedge is broken, so worked-out routes are looked at again. */ version?: number; /** Clouds from smoke bombs, while they last. */ smoke?: (Spot & { until: number })[] }
+export interface FireField { name: string; /** Left out = Norman hedgerows. */ kind?: GroundKind; /** Jungle: how many metres of leaves a man can see through, and the clearings in it. */ thick?: { see: number; clearings: { x: number; z: number; r: number }[] }; /** Woods and hills, in the same form as the older battlefields. */ base: Field; lines: CoverLine[]; /** Half its width and depth. Left out = the size for a single company. */ half?: { width: number; depth: number }; /** Goes up when a hedge is broken, so worked-out routes are looked at again. */ version?: number; /** Clouds from smoke bombs, while they last. */ smoke?: (Spot & { until: number })[] }
 export const sizeOf = (f: FireField) => f.half ?? { width: FIRE.HALF_WIDTH, depth: FIRE.HALF_DEPTH };
 
 export interface Spot { x: number; z: number }
-const PLACES = ["Le Mesnil", "La Haye", "Les Forges", "Saint-Clair", "Le Carillon", "La Ferme Blanche"];
-
 /** Cut a gate out of a line so carts (and squads) can get through. */
-function withGate(l: CoverLine, at: number, width: number): CoverLine[] {
+export function withGate(l: CoverLine, at: number, width: number): CoverLine[] {
   const len = Math.hypot(l.bx - l.ax, l.bz - l.az), a = (at * len - width / 2) / len, b = (at * len + width / 2) / len;
   const p = (t: number) => ({ x: l.ax + (l.bx - l.ax) * t, z: l.az + (l.bz - l.az) * t });
   return [{ ...l, bx: p(a).x, bz: p(a).z }, { ...l, ax: p(b).x, az: p(b).z }];
-}
-
-/** `big` = room for two battalions. */
-export function makeBocage(seed: number, big = false): FireField {
-  const rng = makeRng(seed ^ 0x2f6e2b1);
-  const lines: CoverLine[] = [];
-  const style = (): LineStyle => (rng() < 0.76 ? "hedge" : rng() < 0.6 ? "wall" : "ditch");
-  // Rows run from left to right, parallel to the front. Each bends a little at every corner.
-  const half = big ? { width: FIRE.BIG_HALF_WIDTH, depth: FIRE.BIG_HALF_DEPTH } : undefined, side = big ? FIRE.BIG_HALF_WIDTH + 60 : 330;
-  const rows = [...(big ? [-390, -303] : []), -215, -130, -48, 48, 130, 215, ...(big ? [303, 390] : [])].map((z) => {
-    const row: Spot[] = [];
-    for (let x = -side; x <= side; x += between(rng, 85, 125)) row.push({ x, z: z + between(rng, -9, 9) });
-    row.push({ x: side + 5, z: z + between(rng, -9, 9) });
-    return row;
-  });
-  const zOn = (row: Spot[], x: number) => {
-    const i = Math.max(1, row.findIndex((p) => p.x >= x)), a = row[i - 1], b = row[i];
-    return a.z + ((b.z - a.z) * (x - a.x)) / (b.x - a.x);
-  };
-  for (const row of rows)
-    for (let i = 1; i < row.length; i++) {
-      const a = row[i - 1], b = row[i], l = { style: style(), ax: a.x, az: a.z, bx: b.x, bz: b.z };
-      lines.push(...(rng() < 0.6 ? withGate(l, between(rng, 0.25, 0.75), 6) : [l]));
-    }
-  // Side hedges join one row to the next and hide anyone moving up beside them.
-  for (let r = 1; r < rows.length; r++)
-    for (let x = 70 - side + between(rng, 0, 60); x < side - 30; x += between(rng, 95, 150)) {
-      if (rng() < 0.1) continue;
-      const l = { style: rng() < 0.88 ? ("hedge" as const) : ("wall" as const), ax: x, az: zOn(rows[r - 1], x), bx: x + between(rng, -8, 8), bz: 0 };
-      l.bz = zOn(rows[r], l.bx);
-      lines.push(...(rng() < 0.45 ? withGate(l, between(rng, 0.3, 0.7), 5) : [l]));
-    }
-  const place = PLACES[Math.floor(rng() * PLACES.length)];
-  const reach = big ? 380 : 190;
-  const features: Field["features"] = rng() < 0.6 ? [{ kind: "wood", name: "the orchard", x: between(rng, -reach, reach), z: between(rng, -15, 15), r: between(rng, 24, 38) }] : [];
-  return { name: `Hedgerows near ${place}`, base: { name: place, features }, lines, ...(half && { half }) };
 }
 
 /** Where along a→b does it cross this line? Returns the share of the way, or -1. */
@@ -68,32 +32,103 @@ function crossing(l: CoverLine, ax: number, az: number, bx: number, bz: number):
   return u >= 0 && u <= 1 ? t : -1;
 }
 
-/** Each line with the box it fits in, worked out once, because sight lines are checked millions of times. */
+/** Each line with the box it fits in, worked out once and sorted into strips of the field, because sight lines are checked millions of times. */
 interface Boxed { l: CoverLine; x0: number; x1: number; z0: number; z1: number; ditch: boolean }
-const boxes = new WeakMap<FireField, { version: number; list: Boxed[] }>();
-function boxed(f: FireField): Boxed[] {
+interface Strips { version: number; list: Boxed[]; /** Only for fields with very many lines, such as a town. */ strips: Boxed[][] | null; from: number }
+const boxes = new WeakMap<FireField, Strips>();
+const STRIP = 24, MANY = 350;
+function boxed(f: FireField): Strips {
   const version = f.version ?? 0, old = boxes.get(f);
-  if (old && old.version === version) return old.list;
+  if (old && old.version === version) return old;
   const list = f.lines.map((l) => ({ l, x0: Math.min(l.ax, l.bx), x1: Math.max(l.ax, l.bx), z0: Math.min(l.az, l.bz), z1: Math.max(l.az, l.bz), ditch: l.style === "ditch" }));
-  boxes.set(f, { version, list });
-  return list;
+  const made: Strips = { version, list, strips: null, from: 0 };
+  if (list.length > MANY) {
+    made.from = Math.min(...list.map((b) => b.z0)) - 2;
+    made.strips = [];
+    for (const b of list) for (let k = Math.floor((b.z0 - 2 - made.from) / STRIP); k <= Math.floor((b.z1 + 2 - made.from) / STRIP); k++) if (k >= 0) (made.strips[k] ??= []).push(b);
+    for (let k = 0; k < made.strips.length; k++) made.strips[k] ??= [];
+  }
+  boxes.set(f, made);
+  return made;
+}
+/** The lines that could matter between these two depths of the field. */
+function* linesBetween(f: FireField, z0: number, z1: number): Generator<Boxed[]> {
+  const b = boxed(f);
+  if (!b.strips) return void (yield b.list);
+  for (let k = Math.max(0, Math.floor((z0 - b.from) / STRIP)); k <= Math.min(b.strips.length - 1, Math.floor((z1 - b.from) / STRIP)); k++) yield b.strips[k];
+}
+
+// ── Hills ───────────────────────────────────────────────────────────────
+
+/** Heights on a grid, worked out once per field. Null where the ground is flat. */
+interface Heights { step: number; cols: number; x0: number; z0: number; rows: number; h: Float32Array }
+const heights = new WeakMap<Field, Heights | null>();
+function heightsOf(f: FireField): Heights | null {
+  const old = heights.get(f.base);
+  if (old !== undefined) return old;
+  let made: Heights | null = null;
+  if (f.base.features.some((k) => k.kind === "hill")) {
+    const { width, depth } = sizeOf(f), step = 5, x0 = -width - 60, z0 = -depth - 100, cols = Math.ceil((-2 * x0) / step) + 1, rows = Math.ceil((-2 * z0) / step) + 1, h = new Float32Array(cols * rows);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) h[r * cols + c] = heightAt(f.base, x0 + c * step, z0 + r * step);
+    made = { step, cols, rows, x0, z0, h };
+  }
+  heights.set(f.base, made);
+  return made;
+}
+function on(g: Heights, x: number, z: number): number {
+  const u = Math.max(0, Math.min(g.cols - 1.001, (x - g.x0) / g.step)), v = Math.max(0, Math.min(g.rows - 1.001, (z - g.z0) / g.step)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * g.cols + i;
+  return (g.h[k] * (1 - a) + g.h[k + 1] * a) * (1 - b) + (g.h[k + g.cols] * (1 - a) + g.h[k + g.cols + 1] * a) * b;
+}
+/** Is there higher ground in the way? Eyes and heads are about a metre up. */
+function hillBetween(f: FireField, ax: number, az: number, bx: number, bz: number, len: number): boolean {
+  const g = heightsOf(f);
+  if (!g || len < 16) return false;
+  const ya = on(g, ax, az) + 1.2, yb = on(g, bx, bz) + 0.9, n = Math.ceil(len / 9);
+  for (let i = 1; i < n; i++) {
+    const t = i / n;
+    // A man on a crest peers over it.
+    if (t * len > 6 && (1 - t) * len > 6 && on(g, ax + (bx - ax) * t, az + (bz - az) * t) > ya + (yb - ya) * t) return true;
+  }
+  return false;
+}
+/** How steep it is going from a in this direction: metres up for each metre forward. */
+export function slope(f: FireField, x: number, z: number, dx: number, dz: number): number {
+  const g = heightsOf(f);
+  return g ? (on(g, x + dx * 4, z + dz * 4) - on(g, x, z)) / 4 : 0;
+}
+
+// ── Seeing ──────────────────────────────────────────────────────────────
+
+/** Metres of the way from a to b that lead through jungle and not across a clearing. */
+function leaves(thick: NonNullable<FireField["thick"]>, ax: number, az: number, bx: number, bz: number, len: number): number {
+  const dx = (bx - ax) / (len || 1), dz = (bz - az) / (len || 1);
+  let open = 0;
+  for (const c of thick.clearings) {
+    const along = (c.x - ax) * dx + (c.z - az) * dz, off2 = (c.x - ax) ** 2 + (c.z - az) ** 2 - along * along;
+    if (off2 >= c.r * c.r) continue;
+    const half = Math.sqrt(c.r * c.r - off2);
+    open += Math.max(0, Math.min(len, along + half) - Math.max(0, along - half));
+  }
+  return len - open;
 }
 
 /** Can a man at a see a man at b, and what is the man at b hidden behind? */
 export function sight(f: FireField, ax: number, az: number, bx: number, bz: number): { clear: boolean; cover: LineStyle | "wood" | null } {
   const len = Math.hypot(bx - ax, bz - az), reach = FIRE.COVER_REACH;
+  if (f.thick && len > f.thick.see && leaves(f.thick, ax, az, bx, bz, len) > f.thick.see) return { clear: false, cover: null };
   let cover: LineStyle | "wood" | null = null;
   const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);
-  for (const { l, x0: lx0, x1: lx1, z0: lz0, z1: lz1, ditch } of boxed(f)) {
+  for (const strip of linesBetween(f, z0, z1)) for (const { l, x0: lx0, x1: lx1, z0: lz0, z1: lz1, ditch } of strip) {
     // Down in a ditch you are covered from every side, unless the shooter is looking along it.
     if (ditch && bx > lx0 - 2 && bx < lx1 + 2 && bz > lz0 - 2 && bz < lz1 + 2 && inDitch(l, bx, bz) && !inDitch(l, ax, az)) cover = "ditch";
     if (lx1 < x0 || lx0 > x1 || lz1 < z0 || lz0 > z1) continue;
     const t = crossing(l, ax, az, bx, bz);
     if (t < 0) continue;
     const toB = (1 - t) * len;
-    if (toB <= reach) cover = cover === "hedge" ? cover : l.style;
-    else if (l.style === "hedge" && t * len > reach) return { clear: false, cover: null };
+    if (toB <= reach) cover = cover && hides(cover as LineStyle) ? cover : l.style;
+    else if (hides(l.style) && t * len > reach) return { clear: false, cover: null };
   }
+  if (hillBetween(f, ax, az, bx, bz, len)) return { clear: false, cover: null };
   if (f.smoke?.length && len > 8 && smoked(f, ax, az, bx, bz)) return { clear: false, cover: null };
   for (const w of f.base.features) {
     if (w.kind !== "wood") continue;
@@ -105,6 +140,7 @@ export function sight(f: FireField, ax: number, az: number, bx: number, bz: numb
     if (inside > 38) return { clear: false, cover: null };
     if (!cover && groundAt(f.base, bx, bz) === "wood") cover = "wood";
   }
+  if (f.thick && !cover && !f.thick.clearings.some((c) => (c.x - bx) ** 2 + (c.z - bz) ** 2 < c.r * c.r)) cover = "wood";
   return { clear: true, cover };
 }
 
@@ -143,7 +179,7 @@ export function breakThrough(f: FireField, a: Spot, b: Spot, width: number): Spo
 /** The line a man bumps into on his next step, if any. */
 export function barrier(f: FireField, ax: number, az: number, bx: number, bz: number): LineStyle | null {
   const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);
-  for (const { l, x0: lx0, x1: lx1, z0: lz0, z1: lz1 } of boxed(f)) {
+  for (const strip of linesBetween(f, z0, z1)) for (const { l, x0: lx0, x1: lx1, z0: lz0, z1: lz1 } of strip) {
     if (lx1 < x0 || lx0 > x1 || lz1 < z0 || lz0 > z1) continue;
     if (crossing(l, ax, az, bx, bz) >= 0) return l.style;
   }

@@ -1,27 +1,31 @@
 /** What the player picked for each side of a firefight, and the unit that comes out of it. */
-import { justOnePlatoon, withSupport, type Company, type Support } from "../../data/companies";
+import { justOnePlatoon, WARS, withSupport, type Company, type GroundKind, type Support, type War } from "../../data/companies";
 import type { Modern } from "../../data/companyLoader";
 import type { Holder } from "../../sim/modern/orders";
 
 export type Size = "battalion" | "company" | "platoon";
-export interface Force { nation: string; branch: string; size: Size; support: Support; dugIn: boolean }
-export interface FirePick { sides: [Force | null, Force | null] }
+export interface Force { war: War; nation: string; branch: string; size: Size; support: Support; dugIn: boolean }
+export interface FirePick { sides: [Force | null, Force | null]; ground: GroundKind | "auto" }
 
 export const SIZES: [Size, string][] = [["battalion", "BATTALION"], ["company", "COMPANY"], ["platoon", "PLATOON"]];
 /** Name and a few more words for each amount of heavy weapons. */
 export const HELP: [Support, string, string][] = [["none", "NONE", ""], ["mortars", "MORTARS", ""], ["tanks", "ALL", "guns, tanks"]];
 
 const listOf = (m: Modern, size: Size) => (size === "battalion" ? m.battalions : m.companies);
-const base = (m: Modern, f: Pick<Force, "nation" | "branch" | "size">) => listOf(m, f.size).find((c) => c.nation === f.nation && c.branch === f.branch);
-export const nationsOf = (m: Modern) => [...new Set([...m.companies, ...m.battalions].map((c) => c.nation))];
+const base = (m: Modern, f: Pick<Force, "war" | "nation" | "branch" | "size">) => listOf(m, f.size).find((c) => c.war === f.war && c.nation === f.nation && c.branch === f.branch);
+export const warsOf = (m: Modern): War[] => WARS.filter((w) => m.companies.some((c) => c.war === w));
+/** Armies with a part in this war, the two best-known opponents first. */
+const FIRST = ["United States", "Germany", "Soviet Union", "North Vietnam", "China"];
+export const nationsOf = (m: Modern, war: War) => [...new Set([...m.companies, ...m.battalions].filter((c) => c.war === war).map((c) => c.nation))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+const rank = (nation: string) => (FIRST.includes(nation) ? FIRST.indexOf(nation) : FIRST.length);
 /** Kinds of troops a nation has, those on foot first. */
-export function branchesOf(m: Modern, nation: string): string[] {
-  const all = [...m.companies, ...m.battalions].filter((c) => c.nation === nation);
+export function branchesOf(m: Modern, war: War, nation: string): string[] {
+  const all = [...m.companies, ...m.battalions].filter((c) => c.war === war && c.nation === nation);
   return [...new Set(all.sort((p, q) => Number(rides(p)) - Number(rides(q))).map((c) => c.branch))];
 }
 const rides = (c: Company) => c.units.filter((u) => u.kind === "carrier").length > c.units.length / 4;
 /** Sizes there are files for. */
-export const sizesOf = (m: Modern, nation: string, branch: string): Size[] => SIZES.map(([s]) => s).filter((size) => base(m, { nation, branch, size }));
+export const sizesOf = (m: Modern, war: War, nation: string, branch: string): Size[] => SIZES.map(([s]) => s).filter((size) => base(m, { war, nation, branch, size }));
 
 /** The unit as it will take the field. */
 export function muster(m: Modern, f: Force): Company {
@@ -35,12 +39,17 @@ export const holderOf = (p: FirePick): Holder => (p.sides[0]?.dugIn ? 0 : p.side
 export const isBig = (p: FirePick) => p.sides.some((f) => f?.size === "battalion");
 
 /** A nation's usual unit, as big as the other side's if there is one. */
-export function newForce(m: Modern, nation: string, like?: Force | null): Force {
-  const branch = branchesOf(m, nation)[0], sizes = sizesOf(m, nation, branch);
-  return { nation, branch, size: like && sizes.includes(like.size) ? like.size : sizes[0], support: "tanks", dugIn: false };
+export function newForce(m: Modern, war: War, nation: string, like?: Force | null): Force {
+  const branch = branchesOf(m, war, nation)[0], sizes = sizesOf(m, war, nation, branch);
+  return { war, nation, branch, size: like && sizes.includes(like.size) ? like.size : sizes[0], support: "tanks", dugIn: false };
 }
-/** To start with: the first two nations against each other. */
+/** The two main opponents of a war. */
+export function opponents(m: Modern, war: War): FirePick["sides"] {
+  const [a, b] = nationsOf(m, war), first = newForce(m, war, a);
+  return [first, newForce(m, war, b ?? a, first)];
+}
+/** To start with: Normandy. */
 export function firstPick(m: Modern): FirePick {
-  const [a, b] = nationsOf(m);
-  return { sides: [newForce(m, a), newForce(m, b ?? a)] };
+  const wars = warsOf(m);
+  return { sides: opponents(m, wars.includes("World War II") ? "World War II" : wars[0]), ground: "auto" };
 }
