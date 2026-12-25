@@ -40,13 +40,17 @@ const ready = new Map<string, AudioBuffer>();
 function open(): Desk | null {
   if (desk) return desk;
   try {
-    const ctx = new AudioContext(), out = ctx.createGain(), limit = ctx.createDynamicsCompressor();
+    const ctx = new AudioContext(), out = ctx.createGain(), soft = ctx.createGain(), limit = ctx.createDynamicsCompressor();
+    soft.gain.value = 0.55;
     limit.threshold.value = -10;
     limit.ratio.value = 12;
     limit.attack.value = 0.002;
     limit.release.value = 0.18;
     out.gain.value = heard();
-    limit.connect(out).connect(ctx.destination);
+    // The limiter is a moment late for the crack of a gun. What slips past it is rounded off here.
+    const round = ctx.createWaveShaper();
+    round.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(((i - 512) / 512) * 1.6) / Math.tanh(1.6));
+    limit.connect(soft).connect(round).connect(out).connect(ctx.destination);
     desk = { ctx, out };
     into = ctx.createGain();
     (into as GainNode).gain.value = DRIVE;

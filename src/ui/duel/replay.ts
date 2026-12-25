@@ -99,7 +99,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       card,
       el("div", { class: "hud-top" },
         fighterBar(0, a),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back), el("div", { class: "speed" }, directorBtn, slowBtn, skipBtn), soundButton()),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back), el("div", { class: "speed" }, directorBtn, slowBtn, soundButton(), skipBtn)),
         fighterBar(1, b)),
       pbp,
       el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"),

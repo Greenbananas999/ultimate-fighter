@@ -5,10 +5,11 @@
  */
 import type { Warrior } from "../data/schemas";
 import type { Place } from "../render/arena/places";
+import type { FallenMan } from "../render/duelFallen";
 import type { Script } from "../render/duelChoreo";
 import { BURST_GAP } from "../render/duelGunplay";
 import type { GunParts } from "../render/duelGunParts";
-import { weaponKind, type Look } from "../render/duelLook";
+import { weaponKind, type Look, type WeaponKind } from "../render/duelLook";
 import { isStopped } from "../render/duelPose";
 import { hash } from "../render/duelTempo";
 import { buildWeapon } from "../render/duelWeapons";
@@ -37,11 +38,9 @@ const SWING_EARLY = 0.05, SWING_PEAK = 0.12;
 const GRUNTS = 3, CRIES = 6;
 /** Not again this soon after his last sound (seconds). */
 const BREATH = 1.4;
-/** After the killing blow: when his weapon and his body hit the ground (seconds). */
-const DROPS = 1.7, FALLS = 2.25;
 const VOICES = ["a", "b", "c", "d"];
 
-export function planCues(script: Script, men: { warrior: Warrior; look: Look }[], happened: Happening[], place: Place, cover: Piece[], seed: number): Cue[] {
+export function planCues(script: Script, men: { warrior: Warrior; look: Look; fallen: FallenMan | null }[], happened: Happening[], place: Place, cover: Piece[], seed: number): Cue[] {
   const cues: Cue[] = [];
   const add = (at: number, sound: string, who: number, loud = 1, more: Partial<Cue> = {}) => cues.push({ at, sound, who, loud, rate: 1, lead: 0, ...more });
   const down = men.map((_, i) => script.beats.find((b) => b.kill && b.target === i)?.impact ?? Infinity);
@@ -96,11 +95,6 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look }[]
     }
     if (b.kill) cry(b.impact + 0.07, b.target, "die");
     else if (b.hit && (b.crit || hash(seed + b.pick * 3) % 10 < CRIES)) cry(b.impact + 0.06, b.target, "hurt", b.crit ? 1.15 : 0.85);
-    if (b.kill) {
-      const held = script.weaponAt(b.target, b.impact), kind = kindOf(b.target, held);
-      add(b.impact + DROPS, ["sword", "saber", "shortsword", "pistol", "axe"].includes(kind) || (kind === "club" && isMetalHead(held)) ? "drop-metal" : "drop-wood", b.target);
-      add(b.impact + FALLS, "body-fall", b.target, metal ? 1.1 : 1);
-    }
   }
 
   // ── Guns: the shots, working the action, and the loading drill ──
@@ -138,6 +132,15 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look }[]
     for (const f of script.steps(i)?.footfalls() ?? []) if (f.at < down[i]) add(f.at, `step-${footing(place, Math.hypot(f.x, f.z))}`, i, f.hard, { spot: { x: f.x, z: f.z } });
   });
 
+  // ── Men going down, and what falls out of their hands ──
+  men.forEach(({ look, fallen }, i) => {
+    for (const t of fallen?.thuds ?? []) {
+      const spot = { x: t.x, z: t.z }, held = fallen!.weapon;
+      if (t.what === "body") add(t.at, "body-fall", i, 0.25 + 0.85 * t.hard, { spot, rate: 1.15 - 0.2 * t.hard });
+      else add(t.at, (t.what === "shield" ? shieldSound(look.shield) === "shield-metal" : fallsLikeMetal(kindOf(i, held), held)) ? "drop-metal" : "drop-wood", i, 1, { spot });
+    }
+  });
+
   // ── Drawing a blade, charging, and winning ──
   for (const h of happened) {
     if (h.action === "charge") cry(h.at + 0.1, h.actor, "shout");
@@ -151,4 +154,4 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look }[]
 
   return cues;
 }
-const isMetalHead = (name: string) => /mace|hammer/i.test(name);
+const fallsLikeMetal = (kind: WeaponKind, name: string) => ["sword", "saber", "shortsword", "pistol", "axe"].includes(kind) || /mace|hammer/i.test(name);

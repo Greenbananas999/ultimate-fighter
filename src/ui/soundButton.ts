@@ -6,7 +6,7 @@ export function soundButton(): HTMLElement {
   const btn = el("button", { title: "Sound on or off" }), slider = el("input", { type: "range", min: "0", max: "100", title: "Volume", "aria-label": "Volume" }) as HTMLInputElement;
   const show = () => {
     const { on, loud } = getVolume(), silent = !on || loud === 0;
-    btn.textContent = silent ? "🔇 SOUND" : "🔊 SOUND";
+    btn.textContent = silent ? "🔇" : "🔊";
     btn.classList.toggle("on", !silent);
     btn.setAttribute("aria-pressed", String(!silent));
     slider.value = String(on ? Math.round(loud * 100) : 0);

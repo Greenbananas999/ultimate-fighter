@@ -59,7 +59,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   root.replaceChildren(
     el("div", { class: "battle-wrap" }, stage, el("div", { class: "vignette" }), popups, card,
       el("div", { class: "hud-top" }, side(0),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button("FINAL STATS ▶", () => close())), el("div", { class: "speed" }, director, slow, skip), soundButton()),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button("FINAL STATS ▶", () => close())), el("div", { class: "speed" }, director, slow, soundButton(), skip)),
         side(1)),
       feed, el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"), endBox));
 

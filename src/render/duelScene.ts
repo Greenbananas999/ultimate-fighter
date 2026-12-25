@@ -107,7 +107,7 @@ export class DuelScene {
     this.effects.popup = (at, text, crit) => this.onPopup?.(at, text, crit);
 
     this.choreo.place(0); // (works out the footsteps)
-    this.sound = new FightSound(planCues(this.choreo, [{ warrior: a, look: looks[0] }, { warrior: b, look: looks[1] }], fight.events.map((e) => ({ ...e, at: this.choreo.toStage(e.t) })), this.arena.place, fight.cover ?? [], fight.seed), this.choreo.killTime === null ? [] : [this.choreo.killTime], this.arena.place);
+    this.sound = new FightSound(planCues(this.choreo, this.fighters, fight.events.map((e) => ({ ...e, at: this.choreo.toStage(e.t) })), this.arena.place, fight.cover ?? [], fight.seed), this.choreo.killTime === null ? [] : [this.choreo.killTime], this.arena.place);
 
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
