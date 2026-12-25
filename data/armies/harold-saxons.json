@@ -3,6 +3,8 @@
   "name": "Harold Godwinson's English Army",
   "general": "harold-godwinson",
   "era": "AD 1066 (Battle of Hastings)",
+  "continent": "europe",
+  "year": 1066,
   "regiments": [
     {
       "type": "infantry",

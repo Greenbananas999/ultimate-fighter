@@ -1,0 +1,27 @@
+{
+  "id": "suleiman",
+  "name": "Suleiman the Magnificent",
+  "leadership": 91,
+  "tactics": 86,
+  "style": {
+    "character": "Dignified and methodical. He brings more guns, more powder and more bread than anyone else, and then he waits.",
+    "tactics": [
+      "Draws a cavalry charge through a yielding front line onto guns and muskets (Mohács).",
+      "Bends the centre into a crescent while horsemen close in from both wings (Mohács).",
+      "Lines up guns and Janissaries together in prepared positions (Mohács).",
+      "Sends light raiders ahead and round the flank (Mohács, Bali Bey).",
+      "Hunts down the beaten army the same evening (Mohács)."
+    ],
+    "signature": "defend",
+    "musings": [
+      "Let the knights come. Closer.",
+      "Is the powder dry?",
+      "The centre may bend. The guns may not move.",
+      "They're brave. It won't help them.",
+      "Bali Bey will be behind them by now."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Moh%C3%A1cs"
+    ]
+  }
+}

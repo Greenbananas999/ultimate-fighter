@@ -3,6 +3,8 @@
   "name": "Saladin's Ayyubid Army",
   "general": "saladin",
   "era": "AD 1187 (Battle of Hattin, Crusades)",
+  "continent": "asia",
+  "year": 1187,
   "regiments": [
     {
       "type": "cavalry",

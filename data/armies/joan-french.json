@@ -1,0 +1,121 @@
+{
+  "id": "joan-french",
+  "name": "Joan of Arc's French Army",
+  "general": "joan-of-arc",
+  "era": "AD 1429 (Orléans and Patay, Hundred Years' War)",
+  "continent": "europe",
+  "year": 1429,
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "La Hire's Vanguard",
+      "count": 1300,
+      "attack": 79,
+      "defense": 70,
+      "charge": 88,
+      "speed": 73,
+      "morale": 90,
+      "ranged": null,
+      "formation": { "turning": 80, "flexibility": 76, "cohesion": 78 },
+      "combat": { "stamina": 70, "aggression": 92, "relief": 50, "grit": 82, "basis": "unit", "record": "Caught the English longbowmen at Patay before their stakes were in, and rode over them for the loss of a handful of men." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Joan's Company",
+      "count": 200,
+      "attack": 78,
+      "defense": 72,
+      "charge": 88,
+      "speed": 73,
+      "morale": 98,
+      "ranged": null,
+      "formation": { "turning": 80, "flexibility": 74, "cohesion": 82 },
+      "combat": { "stamina": 76, "aggression": 94, "relief": 50, "grit": 97, "basis": "unit", "record": "Joan carried her banner at the front, was hit by an arrow at Orléans, and came back the same day for the last assault." }
+    },
+    {
+      "type": "infantry",
+      "name": "Men-at-Arms of Dunois",
+      "count": 1500,
+      "attack": 80,
+      "defense": 80,
+      "charge": 46,
+      "speed": 38,
+      "morale": 86,
+      "ranged": null,
+      "formation": { "turning": 56, "flexibility": 46, "cohesion": 80 },
+      "combat": { "stamina": 66, "aggression": 74, "relief": 42, "grit": 80, "basis": "unit", "record": "Stormed the forts round Orléans one after another in four days." }
+    },
+    {
+      "type": "infantry",
+      "name": "Men-at-Arms of Alençon",
+      "count": 1000,
+      "attack": 78,
+      "defense": 79,
+      "charge": 44,
+      "speed": 38,
+      "morale": 82,
+      "ranged": null,
+      "formation": { "turning": 56, "flexibility": 46, "cohesion": 78 },
+      "combat": { "stamina": 64, "aggression": 66, "relief": 42, "grit": 74, "basis": "army", "record": "The Duke of Alençon's men, who cleared the Loire with Joan after Orléans." }
+    },
+    {
+      "type": "archer",
+      "name": "Scottish Archers",
+      "count": 500,
+      "attack": 44,
+      "defense": 32,
+      "charge": 28,
+      "speed": 51,
+      "morale": 82,
+      "ranged": { "range": 205, "damage": 49, "ammo": 24 },
+      "formation": { "turning": 74, "flexibility": 68, "cohesion": 68 },
+      "combat": { "stamina": 66, "aggression": 52, "relief": 46, "grit": 72, "basis": "army", "record": "Scots fought for France all through these years. Many had died at Rouvray earlier in 1429." }
+    },
+    {
+      "type": "archer",
+      "name": "Crossbowmen",
+      "count": 1000,
+      "attack": 34,
+      "defense": 38,
+      "charge": 10,
+      "speed": 44,
+      "morale": 72,
+      "ranged": { "range": 190, "damage": 52, "ammo": 18 },
+      "formation": { "turning": 62, "flexibility": 54, "cohesion": 64 },
+      "combat": { "stamina": 62, "aggression": 26, "relief": 50, "grit": 56, "basis": "type", "record": "Hired and town crossbowmen with big shields to load behind." }
+    },
+    {
+      "type": "infantry",
+      "name": "Orléans Militia",
+      "count": 1800,
+      "attack": 52,
+      "defense": 46,
+      "charge": 46,
+      "speed": 46,
+      "morale": 82,
+      "ranged": null,
+      "formation": { "turning": 44, "flexibility": 32, "cohesion": 42 },
+      "combat": { "stamina": 58, "aggression": 84, "relief": 24, "grit": 70, "basis": "unit", "record": "Townsmen who joined the attacks against the captains' wishes because Joan was going." }
+    },
+    {
+      "type": "artillery",
+      "name": "French Guns",
+      "count": 200,
+      "attack": 18,
+      "defense": 24,
+      "charge": 0,
+      "speed": 16,
+      "morale": 74,
+      "ranged": { "range": 450, "damage": 60, "ammo": 30, "weapon": "cannon" },
+      "drill": 46,
+      "formation": { "turning": 24, "flexibility": 14, "cohesion": 60 },
+      "combat": { "stamina": 56, "aggression": 10, "relief": 20, "grit": 58, "basis": "army", "record": "Heavy guns and small culverins pounded the English forts at Orléans." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Siege_of_Orl%C3%A9ans",
+    "https://en.wikipedia.org/wiki/Battle_of_Patay"
+  ],
+  "notes": "A blend of the army that freed Orléans in May 1429 and the one that won at Patay in June. The 1,300 men of the vanguard are recorded; the total of 7,500 and the other sizes are guesses. Joan gave the army its will to attack, but captains such as Dunois and La Hire ran the fighting, and she was with the main body at Patay, not in the charge. The 0 to 100 scores are judgement."
+}

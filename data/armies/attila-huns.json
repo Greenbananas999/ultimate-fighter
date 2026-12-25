@@ -3,6 +3,8 @@
   "name": "Attila's Hunnic Confederation",
   "general": "attila",
   "era": "AD 451 (Battle of the Catalaunian Plains)",
+  "continent": "asia",
+  "year": 451,
   "regiments": [
     {
       "type": "cavalry",

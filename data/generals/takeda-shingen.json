@@ -1,0 +1,28 @@
+{
+  "id": "takeda-shingen",
+  "name": "Takeda Shingen",
+  "leadership": 94,
+  "tactics": 93,
+  "style": {
+    "character": "Thinks for a long time, then moves fast. Swift as the wind, silent as the forest, his banner said, and still as the mountain.",
+    "tactics": [
+      "Forms up in lines behind each other, like fish scales, and lets the enemy attack them (Mikatagahara).",
+      "Pulls tired horsemen back and sends fresh ones through the gap (Mikatagahara).",
+      "Tempts a cautious enemy out of his castle by marching past it (Mikatagahara).",
+      "Follows the cavalry closely with foot to finish the break (Mikatagahara).",
+      "Sends part of the army by night to hit the enemy from behind (Kawanakajima)."
+    ],
+    "signature": "reserves",
+    "musings": [
+      "Swift as the wind. Still as the mountain.",
+      "March past his gate. He won't bear it.",
+      "Rest the first line. Send the second.",
+      "A win by six tenths is enough.",
+      "Kenshin would have seen this. He won't."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Mikatagahara",
+      "https://en.wikipedia.org/wiki/Takeda_Shingen"
+    ]
+  }
+}

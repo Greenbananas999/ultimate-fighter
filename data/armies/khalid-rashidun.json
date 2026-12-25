@@ -3,6 +3,8 @@
   "name": "Khalid ibn al-Walid's Rashidun Army",
   "general": "khalid-ibn-al-walid",
   "era": "AD 636 (Battle of the Yarmuk)",
+  "continent": "asia",
+  "year": 636,
   "regiments": [
     {
       "type": "cavalry",

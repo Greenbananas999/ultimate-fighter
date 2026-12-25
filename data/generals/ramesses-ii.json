@@ -1,0 +1,27 @@
+{
+  "id": "ramesses-ii",
+  "name": "Ramesses II",
+  "leadership": 84,
+  "tactics": 66,
+  "style": {
+    "character": "Young, proud and personally brave. He rushes ahead, gets into trouble, and fights his way out of it.",
+    "tactics": [
+      "Marches in separate divisions, each with its own chariots, foot and archers (Kadesh).",
+      "Leads chariot charges himself to stop a rout (Kadesh, several in a row).",
+      "Shoots from moving chariots, wheels away and comes again (Kadesh).",
+      "Brings a detached force in from an unexpected side (the Ne'arin at Kadesh).",
+      "Hits an enemy who has stopped to plunder (Kadesh)."
+    ],
+    "signature": "hammer",
+    "musings": [
+      "Amun does not leave his son alone.",
+      "Where is the division of Ptah?",
+      "Never trust a talkative prisoner.",
+      "Harness my horses.",
+      "The poets will need a good story."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Kadesh"
+    ]
+  }
+}

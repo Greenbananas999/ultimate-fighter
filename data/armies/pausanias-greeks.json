@@ -3,6 +3,8 @@
   "name": "Pausanias's Greek Alliance",
   "general": "pausanias",
   "era": "479 BC (Battle of Plataea, Persian Wars)",
+  "continent": "europe",
+  "year": -479,
   "regiments": [
     {
       "type": "spear",

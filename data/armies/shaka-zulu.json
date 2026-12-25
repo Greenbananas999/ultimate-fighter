@@ -3,6 +3,8 @@
   "name": "Shaka's Zulu Army",
   "general": "shaka",
   "era": "About 1819 (Zulu-Ndwandwe War)",
+  "continent": "africa",
+  "year": 1819,
   "regiments": [
     {
       "type": "infantry",

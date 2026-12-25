@@ -1,0 +1,120 @@
+{
+  "id": "han-xin-han",
+  "name": "Han Xin's Han Army",
+  "general": "han-xin",
+  "era": "204 BC (Battle of Jingxing, Chu-Han War)",
+  "continent": "asia",
+  "year": -204,
+  "regiments": [
+    {
+      "type": "spear",
+      "name": "Riverbank Vanguard (Right)",
+      "count": 5000,
+      "attack": 64,
+      "defense": 67,
+      "charge": 40,
+      "speed": 43,
+      "morale": 84,
+      "ranged": null,
+      "formation": { "turning": 54, "flexibility": 44, "cohesion": 70 },
+      "combat": { "stamina": 74, "aggression": 58, "relief": 42, "grit": 88, "basis": "unit", "record": "Drawn up with a river at their backs and nowhere to run. They held all day against a much bigger army." }
+    },
+    {
+      "type": "spear",
+      "name": "Riverbank Vanguard (Left)",
+      "count": 5000,
+      "attack": 64,
+      "defense": 67,
+      "charge": 40,
+      "speed": 43,
+      "morale": 84,
+      "ranged": null,
+      "formation": { "turning": 54, "flexibility": 44, "cohesion": 70 },
+      "combat": { "stamina": 74, "aggression": 58, "relief": 42, "grit": 88, "basis": "unit", "record": "Drawn up with a river at their backs and nowhere to run. They held all day against a much bigger army." }
+    },
+    {
+      "type": "infantry",
+      "name": "Han Xin's Guard",
+      "count": 3000,
+      "attack": 70,
+      "defense": 64,
+      "charge": 46,
+      "speed": 45,
+      "morale": 88,
+      "ranged": null,
+      "formation": { "turning": 62, "flexibility": 54, "cohesion": 78 },
+      "combat": { "stamina": 72, "aggression": 62, "relief": 50, "grit": 82, "basis": "type", "record": "Carried the general's drums and banners, dropped some on purpose to look beaten, and drew the enemy out." }
+    },
+    {
+      "type": "infantry",
+      "name": "Main Body (Halberds)",
+      "count": 5000,
+      "attack": 61,
+      "defense": 58,
+      "charge": 42,
+      "speed": 44,
+      "morale": 72,
+      "ranged": null,
+      "formation": { "turning": 52, "flexibility": 42, "cohesion": 64 },
+      "combat": { "stamina": 64, "aggression": 56, "relief": 40, "grit": 58, "basis": "army", "record": "Mostly raw recruits, since the veterans had been sent to Liu Bang. Han Xin said they would only fight if they had to." }
+    },
+    {
+      "type": "spear",
+      "name": "Main Body (Spears)",
+      "count": 5000,
+      "attack": 59,
+      "defense": 62,
+      "charge": 36,
+      "speed": 43,
+      "morale": 72,
+      "ranged": null,
+      "formation": { "turning": 50, "flexibility": 40, "cohesion": 64 },
+      "combat": { "stamina": 64, "aggression": 52, "relief": 40, "grit": 58, "basis": "army", "record": "Mostly raw recruits, since the veterans had been sent to Liu Bang. Han Xin said they would only fight if they had to." }
+    },
+    {
+      "type": "archer",
+      "name": "Crossbowmen",
+      "count": 4000,
+      "attack": 30,
+      "defense": 28,
+      "charge": 6,
+      "speed": 46,
+      "morale": 70,
+      "ranged": { "range": 190, "damage": 48, "ammo": 20 },
+      "formation": { "turning": 64, "flexibility": 54, "cohesion": 70 },
+      "combat": { "stamina": 64, "aggression": 22, "relief": 55, "grit": 56, "basis": "type", "record": "Massed crossbows were the backbone of Chinese armies of the time." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Red Banner Riders",
+      "count": 2000,
+      "attack": 68,
+      "defense": 50,
+      "charge": 74,
+      "speed": 82,
+      "morale": 88,
+      "ranged": null,
+      "formation": { "turning": 86, "flexibility": 82, "cohesion": 78 },
+      "combat": { "stamina": 80, "aggression": 74, "relief": 55, "grit": 78, "basis": "unit", "record": "Hid behind the enemy camp, took it once it was empty and put up 2,000 red Han flags. The enemy army fell apart at the sight." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Flank Horse",
+      "count": 1000,
+      "attack": 60,
+      "defense": 46,
+      "charge": 64,
+      "speed": 78,
+      "morale": 70,
+      "ranged": null,
+      "formation": { "turning": 78, "flexibility": 72, "cohesion": 64 },
+      "combat": { "stamina": 66, "aggression": 58, "relief": 45, "grit": 52, "basis": "type", "record": "Light horsemen for scouting and covering the ends of the line." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Jingxing",
+    "https://en.wikipedia.org/wiki/Han_Xin"
+  ],
+  "notes": "The histories give Han Xin about 30,000 against a claimed 200,000. The 10,000 men by the river and the 2,000 riders are in the sources; the rest is a guess. The 200,000 is probably exaggerated. The 0 to 100 scores are judgement."
+}

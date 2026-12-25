@@ -3,6 +3,8 @@
   "name": "Napoleon's Grande Armée",
   "general": "napoleon-bonaparte",
   "era": "1805 (Battle of Austerlitz, Napoleonic Wars)",
+  "continent": "europe",
+  "year": 1805,
   "regiments": [
     {
       "type": "line",

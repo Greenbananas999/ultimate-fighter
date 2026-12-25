@@ -3,6 +3,8 @@
   "name": "Genghis Khan's Mongol Army",
   "general": "genghis-khan",
   "era": "Early 13th century",
+  "continent": "asia",
+  "year": 1221,
   "regiments": [
     {
       "type": "cavalry",

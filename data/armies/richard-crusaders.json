@@ -3,6 +3,8 @@
   "name": "Richard the Lionheart's Crusaders",
   "general": "richard-the-lionheart",
   "era": "AD 1191 (Battle of Arsuf, Third Crusade)",
+  "continent": "europe",
+  "year": 1191,
   "regiments": [
     {
       "type": "cavalry",

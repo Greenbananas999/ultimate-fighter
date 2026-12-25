@@ -1,0 +1,27 @@
+{
+  "id": "frederick-the-great",
+  "name": "Frederick the Great",
+  "leadership": 94,
+  "tactics": 95,
+  "style": {
+    "character": "Sharp-tongued, tireless and willing to risk everything on one march. Trusts drill more than courage.",
+    "tactics": [
+      "Marches behind low hills across the enemy's front and strikes one end of his line (Leuthen).",
+      "Holds one wing back and feeds the other with everything (the oblique order, Leuthen).",
+      "Threatens the wrong flank so the enemy moves his reserves there (Leuthen).",
+      "Moves heavy guns up with the infantry to fire along the enemy's line (Leuthen).",
+      "Keeps cavalry hidden on the quiet wing for the decisive charge (Leuthen)."
+    ],
+    "signature": "turn-flank",
+    "musings": [
+      "He is looking at the wrong hill.",
+      "Two to one? Then we must be quick.",
+      "The left holds back. The right decides.",
+      "Drill is what's left when courage goes.",
+      "I've practised on this very field."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Leuthen"
+    ]
+  }
+}

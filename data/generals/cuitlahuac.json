@@ -1,0 +1,29 @@
+{
+  "id": "cuitlahuac",
+  "name": "Cuitláhuac",
+  "leadership": 87,
+  "tactics": 80,
+  "style": {
+    "character": "The one who said from the start not to let them in. Direct, proud and impatient with talking.",
+    "tactics": [
+      "Besieges the enemy inside a city until he has to break out (Tenochtitlan).",
+      "Attacks from every side on ground where horses can't run (the causeways, Tenochtitlan).",
+      "Harasses a retreating column for days with small attacks (the road to Otumba).",
+      "Opens with stones, arrows and darts, then sends in the best warriors (Aztec practice).",
+      "Pretends to flee and springs an ambush (Aztec practice)."
+    ],
+    "signature": "envelop",
+    "musings": [
+      "I told my brother not to open the gates.",
+      "Surround them. Every side.",
+      "The horses first.",
+      "Darts, then obsidian.",
+      "They bleed like anyone."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Aztec_warfare",
+      "https://en.wikipedia.org/wiki/Cuitl%C3%A1huac",
+      "https://en.wikipedia.org/wiki/Battle_of_Otumba"
+    ]
+  }
+}

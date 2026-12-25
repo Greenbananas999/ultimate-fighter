@@ -3,6 +3,8 @@
   "name": "Henry V's English Army",
   "general": "henry-v",
   "era": "AD 1415 (Battle of Agincourt, Hundred Years' War)",
+  "continent": "europe",
+  "year": 1415,
   "regiments": [
     {
       "type": "infantry",
