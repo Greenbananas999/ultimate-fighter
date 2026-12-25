@@ -9,6 +9,7 @@
  *   POST /api/lab/general    { id, habits, lessons, training } → { file }   (saves what a general learned; needs no AI)
  *   POST /api/ai/captain     { brief }   → the same, for a modern firefight
  *   POST /api/ai/colonel     { brief }   → the same, for a battalion
+ *   POST /api/ai/front       { brief }   → the same, for one side's orders in Front mode
  * Uses your installed Claude Code (your plan), or an API key from .env. Nothing leaves this machine except the AI request itself.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -16,6 +17,7 @@ import { loadEnv, type Plugin } from "vite";
 import { AiError, commentary, pickBackend, scoutWarrior } from "./ai";
 import { planFirefight } from "./captains";
 import { planBattalion } from "./colonels";
+import { planFront } from "./frontGenerals";
 import { coachGeneral, planBattle } from "./generals";
 import { saveGeneral } from "./lab";
 import { makeMap } from "./maps";
@@ -25,7 +27,7 @@ function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
     let data = "";
     req.on("data", (c) => {
       data += c;
-      if (data.length > 50_000) reject(new AiError("Request too large."));
+      if (data.length > 80_000) reject(new AiError("Request too large."));
     });
     req.on("end", () => {
       try {
@@ -90,6 +92,7 @@ export function aiApi(): Plugin {
           if (req.url === "/commentary") return send(res, 200, { text: await commentary(env, String(body.summary ?? "")) });
           if (req.url === "/scout") return send(res, 200, await scoutWarrior(env, String(body.name ?? ""), root));
           if (req.url === "/colonel") return await streamGeneral(res, env, String(body.brief ?? ""), planBattalion);
+          if (req.url === "/front") return await streamGeneral(res, env, String(body.brief ?? ""), planFront);
           if (req.url === "/captain") return await streamGeneral(res, env, String(body.brief ?? ""), planFirefight);
           if (req.url === "/map") return send(res, 200, await makeMap(env, String(body.request ?? ""), root));
           if (req.url === "/general") return await streamGeneral(res, env, String(body.brief ?? ""));

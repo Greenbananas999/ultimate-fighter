@@ -55,7 +55,7 @@ export class Markers {
     };
     const pulse = m.highlight ? 0.25 + 0.2 * Math.sin(time * 6) : 0;
     const { r, g, b } = m.color;
-    const a = m.alpha * (0.17 + pulse);
+    const a = m.alpha * (0.22 + pulse);
     const hw = m.width / 2 + 1.2, hd = m.depth / 2 + 1.2;
     const hot = Math.min(1, m.heat);
     for (let s = 0; s < SEG; s++) {

@@ -15,5 +15,6 @@ Add a new army to Clash of Ages: **$ARGUMENTS**
 5. **Write** `data/armies/<id>.json` matching `ArmyFileSchema` in `src/data/schemas.ts`, with `continent` (where the people came from: `africa | asia | europe | north-america | south-america | oceania`), `year` (a whole number for its peak or main battle, negative for BC), `confidence`, `sources` and a `notes` field explaining the key guesses (sizes, what was left out).
 6. **Validate:** `npm run validate data/armies/<id>.json data/generals/<general-id>.json` and fix until it passes.
 7. **Balance check** against existing armies: total soldiers, average morale and the share of cavalry should be in a believable range for the era.
-8. **Test battle** (once `scripts/battle.ts` exists): run 100 headless battles against an existing army. Flag absurd results and adjust.
-9. **Report** a short summary: general, regiment list with counts, confidence and any test results.
+8. **Flags and dress**: add the army to the fitting file in `src/render/units/book/` (`ancient.ts`, `medieval.ts` or `gunpowder.ts`), one line per regiment: its flag and what its men wear. Use the real flag or badge if one is known; otherwise make up one that fits the people and the time. Without an entry the army gets made-up ones by itself. Look at the result at `/dev/units.html?only=<id>` while `npm run dev` is running.
+9. **Test battle** (once `scripts/battle.ts` exists): run 100 headless battles against an existing army. Flag absurd results and adjust.
+10. **Report** a short summary: general, regiment list with counts, confidence and any test results.

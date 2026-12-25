@@ -1,4 +1,4 @@
-/** Tanks and carriers from other armies and later wars: T-34, Chi-Ha, M13/40, R35, M48, M1 Abrams and BMP-2. */
+/** Tanks and carriers from other armies and later wars: T-34, Chi-Ha, M13/40, R35, M48, M1 Abrams, Bradley, BMPs, T-55 and T-72. */
 import * as THREE from "three";
 import { block, mat, PAINT, shade, slab, STEEL, TRACK, tracks, tube, type Army, type Model } from "./vehicleParts";
 
@@ -81,13 +81,41 @@ export function abrams(): Model {
   return finish(body, turret, 1.42, 0.2);
 }
 
-export function bmp2(): Model {
-  const { body, turret, hull, trim, dark, steel } = start("su");
+export const bmp2 = () => bmp("su", 2.2, 0.045);
+export const bmp1 = () => bmp("iq", 1.3, 0.07);
+function bmp(side: Army, barrel: number, bore: number): Model {
+  const { body, turret, hull, trim, dark, steel } = start(side);
   tracks(body, 1.25, 5.9, dark, trim, 6);
   // Low, with a sharp nose, ribs across the front plate and two doors behind.
   body.add(slab([[-3.1, 0.5], [2.4, 0.5], [3.3, 1.0], [1.0, 1.42], [-3.1, 1.42]], 2.35, hull));
   for (const z of [1.5, 1.9, 2.3, 2.7]) body.add(block([2.1, 0.05, 0.06], [0, 1.42 - (z - 1) * 0.183, z], trim));
   for (const s of [-1, 1]) body.add(block([0.95, 0.75, 0.12], [s * 0.55, 0.98, -3.12], trim), block([0.5, 0.06, 5.8], [s * 1.25, 1.12, 0], trim), block([0.05, 0.35, 4.6], [s * 1.5, 0.92, -0.2], hull));
-  turret.add(drum(1.0, 0.62, 0.48, 1.1, 0, 0, hull, 14), tube(0.045, 2.2, steel, 0.27, 0.75, 0.035), moved(tube(0.075, 1.0, trim, 0.72, -0.6), 0.1), moved(drum(0.24, 0.22, 0.14, 1, 0.46, -0.15, trim), -0.35));
+  turret.add(drum(1.0, 0.62, 0.48, 1.1, 0, 0, hull, 14), tube(bore, barrel, steel, 0.27, 0.75, bore * 0.8), moved(tube(0.075, 1.0, trim, 0.72, -0.6), 0.1), moved(drum(0.24, 0.22, 0.14, 1, 0.46, -0.15, trim), -0.35));
   return finish(body, turret, 1.42, -0.1);
+}
+
+/** Low and round-turreted, the Soviet pattern sold all over the world. */
+function soviet(long: number, bore: number, barrel: number, wheels: number, skirts: boolean): Model {
+  const { body, turret, hull, trim, dark, steel } = start("iq");
+  tracks(body, 1.35, long, dark, trim, wheels);
+  body.add(slab([[-long / 2 + 0.05, 0.5], [long / 2 - 0.6, 0.5], [long / 2, 0.85], [long / 2 - 1.5, 1.3], [-long / 2 + 0.1, 1.3]], 2.25, hull));
+  for (const s of [-1, 1]) {
+    body.add(block([0.6, 0.06, long - 0.3], [s * 1.36, 1.0, 0], trim), moved(shade(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.0, 10).rotateZ(Math.PI / 2).translate(0, 1.2, -long / 2 - 0.15), trim)), s * 0.6));
+    if (skirts) body.add(block([0.05, 0.45, long * 0.72], [s * 1.68, 0.82, 0.3], hull));
+  }
+  turret.add(shade(new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.6, 1.1), hull)), block([0.55, 0.32, 0.35], [0, 0.3, 1.1], trim), tube(bore, barrel, steel, 0.32, 1.2, bore * 0.85), shade(new THREE.Mesh(new THREE.CylinderGeometry(bore * 1.6, bore * 1.6, 0.5, 10).rotateX(Math.PI / 2).translate(0, 0.32, 1.2 + barrel * 0.62), steel)));
+  turret.add(moved(drum(0.3, 0.28, 0.2, 1, 0.6, -0.2, trim), 0.45), moved(drum(0.28, 0.26, 0.16, 1, 0.58, -0.2, trim), -0.45), moved(tube(0.035, 0.9, steel, 0.95, -0.1), 0.45), block([0.7, 0.3, 0.45], [0, 0.35, -1.25], trim));
+  return finish(body, turret, 1.3, 0.2);
+}
+export const t55 = () => soviet(6.0, 0.085, 3.4, 5, false);
+export const t72 = () => soviet(6.6, 0.11, 3.9, 6, true);
+
+export function bradley(): Model {
+  const { body, turret, hull, trim, dark, steel } = start("sand");
+  tracks(body, 1.3, 6.2, dark, trim, 6);
+  // Tall and boxy, with a steep glacis, side armour plates and a missile box on the turret.
+  body.add(slab([[-3.1, 0.55], [2.6, 0.55], [3.2, 0.95], [1.9, 1.75], [-3.1, 1.85]], 2.5, hull), block([1.7, 1.0, 0.1], [0, 1.15, -3.13], trim));
+  for (const s of [-1, 1]) body.add(block([0.08, 0.95, 5.4], [s * 1.62, 1.15, -0.1], hull), block([0.5, 0.08, 5.8], [s * 1.38, 1.62, -0.1], hull));
+  turret.add(slab([[-0.95, 0], [0.95, 0], [0.8, 0.62], [-0.9, 0.66]], 1.8, hull), tube(0.045, 2.1, steel, 0.35, 0.85, 0.035), block([0.35, 0.5, 1.15], [1.08, 0.38, 0], trim), moved(drum(0.32, 0.3, 0.16, 1, 0.64, -0.25, trim), 0.4), block([0.35, 0.28, 0.35], [-0.45, 0.78, 0.35], trim));
+  return finish(body, turret, 1.8, 0.1);
 }

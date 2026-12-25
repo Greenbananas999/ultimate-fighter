@@ -1,0 +1,510 @@
+{
+  "id": "iraqi-infantry-1991",
+  "name": "Iraqi Infantry Company",
+  "nation": "Iraq",
+  "branch": "Infantry",
+  "war": "Gulf War",
+  "era": "Iraq and Kuwait, February 1991",
+  "grounds": [
+    "desert",
+    "town"
+  ],
+  "blurb": "Conscripts in trenches behind wire and mines, after five weeks of bombing with little food. Many are waiting for someone to surrender to.",
+  "captain": {
+    "name": "Lt. Hassan Jabbar",
+    "leadership": 42,
+    "tactics": 38,
+    "character": "A schoolteacher called up for the third time. Wants to bring his men home.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "Stay in the bunker.",
+      "Half the company left last night.",
+      "Has anyone seen the ration truck?",
+      "Keep something white ready.",
+      "The mines will stop them. Perhaps.",
+      "No one looks up any more.",
+      "I teach geography.",
+      "Shoot high, if you must shoot."
+    ]
+  },
+  "stats": {
+    "training": 28,
+    "nerve": 26,
+    "fieldcraft": 30
+  },
+  "guns": {
+    "akm": {
+      "name": "AKM rifle",
+      "kind": "rifle",
+      "range": 350,
+      "perMinute": 11,
+      "burst": 2,
+      "accuracy": 40,
+      "pinning": 27,
+      "ammo": 450
+    },
+    "rpk": {
+      "name": "RPK machine gun",
+      "kind": "auto",
+      "range": 600,
+      "perMinute": 11,
+      "burst": 5,
+      "accuracy": 47,
+      "pinning": 58,
+      "ammo": 900
+    },
+    "pkm": {
+      "name": "PKM machine gun",
+      "kind": "mg",
+      "range": 1000,
+      "perMinute": 12,
+      "burst": 7,
+      "accuracy": 53,
+      "pinning": 88,
+      "ammo": 1500
+    },
+    "svd": {
+      "name": "SVD Dragunov rifle",
+      "kind": "scoped",
+      "range": 800,
+      "perMinute": 5,
+      "burst": 1,
+      "accuracy": 80,
+      "pinning": 44,
+      "ammo": 90
+    },
+    "pm": {
+      "name": "Makarov pistol",
+      "kind": "pistol",
+      "range": 40,
+      "perMinute": 8,
+      "burst": 1,
+      "accuracy": 20,
+      "pinning": 6,
+      "ammo": 16
+    },
+    "tank-mg": {
+      "name": "Vehicle machine gun",
+      "kind": "mg",
+      "range": 900,
+      "perMinute": 11,
+      "burst": 6,
+      "accuracy": 48,
+      "pinning": 82,
+      "ammo": 2500
+    }
+  },
+  "mortars": {
+    "podnos": {
+      "name": "82 mm Podnos mortar",
+      "range": 4000,
+      "minRange": 90,
+      "perMinute": 6,
+      "rounds": 50,
+      "smoke": 4,
+      "blast": 13
+    }
+  },
+  "rockets": {
+    "rpg7": {
+      "name": "RPG-7",
+      "range": 300,
+      "penetration": 280,
+      "reload": 9,
+      "blast": 4.5
+    }
+  },
+  "launchers": {
+    "ags17": {
+      "name": "AGS-17 grenade launcher",
+      "range": 1000,
+      "perMinute": 9,
+      "rounds": 87,
+      "blast": 5
+    }
+  },
+  "vehicles": {
+    "t55": {
+      "name": "T-55",
+      "model": "t55",
+      "turret": true,
+      "armour": {
+        "front": 200,
+        "side": 80
+      },
+      "speed": 6,
+      "breach": 20,
+      "cannon": {
+        "name": "100 mm gun",
+        "penetration": 190,
+        "perMinute": 4,
+        "shells": 24,
+        "piercing": 12,
+        "blast": 12
+      }
+    }
+  },
+  "squads": {
+    "rifle": [
+      {
+        "role": "Squad leader",
+        "gun": "akm",
+        "team": 1,
+        "leader": true,
+        "grenades": 3
+      },
+      {
+        "role": "Machine gunner",
+        "gun": "rpk",
+        "team": 0
+      },
+      {
+        "role": "RPG gunner",
+        "gun": "akm",
+        "team": 0
+      },
+      {
+        "role": "Rifleman",
+        "gun": "akm",
+        "team": 0
+      },
+      {
+        "role": "Grenadier",
+        "gun": "akm",
+        "team": 1
+      },
+      {
+        "role": "Rifleman",
+        "gun": "akm",
+        "count": 2,
+        "team": 1,
+        "grenades": 3
+      }
+    ],
+    "platoon-hq": [
+      {
+        "role": "Platoon leader",
+        "gun": "akm",
+        "team": 1,
+        "leader": true
+      },
+      {
+        "role": "Deputy",
+        "gun": "akm",
+        "team": 0
+      },
+      {
+        "role": "Marksman",
+        "gun": "svd",
+        "team": 0
+      },
+      {
+        "role": "Medic",
+        "gun": "akm",
+        "team": 1,
+        "grenades": 0
+      }
+    ],
+    "machine-gun": [
+      {
+        "role": "Machine gunner",
+        "gun": "pkm",
+        "team": 0,
+        "leader": true
+      },
+      {
+        "role": "Assistant gunner",
+        "gun": "akm",
+        "count": 2,
+        "team": 0
+      }
+    ],
+    "grenade-launcher": [
+      {
+        "role": "Launcher leader",
+        "gun": "akm",
+        "team": 0,
+        "leader": true
+      },
+      {
+        "role": "AGS-17 gunner",
+        "gun": "pm",
+        "team": 0,
+        "launcher": "ags17"
+      },
+      {
+        "role": "Ammunition bearer",
+        "gun": "akm",
+        "team": 0
+      }
+    ],
+    "company-hq": [
+      {
+        "role": "Company commander",
+        "gun": "akm",
+        "team": 1,
+        "leader": true
+      },
+      {
+        "role": "Political officer",
+        "gun": "akm",
+        "team": 0
+      },
+      {
+        "role": "Artillery observer",
+        "gun": "akm",
+        "team": 0
+      },
+      {
+        "role": "Radio operator",
+        "gun": "akm",
+        "count": 2,
+        "team": 1
+      }
+    ],
+    "mortar": [
+      {
+        "role": "Mortar leader",
+        "gun": "akm",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Gunner",
+        "gun": "akm",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Ammunition bearer",
+        "gun": "akm",
+        "count": 2,
+        "team": 1,
+        "grenades": 0
+      }
+    ],
+    "tank-crew": [
+      {
+        "role": "Tank commander",
+        "gun": "pm",
+        "team": 0,
+        "leader": true,
+        "grenades": 0
+      },
+      {
+        "role": "Gunner",
+        "gun": "tank-mg",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Driver",
+        "gun": "pm",
+        "team": 0,
+        "grenades": 0
+      }
+    ]
+  },
+  "units": [
+    {
+      "name": "1st Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": {
+        "type": "rpg7",
+        "men": 1,
+        "each": 3
+      }
+    },
+    {
+      "name": "2nd Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": {
+        "type": "rpg7",
+        "men": 1,
+        "each": 3
+      }
+    },
+    {
+      "name": "3rd Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": {
+        "type": "rpg7",
+        "men": 1,
+        "each": 3
+      }
+    },
+    {
+      "name": "1st Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": {
+        "type": "rpg7",
+        "men": 1,
+        "each": 3
+      }
+    },
+    {
+      "name": "2nd Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": {
+        "type": "rpg7",
+        "men": 1,
+        "each": 3
+      }
+    },
+    {
+      "name": "3rd Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": {
+        "type": "rpg7",
+        "men": 1,
+        "each": 3
+      }
+    },
+    {
+      "name": "1st Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": {
+        "type": "rpg7",
+        "men": 1,
+        "each": 3
+      }
+    },
+    {
+      "name": "2nd Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": {
+        "type": "rpg7",
+        "men": 1,
+        "each": 3
+      }
+    },
+    {
+      "name": "3rd Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": {
+        "type": "rpg7",
+        "men": 1,
+        "each": 3
+      }
+    },
+    {
+      "name": "1st PKM Team",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "machine-gun"
+    },
+    {
+      "name": "2nd PKM Team",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "machine-gun"
+    },
+    {
+      "name": "3rd PKM Team",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "machine-gun"
+    },
+    {
+      "name": "1st AGS-17 Team",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "grenade-launcher"
+    },
+    {
+      "name": "1st Platoon HQ",
+      "kind": "hq",
+      "platoon": 1,
+      "squad": "platoon-hq"
+    },
+    {
+      "name": "2nd Platoon HQ",
+      "kind": "hq",
+      "platoon": 2,
+      "squad": "platoon-hq"
+    },
+    {
+      "name": "3rd Platoon HQ",
+      "kind": "hq",
+      "platoon": 3,
+      "squad": "platoon-hq"
+    },
+    {
+      "name": "Company HQ",
+      "kind": "hq",
+      "platoon": 0,
+      "squad": "company-hq"
+    },
+    {
+      "name": "1st 82 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar",
+      "weapon": "podnos"
+    },
+    {
+      "name": "2nd 82 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar",
+      "weapon": "podnos"
+    },
+    {
+      "name": "1st T-55",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "t55"
+    }
+  ],
+  "artillery": {
+    "name": "122 mm howitzers",
+    "guns": 6,
+    "salvos": 4,
+    "delay": 240,
+    "every": 20,
+    "blast": 23
+  },
+  "protection": {
+    "stops": 0,
+    "killed": 0.3
+  },
+  "look": {
+    "cloth": "#7a7350",
+    "trousers": "#6d6a48",
+    "helmet": "#6f6a48",
+    "gear": "#5d5a3e",
+    "hat": "round",
+    "stock": "#6b3e22"
+  },
+  "confidence": "low",
+  "sources": [
+    "https://mcoecbamcoepwprd01.blob.core.usgovcloudapi.net/library/ABOLC_BA_2018/Research_Modules_B/73_Easting/Tawakalna_Division_Article.pdf",
+    "https://en.wikipedia.org/wiki/Battle_of_73_Easting",
+    "https://irp.fas.org/world/iraq/rg/"
+  ],
+  "notes": "The infantry divisions in the 'Saddam Line' were far under strength by the ground war, from desertion and bombing. They keep their trenches and one belt of wire in any fight, as they dug in wherever they stopped. Very low nerve, because tens of thousands surrendered within a day. Scores are judgement. Lieutenant Jabbar is invented.",
+  "trenches": {
+    "wire": 1,
+    "support": true
+  }
+}

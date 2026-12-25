@@ -110,6 +110,8 @@ export const WarriorSchema = z.object({
   }),
   weapons: z.array(WeaponSchema).min(1),
   xFactors: z.array(XFactorSchema).default([]),
+  /** Spies, scouts and raiders in light clothes: between pieces of cover they creep low, and are harder to hit while they do. Left out = he runs. */
+  sneaks: z.boolean().optional(),
   confidence,
   sources: z.array(z.string()).min(1, "list at least one source"),
   addedBy: z.string().default("claude"),
@@ -255,5 +257,5 @@ export type General = z.infer<typeof GeneralSchema>;
 export type Habits = z.infer<typeof HabitsSchema>;
 export type ArmyFile = z.infer<typeof ArmyFileSchema>;
 /** An army with its general in place: what the sim and the screens work with. */
-export type Army = Omit<ArmyFile, "general"> & { general: General };
+export type Army = Omit<ArmyFile, "general"> & { general: General; /** Historical battles only: what each regiment is modelled on, "army/Regiment" or a troop type. Used to find its flag and dress. */ kin?: string[] };
 export type Style = z.infer<typeof StyleSchema>;

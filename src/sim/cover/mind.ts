@@ -5,7 +5,7 @@
 import * as B from "../balance";
 import { DUEL_COVER as C } from "../balance";
 import type { Rng } from "../rng";
-import { behind, flank, gap, roundTheSide, type Piece } from "./ground";
+import { behind, gap, inTheWay, roundTheSide, type Piece, type Spot } from "./ground";
 import { armed, empty, pick, ready, type Man, type Task } from "./man";
 
 /** What he believes: can the enemy shoot at him right now? */
@@ -13,30 +13,65 @@ export const fearsShot = (me: Man, foe: Man, t: number) => armed(foe) && t >= me
 
 const seconds = (me: Man, metres: number) => metres / (B.moveSpeed(me.w.stats.speed) * C.DASH * (me.wounds.legs ? C.LEG_WOUND : 1));
 
-/** The best piece to run to. `press` = he wants to get closer or round the side, not just out of the way. */
-function choose(me: Man, pieces: Piece[], press: boolean, rng: Rng): Piece | null {
-  const now = gap(me, me.known), gun = ready(me, 0) ?? empty(me);
-  let best: Piece | null = null, cost = Infinity;
+/** How near he passes to `to` if he runs straight from one spot to another. */
+function passes(from: Spot, to: Spot, by: Spot): number {
+  const dx = to.x - from.x, dz = to.z - from.z, u = Math.max(0, Math.min(1, ((by.x - from.x) * dx + (by.z - from.z) * dz) / Math.max(0.01, dx * dx + dz * dz)));
+  return Math.hypot(from.x + dx * u - by.x, from.z + dz * u - by.z);
+}
+
+/** How far round the enemy he would have gone, seen from the enemy (radians). */
+function swing(from: Spot, to: Spot, foe: Spot): number {
+  const a = Math.atan2(from.z - foe.z, from.x - foe.x) - Math.atan2(to.z - foe.z, to.x - foe.x);
+  return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+}
+
+/**
+ * The best piece of cover to run to, or null if none is worth it.
+ *  "hide"    = he is caught in the open: the nearest one that keeps him out of the way of the enemy.
+ *  "advance" = he is safe where he is, so it has to be clearly better: closer, or with a view round the side of the enemy's cover.
+ * Never the enemy's own cover, never past him, and he doesn't go back to where he has been.
+ */
+export function choose(me: Man, pieces: Piece[], why: "hide" | "advance", rng: Rng): Piece | null {
   if (!me.usesCover) return null;
+  const foe = me.known, now = gap(me, foe), gun = me.arms.filter((a) => a.loaded > 0 || a.reloads > 0).sort((a, b) => b.reach - a.reach)[0];
+  // A pistol wants to be close, a rifle is happy anywhere, and a sword has to get there.
+  const nearEnough = gun ? Math.max(C.SURE_SHOT, Math.min(18, gun.reach * 0.5)) : 0;
+  let best: Piece | null = null, most = why === "hide" ? -Infinity : C.WORTH_MOVING;
   for (const p of pieces) {
-    if (p === me.behind) continue;
-    const to = behind(p, me.known), run = gap(me, to), d = gap(to, me.known);
-    if (run > C.LONGEST_DASH || d < 3) continue;
-    if (press && d > now + 2 && roundTheSide(to, me, me.known) < 0.4) continue;
-    let c = run * (press ? 0.6 : 1) + rng() * 2;
-    if (gun && d > gun.reach * 0.6) c += (d - gun.reach * 0.6) * 1.5; // too far for his gun to be much use
-    if (!press && d < 8) c += 8 - d;
-    if (press) c -= roundTheSide(to, me, me.known) * 7 + (now - d) * (gun ? 0.35 : 1.4);
-    if (c < cost) [best, cost] = [p, c];
+    if (p === me.behind || p === me.hisCover || gap(p, foe) < C.TOO_NEAR) continue;
+    const to = behind(p, foe), run = gap(me, to), d = gap(to, foe), round = swing(me, to, foe);
+    if (run > C.LONGEST_DASH || round > C.TOO_FAR_ROUND || passes(me, to, foe) < Math.min(now, C.TOO_NEAR) - 0.1) continue;
+    const been = me.left.includes(p);
+    if (why === "hide") {
+      const worth = -run - Math.max(0, 8 - d) - (been ? 3 : 0) + rng();
+      if (worth > most) [best, most] = [p, worth];
+      continue;
+    }
+    if (been) continue;
+    const closer = Math.max(0, now - nearEnough) - Math.max(0, d - nearEnough), side = gun ? Math.min(1, roundTheSide(to, me, foe) * 1.6) * C.SIDE_VIEW : 0;
+    const worth = closer + side - Math.max(0, d - now) - run * C.RUN_COST + rng() * 1.5;
+    if (worth > most) [best, most] = [p, worth];
+  }
+  return best;
+}
+
+/** The nearest spot from which the enemy's cover no longer hides him, if he can be there within so many seconds. */
+function openSide(me: Man, pieces: Piece[], within: number): Spot | null {
+  const foe = me.known, a = Math.atan2(me.z - foe.z, me.x - foe.x);
+  let best: Spot | null = null, least = Math.min(C.LONGEST_DASH, within * (1 / seconds(me, 1)));
+  for (const turn of [0.5, 0.75, 1, 1.25, 1.5]) for (const side of [1, -1]) for (const far of [C.SURE_SHOT, C.SURE_SHOT + 3]) {
+    const to = { x: foe.x + Math.cos(a + turn * side) * far, z: foe.z + Math.sin(a + turn * side) * far }, run = gap(me, to);
+    if (run >= least || pieces.some((p) => gap(p, to) < p.r + 0.5 || inTheWay(p, to, foe))) continue;
+    [best, least] = [to, run];
   }
   return best;
 }
 
 export function think(me: Man, foe: Man, pieces: Piece[], t: number, rng: Rng): Task {
   const d = gap(me, me.known), gun = ready(me, d), dry = empty(me), afraid = fearsShot(me, foe, t);
-  const safe = me.behind !== null, waited = t - me.since;
-  const dash = (press: boolean): Task | null => {
-    const to = choose(me, pieces, press, rng);
+  const safe = me.behind !== null, waited = t - me.since, settled = t - me.arrived > pick(C.SETTLE, me);
+  const dash = (why: "hide" | "advance"): Task | null => {
+    const to = choose(me, pieces, why, rng);
     return to && { do: "dash", to };
   };
 
@@ -52,48 +87,54 @@ export function think(me: Man, foe: Man, pieces: Piece[], t: number, rng: Rng): 
     if (!armed(foe)) return { ...watch, until: t + 3 };
     if (!safe) {
       if (t < 0.5 && me.sees && rng() < C.SHOOT_FIRST * (0.5 + me.bold)) return { do: "shoot", shots: 1, until: t + 4 };
-      return dash(false) ?? watch;
+      return dash("hide") ?? watch;
     }
-    // He has counted the enemy's shots. Now is the time to get round him or run up close.
-    if (!afraid && me.emptyUntil - t > 2) {
-      const left = me.emptyUntil - t;
+    // The enemy is running about in the open: that is the moment to shoot, not to move.
+    if (me.sees && foe.pose === "run") return watch;
+    // He has counted the enemy's shots. Now and then he asks himself: go and catch him with an empty gun, or stay put?
+    const left = me.emptyUntil - t;
+    if (!afraid && left > 2 && t >= me.askAgain && settled) {
+      me.askAgain = t + C.ASK_AGAIN;
       if (rng() < C.PRESS + me.bold * (1 - C.PRESS)) {
-        if (me.bold > 0.85 && t > C.RESTLESS[1]) return { do: "charge" };
-        const to = flank(me, me.known, C.SURE_SHOT, pieces);
-        return seconds(me, gap(me, to)) + 1 < left ? { do: "rush", to, tries: 3 } : dash(true) ?? watch;
+        const to = openSide(me, pieces, left - 1);
+        const go: Task | null = to ? { do: "rush", to } : dash("advance") ?? (seconds(me, d - C.SURE_SHOT) + 1 < left ? { do: "charge" } : null);
+        if (go) return go;
       }
     }
-    if (waited > pick(C.FED_UP, me)) {
+    // Nobody is getting anywhere: try a better place if there is one, and in the end go straight at him.
+    if (settled && waited > pick(C.FED_UP, me)) {
       me.since = t;
-      if (rng() < 0.75) return (t > C.RESTLESS[1] ? null : dash(true)) ?? { do: "charge" };
+      if (t > C.RESTLESS[1] || (t > C.RESTLESS[0] && rng() < me.bold * 0.4)) return { do: "charge", allIn: true };
+      const to = dash("advance");
+      if (to) return to;
     }
     return me.pose === "up" ? { do: "hide", until: t + pick(C.STAY_DOWN, me) * (0.6 + rng() * 0.8) } : watch;
   }
   // Loaded, but too far away to hit anything.
-  if (me.arms.some((a) => a.loaded > 0)) return dash(true) ?? { do: "charge" };
+  if (me.arms.some((a) => a.loaded > 0)) return settled || !safe ? dash("advance") ?? { do: "charge", allIn: true } : { do: "hide", until: t + 0.5 };
 
   // ── Everything is empty: load, or go in with cold steel?
   if (dry) {
     const need = dry.spec!.reload, coming = !armed(foe) && t - me.known.t < 2;
-    if (coming && seconds(foe, d) < need) return { do: "charge" };
+    if (coming && seconds(foe, d) < need) return { do: "charge", allIn: true };
     if (!me.decided) {
       me.decided = true;
       // If both are empty and he can get there first, the bold ones charge.
-      if (!afraid && armed(foe) && seconds(me, d) < Math.min(need, me.emptyUntil - t) && rng() < B.GUN_CHARGE_CHANCE * (0.4 + me.bold * 1.4)) return { do: "charge" };
+      if (!afraid && armed(foe) && seconds(me, d) < Math.min(need, me.emptyUntil - t) && rng() < B.GUN_CHARGE_CHANCE * (0.4 + me.bold * 1.4)) return { do: "charge", allIn: true };
     }
     if (!safe && afraid) {
-      const to = dash(false);
+      const to = dash("hide");
       if (to) return to;
     }
     return { do: "load", arm: dry, left: need * (me.wounds.arms ? 1.35 : 1) };
   }
 
-  // ── Cold steel only. Creep up from cover to cover, and charge when it is close or the gun is empty.
-  if (!armed(foe) || d < C.CHARGE_FROM) return { do: "charge" };
-  if (!afraid && seconds(me, d) < me.emptyUntil - t + 1.5) return { do: "charge" };
+  // ── Cold steel only. Work closer from cover to cover, always forwards, and charge when it is close or the gun is empty.
+  if (!armed(foe) || d < C.CHARGE_FROM) return { do: "charge", allIn: true };
+  if (!afraid && seconds(me, d) < me.emptyUntil - t + 1.5) return { do: "charge", allIn: true };
   const bored = waited > pick(C.FED_UP, me) * 0.5;
   // Not while he is looking down the barrel, unless he has run out of patience.
-  if (safe && !bored && !(rng() < 0.12 + me.bold * 0.2)) return { do: "hide", until: t + 0.5 };
+  if (safe && (!settled || (!bored && !(rng() < 0.12 + me.bold * 0.2)))) return { do: "hide", until: t + 0.5 };
   me.since = t;
-  return dash(true) ?? { do: "charge" };
+  return dash("advance") ?? (safe && !bored ? { do: "hide", until: t + 1 } : { do: "charge", allIn: true });
 }

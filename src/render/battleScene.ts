@@ -4,7 +4,7 @@
  * falling, scattering) is acting: it is driven by the regiment's recorded state and nothing else.
  */
 import * as THREE from "three";
-import type { Firearm } from "../data/schemas";
+import type { Army, Firearm } from "../data/schemas";
 import { ABOUT_FACE_ANGLE, BATTLE_TICK, frontPieces, LINE_RANKS, LULL_GAP, MEN_PER_CAPSULE, PIECE_STAGGER, VOLLEY_SECONDS } from "../sim/balance";
 import { SNAP_FIELDS, STATE_CODES, type BattleResult, type RegState } from "../sim/battle";
 import { formationFor, type Formation } from "../sim/formation";
@@ -14,7 +14,10 @@ import { CameraRig } from "./battleCamera";
 import { Arrows, Particles } from "./battleFx";
 import { Markers } from "./battleMarkers";
 import { findMoments, momentAt, slowMotion, type Moment } from "./battleMoments";
-import { corpseGeometry, kindOf, soldierGeometry, SOLDIER_KINDS, type SoldierKind } from "./battleSoldiers";
+import { corpseGeometry, kindOf } from "./battleSoldiers";
+import { looksOf } from "./units";
+import { FlagLayer } from "./units/flagLayer";
+import { strideMaterial, unitGeometry, type Pose } from "./units/soldier";
 import { Wounded } from "./battleWounded";
 import { buildCamps, buildWalls, Riders } from "./battleProps";
 import { WeatherLook } from "./battleWeather";
@@ -22,7 +25,6 @@ import { buildPlaces } from "./battlePlaces";
 import { aimSun, buildGround, buildLights, buildRivers, buildTrees, buildSky, HORIZON, seeded } from "./battleWorld";
 
 export const SIDE_COLORS = ["#3d7bff", "#e0412f"];
-const TYPE_SHADE: Record<string, number> = { infantry: 0, spear: -0.1, line: 0, cavalry: 0.1, archer: 0.2, skirmisher: 0.16, elephant: -0.16, artillery: -0.2 };
 
 // ── Feel knobs (looks only; none of these touch the result) ──
 /** How quickly a soldier closes on his place in the ranks. Higher = stiffer, more drilled. */
@@ -49,6 +51,10 @@ const DEAD_PER_BODY = 5;
 const BOLD = 0.3;
 /** A man presses his attack for about this many seconds, then someone else does. */
 const BOLD_SECONDS = 5;
+/** Flags keep about this share of the view's height, but are never smaller or bigger than these many metres. */
+const FLAG_SHARE = 0.085, FLAG_METRES = [7, 62];
+/** Beyond this many metres men are drawn with fewer shapes; there they are only a few dots tall. */
+const SIMPLE_FROM = 220;
 /** During a breather each regiment throws this many javelins or stones a second per 100 men of front. */
 const TAUNT_RATE = 1.2;
 /** Repeatable "random" number from 0 to 1 for one man at one moment. */
@@ -67,8 +73,11 @@ interface RegView {
   shotsOut: number;
   dead: THREE.InstancedMesh;
   first: number;
-  banner: THREE.Group;
-  base: THREE.Color;
+  general: boolean;
+  /** The army's color, for the marking on the ground. */
+  team: THREE.Color;
+  /** How light or dark each man is, so that a regiment isn't made of copies. */
+  shade: Float32Array;
   deadColor: THREE.Color;
   // Where each soldier actually is right now (they chase their slot in the formation).
   px: Float32Array;
@@ -186,7 +195,9 @@ export class BattleScene {
   private scene = new THREE.Scene();
   private camera: THREE.PerspectiveCamera;
   private sun: THREE.DirectionalLight;
-  private live = {} as Record<SoldierKind, THREE.InstancedMesh>;
+  /** One mesh for every different kind of man: legionaries, redcoats, elephants and so on. */
+  private live: THREE.InstancedMesh[] = [];
+  private flags: FlagLayer;
   private footDead: THREE.InstancedMesh;
   private horseDead: THREE.InstancedMesh;
   private particles = new Particles();
@@ -207,12 +218,13 @@ export class BattleScene {
   private lastTime = 0;
   private lastReal = performance.now();
   private focus = -1;
+  private detail: { mesh: THREE.InstancedMesh; near: THREE.BufferGeometry; far: THREE.BufferGeometry; who: number[] }[] = [];
   private highlight = -1;
   private slowFrames = 0;
   private reach = 150;
   private resizeObs: ResizeObserver;
 
-  constructor(private container: HTMLElement, private result: BattleResult, field: Field) {
+  constructor(private container: HTMLElement, private result: BattleResult, field: Field, armies: [Army, Army]) {
     setGround(field); // before anything asks how high the ground is
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -231,58 +243,62 @@ export class BattleScene {
     this.scene.add(this.riders.mesh);
     this.moments = findMoments(result);
 
-    // One instanced mesh per troop kind, big enough for every regiment of that kind.
+    // One instanced mesh per kind of dress, shared by every regiment that wears it.
     const forms = result.regiments.map((r) => formationFor({ type: r.type, count: r.start }));
-    const counts: Record<SoldierKind, number> = { sword: 0, spear: 0, bow: 0, horse: 0, musket: 0, aim: 0, cannon: 0 };
-    result.regiments.forEach((r, i) => (counts[kindOf(r)] += forms[i].capsules));
-    counts.aim = counts.musket; // every musket man has a levelled twin; only one of the two is shown
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    for (const kind of SOLDIER_KINDS) {
-      const m = new THREE.InstancedMesh(soldierGeometry(kind), mat, Math.max(1, counts[kind]));
-      m.castShadow = true;
-      m.count = counts[kind]; // an army may have none of a kind
-      this.live[kind] = m;
-    }
-    const deadMat = new THREE.MeshLambertMaterial();
-    this.footDead = new THREE.InstancedMesh(corpseGeometry(false), deadMat, Math.max(1, counts.sword + counts.spear + counts.bow + counts.musket + counts.cannon));
-    this.horseDead = new THREE.InstancedMesh(corpseGeometry(true), deadMat, Math.max(1, counts.horse));
-    for (const m of [...Object.values(this.live), this.footDead, this.horseDead]) {
+    const looks = armies.flatMap(looksOf), kinds = result.regiments.map(kindOf), mat = strideMaterial();
+    const piles = new Map<string, { size: number; mesh: THREE.InstancedMesh; aim: THREE.InstancedMesh | null; used: number }>();
+    const keys = result.regiments.map((_, i) => `${kinds[i]}${JSON.stringify(looks[i].dress)}`);
+    keys.forEach((key, i) => {
+      const size = keys.reduce((n, k, j) => (k === key ? n + forms[j].capsules : n), 0);
+      if (piles.has(key)) return;
+      const make = (pose: Pose) => {
+        const near = unitGeometry(looks[i].dress, pose), far = unitGeometry(looks[i].dress, pose, true), m = new THREE.InstancedMesh(near, mat, size);
+        const gait = new THREE.InstancedBufferAttribute(new Float32Array(size), 1).setUsage(THREE.DynamicDrawUsage);
+        near.setAttribute("gait", gait);
+        far.setAttribute("gait", gait);
+        this.detail.push({ mesh: m, near, far, who: keys.flatMap((k, j) => (k === key ? [j] : [])) });
+        m.castShadow = true;
+        this.live.push(m);
+        return m;
+      };
+      // Every musket man has a levelled twin; only one of the two is shown.
+      piles.set(key, { size, mesh: make(kinds[i] === "cannon" ? "cannon" : "stand"), aim: kinds[i] === "musket" ? make("aim") : null, used: 0 });
+    });
+    const deadMat = new THREE.MeshLambertMaterial(), ridden = (i: number) => kinds[i] === "horse", total = (on: boolean) => forms.reduce((n, f, i) => (ridden(i) === on ? n + f.capsules : n), 0);
+    this.footDead = new THREE.InstancedMesh(corpseGeometry(false), deadMat, Math.max(1, total(false)));
+    this.horseDead = new THREE.InstancedMesh(corpseGeometry(true), deadMat, Math.max(1, total(true)));
+    for (const m of [...this.live, this.footDead, this.horseDead]) {
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       m.frustumCulled = false;
       this.scene.add(m);
     }
 
-    const used: Record<SoldierKind, number> = { sword: 0, spear: 0, bow: 0, horse: 0, musket: 0, aim: 0, cannon: 0 };
     result.regiments.forEach((r, idx) => {
-      const form = forms[idx];
-      const kind = kindOf(r);
-      const mounted = kind === "horse";
-      const first = used[kind];
-      used[kind] += form.capsules;
-      const base = new THREE.Color(SIDE_COLORS[r.side]).offsetHSL(0, 0, TYPE_SHADE[r.type] ?? 0);
+      const form = forms[idx], pile = piles.get(keys[idx])!, mounted = ridden(idx), first = pile.used, dress = looks[idx].dress;
+      pile.used += form.capsules;
       const rand = seeded(idx * 7919 + 17);
-      const phase = new Float32Array(form.capsules);
+      const phase = new Float32Array(form.capsules), shade = new Float32Array(form.capsules);
       const scatter = new Float32Array(form.capsules * 2);
       for (let k = 0; k < form.capsules; k++) {
         phase[k] = rand() * Math.PI * 2;
         scatter[k * 2] = rand() * 2 - 1;
         scatter[k * 2 + 1] = rand();
+        shade[k] = 0.82 + 0.3 * chance(phase[k], 3);
       }
-      const banner = this.makeBanner(r.side, r.isGeneral);
-      this.scene.add(banner);
       this.views.push({
-        form, mounted, scale: r.type === "elephant" ? 2.2 : 1, mesh: this.live[kind], aimMesh: kind === "musket" ? this.live.aim : null, weapon: r.weapon, firedAt: -99, shotsOut: 0, dead: mounted ? this.horseDead : this.footDead, first, banner,
-        base, deadColor: base.clone().multiplyScalar(0.4),
+        form, mounted, scale: r.type === "elephant" ? 1.35 : 1, mesh: pile.mesh, aimMesh: pile.aim, weapon: r.weapon, firedAt: -99, shotsOut: 0, dead: mounted ? this.horseDead : this.footDead, first, general: r.isGeneral,
+        team: new THREE.Color(SIDE_COLORS[r.side]), shade, deadColor: new THREE.Color(mounted ? (dress.horse ?? dress.cloth) : dress.cloth).multiplyScalar(0.6),
         px: new Float32Array(form.capsules), pz: new Float32Array(form.capsules), heading: new Float32Array(form.capsules), phase, scatter,
         snap: true, flipped: false, lastFacing: 0, prev: "idle", routStart: -1, engageStart: -1, charged: false, corpses: 0, walked: 0, throwDebt: 0, lastVolley: -1, dustDebt: 0, glintDebt: 0,
       });
     });
+    this.flags = new FlagLayer(result.regiments.map((r, i) => ({ flag: looks[i].flag, team: SIDE_COLORS[r.side], general: r.isGeneral })));
     this.footDead.count = 0;
     this.horseDead.count = 0;
     this.paintAll();
 
     this.markers = new Markers(result.regiments.length);
-    this.scene.add(this.wounded.mesh, this.markers.mesh, this.arrows.lines, this.particles.points);
+    this.scene.add(this.wounded.mesh, this.markers.mesh, this.arrows.lines, this.particles.points, this.flags.mesh);
 
     // Opening view: both armies in frame, from behind the first army's left shoulder.
     let reach = this.reach;
@@ -298,26 +314,14 @@ export class BattleScene {
     this.resize();
   }
 
-  private makeBanner(side: 0 | 1, general: boolean) {
-    const banner = new THREE.Group();
-    const h = general ? 16 : 11;
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, h, 5).translate(0, h / 2, 0), new THREE.MeshLambertMaterial({ color: "#3b2a1a" }));
-    const flag = new THREE.Mesh(
-      new THREE.PlaneGeometry(general ? 6 : 4, general ? 3.5 : 2.5).translate(general ? 3 : 2, h - (general ? 1.75 : 1.25), 0),
-      new THREE.MeshLambertMaterial({ color: general ? "#ffcc33" : SIDE_COLORS[side], side: THREE.DoubleSide }),
-    );
-    pole.castShadow = flag.castShadow = true;
-    banner.add(pole, flag);
-    return banner;
-  }
-
-  /** Give every soldier his regiment's colour (fleeing regiments are repainted paler later). */
+  /** Men who have broken go pale; otherwise everyone wears his own colors, some a little more faded than others. */
   private paintAll() {
-    for (const v of this.views) this.paint(v, v.base);
+    for (const v of this.views) this.paint(v);
   }
-  private paint(v: RegView, color: THREE.Color) {
+  private paint(v: RegView, light = 1) {
+    const c = new THREE.Color();
     for (const mesh of v.aimMesh ? [v.mesh, v.aimMesh] : [v.mesh]) {
-      for (let k = 0; k < v.form.capsules; k++) mesh.setColorAt(v.first + k, color);
+      for (let k = 0; k < v.form.capsules; k++) mesh.setColorAt(v.first + k, c.setScalar(v.shade[k] * light));
       mesh.instanceColor!.needsUpdate = true;
     }
   }
@@ -397,13 +401,24 @@ export class BattleScene {
     this.wounded.update(time);
     this.riders.update(time);
     this.particles.update(dt);
-    for (const m of Object.values(this.live)) m.instanceMatrix.needsUpdate = true;
+    for (const m of this.live) m.instanceMatrix.needsUpdate = m.geometry.attributes.gait.needsUpdate = true;
 
     this.directCamera(states, time, realDt, actW > 0 ? { x: actX / actW, z: actZ / actW } : null);
+    this.chooseDetail(states);
     this.weather.update(time, this.camera.position);
     aimSun(this.sun, this.rig.controls.target, this.rig.distance);
     this.watchFrameRate(realDt);
+    this.flags.update(time, this.camera);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Regiments far from the camera are drawn with simpler men, so that big battles stay smooth. */
+  private chooseDetail(states: FrameState[]) {
+    const eye = this.camera.position;
+    for (const { mesh, near, far, who } of this.detail) {
+      const away = Math.min(...who.map((i) => Math.hypot(states[i].x - eye.x, eye.y - groundHeight(states[i].x, states[i].z), states[i].z - eye.z) - this.views[i].form.width / 2));
+      mesh.geometry = away > SIMPLE_FROM ? far : near;
+    }
   }
 
   private drawRegiment(i: number, startMen: number, v: RegView, s: FrameState, states: FrameState[], time: number, dt: number) {
@@ -434,12 +449,12 @@ export class BattleScene {
       }
       if (s.state === "routing" && v.routStart < 0) {
         v.routStart = time;
-        this.paint(v, v.base.clone().lerp(this.white, 0.5)); // men who have broken go pale
+        this.paint(v, 1.5); // men who have broken go pale
       }
       if (s.state !== "routing" && s.state !== "fled" && s.state !== "destroyed" && v.routStart >= 0) {
         // Rallied: colour comes back and the crowd finds its places again.
         v.routStart = -1;
-        this.paint(v, v.base);
+        this.paint(v);
       }
       v.prev = s.state;
     }
@@ -597,6 +612,10 @@ export class BattleScene {
         y = 0;
         tilt = 0;
       }
+      // Legs: a full stride on the march, a shuffle in the press.
+      const step = moving ? Math.sin(time * stride + ph) * (running ? 1.15 : 0.8) : engaged && !resting ? Math.sin(time * 3 + ph) * 0.3 : 0;
+      const gait = (levelled ? v.aimMesh! : v.mesh).geometry.attributes.gait as THREE.InstancedBufferAttribute;
+      gait.array[inst] = step;
       tmp.position.set(x, groundHeight(x, z) + y, z);
       tmp.rotation.set(tilt, yaw, 0, "YXZ");
       tmp.scale.setScalar(v.scale);
@@ -633,21 +652,23 @@ export class BattleScene {
       if (dt > 0 && !v.mounted && !routing && !gone && v.weapon !== "cannon")
         for (let n = Math.min(4, hurt - v.walked); n > 0; n--) {
           const lx = (rand() - 0.5) * cols * spacing;
-          this.wounded.add(s.x + lx * cos + front * sin, s.z - lx * sin + front * cos, -sin, -cos, time, v.deadColor.clone().lerp(v.base, 0.5), rand);
+          this.wounded.add(s.x + lx * cos + front * sin, s.z - lx * sin + front * cos, -sin, -cos, time, v.deadColor.clone().multiplyScalar(1.4), rand);
         }
       v.walked = hurt;
     }
 
-    // ── Banner: stands with the regiment, goes down when they break ──
-    v.banner.visible = living > 0 && (!routing || routT < 2.5);
-    const bx = s.x - sin * front * 0.3, bz = s.z - cos * front * 0.3;
-    v.banner.position.set(bx, groundHeight(bx, bz) + 1, bz);
-    v.banner.rotation.set(routing ? Math.min(1.45, routT * 0.9) : Math.sin(time * 2 + i) * 0.05, s.facing + Math.PI / 2, 0, "YXZ");
+    // ── Flag: flies over the regiment, goes down when they break ──
+    const bx = s.x - sin * front * 0.3, bz = s.z - cos * front * 0.3, by = groundHeight(bx, bz) + (v.mounted ? 2.6 : 1.8) * v.scale;
+    const away = Math.hypot(bx - this.camera.position.x, by - this.camera.position.y, bz - this.camera.position.z);
+    this.flags.set(i, living > 0 && (!routing || routT < 3) ? {
+      x: bx, y: by, z: bz, size: Math.max(FLAG_METRES[0], Math.min(FLAG_METRES[1], away * FLAG_SHARE)) * (v.general ? 1.25 : 1) * (i === this.highlight || i === this.focus ? 1.2 : 1),
+      tilt: routing ? Math.min(1.45, routT * 0.9) : Math.sin(time * 1.4 + i) * 0.03, alpha: routing ? clamp01(3 - routT) : 1,
+    } : null);
 
     // ── Ground marking ──
     this.markers.set(i, {
       x: s.x, z: s.z, facing: s.facing, width: square ? (side + 1) * spacing : Math.min(living, cols) * spacing, depth: square ? (side + 1) * spacing : rows * spacing,
-      color: this.markerColor.copy(v.base).lerp(this.white, routing ? 0.7 : 0),
+      color: this.markerColor.copy(v.team).lerp(this.white, routing ? 0.7 : 0),
       alpha: living === 0 ? 0 : pieces ? 0.35 : routing ? Math.max(0, 1 - routT / 3) : 1,
       heat: resting ? 0.15 : engaged ? 0.55 + 0.35 * Math.sin(time * 5 + i) : 0,
       aim: charging && s.target >= 0 ? states[s.target] : null,
@@ -821,6 +842,7 @@ export class BattleScene {
   dispose() {
     this.resizeObs.disconnect();
     this.rig.dispose();
+    this.flags.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

@@ -26,6 +26,8 @@ export interface DuelEvent {
   /** Gun duels with cover: where it hit him, which piece of cover is meant, and where a shot was aimed. */
   part?: Part;
   piece?: number;
+  /** A dash or rush made low and quietly. */
+  creep?: true;
   x?: number;
   z?: number;
 }

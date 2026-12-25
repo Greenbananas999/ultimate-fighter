@@ -11,6 +11,7 @@ import { seatOf, type Pin } from "./duelGrip";
 import { holdAs } from "./duelGuns";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { AIMING, attackMoves, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, holdOf, isStopped, LOADING, mix, playClip, reactionMoves, STAND, standPose, VICTORY } from "./duelPose";
+import { creepFoot, runFoot, runPose, strideLength } from "./duelRun";
 import { SHIELD_SIZE } from "./duelShields";
 import { buildWeapon, type WeaponModel } from "./duelWeapons";
 
@@ -119,6 +120,8 @@ export class Fighter {
   /** Guns: where the right hand is when it isn't on the grip, and whether the gun is being placed by the drill. */
   /** Flat-out running between cover: how much of it shows (0 to 1), and where he is in his stride. */
   private sprint = 0;
+  /** How much of that is upright running rather than creeping. */
+  private upright = 0;
   private stride = 0;
   /** How far down he is behind his cover (0 to 1). */
   private crouch = 0;
@@ -308,6 +311,8 @@ export class Fighter {
       pose.lRaise += (0.3 - swing * 0.45 - pose.lRaise * 0.4) * run;
       pose.hipsY += 0.04 * run;
     }
+    const upright = this.sprint * this.upright;
+    if (upright > 0) mix(pose, { ...pose, ...runPose(guard, this.stride, hold, shield, !!this.weapon.gun?.butt && this.kind === "longgun", this.kind === "bow") }, upright, pose);
     // Breathing and readiness: lighter fighters bounce, tired ones heave, wounded ones hunch.
     const breath = Math.sin(time * (2 + tired * 3) + this.who);
     pose.hipsY += Math.sin(time * beatRate + this.who * 1.7) * (style === "agile" ? 0.022 : 0.01) * ready - hurt * 0.05 - tired * 0.02;
@@ -574,7 +579,7 @@ export class Fighter {
     let place = object.matrixWorld.clone();
     this.leftAt = this.weapon.offhand;
     if (this.kind === "longgun") {
-      place = between(place, ready(fig.root.matrixWorld, gun, this.crouch, this.tuck), up);
+      place = between(place, ready(fig.root.matrixWorld, gun, this.crouch, this.tuck, this.sprint * this.upright), up);
       this.leftAt = gun.load === "ram" || gun.load === "clip" ? 0.36 : this.weapon.offhand;
     }
     if (now && now.aim > 0) {
@@ -680,21 +685,21 @@ export class Fighter {
     if (playClip(VICTORY[this.look.style], since, base, out)) Object.assign(pose, out);
   }
 
-  /** Running for cover: long strides, each foot landing ahead of him, driving back and swinging through under him. */
+  /** Running for cover (see duelRun.ts), or creeping there with short, low steps. */
   private sprintFeet(dt: number, stance: Stance, vx: number, vz: number, dead: boolean): { on: number; up: number; toe: number }[] {
     const speed = Math.hypot(vx, vz), want = stance.running && !dead && speed > 1.8 ? 1 : 0;
+    if (want && this.sprint <= 0) this.upright = stance.creep ? 0 : 1;
+    else if (want) this.upright += THREE.MathUtils.clamp((stance.creep ? 0 : 1) - this.upright, -dt * 5, dt * 5);
     this.sprint = this.snap ? 0 : this.sprint + THREE.MathUtils.clamp(want - this.sprint, -dt * 7, dt * 7);
     if (this.sprint <= 0 || speed < 0.1) return [{ on: 0, up: 0, toe: 0 }, { on: 0, up: 0, toe: 0 }];
-    const long = 1.3 + 0.2 * speed, ground = 0.42, ux = vx / speed, uz = vz / speed;
+    const short = 1.3 + 0.2 * speed, long = short + (strideLength(speed) - short) * this.upright, ux = vx / speed, uz = vz / speed;
     this.stride = (this.stride + (speed * dt) / long) % 1;
     return this.feet.map((f, i) => {
-      const p = (this.stride + i * 0.5) % 1, half = (ground * long) / 2, side = i ? -0.07 : 0.07;
-      const u = Math.max(0, (p - ground) / (1 - ground)), ahead = 0.08 + (p < ground ? half - (p / ground) * 2 * half : half * (2 * u * u * (3 - 2 * u) - 1));
-      f.x += (stance.x + ux * ahead + uz * side - f.x) * this.sprint;
-      f.z += (stance.z + uz * ahead - ux * side - f.z) * this.sprint;
+      const p = (this.stride + i * 0.5) % 1, side = i ? -0.07 : 0.07, low = creepFoot(p, long), high = runFoot(p, long), at = (k: "ahead" | "up" | "toe") => low[k] + (high[k] - low[k]) * this.upright;
+      f.x += (stance.x + ux * at("ahead") + uz * side - f.x) * this.sprint;
+      f.z += (stance.z + uz * at("ahead") - ux * side - f.z) * this.sprint;
       f.stepping = false;
-      // (The heel kicks up behind him, then the foot comes through low.)
-      return { on: this.sprint, up: this.sprint * 0.34 * Math.sin(Math.PI * Math.pow(u, 0.7)), toe: this.sprint * (p < ground ? Math.max(0, p / ground - 0.6) * 1.2 : 0.5 + 0.6 * Math.sin(Math.PI * u) - u * 0.8) };
+      return { on: this.sprint, up: this.sprint * at("up"), toe: this.sprint * at("toe") };
     });
   }
 

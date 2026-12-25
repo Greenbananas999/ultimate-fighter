@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readModern } from "../src/data/companyLoader";
+import { readFronts, readRegion } from "../src/data/fronts";
 import { buildRoster, type RawFiles } from "../src/data/roster";
 import type { Company } from "../src/data/companies";
 import type { Army } from "../src/data/schemas";
@@ -18,9 +19,19 @@ const raw: RawFiles = {
 // Modern firefights have their own loader in the app.
 const companies = folder("companies"), battalions = folder("battalions");
 export const modern = readModern(companies, battalions);
-export const fileNames = [...Object.values(raw), companies, battalions].flatMap((f) => Object.keys(f));
+const frontFiles = folder("fronts"), readF = readFronts(frontFiles, modern.battalions.map((b) => b.id));
+/** Front mode's battles, and the map under each one. */
+export const fronts = readF.fronts;
+export const region = (id: string) => readRegion(readFileSync(join(root, "regions", `${id}.json`), "utf8"));
+export const fileNames = [...Object.values(raw), companies, battalions, frontFiles].flatMap((f) => Object.keys(f));
 export const roster = buildRoster(raw);
-roster.errors.push(...modern.errors);
+roster.errors.push(...modern.errors, ...readF.errors);
+for (const f of fronts)
+  try {
+    region(f.id);
+  } catch (err) {
+    roster.errors.push({ file: `data/fronts/${f.id}.json`, problems: [`its map in data/regions/ can't be used: ${(err as Error).message}`] });
+  }
 
 /** A company or battalion by id. */
 export function findForce(id: string): Company {

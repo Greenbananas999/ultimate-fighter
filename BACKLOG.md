@@ -89,6 +89,13 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Main menu lists warrior cards but no army cards.
 - [ ] Archive of past results is still a placeholder.
 
+## The Front
+- Somme: Allied losses run about 160,000 against 100,000, and Longueval and Combles fall too often.
+- Kursk and the Bulge: the defenders lose about half to two thirds of the men they really did.
+- Bulge: the Germans never keep Wiltz, Diekirch or Rochefort, because the American counterattack in the south comes a little too strong.
+- Desert Storm Firefights use American troops for every coalition unit. British, French and Arab battalions could be added.
+- Not checked: replies from a real AI general, and how long one takes.
+
 ## Open questions for John
 - Final app name ("Clash of Ages" is a placeholder).
 - Any must-have matchups for the first demo?

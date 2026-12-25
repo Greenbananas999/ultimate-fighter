@@ -79,7 +79,7 @@ function setUp(b: BattleFile, generals: General[], troops: Record<string, Omit<R
       if (!reg.success) problems.push(`${at}.regiments.${k}: ${reg.error.issues[0].message}`);
       return reg.success ? [reg.data] : [];
     });
-    const army = { id: `${b.id}-${i}`, name: s.army, general: general!, era: b.date, regiments, confidence: b.confidence, sources: b.sources, notes: b.notes };
+    const army = { id: `${b.id}-${i}`, name: s.army, general: general!, era: b.date, year: b.year, kin: s.regiments.map((r) => r.like), regiments, confidence: b.confidence, sources: b.sources, notes: b.notes };
     const units = s.orders.orders.flatMap((o) => o.units).sort((p, q) => p - q);
     if (units.length !== s.regiments.length || units.some((u, k) => u !== k + 1)) problems.push(`${at}.orders: every regiment needs to be in exactly one order`);
     const { plan, problem } = parsePlan(s.orders, army);
