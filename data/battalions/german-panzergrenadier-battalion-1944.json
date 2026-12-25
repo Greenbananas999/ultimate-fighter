@@ -2,6 +2,7 @@
   "id": "german-panzergrenadier-battalion-1944",
   "name": "German Panzergrenadier Battalion",
   "nation": "Germany",
+  "branch": "Panzergrenadiers",
   "era": "France, 1944",
   "blurb": "Small squads with two machine guns each, in half-tracks, with four Panzer IVs. Hits hard and can't afford to keep losing men.",
   "commander": {

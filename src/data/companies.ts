@@ -112,6 +112,8 @@ export const CompanySchema = z
     id: z.string().regex(/^[a-z0-9-]+$/, "id must be lowercase-with-dashes"),
     name: z.string().min(1),
     nation: z.string().min(1),
+    /** The kind of troops, such as "Infantry". A company and a battalion of the same nation and branch are offered as two sizes of one unit. */
+    branch: z.string().min(1),
     era: z.string().min(1),
     blurb: z.string().min(1),
     captain: LeaderSchema,

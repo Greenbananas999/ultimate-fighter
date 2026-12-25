@@ -111,7 +111,7 @@ export function renderFireView(root: HTMLElement, companies: [Company, Company],
       el("div", { class: "banner", style: w === null ? "" : `color:${SIDE_COLORS[w]}` }, w === null ? "STALEMATE" : `${companies[w].captain.name.toUpperCase()} WINS`),
       el("p", {}, `${result.ending} (${fmt(result.duration)})`),
       ...([0, 1] as const).map((s) => el("p", {}, `${companies[s].captain.name}: ${result.starting[s]} men, ${result.killed[s]} killed, ${result.wounded[s]} wounded, ${result.captured[s]} captured`)),
-      el("div", { class: "actions" }, big("☰ BATTLE PLANS", openPlans), big("↺ WATCH AGAIN", replay), big("⚔ SAME PLANS, NEW LUCK", leave(go.again)), big("✎ NEW PLANS", leave(go.replan)), big("◀ COMPANY SELECT", leave(go.back))));
+      el("div", { class: "actions" }, big("☰ BATTLE PLANS", openPlans), big("↺ WATCH AGAIN", replay), big("⚔ SAME PLANS, NEW LUCK", leave(go.again)), big("✎ NEW PLANS", leave(go.replan)), big("◀ CHOOSE UNITS", leave(go.back))));
     endBox.hidden = false;
   }
   function hud() {
