@@ -1293,6 +1293,9 @@ export const DUEL_COVER = {
   /** ...and he keeps shooting at the cover the enemy ducked behind, about this often a second, for this many seconds. */
   KEEP_HIM_DOWN: 0.4,
   KEEP_HIM_DOWN_FOR: 6,
+  /** A man who has saved his only shot for one with no gun takes it carefully: this much better. He waits until this much of the man shows. */
+  SAVED_SHOT: 1.35,
+  GOOD_MARK: 0.6,
   /** Seconds to rise or lean out, and to notice an enemy who isn't where he was expected. */
   RISE: 0.35,
   FIND_AGAIN: [0.5, 1.4] as [number, number],
@@ -1301,6 +1304,8 @@ export const DUEL_COVER = {
   /** A near miss adds this much, a hit this much. Trained men take it better. */
   PIN_NEAR: 0.24,
   PIN_HIT: 0.45,
+  /** Each further round of a burst adds this share again. */
+  PIN_BURST: 0.3,
   /** A bullet striking the cover in front of him counts for this share of a near miss. */
   PIN_ON_COVER: 0.6,
   /** It wears off by this much a second. */

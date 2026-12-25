@@ -12,12 +12,15 @@ const WHERE: Record<string, string> = { head: "in the head", torso: "in the body
 function panel(spec: string): string {
   const [idA, idB, seed] = spec.split(":"), who = [load(idA), load(idB)], names = who.map((w) => w.name.replace(/ \(.*/, ""));
   const r: CoverDuel = simulateCoverDuel(who[0], who[1], DEFAULT_SLIDERS, Number(seed));
-  const xs = r.frames.flatMap((f) => f.at.map((p) => p[0])), zs = [...r.frames.flatMap((f) => f.at.map((p) => p[1])), ...r.pieces.map((p) => p.z)];
+  const xs = r.frames.flatMap((f) => f.men.map((m) => m.x)), zs = [...r.frames.flatMap((f) => f.men.map((m) => m.z)), ...r.cover.map((p) => p.z)];
   const [x0, x1, z0, z1] = [Math.min(...xs) - 1.8, Math.max(...xs) + 1.8, Math.min(...zs) - 1.6, Math.max(...zs) + 1.6];
   const X = (x: number) => (x - x0) * SCALE, Z = (z: number) => (z - z0) * SCALE;
-  const at = (t: number, i: number) => r.frames[Math.min(r.frames.length - 1, Math.round(t / 0.125))].at[i];
+  const at = (t: number, i: number) => {
+    const m = r.frames[Math.min(r.frames.length - 1, Math.round(t / 0.25))].men[i];
+    return [m.x, m.z];
+  };
   let art = "";
-  for (const p of r.pieces) {
+  for (const p of r.cover) {
     const fill = p.stuff === "wood" ? "#8a6238" : "#8f9296";
     art += p.tall ? `<circle cx="${X(p.x)}" cy="${Z(p.z)}" r="${p.r * SCALE * 2}" fill="${fill}" opacity=".18"/><circle cx="${X(p.x)}" cy="${Z(p.z)}" r="${p.r * SCALE}" fill="${fill}"/>`
       : `<rect x="${X(p.x) - 9}" y="${Z(p.z) - p.r * SCALE}" width="18" height="${p.r * SCALE * 2}" rx="5" fill="${fill}"/>`;
@@ -29,8 +32,8 @@ function panel(spec: string): string {
     art += `<line x1="${X(from[0])}" y1="${Z(from[1])}" x2="${X(to[0])}" y2="${Z(to[1])}" stroke="${COLOURS[e.actor]}" stroke-width="${hit ? 2.4 : 1.1}" ${hit ? "" : 'stroke-dasharray="3 6" opacity=".55"'}/>`;
   });
   for (const i of [0, 1]) {
-    art += `<polyline points="${r.frames.map((f) => `${X(f.at[i][0]).toFixed(1)},${Z(f.at[i][1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${COLOURS[i]}" stroke-width="5" stroke-linejoin="round" opacity=".5"/>`;
-    const [sx, sz] = r.frames[0].at[i];
+    art += `<polyline points="${r.frames.map((f) => `${X(f.men[i].x).toFixed(1)},${Z(f.men[i].z).toFixed(1)}`).join(" ")}" fill="none" stroke="${COLOURS[i]}" stroke-width="5" stroke-linejoin="round" opacity=".5"/>`;
+    const { x: sx, z: sz } = r.frames[0].men[i];
     art += `<circle cx="${X(sx)}" cy="${Z(sz)}" r="8" fill="#fff" stroke="${COLOURS[i]}" stroke-width="4"/>`;
   }
   // The story: runs, wounds and reloads, with misses counted up in between.

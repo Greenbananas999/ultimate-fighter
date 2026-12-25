@@ -46,7 +46,7 @@ export function think(me: Man, foe: Man, pieces: Piece[], t: number, rng: Rng): 
   // ── He has a loaded gun (or arrows and javelins) that can reach.
   if (gun) {
     me.decided = false;
-    const shots = gun.loaded === 1 ? 1 : 1 + Math.floor(rng() * Math.min(gun.loaded, 2 + (gun.weapon.speed / 100) * 3));
+    const shots = gun.loaded === 1 ? 1 : 1 + Math.floor(rng() * Math.min(gun.loaded / (gun.spec?.burst ?? 1), 2 + (gun.weapon.speed / 100) * 3));
     const watch: Task = { do: "shoot", shots, until: t + pick(C.WATCH, me) + 1.5 };
     // Against a man who can't shoot back there is nothing to hide from: stand and shoot.
     if (!armed(foe)) return { ...watch, until: t + 3 };

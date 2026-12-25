@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { WarriorSchema, type Warrior } from "../src/data/schemas";
 import { simulateCoverDuel } from "../src/sim/cover/fight";
-import { simulateDuel } from "../src/sim/duel";
+import { simulateOpenDuel } from "../src/sim/duel";
 import { DEFAULT_SLIDERS } from "../src/sim/sliders";
 
 const dir = join(import.meta.dirname, "..", "data", "warriors");
@@ -17,7 +17,7 @@ const pct = (n: number, of: number) => `${((100 * n) / of).toFixed(0)}%`.padStar
 function tally(a: Warrior, b: Warrior, runs: number) {
   const n = { a: 0, b: 0, draw: 0, time: 0, dash: 0, shots: 0, hits: 0, oldA: 0, oldTime: 0 };
   for (let i = 0; i < runs; i++) {
-    const seed = 12345 + i * 7919, r = simulateCoverDuel(a, b, sliders, seed), o = simulateDuel(a, b, sliders, seed, false);
+    const seed = 12345 + i * 7919, r = simulateCoverDuel(a, b, sliders, seed), o = simulateOpenDuel(a, b, sliders, seed, false);
     if (r.winner === 0) n.a++; else if (r.winner === 1) n.b++; else n.draw++;
     n.time += r.duration;
     n.oldTime += o.duration;

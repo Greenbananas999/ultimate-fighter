@@ -40,8 +40,7 @@ export interface Man extends Body {
   /** How he moved in the last moment. */
   dx: number;
   dz: number;
-  /** Shots he has counted since the enemy last had time to load, and when he thinks a reload ends. */
-  counted: number;
+  /** He has counted the enemy's shots: his gun is empty, and stays so until about now. */
   emptyUntil: number;
   pin: number;
   wounds: Partial<Record<Part, boolean>>;
@@ -72,13 +71,13 @@ export function makeMan(i: 0 | 1, w: Warrior, x: number, foe: number, s: DuelSli
     arms: w.weapons.filter((k) => k.range === "long").map((k) => (k.firearm
       ? { weapon: k, spec: k.firearm, loaded: k.firearm.shots, reloads: k.firearm.reloads, reach: k.firearm.reach }
       : { weapon: k, spec: null, loaded: B.LONG_RANGE_AMMO, reloads: 0, reach: B.LONG_RANGE_MAX })),
-    holding: null, task: { do: "think" }, known: { x: foe, z: 0, t: 0 }, sees: true, dx: 0, dz: 0, counted: 0, emptyUntil: -1, pin: 0, wounds: {},
+    holding: null, task: { do: "think" }, known: { x: foe, z: 0, t: 0 }, sees: true, dx: 0, dz: 0, emptyUntil: -1, pin: 0, wounds: {},
     usesCover: true, bold: boldness(w, s, rng), since: 0, decided: false,
   };
 }
 
 export const ready = (m: Man, distance: number): Arm | undefined =>
-  m.arms.filter((a) => a.loaded > 0 && a.reach >= distance).sort((a, b) => B.weaponScore(b.weapon) - B.weaponScore(a.weapon))[0];
+  m.arms.filter((a) => a.loaded > 0 && a.reach >= distance).sort((a, b) => B.gunScore(b.weapon) - B.gunScore(a.weapon))[0];
 export const empty = (m: Man): Arm | undefined =>
   m.arms.filter((a) => a.spec && a.loaded === 0 && a.reloads > 0).sort((a, b) => a.spec!.reload - b.spec!.reload)[0];
 /** Can he still hurt anyone from a distance, now or after loading? Anybody can see what the other man carries. */

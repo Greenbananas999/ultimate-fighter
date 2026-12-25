@@ -1,6 +1,5 @@
 /**
  * A gun duel with cover, in two dimensions. Deterministic from the seed, like every other fight.
- * Not used by the app yet: the 3D replay has to learn to crouch, lean and run sideways first.
  */
 import type { Warrior } from "../../data/schemas";
 import * as B from "../balance";
@@ -10,10 +9,15 @@ import type { DuelSliders } from "../sliders";
 import { behind, flank, gap, layCover, showing, walk, type Piece, type Pose } from "./ground";
 import { armed, makeMan, ready, type Arm, type Man } from "./man";
 import { think } from "./mind";
-import { shoot, strike, type CoverEvent, type Fight } from "./shots";
+import { saving, shoot, strike, take, type CoverEvent, type Fight } from "./shots";
 
-export interface CoverFrame { t: number; at: [[number, number], [number, number]]; pose: [Pose, Pose]; hp: [number, number]; pin: [number, number] }
-export interface CoverDuel { seed: number; winner: 0 | 1 | null; duration: number; killWeapon: string | null; hpLeft: [number, number]; pieces: Piece[]; events: CoverEvent[]; frames: CoverFrame[] }
+/** Where a man is, what he is doing, and the spot he is watching. */
+export interface ManNow { x: number; z: number; pose: Pose; behind: number; look: [number, number] }
+export interface CoverFrame { t: number; pos: [number, number]; hp: [number, number]; stamina: [number, number]; men: [ManNow, ManNow] }
+/** The same shape as any other duel's result (see duel.ts), with the cover and the men's places added. */
+export interface CoverDuel { seed: number; winner: 0 | 1 | null; duration: number; killWeapon: string | null; hpLeft: [number, number]; cover: Piece[]; events: CoverEvent[]; frames: CoverFrame[] }
+/** Pictures are kept every quarter of a second, as in other duels. */
+const KEEP_EVERY = B.TICK_SECONDS / C.TICK;
 
 const aimTime = (m: Man, f: Fight) => {
   const [quick, slow] = B.GUN_AIM_SECONDS;
@@ -30,9 +34,9 @@ function setPose(f: Fight, m: Man, pose: Pose) {
   m.pose = pose;
 }
 
-/** One shot left and a man without a gun running about: wait until he is close, or stands still. */
-const saveIt = (me: Man, foe: Man, d: number, arm: Arm) =>
-  (arm.reloads === 0 || me.arms.reduce((n, a) => n + a.loaded, 0) === 1) && !foe.arms.some((a) => a.spec) && foe.pose === "run" && d > B.GUN_HOLD_FIRE * (2 - me.w.stats.training / 100);
+/** Saving his shot, he waits while the man is hiding, or running about too far off. */
+const saveIt = (f: Fight, me: Man, foe: Man, d: number, arm: Arm) =>
+  saving(me, foe, arm) && d > B.GUN_HOLD_FIRE * (2 - me.w.stats.training / 100) && (foe.pose === "run" || (f.t < C.RESTLESS[0] && showing(me, foe, f.pieces).share < C.GOOD_MARK));
 
 /** What he can see and hear this instant. */
 function look(f: Fight, me: Man, foe: Man) {
@@ -102,7 +106,7 @@ function act(f: Fight, me: Man, foe: Man) {
     }
     if (next.do === "load") {
       me.aim = -1;
-      me.holding = next.arm.weapon;
+      take(f, me, next.arm.weapon);
       f.log({ t: f.t, actor: me.i, action: "reload", weapon: next.arm.weapon.name });
     }
     me.task = next;
@@ -171,10 +175,10 @@ function act(f: Fight, me: Man, foe: Man) {
         if (arm.spec && arm.loaded > C.PLENTY && me.rising <= 0 && me.cooldown === 0 && f.t - me.known.t < C.KEEP_HIM_DOWN_FOR && f.rng() < C.KEEP_HIM_DOWN * dt) shoot(f, me, foe, arm);
         return;
       }
-      me.holding = arm.weapon;
+      take(f, me, arm.weapon);
       if (me.aim < 0) me.aim = aimTime(me, f);
       me.aim = Math.max(0, me.aim - dt);
-      if (me.cooldown > 0 || me.rising > 0 || me.aim > 0 || saveIt(me, foe, d, arm)) return;
+      if (me.cooldown > 0 || me.rising > 0 || me.aim > 0 || saveIt(f, me, foe, d, arm)) return;
       shoot(f, me, foe, arm);
       task.shots--;
       me.aim = me.arms.some((a) => a.loaded > 0) ? aimTime(me, f) * 0.3 : -1; // he is already on target
@@ -198,7 +202,11 @@ export function simulateCoverDuel(a: Warrior, b: Warrior, sliders: DuelSliders, 
       men[i].dx = men[i].x - x;
       men[i].dz = men[i].z - z;
     }
-    if (record) frames.push({ t: f.t, at: [[men[0].x, men[0].z], [men[1].x, men[1].z]], pose: [men[0].pose, men[1].pose], hp: [men[0].hp, men[1].hp], pin: [men[0].pin, men[1].pin] });
+    if (record && (tick % KEEP_EVERY === 0 || f.winner !== null)) {
+      const now = (m: Man): ManNow => ({ x: m.x, z: m.z, pose: m.pose, behind: m.behind ? f.pieces.indexOf(m.behind) : -1, look: [m.known.x, m.known.z] });
+      const [p, q] = men;
+      frames.push({ t: f.t, pos: [p.x, q.x], hp: [p.hp, q.hp], stamina: [Math.round(p.stamina), Math.round(q.stamina)], men: [now(p), now(q)] });
+    }
   }
-  return { seed, winner: f.winner, duration: f.t, killWeapon: f.killWeapon, hpLeft: [men[0].hp, men[1].hp], pieces: f.pieces, events, frames };
+  return { seed, winner: f.winner, duration: f.t, killWeapon: f.killWeapon, hpLeft: [men[0].hp, men[1].hp], cover: f.pieces, events, frames };
 }

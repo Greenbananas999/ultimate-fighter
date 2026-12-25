@@ -5,6 +5,9 @@
  */
 import type { Warrior, Weapon } from "../data/schemas";
 import * as B from "./balance";
+import { simulateCoverDuel, type ManNow } from "./cover/fight";
+import type { Part, Piece } from "./cover/ground";
+import type { CoverAction } from "./cover/shots";
 import { gunMove, misfires, newGunner, type Gun, type Gunner } from "./duelGuns";
 import { between, makeRng, type Rng } from "./rng";
 import type { DuelSliders } from "./sliders";
@@ -14,12 +17,17 @@ export type Side = 0 | 1;
 export interface DuelEvent {
   t: number;
   actor: Side;
-  action: "advance" | "retreat" | "attack" | "hit" | "miss" | "switchWeapon" | "kill" | "reload" | "reloaded" | "misfire";
+  action: "advance" | "retreat" | "attack" | "hit" | "miss" | "switchWeapon" | "kill" | "reload" | "reloaded" | "misfire" | CoverAction;
   weapon?: string;
   damage?: number;
   crit?: boolean;
   /** Automatic guns: rounds fired in this burst (on the attack), and how many of them hit (on the hit). */
   rounds?: number;
+  /** Gun duels with cover: where it hit him, which piece of cover is meant, and where a shot was aimed. */
+  part?: Part;
+  piece?: number;
+  x?: number;
+  z?: number;
 }
 
 /** Position of both fighters each tick, for the 3D replay. */
@@ -28,6 +36,8 @@ export interface DuelFrame {
   pos: [number, number];
   hp: [number, number];
   stamina: [number, number];
+  /** Gun duels with cover: where each man really is, what he is doing, and the spot he is watching. */
+  men?: [ManNow, ManNow];
 }
 
 export interface DuelResult {
@@ -40,6 +50,8 @@ export interface DuelResult {
   hpLeft: [number, number];
   events: DuelEvent[];
   frames: DuelFrame[];
+  /** Gun duels only: the cover standing about. When it is there, every frame has `men`. */
+  cover?: Piece[];
 }
 
 interface Fighter {
@@ -101,7 +113,14 @@ function woundFactor(f: Fighter, sliders: DuelSliders): number {
 /** Has he anything left to shoot or throw? */
 const canShoot = (f: Fighter) => f.gunner.guns.some((g) => g.loaded > 0) || [...f.ammo.values()].some((n) => n > 0);
 
-export function simulateDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true): DuelResult {
+/** Anyone with a gun in the fight, and room to run: then there is cover, and both men use it. */
+const usesCover = (a: Warrior, b: Warrior, s: DuelSliders) => s.distance >= B.DUEL_COVER.MIN_DISTANCE && [a, b].some((w) => w.weapons.some((x) => x.firearm));
+
+export const simulateDuel = (a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true): DuelResult =>
+  (usesCover(a, b, sliders) ? simulateCoverDuel : simulateOpenDuel)(a, b, sliders, seed, record);
+
+/** A duel on open ground, along a straight line: every fight without guns, and gun duels at close quarters. */
+export function simulateOpenDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true): DuelResult {
   const rng: Rng = makeRng(seed);
   const f: [Fighter, Fighter] = [makeFighter(a, 0), makeFighter(b, sliders.distance)];
   const events: DuelEvent[] = [];
