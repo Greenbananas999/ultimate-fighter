@@ -4,6 +4,7 @@
  * Times in here are fight seconds.
  */
 import { TICK_SECONDS } from "../sim/balance";
+import type { Piece } from "../sim/cover/ground";
 import type { DuelResult } from "../sim/duel";
 import { bulkOf, surface } from "./coverShapes";
 
@@ -26,6 +27,10 @@ const TUCKED = 1, OVER = 0.66, CAUGHT = 0.75, DASHING = 0.16;
 const HUG = 0.58, HUG_TALL = 0.68;
 /** How far past the edge of tall cover his chest is when he leans out. */
 const PAST = 0.2;
+/** Hand to hand they get this much room between the middle of the fight and any cover (metres), and drift there this fast (metres a second). */
+const ELBOWS = 2.1, DRIFT = 2.4;
+/** Nobody's middle is ever nearer to the surface of a piece than this (metres). */
+const CLEAR = 0.32;
 /** Radians a second he can turn, and how much of a change of height or lean he makes in a second. */
 const TURN = 7, SINK = 3.2;
 /** Extra pictures worked out between two of the fight's own. */
@@ -38,7 +43,7 @@ export class CoverStage {
   private tracks: [Placed[], Placed[]] = [[], []];
   private readonly step = TICK_SECONDS / FINE;
 
-  constructor(fight: DuelResult, place: string) {
+  constructor(private fight: DuelResult, private place: string) {
     const fr = fight.frames, pieces = fight.cover!;
     for (const who of [0, 1] as const) {
       const raw: Placed[] = [];
@@ -74,6 +79,40 @@ export class CoverStage {
         return { ...r, x: x / n, z: z / n };
       });
     }
+    this.giveRoom(pieces);
+  }
+
+  /** Two men with blades out don't fight round a tree trunk: move the pair together into the open beside it. */
+  private giveRoom(pieces: Piece[]) {
+    const [one, two] = this.tracks, n = one.length, wx: number[] = Array(n).fill(0), wz: number[] = Array(n).fill(0);
+    // (Worked out from the end backwards, so they already come together on the side where they will fight.)
+    for (let k = n - 1; k >= 0; k--) {
+      const a = one[k], b = two[k], gap = Math.hypot(a.x - b.x, a.z - b.z), much = Math.max(0, Math.min(1, (4.6 - gap) / 1.6)), mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+      let x = mx + (wx[k + 1] ?? 0), z = mz + (wz[k + 1] ?? 0);
+      if (much > 0) for (let i = 0; i < 6; i++) for (const p of pieces) {
+        const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 0.01, need = p.r + ELBOWS;
+        if (d < need) { x += (dx / d) * (need - d); z += (dz / d) * (need - d); }
+      }
+      wx[k] = much ? (x - mx) * much : 0;
+      wz[k] = much ? (z - mz) * much : 0;
+    }
+    // They start drifting before they close, so nobody slides: spread the move over the time it takes to walk it.
+    const most = DRIFT * this.step;
+    for (const w of [wx, wz]) {
+      for (let k = 1; k < n; k++) w[k] = towards(w[k - 1], w[k], most);
+      for (let k = n - 2; k >= 0; k--) w[k] = towards(w[k + 1], w[k], most);
+    }
+    for (const track of this.tracks) track.forEach((m, k) => { m.x += wx[k]; m.z += wz[k]; });
+  }
+
+  /** The same spot, moved just clear of any cover it is inside. */
+  outside(m: { x: number; z: number }): { x: number; z: number } {
+    let { x, z } = m;
+    for (const p of this.fight.cover!) {
+      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 0.01, need = surface(bulkOf(p, this.place), dx, dz) + CLEAR;
+      if (d < need) { x = p.x + (dx / d) * need; z = p.z + (dz / d) * need; }
+    }
+    return { x, z };
   }
 
   at(who: 0 | 1, t: number): Placed {

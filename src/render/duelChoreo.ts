@@ -90,6 +90,8 @@ const SHOVE = 0.28;
 const BLOCK_STEP = 0.1;
 /** Extra circling speed during a breather (radians per second; 1 radian is about a sixth of a full circle). */
 const PROWL = 0.75;
+/** Among cover, how far they pace to either side of a straight line between them (radians). */
+const PACING = 0.7;
 /** How far the attacker steps in past his waiting spot (hand weapons / long weapons). */
 const STEP_IN = 0.3;
 const STEP_IN_LONG = 0.5;
@@ -379,8 +381,9 @@ export class Choreo {
     h0 += squeeze;
     h1 += squeeze;
     if (men) {
-      const mx = (men[0].x + men[1].x) / 2, mz = (men[0].z + men[1].z) / 2, line = Math.atan2(men[1].z - men[0].z, men[1].x - men[0].x) + this.angle(t) * near, cx = Math.cos(line), cz = Math.sin(line);
-      const at = [{ x: mx - cx * h0 - cz * f0.across, z: mz - cz * h0 + cx * f0.across }, { x: mx + cx * h1 + cz * f1.across, z: mz + cz * h1 - cx * f1.across }];
+      const mx = (men[0].x + men[1].x) / 2, mz = (men[0].z + men[1].z) / 2, line = Math.atan2(men[1].z - men[0].z, men[1].x - men[0].x) + PACING * Math.sin(this.angle(t)) * near, cx = Math.cos(line), cz = Math.sin(line);
+      // (Among cover they pace to and fro round each other rather than right round, and nobody is pushed into a wall.)
+      const at = [{ x: mx - cx * h0 - cz * f0.across, z: mz - cz * h0 + cx * f0.across }, { x: mx + cx * h1 + cz * f1.across, z: mz + cz * h1 - cx * f1.across }].map((p) => this.stage!.outside(p));
       return at.map((p, i) => {
         // Face to face he watches his man; otherwise he looks where he believes him to be, or where he is running.
         const m = men[i], foe = Math.atan2(at[1 - i].x - p.x, at[1 - i].z - p.z), off = Math.atan2(Math.sin(foe - m.yaw), Math.cos(foe - m.yaw));

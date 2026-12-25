@@ -45,6 +45,9 @@ const LOADING_HOLD = 3.6;
 /** Distance between the fighters at which the camera goes to the side-on fight shot, and back out of it. */
 const FIGHT_NEAR = 9;
 const FIGHT_FAR = 11.5;
+/** Among cover they have to be closer, or the trees and walls between them get in the way. */
+const COVER_NEAR = 6.5;
+const COVER_FAR = 8.5;
 /** Only swap to the other fighter's shoulder while they are still at least this far apart (so the shot has time to play). */
 const SHOULDER_SWAP = 18;
 /**
@@ -104,9 +107,9 @@ export class DuelCamera {
   /** Which shot the director would like right now. */
   private choose(s: ShotInfo, gap: number): string {
     if (s.time < -0.05) return s.time < -s.intro / 2 ? "hero0" : "hero1";
-    if (s.guns && s.killTime !== null && s.loser !== null && gap > FIGHT_FAR && s.time > s.killTime - 0.02 && s.time < s.killTime + FALLEN_HOLD) return "fallen";
+    if (s.guns && s.killTime !== null && s.loser !== null && gap > (s.cover.length ? COVER_FAR : FIGHT_FAR) && s.time > s.killTime - 0.02 && s.time < s.killTime + FALLEN_HOLD) return "fallen";
     if (s.killTime !== null && s.loser !== null && s.time > s.killTime + 1.3) return "aftermath";
-    const far = this.shot === "fight" ? gap > FIGHT_FAR : gap > FIGHT_NEAR;
+    const [closeBy, farOff] = s.cover.length ? [COVER_NEAR, COVER_FAR] : [FIGHT_NEAR, FIGHT_FAR], far = this.shot === "fight" ? gap > farOff : gap > closeBy;
     if (!far) return "fight";
     if ((s.loading[0] || s.loading[1]) && !(s.killTime !== null && s.time > s.killTime)) {
       // Both at it: look from one to the other to see who will be first.
@@ -213,7 +216,7 @@ export class DuelCamera {
       const dist = 4.6 + Math.min(2.5, (s.time - s.killTime - 1.3) * 0.5);
       const ang = w.yaw + 0.5 * this.side;
       this.wantPos.set(chest.x + Math.sin(ang) * dist, 0.6, chest.z + Math.cos(ang) * dist);
-      const towards = s.guns && gap > FIGHT_FAR ? 0 : 0.35; // too far off to get both men in
+      const towards = s.guns && gap > (s.cover.length ? COVER_NEAR : FIGHT_FAR) ? 0 : 0.35; // too far off to get both men in
       this.wantLook.set(chest.x + (fallen.x - chest.x) * towards, chest.y - 0.3, chest.z + (fallen.z - chest.z) * towards);
     } else if (shot.startsWith("shoulder")) {
       // Closing in: over the shoulder of whoever acts next.
@@ -242,7 +245,7 @@ export class DuelCamera {
       const slack = killing ? 0.1 : TURN_SLACK;
       if (Math.abs(off) > slack) this.ang += (off - Math.sign(off) * slack) * (1 - Math.exp(-realDt * 2.2));
       let dist = Math.max(4.3, gap * 0.8 + 3.1);
-      if (killing) dist = Math.min(dist, 4.5);
+      if (killing) dist = Math.min(dist, s.cover.length ? Math.max(4.5, gap * 0.9 + 1.2) : 4.5);
       dist *= 1 - 0.14 * s.punch;
       const height = killing ? 0.8 : 0.95 + dist * 0.07;
       this.wantPos.set(this.mid.x + Math.sin(this.ang) * dist, height, this.mid.z + Math.cos(this.ang) * dist);

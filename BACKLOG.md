@@ -74,8 +74,8 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
 - [x] Stone walls, fences and trenches.
 - [x] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
-- [ ] Cover in gun duels: the rules are in `src/sim/cover/` (try `npx tsx scripts/coverduel.ts <id> <id>`), but the app still uses the old open-field gun duel. Left to do: crouching, leaning, sideways running and the cover itself in the 3D replay, then switch gun duels over and recheck the odds.
-- [ ] Guns in duels: no cover, no lying down and no grenades, so a duel between 1944 riflemen is two men standing up and shooting.
+- [x] Cover in gun duels.
+- [ ] Guns in duels: no lying down and no grenades. With cover, a thrower or swordsman very rarely lunges faster than a man can run in the replay.
 - [x] Guns in duels: more gunmen (samurai matchlock, cowboy, Napoleonic grenadier) and submachine guns.
 - [ ] Guns in duels: a shotgun counts as one heavy shot, not a spread of pellets, and a silencer only changes how the shot looks. Ned Kelly's armour does not stop bullets better than the armour number allows.
 
