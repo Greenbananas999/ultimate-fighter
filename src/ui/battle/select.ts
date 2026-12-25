@@ -8,6 +8,7 @@ import { el } from "../dom";
 import { ARMY_GROUPINGS, groupedCards } from "../grouping";
 import { rollUp } from "../rollUp";
 import { mapCard, mapMaker } from "./maps";
+import { byGeneral, tellApart } from "./names";
 import { unitTable } from "./units";
 
 export interface BattlePick { a: Army | null; b: Army | null; ground: FieldChoice; sky: SkyChoice; /** A real battlefield. Used instead of `ground` when set. */ map: Battlefield | null }
@@ -19,6 +20,7 @@ function armyCard(army: Army) {
     "button",
     { class: "pick-card army-card" },
     el("strong", {}, army.general.name),
+    ...(army.campaign ? [el("span", { class: "campaign" }, army.campaign)] : []),
     el("span", { class: "meta" }, army.era),
     el("span", { class: "pick-origin" }, army.name),
     el("span", { class: "pick-origin" }, `${men.toLocaleString()} men · ${army.regiments.length} regiments · ${Math.round((cav / men) * 100)}% cavalry`),
@@ -65,6 +67,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
   const units = el("div", { class: "unit-tables" });
   const unitList = rollUp("THE UNITS IN EACH ARMY", "unit-roll", units);
   const cards = new Map<string, HTMLElement>();
+  armies = [...armies].sort(byGeneral);
 
   const ground = el("div", { class: "ground-pick" }, el("span", { class: "meta" }, "BATTLEFIELD:"));
   const real = el("div", { class: "ground-pick" }, el("span", { class: "meta" }, "REAL BATTLEFIELDS:"));
@@ -104,8 +107,9 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
   const weather = skyRow("WEATHER:", "weather", WEATHER_CHOICES), hour = skyRow("STARTS:", "hour", HOUR_CHOICES);
 
   const refresh = () => {
-    slotA.replaceChildren(el("span", {}, "BLUE ARMY"), el("strong", {}, pick.a?.general.name ?? "— select —"));
-    slotB.replaceChildren(el("span", {}, "RED ARMY"), el("strong", {}, pick.b?.general.name ?? "— select —"));
+    const slot = (label: string, x: Army | null) => [el("span", {}, label), el("strong", {}, x?.general.name ?? "— select —"), ...(x?.campaign ? [el("span", { class: "campaign" }, x.campaign)] : [])];
+    slotA.replaceChildren(...slot("BLUE ARMY", pick.a));
+    slotB.replaceChildren(...slot("RED ARMY", pick.b));
     for (const [id, c] of cards) {
       c.classList.toggle("picked-a", pick.a?.id === id);
       c.classList.toggle("picked-b", pick.b?.id === id);
@@ -128,7 +132,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
   }
 
   oddsBtn.addEventListener("click", async () => {
-    const a = pick.a!, b = pick.b!;
+    const [a, b] = tellApart(pick.a!, pick.b!);
     oddsBtn.disabled = true;
     const bar = el("div", { class: "fill" });
     const label = el("span", { class: "counter" }, "0 / 100");

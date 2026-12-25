@@ -3,6 +3,7 @@ import type { Army } from "../../data/schemas";
 import { makeField, type Field } from "../../sim/field";
 import { makeSky } from "../../sim/weather";
 import { holdCouncil, type Plans } from "./council";
+import { tellApart } from "./names";
 import { renderBattleSelect, type BattlePick } from "./select";
 import type { takePending } from "./maps";
 import { renderBattleView } from "./view";
@@ -22,11 +23,11 @@ export function startBattle(root: HTMLElement, armies: Army[], maps: Battlefield
   const council = (field: Field) => {
     document.body.classList.remove("battle-mode");
     window.scrollTo(0, 0);
-    holdCouncil(root, [pick.a!, pick.b!], field, { back: select, ready: (plans) => fight(field, plans) });
+    holdCouncil(root, tellApart(pick.a!, pick.b!), field, { back: select, ready: (plans) => fight(field, plans) });
   };
   const fight = (field: Field, plans: Plans) => {
     document.body.classList.add("battle-mode");
-    renderBattleView(root, pick.a!, pick.b!, { field, plans }, { back: select, again: () => fight(field, plans), replan: () => council(field) });
+    renderBattleView(root, ...tellApart(pick.a!, pick.b!), { field, plans }, { back: select, again: () => fight(field, plans), replan: () => council(field) });
   };
   select();
 }
