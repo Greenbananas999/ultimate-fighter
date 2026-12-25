@@ -9,7 +9,7 @@
  * Pure staging: it bends arms and turns weapons, it never changes the result.
  */
 import * as THREE from "three";
-import type { Beat, Choreo } from "./duelChoreo";
+import type { Beat, Script } from "./duelChoreo";
 import type { Fighter } from "./duelFighter";
 import { isStopped } from "./duelPose";
 import { SHIELD_SIZE } from "./duelShields";
@@ -54,11 +54,13 @@ export class Contacts {
   private v4 = new THREE.Vector3();
   private turn = new THREE.Quaternion();
   /** How far each man is holding his bayonet back, and the seconds since the last picture. */
-  private held: [number, number] = [0, 0];
+  private held: number[];
   private before = 0;
   private passed = 0;
 
-  constructor(private fighters: [Fighter, Fighter], private choreo: Choreo) {}
+  constructor(private fighters: Fighter[], private choreo: Script) {
+    this.held = fighters.map(() => 0);
+  }
 
   /**
    * Rehearsal, done once before the replay starts. For every blow that connects, pose both fighters
@@ -68,19 +70,23 @@ export class Contacts {
    */
   rehearse() {
     // Never closer than this, so shields don't end up inside the other man: a metre, plus a bit for each shield.
-    const closest = 1 + 0.2 * this.fighters.filter((f) => f.look.shield !== "none").length;
+    const known = new Map<string, number>();
     for (const beat of this.choreo.beats) {
       if (!beat.spacing) continue;
-      const foe = beat.actor === 0 ? 1 : 0;
-      const attacker = this.fighters[beat.actor], defender = this.fighters[foe];
+      const attacker = this.fighters[beat.actor], defender = this.fighters[beat.target], both = [attacker, defender], closest = 1 + 0.2 * both.filter((f) => f.look.shield !== "none").length;
+      const alike = this.choreo.alike?.(beat), before = alike === undefined ? undefined : known.get(alike);
+      if (before !== undefined) {
+        beat.spacing = before;
+        continue;
+      }
       for (let pass = 0; pass < 3; pass++) {
-        const stances = this.choreo.plan(beat.impact);
-        this.fighters.forEach((f, i) => {
+        const stances = this.choreo.facing(beat);
+        both.forEach((f, i) => {
           f.reset();
           f.update(beat.impact, 0, stances[i], 1, 1, -1);
         });
         if (!attacker.steerable || !this.target(beat, attacker, defender, this.goal)) break;
-        const a = stances[beat.actor], d = stances[foe];
+        const [a, d] = stances;
         const apart = Math.hypot(d.x - a.x, d.z - a.z);
         // How much further from his hand the target is than the weapon's point can reach.
         attacker.hand(this.hand);
@@ -88,7 +94,9 @@ export class Contacts {
         beat.spacing = Math.max(closest, apart - short - SLACK);
         this.choreo.respace();
       }
+      if (alike !== undefined) known.set(alike, beat.spacing);
     }
+    this.choreo.respace();
     for (const f of this.fighters) f.reset();
   }
 
@@ -106,14 +114,13 @@ export class Contacts {
     this.passed = time > this.before && time < this.before + 0.2 ? time - this.before : 1;
     this.before = time;
     // 1. Steer blows onto what they hit.
-    const buried = [false, false]; // his weapon is in the other man right now: leave it there
+    const buried = this.fighters.map(() => false); // his weapon is in the other man right now: leave it there
     for (const beat of this.choreo.beats) {
       const at = time - beat.impact;
       if (beat.ranged || beat.clip === "bash" || at < -HOME_IN || at > LET_GO) continue;
       const stopped = !beat.hit && isStopped(beat.reaction);
       if (!beat.hit && !stopped) continue;
-      const foe = beat.actor === 0 ? 1 : 0;
-      const attacker = this.fighters[beat.actor], defender = this.fighters[foe];
+      const attacker = this.fighters[beat.actor], defender = this.fighters[beat.target];
       const pull = smoothstep(-HOME_IN, -0.02, at) * (1 - smoothstep(HOLD, LET_GO, at)); // 0 = leave the swing alone, 1 = on the target
       if (pull <= 0 || !attacker.steerable || !this.target(beat, attacker, defender, this.goal)) continue;
       const along = this.along(beat);
@@ -131,7 +138,8 @@ export class Contacts {
     }
     // 2. Nothing passes through anything.
     this.fighters.forEach((f, i) => {
-      if (f.steerable) this.keepOut(f, this.fighters[1 - i], buried[i]);
+      const rival = this.choreo.rival(i, time);
+      if (f.steerable && rival !== null) this.keepOut(f, this.fighters[rival], buried[i]);
     });
   }
 

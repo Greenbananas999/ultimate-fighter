@@ -5,7 +5,6 @@
  */
 import * as THREE from "three";
 import type { Warrior } from "../data/schemas";
-import type { DuelResult } from "../sim/duel";
 import { GUN_REPRIME_SECONDS } from "../sim/balance";
 import type { GunParts } from "./duelGuns";
 
@@ -20,7 +19,7 @@ export interface GunMoment {
 }
 /** Something the smoke and the sound of the fight need to know about. */
 export interface GunEvent {
-  actor: 0 | 1;
+  actor: number;
   at: number;
   what: "shot" | "misfire";
   /** One of the later rounds of a burst. */
@@ -42,6 +41,13 @@ const ease = (v: number) => {
   return u * u * (3 - 2 * u);
 };
 
+/** What is read of a finished fight: a duel's or a squad duel's. */
+interface Log {
+  events: { t: number; actor: number; action: string; weapon?: string; rounds?: number }[];
+  duration: number;
+  cover?: unknown;
+}
+
 interface Span {
   from: number;
   to: number;
@@ -62,12 +68,15 @@ export function lettingGo(now: GunMoment, left: number): GunMoment {
 
 export class Gunplay {
   readonly events: GunEvent[] = [];
-  private aims: [Span[], Span[]] = [[], []];
-  private shots: [number[], number[]] = [[], []];
-  private busy: [Busy[], Busy[]] = [[], []];
+  private aims: Span[][];
+  private shots: number[][];
+  private busy: Busy[][];
 
-  constructor(fight: DuelResult, warriors: [Warrior, Warrior], toStage: (t: number) => number, private toFight: (t: number) => number) {
-    for (const who of [0, 1] as const) {
+  constructor(fight: Log, warriors: Warrior[], toStage: (t: number) => number, private toFight: (t: number) => number) {
+    this.aims = warriors.map(() => []);
+    this.shots = warriors.map(() => []);
+    this.busy = warriors.map(() => []);
+    for (let who = 0; who < warriors.length; who++) {
       const guns = new Map(warriors[who].weapons.filter((w) => w.firearm).map((w) => [w.name, w.firearm!]));
       if (!guns.size) continue;
       const mine = fight.events.filter((e) => e.actor === who);
@@ -89,7 +98,7 @@ export class Gunplay {
         }
         if (e.action === "reload" || e.action === "misfire") {
           const lasts = e.action === "reload" ? gun.reload : GUN_REPRIME_SECONDS;
-          const next = mine.slice(i + 1).find((x) => x.action === "reloaded" || x.action === "attack" || x.action === "switchWeapon" || x.action === "advance" || x.action === "dash" || x.action === "charge");
+          const next = mine.slice(i + 1).find((x) => x.action === "reloaded" || x.action === "attack" || x.action === "switchWeapon" || x.action === "advance" || x.action === "dash" || x.action === "charge" || x.action === "flee");
           const until = Math.min(e.t + lasts, next?.t ?? fight.duration);
           this.busy[who].push({ from: at + (e.action === "reload" ? 0.35 : STAY), to: toStage(until), t0: e.t, lasts, finished: next?.action === "reloaded" || (next?.action === "attack" && next.weapon === e.weapon), what: e.action === "reload" ? "load" : "prime" });
         }
@@ -108,8 +117,8 @@ export class Gunplay {
   }
 
   /** With cover, the gun only comes up once he has stopped running or risen from hiding, stays up while he watches, and drops as he ducks. */
-  private behindCover(who: 0 | 1, mine: DuelResult["events"], toStage: (t: number) => number) {
-    const moves = mine.filter((e) => ["dash", "rush", "charge", "arrive", "duck", "up", "reload"].includes(e.action)), at = moves.map((e) => toStage(e.t));
+  private behindCover(who: number, mine: Log["events"], toStage: (t: number) => number) {
+    const moves = mine.filter((e) => ["dash", "rush", "charge", "arrive", "duck", "up", "reload", "flee"].includes(e.action)), at = moves.map((e) => toStage(e.t));
     for (const a of this.aims[who]) {
       const shot = this.shotsIn(who, a), before = at.filter((t) => t <= shot + 0.01).pop(), after = at.find((t) => t > shot + 0.01);
       if (before !== undefined) a.from = Math.max(a.from, Math.min(before + 0.05, shot - EASE));
@@ -121,11 +130,11 @@ export class Gunplay {
   }
 
   /** When the first shot (or misfire) of this spell of aiming goes off. */
-  private shotsIn(who: 0 | 1, a: Span): number {
+  private shotsIn(who: number, a: Span): number {
     return this.events.find((e) => e.actor === who && e.at >= a.from - 0.01 && e.at <= a.to)?.at ?? a.to - STAY;
   }
 
-  at(who: 0 | 1, time: number): GunMoment | null {
+  at(who: number, time: number): GunMoment | null {
     let aim = 0;
     for (const a of this.aims[who]) aim = Math.max(aim, Math.min(ease((time - a.from) / EASE), 1 - ease((time - a.to) / EASE)));
     let sinceShot = 99;
@@ -140,7 +149,7 @@ export class Gunplay {
   }
 
   /** Is he loading for a good while yet? (The camera likes to watch.) */
-  loading(who: 0 | 1, time: number): boolean {
+  loading(who: number, time: number): boolean {
     return this.busy[who].some((b) => b.what === "load" && time > b.from && time < b.to - 0.9 && b.to - b.from > 2.5);
   }
 }

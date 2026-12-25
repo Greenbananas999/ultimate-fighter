@@ -62,7 +62,13 @@ export function settle(f: Fight, dt: number) {
     a.x += ux * push; a.z += uz * push;
     b.x -= ux * push; b.z -= uz * push;
   }
+  // (Nobody stands on the fallen.)
+  const fallen = f.men.filter((m) => m.state === "down");
   for (const m of about) {
+    for (const b of fallen) {
+      const d = gap(m, b) || 0.01, push = Math.min(S.ROOM_FALLEN - d, 1.6 * dt);
+      if (push > 0) { m.x += ((m.x - b.x) / d) * push; m.z += ((m.z - b.z) / d) * push; }
+    }
     for (const p of f.pieces) {
       const d = gap(m, p) || 0.01, room = p.r + CLEAR;
       if (d < room) { m.x = p.x + ((m.x - p.x) / d) * room; m.z = p.z + ((m.z - p.z) / d) * room; }

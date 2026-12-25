@@ -1600,6 +1600,8 @@ export const SQUAD = {
   /** Nobody stands closer to a friend, or to an enemy, than this. */
   ROOM_FRIEND: 1.15,
   ROOM_FOE: 1.25,
+  /** ...and they step round the fallen, this far from the middle of a body. */
+  ROOM_FALLEN: 0.9,
   /** The ground they fight on: this far to either side of the middle, and this far beyond where they started. */
   HALF_WIDTH: 7.5,
   BEHIND_START: 3,
