@@ -6,6 +6,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - `npm run dev` — run the app locally
 - `npm run validate [file ...]` — zod-validate warrior/army/map/company/battalion JSON (all files if none given)
 - `npx tsx scripts/duel.ts <id> <id> [runs]` — headless test duel; `npx tsx scripts/matrix.ts` — win rates for every pair
+- `npx tsx scripts/coverduel.ts <id> <id> [runs]` — gun duel with and without cover (rules in `src/sim/cover/`)
 - `npx tsx scripts/battle.ts <army> <army> [runs] [--log]` — headless battles with win odds (and a play-by-play with --log)
 - Add `--field=hill|river|woods|walls|mixed`, `--sky=clear|heat|rain|mud|fog,morning|noon|evening` or `--no-plans` to the battle script; `npx tsx scripts/plans.ts [runs] [field]` compares every pair with and without the built-in plans
 - `npx tsx scripts/firefight.ts <company or battalion> <same> [runs] [--holds=nobody|a|b] [--platoon] [--support=none|mortars|tanks[,...]] [--ground=bocage|farmland|desert|jungle|hills|mountains|town] [--log]` — headless firefights, WWII to Iraq (`data/companies/`, and `data/battalions/` built from them; rules in `src/sim/modern/`); `npx tsx scripts/brecourt.ts [runs]` checks them against Brécourt Manor

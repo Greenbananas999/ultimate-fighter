@@ -9,16 +9,20 @@ import type { Loading } from "./loading";
 /** How long the winner is shown before the final stats come up by themselves, in milliseconds. */
 const WINNER_MS = 5000;
 
+const PART = { head: "head", torso: "body", arms: "arm", legs: "leg" };
 function line(e: DuelEvent, names: [string, string]): string | null {
   const who = names[e.actor], foe = names[e.actor === 0 ? 1 : 0];
   switch (e.action) {
     case "switchWeapon": return `${who} readies the ${e.weapon}.`;
-    case "hit": return `${who} hits ${foe} ${e.rounds && e.rounds > 1 ? `${e.rounds} times ` : ""}with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
-    case "miss": return `${who}'s ${e.weapon} misses.`;
+    case "hit": return `${who} hits ${foe} ${e.rounds && e.rounds > 1 ? `${e.rounds} times ` : ""}with the ${e.weapon} ${e.part ? `in the ${PART[e.part]} ` : ""}for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
+    case "miss": return e.piece === undefined ? `${who}'s ${e.weapon} misses.` : `${who}'s ${e.weapon} strikes the cover.`;
     case "kill": return `☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()}!`;
     case "reload": return `${who} starts reloading the ${e.weapon}.`;
     case "reloaded": return `${who} has the ${e.weapon} loaded again.`;
     case "misfire": return `Click! ${who}'s ${e.weapon} misfires.`;
+    case "dash": return `${who} runs for cover.`;
+    case "rush": return `${who} runs round the side to catch ${foe} in the open.`;
+    case "charge": return `${who} charges!`;
     case "retreat": return `${who} backs off to keep the spear point out front.`;
     default: return null;
   }

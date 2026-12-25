@@ -11,7 +11,7 @@ import type { Blow } from "./plants";
 type Rand = () => number;
 
 /** Stone with whatever has settled on top of it (snow, moss, lichen). */
-function stoneMaterial(place: Place, name: string): THREE.MeshLambertMaterial {
+export function stoneMaterial(place: Place, name: string): THREE.MeshLambertMaterial {
   const mat = new THREE.MeshLambertMaterial({ map: picture(name), normalMap: picture(`${name}-n`), color: place.stone, vertexColors: name === "stone" });
   const [color, amount] = place.cap;
   mat.onBeforeCompile = (s) => {
@@ -56,7 +56,7 @@ function craggy(g: THREE.BufferGeometry, rand: Rand, amount: number, grain: numb
 }
 
 /** A tall rough standing stone, narrower at the top. */
-function standingStone(rand: Rand, w: number, h: number, d: number): THREE.BufferGeometry {
+export function standingStone(rand: Rand, w: number, h: number, d: number): THREE.BufferGeometry {
   const g = new THREE.BoxGeometry(w, h, d, 5, 12, 4).translate(0, h / 2, 0), p = g.attributes.position, taper = 0.12 + rand() * 0.25, skew = (rand() - 0.5) * 0.5;
   for (let i = 0; i < p.count; i++) {
     const u = p.getY(i) / h, sx = p.getX(i) / (w / 2), sz = p.getZ(i) / (d / 2), round = 1 - 0.16 * Math.abs(sx * sz) ** 1.5 - 0.1 * Math.max(0, u - 0.86) * 7 * Math.max(Math.abs(sx), Math.abs(sz));
@@ -65,13 +65,13 @@ function standingStone(rand: Rand, w: number, h: number, d: number): THREE.Buffe
   return craggy(g, rand, 0.09, 0.42, 1.7);
 }
 /** One squared block for walls. */
-const block = (rand: Rand, w: number, h: number, d: number) => craggy(new THREE.BoxGeometry(w * 0.985, h * 0.975, d, 3, 2, 2), rand, 0.022, 1.6, 1.3);
+export const block = (rand: Rand, w: number, h: number, d: number) => craggy(new THREE.BoxGeometry(w * 0.985, h * 0.975, d, 3, 2, 2), rand, 0.022, 1.6, 1.3);
 
 /** A smooth heap of snow. */
 const heap = (rand: Rand, w: number, h: number, d: number) => craggy(new THREE.SphereGeometry(0.5, 14, 8).scale(w, h * 2, d), rand, 0.05, 0.9, 3);
 
 /** Snow lying along a ledge. */
-const ledge = (rand: Rand, w: number, h: number, d: number) => craggy(new THREE.BoxGeometry(w, h, d, 4, 2, 4), rand, 0.02, 1.4, 3);
+export const ledge = (rand: Rand, w: number, h: number, d: number) => craggy(new THREE.BoxGeometry(w, h, d, 4, 2, 4), rand, 0.02, 1.4, 3);
 
 /** A broken length of wall, laid block by block. `tops` gives its height along the way (metres). Snow for its ledges goes into `snow`. */
 function brokenWall(rand: Rand, long: number, tops: (u: number) => number, snow: THREE.BufferGeometry[]): THREE.BufferGeometry[] {

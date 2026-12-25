@@ -4,6 +4,7 @@
  * of the same fight look the same but different fights vary. The parts live in the arena folder.
  */
 import * as THREE from "three";
+import { buildCover } from "./coverShapes";
 import { buildAir } from "./arena/air";
 import { buildTorches } from "./arena/fire";
 import { bakeShade, buildGround } from "./arena/ground";
@@ -12,6 +13,7 @@ import { placeFor, type Mood, type Place } from "./arena/places";
 import { buildFalling, buildPlants, type Blow } from "./arena/plants";
 import { buildBackdrop } from "./arena/sky";
 import { buildBanners, buildStones } from "./arena/stones";
+import type { Piece } from "../sim/cover/ground";
 import { seeded } from "./battleWorld";
 
 export type { Mood } from "./arena/places";
@@ -29,7 +31,7 @@ export interface Arena {
 const SHADOW_REACH = 7;
 
 /** `clear` is how far from the centre the fighters start, so nothing is built in their way. Await loadArena(seed) first. */
-export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, seed: number, clear: number): Arena {
+export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, seed: number, clear: number, cover: Piece[] = []): Arena {
   const place = placeFor(seed), mood = place.mood, rand = seeded(seed * 13 + 5), scale = Math.max(1, (clear + 6) / 20);
   const blow: Blow = { time: { value: 0 } }, noiseMap = noiseTexture();
   scene.fog = new THREE.Fog(mood.horizon, 18 * scale, 120 * scale);
@@ -52,18 +54,19 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, se
   scene.add(key, key.target, rim, rim.target);
 
   // Nothing solid may stand where they fight, where they walk in from (left and right), or where the camera follows.
-  const way = (x: number, z: number, from = 13.2) => Math.hypot(x, z) > from * scale && !(Math.abs(z) < 5 && Math.abs(x) < clear + 7);
+  const way = (x: number, z: number, from = 13.2) => Math.hypot(x, z) > from * scale && !(Math.abs(z) < 5 && Math.abs(x) < clear + 7) && cover.every((p) => Math.hypot(x - p.x, z - p.z) > p.r + 2.5);
   const stones = buildStones(place, scale, rand, way);
   const torches = buildTorches(mood.torches ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => [x * 4.6, z * 4.6]) : [], place.fire, noiseMap, blow, rand);
   const banners = buildBanners(place.id === "woods" ? [] : [[-3.2, -9.6], [5.4, -10.2], [1.6, 10.4]], scale, rand, blow);
   const standing = new THREE.Group();
   standing.add(stones.object, torches.standing, banners.object);
+  if (cover.length) standing.add(buildCover(place, cover, seeded(seed * 7 + 3)));
   scene.add(standing, torches.object);
 
   const shadeSize = 56 * scale, shade = bakeShade(renderer, standing, keyDir, shadeSize);
   const ground = buildGround(place, scale, shade, shadeSize, noiseMap);
   scene.add(ground.mesh);
-  const free = (x: number, z: number, from: number) => Math.hypot(x, z) > from && !(from > 0 && Math.abs(z) < 2.5 && Math.abs(x) < clear + 4) && !stones.taken.some(([tx, tz, r]) => Math.hypot(x - tx, z - tz) < r * 0.8);
+  const free = (x: number, z: number, from: number) => Math.hypot(x, z) > from && !(from > 0 && Math.abs(z) < 2.5 && Math.abs(x) < clear + 4) && !stones.taken.some(([tx, tz, r]) => Math.hypot(x - tx, z - tz) < r * 0.8) && cover.every((p) => Math.hypot(x - p.x, z - p.z) > p.r * 0.7);
   scene.add(buildPlants(place, scale, rand, blow, shade, shadeSize, free));
   const falling = place.falling ? buildFalling(place.falling, rand, blow) : null, air = buildAir(place, scale, rand, blow);
   if (falling) scene.add(falling.mesh);
