@@ -1,0 +1,58 @@
+/** What comes out of a squad duel. Men are numbered through: team one first, then team two. */
+import type { Warrior } from "../../data/schemas";
+import type { Part, Piece, Pose } from "../cover/ground";
+import type { DuelSliders } from "../sliders";
+
+export type Team = 0 | 1;
+/** fighting, running for his life, got away, or dead. */
+export type State = "fighting" | "running" | "away" | "down";
+
+export interface SquadEvent {
+  t: number;
+  actor: number;
+  /** The man he strikes or shoots at. */
+  target?: number;
+  action: "attack" | "hit" | "miss" | "kill" | "misfire" | "reload" | "reloaded" | "switchWeapon" | "dash" | "arrive" | "duck" | "up" | "charge" | "flee" | "away";
+  weapon?: string;
+  damage?: number;
+  crit?: boolean;
+  rounds?: number;
+  part?: Part;
+  /** The piece of cover that is meant, or was struck. */
+  piece?: number;
+  creep?: true;
+  /** The blow came from the side or from behind. */
+  from?: "side" | "behind";
+}
+/** One man at one moment. */
+export interface ManAt {
+  x: number;
+  z: number;
+  yaw: number;
+  hp: number;
+  stamina: number;
+  state: State;
+  pose: Pose;
+  /** The piece he is behind, or -1. */
+  behind: number;
+  creep?: true;
+}
+export interface SquadFrame { t: number; men: ManAt[] }
+/** How each man did. */
+export interface Tally { kills: number; damage: number; state: State; hp: number }
+
+export interface SquadResult {
+  seed: number;
+  /** The team left on the field, or null if time ran out. */
+  winner: Team | null;
+  duration: number;
+  /** When the last man of the losing team fell or ran. */
+  decided: number;
+  tally: Tally[];
+  events: SquadEvent[];
+  frames: SquadFrame[];
+  cover: Piece[];
+}
+export interface SquadSetup { teams: [Warrior[], Warrior[]]; sliders: DuelSliders }
+/** Which team man `i` is in. */
+export const teamOf = (i: number, teams: [unknown[], unknown[]]): Team => (i < teams[0].length ? 0 : 1);

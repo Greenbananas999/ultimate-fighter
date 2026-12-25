@@ -1580,6 +1580,132 @@ export const DUEL_TOWN = {
   FLANK_FROM: [3, 13] as [number, number],
 };
 
+/** Squad duels: up to five fighters a side who fight as a team (see src/sim/squad). Hitting and hurting use the same numbers as a duel. */
+export const SQUAD = {
+  MAX_TEAM: 5,
+  /** The fight moves forward in steps of this many seconds, and is a draw if it isn't settled after this long. */
+  TICK: 0.125,
+  MAX_SECONDS: 180,
+
+  // ── Distances (metres) ──
+  /** One step and a blow: how far a sword and a spear reach here. Closer than CLINCH a spear is clumsy. */
+  BLADE_REACH: 2.2,
+  SPEAR_REACH: 3.4,
+  CLINCH: 1.3,
+  /** Where he likes to stand between blows: with a blade, and with a spear. */
+  BLADE_STANCE: 1.8,
+  SPEAR_STANCE: 2.8,
+  /** After his own blow he steps back this much further until he is nearly ready again. */
+  STEP_BACK: 0.55,
+  /** Nobody stands closer to a friend, or to an enemy, than this. */
+  ROOM_FRIEND: 1.15,
+  ROOM_FOE: 1.25,
+  /** The ground they fight on: this far to either side of the middle, and this far beyond where they started. */
+  HALF_WIDTH: 7.5,
+  BEHIND_START: 3,
+
+  // ── The line ──
+  /** Side by side in the front rank, and how far the second rank and the archers stand behind it. */
+  FILE: 1.7,
+  SECOND_RANK: 1.7,
+  SHOOTERS_BACK: 4.5,
+  /** Once an enemy is this close the line breaks up and every man picks his fight. */
+  CONTACT: 7,
+  /** A team with clearly more to shoot (this many times the other's) stands still and lets the enemy come. */
+  STAND_AND_SHOOT: 1.2,
+  /** Men waiting for each other walk at this share of the slowest man's jog. */
+  MARCH: 0.85,
+
+  // ── Being outnumbered ──
+  /** He can guard only the way he is facing. His defence against a blow from the side, and from behind, is this share of the usual. */
+  FROM_SIDE: 0.75,
+  FROM_BEHIND: 0.35,
+  /** How far round counts as the side, and as behind (radians from straight ahead). */
+  SIDE: 1.05,
+  BEHIND: 2.1,
+  /** Every further enemy within reach of him takes his mind off the one in front: his defence times this, for each. */
+  DISTRACTED: 0.95,
+  /** Two or three men striking at one have to mind each other's blades: their skill times this, for each other man (two at most). */
+  IN_EACH_OTHERS_WAY: 0.7,
+  /** Some days a man is at his best and some days he isn't: his skill is up to this share better or worse than usual, mostly much less. */
+  FORM: 0.5,
+  /** Radians a second he can turn to face somebody else. */
+  TURN: 5,
+  /** Being hit puts him off his stroke for this long (seconds), and a critical hit for this long. */
+  STAGGER: 0.2,
+  STAGGER_CRIT: 0.7,
+  /** With two or more on him and no friend close by, he gives ground at this share of his jog, so that they come at him one behind the other. */
+  GIVE_GROUND: 0.75,
+
+  // ── Choosing whom to fight, in metres he would walk further for it ──
+  /** A friend is already on that enemy (for each friend). Without spare enemies they gang up all the same. */
+  TAKEN: 3,
+  /** That enemy is about to get at one of our archers or gunmen, or has a badly hurt friend in front of him. */
+  RESCUE: 4,
+  /** That enemy has his back to him. */
+  OPENING: 2,
+  /** That enemy is running away. He is left alone while others still fight. */
+  RUNNING: 14,
+  /** He sticks with the man he is fighting. */
+  STICK: 1.5,
+  /** Seconds between two such decisions. */
+  RETHINK: [0.5, 1] as [number, number],
+
+  // ── Shooting past friends ──
+  /** Arrows in the quiver, and javelins, darts or stones. */
+  ARROWS: 10,
+  THROWN: 3,
+  /** Nobody shoots with a friend this close to the line of the shot (metres). An enemy this close to it is hit instead. */
+  LANE: 0.6,
+  IN_THE_WAY: 0.4,
+  /** A man facing the shooter with a shield up: arrows and javelins hit him this much less often, and bullets, which mostly go through, this much less. */
+  SHIELD_ARROWS: 0.5,
+  SHIELD_BULLETS: 0.9,
+  /** Archers and gunmen draw back behind their friends when an enemy without a friend on him is this close (metres). */
+  DRAW_BACK: 8,
+
+  // ── Gunmen working together ──
+  /** While a friend runs or loads, a man with a loaded gun keeps his head down for only this share of the usual time, to cover him. */
+  COVERING: 0.35,
+  /** Men with friends to cover them grow impatient sooner: this share of the time a lone man waits before moving up. */
+  BOLDER: 0.6,
+  /** Seconds a man without a gun waits behind cover before running on, from boldest to most careful. */
+  NEXT_BOUND: [0.6, 2.4] as [number, number],
+  /** A gun that takes this long to load (seconds) makes a man think of going in with the bayonet instead... */
+  SLOW_TO_LOAD: 6,
+  /** ...which an average man does about this often, oftener when the enemy's guns are empty, and only half as often from further away than this (metres). */
+  GO_IN: 0.35,
+  CHARGE_WITHIN: 25,
+  /** Every friend who has already gone in adds this to the chance. */
+  FOLLOW: 0.3,
+  /** After the first figure (seconds) men grow tired of waiting and go in, and by the second all of them do. */
+  RESTLESS: [25, 50] as [number, number],
+
+  // ── Nerve. It starts between about 60 and 100; when it is gone he may run. ──
+  NERVE_BASE: 50,
+  /** Each point of training adds this much, and each point of a "morale" X-factor adds NERVE_SPIRIT. */
+  NERVE_TRAINING: 0.35,
+  NERVE_SPIRIT: 1,
+  /** A friend falls: this much, plus NERVE_LONELY divided by the friends still standing (counting himself). */
+  FRIEND_FALLS: 8,
+  NERVE_LONELY: 20,
+  FRIEND_RUNS: 9,
+  /** Being hurt: this much for all of his health, and in proportion for less. */
+  NERVE_WOUNDS: 40,
+  /** An enemy falls or runs. */
+  FOE_FALLS: 10,
+  /** Friends lost and now outnumbered two to one: this much a second. Badly hurt and facing a fresher man: the same again. */
+  NERVE_HOPELESS: 1.6,
+  /** With no nerve left, the chance each second that he turns and runs. */
+  BREAKS: 0.4,
+  /** A running man is this much faster than his jog, and a man after him this much. The chase is given up after this many metres. */
+  FLIGHT: 1.35,
+  CHASE: 1.35,
+  CHASE_FAR: 9,
+  /** He has got away once he is this far beyond where he started (metres). */
+  AWAY: 9,
+};
+
 // ── Front: whole divisions on a map ─────────────────────────────────────
 /**
  * Front mode moves regiments hour by hour. An attack is a tug of war for one piece of ground: the attacker's weight
