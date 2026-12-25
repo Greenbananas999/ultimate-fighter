@@ -8,11 +8,11 @@ import type { Place } from "../render/arena/places";
 const LOUD: Record<string, number> = {
   gun: 0.95, "gun-silenced": 0.3,
   clash: 0.5, shield: 0.55, hit: 0.55, "hit-bullet": 0.42,
-  swing: 0.22, "swing-heavy": 0.28,
+  swing: 0.3, "swing-heavy": 0.36,
   bow: 0.4, nock: 0.12, "arrow-pass": 0.22, "arrow-stick": 0.35, "bullet-pass": 0.25, strike: 0.3,
   draw: 0.25, mag: 0.2, slide: 0.2, pump: 0.28, bolt: 0.22, cock: 0.2, shell: 0.15, ramrod: 0.14, butt: 0.14,
-  step: 0.12, "body-fall": 0.5, drop: 0.22,
-  effort: 0.2, hurt: 0.3, die: 0.42, shout: 0.32,
+  step: 0.24, "body-fall": 0.5, drop: 0.22,
+  effort: 0.28, hurt: 0.3, die: 0.42, shout: 0.32,
 };
 export function loudness(sound: string): number {
   return LOUD[sound] ?? LOUD[sound.split("-")[0]] ?? 0.3;
@@ -20,7 +20,7 @@ export function loudness(sound: string): number {
 
 /** A sound this far from the camera (metres) is as loud as it gets. Beyond that it fades: 1 = as fast as in real life, 0 = not at all. */
 export const NEAR = 6;
-const FADES: Record<string, number> = { gun: 0.35, step: 1.1, effort: 0.8, cock: 1, ramrod: 1, shell: 1, nock: 1 };
+const FADES: Record<string, number> = { gun: 0.35, step: 0.7, effort: 0.6, cock: 1, ramrod: 1, shell: 1, nock: 1 };
 export const fading = (sound: string) => FADES[sound.split("-")[0]] ?? 0.6;
 /** Far sounds are duller as well: by this many metres the brightest third is gone. */
 export const DULL = 60;
@@ -39,26 +39,23 @@ const FOOTING: Record<string, Footing> = { cobbles: "stone", shingle: "stone", g
 /** The ground this far from the middle (metres). */
 export const footing = (place: Place, far: number): Footing => FOOTING[place.ground[far < place.worn ? 1 : 0]] ?? "dirt";
 
-/** What is heard all the time, and how loud; and the echo: how long it rings (seconds) and how strong it is. */
-export interface Air {
-  air: [sound: "wind" | "birds" | "crickets" | "water" | "crowd", loud: number][];
+/** The echo of each place: how long it rings (seconds) and how strong it is. There is no wind, water or crowd: only the fighters are heard. */
+export interface Echo {
   echo: [secs: number, strong: number];
 }
-export const AIR: Record<Place["id"], Air> = {
-  cliff: { air: [["wind", 0.17], ["water", 0.085]], echo: [1.6, 0.08] },
-  pines: { air: [["crickets", 0.06], ["water", 0.051]], echo: [1.3, 0.12] },
-  woods: { air: [["birds", 0.06], ["wind", 0.068]], echo: [0.9, 0.12] },
-  pass: { air: [["wind", 0.272]], echo: [2.2, 0.14] },
-  savanna: { air: [["birds", 0.043], ["wind", 0.085]], echo: [0.4, 0.04] },
-  desert: { air: [["wind", 0.204]], echo: [0.5, 0.06] },
-  blossom: { air: [["birds", 0.085], ["water", 0.034]], echo: [0.5, 0.06] },
-  jungle: { air: [["birds", 0.085], ["crickets", 0.034]], echo: [0.7, 0.1] },
-  fjord: { air: [["wind", 0.17], ["water", 0.102]], echo: [2.2, 0.12] },
-  sands: { air: [["crowd", 0.153]], echo: [1.3, 0.2] },
-  medieval: { air: [["birds", 0.051], ["wind", 0.068]], echo: [0.5, 0.16] },
-  hamlet: { air: [["birds", 0.051], ["wind", 0.085]], echo: [0.5, 0.13] },
-  ww2: { air: [["wind", 0.136]], echo: [0.7, 0.22] },
-  iraq: { air: [["wind", 0.153]], echo: [0.6, 0.2] },
+export const ECHO: Record<Place["id"], Echo> = {
+  cliff: { echo: [1.6, 0.08] },
+  pines: { echo: [1.3, 0.12] },
+  woods: { echo: [0.9, 0.12] },
+  pass: { echo: [2.2, 0.14] },
+  savanna: { echo: [0.4, 0.04] },
+  desert: { echo: [0.5, 0.06] },
+  blossom: { echo: [0.5, 0.06] },
+  jungle: { echo: [0.7, 0.1] },
+  fjord: { echo: [2.2, 0.12] },
+  sands: { echo: [1.3, 0.2] },
+  medieval: { echo: [0.5, 0.16] },
+  hamlet: { echo: [0.5, 0.13] },
+  ww2: { echo: [0.7, 0.22] },
+  iraq: { echo: [0.6, 0.2] },
 };
-/** The crowd in the arena roars at every death: this many times as loud as before, dying away again over so many seconds. */
-export const ROAR = 3.5, ROAR_LASTS = 5;

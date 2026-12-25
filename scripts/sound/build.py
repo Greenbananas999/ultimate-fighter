@@ -271,19 +271,4 @@ for man, kinds in {
             last = int(np.nonzero(e > e.max() - 34)[0][-1] + 8) * H
             save(f"{kind}-{man}", fade(x[:last], 0.08))
 
-# ── The place itself, going round and round ──
-def loop(name, x, secs, quality=1):
-    """Its end is blended into its beginning, so there is no seam."""
-    n, k = int(secs * SR), int(1.5 * SR)
-    y = x[: n + k].copy()
-    t = np.linspace(0, np.pi / 2, k)
-    y[:k] = y[:k] * np.sin(t) + y[n : n + k] * np.cos(t)
-    y = y[:n]
-    # Even out sudden loud moments.
-    save(name, np.tanh(y / (np.sqrt((y**2).mean()) * 5)), quality)
-loop("air-wind", band(load("park_ambience_wind.wav", 20, 24), 70, 2500), 20)
-loop("air-birds", band(load("birds-isaiah658_0.ogg"), 500), 20)
-loop("air-crickets", load("crickets_1.mp3"), 9)
-loop("air-water", band(load("park_ambience_river.wav", 30, 20), 120, 5000), 16)
-loop("air-crowd", band(load("crowd_shouting_0.ogg"), 150, 3000), 14)
 print(sum(made.values()), "sounds,", sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, "*.ogg"))) // 1024, "KB")

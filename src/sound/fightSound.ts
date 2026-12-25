@@ -2,11 +2,14 @@
 import type * as THREE from "three";
 import type { Place } from "../render/arena/places";
 import type { Cue } from "./cues";
-import { AIR, ROAR, ROAR_LASTS, SLOW_PITCH } from "./levels";
+import { ECHO, SLOW_PITCH } from "./levels";
 import { fetchSounds, Mixer, type From } from "./mixer";
 
 /** The fight never waits longer than this for its sounds (milliseconds). Any that come later just join in. */
 const PATIENCE = 4000;
+
+/** Standing still for this long (seconds) means that the fight is paused. */
+const PAUSED = 0.12;
 
 /** The earliest it could have to start: that is when the replay runs at double speed. */
 const soonest = (c: Cue) => c.at - c.lead * 2;
@@ -16,21 +19,20 @@ export class FightSound {
   private next = 0;
   /** Sounds whose moment is close, but that must not start too early (see `lead`). */
   private close: Cue[] = [];
-  private stills = 0;
+  /** How long the picture has stood still (seconds). It doesn't count until the fight has begun to move. */
+  private stood = -Infinity;
 
   private cues: Cue[];
-  private gone = false;
 
-  constructor(cues: Cue[], private kills: number[], private place: Place) {
+  constructor(cues: Cue[], place: Place) {
     this.cues = [...cues].sort((a, b) => soonest(a) - soonest(b));
-    this.mixer = new Mixer(AIR[place.id]);
+    this.mixer = new Mixer(ECHO[place.id]);
   }
 
   /** Fetches only what this fight needs. */
   async load(): Promise<void> {
-    const names = new Set([...this.cues.map((c) => c.sound), ...AIR[this.place.id].air.map(([n]) => `air-${n}`)]);
-    const all = fetchSounds(names).then(() => this.gone || this.mixer.startAir());
-    await Promise.race([all, new Promise((done) => setTimeout(done, PATIENCE))]);
+    const names = new Set(this.cues.map((c) => c.sound));
+    await Promise.race([fetchSounds(names), new Promise((done) => setTimeout(done, PATIENCE))]);
   }
   /**
    * `last` is the time of the previous picture and `dt` the real seconds since. `pace` is the slow motion (1 = none).
@@ -38,9 +40,9 @@ export class FightSound {
    */
   update(time: number, last: number, dt: number, pace: number, men: THREE.Vector3[], camera: THREE.PerspectiveCamera, over: boolean) {
     const { mixer } = this;
-    // Paused: the clock stands still for two pictures running.
-    this.stills = time === last && !over ? this.stills + 1 : 0;
-    mixer.pause(this.stills > 1);
+    // Paused: the clock stands still for longer than a hiccup of the picture lasts.
+    this.stood = time === last && !over ? this.stood + dt : 0;
+    mixer.pause(this.stood > PAUSED);
     if (time === last) return;
     if (time < last || time - last > 2) {
       mixer.hush();
@@ -59,7 +61,6 @@ export class FightSound {
       mixer.play(c.sound, this.from(c.spot ?? men[c.who], camera), c.loud, c.rate, Math.max(0, wait + dt));
       return false;
     });
-    if (this.kills.some((k) => k > last && k <= time)) mixer.swell("crowd", ROAR, ROAR_LASTS);
   }
 
   private from(at: { x: number; y?: number; z: number }, camera: THREE.PerspectiveCamera): From {
@@ -69,7 +70,6 @@ export class FightSound {
   }
 
   dispose() {
-    this.gone = true;
     this.mixer.dispose();
   }
 }

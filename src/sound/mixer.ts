@@ -1,5 +1,5 @@
 /** Plays the sounds. Everything goes: sound, distance, left or right, (echo,) volume, and a limiter so that it never crackles. */
-import { DULL, fading, loudness, NEAR, VARY, VOICES, WIDE, type Air } from "./levels";
+import { DULL, fading, loudness, NEAR, VARY, VOICES, WIDE, type Echo } from "./levels";
 
 const files = import.meta.glob("./assets/*.ogg", { eager: true, query: "?url&no-inline", import: "default" }) as Record<string, string>;
 /** The recordings of each sound: "gun-ak" has gun-ak-1, gun-ak-2 and so on. */
@@ -32,7 +32,7 @@ const heard = () => (volume.on ? volume.loud ** 1.6 : 0);
 const DRIVE = 2.2;
 
 // ── The mixing desk: one for the whole app ──
-interface Desk { ctx: AudioContext; out: GainNode }
+interface Desk { ctx: AudioContext; into: GainNode; out: GainNode }
 let desk: Desk | null = null;
 const recordings = new Map<string, Promise<AudioBuffer | null>>();
 const ready = new Map<string, AudioBuffer>();
@@ -51,18 +51,62 @@ function open(): Desk | null {
     const round = ctx.createWaveShaper();
     round.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(((i - 512) / 512) * 1.6) / Math.tanh(1.6));
     limit.connect(soft).connect(round).connect(out).connect(ctx.destination);
-    desk = { ctx, out };
-    into = ctx.createGain();
-    (into as GainNode).gain.value = DRIVE;
+    const into = ctx.createGain();
+    into.gain.value = DRIVE;
     into.connect(limit);
+    desk = { ctx, into, out };
   } catch (e) {
     console.warn("This browser can't play sound:", e);
   }
   return desk;
 }
-let into: AudioNode;
-/** How many fights are being heard (one, or two for a moment while the last one dies away). */
-let playing = 0;
+
+// ── Keeping it running ──
+/** The fights being heard (one, or two for a moment while the last one dies away). */
+const fights = new Set<Mixer>();
+/** A page nobody looks at is silent, and so is a paused fight. */
+const wanted = () => fights.size > 0 && !document.hidden && ![...fights].some((f) => f.still);
+/** Browsers hold all sound back until the person has clicked something, so this is tried again at every click. */
+function settle() {
+  if (!desk) return;
+  const { ctx } = desk;
+  if (!wanted()) void ctx.suspend().catch(() => {});
+  else if (ctx.state !== "running") void ctx.resume().catch(() => {});
+}
+document.addEventListener("visibilitychange", settle);
+window.addEventListener("pointerdown", settle);
+window.addEventListener("keydown", settle);
+
+/**
+ * The browser's sound can stop by itself, for example when the headphones or the speakers change, and it may not even say so.
+ * What gives it away is its clock standing still. So look twice a second: first push it, and if that doesn't help, build a new desk.
+ */
+let clock = -1, stuck = 0, rebuilt = 0;
+function watch() {
+  if (!desk || !wanted() || !(navigator.userActivation?.hasBeenActive ?? true)) {
+    stuck = 0;
+    return;
+  }
+  const { ctx } = desk;
+  if (ctx.currentTime !== clock) {
+    clock = ctx.currentTime;
+    stuck = 0;
+    if (ctx.state === "running") rebuilt = 0;
+    return;
+  }
+  stuck++;
+  if (stuck === 2) void ctx.suspend().then(settle, () => {});
+  else if (stuck >= 4 && rebuilt < 5) {
+    console.warn("The sound had stopped. Starting it again.");
+    rebuilt++;
+    stuck = 0;
+    desk = null;
+    void ctx.close().catch(() => {});
+    for (const f of fights) f.join();
+    settle();
+  } else settle();
+}
+let watching = 0;
 
 /** Fetch every recording of these sounds. One that fails is left out: a fight without a sound is still a fight. */
 export async function fetchSounds(names: Iterable<string>): Promise<void> {
@@ -93,73 +137,44 @@ interface Voice { node: AudioBufferSourceNode; rate: number }
 
 /** The sound of one fight. */
 export class Mixer {
-  private desk = open();
+  private desk: Desk | null = null;
   private bus: GainNode | null = null;
   private echo: ConvolverNode | null = null;
   private voices = new Set<Voice>();
-  private airs: { name: string; gain: GainNode; loud: number }[] = [];
   private last = new Map<string, number>();
   private count = 0;
   private film = 1;
-  private still = false;
+  /** The fight is paused. */
+  still = false;
+  private room: AudioBuffer | null = null;
 
-  constructor(private place: Air) {
-    if (!this.desk) return;
-    const { ctx } = this.desk;
-    playing++;
-    this.bus = ctx.createGain();
-    this.bus.connect(into);
-    const [secs, strong] = place.echo, wet = ctx.createGain();
-    this.echo = ctx.createConvolver();
-    this.echo.buffer = ring(ctx, secs);
-    wet.gain.value = strong;
-    this.echo.connect(wet).connect(this.bus);
-    document.addEventListener("visibilitychange", this.wake);
-    window.addEventListener("pointerdown", this.wake);
-    window.addEventListener("keydown", this.wake);
-    this.wake();
+  constructor(private place: Echo) {
+    this.join();
+    fights.add(this);
+    watching ||= window.setInterval(watch, 500);
+    settle();
   }
 
-  /** Browsers hold all sound back until the person has clicked something, and a page nobody looks at should be silent. */
-  private wake = () => {
+  /** Plug this fight into the mixing desk. */
+  join() {
+    this.voices.clear();
+    this.desk = open();
     if (!this.desk) return;
-    const { ctx } = this.desk;
-    if (this.still || document.hidden) void ctx.suspend();
-    else if (ctx.state !== "running") void ctx.resume();
-  };
+    const { ctx, into } = this.desk, [secs, strong] = this.place.echo, wet = ctx.createGain();
+    this.bus = ctx.createGain();
+    this.bus.connect(into);
+    if (this.room?.sampleRate !== ctx.sampleRate) this.room = ring(ctx, secs);
+    this.echo = ctx.createConvolver();
+    this.echo.buffer = this.room;
+    wet.gain.value = strong;
+    this.echo.connect(wet).connect(this.bus);
+  }
+
   /** Stop the clock (the fight is paused), or let it run again: a shout that was cut off carries on. */
   pause(still: boolean) {
     if (still === this.still) return;
     this.still = still;
-    this.wake();
-  }
-
-  /** The wind, the birds and the crowd. */
-  startAir() {
-    if (!this.desk || !this.bus || this.airs.length) return;
-    const { ctx } = this.desk;
-    for (const [name, loud] of this.place.air) {
-      const b = ready.get(takes.get(`air-${name}`)?.[0] ?? "");
-      if (!b) continue;
-      const node = ctx.createBufferSource(), gain = ctx.createGain();
-      node.buffer = b;
-      node.loop = true;
-      gain.gain.value = 0;
-      gain.gain.setTargetAtTime(loud, ctx.currentTime, 0.8);
-      node.connect(gain).connect(this.bus);
-      node.start(0, Math.random() * b.duration);
-      this.airs.push({ name, gain, loud });
-    }
-  }
-  /** One of them swells and dies down again. */
-  swell(name: string, times: number, secs: number) {
-    if (!this.desk) return;
-    const now = this.desk.ctx.currentTime;
-    for (const a of this.airs) if (a.name === name) {
-      a.gain.gain.cancelScheduledValues(now);
-      a.gain.gain.setTargetAtTime(a.loud * times, now, 0.15);
-      a.gain.gain.setTargetAtTime(a.loud, now + 1, secs / 3);
-    }
+    settle();
   }
 
   /** How fast the film runs for the ear (1 = normal). Slow motion bends what is already sounding, too. */
@@ -213,17 +228,16 @@ export class Mixer {
   }
 
   dispose() {
-    document.removeEventListener("visibilitychange", this.wake);
-    window.removeEventListener("pointerdown", this.wake);
-    window.removeEventListener("keydown", this.wake);
-    if (!this.desk || !this.bus) return;
     // Let it die away instead of cutting it off.
-    const { ctx } = this.desk, bus = this.bus;
     this.pause(false);
-    bus.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    if (this.desk) this.bus?.gain.setTargetAtTime(0, this.desk.ctx.currentTime, 0.12);
     setTimeout(() => {
-      bus.disconnect();
-      if (--playing === 0) void ctx.suspend();
+      this.bus?.disconnect();
+      fights.delete(this);
+      settle();
+      if (fights.size > 0) return;
+      clearInterval(watching);
+      watching = 0;
     }, 900);
   }
 }

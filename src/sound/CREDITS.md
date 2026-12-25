@@ -14,8 +14,6 @@ and as a thank-you. All were downloaded from [OpenGameArt](https://opengameart.o
 | Shields, splinters, stones, falling bodies and weapons | [Metal and wood](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [Breaking and falling](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), [100 sounds, 2](https://opengameart.org/content/100-cc0-sfx-2) |
 | Loading and working guns | [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds), [Handgun reload](https://opengameart.org/content/handgun-reload-sound-effect), [Shotgun reload](https://opengameart.org/content/shotgun-reload-sound-effects) |
 | Footsteps | [Grass, sand and stone](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) by Fantozzi, [Different steps](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud), [Snow](https://opengameart.org/content/42-snow-and-gravel-footsteps) by Corsica_S |
-| Wind and water | [Park ambiences](https://opengameart.org/content/park-ambiences) |
-| Birds, crickets, crowd | [Ambient birds](https://opengameart.org/content/ambient-bird-sounds) by isaiah658, [Crickets](https://opengameart.org/content/crickets-ambient-noise-loopable), [Crowd](https://opengameart.org/content/crowd-shoutingspeaking-ambience) by StarNinjas |
 
 Nobody seems to have recorded black powder for free, so muskets, rifle muskets and flintlock pistols are modern shots played slower and
 duller with more boom under them. Guns that are not in the library borrow their nearest relative (see `arms.ts`): a Garand fires the

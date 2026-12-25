@@ -20,9 +20,9 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 **Sound — 1v1 duels and squad duels**
 - Swords ring, shields thud, bows snap, guns fire and are loaded, men grunt, cry out and fall, and every footstep is heard on the ground it lands on. The recordings are of real weapons (`src/sound/CREDITS.md`).
 - Each sound is planned from the same choreography as the picture (`src/sound/cues.ts`), so it falls on the moment the blow lands. What is heard depends on both weapons, the shield and the armor. In slow motion the sounds get deeper and longer, and pausing stops them.
-- Sounds come from the left or right and fade with distance from the camera. Each of the fourteen places has its own background (wind, birds, crickets, water, the arena's crowd) and its own echo.
+- Sounds come from the left or right and fade with distance from the camera. There is no background noise: only the fighters are heard, with a little echo that suits the place.
 - The 🔊 button at the top of the screen turns it off, with a volume slider beside it. The choice is remembered.
-- How loud each kind of sound is, and what each place sounds like, is in `src/sound/levels.ts`. New fighters get their sounds from the names of their weapons (`src/sound/arms.ts`). `scripts/sound/build.py` cuts the sounds from the original recordings.
+- If the browser's sound stops by itself (new headphones, for example), the app starts it again. How loud each kind of sound is, and how each place echoes, is in `src/sound/levels.ts`. New fighters get their sounds from the names of their weapons (`src/sound/arms.ts`). `scripts/sound/build.py` cuts the sounds from the original recordings.
 - Army battles, firefights and the Front are still silent.
 
 **Squad duels — up to five fighters a side**
