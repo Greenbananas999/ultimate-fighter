@@ -1,7 +1,8 @@
 /** What an AI captain is told before a firefight, from his own side of the field. */
 import { menIn, strength, type Company } from "../../data/companies";
+import { heightAt, type Hill } from "../../sim/field";
 import { sizeOf, type FireField } from "../../sim/modern/ground";
-import { localWords, PLACES } from "../../sim/modern/places";
+import { localWords, PLACES, RIDGE } from "../../sim/modern/places";
 import { commandable, frontOf, stanceOf, type Holder } from "../../sim/modern/orders";
 import { toOwn } from "../../sim/plan";
 
@@ -30,11 +31,21 @@ function houses(f: FireField, p: (x: number, z: number) => string) {
   }
   return out;
 }
+/** A ridge is made of many hills in a row; the captain hears about it once. */
+function ridges(f: FireField, side: 0 | 1) {
+  const rows: Hill[][] = [];
+  for (const h of f.base.features) {
+    if (h.kind !== "hill" || h.name !== RIDGE) continue;
+    const row = rows.find((r) => Math.abs(r[0].z - h.z) < 30);
+    row ? row.push(h) : rows.push([h]);
+  }
+  return rows.map((r) => `ridge right across the field at about forward ${n(toOwn(side, 0, r.reduce((t, h) => t + h.z, 0) / r.length).forward)}, about ${n(Math.max(...r.map((h) => heightAt(f.base, h.x, h.z))))} m high`);
+}
 function ground(f: FireField, side: 0 | 1) {
   const p = (x: number, z: number) => { const o = toOwn(side, x, z); return `(${n(o.right)}, ${n(o.forward)})`; };
   const rows = f.lines.filter((l) => l.style !== "house" && Math.hypot(l.bx - l.ax, l.bz - l.az) > 12).map((l) => `${l.style} ${p(l.ax, l.az)} to ${p(l.bx, l.bz)}`);
   const woods = f.base.features.flatMap((w) => (w.kind === "wood" ? [`${w.name}: trees around ${p(w.x, w.z)}, radius ${n(w.r)}`] : []));
-  const hills = f.base.features.flatMap((h) => (h.kind === "hill" ? [`high ground at ${p(h.x, h.z)}, ${n(h.r)} across the slope, about ${n(h.h * 1.5)} m high`] : []));
+  const hills = [...ridges(f, side), ...f.base.features.flatMap((h) => (h.kind === "hill" && h.name !== RIDGE ? [`high ground at ${p(h.x, h.z)}, ${n(h.r)} across the slope, about ${n(h.h)} m high`] : []))];
   const clearings = (f.thick?.clearings ?? []).map((c) => `clearing around ${p(c.x, c.z)}, radius ${n(c.r)}`);
   return [PLACES[f.kind ?? "bocage"].about, ...rows, ...houses(f, p), ...hills, ...woods, ...clearings].join("\n");
 }

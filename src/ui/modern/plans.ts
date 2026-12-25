@@ -64,7 +64,7 @@ export function showFirePlans(companies: [Company, Company], field: FireField, h
   const shut = el("button", { class: "back" }, "✕ CLOSE");
   const box = el("div", { class: "plans-screen", role: "dialog", "aria-label": "Battle plans" },
     el("div", { class: "plans-head" }, el("h1", {}, "BATTLE PLANS"), shut),
-    el("div", { class: "plans-row" }, columns[0], el("div", { class: "plans-map" }, map, el("p", { class: "meta" }, "SOLID LINE: MOVE · DASHED LINE: ATTACK · GREEN: HEDGE OR BAMBOO · GREY: LOW WALL · SAND: HOUSE · BROWN: DITCH OR TRENCH")), columns[1]));
+    el("div", { class: "plans-row" }, columns[0], el("div", { class: "plans-map" }, map, el("p", { class: "meta" }, "SOLID LINE: MOVE · DASHED LINE: ATTACK · GREEN: HEDGE OR BAMBOO · GREY: LOW WALL · SAND: HOUSE · BROWN: DITCH OR TRENCH · SHADED: HIGH GROUND")), columns[1]));
   const close = () => {
     if (!box.isConnected) return;
     window.removeEventListener("keydown", onKey);
