@@ -22,6 +22,8 @@ const HOUSE = 0.9;
 const FALLS = 0.3, TURNS_TO = 1;
 /** A broad view looks at this height above the middle of the field (metres): the higher, the more sky and the less bare ground. */
 const HORIZON = 1.5;
+/** The upper edge of a close picture is never lower than this (metres above the ground, where the men are). */
+const TOP = 2.35;
 /** In a broad view men stay inside this share of the way from the middle to the upper and lower edge. */
 const EDGE = 0.9;
 /** A close shot is as wide as its men need within this many seconds of the moment that matters. */
@@ -129,6 +131,8 @@ export class Angles {
       v.look.x = mix(v.look.x, dying.x, f);
       v.look.z = mix(v.look.z, dying.z, f);
     }
+    // (In a tight picture look a little higher, so that no head goes under the names along the upper edge.)
+    if (s.kind !== "wide" && s.target === undefined) v.look.y = Math.max(v.look.y, TOP - Math.hypot(v.eye.x - v.look.x, v.eye.z - v.look.z) * half(v.lens));
     if (!s.glides || t >= s.from + GLIDE) return v;
     const u = ease((t - s.from) / GLIDE), b = this.view(s.glides, t), blend = (p: View["eye"], q: View["eye"]) => ({ x: mix(p.x, q.x, u), y: mix(p.y, q.y, u), z: mix(p.z, q.z, u) });
     return { eye: blend(b.eye, v.eye), look: blend(b.look, v.look), lens: mix(b.lens, v.lens, u) };
