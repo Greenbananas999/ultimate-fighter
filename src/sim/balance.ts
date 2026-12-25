@@ -488,6 +488,10 @@ export const FIRE = {
   /** Half the width and depth of the fighting area. */
   HALF_WIDTH: 270,
   HALF_DEPTH: 250,
+  /** The same for a battalion, which attacks on a front of about half a mile. */
+  BIG_HALF_WIDTH: 480,
+  BIG_HALF_DEPTH: 430,
+  BIG_MAX_SECONDS: 3600,
   /** Attackers form up this far from the middle, defenders this far. */
   ATTACK_START: 205,
   DEFEND_START: 52,
@@ -550,6 +554,9 @@ export const FIRE = {
   PIN_HALTS: 0.5,
   PIN_RESUMES: 0.3,
 
+  /** Shots that come in along a line of men, from its end, hit this many times as often: a bank covers the front, not the side. */
+  ENFILADE: 1.8,
+
   /** An enemy squad that friends nearby are already shooting at looks this much closer, so fire gets concentrated. */
   GANG_UP: 0.6,
 
@@ -606,6 +613,9 @@ export const FIRE = {
   RUSH_PATIENCE: 150,
   /** The flank attack counts as "going in" once it is this close, and the others join it. */
   FLANK_CLOSE: 65,
+  /** Enemies storming in this close cost nerve every second. Steady troops lose about half as much as shaky ones. */
+  STORM_REACH: 26,
+  STORM_NERVE: 0.9,
   /** Pinned, outnumbered men with the enemy this close give up. */
   SURRENDER_RANGE: 14,
   SURRENDER_ODDS: 1.6,
@@ -628,6 +638,9 @@ export const FIRE = {
   MORTAR_FLIGHT: 14,
   /** Bombs are not dropped this close to our own men. */
   MORTAR_SAFETY: 48,
+  /** A smoke bomb hides everything behind a cloud this wide (from the middle to the edge, in metres) for this many seconds. */
+  SMOKE_RADIUS: 10,
+  SMOKE_SECONDS: 75,
 
   // ── Tanks ──
   /** Looking out through slits, a crew spots this much less than men on foot. */
@@ -657,9 +670,53 @@ export const FIRE = {
   CREW_HIT: 0.2,
   /** Rockets: chance to hit a tank, as [share of the rocket's range, chance]. */
   ROCKET_HITS: [[0, 0.65], [0.5, 0.45], [1, 0.2]] as [number, number][],
+  /** Fired at a machine gun or foxhole instead: metres from the burst at which men are hit. A man keeps this many rockets for tanks. */
+  ROCKET_BLAST: 3.5,
+  ROCKETS_KEPT: 2,
   /** Men with rockets creep up on a tank this close, if it has no infantry within the second distance to look after it. */
   HUNT_RANGE: 95,
   HUNT_ALONE: 32,
+
+  // ── Half-tracks, trucks and armoured cars ──
+  /** Across fields they manage this share of their top speed. An armoured car feeling its way forward goes slower. */
+  CARRIER_PACE: 0.75,
+  CAR_PACE: 0.35,
+  /** They stop this many metres behind the hedge their passengers are to line... */
+  DROP_SHORT: 22,
+  /** ...or wherever they are, once an enemy who can see them is this close. */
+  CARRIER_DANGER: 260,
+  /** Of the bullets that get through a thin side, this share hit somebody inside. This many holes stop the vehicle. */
+  BULLET_INSIDE: 0.45,
+  HOLES_STOP: 9,
+  /** Parked vehicles keep this far from a hedge beside them, in metres. */
+  PARK_CLEAR: 2.8,
+  /** ...and this far from each other. */
+  PARK_APART: 6,
+  /** A truck is this much easier to hit than a man. */
+  TRUCK_SIZE: 4,
+  /** Shells and bombs this close (as a share of their blast) wreck a thin-skinned vehicle with this chance. */
+  BLAST_WRECKS: 0.5,
+  BLAST_WRECK_CHANCE: 0.55,
+
+  // ── Specialists ──
+  /** A sniper with a scope hits this many times as often, is this much harder to spot, and picks leaders and gunners. */
+  SNIPER_AIM: 5,
+  SNIPER_HIDES: 0.4,
+  /** Scouts notice more and are noticed less. */
+  SCOUT_EYES: 1.7,
+  SCOUT_HIDES: 0.65,
+  /** Engineers: seconds to set a charge in a bank, how far they throw one, and how wide it hurts. */
+  CHARGE_SECONDS: 14,
+  CHARGE_THROW: 24,
+  CHARGE_BLAST: 8,
+  /** Flamethrower: reach in metres, chance for each man caught in it, and nerve lost by his squad. */
+  FLAME_REACH: 32,
+  FLAME_HIT: 0.35,
+  FLAME_NERVE: 14,
+  /** Pushing a field gun by hand, metres per second. */
+  PUSH_GUN: 0.8,
+  /** A hidden anti-tank gun waits until a vehicle is this close. */
+  GUN_WAITS: 280,
 
   // ── The company ──
   /** A company pulls out when less than this share of its men are still in the fight and the enemy has clearly more left. */
@@ -667,6 +724,34 @@ export const FIRE = {
   COMPANY_EDGE: 1.2,
   /** Attackers who have lost this share of their men call the attack off. */
   ATTACK_CALLED_OFF: 0.36,
+  /** Each point of nerve above 60 lets them take this much more before that (below 60, less): 85 nerve means about 0.46. */
+  ATTACK_NERVE: 0.004,
+  // ── The battalion ──
+  /** A battalion's attack is called off sooner than a single company's: its colonel has more to look after and sees less. */
+  BATTALION_CALLED_OFF: 0.33,
+  /** ...but while his reserve hasn't had this many seconds to change things he hangs on, up to the second share of losses. */
+  RESERVE_CHANCE: 330,
+  BATTALION_LIMIT: 0.45,
+  BATTALION_BREAKS: 0.62,
+  /** The colonel weighs up sending in his reserve this often, in seconds, and not before the second number. */
+  COLONEL_LOOKS: 20,
+  COLONEL_WAITS: 240,
+  /** He sends it when this many enemy squads have given way in front of one company, or when a company of his own has lost this share. */
+  RESERVE_BREAKTHROUGH: 3,
+  RESERVE_RESCUE: 0.2,
+  /** Shooting and breaking squads this far off concern a company; further away it is somebody else's fight. */
+  EARSHOT: 260,
+
+  // ── Artillery, called up by radio ──
+  /** Shells of one salvo land scattered this many metres round the aiming point. */
+  SHELL_SPREAD: 38,
+  /** Never called this close to our own men. */
+  SHELL_SAFETY: 95,
+  /** Before an attack the guns shell the enemy's hedge for this many seconds. */
+  BARRAGE_SECONDS: 250,
+  /** ...and the infantry sets off this long after the first shells, so it arrives as they lift. */
+  WAIT_FOR_GUNS: 120,
+
   /** Luck of the day: each company shoots and stands up to fire this much better or worse than usual. */
   DAY: 0.18,
 };

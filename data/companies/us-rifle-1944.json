@@ -31,7 +31,7 @@
     "tank-mg": { "name": "M1919 tank machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 46, "pinning": 85, "ammo": 3000 }
   },
   "mortars": {
-    "m2": { "name": "60 mm M2 mortar", "range": 1800, "minRange": 90, "perMinute": 7, "rounds": 60, "blast": 9 }
+    "m2": { "name": "60 mm M2 mortar", "range": 1800, "minRange": 90, "perMinute": 7, "rounds": 60, "smoke": 8, "blast": 9 }
   },
   "rockets": {
     "bazooka": { "name": "Bazooka", "range": 110, "penetration": 95, "reload": 14 }

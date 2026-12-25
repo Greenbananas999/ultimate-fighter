@@ -94,13 +94,19 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - In the terminal: `npm run lab` marks every battle, `npm run lab -- cannae 20` looks at one, `npm run lab -- train hannibal-barca` trains one general (`all` for everyone, `--save` to keep it).
 - **Where it stands:** with the real orders the right side usually wins 10 of the 15 battles that had a winner. Issus, Cannae, Pharsalus, Munda and Pickett's Charge come out wrong. (Before retreats, walls and weather it was 12: Issus and Munda have slipped.) Ancient losers die in far too small numbers, and most musket battles are too bloody. The generals ship untrained, because better battle rules will change what they learn.
 
-**Firefights — WWII rifle companies, squad by squad**
-- Main menu → Firefight: a US rifle company (138 men) against a German grenadier company (110) in the Normandy hedgerows, or one platoon a side. Choose who is dug in, or have both attack.
+**Firefights — WWII, from a platoon to a battalion, squad by squad**
+- Main menu → Firefight: a whole battalion a side (490 to 725 men), one company, or one platoon, in the Normandy hedgerows. Four forces to pick from: US infantry, US armored infantry in half-tracks, German grenadiers, and German Panzergrenadiers in half-tracks.
+- A battalion has three companies, each with its own captain. The colonel gives every company a job (attack, keep them busy, hold, or wait in reserve), sends in the reserve where a company breaks through or is in trouble, and has howitzers on the radio. The field is about twice as wide and twice as deep as a company's.
+- Specialists: engineers who blow holes in hedges (one squad has a flamethrower), scouts, snipers who pick off leaders and gunners, and anti-tank guns towed by trucks. Vehicles: half-tracks, trucks, jeeps, armoured cars, a half-track with a short 75, and Panzer IVs beside the Shermans and StuGs. Men ride up, then get out before the shooting. Bullets go through thin sides; wheels need a gate to get through a hedge.
+- Mortars lay smoke to hide an attack that is stuck, bazooka men fire at machine gun nests too, and fire along a line of men from its end does far more harm.
+- In a battalion fight, click a company to follow it and open its list of squads. From far away the labels show companies, up close squads.
+- The smaller fights: a US rifle company against a German grenadier company, or one platoon a side. Choose who is dug in, or have both attack.
 - The unit is the squad, split into two teams that take turns to shoot and move. Every man is simulated and drawn, with his own weapon and ammunition, and he runs, kneels, lies down, gets pinned, is hit or gives up.
 - Heavy weapons, chosen for each side: 60 mm and 8 cm mortars that find the range bomb by bomb, bazookas and Panzerfausts, two Shermans and a StuG III. Tanks shoot from the hedge, break holes in it, and get hunted if they leave their infantry behind. Rules in `heavy.ts` and `tank.ts`.
 - Six rules drive it (`src/sim/modern/`): cover, pinning, fire and move, machine guns, falling back and rallying, and spotting. Their numbers are the `FIRE` section of `src/sim/balance.ts`.
 - Each captain makes a plan first, by AI if it's set up, or a built-in one. The battle plans screen shows it on a map. The captains are invented men; squad sizes and weapons follow the 1944 tables, and the skill scores are judgement (see `notes` in `data/companies/`).
 - Command line: `npx tsx scripts/firefight.ts us-rifle-1944 german-grenadier-1944 [runs] [--holds=nobody|a|b] [--platoon] [--support=none|mortars|tanks] [--log]`. Give `--support` two values, such as `tanks,none`, for different help on each side.
+- Battalions work there too, such as `us-infantry-battalion-1944 german-grenadier-battalion-1944`. Each battalion fight takes several seconds.
 - Known gap: `npx tsx scripts/brecourt.ts` replays the Brécourt Manor assault, and the paratroopers win far less often than their real success suggests.
 
 **Battle rhythm — how men really fought**

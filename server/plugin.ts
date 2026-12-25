@@ -8,12 +8,14 @@
  *   POST /api/ai/coach       { brief }   → { text }
  *   POST /api/lab/general    { id, habits, lessons, training } → { file }   (saves what a general learned; needs no AI)
  *   POST /api/ai/captain     { brief }   → the same, for a modern firefight
+ *   POST /api/ai/colonel     { brief }   → the same, for a battalion
  * Uses your installed Claude Code (your plan), or an API key from .env. Nothing leaves this machine except the AI request itself.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { loadEnv, type Plugin } from "vite";
 import { AiError, commentary, pickBackend, scoutWarrior } from "./ai";
 import { planFirefight } from "./captains";
+import { planBattalion } from "./colonels";
 import { coachGeneral, planBattle } from "./generals";
 import { saveGeneral } from "./lab";
 import { makeMap } from "./maps";
@@ -87,6 +89,7 @@ export function aiApi(): Plugin {
           const body = await readBody(req);
           if (req.url === "/commentary") return send(res, 200, { text: await commentary(env, String(body.summary ?? "")) });
           if (req.url === "/scout") return send(res, 200, await scoutWarrior(env, String(body.name ?? ""), root));
+          if (req.url === "/colonel") return await streamGeneral(res, env, String(body.brief ?? ""), planBattalion);
           if (req.url === "/captain") return await streamGeneral(res, env, String(body.brief ?? ""), planFirefight);
           if (req.url === "/map") return send(res, 200, await makeMap(env, String(body.request ?? ""), root));
           if (req.url === "/general") return await streamGeneral(res, env, String(body.brief ?? ""));

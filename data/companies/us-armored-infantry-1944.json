@@ -1,0 +1,196 @@
+{
+  "id": "us-armored-infantry-1944",
+  "name": "US Armored Infantry Company",
+  "nation": "United States",
+  "era": "France, 1944",
+  "blurb": "Riflemen who ride to the fight in M3 half-tracks. Fewer rifles than an ordinary company, but a machine gun on every vehicle and three anti-tank guns of their own.",
+  "captain": {
+    "name": "Capt. Ray Colton",
+    "leadership": 68,
+    "tactics": 67,
+    "character": "Used to working with tanks. Moves fast, gets his men out late and wants the half-tracks' guns firing before anyone runs.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Stay in the tracks until I say.",
+      "Drivers, find me a gate.",
+      "Fifties first, then the squads.",
+      "Don't park them in a row.",
+      "Keep up with the armor.",
+      "Those sides won't stop a machine gun.",
+      "Out and into the hedge, no standing about.",
+      "We hit and we keep moving."
+    ]
+  },
+  "stats": { "training": 60, "nerve": 64, "fieldcraft": 48 },
+  "guns": {
+    "m1": { "name": "M1 rifle", "kind": "rifle", "range": 457, "perMinute": 8, "burst": 1, "accuracy": 50, "pinning": 20, "ammo": 136 },
+    "m1919": { "name": "M1919A4 machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 48, "pinning": 85, "ammo": 1500 },
+    "carbine": { "name": "M1 carbine", "kind": "carbine", "range": 250, "perMinute": 8, "burst": 1, "accuracy": 40, "pinning": 14, "ammo": 90 },
+    "pistol": { "name": "M1911A1 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 },
+    "tank-mg": { "name": "M1919 tank machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 46, "pinning": 85, "ammo": 3000 },
+    "m2-50": { "name": ".50 cal M2 machine gun", "kind": "mg", "range": 1800, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 100, "ammo": 1000 },
+    "grease": { "name": "M3 submachine gun", "kind": "smg", "range": 90, "perMinute": 9, "burst": 4, "accuracy": 24, "pinning": 22, "ammo": 180 }
+  },
+  "mortars": {
+    "m2": { "name": "60 mm M2 mortar", "range": 1800, "minRange": 90, "perMinute": 7, "rounds": 60, "smoke": 8, "blast": 9 }
+  },
+  "rockets": {
+    "bazooka": { "name": "Bazooka", "range": 110, "penetration": 95, "reload": 14 }
+  },
+  "vehicles": {
+    "sherman": {
+      "name": "Sherman",
+      "model": "sherman",
+      "turret": true,
+      "armour": { "front": 90, "side": 40 },
+      "speed": 6,
+      "breach": 40,
+      "cannon": { "name": "75 mm gun", "penetration": 78, "perMinute": 5, "shells": 65, "piercing": 25, "blast": 11 }
+    },
+    "m3": {
+      "name": "M3 half-track",
+      "model": "m3",
+      "turret": true,
+      "armour": { "front": 12, "side": 6 },
+      "speed": 6,
+      "bulletproof": 0.9
+    }
+  },
+  "fieldGuns": {
+    "m1-57": {
+      "name": "57 mm M1 anti-tank gun",
+      "model": "m1-57",
+      "cannon": { "name": "57 mm M1", "penetration": 82, "perMinute": 7, "shells": 12, "piercing": 50, "blast": 6 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "m1", "team": 1, "grenades": 2, "leader": true },
+      { "role": "Assistant squad leader", "gun": "m1", "team": 0, "grenades": 2 },
+      { "role": "Rifleman", "gun": "m1", "team": 0, "grenades": 2, "count": 3 },
+      { "role": "Rifleman", "gun": "m1", "team": 1, "grenades": 2, "count": 6 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "carbine", "leader": true },
+      { "role": "Platoon sergeant", "gun": "m1", "team": 0 },
+      { "role": "Platoon guide", "gun": "m1", "team": 0 },
+      { "role": "Messenger", "gun": "m1", "count": 2 }
+    ],
+    "machine-gun": [
+      { "role": "Squad leader", "gun": "m1", "team": 0, "grenades": 2, "leader": true },
+      { "role": "Gunner", "gun": "m1919", "team": 0, "grenades": 0, "count": 2 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0, "grenades": 0, "count": 2 },
+      { "role": "Ammunition bearer", "gun": "carbine", "team": 1, "grenades": 0, "count": 5 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "carbine", "leader": true },
+      { "role": "First sergeant", "gun": "carbine", "team": 0 },
+      { "role": "Messenger", "gun": "m1", "count": 3 }
+    ],
+    "mortar": [
+      { "role": "Squad leader", "gun": "m1", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "team": 1, "grenades": 0, "count": 3 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "pistol", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
+    ],
+    "gun-57": [
+      { "role": "Gun leader", "gun": "carbine", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "carbine", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "carbine", "team": 0, "grenades": 0, "count": 2 },
+      { "role": "Ammunition bearer", "gun": "m1", "team": 1, "grenades": 0, "count": 4 }
+    ],
+    "halftrack-crew": [
+      { "role": "Driver", "gun": "grease", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "m2-50", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    {
+      "name": "1st Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": { "type": "bazooka", "men": 1, "each": 6 }
+    },
+    {
+      "name": "2nd Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": { "type": "bazooka", "men": 1, "each": 6 }
+    },
+    { "name": "Machine Gun Squad, 1st Platoon", "kind": "mg", "platoon": 1, "squad": "machine-gun" },
+    { "name": "Mortar Squad, 1st Platoon", "kind": "mortar", "platoon": 1, "squad": "mortar", "weapon": "m2" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    {
+      "name": "1st Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": { "type": "bazooka", "men": 1, "each": 6 }
+    },
+    {
+      "name": "2nd Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": { "type": "bazooka", "men": 1, "each": 6 }
+    },
+    { "name": "Machine Gun Squad, 2nd Platoon", "kind": "mg", "platoon": 2, "squad": "machine-gun" },
+    { "name": "Mortar Squad, 2nd Platoon", "kind": "mortar", "platoon": 2, "squad": "mortar", "weapon": "m2" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    {
+      "name": "1st Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": { "type": "bazooka", "men": 1, "each": 6 }
+    },
+    {
+      "name": "2nd Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": { "type": "bazooka", "men": 1, "each": 6 }
+    },
+    { "name": "Machine Gun Squad, 3rd Platoon", "kind": "mg", "platoon": 3, "squad": "machine-gun" },
+    { "name": "Mortar Squad, 3rd Platoon", "kind": "mortar", "platoon": 3, "squad": "mortar", "weapon": "m2" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "1st 57 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-57", "weapon": "m1-57" },
+    { "name": "2nd 57 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-57", "weapon": "m1-57" },
+    { "name": "3rd 57 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-57", "weapon": "m1-57" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "2nd Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "Half-track of 1st Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "halftrack-crew", "weapon": "m3", "carries": "1st Squad, 1st Platoon" },
+    { "name": "Half-track of 2nd Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "halftrack-crew", "weapon": "m3", "carries": "2nd Squad, 1st Platoon" },
+    { "name": "Half-track of Machine Gun Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "halftrack-crew", "weapon": "m3", "carries": "Machine Gun Squad, 1st Platoon" },
+    { "name": "Half-track of Mortar Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "halftrack-crew", "weapon": "m3", "carries": "Mortar Squad, 1st Platoon" },
+    { "name": "Half-track of 1st Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "halftrack-crew", "weapon": "m3", "carries": "1st Squad, 2nd Platoon" },
+    { "name": "Half-track of 2nd Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "halftrack-crew", "weapon": "m3", "carries": "2nd Squad, 2nd Platoon" },
+    { "name": "Half-track of Machine Gun Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "halftrack-crew", "weapon": "m3", "carries": "Machine Gun Squad, 2nd Platoon" },
+    { "name": "Half-track of Mortar Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "halftrack-crew", "weapon": "m3", "carries": "Mortar Squad, 2nd Platoon" },
+    { "name": "Half-track of 1st Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "halftrack-crew", "weapon": "m3", "carries": "1st Squad, 3rd Platoon" },
+    { "name": "Half-track of 2nd Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "halftrack-crew", "weapon": "m3", "carries": "2nd Squad, 3rd Platoon" },
+    { "name": "Half-track of Machine Gun Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "halftrack-crew", "weapon": "m3", "carries": "Machine Gun Squad, 3rd Platoon" },
+    { "name": "Half-track of Mortar Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "halftrack-crew", "weapon": "m3", "carries": "Mortar Squad, 3rd Platoon" },
+    { "name": "Half-track of 1st 57 mm Gun", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "m3", "carries": "1st 57 mm Gun" },
+    { "name": "Half-track of 2nd 57 mm Gun", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "m3", "carries": "2nd 57 mm Gun" },
+    { "name": "Half-track of 3rd 57 mm Gun", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "m3", "carries": "3rd 57 mm Gun" }
+  ],
+  "look": { "cloth": "#7a7350", "trousers": "#6b6a45", "helmet": "#4a5033", "gear": "#a89a6c" },
+  "confidence": "medium",
+  "sources": [
+    "https://www.battleorder.org/usa-armored-inf-rifle-co-1943",
+    "https://en.wikipedia.org/wiki/M3_half-track",
+    "https://en.wikipedia.org/wiki/M4_Sherman"
+  ],
+  "notes": "Follows the September 1943 tables: each platoon has two rifle squads, a machine gun squad and a 60 mm mortar squad, each in its own M3 half-track, and the company has three 57 mm guns. The real company had 251 men; mechanics, supply and most of headquarters are left out, and so are the headquarters' own half-tracks. Rifle squads left the driver and usually a gunner with the vehicle. The two Shermans are lent. Half-track armour is sourced (6 to 12 mm); how much of the fire it stops, cross-country speed, gun penetration and rates of fire are judgement. Captain Colton is invented."
+}

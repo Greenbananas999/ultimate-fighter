@@ -1,8 +1,8 @@
 /** 3D firefight. Replays a FireResult man by man and never changes the outcome. */
 import * as THREE from "three";
-import type { Company } from "../../data/companies";
+import type { Company, UnitKind } from "../../data/companies";
 import { FIRE } from "../../sim/balance";
-import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult } from "../../sim/modern/firefight";
+import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult, type TankInfo } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
 import type { SquadState } from "../../sim/modern/men";
 import type { Shot } from "../../sim/modern/shooting";
@@ -20,6 +20,12 @@ import { Grenades, THROW_SECONDS, Tracers } from "./tracers";
 const MUZZLE: Record<string, number> = { run: 1.1, stand: 1.2, kneel: 1.13, prone: 0.38 };
 /** Men are drawn this much bigger than life, so they can be told apart from the air. */
 const SCALE = 1.2;
+/** Closer than this a battalion shows its squads' labels, further away its companies'. */
+const TAGS_SPLIT = 300, TAGS_RIDES = 90;
+
+/** Short labels for the kinds of squad that have no number. */
+const TAGS: Partial<Record<UnitKind, string>> = { tank: "TANK", car: "CAR", mortar: "MORT", mg: "MG", gun: "AT", engineer: "ENG", scout: "SCOUT", sniper: "SNIPE" };
+const RIDES: Partial<Record<TankInfo["model"], string>> = { m3: "HT", sdkfz251: "HT", "sdkfz251-9": "HT 75", gmc: "TRUCK", opel: "TRUCK", jeep: "JEEP", kubelwagen: "CAR" };
 
 export interface SquadFrame { ok: number; nerve: number; state: SquadState; pin: number; x: number; z: number }
 
@@ -32,6 +38,10 @@ export class FirefightScene {
   private meshes = new Map<string, THREE.InstancedMesh>();
   private discs: THREE.InstancedMesh;
   private tags: THREE.Sprite[];
+  /** One label per company, for a battalion seen from far away. */
+  private companyTags: { side: 0 | 1; company: number; sprite: THREE.Sprite }[] = [];
+  private big = false;
+  private company: { side: 0 | 1; company: number } | null = null;
   private particles = new Particles();
   private tracers = new Tracers();
   private grenades = new Grenades();
@@ -48,6 +58,10 @@ export class FirefightScene {
   /** When each man was hit, for the fall. */
   private fell: Float32Array;
   private bigGun: Uint8Array;
+  /** Men who took over a dead man's bazooka. */
+  private bearers = new Set<number>();
+  /** Every smoke bomb of the fight, in order. */
+  private clouds: Shot[];
   private nextShot = 0;
   private nextThrow = 0;
   private nextPass = 0;
@@ -69,12 +83,13 @@ export class FirefightScene {
     this.scene.fog = new THREE.Fog(HORIZON, 380, 1700);
     this.rig = new CameraRig(this.camera, this.renderer.domElement);
     this.rig.controls.minDistance = 7;
-    this.rig.controls.maxDistance = 800;
+    this.big = !!field.half;
+    this.rig.controls.maxDistance = this.big ? 1400 : 800;
     this.sun = buildLights(this.scene);
     this.bocage = buildBocage(field);
     this.tanks = new Tanks(result);
     const steel = new THREE.MeshLambertMaterial({ color: "#3a3d33" });
-    this.launchers = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 7).rotateX(Math.PI / 2).translate(0.22, 0, 0.1), steel, Math.max(1, result.men.filter((m) => m.rocket).length));
+    this.launchers = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 7).rotateX(Math.PI / 2).translate(0.22, 0, 0.1), steel, Math.max(1, result.men.filter((m) => m.rocket).length + result.rocketPassed.length));
     this.mortars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, 1.1, 8).translate(0, 0.55, 0).rotateX(0.42), steel, Math.max(1, result.squads.filter((s) => s.kind === "mortar").length));
     this.launchers.frustumCulled = this.mortars.frustumCulled = false;
     this.launchers.castShadow = this.mortars.castShadow = true;
@@ -84,7 +99,7 @@ export class FirefightScene {
     for (const side of [0, 1] as const)
       for (const f of FIGURES)
         for (const big of [false, true]) {
-          const m = new THREE.InstancedMesh(figure(f, companies[side].look, companies[side].id.startsWith("german"), big), mat, big ? 40 : result.starting[side]);
+          const m = new THREE.InstancedMesh(figure(f, companies[side].look, companies[side].id.startsWith("german"), big), mat, big ? Math.max(40, result.squads.filter((s) => s.side === side).length * 2) : result.starting[side]);
           m.castShadow = true;
           m.frustumCulled = false;
           m.count = 0;
@@ -95,18 +110,27 @@ export class FirefightScene {
     const c = new THREE.Color();
     result.men.forEach((m, i) => this.discs.setColorAt(i, c.set(SIDE_COLORS[m.side])));
     this.discs.frustumCulled = false;
-    this.tags = result.squads.map((s) => {
-      const t = tag(s.kind === "tank" ? "TANK" : s.kind === "mortar" ? "MORT" : s.kind === "mg" ? "MG" : s.kind === "hq" ? (s.platoon ? `${s.platoon} HQ` : "CO") : `${s.platoon}-${s.name.match(/\d+/)?.[0] ?? ""}`, SIDE_COLORS[s.side], s.kind === "hq");
+    const rides = new Map(result.tanks.map((t) => [t.squad, RIDES[t.model]]));
+    this.tags = result.squads.map((s, i) => {
+      const t = tag((s.kind === "gun" ? null : rides.get(i)) ?? TAGS[s.kind] ?? (s.kind === "hq" ? (s.platoon ? `${s.platoon} HQ` : "CO") : `${s.platoon}-${s.name.match(/\d+/)?.[0] ?? ""}`), SIDE_COLORS[s.side], s.kind === "hq" || s.kind === "carrier");
       this.scene.add(t);
       return t;
     });
+    companies.forEach((c, side) => c.parts?.forEach((p, k) => {
+      const sprite = tag(p.letter, SIDE_COLORS[side], false);
+      this.companyTags.push({ side: side as 0 | 1, company: k + 1, sprite });
+      this.scene.add(sprite);
+    }));
     this.scene.add(this.discs, this.tracers.lines, this.grenades.mesh, this.particles.points);
 
     this.yaw = Float32Array.from(result.men, (_, i) => result.manSnaps[0][i * MAN_FIELDS + 2]);
     this.stride = Float32Array.from(result.men, () => this.rand() * 6);
     this.fell = new Float32Array(result.men.length).fill(-1);
     this.bigGun = this.firstGunners();
-    this.rig.place(new THREE.Vector3(0, 0, -40), 230, 1.02, -2.75);
+    this.clouds = result.shots.filter((s) => s.what === "smoke");
+    this.rig.place(new THREE.Vector3(0, 0, this.big ? -60 : -40), this.big ? 430 : 230, this.big ? 0.92 : 1.02, -2.75);
+    // From the middle of a battalion field both sides are out of sight, so start above one of the companies.
+    if (this.big) this.watchCompany(0, 2);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(box);
     this.resize();
@@ -136,15 +160,24 @@ export class FirefightScene {
       if (LOOKS[snap[i * MAN_FIELDS + 3]] === "dead" || LOOKS[snap[i * MAN_FIELDS + 3]] === "wounded") this.fell[i] = to - 9;
     });
   }
+  /** Follow a whole company, or let go with null. */
+  watchCompany(side: 0 | 1 | null, company: number) {
+    this.focus = -1;
+    this.company = side === null ? null : { side, company };
+    this.rig.setFollow(true);
+    if (side !== null) this.rig.glideTo(190, 0.95);
+  }
   watch(squad: number) {
     this.focus = squad;
+    this.company = null;
     this.rig.setFollow(true);
     if (squad >= 0) this.rig.glideTo(48, 1.12);
   }
   overview() {
     this.focus = -1;
+    this.company = null;
     this.rig.setFollow(true);
-    this.rig.glideTo(430, 0.75);
+    this.rig.glideTo(this.big ? 760 : 430, 0.75);
   }
   setHighlight(squad: number) {
     this.highlight = squad;
@@ -159,6 +192,10 @@ export class FirefightScene {
     this.lastTime = time;
     const snaps = this.result.manSnaps, at = Math.min(snaps.length - 1, time / FIRE.TICK), k = Math.floor(at), a = snaps[k], b = snaps[Math.min(snaps.length - 1, k + 1)], u = at - k;
     while (this.nextPass < this.result.gunPassed.length && this.result.gunPassed[this.nextPass].t <= time) this.bigGun[this.result.gunPassed[this.nextPass++].man] = 1;
+
+    this.bearers.clear();
+    for (const p of this.result.rocketPassed) if (p.t <= time) this.bearers.add(p.man);
+    this.smoke(time, dt);
 
     for (const m of this.meshes.values()) m.count = 0;
     this.launchers.count = this.mortars.count = 0;
@@ -201,7 +238,7 @@ export class FirefightScene {
         this.o.updateMatrix();
         mesh.setMatrixAt(mesh.count++, this.o.matrix);
       }
-      if (man.rocket && (pose === "kneel" || pose === "walkA" || pose === "walkB") && !tilt && look !== "dead" && look !== "wounded") {
+      if ((man.rocket || this.bearers.has(i)) && (pose === "kneel" || pose === "walkA" || pose === "walkB") && !tilt && look !== "dead" && look !== "wounded") {
         this.o.position.set(x, up + (pose === "kneel" ? 1.35 : 1.75), z);
         this.o.rotation.set(0, this.yaw[i], 0);
         this.o.scale.setScalar(SCALE);
@@ -234,6 +271,7 @@ export class FirefightScene {
     const ss = this.result.squadSnaps[k];
     this.frames = sums.map((s, i) => ({ ok: ss[i * SQUAD_FIELDS], nerve: ss[i * SQUAD_FIELDS + 1], state: SQUAD_STATES[ss[i * SQUAD_FIELDS + 2]], pin: ss[i * SQUAD_FIELDS + 3], x: s.n ? s.x / s.n : 0, z: s.n ? s.z / s.n : 0 }));
     this.placeTags(sums);
+    this.placeCompanyTags();
     this.rig.update(real, this.lookAt(sums));
     aimSun(this.sun, this.rig.controls.target, Math.min(420, this.rig.distance));
     this.renderer.render(this.scene, this.camera);
@@ -242,7 +280,8 @@ export class FirefightScene {
   private disc(i: number, x: number, z: number, size: number) {
     this.o.position.set(x, groundHeight(x, z) + 0.07, z);
     this.o.rotation.set(0, 0, 0);
-    this.o.scale.setScalar(size || 0.0001);
+    // From high up the men are specks, so their rings grow to show where everyone is.
+    this.o.scale.setScalar(size * Math.max(1, this.rig.distance / 210) || 0.0001);
     this.o.updateMatrix();
     this.discs.setMatrixAt(i, this.o.matrix);
   }
@@ -281,18 +320,41 @@ export class FirefightScene {
 
   /** Earth and smoke, bigger for bigger things. Shells and rockets also flash at the gun and leave a streak. */
   private explode(s: Shot, snap: Float32Array, y: number) {
-    const fx = this.particles, size = s.what === "mortar" ? 1.7 : s.what === "shell" ? 2 : s.what === "piercing" || s.what === "rocket" ? 0.8 : 1;
+    const fx = this.particles, size = s.what === "mortar" ? 1.7 : s.what === "howitzer" ? 2.6 : s.what === "shell" ? 2 : s.what === "charge" ? 3 : s.what === "piercing" || s.what === "rocket" ? 0.8 : 1;
+    if (s.what === "flame") return this.flame(s, snap, y);
+    if (s.what === "smoke") return; // see smoke()
     if (s.what === "shell" || s.what === "piercing" || s.what === "rocket") {
       const o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1], d = Math.hypot(s.x - x, s.z - z) || 1, dx = (s.x - x) / d, dz = (s.z - z) / d, gun = s.what !== "rocket", from = new THREE.Vector3(x + dx * (gun ? 2.6 : 1), groundHeight(x, z) + (gun ? 2.4 : 1.5), z + dz * (gun ? 2.6 : 1));
       this.tracers.fire(from, new THREE.Vector3(s.x, y + 1, s.z), s.t - 0.05, this.result.men[s.from].side === 1);
       fx.spawn(from.x, from.y, from.z, dx * 3, 0, dz * 3, 0.14, gun ? 3.2 : 1.5, 1, 1, 0.82, 0.5, 1);
       // Smoke goes forward from a gun, backward from a rocket.
       for (let n = 0; n < 6; n++) fx.spawn(from.x, from.y, from.z, dx * (gun ? 5 : -6) * this.rand() + (this.rand() - 0.5) * 3, 0.5 + this.rand(), dz * (gun ? 5 : -6) * this.rand() + (this.rand() - 0.5) * 3, 1.6 + this.rand(), 0.8, 3, 0.8, 0.79, 0.75, 0.35);
-      if (gun) this.rig.addShake(0.08);
+      if (gun) this.rig.addShake(0.08 * Math.max(0, 1 - Math.hypot(this.camera.position.x - x, this.camera.position.z - z) / 260));
     }
     fx.spawn(s.x, y + 0.6, s.z, 0, 0, 0, 0.16 + size * 0.04, 5 * size, 3, 1, 0.8, 0.45, 1);
     for (let n = 0; n < 9 * size; n++) fx.spawn(s.x, y + 0.3, s.z, (this.rand() - 0.5) * 7 * size, (2 + this.rand() * 5) * size, (this.rand() - 0.5) * 7 * size, 1.8 + this.rand() * 1.8, 1.6 * size, 4 * size, 0.33, 0.29, 0.23, 0.6);
-    this.rig.addShake(0.12 * size);
+    // Far-off shells don't shake the ground here.
+    const off = Math.hypot(this.camera.position.x - s.x, this.camera.position.z - s.z);
+    this.rig.addShake(0.12 * size * Math.max(0, 1 - off / 260));
+  }
+  /** Smoke bombs keep pouring out white smoke until they burn out. */
+  private smoke(time: number, dt: number) {
+    for (const s of this.clouds) {
+      if (s.t > time) return;
+      const age = time - s.t;
+      if (age > FIRE.SMOKE_SECONDS || this.rand() > dt * 7) continue;
+      const a = this.rand() * Math.PI * 2, d = Math.min(1, 0.25 + age / 12) * FIRE.SMOKE_RADIUS * Math.sqrt(this.rand()), x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d;
+      this.particles.spawn(x, groundHeight(x, z) + 1.5, z, (this.rand() - 0.5) * 0.8, 0.35 + this.rand() * 0.4, (this.rand() - 0.5) * 0.8, 7 + this.rand() * 4, 4, 9, 0.9, 0.9, 0.88, 0.5);
+    }
+  }
+  /** A jet of burning fuel from the man to the target, then black smoke. */
+  private flame(s: Shot, snap: Float32Array, y: number) {
+    const fx = this.particles, o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1], from = groundHeight(x, z) + 1.3;
+    for (let n = 0; n < 34; n++) {
+      const f = 0.1 + this.rand() * 0.9, w = f * 2.2;
+      fx.spawn(x + (s.x - x) * f + (this.rand() - 0.5) * w, from + (y + 0.6 - from) * f + this.rand() * w * 0.5, z + (s.z - z) * f + (this.rand() - 0.5) * w, (s.x - x) * 0.25, 0.8 + this.rand() * 1.5, (s.z - z) * 0.25, 0.5 + this.rand() * 0.7, 0.8 + f, 2.2 + f, 1, 0.5 + this.rand() * 0.25, 0.12, 0.85);
+    }
+    for (let n = 0; n < 10; n++) fx.spawn(s.x + (this.rand() - 0.5) * 3, y + 1, s.z + (this.rand() - 0.5) * 3, 0.5, 2 + this.rand() * 2, 0.3, 3.5 + this.rand() * 2, 1.4, 5, 0.1, 0.1, 0.1, 0.5);
   }
   /** Earth thrown about where a tank bursts through a hedge. */
   private debris(x: number, z: number) {
@@ -309,15 +371,34 @@ export class FirefightScene {
       t.position.set(f.x, groundHeight(f.x, f.z) + 5.5, f.z);
       const d = this.camera.position.distanceTo(t.position), k = d * 0.034 * (i === this.focus || i === this.highlight ? 1.3 : 1);
       t.scale.set(k * 2, k, 1);
+      if (this.big && d > TAGS_SPLIT && i !== this.focus && i !== this.highlight) t.visible = false;
+      // Trucks and half-tracks only get a label up close: from further off it is the men who matter.
+      if (this.result.squads[i].kind === "carrier" && d > TAGS_RIDES && i !== this.focus && i !== this.highlight) t.visible = false;
       (t.material as THREE.SpriteMaterial).opacity = f.state === "fallingBack" || f.state === "rallying" ? 0.45 : 0.95;
     });
   }
 
-  /** The chosen squad, or a point between where the shooting is and where the men are. */
+  private placeCompanyTags() {
+    for (const c of this.companyTags) {
+      const mine = this.result.squads.flatMap((s, i) => (s.side === c.side && s.company === c.company && (s.kind === "rifle" || s.kind === "mg") && this.frames[i].ok > 0 && this.frames[i].state !== "out" ? [this.frames[i]] : []));
+      c.sprite.visible = mine.length > 0;
+      if (!mine.length) continue;
+      const x = mine.reduce((n, f) => n + f.x, 0) / mine.length, z = mine.reduce((n, f) => n + f.z, 0) / mine.length;
+      c.sprite.position.set(x, groundHeight(x, z) + 16, z);
+      const d = this.camera.position.distanceTo(c.sprite.position), k = d * 0.05;
+      if (d < TAGS_SPLIT) c.sprite.visible = false;
+      c.sprite.scale.set(k * 2, k, 1);
+    }
+  }
+
+  /** The chosen squad or company, or a point between where the shooting is and where the men are. */
   private lookAt(sums: { x: number; z: number; n: number }[]) {
     const s = sums[this.focus], p = new THREE.Vector3();
     if (s?.n) p.set(s.x / s.n, 0, s.z / s.n);
-    else {
+    else if (this.company) {
+      const { side, company } = this.company, mine = sums.filter((q, i) => q.n && this.result.squads[i].side === side && this.result.squads[i].company === company), n = mine.reduce((t, q) => t + q.n, 0) || 1;
+      p.set(mine.reduce((t, q) => t + q.x, 0) / n, 0, mine.reduce((t, q) => t + q.z, 0) / n);
+    } else {
       const n = sums.reduce((t, q) => t + q.n, 0) || 1;
       p.set(sums.reduce((t, q) => t + q.x, 0) / n, 0, sums.reduce((t, q) => t + q.z, 0) / n).lerp(this.act, this.nextShot > 20 ? 0.6 : 0);
     }
