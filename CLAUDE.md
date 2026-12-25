@@ -18,6 +18,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - TypeScript strict mode. Small files. No over-engineering.
 - All balance numbers live in `src/sim/balance.ts` with plain-English comments. The owner is not a math person: explain formulas in words.
 - Sims must be deterministic from a seed (`src/sim/rng.ts`). Rendering only replays sim output and never changes outcomes.
+- Army combat should be as realistic as possible: when choices are otherwise equal, pick the more realistic one. How regiments move and keep together follows `docs/how-armies-move.md`; keep that file and `src/sim/ranks.ts` in step.
 - Every new warrior/army file must pass `npm run validate` and include `confidence`, `sources` and `notes`. Use `/add-warrior`, `/add-army` and `/add-map`.
 - Generals live in `data/generals/`; armies and battles name them by id. Real battles are in `data/battles/`, and the stats of troop types shared by them in `data/troops.json`. Don't bend a battle file or the shared numbers to make one battle come out right.
 - The file name must equal the `id` inside it.

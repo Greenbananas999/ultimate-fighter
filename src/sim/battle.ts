@@ -9,10 +9,11 @@ import { Command, obey, type Ride } from "./command";
 import { meleeGround, missileGround, PLAIN, speedOn, wallBefore, wallUnder, type Field } from "./field";
 import { formationFor } from "./formation";
 import { actLine, gunLoss, isSquare, lineAngle, reload, smokeAfter } from "./line";
-import { advanceTo, angleDiff, approach, breakReform, dressing, isFoot, isPressed, isStanding, keepApart, marchTo, nearestFront, pushAndGive, stepReform, touches, turnTo, wayPast, type Reform } from "./march";
+import { advanceTo, angleDiff, breakReform, isFoot, isPressed, isStanding, keepApart, marchTo, nearestFront, pushAndGive, stepReform, touches, turnTo, wayPast, type Reform } from "./march";
 import type { BattlePlan, RegStep } from "./plan";
 import { Pursuit, type Wild } from "./pursuit";
 import { tryRally } from "./rally";
+import { Ranks } from "./ranks";
 import { Resolve } from "./retreat";
 import { Fallen, moraleCeiling, Rhythm, rush, tire, vigour, type Passage } from "./rhythm";
 import { between, makeRng, type Rng } from "./rng";
@@ -400,7 +401,8 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
   const supply = new Supply(regs, log);
   const pursuit = new Pursuit(armies, regs, supply, rng, log);
   const resolve = new Resolve(armies, plans, regs, rng, log);
-  const staff = new Staff(armies, regs, command, sight, rng);
+  const ranks = new Ranks(regs, command);
+  const staff = new Staff(armies, regs, command, sight, ranks, rng);
   const dark = nightfall(field.sky);
   const heat: [number, number] = [0, 0];
   let ending: Ending = "time";
@@ -445,6 +447,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
     if (lostAt < 0) resolve.update(t);
     staff.update(t, generalFell, resolve.leaving);
     command.update(t, dt);
+    ranks.update(dt);
     for (const r of regs) {
       if (!onField(r)) continue;
       const touching = contacts.get(r)!;
@@ -545,7 +548,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         // Square up to a single opponent. With enemies on two sides there is no turning to face them all.
         if (touching.length === 1 && r.squareAt < 0) {
           const foe = touching[0], p = nearestFront(r, foe);
-          turnTo(r, Math.atan2(p.x - r.x, p.z - r.z), dt, 1, "melee");
+          turnTo(r, ranks.face(r, Math.atan2(p.x - r.x, p.z - r.z), foe), dt, 1, "melee");
         }
         continue;
       }
@@ -577,6 +580,10 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         if (r.order && obey(r, r.order, command.post(r), [], regs, dt)) continue;
         const spot = r.order && r.order.do !== "attack" ? null : sight.lastPlace(r, all.filter((f) => !f.away));
         r.state = "idle";
+        if (!spot && isFormedFoot(r) && !(r.order && r.order.do !== "attack")) {
+          ranks.keepPlace(r, regs.filter((f) => f.info.side === r.info.side && active(f)), dt); // nobody left to fight: form up with the others
+          continue;
+        }
         if (!spot || isRanged(r) && isGun(r) || r.resting || t < r.rallyUntil) continue;
         r.target = -1;
         if (advanceTo(r, isFormedFoot(r) ? r.x + Math.max(-60, Math.min(60, spot.x - r.x)) : spot.x, spot.z, regs.filter((f) => f.info.side === r.info.side && active(f)), dt)) r.state = "moving";
@@ -606,7 +613,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         // Horsemen ride clear of an approaching infantry block rather than meet it head-on.
         (r.data.type === "cavalry" && !alone && nearestFoot && nearest.state !== "engaged");
       if (r.data.type === "line") {
-        actLine(r, foes, regs, { t, dt, rng, log, holding, shoot: (target) => fireGuns(r, target) });
+        actLine(r, foes, regs, { t, dt, rng, log, holding, ranks, shoot: (target) => fireGuns(r, target) });
         continue;
       }
       // (Told to hold, horse archers wait until an enemy comes within bowshot.)
@@ -652,13 +659,19 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       }
 
       if (holding && !springsForward(r, nearest)) {
+        if (r.order!.x === null && !isRanged(r) && ranks.follow(r, dt)) continue;
         r.state = "idle";
-        if (active(nearest) && dist(r, nearest) < 250 && !isGun(r)) turnTo(r, Math.atan2(nearest.x - r.x, nearest.z - r.z), dt);
+        if (active(nearest) && dist(r, nearest) < 250 && !isGun(r)) turnTo(r, ranks.face(r, Math.atan2(nearest.x - r.x, nearest.z - r.z), nearest), dt);
         continue;
       }
 
       // Pick a target and march / charge.
-      const live = foes.filter(active);
+      // Foot soldiers keep to the line: they fight what is in front of it, not whatever they can see.
+      const live = isFormedFoot(r) ? ranks.choose(r, foes.filter(active)) : foes.filter(active);
+      if (!live.length && isFormedFoot(r) && foes.some(active)) {
+        ranks.keepPlace(r, regs.filter((f) => f.info.side === r.info.side && active(f)), dt);
+        continue;
+      }
       const cost = (f: Reg) => targetCost(r, f) * (r.data.type === "cavalry" && blocked(r, f, live) ? 4 : 1);
       const target = live.sort((p, q) => cost(p) - cost(q))[0] ?? nearest;
       r.target = target.i;
@@ -678,7 +691,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         // Swing round to hit the target in the back, riding round its end rather than through it.
         goal = { x: target.x - Math.sin(target.facing) * (target.info.depth / 2 + 15), z: target.z - Math.cos(target.facing) * (target.info.depth / 2 + 15) };
         inTheWay.push(target);
-      } else if (isFormedFoot(r)) goal = approach(r, nearestFront(r, target));
+      } else if (isFormedFoot(r)) goal = ranks.steer(r, nearestFront(r, target));
       const d = Math.hypot(goal.x - r.x, goal.z - r.z) || 1;
       const next = wayPast(r, goal.x, goal.z, inTheWay, friends);
       if (!next) {
@@ -693,9 +706,9 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         r.toldCharge = { target: target.i, t };
         log(t, r.info.side, "charge", `${r.info.name} CHARGE ${target.info.name}!`);
       }
-      r.state = charging ? "charging" : "moving";
-      const pace = charging ? B.CHARGE_SPEED : isFormedFoot(r) ? dressing(r, friends) : 1;
-      marchTo(r, next.x, next.z, dt, pace);
+      const pace = charging ? B.CHARGE_SPEED : isFormedFoot(r) ? ranks.pace(r, d) : 1;
+      r.state = charging ? "charging" : pace > 0 ? "moving" : "idle";
+      if (pace > 0) marchTo(r, next.x, next.z, dt, pace);
     }
 
     // ── 3. Melee (simultaneous) ──

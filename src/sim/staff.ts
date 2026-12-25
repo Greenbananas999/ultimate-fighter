@@ -8,6 +8,7 @@ import * as B from "./balance";
 import { active, attackAngle, dist, isRanged, type Reg, type Side } from "./battle";
 import type { Command } from "./command";
 import { isFoot } from "./march";
+import type { Ranks } from "./ranks";
 import type { Rng } from "./rng";
 import type { Sight } from "./sight";
 
@@ -16,7 +17,7 @@ export class Staff {
   /** Holes already dealt with, so he doesn't send everyone to the same one. */
   private handled = new Set<string>();
 
-  constructor(private armies: Army[], private regs: Reg[], private command: Command, private sight: Sight, private rng: Rng) {}
+  constructor(private armies: Army[], private regs: Reg[], private command: Command, private sight: Sight, private ranks: Ranks, private rng: Rng) {}
 
   update(t: number, fallen: [boolean, boolean], leaving: [boolean, boolean]) {
     for (const s of [0, 1] as Side[]) {
@@ -30,7 +31,7 @@ export class Staff {
 
   private think(s: Side, t: number) {
     const own = this.regs.filter((r) => r.info.side === s), foes = this.regs.filter((f) => f.info.side !== s && active(f) && this.sight.reported(f, t));
-    const spare = own.filter((r) => active(r) && r.state === "idle" && !r.away && !r.wild && !r.passage && r.tired < 0.55 && r.morale > 45 && r.data.type !== "artillery" && !isRanged(r) && !this.command.expecting(r, t));
+    const spare = own.filter((r) => active(r) && r.state === "idle" && !r.away && !r.wild && !r.passage && r.tired < 0.55 && r.morale > 45 && r.data.type !== "artillery" && !isRanged(r) && !this.command.expecting(r, t) && !this.ranks.holdsLine(r)); // never pull a regiment out of the line: that is how gaps are made
     if (!spare.length || !foes.length) return;
     const near = (rs: Reg[], p: Reg) => rs.filter((r) => dist(r, p) < B.RESERVE_REACH).sort((a, b) => dist(a, p) - dist(b, p))[0];
     const send = (key: string, who: Reg | undefined, at: Reg, note: string) => {
@@ -48,6 +49,7 @@ export class Staff {
     }
     // 2. One of ours has broken, or is about to: put someone in its place.
     for (const r of own) {
+      if (r.data.type === "archer" || r.data.type === "skirmisher") continue; // light troops are meant to fall back
       const gone = r.state === "routing" || r.state === "destroyed" || r.state === "fled";
       if (!(gone ? t - r.brokeAt < B.GAP_NEWS_SECONDS : r.state === "engaged" && r.morale < B.SHAKY) || this.handled.has(`gap${r.i}`)) continue;
       const foe = near(foes.filter((f) => !isRanged(f)), gone ? { ...r, x: r.brokeX, z: r.brokeZ } : r);
