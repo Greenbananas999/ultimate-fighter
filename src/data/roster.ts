@@ -40,7 +40,7 @@ export function buildRoster(raw: RawFiles): Roster {
   const generals = byName(read<General>(raw.generals, GeneralSchema).map((x) => x.value));
   const armies = byName(assemble(read(raw.armies, ArmyFileSchema), (a): Army | string[] => {
     const general = generals.find((g) => g.id === a.general);
-    return general ? { ...a, general } : [`general: no usable file data/generals/${a.general}.json`];
+    return general ? { ...a, general: withArmy(general, a.signature) } : [`general: no usable file data/generals/${a.general}.json`];
   }));
 
   const maps = byName(read<Battlefield>(raw.maps, BattlefieldSchema as z.ZodType<Battlefield>).map((x) => x.value));
@@ -54,6 +54,12 @@ export function buildRoster(raw: RawFiles): Roster {
   for (const a of armies) for (const r of a.regiments) troops[`${a.id}/${r.name}`] = r;
   const battles = assemble(read<BattleFile>(raw.battles, BattleFileSchema as z.ZodType<BattleFile>), (b) => setUp(b, generals, troops, maps)).sort((a, b) => a.year - b.year);
   return { warriors, generals, armies, battles, maps, errors };
+}
+
+/** A general who fought differently with this army plans that way, whatever the usual habit. The general's own file is left as it is. */
+function withArmy(general: General, signature?: Army["signature"]): General {
+  if (!signature || !general.style) return general;
+  return { ...general, style: { ...general.style, signature }, habits: general.habits && { ...general.habits, plan: undefined } };
 }
 
 function setUp(b: BattleFile, generals: General[], troops: Record<string, Omit<Regiment, "name" | "count">>, maps: Battlefield[]): HistoricalBattle | string[] {

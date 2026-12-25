@@ -1,0 +1,114 @@
+{
+  "id": "florida-man",
+  "name": "Florida Man",
+  "era": "Present day",
+  "origin": "Florida, United States",
+  "continent": "north-america",
+  "year": 2013,
+  "blurb": "Star of a thousand headlines. Nobody knows what he will do next, and neither does he.",
+  "stats": {
+    "strength": 66,
+    "speed": 62,
+    "endurance": 50,
+    "training": 18,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Pump-action shotgun",
+      "range": "long",
+      "damage": 94,
+      "accuracy": 54,
+      "speed": 54,
+      "armorPiercing": 35,
+      "notes": "12 gauge. Bought at a yard sale.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 5,
+        "reload": 8,
+        "reloads": 2,
+        "reach": 40
+      }
+    },
+    {
+      "name": "9 mm pistol",
+      "range": "long",
+      "damage": 55,
+      "accuracy": 40,
+      "speed": 76,
+      "armorPiercing": 52,
+      "notes": "Kept in the waistband of his swim shorts, which is a bad idea.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 15,
+        "reload": 4,
+        "reloads": 1,
+        "reach": 35,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Machete",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 52,
+      "speed": 60,
+      "armorPiercing": 28,
+      "notes": "For the yard. Mostly."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Feels no pain",
+      "effect": "stamina",
+      "value": 10
+    },
+    {
+      "name": "No fear, no plan",
+      "effect": "morale",
+      "value": 12
+    },
+    {
+      "name": "What is he doing?",
+      "effect": "defense",
+      "value": 8
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Florida_Man",
+    "https://www.dailydot.com/irl/florida-man-meme/",
+    "https://lithub.com/how-the-internet-turned-florida-man-into-a-figure-of-indulgence-decadence-and-bad-decision-making"
+  ],
+  "addedBy": "claude",
+  "notes": "A joke fighter built on the internet meme that began in 2013, not on any real person. He has almost no training but is hard to stop, which shows in his X-factors. Buckshot spreads, but the rules treat it as one heavy blow that is useless past about 40 metres.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#a3482a",
+    "clothes": "none",
+    "sleeves": "none",
+    "trousers": false,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.45,
+    "build": "heavy",
+    "cloth": "#d9d4c6",
+    "trim": "#2f6f86",
+    "metal": "#8a8d92",
+    "legCloth": "#2f7d86",
+    "skin": "#cf7f5c",
+    "torso": "tanktop",
+    "legs": "shorts",
+    "feet": "flipflops",
+    "helmet": "truckercap",
+    "hair": "#a8803f",
+    "hairStyle": "tied",
+    "beardStyle": "moustache",
+    "kit": "none",
+    "style": "wild"
+  }
+}

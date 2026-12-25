@@ -30,6 +30,9 @@ export interface Beat {
   ranged: boolean;
   /** Fired from a gun. */
   shot: boolean;
+  /** Automatic guns: rounds in this burst, and how many of them hit (1 and 0 or 1 for everything else). */
+  rounds: number;
+  hits: number;
   hit: boolean;
   crit: boolean;
   kill: boolean;
@@ -160,7 +163,7 @@ export class Choreo {
         const length = lengthOf(kind, e.weapon ?? "");
         spacing = LUNGE + ARM + (outcome.action === "hit" ? length + COVER_BODY : reaction === parry ? length * 0.75 + COVER_BLADE : length + COVER_SHIELD);
       }
-      this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, shot, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, reaction, pick, spacing });
+      this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, shot, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, rounds: e.rounds ?? 1, hits: outcome.action === "hit" ? (outcome.rounds ?? 1) : 0, reaction, pick, spacing });
     });
     // A defender who is busy striking can't also parry: he slips the blow instead.
     for (const b of this.beats) {

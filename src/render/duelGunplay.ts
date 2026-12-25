@@ -23,7 +23,11 @@ export interface GunEvent {
   actor: 0 | 1;
   at: number;
   what: "shot" | "misfire";
+  /** One of the later rounds of a burst. */
+  follow?: boolean;
 }
+/** Seconds between the rounds of a burst. */
+export const BURST_GAP = 0.085;
 
 /** Seconds (on the replay clock) that he levels the gun before a shot, and keeps it level after. */
 const RAISE = 2.4;
@@ -73,11 +77,15 @@ export class Gunplay {
         const at = toStage(e.t);
         if (e.action === "attack" || e.action === "misfire") {
           this.events.push({ actor: who, at, what: e.action === "attack" ? "shot" : "misfire" });
-          if (e.action === "attack") this.shots[who].push(at);
+          const tail = ((e.rounds ?? 1) - 1) * BURST_GAP;
+          if (e.action === "attack") for (let r = 0; r < (e.rounds ?? 1); r++) {
+            this.shots[who].push(at + r * BURST_GAP);
+            if (r) this.events.push({ actor: who, at: at + r * BURST_GAP, what: "shot", follow: true });
+          }
           const last = this.aims[who][this.aims[who].length - 1];
           // Keep it up between quick shots, but not across a reload.
-          if (last && at - last.to < STAY_UP - STAY && !mine.slice(0, i).some((x) => x.action === "reload" && toStage(x.t) > last.to - STAY - 0.01 && x.t < e.t)) last.to = at + STAY;
-          else this.aims[who].push({ from: Math.max(at - RAISE, last ? last.to + 0.3 : -0.4), to: at + STAY });
+          if (last && at - last.to < STAY_UP - STAY && !mine.slice(0, i).some((x) => x.action === "reload" && toStage(x.t) > last.to - STAY - 0.01 && x.t < e.t)) last.to = at + tail + STAY;
+          else this.aims[who].push({ from: Math.max(at - RAISE, last ? last.to + 0.3 : -0.4), to: at + tail + STAY });
         }
         if (e.action === "reload" || e.action === "misfire") {
           const lasts = e.action === "reload" ? gun.reload : GUN_REPRIME_SECONDS;
@@ -125,9 +133,9 @@ export class Gunplay {
 
 // ── Loading drill ──────────────────────────────────────────────────────
 /** Where the gun is: held across the hip, or stood on its butt in front of him. */
-type Hold = "hip" | "ground" | "high" | "ready";
-/** Where the right hand is. "top" and "home" are the ramrod drawn right out and pushed right down. */
-type Reach = "grip" | "pouch" | "mouth" | "lock" | "muzzle" | "top" | "home" | "bolt" | "back";
+type Hold = "hip" | "ground" | "high" | "ready" | "low";
+/** Where the loading hand is. "top" and "home" are the ramrod drawn right out and pushed right down. */
+type Reach = "grip" | "pouch" | "mouth" | "lock" | "muzzle" | "top" | "home" | "bolt" | "back" | "feed" | "belt";
 type Step = [until: number, hold: Hold, hand: Reach];
 
 /** Prime the pan, tear the cartridge, pour, ram three times, and shoulder it. */
@@ -142,6 +150,12 @@ const CAP: Step[] = [
 ];
 /** Clip from the belt, thumb it down, let the bolt go. */
 const CLIP: Step[] = [[0.12, "high", "bolt"], [0.2, "high", "back"], [0.42, "high", "pouch"], [0.62, "high", "lock"], [0.72, "high", "lock"], [0.82, "high", "back"], [0.92, "high", "bolt"], [1, "high", "grip"]];
+/** The left hand pulls the empty magazine, stows it, brings a full one from his belt and pushes it home. */
+const MAGAZINE: Step[] = [[0.14, "high", "feed"], [0.32, "high", "belt"], [0.46, "high", "belt"], [0.68, "high", "feed"], [0.8, "high", "feed"], [1, "high", "grip"]];
+/** When the empty one leaves the gun, when the full one is in his hand, and when it is in. */
+const MAG_OUT = 0.15, MAG_NEW = 0.38, MAG_IN = 0.67;
+/** Loose cartridges, pushed in one after another. */
+const SHELLS: Step[] = [...[0, 1, 2, 3].flatMap((i): Step[] => [[0.06 + i * 0.22, "high", "belt"], [0.17 + i * 0.22, "high", "feed"], [0.21 + i * 0.22, "high", "feed"]]), [1, "high", "grip"]];
 const PRIME: Step[] = [[0.2, "hip", "lock"], [0.35, "hip", "pouch"], [0.6, "hip", "lock"], [0.85, "hip", "lock"], [1, "hip", "grip"]];
 
 /** How far above the muzzle the hand is when the rod is right out, and right down. */
@@ -154,6 +168,7 @@ const HOLDS: Record<Hold, { at: THREE.Vector3; to: THREE.Vector3; top: THREE.Vec
   hip: { at: V(-0.12, 1.02, 0.24), to: V(0.42, 0.3, 0.86).normalize(), top: V(-0.35, 0.9, 0) },
   high: { at: V(-0.12, 1.14, 0.27), to: V(0.3, 0.42, 0.86).normalize(), top: V(-0.3, 0.9, 0) },
   ready: { at: V(-0.13, 0.98, 0.2), to: V(0.52, 0.8, 0.24).normalize(), top: V(-0.4, 0.3, -0.85) },
+  low: { at: V(-0.17, 1.12, 0.17), to: V(0.62, -0.5, 0.55).normalize(), top: V(0.35, 0.8, 0.3) },
   ground: { at: V(0.13, 0.37, 0.3), to: V(-0.02, 1, 0.06).normalize(), top: V(0, 0, -1) },
 };
 
@@ -164,6 +179,8 @@ export interface GunPlacing {
   hand: { at: THREE.Vector3; axis: THREE.Vector3 } | null;
   /** How far up the gun the left hand holds. */
   left: number;
+  /** The hand that loads is the left one: the right keeps its grip. */
+  byLeft: boolean;
 }
 
 /** A gun pointing along `to` with its sights towards `top`, its hand-hold at `at`. */
@@ -179,11 +196,17 @@ export function between(a: THREE.Matrix4, b: THREE.Matrix4, k: number): THREE.Ma
 }
 
 /** The gun held ready across the body, muzzle up, when there is nobody to shoot yet. */
-export const ready = (root: THREE.Matrix4) => pointing(HOLDS.ready.at.clone().applyMatrix4(root), HOLDS.ready.to.clone().transformDirection(root), HOLDS.ready.top.clone().transformDirection(root));
+export const ready = (root: THREE.Matrix4, gun: GunParts) => {
+  // (A short gun with a pistol grip is carried muzzle down, so it doesn't stand in front of his face.)
+  const h = HOLDS[gun.foregrip || (gun.fore ?? 0) < -0.04 ? "low" : "ready"];
+  return pointing(h.at.clone().applyMatrix4(root), h.to.clone().transformDirection(root), h.top.clone().transformDirection(root));
+};
 
 /** Work out one instant of the drill. `root` is the fighter's place in the world, `head` and `hips` his. */
 export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root: THREE.Matrix4, head: THREE.Vector3, hips: THREE.Vector3): GunPlacing {
-  const steps = busy.what === "prime" ? PRIME : gun.load === "clip" ? CLIP : gun.pan ? FLINT : CAP;
+  const steps = busy.what === "prime" ? PRIME : gun.load === "clip" ? CLIP : gun.load === "mag" ? MAGAZINE : gun.load === "shells" ? SHELLS : gun.pan ? FLINT : CAP;
+  // With a lever or a loading gate on the right side the right hand loads; otherwise the left does.
+  const byLeft = steps === MAGAZINE || (steps === SHELLS && !gun.lever);
   let i = 0;
   while (i < steps.length - 1 && steps[i][0] < busy.u) i++;
   const [end, hold, hand] = steps[i], [start, hold0, hand0] = i ? steps[i - 1] : ([0, steps[0][1], "grip"] as Step);
@@ -195,7 +218,9 @@ export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root:
   const onGun = (p: THREE.Vector3) => p.clone().applyMatrix4(m), local = (x: number, y: number, z: number) => V(x, y, z).transformDirection(root).multiplyScalar(Math.hypot(x, y, z));
   const where = (r: Reach): THREE.Vector3 => {
     switch (r) {
-      case "grip": return onGun(V(0, 0, 0));
+      case "grip": return byLeft && gun.butt ? onGun(V(0, FORE, gun.fore ?? 0)) : byLeft ? head.clone().add(local(0.2, -0.42, 0.24)) : onGun(V(0, 0, 0));
+      case "belt": return hips.clone().add(byLeft ? local(0.2, 0.03, 0.12) : local(-0.2, 0.03, 0.05));
+      case "feed": return onGun(gun.feed ?? gun.lock);
       case "pouch": return hips.clone().add(local(gun.load === "clip" ? -0.13 : -0.2, 0.04, gun.load === "clip" ? 0.17 : 0.03));
       case "mouth": return head.clone().add(local(-0.06, -0.035, 0.135));
       case "lock": return onGun(gun.lock).addScaledVector(up, 0.03);
@@ -214,11 +239,29 @@ export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root:
     gun.stowed.visible = !ramming;
     gun.rod.position.y = gun.muzzle.y + Math.max(0.01, at.clone().sub(onGun(gun.muzzle)).dot(along)) + 0.05;
   }
+  if (gun.mag) {
+    // The magazine goes with the hand while it is out of the gun.
+    const rest = (gun.mag.userData.rest ??= gun.mag.position.clone()) as THREE.Vector3, out = busy.what === "load" && busy.u > MAG_OUT && busy.u < MAG_IN;
+    gun.mag.position.copy(rest);
+    gun.mag.visible = !(out && busy.u > 0.33 && busy.u < MAG_NEW);
+    if (out) gun.mag.position.add(at.clone().applyMatrix4(m.clone().invert()).sub(gun.feed ?? gun.lock));
+  }
+  if (gun.breech) gun.breech.rotation.x = busy.u > 0.16 && busy.u < 0.8 ? -1.5 : 0;
   if (gun.bolt) gun.bolt.position.y = busy.u > 0.16 && busy.u < 0.86 ? -0.075 : 0;
   const l = hold === hold0 ? LEFT[hold] : LEFT[hold0] + (LEFT[hold] - LEFT[hold0]) * k;
-  return { gun: m, hand: hand === "grip" && hand0 === "grip" ? null : { at, axis: axisOf(hand0).lerp(axisOf(hand), k).normalize() }, left: gun.load === "clip" ? Math.min(l, 0.32) : l };
+  return { gun: m, hand: hand === "grip" && hand0 === "grip" ? null : { at, axis: axisOf(hand0).lerp(axisOf(hand), k).normalize() }, left: gun.load === "clip" ? Math.min(l, 0.32) : gun.butt && gun.load !== "ram" ? FORE : l, byLeft };
 }
-const LEFT: Record<Hold, number> = { hip: 0.34, high: 0.32, ready: 0.36, ground: 0.72 };
+const LEFT: Record<Hold, number> = { hip: 0.34, high: 0.32, ready: 0.36, low: 0.3, ground: 0.72 };
+/** Where the left hand holds a gun with a magazine while it isn't loading. */
+const FORE = 0.3;
+
+/** Something that works by itself or in a flick: 0 to 1 and back in the first moments after a shot. */
+export const recoilStroke = (since: number) => (since < 0 || since > 0.08 ? 0 : Math.sin((since / 0.08) * Math.PI));
+/** Throwing a lever or working a pump: out and back, quicker than a bolt. */
+export function quickStroke(since: number): number {
+  const t = (since - 0.32) / 0.55;
+  return t <= 0 || t >= 1 ? 0 : t < 0.5 ? ease(t / 0.42) : 1 - ease((t - 0.52) / 0.44);
+}
 
 /** Working a bolt after a shot: 0 to 1 along lift, back, forward, down. Returns the hand and how far back the bolt is. */
 export function boltStroke(since: number): { hand: number; back: number } {

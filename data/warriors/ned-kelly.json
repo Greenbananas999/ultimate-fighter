@@ -1,0 +1,93 @@
+{
+  "id": "ned-kelly",
+  "name": "Ned Kelly",
+  "era": "Colonial Australia, 1880",
+  "origin": "Victoria, Australia",
+  "continent": "oceania",
+  "year": 1880,
+  "blurb": "The bushranger who walked out of the mist at Glenrowan in a suit of iron made from ploughs.",
+  "stats": {
+    "strength": 80,
+    "speed": 40,
+    "endurance": 70,
+    "training": 56,
+    "armor": 88,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Brace of revolvers",
+      "range": "long",
+      "damage": 60,
+      "accuracy": 48,
+      "speed": 66,
+      "armorPiercing": 56,
+      "notes": "Two cap-and-ball revolvers, one after the other. No reloading in that armor.",
+      "firearm": {
+        "lock": "percussion",
+        "shots": 12,
+        "reload": 60,
+        "reloads": 0,
+        "reach": 35,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Sheath knife",
+      "range": "short",
+      "damage": 50,
+      "accuracy": 56,
+      "speed": 60,
+      "armorPiercing": 28,
+      "notes": "A bushman’s knife."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Such is life",
+      "effect": "morale",
+      "value": 10
+    },
+    {
+      "name": "Half blind in the helmet",
+      "effect": "accuracy",
+      "value": -6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Armour_of_the_Kelly_gang",
+    "https://www.slv.vic.gov.au/ned-kellys-armour",
+    "https://collections.museumsvictoria.com.au/items/399350"
+  ],
+  "addedBy": "claude",
+  "notes": "His armor weighed 44 kg and was 6 mm thick, and the pistols and rifles of the police bounced off it: the marks are still there. It left his arms and legs bare, which is how he was brought down. Armor is 88 and speed only 40. Modern rifles go through it better, because their piercing is much higher. The knife is a guess, and “such is life” may not really have been his last words.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "heavy",
+    "people": "northern",
+    "age": 0.25,
+    "build": "strong",
+    "cloth": "#6e6552",
+    "trim": "#4a4132",
+    "metal": "#6f6a62",
+    "legCloth": "#5a5346",
+    "bootColor": "#2f1f15",
+    "torso": "kelly",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "kellyhelm",
+    "hair": "#4a2c1a",
+    "hairStyle": "none",
+    "beardStyle": "none",
+    "kit": "none",
+    "style": "wild"
+  }
+}

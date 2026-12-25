@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { buildGun, type GunParts } from "./duelGuns";
 import type { WeaponKind } from "./duelLook";
+import { modernWeapon } from "./duelWeaponsModern";
 import { worldWeapon } from "./duelWeaponsWorld";
 import { worldWeapon2 } from "./duelWeaponsWorld2";
 import * as M from "./human/materials";
@@ -138,7 +139,7 @@ export function axeHead(outline: [number, number][], thickAt: (z: number) => num
 }
 
 export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
-  const special = worldWeapon2(name) ?? worldWeapon(kind, name);
+  const special = (kind === "longgun" || kind === "pistol" || kind === "bayonet" || kind === "butt" ? null : modernWeapon(name)) ?? worldWeapon2(name) ?? worldWeapon(kind, name);
   if (special) return special;
   const g = new THREE.Group();
   const n = name.toLowerCase();

@@ -46,6 +46,8 @@ export interface HandJob {
   /** Where along the weapon it holds, and how far it may slide down and up from there (metres). */
   at: number;
   slide: [number, number];
+  /** Where it holds, sideways from the line through the main hand (in the weapon's own frame): the fore-end of a gun with a pistol grip. */
+  aside?: THREE.Vector3;
   /** The elbow's hinge as the move would have it. Decides which way the elbow points when there's a choice. */
   hinge: THREE.Vector3;
   /** 0 = thumb towards the point, 1 = held the other way round (a spear over the shoulder). In between = changing grip. */
@@ -305,6 +307,7 @@ export class Grip {
     if (job.flip > 0) q1.multiply(q2.set(0, Math.sin((job.flip * Math.PI) / 2), 0, Math.cos((job.flip * Math.PI) / 2)));
     q1.multiply(q2.set(Math.sin(-slant / 2), 0, 0, Math.cos(slant / 2)));
     h.copy(g).addScaledVector(u, job.at + slid);
+    if (job.aside) h.add(up.copy(job.aside).applyQuaternion(q0));
     w.copy(arm.fist).applyQuaternion(q1).negate().add(h);
     // The arm: shoulder to wrist in a straight line, with the elbow somewhere on a circle round it.
     n.copy(w).sub(arm.shoulder);

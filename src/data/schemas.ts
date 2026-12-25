@@ -24,9 +24,11 @@ export const DuelFirearmSchema = z.object({
   reach: z.number().min(3).max(1000),
   /** Fired in one hand, and still usable in a clinch. */
   pistol: z.boolean().default(false),
+  /** Automatic guns only: rounds let off with one pull of the trigger. */
+  burst: z.number().int().min(1).max(10).default(1),
 });
 /** Names that are clearly guns, so a gun can't slip in without its firearm block and be thrown like a javelin. */
-const GUN_WORD = /musket|rifle|pistol|revolver|carbine|arquebus|blunderbuss|shotgun|flintlock|submachine|\bsmg\b|\bgun\b/i;
+const GUN_WORD = /musket|rifle|pistol|revolver|carbine|arquebus|blunderbuss|shotgun|flintlock|submachine|\bsmg\b|\bgun\b|\bak-?(47|74)|\bm4a1\b/i;
 
 export const WeaponSchema = z.object({
   name: z.string().min(1),
@@ -70,22 +72,22 @@ export const LookSchema = z
     wrapColor: z.string(),
     bootColor: z.string(),
     clothes: z.enum(["none", "tunic", "robe", "loincloth", "kilt", "linenkilt", "flax", "wrapper", "plaid"]),
-    weave: z.enum(["plain", "check", "chess"]),
+    weave: z.enum(["plain", "check", "chess", "camo", "pinstripe"]),
     sleeves: z.enum(["none", "short", "long"]),
     trousers: z.boolean(),
-    torso: z.enum(["none", "muscle", "linen", "banded", "laced", "lacquered", "mail", "scale", "padded", "plate", "pelt", "beast", "surcoat", "mailplates", "mirrors", "coat", "sackcoat", "fieldjacket", "shirt", "leopard", "yoke", "slashed", "wrapfront", "hussar"]),
+    torso: z.enum(["none", "muscle", "linen", "banded", "laced", "lacquered", "mail", "scale", "padded", "plate", "pelt", "beast", "surcoat", "mailplates", "mirrors", "coat", "sackcoat", "fieldjacket", "shirt", "leopard", "yoke", "slashed", "wrapfront", "hussar", "suit", "greatcoat", "combat", "tanktop", "kameez", "workshirt", "huntingshirt", "kelly", "telogreika"]),
     arms: z.enum(["bare", "bracers", "metal", "splints", "plate", "wraps", "rings", "tufts", "manica"]),
-    legs: z.enum(["bare", "trousers", "wraps", "greaves", "splints", "plate", "tufts", "mail", "gladiator", "leggings", "breeches", "gaiters", "fringes", "hose", "stockings"]),
-    feet: z.enum(["bare", "sandals", "shoes", "boots", "tabi"]),
-    helmet: z.enum(["none", "cap", "softcap", "crested", "imperial", "kabuto", "greathelm", "bascinet", "nasal", "furcap", "headdress", "headband", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet", "feathers", "tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm", "conical", "pileus", "coral", "cane", "plumedhat", "bork", "lionmane", "hood", "szyszak", "roach", "bonnet", "mahiole"]),
+    legs: z.enum(["bare", "trousers", "wraps", "greaves", "splints", "plate", "tufts", "mail", "gladiator", "leggings", "breeches", "gaiters", "fringes", "hose", "stockings", "shorts"]),
+    feet: z.enum(["bare", "sandals", "shoes", "boots", "tabi", "flipflops"]),
+    helmet: z.enum(["none", "cap", "softcap", "crested", "imperial", "kabuto", "greathelm", "bascinet", "nasal", "furcap", "headdress", "headband", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet", "feathers", "tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm", "conical", "pileus", "coral", "cane", "plumedhat", "bork", "lionmane", "hood", "szyszak", "roach", "bonnet", "mahiole", "stetson", "sombrero", "fedora", "flatcap", "turban", "morion", "bearskin", "conehat", "jingasa", "ushanka", "brodie", "opshelmet", "truckercap", "roundcap", "kellyhelm"]),
     crest: z.string().nullable(),
     cape: z.string().nullable(),
     necklace: z.string().nullable(),
-    neckwear: z.enum(["teeth", "beads", "torc", "collar", "pendant", "hairpipe", "gorget"]),
+    neckwear: z.enum(["teeth", "beads", "torc", "collar", "pendant", "hairpipe", "gorget", "scarf"]),
     shield: z.enum(["none", "round", "roundwood", "tower", "kite", "oval", "feathered", "wicker", "arched", "thureos", "dhal", "lacquer", "hide", "cone", "screen", "square", "gasha", "targe"]),
     shieldColor: z.string(),
     emblem: z.enum(["none", "cross", "lambda", "wings", "spiral", "steps", "sun"]),
-    kit: z.enum(["none", "crossbelts", "cartridge", "webbing", "baldric"]),
+    kit: z.enum(["none", "crossbelts", "cartridge", "webbing", "baldric", "holster", "bandolier", "bandoliers", "platecarrier", "chestrig", "apostles", "drumpouch", "powderhorn"]),
     armor: z.enum(["none", "light", "medium", "heavy"]),
     style: z.enum(["disciplined", "wild", "agile"]),
   })
@@ -228,6 +230,10 @@ export const ArmyFileSchema = z.object({
   id: slug,
   name: z.string().min(1),
   general: slug,
+  /** Tells this army apart from the same general's others, such as "Britain, 55 BC". Needed when a general has more than one. */
+  campaign: z.string().min(1).max(40).optional(),
+  /** How the general fought with this army, when it wasn't the usual way. */
+  signature: z.enum(SIGNATURES).optional(),
   era: z.string().min(1),
   ...placeInTime,
   regiments: z.array(RegimentSchema).min(1),

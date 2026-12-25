@@ -161,6 +161,12 @@ export function applyRandomness(chance: number, randomness: number): number {
 export function weaponScore(weapon: Weapon): number {
   return weapon.damage * (weapon.accuracy / 100) * (1 + weapon.armorPiercing / 200);
 }
+/** The same for a gun, counting a burst as the hits it is likely to land. For a gun that fires one shot at a time nothing changes. */
+export function gunScore(weapon: Weapon): number {
+  let rounds = 0;
+  for (let i = 0; i < (weapon.firearm?.burst ?? 1); i++) rounds += GUN_BURST_CLIMB ** i;
+  return weaponScore(weapon) * rounds;
+}
 /** Spear fighters try to hold this distance (metres); sword fighters close to this. */
 export const PREFERRED_MID_DISTANCE = 2.5;
 export const PREFERRED_SHORT_DISTANCE = 1.0;
@@ -189,6 +195,11 @@ export const GUN_FAR_LOSS = 0.5;
 export const GUN_CHARGED_ACCURACY = 0.9;
 /** Being shot at spoils anyone's aim. While the enemy has a loaded gun that can reach him, accuracy is multiplied by this. */
 export const GUN_UNDER_FIRE_ACCURACY = 0.6;
+/**
+ * An automatic gun climbs as it fires: each round of a burst is this much less likely to hit than the one before
+ * (0.6 = a little over half as likely). So a burst of four from close by lands one or two, not four.
+ */
+export const GUN_BURST_CLIMB = 0.6;
 /** A long gun is useless in a clinch, so inside sword range he can only use the bayonet or the butt. Pistols still fire. */
 
 /** Seconds to take aim, from quickest to slowest. A fully trained man is always near the quick end. */

@@ -39,6 +39,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Spear fighters now back off to keep their point out front, and closing past a spear is slow, so spears soften opponents before the sword fight.
 
 **Milestone 4 — battle mode (3D capsules)**
+- Eight generals have more than one army, 44 armies in all: Alexander (Persia, India), Caesar (Gaul, Britain, the Civil War), Hannibal (Cannae, Zama), Napoleon (Egypt, Austerlitz, Friedland), Nobunaga (Okehazama, Nagashino), Richard (Arsuf, Jaffa), Washington (Trenton, Monmouth, Yorktown) and Wellington (India, the front-line brigades at Waterloo, the whole army there). They run from 2,400 men to 71,570. A general's armies share one file in `data/generals/`; `campaign` in the army file is the label on the card, and an optional `signature` is how the general fought that time. Two armies of the same general can fight each other.
 - Main menu → Battle: pick two armies (Alexander, Caesar, Hannibal), optionally "Run 100 battles" for win odds, then deploy.
 - Regiment-level battle engine (`src/sim/battle.ts`): light troops screen the front, cavalry on the wings waits for the lines to lock and then hits flanks and rears, spears punish cavalry, archers and slingers shoot until approached, legions throw a pilum volley before contact. Morale drops from losses, flank and rear attacks, nearby routs and losing the general; regiments break and run.
 - Three.js battlefield (`src/render/battleScene.ts`): one capsule per 10 men in InstancedMeshes, mounted troops as horse-and-rider capsules, banners (gold for the general), cosmetic hills, arrows in flight, corpses left on the field, routing regiments scatter.
@@ -154,6 +155,16 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Musket men come out roughly even with each other and win between about 25% and 70% of their duels against older warriors, most often 40 to 50%. The 1944 riflemen win about 85 to 100% against everyone older. Fights between men without guns come out exactly as before.
 - In the replay they level the gun, fire with flash and smoke, and go through the real drill: tear the cartridge, prime, pour, ram. The camera moves in while they load. Muskets, rifles, pistols, bayonets, coats, hats and helmets are all modelled for this.
 - New guns are one `firearm` block in a warrior file. `/add-warrior` and the AI scout both know it. In the fighter workshop add `&aim=1` or `&load=0.5` to see a man aiming or loading.
+
+**20 more gun fighters, 59 fighters in all**
+
+![The twenty new gun fighters](docs/duel-gunmen.jpg)
+
+- Spanish Arquebusier, Samurai Musketeer, American Frontiersman, Old Guard Grenadier, Giuseppe Garibaldi, Wild West Cowboy, Buffalo Soldier, Ned Kelly, Mexican Revolutionary, Doughboy Trench Raider, IRA Volunteer (1919 to 1921), Prohibition Mobster, Red Army Submachine Gunner, Gurkha Rifleman, CIA Agent, Viet Cong Guerrilla, Spetsnaz Operator, US Navy SEAL, Taliban Fighter and Florida Man.
+- **Automatic guns.** `burst` in the `firearm` block says how many bullets leave with one pull of the trigger (left out = 1). Every bullet takes its own chance to hit, and each is less likely than the one before because the gun climbs (`GUN_BURST_CLIMB` in `src/sim/balance.ts`). A man with two guns counts the burst when he picks one.
+- In the replay, box magazines and drums are swapped, shells are pushed in, levers and pumps are worked and pistol slides move. The new guns are in `src/render/duelGunsModern.ts` and `duelGunsOld.ts`, the hand weapons in `duelWeaponsModern.ts`, the clothes, kit and hats in `src/render/human/modernwear.ts`, `modernkit.ts` and `hatsModern.ts`.
+- The owner asked for a slight boost for the IRA Volunteer and a slight cut for the Taliban Fighter: about 5 points on a few numbers each, which moves their win rates by 1 to 3 points in a hundred. The files say which numbers.
+- Against warriors without guns, the matchlock and long-rifle men win about 50 to 75% of duels, Florida Man about 67%, and the rest 77 to 100%. Older fighters fight each other exactly as before.
 
 **Realistic duel fighters**
 

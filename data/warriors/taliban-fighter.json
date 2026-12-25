@@ -1,0 +1,102 @@
+{
+  "id": "taliban-fighter",
+  "name": "Taliban Fighter",
+  "era": "War in Afghanistan, about 2009",
+  "origin": "Afghanistan",
+  "continent": "asia",
+  "year": 2009,
+  "blurb": "A lightly equipped mountain fighter with a worn rifle, endless patience, and poor aim.",
+  "stats": {
+    "strength": 64,
+    "speed": 68,
+    "endurance": 80,
+    "training": 44,
+    "armor": 0,
+    "health": 96
+  },
+  "weapons": [
+    {
+      "name": "AK-47 rifle",
+      "range": "long",
+      "damage": 74,
+      "accuracy": 48,
+      "speed": 74,
+      "armorPiercing": 86,
+      "notes": "An old Kalashnikov, fired in long bursts and seldom cleaned.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 30,
+        "reload": 4,
+        "reloads": 4,
+        "reach": 300,
+        "burst": 4
+      }
+    },
+    {
+      "name": "Khyber knife",
+      "range": "short",
+      "damage": 54,
+      "accuracy": 60,
+      "speed": 68,
+      "armorPiercing": 34,
+      "notes": "A long, straight single-edged blade of the frontier."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The wooden end of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Patience",
+      "effect": "morale",
+      "value": 7
+    },
+    {
+      "name": "Mountain legs",
+      "effect": "stamina",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.shootingillustrated.com/content/guns-of-the-enemy-in-afghanistan/",
+    "https://www.military.com/kitup/2010/04/the-myth-of-afghan-marksmanship.html",
+    "https://www.strategypage.com/htmw/htinf/20131010.aspx"
+  ],
+  "addedBy": "claude",
+  "notes": "SLIGHT CUT: the owner asked for one, so training, health and rifle accuracy are each 4 or 5 points below what the sources suggest. Reporters and soldiers describe brave, patient fighters who shot badly, with worn rifles and mixed ammunition, so the starting point was already low. The Khyber knife is an older local weapon; that he carries one is a guess.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#2a2825",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "neareastern",
+    "age": 0.4,
+    "build": "lean",
+    "cloth": "#8d8468",
+    "trim": "#4a4132",
+    "metal": "#6d6a5c",
+    "legCloth": "#8d8468",
+    "skin": "#b5835a",
+    "torso": "kameez",
+    "legs": "trousers",
+    "feet": "sandals",
+    "helmet": "turban",
+    "hair": "#17110d",
+    "hairStyle": "none",
+    "beardStyle": "long",
+    "kit": "chestrig",
+    "style": "agile"
+  }
+}
