@@ -18,12 +18,12 @@ const asked = process.argv.find((x) => x.startsWith("--ground="))?.slice(9), kin
 const minutes = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 if (process.argv.includes("--log")) {
-  const field = groundFor(a, b, 7, kind);
+  const field = groundFor(a, b, 7, kind, holder);
   const r = simulateFirefight(a, b, 7, { field, holder, plans: [standardPlan(a, 0, holder, field), standardPlan(b, 1, holder, field)] });
   for (const e of r.events) console.log(`${minutes(e.t).padStart(6)} ${e.side ? "B" : "A"} ${e.text}`);
   const side = (s: 0 | 1) => `${r.killed[s]} killed, ${r.wounded[s]} wounded, ${r.captured[s]} captured of ${r.starting[s]}`;
   console.log(`A: ${side(0)}\nB: ${side(1)}\n${r.shots.length} shots or bursts in ${minutes(r.duration)}\n`);
 }
 const start = performance.now(), o = runFirefights(a, b, holder, runs, 4242, kind);
-console.log(`${a.name} (${strength(a)}) v ${b.name} (${strength(b)}), ${holder === "nobody" ? "both attacking" : `${holder ? b.name : a.name} holding`} · ${groundFor(a, b, 1, kind).kind} · ${runs} fights · ${((performance.now() - start) / runs).toFixed(0)} ms each`);
+console.log(`${a.name} (${strength(a)}) v ${b.name} (${strength(b)}), ${holder === "nobody" ? "both attacking" : `${holder ? b.name : a.name} holding`} · ${groundFor(a, b, 1, kind, holder).kind} · ${runs} fights · ${((performance.now() - start) / runs).toFixed(0)} ms each`);
 console.log(`  wins ${o.wins.join(" / ")}, undecided ${o.draws} · ${o.minutes.toFixed(1)} minutes · lost ${o.lost.map((n) => n.toFixed(0)).join(" / ")}, of them killed ${o.killed.map((n) => n.toFixed(0)).join(" / ")}`);

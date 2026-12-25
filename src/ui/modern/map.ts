@@ -4,7 +4,8 @@ import { groundOnMap, onMap } from "../battle/map";
 
 export function fieldOnMap(f: FireField): string {
   const open = (f.thick?.clearings ?? []).map((c) => `<circle class="f-clearing" cx="${c.z}" cy="${-c.x}" r="${c.r}"/>`).join("");
-  return groundOnMap(f.base) + open + f.lines.map((l) => {
+  const holes = (f.craters ?? []).map((c) => `<circle class="f-crater" cx="${c.z}" cy="${-c.x}" r="${c.r}"/>`).join("");
+  return groundOnMap(f.base) + open + holes + f.lines.map((l) => {
     const a = onMap({ x: l.ax, z: l.az }), b = onMap({ x: l.bx, z: l.bz });
     return `<line class="f-${l.style}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
   }).join("");

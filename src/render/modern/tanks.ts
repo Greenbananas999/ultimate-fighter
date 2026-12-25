@@ -6,6 +6,7 @@ import type { Particles } from "../battleFx";
 import { groundHeight } from "../terrain";
 import { lightGun, m1Gun, pak40, recoilless } from "./gunModels";
 import { abrams, bmp2, chiha, m13, m48, r35, t34 } from "./moreTanks";
+import { a7v, markIV, markIVFemale, renaultFT } from "./greatWarTanks";
 import { panzer4, sherman, stug } from "./tankModels";
 import type { Model } from "./vehicleParts";
 import { gmc, jeep, kubelwagen, m3, m8, opel, sdkfz222, sdkfz251, sdkfz2519 } from "./wheelModels";
@@ -13,6 +14,7 @@ import { gmc, jeep, kubelwagen, m3, m8, opel, sdkfz222, sdkfz251, sdkfz2519 } fr
 /** Drawn a little bigger than life, like the men. */
 const SCALE = 1.15;
 const MODELS: Record<TankInfo["model"], () => Model> = {
+  "mark4": markIV, "mark4-female": markIVFemale, a7v, "renault-ft": renaultFT,
   sherman, stug, panzer4, m3, sdkfz251, "sdkfz251-9": sdkfz2519, m8, sdkfz222, gmc, opel, jeep, kubelwagen, t34, chiha, m13, r35, m48, abrams, bmp2, "m1-57": m1Gun, pak40, "light-at": lightGun, recoilless,
 };
 

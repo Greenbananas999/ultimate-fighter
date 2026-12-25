@@ -2,14 +2,15 @@
 import type { Company } from "../../data/companies";
 import { FIRE } from "../balance";
 import type { Rng } from "../rng";
+import { maskedAim } from "./gas";
 import { sight, type FireField } from "./ground";
 import { alongTheLine, anyWithin, gap, inFight, read, rolling, thin, within, type Man, type Squad } from "./men";
 
 /** One trigger pull (or grenade), for the 3D view. */
 export interface Shot { t: number; from: number; x: number; z: number; /** Rounds in the burst; 0 = something that explodes, see `what`. */ rounds: number; hit: boolean; what?: Bang }
-export type Bang = "grenade" | "mortar" | "shell" | "piercing" | "rocket" | "howitzer" | "charge" | "flame" | "smoke" | "launched";
+export type Bang = "gas" | "grenade" | "mortar" | "shell" | "piercing" | "rocket" | "howitzer" | "charge" | "flame" | "smoke" | "launched";
 /** A mortar bomb on its way down. */
-export interface Bomb { lands: number; x: number; z: number; by: Man; blast: number; what?: Bang }
+export interface Bomb { lands: number; x: number; z: number; by: Man; blast: number; what?: Bang; /** A gas shell: how strong the cloud it leaves is. */ gas?: number }
 
 export interface Fight {
   field: FireField;
@@ -105,7 +106,7 @@ export function shoot(f: Fight, m: Man) {
   const settled = g.kind === "mg" && m.still < FIRE.SET_UP ? 0.35 : 1;
   const chance =
     FIRE.HIT_CHANCE * (g.accuracy / 50) * g.burst ** FIRE.BURST_POWER * read(FIRE.HIT_BY_DISTANCE, d) * (d > g.range ? FIRE.OUT_OF_RANGE : 1) * FIRE.TARGET[mark.pose] *
-    (view.cover ? FIRE.COVER[view.cover] : 1) * (e.dugIn ? FIRE.DUG_IN : 1) * (blind ? FIRE.BLIND_FIRE : 1) * skill(f, m) * s.day * (1 - FIRE.PINNED_AIM * m.pin) * settled * (scope ? FIRE.SNIPER_AIM : 1) * (rolling(e) ? FIRE.TRUCK_SIZE : 1);
+    (view.cover ? FIRE.COVER[view.cover] : 1) * (e.dugIn ? FIRE.DUG_IN : 1) * (blind ? FIRE.BLIND_FIRE : 1) * skill(f, m) * maskedAim(m) * s.day * (1 - FIRE.PINNED_AIM * m.pin) * settled * (scope ? FIRE.SNIPER_AIM : 1) * (rolling(e) ? FIRE.TRUCK_SIZE : 1);
   const hit = f.rng() < Math.min(0.9, chance * (alongTheLine(e, m) ? FIRE.ENFILADE : 1));
   f.onShot({ t: f.t, from: m.i, x: mark.x + (hit ? 0 : (f.rng() - 0.5) * 5), z: mark.z + (hit ? 0 : (f.rng() - 0.5) * 5), rounds: g.burst, hit });
   scare(f, e, mark.x, mark.z, (FIRE.PIN_PER_SHOT * g.pinning) / 100 * settled * (view.cover ? FIRE.PIN_IN_COVER : 1), FIRE.PIN_REACH);
@@ -138,7 +139,7 @@ function wake(f: Fight, e: Squad) {
 export function scare(f: Fight, e: Squad, x: number, z: number, amount: number, reach: number) {
   if (f.t < e.alertAt) wake(f, e);
   e.underFire = f.t;
-  const calm = (1.3 - f.companies[e.side].stats.training / 200) * (e.dugIn ? FIRE.DUG_IN_PIN : 1);
+  const calm = (1.3 - f.companies[e.side].stats.training / 200) * (e.dugIn ? FIRE.DUG_IN_PIN : e.sunken ? FIRE.TRENCH_PIN : 1);
   for (const m of e.ok) {
     const d = Math.hypot(m.x - x, m.z - z);
     if (d < reach) m.pin = Math.min(1, m.pin + amount * calm * (1 - (0.5 * d) / reach));

@@ -13,7 +13,8 @@ function gridOf(f: FireField): Grid {
   const g: Grid = { cols, rows, x0: -width - 20 + CELL / 2, z0: -depth - 20 + CELL / 2, right: new Uint8Array(cols * rows), down: new Uint8Array(cols * rows), lines: f.version ?? 0 };
   for (const l of f.lines) {
     if (l.style === "ditch") continue;
-    const kind = hides(l.style) && l.style !== "bamboo" ? 1 : 2;
+    // 1 = something to push through, 2 = a wall, 3 = wire a tank can crush, 4 = a trench only a tank can cross.
+    const kind = l.style === "wire" ? 3 : l.style === "trench" ? 4 : hides(l.style) && l.style !== "bamboo" ? 1 : 2;
     const c0 = Math.max(0, Math.floor((Math.min(l.ax, l.bx) - g.x0) / CELL) - 1), c1 = Math.min(cols - 2, Math.ceil((Math.max(l.ax, l.bx) - g.x0) / CELL) + 1);
     const r0 = Math.max(0, Math.floor((Math.min(l.az, l.bz) - g.z0) / CELL) - 1), r1 = Math.min(rows - 2, Math.ceil((Math.max(l.az, l.bz) - g.z0) / CELL) + 1);
     const one: FireField = { name: "", base: { name: "", features: [] }, lines: [l] };
@@ -32,8 +33,8 @@ function gridOf(f: FireField): Grid {
  * Corner points from a to b, or null when there is no way. `hedge` and `wall` = what it costs to break through one, in metres
  * of detour the driver would rather take instead (Infinity = can't).
  */
-export function findRoute(f: FireField, a: Spot, b: Spot, hedge: number, wall: number): Spot[] | null {
-  const g = gridOf(f), { cols, rows } = g, cost = [0, hedge, wall];
+export function findRoute(f: FireField, a: Spot, b: Spot, hedge: number, wall: number, wire = hedge, trench = wall): Spot[] | null {
+  const g = gridOf(f), { cols, rows } = g, cost = [0, hedge, wall, wire, trench];
   /** The square a point is in, or a neighbour on the same side of the hedge. */
   const near = (p: Spot) => {
     const c = Math.max(0, Math.min(cols - 1, Math.round((p.x - g.x0) / CELL))), r = Math.max(0, Math.min(rows - 1, Math.round((p.z - g.z0) / CELL)));

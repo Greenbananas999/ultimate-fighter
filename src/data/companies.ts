@@ -72,7 +72,7 @@ export const FieldGunSchema = z.object({ name: z.string().min(1), model: z.enum(
 export const VehicleSchema = z.object({
   name: z.string().min(1),
   /** Which 3D model to draw. */
-  model: z.enum(["sherman", "stug", "panzer4", "m3", "sdkfz251", "sdkfz251-9", "m8", "sdkfz222", "gmc", "opel", "jeep", "kubelwagen", "t34", "chiha", "m13", "r35", "m48", "abrams", "bmp2"]),
+  model: z.enum(["sherman", "stug", "panzer4", "m3", "sdkfz251", "sdkfz251-9", "m8", "sdkfz222", "gmc", "opel", "jeep", "kubelwagen", "t34", "chiha", "m13", "r35", "m48", "abrams", "bmp2", "mark4", "mark4-female", "a7v", "renault-ft"]),
   /** Without a turret the whole vehicle has to turn to aim. */
   turret: z.boolean(),
   /** Armour in millimetres, counting its slope. */
@@ -81,6 +81,8 @@ export const VehicleSchema = z.object({
   speed: z.number().positive(),
   /** Seconds to force a way through a hedgerow bank. Left out = it can't, and has to find a gate. */
   breach: z.number().positive().optional(),
+  /** Metres of trench it can drive across. The long rhomboid shape of a 1917 tank was built for exactly this; a lorry or a half-track ditches. */
+  crosses: z.number().nonnegative().default(0),
   cannon: CannonSchema.optional(),
   /** Share of rifle and machine gun bullets its sides stop: 1 for a tank, 0 for a truck. */
   bulletproof: z.number().min(0).max(1).default(1),
@@ -104,7 +106,7 @@ export const LeaderSchema = z.object({
   tactics: stat,
   character: z.string().min(1),
   /** The built-in way of attacking and meeting the enemy when no AI is planning. */
-  signature: z.enum(["fix-and-flank", "ambush-and-counterattack", "frontal"]),
+  signature: z.enum(["fix-and-flank", "ambush-and-counterattack", "frontal", "over-the-top", "stormtroop"]),
   musings: z.array(z.string().min(1).max(90)).default([]),
 });
 export type Leader = z.infer<typeof LeaderSchema>;
@@ -135,6 +137,20 @@ export const ArtillerySchema = z.object({
   delay: z.number().positive(),
   every: z.number().positive(),
   blast: z.number().positive(),
+  /** Gas shells among them: how wide the cloud is and how deadly, as a share of the usual (1 = the numbers in balance.ts under GAS). Left out = no gas. */
+  gas: z.object({ name: z.string().min(1), strength: z.number().positive().max(3).default(1) }).optional(),
+  /** A creeping barrage that walks forward ahead of the infantry, instead of shelling one spot. */
+  creeping: z.boolean().default(false),
+});
+
+/** An army that digs in as a habit brings its own trenches to any fight: see src/sim/modern/trench.ts. */
+export const TrenchSchema = z.object({
+  /** Belts of barbed wire in front of the fire trench. */
+  wire: z.number().int().min(0).max(4),
+  /** A second trench behind the first, joined to it by communication trenches. */
+  support: z.boolean().default(true),
+  /** Seconds this army's men need to cut their way through one belt of enemy wire. */
+  cutters: z.number().positive().optional(),
 });
 
 /** Kinds that are a vehicle with its crew. */
@@ -172,6 +188,8 @@ export const CompanySchema = z
     units: z.array(UnitSchema).min(1),
     /** Guns behind the lines that answer this company's radio when it fights alone. In a battalion the battalion's guns do it. */
     artillery: ArtillerySchema.optional(),
+    /** This army digs in wherever it fights, trench, wire and all. Left out = it does not. */
+    trenches: TrenchSchema.optional(),
     /** Body armour and the hospital: share of hits a vest stops, and share of the men hit who die. Left out = no vest, and 1944's odds. */
     protection: z.object({ stops: z.number().min(0).max(0.9), killed: z.number().min(0).max(1) }).optional(),
     /** In fights with them hardly anyone was taken prisoner, on either side, so nobody puts his hands up. */

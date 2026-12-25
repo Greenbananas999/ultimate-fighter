@@ -4,6 +4,9 @@ import { FIRE } from "../balance";
 import type { Field, Hill } from "../field";
 import { between, makeRng, type Rng } from "../rng";
 import { withGate, type CoverLine, type FireField, type LineStyle, type Spot } from "./ground";
+import { dugGround } from "./trench";
+import type { Holder } from "./orders";
+import { GAS } from "../balance";
 
 /** What a kind of ground is called, and the words officers use there for "hedge", "hedges" and "hedgerow". */
 export const PLACES: Record<GroundKind, { label: string; names: string[]; title: string; words: [string, string, string]; about: string }> = {
@@ -25,8 +28,19 @@ export function localWords(text: string, f: FireField): string {
 /** Ground both sides fought on, or failing that, the blue side's own. */
 export const commonGround = (a: Company, b: Company): GroundKind => a.grounds.find((g) => b.grounds.includes(g)) ?? a.grounds[0];
 
-/** The ground for a fight between these two: the kind asked for, or the one that suits them both. The app and the scripts all come through here. */
-export const groundFor = (a: Company, b: Company, seed: number, kind: GroundKind | "auto" = "auto"): FireField => makeGround(kind === "auto" ? commonGround(a, b) : kind, seed, !!(a.parts || b.parts));
+/**
+ * The ground for a fight between these two: the kind asked for, or the one that suits them both, with
+ * whatever each army digs for itself cut into it afterwards. The app and the scripts all come through here.
+ */
+export function groundFor(a: Company, b: Company, seed: number, kind: GroundKind | "auto" = "auto", holder: Holder = "nobody"): FireField {
+  const field = makeGround(kind === "auto" ? commonGround(a, b) : kind, seed, !!(a.parts || b.parts));
+  const rng = makeRng((seed ^ 0x7b19d3) >>> 0);
+  // Which way the wind is blowing today decides where gas goes, and it is the same for both sides.
+  const way = rng() * Math.PI * 2, strength = between(rng, 0.3, 1.4) * GAS.DRIFT;
+  field.wind = { x: Math.sin(way) * strength, z: Math.cos(way) * strength };
+  dugGround(field, [a, b], holder, rng);
+  return field;
+}
 
 /** `big` = room for two battalions. */
 export function makeGround(kind: GroundKind, seed: number, big = false): FireField {

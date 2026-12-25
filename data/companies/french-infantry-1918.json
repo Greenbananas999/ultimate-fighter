@@ -1,0 +1,153 @@
+{
+  "id": "french-infantry-1918",
+  "name": "French Infantry Company",
+  "nation": "France",
+  "branch": "Infantry",
+  "war": "World War I",
+  "era": "Verdun to the Aisne, 1918",
+  "grounds": ["farmland", "hills", "town"],
+  "blurb": "Built around the automatic rifle and the rifle grenade: half of each section works the Chauchat and the VB cup while the other half closes with the bayonet. Little Renault tanks come with them.",
+  "captain": {
+    "name": "Cne. Marcel Rivière",
+    "leadership": 68,
+    "tactics": 72,
+    "character": "Will not send men against uncut wire. Feels forward with grenades and automatic rifles, leans on the 75s, and lets the little tanks go first where he can get them.",
+    "signature": "over-the-top",
+    "musings": [
+      "Nothing moves until the 75s have cut that wire.",
+      "The automatic rifles make the noise. The grenadiers do the work.",
+      "V-B grenades onto the machine gun, now.",
+      "Let the little tanks go first.",
+      "On ne passe pas. Not here, not through us.",
+      "Masks on. Their shells are green cross.",
+      "The second wave carries the sandbags.",
+      "Hold what we take. The counterattack is coming."
+    ]
+  },
+  "stats": { "training": 66, "nerve": 69, "fieldcraft": 66 },
+  "trenches": { "wire": 2, "support": true, "cutters": 17 },
+  "guns": {
+    "lebel": { "name": "Lebel rifle", "kind": "rifle", "range": 450, "perMinute": 6, "burst": 1, "accuracy": 54, "pinning": 19, "ammo": 100 },
+    "berthier": { "name": "Berthier carbine", "kind": "carbine", "range": 400, "perMinute": 7, "burst": 1, "accuracy": 52, "pinning": 18, "ammo": 100 },
+    "chauchat": { "name": "Chauchat automatic rifle", "kind": "auto", "range": 500, "perMinute": 9, "burst": 7, "accuracy": 44, "pinning": 70, "ammo": 400 },
+    "hotchkiss": { "name": "Hotchkiss M1914 machine gun", "kind": "mg", "range": 2000, "perMinute": 14, "burst": 10, "accuracy": 62, "pinning": 98, "ammo": 2400 },
+    "ruby": { "name": "Ruby pistol", "kind": "pistol", "range": 30, "perMinute": 8, "burst": 1, "accuracy": 17, "pinning": 5, "ammo": 21 },
+    "lebel-scoped": { "name": "Lebel with scope", "kind": "scoped", "range": 700, "perMinute": 3, "burst": 1, "accuracy": 80, "pinning": 40, "ammo": 60 },
+    "tank-mg": { "name": "Hotchkiss in a tank mount", "kind": "mg", "range": 900, "perMinute": 12, "burst": 8, "accuracy": 46, "pinning": 80, "ammo": 500 }
+  },
+  "launchers": {
+    "vb": { "name": "V-B rifle grenade cup", "range": 190, "perMinute": 5, "rounds": 14, "blast": 5 }
+  },
+  "mortars": {
+    "brandt": { "name": "58 mm trench mortar", "range": 600, "minRange": 90, "perMinute": 4, "rounds": 30, "smoke": 5, "blast": 14 }
+  },
+  "fieldGuns": {
+    "37mm": {
+      "name": "37 mm infantry gun model 1916", "model": "light-at",
+      "cannon": { "name": "37 mm gun", "penetration": 25, "perMinute": 9, "shells": 40, "piercing": 12, "blast": 6 }
+    }
+  },
+  "vehicles": {
+    "ft-gun": {
+      "name": "Renault FT (37 mm)", "model": "renault-ft", "turret": true, "armour": { "front": 22, "side": 16 }, "speed": 1.9, "crosses": 1.8, "breach": 50,
+      "cannon": { "name": "37 mm Puteaux gun", "penetration": 25, "perMinute": 5, "shells": 190, "piercing": 48, "blast": 6 }
+    },
+    "ft-mg": {
+      "name": "Renault FT (machine gun)", "model": "renault-ft", "turret": true, "armour": { "front": 22, "side": 16 }, "speed": 1.9, "crosses": 1.8, "breach": 50,
+      "cannon": { "name": "8 mm Hotchkiss turret gun", "penetration": 6, "perMinute": 14, "shells": 240, "piercing": 0, "blast": 2 }
+    }
+  },
+  "squads": {
+    "demi-section-fm": [
+      { "role": "Half-section leader", "gun": "berthier", "team": 0, "leader": true },
+      { "role": "Automatic rifleman", "gun": "chauchat", "team": 0 },
+      { "role": "Loader", "gun": "ruby", "team": 0 },
+      { "role": "Magazine carrier", "gun": "lebel", "team": 0, "count": 2 },
+      { "role": "V-B grenadier", "gun": "lebel", "launcher": "vb", "team": 0, "count": 2 }
+    ],
+    "demi-section-vo": [
+      { "role": "Half-section leader", "gun": "berthier", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Grenadier", "gun": "lebel", "team": 1, "count": 3, "grenades": 10 },
+      { "role": "Voltigeur", "gun": "lebel", "team": 1, "count": 4, "grenades": 4 }
+    ],
+    "section-hq": [
+      { "role": "Section commander", "gun": "ruby", "leader": true },
+      { "role": "Runner", "gun": "berthier", "count": 2, "grenades": 0 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "ruby", "leader": true },
+      { "role": "Adjudant", "gun": "berthier", "team": 0 },
+      { "role": "Signaller", "gun": "berthier", "team": 0, "count": 2, "grenades": 0 },
+      { "role": "Runner", "gun": "berthier", "count": 2, "grenades": 0 },
+      { "role": "Stretcher bearer", "gun": "ruby", "team": 0, "grenades": 0 }
+    ],
+    "hotchkiss-team": [
+      { "role": "Gun leader", "gun": "ruby", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "hotchkiss", "team": 0 },
+      { "role": "Loader", "gun": "ruby", "team": 0 },
+      { "role": "Strip carrier", "gun": "berthier", "team": 0, "count": 3 }
+    ],
+    "mortar-team": [
+      { "role": "Mortar leader", "gun": "ruby", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "ruby", "team": 0, "grenades": 0 },
+      { "role": "Bomb carrier", "gun": "berthier", "team": 1, "count": 3, "grenades": 0 }
+    ],
+    "gun-crew": [
+      { "role": "Gun leader", "gun": "ruby", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "ruby", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "berthier", "team": 0, "grenades": 0 },
+      { "role": "Crewman", "gun": "berthier", "team": 1, "count": 2, "grenades": 0 }
+    ],
+    "sapper-squad": [
+      { "role": "Sapper leader", "gun": "berthier", "team": 1, "leader": true, "grenades": 6 },
+      { "role": "Wire cutter", "gun": "lebel", "team": 1, "count": 3, "grenades": 6 },
+      { "role": "Sapper", "gun": "lebel", "team": 0, "count": 4, "grenades": 8 }
+    ],
+    "sniper-pair": [
+      { "role": "Sniper", "gun": "lebel-scoped", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "berthier", "team": 0, "grenades": 1 }
+    ],
+    "ft-crew": [
+      { "role": "Tank commander", "gun": "ruby", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Driver", "gun": "ruby", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Half-Section, 1st Section", "kind": "rifle", "platoon": 1, "squad": "demi-section-fm" },
+    { "name": "2nd Half-Section, 1st Section", "kind": "rifle", "platoon": 1, "squad": "demi-section-vo" },
+    { "name": "3rd Half-Section, 1st Section", "kind": "rifle", "platoon": 1, "squad": "demi-section-fm" },
+    { "name": "4th Half-Section, 1st Section", "kind": "rifle", "platoon": 1, "squad": "demi-section-vo" },
+    { "name": "1st Section HQ", "kind": "hq", "platoon": 1, "squad": "section-hq" },
+    { "name": "1st Half-Section, 2nd Section", "kind": "rifle", "platoon": 2, "squad": "demi-section-fm" },
+    { "name": "2nd Half-Section, 2nd Section", "kind": "rifle", "platoon": 2, "squad": "demi-section-vo" },
+    { "name": "3rd Half-Section, 2nd Section", "kind": "rifle", "platoon": 2, "squad": "demi-section-fm" },
+    { "name": "4th Half-Section, 2nd Section", "kind": "rifle", "platoon": 2, "squad": "demi-section-vo" },
+    { "name": "2nd Section HQ", "kind": "hq", "platoon": 2, "squad": "section-hq" },
+    { "name": "1st Half-Section, 3rd Section", "kind": "rifle", "platoon": 3, "squad": "demi-section-fm" },
+    { "name": "2nd Half-Section, 3rd Section", "kind": "rifle", "platoon": 3, "squad": "demi-section-vo" },
+    { "name": "3rd Half-Section, 3rd Section", "kind": "rifle", "platoon": 3, "squad": "demi-section-fm" },
+    { "name": "4th Half-Section, 3rd Section", "kind": "rifle", "platoon": 3, "squad": "demi-section-vo" },
+    { "name": "3rd Section HQ", "kind": "hq", "platoon": 3, "squad": "section-hq" },
+    { "name": "Sapper Squad", "kind": "engineer", "platoon": 0, "squad": "sapper-squad", "charges": 4 },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st Hotchkiss Gun", "kind": "mg", "platoon": 0, "squad": "hotchkiss-team" },
+    { "name": "2nd Hotchkiss Gun", "kind": "mg", "platoon": 0, "squad": "hotchkiss-team" },
+    { "name": "58 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-team", "weapon": "brandt" },
+    { "name": "37 mm Infantry Gun", "kind": "gun", "platoon": 0, "squad": "gun-crew", "weapon": "37mm" },
+    { "name": "Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "sniper-pair" },
+    { "name": "Renault 'Jeanne'", "kind": "tank", "platoon": 0, "squad": "ft-crew", "weapon": "ft-gun" },
+    { "name": "Renault 'Lorraine'", "kind": "tank", "platoon": 0, "squad": "ft-crew", "weapon": "ft-mg" }
+  ],
+  "artillery": { "name": "75 mm field guns", "guns": 8, "salvos": 15, "delay": 50, "every": 9, "blast": 13, "creeping": true, "gas": { "name": "Gas shell", "strength": 1 } },
+  "look": { "cloth": "#6d7d86", "trousers": "#6a7a84", "helmet": "#5f6f5a", "gear": "#7c6a4c", "hat": "crest", "stock": "#4a3220" },
+  "confidence": "medium",
+  "sources": [
+    "https://gutenberg.org/cache/epub/59317/pg59317-images.html",
+    "https://en.wikipedia.org/wiki/Chauchat",
+    "https://en.wikipedia.org/wiki/Hotchkiss_M1914_machine_gun",
+    "https://tacticalnotebook.substack.com/p/the-french-37mm-gun-model-1916",
+    "https://en.wikipedia.org/wiki/Renault_FT",
+    "https://en.wikipedia.org/wiki/Viven-Bessi%C3%A8res_rifle_grenade"
+  ],
+  "notes": "From 1916 the French section was built in half-sections round the Chauchat automatic rifle and the V-B grenade cup, with grenadiers and voltigeurs to close in; the pattern of two automatic-rifle half-sections and two of grenadiers to a section is from the 1917 trench-fighting manual. Three sections of 36 and a company headquarters put 123 men on the field. The Hotchkiss guns come from the battalion's machine gun company, the 58 mm mortar and the 37 mm infantry gun from the regiment. The Chauchat is given low accuracy and a short useful range on purpose: it jammed badly and the troops did not trust it, which is the clearest judgement call in this file. The Renault FT's 22 mm armour, two-man crew and turret are sourced, and its tail is what let it cross a trench nearly two metres wide. Captain Rivière is invented. Rates of fire, ammunition, pinning, blast sizes, artillery salvos and the company scores are judgement, not sourced figures."
+}

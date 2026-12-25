@@ -1,14 +1,18 @@
 /** Everything that explodes: mortar bombs, tank shells and anti-tank rockets. */
 import { FIRE } from "../balance";
 import { letOut } from "./carrier";
-import { sight, type Spot } from "./ground";
+import { sight, underCover, type Spot } from "./ground";
+import { cutWire } from "./trench";
 import { anyWithin, gap, inFight, inside, nose, onFoot, read, rolling, standing, thin, type Hull, type Man, type Squad } from "./men";
+import { gasCloud } from "./gas";
 import { scare, type Bang } from "./shooting";
 import { gaveWay, giveUp, known, type Battle } from "./squad";
 
 /** A burst at x,z. It doesn't care whose men are there. `from` = where a flat-flying shell came from; bombs drop from above. */
 export function burst(b: Battle, by: Man, x: number, z: number, blast: number, what: Bang, from?: Spot) {
   let hit = false;
+  // Shells tear gaps in barbed wire, which is the one way an attack gets through it.
+  if (cutWire(b.field, x, z, blast, b.rng)) b.log(by.side, "wire", "A shell tears a gap in the wire.");
   for (const s of b.squads) {
     if (rolling(s) && thin(s.hull) && Math.hypot(s.hull.x - x, s.hull.z - z) < blast * FIRE.BLAST_WRECKS && b.rng() < FIRE.BLAST_WRECK_CHANCE) knockOut(b, s, by);
     if (inside(s) || !s.ok.length || Math.hypot(s.x - x, s.z - z) > 90) continue;
@@ -18,7 +22,9 @@ export function burst(b: Battle, by: Man, x: number, z: number, blast: number, w
       if (d < blast * FIRE.BLAST_FRIGHT) near = true;
       if (d >= blast) continue;
       const bank = from ? sight(b.field, from.x, from.z, m.x, m.z).cover : null;
-      const chance = FIRE.BLAST_HIT * (1 - d / blast) * FIRE.BLAST_POSE[m.pose] * (s.dugIn ? FIRE.BLAST_DUG_IN : bank ? FIRE.BLAST_BANK : 1);
+      // A trench or a shell hole is as good as a foxhole against a shell from above, and better against one from the front.
+      const deep = s.dugIn || s.sunken || underCover(b.field, m.x, m.z);
+      const chance = FIRE.BLAST_HIT * (1 - d / blast) * FIRE.BLAST_POSE[m.pose] * (deep ? FIRE.BLAST_DUG_IN : bank ? FIRE.BLAST_BANK : 1);
       if (b.rng() < chance) (hit = true), b.onHit(m, by);
     }
     if (near) scare(b, s, x, z, FIRE.BLAST_PIN, blast * FIRE.BLAST_FRIGHT);
@@ -78,7 +84,8 @@ export function workMortar(b: Battle, s: Squad) {
 export function landBombs(b: Battle) {
   if (b.field.smoke?.length) b.field.smoke = b.field.smoke.filter((c) => c.until > b.t);
   for (const m of b.bombs.filter((x) => x.lands <= b.t)) {
-    if (m.what !== "smoke") burst(b, m.by, m.x, m.z, m.blast, m.what ?? "mortar");
+    if (m.what === "gas") gasCloud(b, m.x, m.z, m.gas ?? 1);
+    else if (m.what !== "smoke") burst(b, m.by, m.x, m.z, m.blast, m.what ?? "mortar");
     else {
       (b.field.smoke ??= []).push({ x: m.x, z: m.z, until: b.t + FIRE.SMOKE_SECONDS });
       b.onShot({ t: b.t, from: m.by.i, x: m.x, z: m.z, rounds: 0, hit: false, what: "smoke" });

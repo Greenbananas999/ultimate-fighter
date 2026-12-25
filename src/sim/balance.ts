@@ -548,7 +548,7 @@ export const FIRE = {
   /** Seconds one team rushes while the other covers it, then they swap. */
   BOUND_SECONDS: 6,
   /** Seconds to get over a hedgerow bank, a stone wall, through a ditch, in at a door or window, or through bamboo. */
-  CLIMB: { hedge: 7, wall: 2.5, ditch: 1, house: 4.5, bamboo: 3 },
+  CLIMB: { hedge: 7, wall: 2.5, ditch: 1, house: 4.5, bamboo: 3, trench: 4, wire: 30 },
   /** Going uphill: for every metre up per metre forward, this share of the speed is lost, down to the second number. */
   UPHILL: 1.2,
   UPHILL_SLOWEST: 0.45,
@@ -567,7 +567,7 @@ export const FIRE = {
   /** How much of a man there is to hit. Running men are harder to track. */
   TARGET: { run: 0.75, stand: 1, kneel: 0.6, prone: 0.3 },
   /** Share of shots that still find a man behind cover, on top of his being low down. */
-  COVER: { hedge: 0.2, wall: 0.3, ditch: 0.3, wood: 0.6, house: 0.17, bamboo: 0.7 },
+  COVER: { hedge: 0.2, wall: 0.3, ditch: 0.3, wood: 0.6, house: 0.17, bamboo: 0.7, trench: 0.12, wire: 1 },
   /** Metres of jungle a man can see through. Most fights in Vietnam were at 10 to 50 metres. */
   JUNGLE_SEE: 40,
   /** Defenders had time to dig foxholes into the bank before the fight: this share of the hits, and of the fright, until they leave them. */
@@ -808,6 +808,107 @@ export const FIRE = {
 
   /** Luck of the day: each company shoots and stands up to fire this much better or worse than usual. */
   DAY: 0.18,
+
+  // ── Trenches and wire (see trench.ts) ──
+  /** A squad looks for a trench this many times further away than it would look for a hedge, because a trench is worth the walk. */
+  TRENCH_PULL: 3.5,
+  /** Men stand this far apart along a fire trench: closer than in the open, because the parapet protects them. */
+  TRENCH_SPACING: 2.6,
+  /** Men down in a trench are this much harder to frighten than men behind a bank. */
+  TRENCH_PIN: 0.7,
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// TRENCH WARFARE (1914-1918, see src/sim/modern/trench.ts, whistle.ts and gas.ts)
+// Armies that dug as a habit bring their own trenches to a fight, whatever ground it is on
+// and whoever they are fighting. Distances follow the field manuals of 1916-1918; how much each
+// thing matters is judgement, as everywhere else in this file.
+// ═══════════════════════════════════════════════════════════════════════
+export const TRENCH = {
+  /** The fire trench is dug this far from the middle of the field, so no man's land is about 100 metres across: about the narrower end of the real thing, which ran from a few yards to 500. */
+  FRONT: 52,
+  /** The support trench is this far behind the fire trench, with communication trenches joining the two. */
+  SUPPORT: 85,
+  /** A fire trench is dug in short straight bays this long, with a traverse of earth between them, so that one shell or one burst along the trench cannot sweep the lot. */
+  BAY: 9,
+  /** How far each bay steps forward or back from its neighbours. */
+  TRAVERSE: 2.4,
+  /** Belts of wire stand this far out in front of the fire trench, each belt this deep. In quiet sectors the wire ran 30 metres deep; this is the narrower, broken version of a sector that has been shelled. */
+  WIRE_OUT: 26,
+  WIRE_BELTS: 2,
+  WIRE_APART: 7,
+  /** Metres of wire a shell has to land within to tear a gap in it, and the chance that a shell landing that close does. Cutting wire with artillery was the attacker's hardest job. */
+  WIRE_CUT_REACH: 9,
+  WIRE_CUT_CHANCE: 0.22,
+  /** How wide a gap a shell, a charge or a tank leaves in the wire. */
+  WIRE_GAP: 7,
+  /** Seconds for a tank to flatten a path through a belt of wire, and to climb across a trench. */
+  WIRE_CRUSH: 12,
+  CROSS_SECONDS: 25,
+  /** Metres across a fire trench. Only a vehicle whose `crosses` reaches this can get over one. */
+  WIDE: 1.9,
+  /** Seconds for men with cutters to get through a belt, instead of the 30 it takes to climb over it. */
+  WIRE_CUTTERS: 14,
+  /** Shell holes: how many pit no man's land, and how wide each is. A sector that had been fought over was more hole than field. */
+  CRATERS: 40,
+  CRATER_RADIUS: [2.5, 5] as [number, number],
+  /** Men pinned in no man's land crawl to a shell hole up to this far away instead of lying in the open, at this share of walking pace. */
+  CRATER_REACH: 22,
+  CRAWL: 0.3,
+
+  // ── Going over the top ──
+  /** The attack steps off this many seconds after the first shell of the bombardment, and the bombardment itself lasts this long. The real thing was hours or days; one battle minute here stands for many. */
+  BOMBARDMENT: 420,
+  /** Waves of men leave the jumping-off trench this many seconds apart. */
+  WAVE_GAP: 45,
+  /** Walking into no man's land behind the barrage, men keep to this share of normal walking speed: the pace of the lifts, loaded with sixty pounds of kit. */
+  WALK: 0.72,
+  /** The barrage creeps forward this many metres every lift, and lifts this often: 100 yards every three or four minutes in 1917. */
+  LIFT_METRES: 90,
+  LIFT_SECONDS: 55,
+  /** The infantry follow this close behind the falling shells, which is why some of them are hit by their own guns. */
+  LIFT_FOLLOW: 55,
+  /** A squad caught where its own barrage is falling takes this share of the usual blast. */
+  OWN_SHELLS: 0.5,
+  /** Once the wire is behind them, the last stretch is taken at a run from this close. */
+  STORM_RANGE: 55,
+
+  // ── How long it takes ──
+  /** A trench fight runs this long before it is called off, instead of the 45 minutes of a 1944 firefight: these attacks ground on all day. */
+  MAX_SECONDS: 4200,
+  BIG_MAX_SECONDS: 5400,
+  /** Men dug in opposite each other need this much quiet before the fight counts as over. */
+  QUIET_SECONDS: 540,
+};
+
+/** Gas (see gas.ts). Abstracted to what it did to a fight: it blinded, slowed and frightened men far more often than it killed them. */
+export const GAS = {
+  /** A cloud starts this wide and grows to this wide as it spreads. */
+  RADIUS: [14, 26] as [number, number],
+  /** It hangs about for this many seconds on a still day; wind and sun clear it sooner. */
+  SECONDS: 220,
+  /** How fast it thins: share of its thickness lost each second. */
+  FADES: 0.0055,
+  /** Metres a second the wind carries it. */
+  DRIFT: 1.2,
+  /** Seconds between the alarm and a man having his mask on. Troops were drilled to do it in six. */
+  MASK_SECONDS: 9,
+  /** Chance each second that an unmasked man in a thick cloud is put out of the fight, and of a masked one, whose mask may leak or be torn. */
+  HURT_UNMASKED: 0.012,
+  HURT_MASKED: 0.0008,
+  /** Of the men gas puts out of the fight, this share die. The rest were blind or choking for days and came back: gas wounded far more than it killed. */
+  KILLED_SHARE: 0.06,
+  /** Fighting in a mask: this share of normal aim, through fogged eyepieces, and this share of normal speed. */
+  MASKED_AIM: 0.6,
+  MASKED_SPEED: 0.78,
+  /** How much a cloud frightens the men in it, and how much nerve a squad loses each second while it sits in gas. */
+  PIN: 0.5,
+  NERVE: 0.12,
+  /** Gas is never dropped this close to our own men. */
+  SAFETY: 140,
+  /** Share of an artillery battery's salvos that can be gas, and how many shells of a salvo make one cloud. */
+  SHARE_OF_SALVOS: 0.4,
+  PER_CLOUD: 2,
 };
 
 // ═══════════════════════════════════════════════════════════════════════

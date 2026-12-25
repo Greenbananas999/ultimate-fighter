@@ -1,4 +1,4 @@
-/** Draws the lines of cover of a firefight field: hedgerows, walls, ditches and trenches, bamboo and houses. Looks only. */
+/** Draws the lines of cover of a firefight field: hedgerows, walls, ditches, trenches, wire, shell holes, bamboo and houses. Looks only. */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { CoverLine, FireField } from "../../sim/modern/ground";
@@ -6,6 +6,7 @@ import { seeded } from "../battleWorld";
 import { groundHeight } from "../terrain";
 import { buildHouses } from "./houses";
 import { landscapeOf } from "./landscape";
+import { buildWire } from "./wire";
 
 const length = (l: CoverLine) => Math.hypot(l.bx - l.ax, l.bz - l.az);
 
@@ -33,6 +34,27 @@ function ridge(l: CoverLine, section: [number, number][], hex: string, rand: () 
   return g;
 }
 
+/** Shell holes: a dark bowl of churned earth with a lighter rim of spoil thrown out around it. */
+function buildCraters(holes: { x: number; z: number; r: number }[], rand: () => number): THREE.Group {
+  const g = new THREE.Group(), o = new THREE.Object3D();
+  if (!holes.length) return g;
+  const flat = (geo: THREE.BufferGeometry, hex: string, up: number) => {
+    const m = new THREE.InstancedMesh(geo.rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: hex, polygonOffset: true, polygonOffsetFactor: -2 }), holes.length);
+    holes.forEach((h, i) => {
+      o.position.set(h.x, groundHeight(h.x, h.z) + up, h.z);
+      o.rotation.set(0, rand() * 6, 0);
+      o.scale.set(h.r, 1, h.r);
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+    });
+    m.receiveShadow = true;
+    m.frustumCulled = false;
+    return m;
+  };
+  g.add(flat(new THREE.CircleGeometry(1, 10), "#4c4030", 0.04), flat(new THREE.RingGeometry(0.92, 1.22, 12), "#8a7a55", 0.07));
+  return g;
+}
+
 /** The hedgerows, and a way to show the holes tanks have broken in them so far. */
 export interface Bocage { group: THREE.Group; setGaps: (gaps: { x: number; z: number }[]) => void }
 
@@ -43,7 +65,9 @@ export function buildBocage(field: FireField): Bocage {
     if (length(l) < 1 || l.style === "house" || l.style === "bamboo") continue;
     if (l.style === "hedge") solid.push(ridge(l, [[-1.15, -0.1], [-0.7, 0.75], [0.7, 0.75], [1.15, -0.1]], "#6f6440", rand));
     else if (l.style === "wall") solid.push(ridge(l, [[-0.32, -0.1], [-0.26, 1.05], [0.26, 1.05], [0.32, -0.1]], look.wall, rand, 0.07));
-    else solid.push(ridge(l, [[-1.7, 0], [-1, 0.28], [-0.7, 0.05], [0.7, 0.05], [1, 0.28], [1.7, 0]], look.ditch, rand, 0.08));
+    // A trench: a parapet of piled earth and sandbags each side, with the dark floor of the trench between them.
+    else if (l.style === "trench") solid.push(ridge(l, [[-2.3, 0], [-1.6, 0.8], [-1, 0.75], [-1, 0.02], [1, 0.02], [1, 0.75], [1.6, 0.8], [2.3, 0]], "#6b5f42", rand, 0.16));
+    else if (l.style !== "wire") solid.push(ridge(l, [[-1.7, 0], [-1, 0.28], [-0.7, 0.05], [0.7, 0.05], [1, 0.28], [1.7, 0]], look.ditch, rand, 0.08));
   }
   let banks: THREE.BufferGeometry | null = null;
   if (solid.length) {
@@ -118,7 +142,8 @@ export function buildBocage(field: FireField): Bocage {
   bamboo.castShadow = true;
   bamboo.frustumCulled = false;
   const houses = buildHouses(field.lines.filter((l) => l.style === "house"), rand);
-  group.add(leaves, wood, bamboo, houses.mesh);
+  const wire = buildWire(field.lines.filter((l) => l.style === "wire"), rand);
+  group.add(leaves, wood, bamboo, houses.mesh, wire.group, buildCraters(field.craters ?? [], rand));
 
   const whole = banks && Float32Array.from(banks.attributes.position.array), trees = trunks.map((_, i) => (wood.getMatrixAt(i, o.matrix), o.matrix.clone())), bushes = spots.map((_, i) => (leaves.getMatrixAt(i, o.matrix), o.matrix.clone())), none = new THREE.Matrix4().makeScale(0, 0, 0);
   const setGaps = (gaps: { x: number; z: number }[]) => {
@@ -134,6 +159,7 @@ export function buildBocage(field: FireField): Bocage {
     trunks.forEach((t, i) => wood.setMatrixAt(i, open(t.x, t.z, 3.2) ? none : trees[i]));
     canes.forEach((c, i) => bamboo.setMatrixAt(i, open(c.x, c.z, 3) ? none : stalks[i]));
     houses.open((x, z) => open(x, z, 2.6));
+    wire.open((x, z) => open(x, z, 4));
     bamboo.instanceMatrix.needsUpdate = leaves.instanceMatrix.needsUpdate = wood.instanceMatrix.needsUpdate = true;
   };
   return { group, setGaps };

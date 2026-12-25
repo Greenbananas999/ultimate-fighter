@@ -13,7 +13,7 @@ export const BattalionSchema = z.object({
   /** The rifle companies, in order. Anything in `without` stays behind, for example tanks lent to a company fighting alone. */
   companies: z.array(z.object({ company: z.string().min(1), letter: z.string().min(1).max(4), captain: LeaderSchema, without: z.array(UnitSchema.shape.kind).default([]) })).min(2).max(4),
   /** The battalion's own weapons, squads and units, written the same way as in a company file. */
-  guns: shape.guns, squads: shape.squads, mortars: shape.mortars, rockets: shape.rockets, launchers: shape.launchers, vehicles: shape.vehicles, fieldGuns: shape.fieldGuns, units: shape.units,
+  trenches: shape.trenches, guns: shape.guns, squads: shape.squads, mortars: shape.mortars, rockets: shape.rockets, launchers: shape.launchers, vehicles: shape.vehicles, fieldGuns: shape.fieldGuns, units: shape.units,
   artillery: ArtillerySchema.optional(),
   /** Men on the real battalion's rolls, including the cooks, clerks and drivers who aren't on the field here. */
   paperStrength: z.number().int().positive(),
@@ -35,7 +35,7 @@ export function assemble(b: Battalion, companies: Company[]): Company {
     for (const [key, men] of Object.entries(c.squads)) out.squads[own(key)] = men.map((m) => ({ ...m, gun: own(m.gun), launcher: m.launcher && own(m.launcher) }));
     for (const u of c.units) if (!part.without.includes(u.kind) && !(u.kind === "carrier" && part.without.includes(c.units.find((o) => o.name === u.carries)!.kind))) units.push({ ...u, carries: u.carries && `${u.carries}, ${part.letter} Company`, name: `${u.name}, ${part.letter} Company`, company: k + 1, squad: own(u.squad), weapon: u.weapon && own(u.weapon), rockets: u.rockets && { ...u.rockets, type: own(u.rockets.type) } });
   });
-  const whole = { id: b.id, name: b.name, nation: b.nation, branch: b.branch, war: b.war, era: b.era, grounds: b.grounds, blurb: b.blurb, captain: b.commander, stats: b.stats, ...out, look: first!.look, protection: first!.protection, noQuarter: first!.noQuarter, confidence: b.confidence, sources: b.sources, notes: b.notes };
+  const whole = { id: b.id, name: b.name, nation: b.nation, branch: b.branch, war: b.war, era: b.era, grounds: b.grounds, blurb: b.blurb, captain: b.commander, stats: b.stats, ...out, look: first!.look, protection: first!.protection, noQuarter: first!.noQuarter, trenches: b.trenches, confidence: b.confidence, sources: b.sources, notes: b.notes };
   // The same checks as for a company file: every gun, squad and vehicle that is named has to exist.
   const r = CompanySchema.safeParse({ ...whole, units: [...units, ...b.units].map(({ ...u }) => u) });
   if (!r.success) throw new Error(r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));

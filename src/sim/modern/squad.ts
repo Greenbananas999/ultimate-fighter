@@ -1,12 +1,14 @@
 /** What a squad does from moment to moment: carry out its orders, move in rushes, go to ground, fall back, rally. */
-import { FIRE } from "../balance";
+import { FIRE, TRENCH } from "../balance";
 import type { Leader } from "../../data/companies";
 import { localWords } from "./places";
-import { barrier, nextCover, sizeOf, slope, smoked, takeCover, type Spot } from "./ground";
+import { barrier, nextCover, sizeOf, slope, smoked, takeCover, underCover, type Spot } from "./ground";
 import { gap, inFight, onFoot, standing, within, type Man, type Side, type Squad } from "./men";
 import type { Battery } from "./artillery";
 import type { Colonel } from "./colonel";
 import type { Fight } from "./shooting";
+import { maskedSpeed } from "./gas";
+import { nearestCrater } from "./trench";
 
 /** Things the whole company knows about. */
 export interface CompanyNews { /** First shots fired by or at us. */ contact: number; /** The furthest step any squad of each group in the plan has reached: the rest of the group goes when one goes. */ steps: Map<number, number>; broke: number; lost: number; /** Its captain has called off his attack. */ halted: boolean }
@@ -37,6 +39,8 @@ function place(b: Battle, s: Squad, goal: Spot, toward: Spot, reach: number) {
   s.arrived = false;
   const { spots, covered } = takeCover(b.field, goal, toward, s.ok.length, reach);
   s.covered = covered;
+  // A trench or a shell hole shelters men wherever they are and however they got there, unlike a foxhole dug before the fight.
+  s.sunken = underCover(b.field, spots[0]?.x ?? goal.x, spots[0]?.z ?? goal.z);
   // Keep left-hand men on the left so nobody crosses over, but let each team stay together.
   const dx = toward.x - goal.x, dz = toward.z - goal.z, side = (p: Spot) => p.x * -dz + p.z * dx;
   const order = [...spots].sort((p, q) => side(p) - side(q));
@@ -166,7 +170,7 @@ function assault(b: Battle, s: Squad) {
   }
   if (!s.leg) {
     const c = nextCover(b.field, s, at, 16, 20);
-    if (!c && e && d <= FIRE.RUSH_RANGE) s.leg = { x: s.x, z: s.z };
+    if (!c && e && d <= rushFrom(b, s)) s.leg = { x: s.x, z: s.z };
     else if (c) s.leg = c;
     else {
       const go = Math.min(55, Math.max(10, d - 35));
@@ -180,7 +184,7 @@ function assault(b: Battle, s: Squad) {
   if (s.waiting < 0) s.waiting = b.t;
   const waited = b.t - s.waiting;
   if (s.pinnedNow || waited < (e ? 25 : 4)) return;
-  const last = e && d <= FIRE.RUSH_RANGE && !nextCover(b.field, s, at, 16, 20);
+  const last = e && d <= rushFrom(b, s) && !nextCover(b.field, s, at, 16, 20);
   if (!last) s.leg = null;
   else if (((e.pin > FIRE.RUSH_PIN || smoked(b.field, s.x, s.z, at.x, at.z)) && s.pin < 0.35) || waited > FIRE.RUSH_PATIENCE) {
     s.rush = true;
@@ -237,6 +241,37 @@ function recover(b: Battle, s: Squad) {
 }
 
 /** Move one squad's men and settle how low each of them keeps. */
+/**
+ * Attacking men of a trench army walk: the pace of the barrage lifts, loaded with sixty pounds of kit.
+ * Everyone else moves at the usual rate.
+ */
+function walkShare(b: Battle, m: Man): number {
+  return b.companies[m.side].trenches && b.attacking[m.side] && !m.squad.rush ? TRENCH.WALK : 1;
+}
+/** Seconds to get through a belt of wire: a long climb, or less for men with cutters. */
+function wireTime(b: Battle, m: Man): number {
+  return b.companies[m.side].trenches?.cutters ?? FIRE.CLIMB.wire;
+}
+
+/**
+ * How close men get before the last rush. Men crossing no man's land walk nearly all the way: there was no
+ * point running with sixty pounds of kit, and the charge was the last few yards into the trench.
+ */
+const rushFrom = (b: Battle, s: Squad) => (b.companies[s.side].trenches ? TRENCH.STORM_RANGE : FIRE.RUSH_RANGE);
+
+/** A man pinned in the open crawls to the nearest shell hole, because anywhere is better than flat ground. */
+function crawl(b: Battle, m: Man): boolean {
+  const hole = nearestCrater(b.field, m);
+  if (!hole) return false;
+  const d = gap(m, hole);
+  if (d < 1.2) return false;
+  const go = Math.min(d, FIRE.WALK * TRENCH.CRAWL * b.dt);
+  m.x += ((hole.x - m.x) / d) * go;
+  m.z += ((hole.z - m.z) / d) * go;
+  m.pose = "prone";
+  return true;
+}
+
 export function moveMen(b: Battle, s: Squad) {
   const run = s.state === "rushing" || s.state === "fallingBack" || s.state === "out", danger = threatened(b, s), split = s.ok.some((m) => m.team !== s.ok[0].team);
   if (s.state === "bounding" && b.t - s.boundAt > FIRE.BOUND_SECONDS) {
@@ -256,7 +291,9 @@ export function moveMen(b: Battle, s: Squad) {
     if (d < 5) there++;
     const mayGo = run || s.state === "moving" || (s.state === "bounding" && team === s.bound) || (d < 5 && s.state !== "pinned");
     if (d > 0.7 && mayGo && (m.pin < FIRE.PIN_STOPS || run)) step(b, m, d, run || (danger && s.state !== "moving"));
-    else {
+    else if (m.pin > FIRE.PIN_STOPS && !s.covered && !s.sunken && !m.hunt && b.field.craters?.length && crawl(b, m)) {
+      m.still = 0;
+    } else {
       m.still += b.dt;
       m.climb = 0;
       m.pose = m.pin > FIRE.PIN_PRONE || (danger && !s.covered) || (s.state === "bounding" && !s.covered) || s.state === "pinned" ? "prone" : "kneel";
@@ -277,9 +314,10 @@ function step(b: Battle, m: Man, d: number, run: boolean, to = m.to) {
     m.z += dz * Math.min(d, 2.8);
     return;
   }
-  const go = Math.min(d, (run ? FIRE.RUN : FIRE.WALK) * (1 - 0.4 * m.pin) * Math.max(FIRE.UPHILL_SLOWEST, 1 - Math.max(0, slope(b.field, m.x, m.z, dx, dz)) * FIRE.UPHILL) * b.dt), x = m.x + dx * go, z = m.z + dz * go;
+  const pace = (run ? FIRE.RUN : FIRE.WALK) * walkShare(b, m) * maskedSpeed(m);
+  const go = Math.min(d, pace * (1 - 0.4 * m.pin) * Math.max(FIRE.UPHILL_SLOWEST, 1 - Math.max(0, slope(b.field, m.x, m.z, dx, dz)) * FIRE.UPHILL) * b.dt), x = m.x + dx * go, z = m.z + dz * go;
   // Nobody strolls through a bank of earth and thorn: it takes a while to get over.
   const wall = barrier(b.field, m.x, m.z, m.x + dx * Math.min(d, go + 0.9), m.z + dz * Math.min(d, go + 0.9));
-  if (wall) m.climb = FIRE.CLIMB[wall] * (run ? 0.75 : 1);
+  if (wall) m.climb = (wall === "wire" ? wireTime(b, m) : FIRE.CLIMB[wall]) * (run ? 0.75 : 1);
   else [m.x, m.z] = [x, z];
 }

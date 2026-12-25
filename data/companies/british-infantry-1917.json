@@ -1,0 +1,152 @@
+{
+  "id": "british-infantry-1917",
+  "name": "British Infantry Company",
+  "nation": "Britain",
+  "branch": "Infantry",
+  "war": "World War I",
+  "era": "The Somme to the Hindenburg Line, 1917",
+  "grounds": ["farmland", "hills", "town"],
+  "blurb": "Four platoons, each a little army of its own: riflemen, bombers, rifle grenadiers and a Lewis gun. They dig deep, wire their front and go over the top behind the barrage.",
+  "captain": {
+    "name": "Capt. Edward Hallam",
+    "leadership": 70,
+    "tactics": 66,
+    "character": "Methodical and fatalistic. Trusts the guns to cut the wire, sends his waves off on the whistle at walking pace, and keeps a platoon back to hold whatever is taken.",
+    "signature": "over-the-top",
+    "musings": [
+      "Is the wire cut, though. That's the whole question.",
+      "Walk. Nobody arrives out of breath.",
+      "Bombers up the trench, left and right.",
+      "Second wave sixty seconds behind.",
+      "Lewis guns on the flanks, firing them in.",
+      "Their counterattack comes within the hour.",
+      "Consolidate before you do anything else.",
+      "Watch for the machine gun on the right."
+    ]
+  },
+  "stats": { "training": 64, "nerve": 70, "fieldcraft": 58 },
+  "trenches": { "wire": 2, "support": true, "cutters": 16 },
+  "guns": {
+    "smle": { "name": "SMLE Mk III rifle", "kind": "rifle", "range": 500, "perMinute": 9, "burst": 1, "accuracy": 56, "pinning": 20, "ammo": 120 },
+    "lewis": { "name": "Lewis gun", "kind": "auto", "range": 800, "perMinute": 11, "burst": 8, "accuracy": 55, "pinning": 82, "ammo": 630 },
+    "vickers": { "name": "Vickers gun", "kind": "mg", "range": 2000, "perMinute": 15, "burst": 10, "accuracy": 62, "pinning": 100, "ammo": 3000 },
+    "webley": { "name": "Webley revolver", "kind": "pistol", "range": 35, "perMinute": 8, "burst": 1, "accuracy": 18, "pinning": 6, "ammo": 18 },
+    "smle-scoped": { "name": "SMLE with telescopic sight", "kind": "scoped", "range": 800, "perMinute": 3, "burst": 1, "accuracy": 82, "pinning": 40, "ammo": 70 },
+    "tank-mg": { "name": "Hotchkiss tank machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 48, "pinning": 80, "ammo": 600 }
+  },
+  "launchers": {
+    "rifle-grenade": { "name": "No. 23 rifle grenade", "range": 180, "perMinute": 4, "rounds": 12, "blast": 5 }
+  },
+  "mortars": {
+    "stokes": { "name": "3-inch Stokes mortar", "range": 730, "minRange": 100, "perMinute": 6, "rounds": 40, "smoke": 8, "blast": 11 }
+  },
+  "vehicles": {
+    "mark4": {
+      "name": "Mark IV tank", "model": "mark4", "turret": false, "armour": { "front": 12, "side": 8 }, "speed": 1.7, "crosses": 3.4, "breach": 60,
+      "cannon": { "name": "6-pounder gun", "penetration": 30, "perMinute": 4, "shells": 180, "piercing": 24, "blast": 9 }
+    }
+  },
+  "squads": {
+    "rifle-section": [
+      { "role": "Section commander", "gun": "smle", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "smle", "team": 1, "count": 2 },
+      { "role": "Rifleman", "gun": "smle", "team": 1, "count": 4 },
+      { "role": "Picked shot", "gun": "smle", "team": 0, "count": 2 }
+    ],
+    "bombing-section": [
+      { "role": "Section commander", "gun": "smle", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Bomb thrower", "gun": "smle", "team": 1, "count": 2, "grenades": 10 },
+      { "role": "Bomb carrier", "gun": "smle", "team": 1, "count": 2, "grenades": 12 },
+      { "role": "Bayonet man", "gun": "smle", "team": 0, "count": 2, "grenades": 4 },
+      { "role": "Rifleman", "gun": "smle", "team": 0, "count": 2, "grenades": 6 }
+    ],
+    "lewis-section": [
+      { "role": "Section commander", "gun": "smle", "team": 0, "leader": true },
+      { "role": "Number one on the gun", "gun": "lewis", "team": 0 },
+      { "role": "Number two", "gun": "webley", "team": 0 },
+      { "role": "Magazine carrier", "gun": "smle", "team": 0, "count": 3 },
+      { "role": "Rifleman", "gun": "smle", "team": 1, "count": 2 }
+    ],
+    "grenade-section": [
+      { "role": "Section commander", "gun": "smle", "team": 0, "leader": true },
+      { "role": "Rifle grenadier", "gun": "smle", "launcher": "rifle-grenade", "team": 0, "count": 4 },
+      { "role": "Grenade carrier", "gun": "smle", "team": 0, "count": 2 },
+      { "role": "Rifleman", "gun": "smle", "team": 1, "count": 2 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon commander", "gun": "webley", "leader": true },
+      { "role": "Platoon sergeant", "gun": "smle" },
+      { "role": "Runner", "gun": "smle", "count": 2, "grenades": 0 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "webley", "leader": true },
+      { "role": "Company sergeant major", "gun": "smle", "team": 0 },
+      { "role": "Signaller", "gun": "smle", "team": 0, "count": 2, "grenades": 0 },
+      { "role": "Runner", "gun": "smle", "count": 2, "grenades": 0 },
+      { "role": "Stretcher bearer", "gun": "webley", "team": 0, "count": 2, "grenades": 0 }
+    ],
+    "vickers-team": [
+      { "role": "Gun number one", "gun": "vickers", "team": 0, "leader": true },
+      { "role": "Gun number two", "gun": "webley", "team": 0 },
+      { "role": "Belt carrier", "gun": "smle", "team": 0, "count": 2 },
+      { "role": "Range taker", "gun": "smle", "team": 1, "count": 2 }
+    ],
+    "stokes-team": [
+      { "role": "Mortar number one", "gun": "webley", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Loader", "gun": "webley", "team": 0, "grenades": 0 },
+      { "role": "Bomb carrier", "gun": "smle", "team": 1, "count": 3, "grenades": 0 }
+    ],
+    "sniper-pair": [
+      { "role": "Sniper", "gun": "smle-scoped", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "smle", "team": 0, "grenades": 1 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "webley", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Driver", "gun": "webley", "team": 0, "grenades": 0 },
+      { "role": "Gearsman", "gun": "webley", "team": 0, "count": 2, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "count": 4, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1 Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle-section" },
+    { "name": "2 Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "bombing-section" },
+    { "name": "3 Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "lewis-section" },
+    { "name": "4 Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "grenade-section" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "1 Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle-section" },
+    { "name": "2 Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "bombing-section" },
+    { "name": "3 Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "lewis-section" },
+    { "name": "4 Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "grenade-section" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "1 Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle-section" },
+    { "name": "2 Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "bombing-section" },
+    { "name": "3 Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "lewis-section" },
+    { "name": "4 Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "grenade-section" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "1 Section, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "rifle-section" },
+    { "name": "2 Section, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "bombing-section" },
+    { "name": "3 Section, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "lewis-section" },
+    { "name": "4 Section, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "grenade-section" },
+    { "name": "4th Platoon HQ", "kind": "hq", "platoon": 4, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st Vickers Gun", "kind": "mg", "platoon": 0, "squad": "vickers-team" },
+    { "name": "2nd Vickers Gun", "kind": "mg", "platoon": 0, "squad": "vickers-team" },
+    { "name": "1st Stokes Mortar", "kind": "mortar", "platoon": 0, "squad": "stokes-team", "weapon": "stokes" },
+    { "name": "2nd Stokes Mortar", "kind": "mortar", "platoon": 0, "squad": "stokes-team", "weapon": "stokes" },
+    { "name": "Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "sniper-pair" },
+    { "name": "Tank 'Hyacinth'", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "mark4" }
+  ],
+  "artillery": { "name": "18-pounder field guns", "guns": 8, "salvos": 14, "delay": 60, "every": 11, "blast": 15, "creeping": true, "gas": { "name": "Gas shell", "strength": 1 } },
+  "look": { "cloth": "#7c7a56", "trousers": "#74724f", "helmet": "#6b6a4b", "gear": "#8d8257", "hat": "brodie", "stock": "#5a3b22" },
+  "confidence": "medium",
+  "sources": [
+    "https://www.longlongtrail.co.uk/infantry-platoons-in-offensive-action",
+    "https://www.longlongtrail.co.uk/army/definitions-of-units/what-was-a-battalion-of-infantry/",
+    "https://en.wikipedia.org/wiki/Lewis_gun",
+    "https://en.wikipedia.org/wiki/Vickers_machine_gun",
+    "https://en.wikipedia.org/wiki/Stokes_mortar",
+    "https://en.wikipedia.org/wiki/Mark_IV_tank",
+    "https://spartacus-educational.com/FWWnoman.htm"
+  ],
+  "notes": "The platoon follows SS 143 of February 1917: a headquarters and four sections, one each of riflemen, bombers, rifle grenadiers and the Lewis gun, which the Long Long Trail gives as 36 other ranks with a maximum of 44 and a minimum of 28 to work. 36 men a platoon are on the field here. The Vickers guns belonged to the brigade machine gun company and the Stokes mortars to the trench mortar battery, so they are lent for this attack, as is the tank; a rifle company of its own had none of the three. The Mark IV's twelve millimetres of armour, its walking-pace speed and the eleven-and-a-half-foot trench it could span are sourced; what it takes to climb across a trench here is judgement. Rates of fire are what men kept up in a fight, well below the catalogue. Captain Hallam is invented. Ammunition loads, accuracy, pinning, blast sizes, the company scores and the number of artillery salvos are judgement, not sourced figures."
+}

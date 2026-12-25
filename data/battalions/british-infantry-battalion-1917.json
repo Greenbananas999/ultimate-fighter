@@ -1,0 +1,595 @@
+{
+  "id": "british-infantry-battalion-1917",
+  "name": "British Infantry Battalion",
+  "nation": "Britain",
+  "branch": "Infantry",
+  "war": "World War I",
+  "era": "Arras and Passchendaele, 1917",
+  "grounds": [
+    "farmland",
+    "hills",
+    "town"
+  ],
+  "blurb": "Four rifle companies that go over at the whistle behind a creeping barrage, with the brigade's Vickers guns, eight Stokes mortars and a section of Mark IVs to crush the wire.",
+  "commander": {
+    "name": "Lt. Col. Arthur Welbeck",
+    "leadership": 74,
+    "tactics": 70,
+    "character": "A pre-war regular who has buried two battalions' worth of men. Believes in the timetable, the barrage and the Stokes mortar, in that order, and sends two companies over with two in hand.",
+    "signature": "over-the-top",
+    "musings": [
+      "Two companies over, two in hand. Always.",
+      "Zero hour at five forty. Watches to mine.",
+      "The barrage lifts a hundred yards every four minutes.",
+      "Has the wire been cut? Has anyone looked?",
+      "Stokes on the strongpoint, the whole forty bombs.",
+      "If the tanks ditch we go without them.",
+      "Consolidate. The counterattack comes within the hour.",
+      "Nobody runs. We walk, and we keep the line."
+    ]
+  },
+  "stats": {
+    "training": 70,
+    "nerve": 72,
+    "fieldcraft": 63
+  },
+  "trenches": {
+    "wire": 3,
+    "support": true,
+    "cutters": 16
+  },
+  "companies": [
+    {
+      "company": "british-infantry-1917",
+      "letter": "A",
+      "captain": {
+        "name": "Capt. Edward Lanyon",
+        "leadership": 72,
+        "tactics": 68,
+        "character": "Keeps his waves to the timetable whatever it costs, because he has seen what happens to men who fall behind their own barrage.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    },
+    {
+      "company": "british-infantry-1917",
+      "letter": "B",
+      "captain": {
+        "name": "Capt. Hugh Treadwell",
+        "leadership": 66,
+        "tactics": 71,
+        "character": "Sends his bombers up the communication trenches rather than over the open ground, and argues about it afterwards.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    },
+    {
+      "company": "british-infantry-1917",
+      "letter": "C",
+      "captain": {
+        "name": "Capt. Gerald Mayne",
+        "leadership": 70,
+        "tactics": 62,
+        "character": "Steady and unhurried. Walks the parapet before the whistle so the men can see him do it.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    },
+    {
+      "company": "british-infantry-1917",
+      "letter": "D",
+      "captain": {
+        "name": "Lt. Walter Oakes",
+        "leadership": 61,
+        "tactics": 66,
+        "character": "Promoted three times in a year because the others were killed. Holds the captured line while the rest go on.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    }
+  ],
+  "guns": {
+    "smle": {
+      "name": "SMLE Mk III rifle",
+      "kind": "rifle",
+      "range": 500,
+      "perMinute": 9,
+      "burst": 1,
+      "accuracy": 56,
+      "pinning": 20,
+      "ammo": 120
+    },
+    "lewis": {
+      "name": "Lewis gun",
+      "kind": "auto",
+      "range": 800,
+      "perMinute": 11,
+      "burst": 8,
+      "accuracy": 55,
+      "pinning": 82,
+      "ammo": 630
+    },
+    "vickers": {
+      "name": "Vickers gun",
+      "kind": "mg",
+      "range": 2000,
+      "perMinute": 15,
+      "burst": 10,
+      "accuracy": 62,
+      "pinning": 100,
+      "ammo": 3000
+    },
+    "webley": {
+      "name": "Webley revolver",
+      "kind": "pistol",
+      "range": 35,
+      "perMinute": 8,
+      "burst": 1,
+      "accuracy": 18,
+      "pinning": 6,
+      "ammo": 18
+    },
+    "smle-scoped": {
+      "name": "SMLE with telescopic sight",
+      "kind": "scoped",
+      "range": 800,
+      "perMinute": 3,
+      "burst": 1,
+      "accuracy": 82,
+      "pinning": 40,
+      "ammo": 70
+    },
+    "tank-mg": {
+      "name": "Hotchkiss tank machine gun",
+      "kind": "mg",
+      "range": 1000,
+      "perMinute": 12,
+      "burst": 8,
+      "accuracy": 48,
+      "pinning": 80,
+      "ammo": 600
+    }
+  },
+  "mortars": {
+    "stokes": {
+      "name": "3-inch Stokes mortar",
+      "range": 730,
+      "minRange": 100,
+      "perMinute": 6,
+      "rounds": 40,
+      "smoke": 8,
+      "blast": 11
+    }
+  },
+  "vehicles": {
+    "mark4": {
+      "name": "Mark IV tank (male)",
+      "model": "mark4",
+      "turret": false,
+      "armour": {
+        "front": 12,
+        "side": 8
+      },
+      "speed": 1.7,
+      "crosses": 3.4,
+      "breach": 60,
+      "cannon": {
+        "name": "6-pounder gun",
+        "penetration": 30,
+        "perMinute": 4,
+        "shells": 180,
+        "piercing": 24,
+        "blast": 9
+      }
+    },
+    "mark4-female": {
+      "name": "Mark IV tank (female)",
+      "model": "mark4-female",
+      "turret": false,
+      "armour": {
+        "front": 12,
+        "side": 8
+      },
+      "speed": 1.7,
+      "crosses": 3.4,
+      "breach": 60,
+      "cannon": {
+        "name": "Vickers guns in the sponsons",
+        "penetration": 6,
+        "perMinute": 15,
+        "shells": 300,
+        "piercing": 0,
+        "blast": 2
+      }
+    }
+  },
+  "squads": {
+    "battalion-hq": [
+      {
+        "role": "Battalion commander",
+        "gun": "webley",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Adjutant",
+        "gun": "webley",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Artillery observer",
+        "gun": "webley",
+        "team": 0,
+        "grenades": 0,
+        "count": 2
+      },
+      {
+        "role": "Signaller",
+        "gun": "smle",
+        "team": 1,
+        "grenades": 0,
+        "count": 3
+      },
+      {
+        "role": "Runner",
+        "gun": "smle",
+        "team": 1,
+        "grenades": 0,
+        "count": 4
+      },
+      {
+        "role": "Stretcher bearer",
+        "gun": "webley",
+        "team": 1,
+        "grenades": 0,
+        "count": 2
+      }
+    ],
+    "vickers-team": [
+      {
+        "role": "Gun number one",
+        "gun": "webley",
+        "team": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "vickers",
+        "team": 0
+      },
+      {
+        "role": "Belt feeder",
+        "gun": "webley",
+        "team": 0
+      },
+      {
+        "role": "Belt carrier",
+        "gun": "smle",
+        "team": 1,
+        "count": 3
+      }
+    ],
+    "stokes-team": [
+      {
+        "role": "Mortar number one",
+        "gun": "webley",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "webley",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Bomb carrier",
+        "gun": "smle",
+        "team": 1,
+        "grenades": 0,
+        "count": 3
+      }
+    ],
+    "snipers": [
+      {
+        "role": "Sniper",
+        "gun": "smle-scoped",
+        "team": 0,
+        "grenades": 1,
+        "leader": true
+      },
+      {
+        "role": "Observer",
+        "gun": "smle",
+        "team": 0,
+        "grenades": 1
+      }
+    ],
+    "sappers": [
+      {
+        "role": "Section leader",
+        "gun": "smle",
+        "team": 1,
+        "grenades": 4,
+        "leader": true
+      },
+      {
+        "role": "Lewis gunner",
+        "gun": "lewis",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Wire cutter",
+        "gun": "smle",
+        "team": 1,
+        "grenades": 2,
+        "count": 5
+      },
+      {
+        "role": "Sapper",
+        "gun": "smle",
+        "team": 0,
+        "grenades": 4,
+        "count": 4
+      }
+    ],
+    "tank-crew": [
+      {
+        "role": "Tank commander",
+        "gun": "webley",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Driver",
+        "gun": "webley",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Gearsman",
+        "gun": "webley",
+        "team": 0,
+        "grenades": 0,
+        "count": 2
+      },
+      {
+        "role": "Gunner",
+        "gun": "tank-mg",
+        "team": 0,
+        "grenades": 0,
+        "count": 4
+      }
+    ]
+  },
+  "units": [
+    {
+      "name": "Battalion HQ",
+      "kind": "hq",
+      "platoon": 0,
+      "squad": "battalion-hq"
+    },
+    {
+      "name": "1st Vickers Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "vickers-team"
+    },
+    {
+      "name": "2nd Vickers Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "vickers-team"
+    },
+    {
+      "name": "3rd Vickers Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "vickers-team"
+    },
+    {
+      "name": "4th Vickers Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "vickers-team"
+    },
+    {
+      "name": "5th Vickers Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "vickers-team"
+    },
+    {
+      "name": "6th Vickers Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "vickers-team"
+    },
+    {
+      "name": "7th Vickers Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "vickers-team"
+    },
+    {
+      "name": "8th Vickers Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "vickers-team"
+    },
+    {
+      "name": "1st Stokes Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "stokes-team",
+      "weapon": "stokes"
+    },
+    {
+      "name": "2nd Stokes Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "stokes-team",
+      "weapon": "stokes"
+    },
+    {
+      "name": "3rd Stokes Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "stokes-team",
+      "weapon": "stokes"
+    },
+    {
+      "name": "4th Stokes Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "stokes-team",
+      "weapon": "stokes"
+    },
+    {
+      "name": "5th Stokes Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "stokes-team",
+      "weapon": "stokes"
+    },
+    {
+      "name": "6th Stokes Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "stokes-team",
+      "weapon": "stokes"
+    },
+    {
+      "name": "7th Stokes Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "stokes-team",
+      "weapon": "stokes"
+    },
+    {
+      "name": "8th Stokes Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "stokes-team",
+      "weapon": "stokes"
+    },
+    {
+      "name": "1st Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "2nd Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "3rd Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "4th Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "1st Sapper Section",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "sappers",
+      "charges": 4
+    },
+    {
+      "name": "2nd Sapper Section",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "sappers",
+      "charges": 4
+    },
+    {
+      "name": "Tank 'Hyacinth'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "mark4"
+    },
+    {
+      "name": "Tank 'Iron Duke'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "mark4"
+    },
+    {
+      "name": "Tank 'Jemima'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "mark4-female"
+    },
+    {
+      "name": "Tank 'Kestrel'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "mark4-female"
+    }
+  ],
+  "artillery": {
+    "name": "18-pounders and 6-inch howitzers",
+    "guns": 18,
+    "salvos": 22,
+    "delay": 60,
+    "every": 10,
+    "blast": 18,
+    "creeping": true,
+    "gas": {
+      "name": "Gas shell",
+      "strength": 1.1
+    }
+  },
+  "paperStrength": 1007,
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/British_Army_during_World_War_I",
+    "https://en.wikipedia.org/wiki/Machine_Gun_Corps",
+    "https://en.wikipedia.org/wiki/Stokes_mortar",
+    "https://en.wikipedia.org/wiki/Mark_IV_tank",
+    "https://en.wikipedia.org/wiki/Battle_of_Arras_(1917)"
+  ],
+  "notes": "Four rifle companies on the 1917 establishment of 1,007 all ranks, which by the autumn of that year very few battalions reached. The Vickers guns are not the battalion's own: they went to the Machine Gun Corps in 1915, and a brigade machine gun company of sixteen guns would support an attack, so eight is the share one battalion could expect. Eight Stokes mortars stand for the brigade's light trench mortar battery, again shared. The four Mark IVs are a section lent for the attack, two male with 6-pounders and two female with Vickers in the sponsons; tanks were often fewer and often ditched, which the sim handles by itself because a Mark IV is slow and can be stopped. Snipers and sappers are in realistic numbers for a battalion going over. Officers are invented. Rates of fire, ammunition, accuracy, pinning, blast sizes, armour, crossing widths and the three scores are judgement, not sourced figures."
+}

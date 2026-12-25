@@ -25,7 +25,7 @@ export function startFirefight(root: HTMLElement, modern: Modern, toMenu: () => 
   };
   const select = () => {
     page(false);
-    renderFireSelect(root, modern, pick, { back: toMenu, fight: () => council(groundFor(...sides(modern, pick)!, (Math.random() * 2 ** 32) >>> 0, pick.ground)) });
+    renderFireSelect(root, modern, pick, { back: toMenu, fight: () => council(groundFor(...sides(modern, pick)!, (Math.random() * 2 ** 32) >>> 0, pick.ground, holderOf(pick))) });
   };
   const council = (field: FireField) => {
     page(false);
