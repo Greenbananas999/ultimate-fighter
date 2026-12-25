@@ -35,6 +35,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Skippable fake boot sequence (once per browser tab).
 - Duel flow: pick fighters from cards → tale of the tape (side-by-side stats, weapons by range, X-factors, confidence and notes) with battle-condition sliders → loading screen that counts the simulated fights while the 3D fight loads → the fight in 3D → final stats with win split, kills by weapon, fight-length chart and a play-by-play.
 - The duel and army select screens can group their cards by continent, time period, fighting style, and armor (duels) or army size (battles), all on one page (`src/ui/grouping.ts`). Continent and period come from the optional `continent` and `year` in the data files.
+- Random match-ups (`src/ui/random.ts`): the duel and battle screens have "Same type" (guns against guns, blades against blades; for armies, the same main troops) and "Anyone v anyone". Firefight has one button per unit size: battalion, company or platoon, from any war.
 - Rematch, change conditions or pick a new matchup from the results.
 - Spear fighters now back off to keep their point out front, and closing past a spear is slow, so spears soften opponents before the sword fight.
 

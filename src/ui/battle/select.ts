@@ -6,6 +6,7 @@ import { FIELD_CHOICES, type FieldChoice } from "../../sim/field";
 import { HOUR_CHOICES, WEATHER_CHOICES, type SkyChoice } from "../../sim/weather";
 import { el } from "../dom";
 import { ARMY_GROUPINGS, groupedCards } from "../grouping";
+import { randomPair, randomRow, styleOf } from "../random";
 import { rollUp } from "../rollUp";
 import { mapCard, mapMaker } from "./maps";
 import { byGeneral, tellApart } from "./names";
@@ -62,6 +63,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
   const slotA = el("div", { class: "slot slot-a" });
   const slotB = el("div", { class: "slot slot-b" });
   const fight = el("button", { class: "mode run big" }, el("strong", {}, "⚔ DEPLOY ARMIES"));
+  const quickFight = el("button", { class: "start" }, "⚔ DEPLOY ARMIES");
   const oddsBtn = el("button", { class: "back" }, "⚄ RUN 100 BATTLES FOR THE ODDS");
   const oddsOut = el("div", { class: "odds" });
   const units = el("div", { class: "unit-tables" });
@@ -114,7 +116,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
       c.classList.toggle("picked-a", pick.a?.id === id);
       c.classList.toggle("picked-b", pick.b?.id === id);
     }
-    fight.disabled = oddsBtn.disabled = !(pick.a && pick.b);
+    fight.disabled = quickFight.disabled = oddsBtn.disabled = !(pick.a && pick.b);
     oddsOut.replaceChildren();
     unitList.hidden = !pick.a && !pick.b;
     units.replaceChildren(...[pick.a, pick.b].filter((x) => x !== null).map(unitTable));
@@ -130,6 +132,15 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
     });
     cards.set(army.id, c);
   }
+
+  const roll = (kind?: (x: Army) => string | undefined) => () => {
+    [pick.a, pick.b] = randomPair(armies, kind, pick.a) ?? [pick.a, pick.b];
+    refresh();
+  };
+  const random = randomRow([
+    { label: "SAME TYPE", hint: "Two armies with the same main troops: muskets and rifles, horsemen, archers, spearmen or other foot soldiers", roll: roll(styleOf(ARMY_GROUPINGS)) },
+    { label: "ANYONE V ANYONE", hint: "Any two armies at all", roll: roll() },
+  ], quickFight);
 
   oddsBtn.addEventListener("click", async () => {
     const [a, b] = tellApart(pick.a!, pick.b!);
@@ -157,11 +168,12 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
 
   const back = el("button", { class: "back" }, "◀ MAIN MENU");
   back.addEventListener("click", go.back);
-  fight.addEventListener("click", go.fight);
+  for (const b of [fight, quickFight]) b.addEventListener("click", go.fight);
   root.replaceChildren(
     el("header", { class: "title" }, el("h1", {}, "BATTLE"), el("p", {}, "// SELECT TWO ARMIES. CLICK AGAIN TO REMOVE.")),
     back,
     el("div", { class: "versus slots" }, slotA, el("span", { class: "vs" }, "VS"), slotB),
+    random,
     groupedCards("battle", armies, cards, ARMY_GROUPINGS),
     ground,
     real,

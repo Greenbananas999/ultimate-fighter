@@ -284,6 +284,8 @@ body.battle-mode::before { display: none; }
 .ground-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 14px; }
 .ground-pick button { font: inherit; background: none; color: var(--dim); border: 1px solid var(--line); padding: 6px 12px; cursor: pointer; }
 .ground-pick button.on { color: var(--green); border-color: var(--green); }
+.random-pick { margin: 0 0 18px; } .random-pick button:hover { color: var(--green); border-color: var(--green); }
+.random-pick .start { margin-left: auto; color: var(--amber); border-color: var(--amber); } .random-pick .start:disabled { opacity: .4; cursor: default; }
 
 .plan-name { grid-column: 1 / -1; order: 4; font-size: 11px; opacity: .85; }
 .army-bar.right .plan-name { text-align: right; }
