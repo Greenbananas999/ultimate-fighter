@@ -1,28 +1,48 @@
 /**
  * The film of a squad duel, planned before it plays: which men to look at when, and from where. Every death gets the
  * camera in time. In between, close shots of whoever is trading blows or firing take turns with broad views of the whole field,
- * and when nobody is fighting there is only the broad view. (Where the camera stands for each shot is worked out in angles.ts.)
+ * and when nobody is fighting there is only the broad view. That plan then gets its film craft in direct.ts: where exactly to
+ * cut, which lens, how the camera moves. (Where it stands for each shot is worked out in angles.ts; the research behind the
+ * rules is in docs/how-fights-are-filmed.md.)
  */
 import type { Piece } from "../../sim/cover/ground";
 import type { Team } from "../../sim/squad/types";
 import type { Solid } from "../town/solid";
-import { Angles, near, type Spot } from "./angles";
+import { Angles, LENS, near, type Spot } from "./angles";
 import type { SquadChoreo } from "./choreo";
+import { direct } from "./direct";
 
-export interface Shot {
+/** What to show from when to when. */
+export interface Plan {
   from: number;
   to: number;
-  kind: "team" | "kill" | "group" | "aim" | "wide" | "winners";
+  /** "track" runs alongside men on the move, "face" is a marksman from in front. */
+  kind: "team" | "kill" | "group" | "aim" | "face" | "track" | "wide" | "winners";
   /** The men it is about. The camera looks at the middle of them and moves along with it. */
   men: number[];
+  /** What matters most happens at this moment. */
+  key?: number;
+  /** Over the first man's shoulder towards this one. */
+  target?: number;
+}
+
+/** A planned shot with a place for the camera. */
+export interface Shot extends Plan {
   /** Where the camera is, seen from there: compass angle (radians), distance and height (metres), and how fast it circles (radians a second). */
   angle: number;
   far: number;
   high: number;
   drift: number;
-  /** Over the first man's shoulder towards this one. Then `far` is how far behind him, and `angle` how many metres to the side. */
-  target?: number;
+  /** The lens (degrees from top to bottom of the picture; a smaller number magnifies), the share of the distance the camera closes in during the shot, and the metres it climbs. */
+  lens: number;
+  push: number;
+  rise: number;
+  /** The picture tightens on these men by this share as the blow lands. */
+  snap?: { at: number; men: number[]; by: number };
+  /** No cut: the camera travels here from the shot before. */
+  glides?: Shot;
 }
+// (Over a shoulder, with a `target`, `far` is how far behind the man, and `angle` how many metres to the side.)
 
 // ── Knobs ──
 /** The shortest shot, and how long a close one and a broad one may last (seconds). */
@@ -45,21 +65,31 @@ const SHOOTER = 1.6;
 const KNOT = 3.4;
 /** Further apart than this (metres) the attacker and his target don't fit in one close picture. */
 const TOGETHER = 6;
+/** The cutting speeds up: shots are this many times as long at the start of the fight, and this many at the end. */
+const PACE_FIRST = 1.15, PACE_LAST = 0.8;
+/** The man who will do the most gets this much extra worth, so there is somebody to follow through the crowd. */
+const HERO = 0.8;
 /** How much there is to see in a blow that hurts, one that doesn't, a shot, and a man who takes to his heels. */
 const HIT = 2.5, BLOW = 1.4, FIRED = 1, FLED = 1.5;
 /** A close shot needs at least this much going on. With less, the camera shows the field: nobody is watched while he only loads or waits. */
 const ENOUGH = 1.4;
 
 export class Film {
-  readonly shots: Shot[] = [];
+  shots: Shot[] = [];
+  private plans: Plan[] = [];
   private all: number[];
+  /** The best fighter of the day. */
+  private hero: number;
   readonly angles: Angles;
 
-  constructor(private choreo: SquadChoreo, private cover: Piece[], solid: Solid | null, intro: number, private end: number) {
-    this.angles = new Angles(choreo, cover, solid);
+  constructor(private choreo: SquadChoreo, private cover: Piece[], solid: Solid | null, intro: number, private end: number, reach?: number) {
+    this.angles = new Angles(choreo, cover, solid, reach);
     this.all = choreo.men.map((_, i) => i);
-    for (const team of [0, 1] as Team[]) this.shots.push({ from: -intro + (team * intro) / 2, to: -intro / 2 + (team * intro) / 2, kind: "team", men: this.all.filter((i) => choreo.team(i) === team), drift: 0, ...this.pastFaces(team) });
+    const { tally } = choreo.fight;
+    this.hero = [...this.all].sort((a, b) => tally[b].kills - tally[a].kills || tally[b].damage - tally[a].damage)[0];
+    for (const team of [0, 1] as Team[]) this.shots.push({ from: -intro + (team * intro) / 2, to: -intro / 2 + (team * intro) / 2, kind: "team", men: this.all.filter((i) => choreo.team(i) === team), drift: 0, lens: LENS, push: 0, rise: 0, ...this.pastFaces(team) });
     this.plan();
+    this.shots.push(...direct(this.plans, choreo, this.angles));
   }
 
   /** The faces of one team as they wait, seen from straight ahead or from an angle. */
@@ -126,7 +156,7 @@ export class Film {
         }
         // (Another one elsewhere: go there in time, once this man is on his way down.)
         if (marks[k + 1]) to = Math.max(marks[k].at + 0.8, Math.min(to, marks[k + 1].at - 0.7));
-        for (const m of [...men]) for (const o of this.all) if (men.length < 4 && !men.includes(o) && ch.up(o, next.at) && gap(m, o, next.at) < 2.4) men.push(o);
+        for (const m of [...men]) for (const o of this.all) if (men.length < 3 && !men.includes(o) && ch.up(o, next.at) && gap(m, o, next.at) < 2.4) men.push(o);
         // (Two at once in different places: no hurried cut, but both in one picture, from afar if need be.)
         let afar = false;
         if (marks[k + 1] && to - t < HURRY && marks[k + 1].at - marks[k].at < AFTER + BEFORE && marks[k + 1].at !== last) {
@@ -143,7 +173,7 @@ export class Film {
         continue;
       }
       const limit = Math.min(due, finish), stop = (long: number) => (limit - t - long < SHORT ? Math.min(limit, t + long + SHORT) : t + long), busy = this.busiest(t, limit);
-      const wasBroad = this.shots[this.shots.length - 1].kind === "wide";
+      const wasBroad = this.plans[this.plans.length - 1]?.kind === "wide";
       if (busy && (wasBroad || (t > 0 && t - broad < CLOSE_MOST))) {
         const to = limit - busy.to < SHORT ? Math.min(limit, busy.to + SHORT) : busy.to;
         if (busy.target === undefined) this.add("group", busy.men, t, to, busy.key);
@@ -152,10 +182,16 @@ export class Film {
       } else {
         // The whole field, until there is something to see close by again. In a long lull, now and then, a man on the move.
         const from = t;
-        t = stop(BROAD);
+        t = stop(BROAD * this.pace(t));
         const runner = wasBroad ? this.runner(from, t) : null;
         if (runner) {
-          this.shots.push(runner);
+          this.plans.push(runner);
+          continue;
+        }
+        // (In a longer lull: past the man who will strike next, at the enemy he is watching.)
+        const waits = wasBroad ? this.stares(from, t) : null;
+        if (waits) {
+          this.plans.push(waits);
           continue;
         }
         this.wide(from, t);
@@ -167,8 +203,11 @@ export class Film {
     this.add("winners", cheer.length ? cheer : this.all, finish, end);
   }
 
-  private add(kind: Shot["kind"], men: number[], from: number, to: number, key?: number) {
-    if (to - from > 0.05) this.shots.push(this.angles.best(kind, men, from, to, this.shots[this.shots.length - 1], key));
+  private add(kind: Plan["kind"], men: number[], from: number, to: number, key?: number) {
+    if (to - from > 0.05) this.plans.push({ kind, men, from, to, key });
+  }
+  private pace(t: number): number {
+    return PACE_FIRST + (PACE_LAST - PACE_FIRST) * Math.min(1, t / this.choreo.end);
   }
   /** Everybody who is still in the fight. */
   private wide(from: number, to: number, key?: number) {
@@ -178,23 +217,33 @@ export class Film {
   /** A man firing at another far off: over his shoulder, or from beside him if the view is blocked. */
   private fires(who: number, target: number, from: number, to: number) {
     const over = this.angles.over(who, target, from, to);
-    if (over) this.shots.push(over);
+    if (over) this.plans.push({ from, to, kind: "aim", men: [who], target });
     else this.add("group", this.all.filter((i) => this.choreo.up(i, to) && this.angles.gap(i, who, to) < 2.2), from, to, to - 0.1);
   }
 
-  /** Over the shoulder of whoever covers the most ground, towards the nearest enemy. Nothing if nobody goes anywhere. */
-  private runner(from: number, to: number): Shot | null {
+  /** Whoever covers the most ground: alongside him if friends run with him, or else over his shoulder towards the nearest enemy. Nothing if nobody goes anywhere. */
+  private runner(from: number, to: number): Plan | null {
     const ch = this.choreo, up = this.all.filter((i) => ch.up(i, from) && ch.up(i, to)), way = (i: number) => Math.hypot(ch.at(i, to).x - ch.at(i, from).x, ch.at(i, to).z - ch.at(i, from).z);
-    for (const i of up.filter((m) => way(m) > (to - from) * RUNS).sort((a, b) => way(b) - way(a))) {
-      const foe = up.filter((o) => ch.team(o) !== ch.team(i)).sort((a, b) => this.angles.gap(i, a, to) - this.angles.gap(i, b, to))[0], over = foe === undefined ? null : this.angles.over(i, foe, from, to);
-      if (over) return over;
+    const moving = up.filter((m) => way(m) > (to - from) * RUNS).sort((a, b) => way(b) - way(a));
+    for (const i of moving) {
+      const pack = moving.filter((o) => ch.team(o) === ch.team(i) && this.angles.gap(i, o, from) < KNOT && this.angles.gap(i, o, to) < KNOT);
+      if (pack.length > 1) return { kind: "track", men: pack, from, to };
+      const foe = up.filter((o) => ch.team(o) !== ch.team(i)).sort((a, b) => this.angles.gap(i, a, to) - this.angles.gap(i, b, to))[0];
+      if (foe !== undefined && this.angles.over(i, foe, from, to)) return { kind: "aim", men: [i], target: foe, from, to };
     }
-    return null;
+    return moving.length ? { kind: "track", men: [moving[0]], from, to } : null;
+  }
+
+  /** Over the shoulder of the next man to strike, towards his victim: the wait before the blow. Not while he only loads. */
+  private stares(from: number, to: number): Plan | null {
+    const ch = this.choreo, next = ch.beats.filter((b) => b.release > from).slice(0, 4), loads = (i: number) => [0.2, 0.5, 0.8].some((k) => ch.guns?.loading(i, from + (to - from) * k));
+    const b = next.find((o) => !loads(o.actor) && ch.up(o.target, to) && this.angles.over(o.actor, o.target, from, to));
+    return b ? { kind: "aim", men: [b.actor], target: b.target, from, to } : null;
   }
 
   /** Where the most is going on from now on, if it is enough for a close shot, and until when it is worth watching. */
   private busiest(from: number, limit: number): { men: number[]; target?: number; to: number; key: number } | null {
-    const ch = this.choreo, before = this.shots[this.shots.length - 1], most = Math.min(from + CLOSE, limit);
+    const ch = this.choreo, before = this.plans[this.plans.length - 1], most = Math.min(from + CLOSE * this.pace(from), limit);
     const soon = ch.beats.filter((b) => b.release > from + 0.2 && b.release < most), flights = ch.fight.events.filter((e) => e.action === "flee" && e.t > from && e.t < most);
     let best: ReturnType<Film["busiest"]> = null, top = ENOUGH;
     for (const b of soon) {
@@ -204,9 +253,10 @@ export class Film {
       let worth = own.reduce((sum, o) => sum + (o.ranged ? FIRED : o.hit ? HIT : BLOW), 0) + (far ? 0 : 1) + flights.filter((e) => men.includes(e.actor)).length * FLED;
       // Waiting for it to begin is dull, and so are the same men again.
       worth -= Math.max(0, first - from - 1.2) * 1.2;
-      if (before.kind !== "wide") worth -= men.filter((m) => before.men.includes(m)).length * 0.5;
+      if (men.includes(this.hero)) worth += HERO;
+      if (before && before.kind !== "wide") worth -= men.filter((m) => before.men.includes(m)).length * 0.5;
       // One marksman after another: rather one from the other side.
-      if (far && before.target !== undefined && ch.team(before.men[0]) === ch.team(b.actor)) worth -= this.angles.gap(before.men[0], b.actor, from) < 4 ? 3 : 1;
+      if (far && before?.target !== undefined && ch.team(before.men[0]) === ch.team(b.actor)) worth -= this.angles.gap(before.men[0], b.actor, from) < 4 ? 3 : 1;
       if (worth > top) [best, top] = [{ men, target: far ? b.target : undefined, to: Math.max(from + SHORT, Math.min(end + 0.9, limit)), key: b.impact }, worth];
     }
     return best;
