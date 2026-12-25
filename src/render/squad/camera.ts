@@ -1,6 +1,7 @@
 /** The squad duel's camera: follows the planned film, or the mouse once somebody drags the picture. */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { LENS } from "./angles";
 import type { SquadChoreo } from "./choreo";
 import type { Film } from "./shots";
 
@@ -36,10 +37,17 @@ export class SquadCamera {
     this.shake = Math.max(this.shake, amount);
   }
 
+  private zoom(lens: number) {
+    if (Math.abs(this.camera.fov - lens) < 0.01) return;
+    this.camera.fov = lens;
+    this.camera.updateProjectionMatrix();
+  }
+
   update(realDt: number, time: number) {
     const up = this.choreo.men.map((_, i) => i).filter((i) => this.choreo.up(i, time)), mid = this.film.angles.middle(up.length ? up : [0], time);
     this.want.set(mid.x, 1.1, mid.z);
     if (!this.auto) {
+      this.zoom(this.camera.fov + (LENS - this.camera.fov) * (1 - Math.exp(-realDt * 4)));
       // Taken over: it keeps up with the fight, the rest is the mouse's.
       const by = this.want.clone().sub(this.last).clampLength(0, 1);
       this.controls.target.add(by);
@@ -56,10 +64,12 @@ export class SquadCamera {
       const { eye, look } = this.film.line(this.choreo.team(s.men[0]), s.far, s.angle, (time - s.from) / (s.to - s.from));
       this.pos.set(eye.x, s.high, eye.z);
       this.look.set(look.x, 1.15, look.z);
+      this.zoom(s.lens);
     } else {
-      const { eye, look } = this.film.angles.view(s, time);
+      const { eye, look, lens } = this.film.angles.view(s, time);
       this.pos.set(eye.x, eye.y, eye.z);
       this.look.set(look.x, look.y, look.z);
+      this.zoom(lens);
     }
     this.camera.position.copy(this.pos);
     this.clock += realDt;
