@@ -1533,8 +1533,21 @@ export const DUEL_COVER = {
   FED_UP: [5, 16] as [number, number],
   /** Nobody can stand it for ever: after the first figure (seconds) everyone grows bolder, and by the second even careful men are reckless. */
   RESTLESS: [40, 85] as [number, number],
+  /** While the enemy is loading he thinks this often (seconds) about going for him. */
+  ASK_AGAIN: 5,
   /** Knowing the enemy's gun is empty, a careful man goes for him this often, and a reckless one always. */
   PRESS: 0.6,
+  /** Once behind cover he stays at least this long before he leaves it again (seconds, from boldest to most careful). */
+  SETTLE: [1.5, 3.5] as [number, number],
+  /** He only leaves good cover for a clearly better place. A place is worth one point for every metre it brings him nearer (as far as his weapon needs), and up to SIDE_VIEW points for a view round the side of the enemy's cover. It has to be worth this many points... */
+  WORTH_MOVING: 2,
+  SIDE_VIEW: 4,
+  /** ...after taking off this many for every metre he has to run in the open. */
+  RUN_COST: 0.25,
+  /** He never runs to cover this close to the enemy, or passes him as near as this on the way (metres)... */
+  TOO_NEAR: 5,
+  /** ...and never goes further round him than this in one run (radians; 1.3 is about a fifth of a full circle), so the two don't swap sides. */
+  TOO_FAR_ROUND: 1.3,
   /** Longest dash he will risk, in metres. */
   LONGEST_DASH: 13,
   /** A man without a gun stops creeping up and charges from this close (metres). */

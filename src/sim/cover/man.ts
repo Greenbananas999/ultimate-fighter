@@ -18,9 +18,9 @@ export type Task =
   | { do: "shoot"; shots: number; until: number }
   | { do: "load"; arm: Arm; left: number }
   /** Out into the open, round to where the enemy's cover won't help him. */
-  | { do: "rush"; to: Spot; tries: number }
-  /** Straight at the enemy. */
-  | { do: "charge" };
+  | { do: "rush"; to: Spot }
+  /** Straight at the enemy. All in = he won't think better of it on the way. */
+  | { do: "charge"; allIn?: boolean };
 
 export interface Man extends Body {
   i: 0 | 1;
@@ -50,6 +50,13 @@ export interface Man extends Body {
   bold: number;
   /** When he settled in his present place, or last hurt the enemy. */
   since: number;
+  /** When he got to his present cover, and the pieces he has already left behind him. */
+  arrived: number;
+  left: Piece[];
+  /** The last cover he knows the enemy used. */
+  hisCover: Piece | null;
+  /** When he will next think about going for an enemy with an empty gun. */
+  askAgain: number;
   /** He has decided about charging since his gun ran dry. */
   decided: boolean;
 }
@@ -72,7 +79,7 @@ export function makeMan(i: 0 | 1, w: Warrior, x: number, foe: number, s: DuelSli
       ? { weapon: k, spec: k.firearm, loaded: k.firearm.shots, reloads: k.firearm.reloads, reach: k.firearm.reach }
       : { weapon: k, spec: null, loaded: B.LONG_RANGE_AMMO, reloads: 0, reach: B.LONG_RANGE_MAX })),
     holding: null, task: { do: "think" }, known: { x: foe, z: 0, t: 0 }, sees: true, dx: 0, dz: 0, emptyUntil: -1, pin: 0, wounds: {},
-    usesCover: true, bold: boldness(w, s, rng), since: 0, decided: false,
+    usesCover: true, bold: boldness(w, s, rng), since: 0, arrived: 0, left: [], hisCover: null, askAgain: 0, decided: false,
   };
 }
 
