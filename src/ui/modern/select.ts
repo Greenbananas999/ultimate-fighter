@@ -2,7 +2,8 @@
 import { strength, type War } from "../../data/companies";
 import type { Modern } from "../../data/companyLoader";
 import { el } from "../dom";
-import { branchesOf, holderOf, isBig, muster, nationsOf, newForce, opponents, sides as sidesOf, sizesOf, warsOf, type FirePick } from "./force";
+import { randomRow } from "../random";
+import { branchesOf, holderOf, isBig, muster, nationsOf, newForce, opponents, randomSides, sides as sidesOf, SIZES, sizesOf, warsOf, type FirePick } from "./force";
 import { groundRow } from "./groundRow";
 import { fireOdds } from "./odds";
 import { openUnitPopup } from "./unitPopup";
@@ -25,7 +26,7 @@ function nationCard(m: Modern, war: War, nation: string) {
 
 export function renderFireSelect(root: HTMLElement, m: Modern, pick: FirePick, go: { back: () => void; fight: () => void }) {
   const slots = [el("button", { class: "slot slot-a slot-btn" }), el("button", { class: "slot slot-b slot-btn" })], ground = el("div", {}), oddsOut = el("div", { class: "odds" }), cards = new Map<string, HTMLElement>();
-  const oddsBtn = el("button", { class: "back" }, ""), back = el("button", { class: "back" }, "◀ MAIN MENU"), fight = el("button", { class: "mode run big" }, el("strong", {}, "⚔ BRIEF THE OFFICERS"));
+  const oddsBtn = el("button", { class: "back" }, ""), back = el("button", { class: "back" }, "◀ MAIN MENU"), fight = el("button", { class: "mode run big" }, el("strong", {}, "⚔ BRIEF THE OFFICERS")), quickFight = el("button", { class: "start" }, "⚔ BRIEF THE OFFICERS");
   let running = new AbortController();
   const sides = (p: FirePick) => sidesOf(m, p);
 
@@ -41,7 +42,7 @@ export function renderFireSelect(root: HTMLElement, m: Modern, pick: FirePick, g
     });
     for (const [key, card] of cards) ["picked-a", "picked-b"].forEach((mark, s) => card.classList.toggle(mark, !!pick.sides[s] && cardKey(pick.sides[s]!) === key));
     ground.replaceChildren(groundRow(sides(pick), pick, refresh));
-    fight.disabled = oddsBtn.disabled = !(pick.sides[0] && pick.sides[1]);
+    fight.disabled = quickFight.disabled = oddsBtn.disabled = !(pick.sides[0] && pick.sides[1]);
     oddsBtn.textContent = `⚄ RUN ${runsFor(pick)} FIREFIGHTS FOR THE ODDS`;
     oddsOut.replaceChildren();
   }
@@ -91,15 +92,22 @@ export function renderFireSelect(root: HTMLElement, m: Modern, pick: FirePick, g
     }
     if (!signal.aborted) oddsBtn.disabled = false;
   });
+  const random = randomRow(SIZES.map(([size, name]) => ({
+    label: `${name} V ${name}`, hint: `Any two ${size}s, from any war`, roll: () => {
+      pick.sides = randomSides(m, size, pick.sides);
+      refresh();
+    },
+  })), quickFight);
   const leave = (then: () => void) => () => {
     running.abort();
     then();
   };
   back.addEventListener("click", leave(go.back));
-  fight.addEventListener("click", leave(go.fight));
+  for (const b of [fight, quickFight]) b.addEventListener("click", leave(go.fight));
   root.replaceChildren(
     el("header", { class: "title" }, el("h1", {}, "FIREFIGHT"), el("p", {}, "// SELECT TWO SIDES. CLICK ONE TO CHOOSE ITS UNIT, SIZE AND WEAPONS.")),
     back, el("div", { class: "versus slots" }, slots[0], el("span", { class: "vs" }, "VS"), slots[1]),
+    random,
     ground, ...grids, oddsBtn, oddsOut, fight);
   refresh();
 }
