@@ -70,13 +70,14 @@ const DOORWAY = 6, IN_FRAME = 0.55;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 interface Moment { t: number; men: [Stance, Stance]; heads: [number, number] }
 
-export function planShots(choreo: Choreo, edit: FilmEdit, solid: Solid, intro: number, end: number, seed: number): Shot[] {
-  const { killTime, loser } = choreo, winner = loser === null ? null : loser === 0 ? 1 : 0;
+/** `place` says where both men are at a moment, and `down` when the dying man's body has come to the ground. */
+export function planShots(choreo: Choreo, place: (time: number) => [Stance, Stance], down: number | null, edit: FilmEdit, solid: Solid, intro: number, end: number, seed: number): Shot[] {
+  const { killTime, loser } = choreo, winner = loser === null ? null : loser === 0 ? 1 : 0, lasts = down === null || killTime === null ? FALLEN : Math.max(FALLEN, down - killTime + 0.55);
   const moments: Moment[] = [];
   for (let k = 0; k * STEP <= intro + end + 0.5; k++) {
-    const t = -intro + k * STEP, men = choreo.place(t);
+    const t = -intro + k * STEP, men = place(t);
     // How high each head is: lower when he ducks, and on the ground once he is down.
-    moments.push({ t, men, heads: men.map((m, i) => (i === loser && t > killTime! + 0.7 ? 0.45 : 1.6 - 0.62 * (m.crouch ?? 0))) as [number, number] });
+    moments.push({ t, men, heads: men.map((m, i) => (i === loser && t > (down ?? killTime! + 1) - 0.3 ? 0.45 : 1.6 - 0.62 * (m.crouch ?? 0))) as [number, number] });
   }
   const at = (t: number) => moments[Math.max(0, Math.min(moments.length - 1, Math.round((t + intro) / STEP)))];
   const gap = ({ men: [a, b] }: Moment) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -89,7 +90,7 @@ export function planShots(choreo: Choreo, edit: FilmEdit, solid: Solid, intro: n
     if (t < -0.05) return ["hero", t < -intro / 2 - 0.05 ? 0 : 1];
     const m = at(t), near = gap(m) < HAND_TO_HAND && face(m);
     if (killTime !== null && loser !== null && t > killTime - SETTLED - 0.2) {
-      if (t > killTime + FALLEN) return ["aftermath", winner];
+      if (t > killTime + lasts) return ["aftermath", winner];
       const blow = at(killTime);
       if (gap(blow) < HAND_TO_HAND && face(blow)) return ["kill", null];
       if (t > killTime - CUT_BEFORE - STEP / 2) return ["fallen", loser];
@@ -114,10 +115,10 @@ export function planShots(choreo: Choreo, edit: FilmEdit, solid: Solid, intro: n
       const [next, whom] = wanted(to, { kind, on } as Shot);
       if (next === kind && whom === on) continue;
       if (next === "fallen" || kind === "hero") break;
-      if (to - t >= HOLD && !(killTime !== null && to > killTime - SETTLED && to < killTime + FALLEN)) break;
+      if (to - t >= HOLD && !(killTime !== null && to > killTime - SETTLED && to < killTime + lasts)) break;
     }
     if (kind === "aftermath") to = end + 1;
-    const shot = place(kind, on, t, to, shots[shots.length - 1]);
+    const shot = stand(kind, on, t, to, shots[shots.length - 1]);
     // (To the moment, because the slow motion starts with the cut.)
     if (wanted(shot.to, shot)[0] === "fallen" && kind !== "fallen") shot.to = killTime! - CUT_BEFORE;
     shots.push(shot);
@@ -126,7 +127,7 @@ export function planShots(choreo: Choreo, edit: FilmEdit, solid: Solid, intro: n
   return shots;
 
   /** Find the best place for the camera. */
-  function place(kind: Kind, on: 0 | 1 | null, from: number, to: number, before: Shot | undefined): Shot {
+  function stand(kind: Kind, on: 0 | 1 | null, from: number, to: number, before: Shot | undefined): Shot {
     const f = FRAMING[kind], film: Moment[] = [], every = Math.max(1, Math.round((Math.min(to, end) - from) / STEP / 18));
     for (let k = 0, n = Math.round((Math.min(to, end) - from) / STEP); k <= n; k += every) film.push(at(from + k * STEP));
     const middle = film[film.length >> 1], centre = (m: Moment): Spot3 => (on === null ? [(m.men[0].x + m.men[1].x) / 2, (m.heads[0] + m.heads[1]) / 2 - 0.3, (m.men[0].z + m.men[1].z) / 2] : [m.men[on].x, m.heads[on] - 0.3, m.men[on].z]);
