@@ -4,7 +4,7 @@ import { CAMP_EDGE, FIELD_HALF_DEPTH } from "../sim/balance";
 import type { BattleResult } from "../sim/battle";
 import type { Field } from "../sim/field";
 import { regimentAt } from "./battleScene";
-import { soldierGeometry } from "./battleSoldiers";
+import { plainRider } from "./units/soldier";
 import { seeded } from "./battleWorld";
 import { groundHeight } from "./terrain";
 
@@ -97,7 +97,7 @@ export class Riders {
   readonly mesh: THREE.InstancedMesh;
   private o = new THREE.Object3D();
   constructor(private result: BattleResult) {
-    this.mesh = new THREE.InstancedMesh(soldierGeometry("horse"), new THREE.MeshLambertMaterial({ vertexColors: true }), 24);
+    this.mesh = new THREE.InstancedMesh(plainRider(), new THREE.MeshLambertMaterial({ vertexColors: true }), 24);
     this.mesh.castShadow = true;
     this.mesh.frustumCulled = false;
     const gold = new THREE.Color("#ffd84d");

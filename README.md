@@ -51,11 +51,19 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Each man chases his own place in the ranks, so formations march, wheel and close up like people rather than sliding blocks. Shaken regiments visibly stand looser before they break.
 - Charges lean in, speed up and kick up dust. On impact the shock ripples back through the ranks.
 - Melee has a proper battle line: the two sides press against each other instead of passing through, front ranks strike in their own rhythm, steel glints, the fallen topple over where the fighting is.
-- Routs: men go pale, turn and run their own way, the banner goes down.
+- Routs: men go pale, turn and run their own way, the flag droops.
 - Archers loose in volleys; arrows arc and stay stuck in the ground.
 - Coloured ground markings under every regiment (front edge glows while fighting, a wedge points at the target while charging) so you can read the battle from far away.
 - Camera: W A S D moves it, Q and E turn it, and it never shakes (WWII firefights too). Moving it turns FOLLOW off. FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
+
+**Unit flags and real uniforms — battles and firefights**
+- Every unit flies its own flag, outlined in its team color (blue or red). Known flags and badges are used where there are any: Caesar's legion emblems, the Takeda wind-and-forest banner, French regimental colors with their numbers, Union corps badges, Confederate battle flags, national flags in the firefights. The rest are made up to fit the people and the time. A gold star tops the general's flag, and the flag leans when a unit breaks.
+- WWII German units carry the bar cross on the color of their branch, not the party flag.
+- Men wear their unit's clothes, helmets, shields and weapons in real colors, march with moving legs, and elephants, chariots and cannon have their crews. Teams are told apart by the flag and the marking on the ground.
+- In firefights the machine gunner, sniper, medic, radio man, engineer and leader each carry their own gear. A battalion seen from far away shows one flag per company.
+- It stays light: one draw call per uniform and one for all flags, and far-off men are drawn with fewer shapes. With 24 regiments in view the whole field takes about half as many triangles as before.
+- An army without an entry gets sensible made-up flags and clothes by itself. To give it real ones, add its lines to `src/render/units/book/`; see every flag and man at `/dev/units.html` while `npm run dev` is running. Emblems are from game-icons.net (`src/render/units/CREDITS.md`).
 
 **Battles closer to the real thing**
 - **Knowing when to stop** (`src/sim/retreat.ts`): generals weigh the battle as it goes and march off when it is lost, or when both armies are worn out and nothing is moving. The men in contact cover the rest, then slip away in a lull. A battle can end with no winner.

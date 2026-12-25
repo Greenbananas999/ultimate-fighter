@@ -255,5 +255,5 @@ export type General = z.infer<typeof GeneralSchema>;
 export type Habits = z.infer<typeof HabitsSchema>;
 export type ArmyFile = z.infer<typeof ArmyFileSchema>;
 /** An army with its general in place: what the sim and the screens work with. */
-export type Army = Omit<ArmyFile, "general"> & { general: General };
+export type Army = Omit<ArmyFile, "general"> & { general: General; /** Historical battles only: what each regiment is modelled on, "army/Regiment" or a troop type. Used to find its flag and dress. */ kin?: string[] };
 export type Style = z.infer<typeof StyleSchema>;
