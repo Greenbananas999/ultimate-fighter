@@ -6,7 +6,7 @@ import { misfires, type Gun } from "../duelGuns";
 import { between, type Rng } from "../rng";
 import type { DuelSliders } from "../sliders";
 import { gap, headOn, showing, type Part, type Piece } from "./ground";
-import type { Arm, Man } from "./man";
+import { creeping, type Arm, type Man } from "./man";
 
 /** What only happens in a duel with cover. */
 export type CoverAction = "dash" | "rush" | "arrive" | "duck" | "up" | "charge";
@@ -21,6 +21,8 @@ export interface CoverEvent {
   part?: Part;
   /** The bullet struck (or went through) this piece of cover: its number in the list. */
   piece?: number;
+  /** A dash or rush made low and quietly. */
+  creep?: true;
   x?: number;
   z?: number;
 }
@@ -86,6 +88,7 @@ export function shoot(f: Fight, me: Man, foe: Man, arm: Arm) {
   if (me.pose === "run") steady *= C.ON_THE_RUN;
   else if (me.aim > 0) steady *= C.SNAP;
   if (foe.pose === "run") steady *= C.AT_A_RUNNER + (B.GUN_CHARGED_ACCURACY - C.AT_A_RUNNER) * headOn(foe, foe.dx, foe.dz, me) ** 2;
+  if (creeping(foe)) steady *= C.CREEPING;
   if (saved) steady *= C.SAVED_SHOT;
   if (me.wounds.arms) steady *= C.ARM_WOUND;
   if (foe.arms.some((a) => a.loaded > 0)) steady *= C.SHOT_AT;
@@ -132,7 +135,7 @@ export function strike(f: Fight, me: Man, foe: Man): boolean {
   f.log({ t: f.t, actor: me.i, action: "attack", weapon: weapon.name });
   const atk = (B.attackSkill(me.w, weapon) + B.xFactor(me.w, "accuracy", s)) * tired(me) * (me.wounds.arms ? 0.85 : 1);
   const def = (B.defenseSkill(foe.w) + B.xFactor(foe.w, "defense", s) + B.xFactor(foe.w, "speed", s)) * tired(foe);
-  if (rng() >= B.applyRandomness(B.hitChance(atk, def) * (right ? 1 : B.WRONG_RANGE_ACCURACY), s.randomness)) {
+  if (rng() >= B.applyRandomness(B.hitChance(atk, def) * (right ? 1 : B.WRONG_RANGE_ACCURACY), s.randomness) * (creeping(foe) ? C.CREEPING : 1)) {
     f.log({ t: f.t, actor: me.i, action: "miss", weapon: weapon.name });
     return true;
   }

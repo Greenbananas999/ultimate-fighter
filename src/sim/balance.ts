@@ -1513,6 +1513,8 @@ export const DUEL_COVER = {
   // ── Moving ──
   /** A dash is this much faster than a jog. A leg wound and tiredness slow it. */
   DASH: 1.35,
+  /** A spy or scout (`sneaks` in his file) creeps from cover to cover instead of running upright. Everything aimed at him meanwhile hits this much less often: 0.6 = four in ten that would have hit him miss. */
+  CREEPING: 0.6,
   /** Speed (metres a second) while shuffling round behind his cover. */
   SHUFFLE: 1.6,
   /** With his hands full of cartridge and ramrod he shuffles at this share of that, so he can be caught from the side. */

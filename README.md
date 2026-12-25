@@ -191,7 +191,8 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - They run for cover, duck, come up to shoot, load behind it, keep each other's heads down and work round the side. Men with swords and spears go from cover to cover and charge while the gun is empty. Each man only acts on what he has seen or heard, and trained, steady men hide and pick their shots better.
 - Only the parts that show can be hit. A hit in the arm spoils his aim, one in the leg slows him. Stone stops everything, and a rifle can shoot through thin wood.
 - Musket men win about 30 to 65% against warriors without guns, and modern automatic weapons nearly always win. Two 1944 riflemen now fight for about 20 seconds instead of 4.
-- In the replay (`coverStage.ts` and `coverShapes.ts` in `src/render/`) they sprint, crouch, lean round trees and load on one knee, splinters and stone chips fly, and the camera runs along beside a man who breaks cover. The numbers are under `DUEL_COVER` in `src/sim/balance.ts`.
+- Everyone runs upright from cover to cover (`src/render/duelRun.ts`), with guns across the chest, swords and fists pumping, and spears level at the side. Five spy types creep there low instead: the Shinobi, CIA Agent, IRA Volunteer, Viet Cong Guerrilla and Mohawk Warrior. While they creep, four in ten hits miss them (`"sneaks": true` in the warrior file, `CREEPING` in `src/sim/balance.ts`).
+- In the replay (`coverStage.ts` and `coverShapes.ts` in `src/render/`) they crouch, lean round trees and load on one knee, splinters and stone chips fly, and the camera runs along beside a man who breaks cover. The numbers are under `DUEL_COVER` in `src/sim/balance.ts`.
 - `npx tsx scripts/coverduel.ts <id> <id> [runs]` compares a pair with and without cover, and `npx tsx scripts/coverpicture.ts <out.html> <id>:<id>:<seed>` draws a fight from above.
 
 **Realistic duel fighters**

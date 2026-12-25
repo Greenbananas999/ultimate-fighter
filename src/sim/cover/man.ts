@@ -82,5 +82,7 @@ export const empty = (m: Man): Arm | undefined =>
   m.arms.filter((a) => a.spec && a.loaded === 0 && a.reloads > 0).sort((a, b) => a.spec!.reload - b.spec!.reload)[0];
 /** Can he still hurt anyone from a distance, now or after loading? Anybody can see what the other man carries. */
 export const armed = (m: Man) => m.arms.some((a) => a.loaded > 0 || a.reloads > 0);
+/** Is he slipping low from one piece of cover to another? (When he charges he runs like anybody else.) */
+export const creeping = (m: Man) => !!m.w.sneaks && m.pose === "run" && (m.task.do === "dash" || m.task.do === "rush");
 /** From boldest to most careful. */
 export const pick = (range: [number, number], m: Man) => range[0] + (range[1] - range[0]) * (1 - m.bold);

@@ -51,7 +51,8 @@ function arsenal(w: Warrior) {
       ];
     }),
     el("h4", {}, "X-FACTORS"),
-    ...(w.xFactors.length
+    ...(w.sneaks ? [el("div", { class: "weapon" }, el("strong", {}, "Moves like a shadow"), el("span", {}, "HARDER TO HIT WHILE CREEPING BETWEEN COVER"))] : []),
+    ...(w.xFactors.length || w.sneaks
       ? w.xFactors.map((x) => el("div", { class: "weapon" }, el("strong", {}, x.name), el("span", {}, `${x.effect.toUpperCase()} ${x.value > 0 ? "+" : ""}${x.value}`)))
       : [el("div", { class: "weapon" }, el("span", {}, "none"))]),
     el("p", { class: "tape-notes" }, el("span", { class: `badge conf-${w.confidence}` }, `CONFIDENCE: ${w.confidence.toUpperCase()}`), " ", w.notes),

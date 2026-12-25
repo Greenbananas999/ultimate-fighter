@@ -7,12 +7,12 @@ import { DUEL_COVER as C } from "../balance";
 import { between, makeRng } from "../rng";
 import type { DuelSliders } from "../sliders";
 import { behind, flank, gap, layCover, showing, walk, type Piece, type Pose } from "./ground";
-import { armed, makeMan, ready, type Arm, type Man } from "./man";
+import { armed, creeping, makeMan, ready, type Arm, type Man } from "./man";
 import { think } from "./mind";
 import { saving, shoot, strike, take, type CoverEvent, type Fight } from "./shots";
 
 /** Where a man is, what he is doing, and the spot he is watching. */
-export interface ManNow { x: number; z: number; pose: Pose; behind: number; look: [number, number] }
+export interface ManNow { x: number; z: number; pose: Pose; behind: number; look: [number, number]; creep?: true }
 export interface CoverFrame { t: number; pos: [number, number]; hp: [number, number]; stamina: [number, number]; men: [ManNow, ManNow] }
 /** The same shape as any other duel's result (see duel.ts), with the cover and the men's places added. */
 export interface CoverDuel { seed: number; winner: 0 | 1 | null; duration: number; killWeapon: string | null; hpLeft: [number, number]; cover: Piece[]; events: CoverEvent[]; frames: CoverFrame[] }
@@ -93,7 +93,7 @@ function act(f: Fight, me: Man, foe: Man) {
     me.behind = null;
     foe.emptyUntil = f.t + me.task.arm.spec!.reload; // the other man sees that he never finished
     me.task = close || !to ? { do: "charge" } : { do: "dash", to };
-    f.log({ t: f.t, actor: me.i, action: me.task.do === "dash" ? "dash" : "charge", piece: to && !close ? f.pieces.indexOf(to) : undefined });
+    f.log({ t: f.t, actor: me.i, action: me.task.do === "dash" ? "dash" : "charge", piece: to && !close ? f.pieces.indexOf(to) : undefined, ...(me.w.sneaks && me.task.do === "dash" ? { creep: true as const } : {}) });
   }
   // Flanked: he can see the man who has got round him, or has just been shot at from the side.
   if (me.behind && (me.task.do === "hide" || me.task.do === "load") && me.pin < C.PIN_STOPS && me.sees && showing(foe, me, f.pieces).share > 0.5 && ready(me, d)) me.task = { do: "shoot", shots: 2, until: f.t + 3 };
@@ -102,7 +102,7 @@ function act(f: Fight, me: Man, foe: Man) {
     if (next.do === "dash" || next.do === "charge" || next.do === "rush") {
       me.behind = null;
       me.aim = -1;
-      f.log({ t: f.t, actor: me.i, action: next.do, piece: next.do === "dash" ? f.pieces.indexOf(next.to) : undefined });
+      f.log({ t: f.t, actor: me.i, action: next.do, piece: next.do === "dash" ? f.pieces.indexOf(next.to) : undefined, ...(me.w.sneaks && next.do !== "charge" ? { creep: true as const } : {}) });
     }
     if (next.do === "load") {
       me.aim = -1;
@@ -203,7 +203,7 @@ export function simulateCoverDuel(a: Warrior, b: Warrior, sliders: DuelSliders, 
       men[i].dz = men[i].z - z;
     }
     if (record && (tick % KEEP_EVERY === 0 || f.winner !== null)) {
-      const now = (m: Man): ManNow => ({ x: m.x, z: m.z, pose: m.pose, behind: m.behind ? f.pieces.indexOf(m.behind) : -1, look: [m.known.x, m.known.z] });
+      const now = (m: Man): ManNow => ({ x: m.x, z: m.z, pose: m.pose, behind: m.behind ? f.pieces.indexOf(m.behind) : -1, look: [m.known.x, m.known.z], ...(creeping(m) ? { creep: true as const } : {}) });
       const [p, q] = men;
       frames.push({ t: f.t, pos: [p.x, q.x], hp: [p.hp, q.hp], stamina: [Math.round(p.stamina), Math.round(q.stamina)], men: [now(p), now(q)] });
     }

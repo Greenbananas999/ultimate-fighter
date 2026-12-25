@@ -69,6 +69,8 @@ export interface Stance {
   crouch?: number;
   lean?: number;
   running?: boolean;
+  /** ...low and quietly. */
+  creep?: boolean;
   /** 1 = close up against his cover, so a long gun is held across the body. */
   tuck?: number;
 }
@@ -370,9 +372,11 @@ export class Choreo {
     let h0 = base - f0.along, h1 = base - f1.along;
     // As a blow comes in, the attacker judges his distance so the point arrives on its target, not short of it or through it.
     // (When two blows land together the closer distance wins: a long weapon can be drawn back, a short one can't be stretched.)
+    // (Among cover he may still be running up, so he starts sooner and closes the gap without a lurch.)
+    const lead = men ? 0.75 : 0.35;
     for (const beat of this.spaced) {
-      if (t < beat.impact - 0.35 || t > beat.impact + 0.6) continue;
-      const judged = smoothstep(beat.impact - 0.35, beat.impact - 0.03, t) * (1 - smoothstep(beat.impact + 0.12, beat.impact + 0.6, t));
+      if (t < beat.impact - lead || t > beat.impact + 0.6) continue;
+      const judged = smoothstep(beat.impact - lead, beat.impact - 0.03, t) * (1 - smoothstep(beat.impact + 0.12, beat.impact + 0.6, t));
       const shift = (beat.spacing - (h0 + h1)) * judged;
       if (beat.actor === 0) h0 += shift;
       else h1 += shift;
@@ -387,7 +391,7 @@ export class Choreo {
       return at.map((p, i) => {
         // Face to face he watches his man; otherwise he looks where he believes him to be, or where he is running.
         const m = men[i], foe = Math.atan2(at[1 - i].x - p.x, at[1 - i].z - p.z), off = Math.atan2(Math.sin(foe - m.yaw), Math.cos(foe - m.yaw));
-        return { ...p, yaw: m.yaw + off * near, crouch: m.crouch * (1 - near), lean: m.lean, running: m.running, tuck: m.tuck * (1 - near) };
+        return { ...p, yaw: m.yaw + off * near, crouch: m.crouch * (1 - near), lean: m.lean, running: m.running, creep: m.creep, tuck: m.tuck * (1 - near) };
       }) as [Stance, Stance];
     }
     const turn = this.angle(t);
