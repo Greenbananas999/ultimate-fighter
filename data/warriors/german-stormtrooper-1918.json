@@ -1,0 +1,104 @@
+{
+  "id": "german-stormtrooper-1918",
+  "name": "German Stormtrooper (1918)",
+  "era": "First World War, 1918",
+  "origin": "Germany",
+  "continent": "europe",
+  "year": 1918,
+  "blurb": "A picked trench fighter with the first real submachine gun, a nailed club and two sacks of grenades.",
+  "stats": {
+    "strength": 76,
+    "speed": 70,
+    "endurance": 74,
+    "training": 78,
+    "armor": 10,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "MP 18 submachine gun",
+      "range": "long",
+      "damage": 50,
+      "accuracy": 58,
+      "speed": 82,
+      "armorPiercing": 50,
+      "notes": "The Bergmann, 9 mm, with a snail-shaped drum of thirty-two on the left side.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 32,
+        "reload": 6,
+        "reloads": 4,
+        "reach": 120,
+        "burst": 5
+      }
+    },
+    {
+      "name": "Trench club",
+      "range": "short",
+      "damage": 68,
+      "accuracy": 66,
+      "speed": 64,
+      "armorPiercing": 46,
+      "notes": "Turned wood with an iron-nailed head, made for fights in the dark."
+    },
+    {
+      "name": "Entrenching spade",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 66,
+      "speed": 62,
+      "armorPiercing": 44,
+      "notes": "Short spade with sharpened edges."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Storm tactics",
+      "effect": "attack",
+      "value": 6
+    },
+    {
+      "name": "Used to close quarters",
+      "effect": "defense",
+      "value": 4
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/MP_18",
+    "https://www.warhistoryonline.com/instant-articles/german-stormtroops-of-wwi.html",
+    "https://memorial-verdun.fr/en?p=11681",
+    "https://www.awm.gov.au/collection/C157450"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. The grenades are only drawn: the duel rules have no explosives. The gun reached the front only in the last months of the war, in small numbers. Armor 10 is the steel helmet. The helmet's paint is a blotched pattern of 1918. No badges are shown.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#7a5a38",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "northern",
+    "age": 0.22,
+    "build": "strong",
+    "cloth": "#697062",
+    "trim": "#59604f",
+    "metal": "#5d6650",
+    "legCloth": "#5d5f58",
+    "wrapColor": "#6b6650",
+    "torso": "fieldjacket",
+    "legs": "wraps",
+    "feet": "shoes",
+    "helmet": "stahlhelm",
+    "hair": "#7a5a34",
+    "hairStyle": "cropped",
+    "beardStyle": "stubble",
+    "kit": "grenadebags",
+    "style": "wild"
+  }
+}

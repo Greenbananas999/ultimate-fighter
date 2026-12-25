@@ -1,0 +1,111 @@
+{
+  "id": "provisional-ira-volunteer",
+  "name": "Provisional IRA Volunteer",
+  "era": "The Troubles, about 1975",
+  "origin": "Northern Ireland (Provisional IRA)",
+  "continent": "europe",
+  "year": 1975,
+  "blurb": "A masked gunman of the Troubles in an army-surplus parka, who fires from a corner and is gone before the answer comes.",
+  "stats": {
+    "strength": 66,
+    "speed": 74,
+    "endurance": 72,
+    "training": 58,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "AR-15 rifle",
+      "range": "long",
+      "damage": 68,
+      "accuracy": 64,
+      "speed": 84,
+      "armorPiercing": 84,
+      "notes": "The civilian version of the M16, smuggled from the United States. One shot for each pull of the trigger, twenty in the magazine.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 20,
+        "reload": 3,
+        "reloads": 3,
+        "reach": 350
+      }
+    },
+    {
+      "name": "Colt .45 pistol",
+      "range": "long",
+      "damage": 64,
+      "accuracy": 58,
+      "speed": 78,
+      "armorPiercing": 55,
+      "notes": "An American M1911, seven rounds.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 7,
+        "reload": 3,
+        "reloads": 2,
+        "reach": 40,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The plastic stock of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Hit and run",
+      "effect": "speed",
+      "value": 5
+    },
+    {
+      "name": "Knows the streets",
+      "effect": "defense",
+      "value": 5
+    }
+  ],
+  "sneaks": true,
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/List_of_weapons_used_by_the_Provisional_Irish_Republican_Army",
+    "https://en.wikipedia.org/wiki/Little_Armalite",
+    "https://catalogue.nli.ie/Record/vtls000511841"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. This is the Provisional IRA of the Troubles, a different organisation from the 1919 to 1921 IRA Volunteer who is also in the game. The owner asked for the AR-15. It was smuggled in, but the 'Armalite' of the songs is usually the AR-18 (or AR-180). Civilian AR-15s fire single shots, so he has no bursts. Few men had much shooting practice, so training is low. The parka and the wool mask are a typical outfit, not copied from one photograph. No badges or slogans are shown.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#1f2023",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "northern",
+    "age": 0.15,
+    "build": "lean",
+    "cloth": "#575c41",
+    "trim": "#3a3b30",
+    "metal": "#5a5038",
+    "legCloth": "#43506a",
+    "bootColor": "#2a1f18",
+    "torso": "parka",
+    "legs": "trousers",
+    "feet": "shoes",
+    "helmet": "balaclava",
+    "hair": "#4a2f1c",
+    "hairStyle": "none",
+    "beardStyle": "none",
+    "kit": "none",
+    "style": "agile"
+  }
+}
