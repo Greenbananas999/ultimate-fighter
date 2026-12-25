@@ -39,19 +39,7 @@ k = (0.60 * np.exp(-(((e - 1.0) / 4.5) ** 2)) + 0.10 + 0.10 * np.exp(-np.maximum
 k = np.clip(k, 0, 0.86)
 far = S * (1 - k) + mistc * k
 far = far * (1 - sky * 0.75) + sky * 0.75 * (np.array([0.72, 0.74, 0.78]) * (1 - glow) + np.array([1.0, 0.88, 0.66]) * glow)
-# shafts of light: smear the bright gaps away from the sun
-q = 4
-h2, w2 = H // q, W // q
-roll = int(round((0.5 - SUN_U) * w2))
-src = cv2.resize((np.clip(far - 0.55, 0, 1) * np.exp(-m / 16)).astype(np.float32), (w2, h2), interpolation=cv2.INTER_AREA)
-src = np.roll(src, roll, 1)
-cx, cy = w2 / 2, (E1 - 12) / (E1 - E0) * h2
-acc = np.zeros_like(src)
-X, Y = np.meshgrid(np.arange(w2, dtype=np.float32), np.arange(h2, dtype=np.float32))
-for i in range(28):
-    s = 1 - i * 0.022
-    acc += cv2.remap(src, (cx + (X - cx) * s).astype(np.float32), (cy + (Y - cy) * s).astype(np.float32), cv2.INTER_LINEAR) * (1 - i / 28)
-rays = cv2.resize(np.roll(acc, -roll, 1) / 14, (W, H)) * np.array([1.0, 0.78, 0.48])
+rays = shafts(far, m, 12) * np.array([1.0, 0.78, 0.48])
 far = far + rays * 0.9 + np.exp(-m / 5) * np.array([0.32, 0.24, 0.12])
 save(shoulder(far), OUT + "woods-far.webp")
 kn = 0.22 * (1 + 0.6 * glow)[-0:]

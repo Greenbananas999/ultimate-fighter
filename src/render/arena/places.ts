@@ -1,5 +1,5 @@
 /**
- * The four places a duel can happen, one for each kind of light ("mood"). Purely scenery.
+ * The ten places a duel can happen, each with its own light ("mood"). Purely scenery.
  * Every place has two big painted pictures (see scripts/arena): the far view with the sky, and a ring
  * of nearer trees and undergrowth. The ground and everything within about 20 metres is real 3D.
  */
@@ -19,7 +19,7 @@ export interface Mood {
   torches: boolean;
 }
 
-/** One kind of plant scattered about. `cell` is its square in plants.webp (0-7, left to right, top row first); 3 is a fern frond. */
+/** One kind of plant scattered about. `cell` is its square in the place's plant picture (0-7, left to right, top row first); 3 arches over (a fern or banana leaf). */
 export interface Plant {
   cell: number;
   count: number;
@@ -33,7 +33,9 @@ export interface Plant {
 export interface Place {
   mood: Mood;
   /** Names of its pictures: <id>-far.webp and <id>-near.webp. */
-  id: "cliff" | "pines" | "woods" | "pass";
+  id: "cliff" | "pines" | "woods" | "pass" | "savanna" | "desert" | "blossom" | "jungle" | "fjord" | "sands";
+  /** The amphitheatre has nothing standing between the fight and its walls, so it has no near picture. */
+  bare?: boolean;
   /** How far off the far picture stands, in metres. 0 = so far that it never shifts as the camera moves. */
   wall: number;
   /** Two ground pictures: the general one, and the trampled one in the middle where they fight. */
@@ -46,10 +48,16 @@ export interface Place {
   sun: [number, number];
   /** How wide the trampled middle is, in metres. */
   worn: number;
+  /** Which plant picture it uses: "plants" (cool places) or "lush" (warm and flowering ones, with petals for leaves). */
+  greenery: "plants" | "lush";
   plants: Plant[];
-  /** Fallen leaves lying about, and leaves coming down. */
+  /** Fallen leaves or petals lying about, and how many are coming down. */
   leaves: number;
   falling: number;
+  /** How many boulders and small stones lie about. */
+  rocks: [number, number];
+  /** How many of the three tall banners stand here. */
+  banners: number;
   snow: number;
   /** Mist banks near the ground: how many, how strong (0-1) and their colour. */
   mist: [number, number, string];
@@ -57,6 +65,8 @@ export interface Place {
   cap: [string, number];
   /** Colour the stones are multiplied by. */
   stone: string;
+  /** How much paler the stone is than its photograph (1 if left out). */
+  pale?: number;
   /** Colour of the dust (or snow) kicked up, as a share of plain dust: red, green, blue. */
   dust: [number, number, number];
   /** Colour of the torchlight. */
@@ -66,6 +76,7 @@ export interface Place {
 }
 
 const OCHRE = "#d2b283";
+const LEAVES = "plants" as const;
 
 export const PLACES: Place[] = [
   {
@@ -77,6 +88,7 @@ export const PLACES: Place[] = [
       { cell: 1, count: 260, height: [0.3, 0.75], from: 7, color: OCHRE },
       { cell: 2, count: 1600, height: [0.08, 0.26], from: 3.5, color: "#d6b878" },
     ],
+    greenery: LEAVES, rocks: [16, 32], banners: 3,
     leaves: 0, falling: 0, snow: 0, mist: [0, 0, "#ffffff"], cap: ["#5c5a2c", 0.35], stone: "#d2c4b4", dust: [0.8, 0.66, 0.55], fire: "#ff8a3c", reflect: 0.55,
   },
   {
@@ -89,6 +101,7 @@ export const PLACES: Place[] = [
       { cell: 0, count: 220, height: [0.25, 0.55], from: 7, color: "#b3aa95" },
       { cell: 7, count: 60, height: [0.3, 0.7], from: 9, color: "#8d8a86" },
     ],
+    greenery: LEAVES, rocks: [22, 44], banners: 3,
     leaves: 0, falling: 0, snow: 0, mist: [16, 0.2, "#5d7599"], cap: ["#3d4a24", 0.75], stone: "#b9bec4", dust: [0.2, 0.22, 0.26], fire: "#ff8a3c", reflect: 0.5,
   },
   {
@@ -101,6 +114,7 @@ export const PLACES: Place[] = [
       { cell: 0, count: 300, height: [0.2, 0.45], from: 7, color: "#a8966f" },
       { cell: 2, count: 160, height: [0.08, 0.2], from: 4, color: "#9d9a62" },
     ],
+    greenery: LEAVES, rocks: [22, 44], banners: 0,
     leaves: 2200, falling: 46, snow: 0, mist: [18, 0.34, "#e6dccb"], cap: ["#4c5428", 0.7], stone: "#b8b4a8", dust: [0.85, 0.82, 0.8], fire: "#ff8a3c", reflect: 1.25,
   },
   {
@@ -111,9 +125,76 @@ export const PLACES: Place[] = [
       { cell: 0, count: 240, height: [0.2, 0.5], from: 5.5, color: "#85806f" },
       { cell: 7, count: 50, height: [0.3, 0.8], from: 8, color: "#8b8583" },
     ],
+    greenery: LEAVES, rocks: [22, 44], banners: 3,
     leaves: 0, falling: 0, snow: 3200, mist: [12, 0.16, "#aab4c0"], cap: ["#a9b3c0", 1], stone: "#c2c2c4", dust: [0.92, 1.02, 1.3], fire: "#ffb068", reflect: 0.6,
   },
+  {
+    id: "savanna", wall: 0,
+    mood: { name: "golden afternoon", skyTop: "#3a5f9a", horizon: "#e2c9a4", ground: "#8a6f45", key: "#ffd9a2", keyPower: 3.3, keyHeight: 0.42, rim: "#a9c4ff", rimPower: 1.0, fill: 0.95, torches: false },
+    ground: ["drygrass", "redearth"], tile: [2.6, 2.8], tint: [[0.98, 0.72, 0.46], [0.60, 0.60, 0.55]], sun: [1.15, 0.8], worn: 6,
+    greenery: LEAVES, rocks: [15, 30], banners: 0,
+    plants: [
+      { cell: 0, count: 1500, height: [0.3, 0.8], from: 6.5, color: "#c4a87c" },
+      { cell: 1, count: 520, height: [0.4, 1.0], from: 8, color: "#cfb48a" },
+      { cell: 2, count: 900, height: [0.08, 0.26], from: 4, color: "#d8b56a" },
+      { cell: 7, count: 24, height: [0.5, 1.1], from: 10, color: "#a08a6c" },
+    ],
+    leaves: 0, falling: 0, snow: 0, mist: [0, 0, "#ffffff"], cap: ["#7a5a34", 0.2], stone: "#dcb48c", dust: [1.05, 0.72, 0.45], fire: "#ff8a3c", reflect: 0.9,
+  },
+  {
+    id: "desert", wall: 0,
+    mood: { name: "desert sun", skyTop: "#4a5f86", horizon: "#e6b27a", ground: "#a07a4e", key: "#ffc283", keyPower: 3.3, keyHeight: 0.3, rim: "#9fb4ff", rimPower: 1.1, fill: 0.85, torches: false },
+    ground: ["sand", "packed"], tile: [3.2, 2.8], tint: [[0.98, 0.78, 0.55], [0.96, 0.78, 0.56]], sun: [1.2, 0.75], worn: 5.5,
+    greenery: LEAVES, rocks: [10, 40], banners: 2,
+    plants: [
+      { cell: 0, count: 190, height: [0.2, 0.6], from: 8.5, color: "#d9b983" },
+      { cell: 7, count: 34, height: [0.3, 0.8], from: 9, color: "#a88f74" },
+    ],
+    leaves: 0, falling: 0, snow: 0, mist: [14, 0.2, "#e9c08a"], cap: ["#d6a66c", 0.75], stone: "#f6cd9e", pale: 2.3, dust: [1.25, 0.92, 0.62], fire: "#ff8a3c", reflect: 0.8,
+  },
+  {
+    id: "blossom", wall: 0,
+    mood: { name: "spring morning", skyTop: "#6f8fc4", horizon: "#e9dde2", ground: "#6f7a52", key: "#fff0dd", keyPower: 2.7, keyHeight: 0.5, rim: "#ffc9da", rimPower: 1.0, fill: 1.1, torches: false },
+    ground: ["petals", "gravel"], tile: [2.8, 2.6], tint: [[0.70, 0.60, 0.62], [0.62, 0.58, 0.54]], sun: [1.2, 0.8], worn: 5,
+    greenery: "lush", rocks: [18, 30], banners: 0,
+    plants: [
+      { cell: 0, count: 260, height: [0.25, 0.55], from: 8, color: "#b9c79a" },
+      { cell: 2, count: 1100, height: [0.07, 0.22], from: 5, color: "#a9bb88" },
+      { cell: 7, count: 70, height: [0.5, 1.0], from: 11, color: "#a8929a" },
+    ],
+    leaves: 2600, falling: 220, snow: 0, mist: [10, 0.14, "#f3e6ea"], cap: ["#56662c", 0.75], stone: "#c4c4bf", pale: 1.2, dust: [0.95, 0.9, 0.85], fire: "#ff8a3c", reflect: 1,
+  },
+  {
+    id: "jungle", wall: 0,
+    mood: { name: "rain forest", skyTop: "#7d8a86", horizon: "#c9cfae", ground: "#4f5a34", key: "#fff0c4", keyPower: 2.4, keyHeight: 0.75, rim: "#c9ffd9", rimPower: 0.9, fill: 0.85, torches: true },
+    ground: ["litter", "mud"], tile: [2.6, 2.6], tint: [[0.60, 0.58, 0.55], [0.44, 0.38, 0.31]], sun: [1.2, 0.8], worn: 5.5,
+    greenery: "lush", rocks: [16, 30], banners: 0,
+    plants: [
+      { cell: 3, count: 130, height: [0.7, 1.5], from: 11, color: "#6b745c" },
+      { cell: 1, count: 230, height: [0.35, 0.95], from: 8.5, color: "#6f7660" },
+      { cell: 0, count: 420, height: [0.2, 0.6], from: 6.5, color: "#7b8466" },
+      { cell: 2, count: 700, height: [0.07, 0.24], from: 4.5, color: "#7d8868" },
+    ],
+    leaves: 0, falling: 0, snow: 0, mist: [18, 0.26, "#c8d2bd"], cap: ["#4a6322", 0.95], stone: "#b7bba4", dust: [0.45, 0.4, 0.3], fire: "#ff8a3c", reflect: 0.8,
+  },
+  {
+    id: "fjord", wall: 0,
+    mood: { name: "northern lights", skyTop: "#0a2a2c", horizon: "#174046", ground: "#3a4a4c", key: "#a4f2da", keyPower: 1.9, keyHeight: 0.5, rim: "#9fbcff", rimPower: 1.2, fill: 0.55, torches: true },
+    ground: ["dirtysnow", "shingle"], tile: [2.8, 2.4], tint: [[0.30, 0.34, 0.36], [0.33, 0.36, 0.38]], sun: [1, 1], worn: 5.5,
+    greenery: LEAVES, rocks: [18, 44], banners: 3,
+    plants: [
+      { cell: 0, count: 700, height: [0.2, 0.55], from: 6, color: "#8f9184" },
+      { cell: 1, count: 70, height: [0.3, 0.7], from: 8, color: "#98978a" },
+      { cell: 7, count: 40, height: [0.3, 0.7], from: 9, color: "#80807e" },
+    ],
+    leaves: 0, falling: 0, snow: 260, mist: [12, 0.14, "#5f8f92"], cap: ["#9fb4b8", 0.85], stone: "#aab4b8", dust: [0.3, 0.36, 0.38], fire: "#ff8a3c", reflect: 0.7,
+  },
+  {
+    id: "sands", wall: 29, bare: true,
+    mood: { name: "midday in the arena", skyTop: "#4f77b4", horizon: "#e8d6b8", ground: "#a5885e", key: "#fff0d2", keyPower: 3.2, keyHeight: 0.62, rim: "#ffd2a0", rimPower: 1.0, fill: 1.0, torches: false },
+    ground: ["packed", "packed"], tile: [3.0, 2.5], tint: [[0.80, 0.70, 0.58], [0.72, 0.60, 0.48]], sun: [1.15, 0.8], worn: 6,
+    greenery: LEAVES, rocks: [0, 0], banners: 3,
+    plants: [],
+    leaves: 0, falling: 0, snow: 0, mist: [0, 0, "#ffffff"], cap: ["#cdb48a", 0.15], stone: "#fff0dc", pale: 1.9, dust: [1.2, 0.95, 0.7], fire: "#ff8a3c", reflect: 0.9,
+  },
 ];
-
-/** The same fight always happens in the same place. */
-export const placeFor = (seed: number) => PLACES[seed % PLACES.length];

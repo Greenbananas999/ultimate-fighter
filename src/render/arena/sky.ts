@@ -34,7 +34,12 @@ export function buildDome(place: Place, radius: number): THREE.Mesh {
   for (let t = -6; t < 80; t += 4) tilts.push(t);
   tilts.push(80, 85, 90);
   const geo = wrapped(tilts, FAR, (turn, tilt) => [Math.sin(turn) * Math.cos(tilt * RAD) * radius, Math.sin(tilt * RAD) * radius, -Math.cos(turn) * Math.cos(tilt * RAD) * radius]);
-  const dome = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: picture(`${place.id}-far`), side: THREE.DoubleSide, fog: false, depthWrite: false }));
+  const mat = new THREE.MeshBasicMaterial({ map: picture(`${place.id}-far`), side: THREE.DoubleSide, fog: false, depthWrite: false });
+  // A trace of grain hides the faint steps between shades that picture files leave in a smooth sky.
+  mat.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace("#include <dithering_fragment>", "gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.011;");
+  };
+  const dome = new THREE.Mesh(geo, mat);
   dome.renderOrder = 5; // after the solid things, so only the part that shows is drawn
   dome.frustumCulled = false;
   return dome;
@@ -43,14 +48,17 @@ export function buildDome(place: Place, radius: number): THREE.Mesh {
 /** `scale` makes the place bigger for fights that start far apart. */
 export function buildBackdrop(place: Place, scale: number) {
   const object = new THREE.Group(), dome = buildDome(place, place.wall ? place.wall * scale : 400);
+  dome.position.y = EYE * scale;
+  object.add(dome);
   const tilts = Array.from({ length: 26 }, (_, i) => NEAR.low + (i / 25) * (NEAR.high - NEAR.low));
-  const ring = new THREE.Mesh(
+  const ring = place.bare ? null : new THREE.Mesh(
     wrapped(tilts, NEAR, (turn, tilt) => [Math.sin(turn) * RING * scale, (EYE + Math.tan(tilt * RAD) * RING) * scale, -Math.cos(turn) * RING * scale]),
     new THREE.MeshBasicMaterial({ map: picture(`${place.id}-near`), side: THREE.DoubleSide, fog: false, transparent: true, depthWrite: false }),
   );
-  ring.renderOrder = -5; // before smoke and mist
-  dome.position.y = EYE * scale;
-  object.add(dome, ring);
+  if (ring) {
+    ring.renderOrder = -5; // before smoke and mist
+    object.add(ring);
+  }
   return {
     object,
     update(camera: THREE.Vector3) {

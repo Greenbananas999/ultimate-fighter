@@ -14,7 +14,7 @@ import type { DuelResult } from "../sim/duel";
 import { weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { attackFor, isStopped, type AttackClip, type Reaction } from "./duelPose";
 import { CoverStage } from "./coverStage";
-import { placeFor } from "./arena/places";
+import type { Place } from "./arena/places";
 import { Gunplay } from "./duelGunplay";
 import { hash, Tempo } from "./duelTempo";
 import { buildWeapon } from "./duelWeapons";
@@ -140,9 +140,9 @@ export class Choreo {
   /** The blows that set their own striking distance, widest first. */
   private spaced: Beat[] = [];
 
-  constructor(private fight: DuelResult, private warriors: [Warrior, Warrior], looks: [Look, Look]) {
+  constructor(private fight: DuelResult, private warriors: [Warrior, Warrior], looks: [Look, Look], place: Place["id"]) {
     this.room = ELBOW_ROOM + (looks[0].shield !== "none" && looks[1].shield !== "none" ? SHIELD_ROOM : 0);
-    if (fight.cover) this.stage = new CoverStage(fight, placeFor(fight.seed).id);
+    if (fight.cover) this.stage = new CoverStage(fight, place);
     const ev = fight.events;
     const isRanged = (actor: 0 | 1, weapon?: string) => warriors[actor].weapons.find((w) => w.name === weapon)?.range === "long";
     this.tempo = new Tempo(ev.filter((e) => e.action === "attack" && !isRanged(e.actor, e.weapon)).map((e) => e.t), fight.seed, warriors.some((w) => w.weapons.some((x) => x.firearm)) ? this.waits() : []);

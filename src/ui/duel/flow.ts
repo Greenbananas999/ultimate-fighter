@@ -1,9 +1,12 @@
 import type { Warrior } from "../../data/schemas";
 import type { BatchSummary } from "../../sim/batch";
+import { loadArena } from "../../render/arena/load";
+import type { Place } from "../../render/arena/places";
 import { loadHuman } from "../../render/human/data";
 import { showLoading, simulate } from "./loading";
 import { renderReplay } from "./replay";
 import { renderResults } from "./results";
+import { nextPlace } from "./rotation";
 import { renderSelect } from "./select";
 import { newDuelState } from "./state";
 import { renderTape } from "./tape";
@@ -11,12 +14,16 @@ import { renderTape } from "./tape";
 /** Duel mode: select → tale of the tape + sliders → loading → the fight in 3D → final stats. */
 export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => void) {
   const state = newDuelState();
+  let place: Place; // where this fight happens; watching it again keeps it
 
   const select = () => renderSelect(root, warriors, state, { back: toMenu, next: tape });
   const tape = () => renderTape(root, state, { back: select, run });
   async function run() {
     const loading = showLoading(state);
-    void loadHuman().catch(() => undefined); // fetch the fighters' bodies while the simulations run
+    place = nextPlace();
+    // Fetch the fighters' bodies and the scenery while the simulations run. (If that fails, the replay says so.)
+    void loadHuman().catch(() => undefined);
+    void loadArena(place).catch(() => undefined);
     try {
       watch(await simulate(state, loading), loading);
     } catch (err) {
@@ -29,7 +36,7 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
   }
   function watch(summary: BatchSummary, loading = showLoading(state)) {
     loading.count(state.runs);
-    renderReplay(root, summary.representative, state.a!, state.b!, loading, (problem) => showResults(summary, problem));
+    renderReplay(root, summary.representative, state.a!, state.b!, place, loading, (problem) => showResults(summary, problem));
   }
   function showResults(summary: BatchSummary, problem?: string) {
     renderResults(root, summary, state.a!, state.b!, {

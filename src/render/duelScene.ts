@@ -10,6 +10,7 @@ import { TICK_SECONDS } from "../sim/balance";
 import type { DuelEvent, DuelResult } from "../sim/duel";
 import { Particles } from "./battleFx";
 import { seeded } from "./battleWorld";
+import type { Place } from "./arena/places";
 import { buildArena, type Arena } from "./duelArena";
 import { bulkOf, surface } from "./coverShapes";
 import { DuelCamera } from "./duelCamera";
@@ -73,7 +74,7 @@ export class DuelScene {
   /** Called when a damage number should pop up: world position + text. */
   onPopup?: (pos: THREE.Vector3, text: string, crit: boolean) => void;
 
-  constructor(private container: HTMLElement, private fight: DuelResult, a: Warrior, b: Warrior) {
+  constructor(private container: HTMLElement, private fight: DuelResult, a: Warrior, b: Warrior, place: Place) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -82,8 +83,8 @@ export class DuelScene {
     this.cam = new DuelCamera(this.camera, this.renderer.domElement);
 
     const looks = [lookFor(a), lookFor(b)] as [ReturnType<typeof lookFor>, ReturnType<typeof lookFor>];
-    this.choreo = new Choreo(fight, [a, b], looks);
-    this.arena = buildArena(this.renderer, this.scene, fight.seed, this.choreo.startReach, fight.cover);
+    this.choreo = new Choreo(fight, [a, b], looks, place.id);
+    this.arena = buildArena(this.renderer, this.scene, place, fight.seed, this.choreo.startReach, fight.cover);
     this.cam.controls.maxDistance = 17 * this.arena.scale; // stay inside the ring of trees
     surroundings(this.renderer, this.scene, this.arena.place);
     this.fighters = [new Fighter(0, a, FIGHTER_COLORS[0], this.choreo, looks[0]), new Fighter(1, b, FIGHTER_COLORS[1], this.choreo, looks[1])];

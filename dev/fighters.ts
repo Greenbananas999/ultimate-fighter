@@ -2,7 +2,7 @@
  * Fighter workshop: look at any duel fighter up close, without running a fight. Only for development
  * (open /dev/fighters.html while `npm run dev` is running); it is not part of the built app.
  *
- * In the address: ?ids=samurai,zulu-impi &view=full|face|chest|legs|back|side|hand|lefthand &weapon=0 &mood=0..3
+ * In the address: ?ids=samurai,zulu-impi &view=full|face|chest|legs|back|side|hand|lefthand &weapon=0 &mood=0..9 (which place)
  * &move=slash (over and over, slowly; also thrust, backhand, heavy, overarm, throw, shoot, bash, butt, fire, or a
  * defence: parry, parrySide, block, blockHigh, dodge, duck, wound) &when=-0.1 (stop it this many seconds from the blow)
  * &aim=0..1 (guns: level it) &load=0..1 (guns: how far through reloading)
@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { WarriorSchema } from "../src/data/schemas";
 import { loadArena } from "../src/render/arena/load";
+import { PLACES } from "../src/render/arena/places";
 import { buildArena } from "../src/render/duelArena";
 import type { Beat, Choreo } from "../src/render/duelChoreo";
 import { Fighter } from "../src/render/duelFighter";
@@ -44,14 +45,15 @@ const act = (side: 0 | 1, weapon: string): Beat[] => {
 };
 
 async function main() {
-  await Promise.all([loadHuman(), loadArena(num("mood", 2))]);
+  const ground = PLACES[num("mood", 2) % PLACES.length];
+  await Promise.all([loadHuman(), loadArena(ground)]);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   document.body.append(renderer.domElement);
-  const scene = new THREE.Scene(), arena = buildArena(renderer, scene, num("mood", 2), 10);
+  const scene = new THREE.Scene(), arena = buildArena(renderer, scene, ground, num("mood", 2), 10);
   surroundings(renderer, scene, arena.place);
 
   const gap = num("gap", 1.35), fighters: Fighter[] = [];
@@ -105,7 +107,7 @@ async function main() {
     };
     for (const v of Object.keys(VIEWS)) button(v, () => look(v));
     button("next weapon", () => go("weapon", String((num("weapon", 0) + 1) % 4)));
-    button("next place", () => go("mood", String((num("mood", 2) + 1) % 4)));
+    button("next place", () => go("mood", String((num("mood", 2) + 1) % PLACES.length)));
   }
   const place = (i: number) => ({ x: (i - (ids.length - 1) / 2) * gap, z: 0, yaw: 0 });
   const pose = (t: number, dt: number) => fighters.forEach((f, i) => {

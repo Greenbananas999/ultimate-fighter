@@ -1,6 +1,7 @@
 import type { Warrior } from "../../data/schemas";
 import type { DuelEvent, DuelResult } from "../../sim/duel";
 import { loadArena } from "../../render/arena/load";
+import type { Place } from "../../render/arena/places";
 import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
 import { loadHuman } from "../../render/human/data";
 import { el } from "../dom";
@@ -28,8 +29,8 @@ function line(e: DuelEvent, names: [string, string]): string | null {
   }
 }
 
-/** One duel in full-screen 3D. It is put together behind the loading screen. `onDone` gets the reason if it couldn't be shown. */
-export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b: Warrior, loading: Loading, onDone: (problem?: string) => void) {
+/** One duel in full-screen 3D, fought at `place`. It is put together behind the loading screen. `onDone` gets the reason if it couldn't be shown. */
+export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b: Warrior, place: Place, loading: Loading, onDone: (problem?: string) => void) {
   document.body.classList.add("battle-mode");
   const names: [string, string] = [a.name, b.name];
   const stage = el("div", { class: "stage" });
@@ -114,10 +115,10 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       await step(0.25, "CALLING THE FIGHTERS");
       await loadHuman();
       await step(0.5, "FINDING THE GROUND");
-      await loadArena(fight.seed);
+      await loadArena(place);
       await step(0.7, "PUTTING ON THE ARMOR");
       if (closed) return;
-      const ready = new DuelScene(stage, fight, a, b);
+      const ready = new DuelScene(stage, fight, a, b, place);
       scene = ready;
       ready.cam.onAutoChange = (on) => directorBtn.classList.toggle("on", on);
       ready.onPopup = (pos, text, crit) => {

@@ -217,17 +217,19 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ![The twelve new fighters](docs/duel-fighters-new.jpg)
 
-- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the four places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
+- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the ten places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
 - Replay-only: who wins and why has not changed. The first replay takes a few seconds to dress the fighters.
 
-**Four places to fight a duel**
+**Ten places to fight a duel**
 
-![The four duelling grounds](docs/duel-places.jpg)
+![The ten duelling grounds](docs/duel-places.jpg)
 
 - Duels now happen in real surroundings instead of on a bare field: **sea cliffs at sunset** with an old stone circle, a **mountain lake by moonlight** among pine trees, **misty autumn woods** with leaves coming down, and a **snowy pass** below a ruined castle. The light, camera and staging are as before.
-- The ground is made from photographs of real grass, leaves, earth and snow, worn down in the middle. Boulders, standing stones, ruined walls, fallen trunks, grass that moves in the wind, banners, and iron torches with living flames stand around it. Armour reflects the place it is in.
-- The fight's seed picks the place, so the same replay always looks the same. Fights that start far apart get a bigger clearing. It is scenery only: it never changes who wins.
-- The places are described in `src/render/arena/places.ts`; where the pictures come from is in `src/render/arena/CREDITS.md`, and how to draw another place is in `scripts/arena/README.md`.
+- Six more places came later: a **golden savanna** under a snow-capped mountain, **desert ruins** half buried in sand, a **cherry blossom garden** with a red gate, pagoda and falling petals, a **rain forest** with a stepped temple, a **northern fjord** under the northern lights, and a **Roman arena** with a full crowd.
+- The ground is made from photographs of real grass, leaves, sand, earth and snow, worn down in the middle. Boulders, standing stones, ruined walls, fallen trunks, grass that moves in the wind, banners, and iron torches with living flames stand around it. Armour reflects the place it is in.
+- **The place is random.** The ten places are shuffled like a pack of cards and dealt one per duel, so you see all ten before any comes back, and never the same one twice in a row. "Watch the fight again" keeps the place that fight was in. The browser remembers where the pack was, so it carries on next time.
+- Fights that start far apart get a bigger clearing. It is scenery only: it never changes who wins.
+- The places are described in `src/render/arena/places.ts`, and the shuffle is in `src/ui/duel/rotation.ts`; where the pictures come from is in `src/render/arena/CREDITS.md`, and how to draw another place is in `scripts/arena/README.md`.
 
 **Another twelve armies (32 in all)**
 - Ramesses II, Pyrrhus, Han Xin, William Wallace, Timur, Joan of Arc, Pachacuti (Inca), Cuitláhuac (Aztecs), Suleiman, Takeda Shingen, Frederick the Great and Wellington, each with a researched general.

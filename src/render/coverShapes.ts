@@ -8,9 +8,8 @@ import type { Piece } from "../sim/cover/ground";
 import { scannedRocks } from "./arena/load";
 import { noise3 } from "./arena/noise";
 import type { Place } from "./arena/places";
-import { block, ledge, standingStone, stoneMaterial } from "./arena/stones";
+import { block, ledge, standingStone, stoneMaterial, type Rand } from "./arena/hewn";
 
-type Rand = () => number;
 /** Half the size of a piece as it is seen from the fighters' ends (metres): how thick along the fight line, how wide across it. */
 export interface Bulk { thick: number; wide: number; high: number }
 
