@@ -13,6 +13,7 @@
       "Falls back on a camp ringed with wagons and lets his archers hold it (Catalaunian Plains)."
     ],
     "signature": "feint",
+    "stand": "careful",
     "musings": [
       "They are afraid already. Good.",
       "Shoot. Ride. Shoot again.",

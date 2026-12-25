@@ -11,6 +11,7 @@
       "Makes a last stand at the wagons (Bibracte)."
     ],
     "signature": "turn-flank",
+    "stand": "stubborn",
     "musings": [ "Shields together.", "Our families are watching.", "Their side is open!" ],
     "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Bibracte" ]
   }

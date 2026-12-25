@@ -37,7 +37,7 @@ const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.le
 
 function planOf(c: Case, habits: Habits | undefined) {
   const b = withGeneral(c.battle, c.side, { habits });
-  return builtInPlan(b.armies[c.side], c.side, c.battle.field);
+  return builtInPlan(b.armies[c.side], c.side, c.battle.field, b.armies[c.side ? 0 : 1]);
 }
 const onPaper = (cases: Case[], h: Habits | undefined) => mean(cases.map((c) => likeness(c.battle, c.side, planOf(c, h)).mark));
 

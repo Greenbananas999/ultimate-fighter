@@ -25,7 +25,7 @@ export function blindBriefing(b: HistoricalBattle, side: Side): string {
         ...man,
         name: own ? man.name : "an enemy commander you have not fought before",
         habits: own ? man.habits : undefined,
-        style: own && style ? { ...style, tactics: style.tactics.filter(known) } : undefined,
+        style: own && style ? { ...style, tactics: style.tactics.filter(known), adapts: style.adapts?.filter((a) => known(a.because)) } : undefined,
       },
       regiments: army.regiments.map((r) => ({ ...r, name: `${KIND[r.type]} ${(seen[r.type] = (seen[r.type] ?? 0) + 1)}` })),
     };

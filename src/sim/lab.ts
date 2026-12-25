@@ -15,7 +15,7 @@ export type Who = "real" | "own" | Side;
 export type PlanPair = [BattlePlan, BattlePlan];
 
 export function plansFor(b: HistoricalBattle, who: Who): PlanPair {
-  const pick = (s: Side) => (who === "own" || who === s ? builtInPlan(b.armies[s], s, b.field) : b.real[s]);
+  const pick = (s: Side) => (who === "own" || who === s ? builtInPlan(b.armies[s], s, b.field, b.armies[s ? 0 : 1]) : b.real[s]);
   return [pick(0), pick(1)];
 }
 

@@ -8,6 +8,7 @@ import { CROSSING_SECONDS } from "./balance";
 import { wallToHold, type Field, type Hill } from "./field";
 import { formationFor } from "./formation";
 import { bend, type Job, type Tasked } from "./habits";
+import { adapted, sizeUp } from "./situation";
 import { toOwn, type BattlePlan, type Step } from "./plan";
 
 type Signature = Style["signature"];
@@ -32,13 +33,13 @@ function muster(army: Army) {
 const strongEnds = (us: number[]) => (us.length < 3 ? [...us].reverse() : [us[1], ...us.slice(2), us[0]]);
 const step = (when: Step["when"], act: Step["do"], extra: Partial<Step> = {}): Step => ({ when, do: act, ...extra });
 
-export function builtInPlan(army: Army, side: 0 | 1, field: Field): BattlePlan {
+export function builtInPlan(army: Army, side: 0 | 1, field: Field, enemy?: Army): BattlePlan {
   const m = muster(army);
   const span = (us: number[]) => us.reduce((s, u) => s + formationFor(army.regiments[u - 1]).width + 10, 0);
   const orders: Tasked[] = [];
   const as = (job: Job) => (units: number[], right: number, forward: number, why: string, ...steps: Step[]) => units.length && orders.push({ units, right, forward, why, steps, job });
   const add = as("other");
-  const kind: Signature = army.general.habits?.plan ?? army.general.style?.signature ?? guess(m);
+  const kind: Signature = army.general.habits?.plan ?? adapted(army.general.style, sizeUp(army, side, field, enemy)) ?? army.general.style?.signature ?? guess(m);
 
   // Ground worth having: a hill we can reach before the enemy does.
   const hill = field.features.filter((f): f is Hill => f.kind === "hill").map((h) => ({ ...toOwn(side, h.x, h.z), h: h.h })).filter((h) => h.forward < 40 && Math.abs(h.right) < 300).sort((a, b) => b.h - a.h)[0];
@@ -128,6 +129,18 @@ export function builtInPlan(army: Army, side: 0 | 1, field: Field): BattlePlan {
       as("front")(front, at, Math.min(-190, line), river ? "They'll be slow and helpless in the water. We wait on our bank." : wall ? `Behind ${wall.name} one man is worth two. Let them cross the open ground.` : hill ? "From up here we see everything, and they arrive out of breath." : "Let them do the walking. We shoot from a steady line.", step("start", "hold", { right: at, forward: line, note: "take up the position and hold it" }), step("enemy_shaken", "attack", { note: "they waver. Now forward!" }));
       as("reserve")(reserve, at, Math.min(-260, line - 75), "Brigades kept behind the line, close enough to fill any gap.", step("start", "hold", { right: at, forward: line - 75 }), step("lines_locked", "attack", { note: "reserves into the line" }), step("we_waver", "attack", { note: "fill that gap!" }));
       wing("strike", m.horse, 1, span(front), -270, "The cavalry waits. It's for the counterattack.", step("start", "hold"), step("enemy_shaken", "attack"), step("lines_locked", "attack"));
+      break;
+    }
+    case "horse-wing": {
+      name = "Win it with the horse";
+      idea = "The foot stands still and takes the charge while nearly all the cavalry masses on one wing and rides round their flank.";
+      posture = "defend";
+      const spare = Math.floor(m.foot.length / 4), reserve = m.foot.slice(m.foot.length - spare), front = withGuns(strongEnds(m.foot.slice(0, m.foot.length - spare)));
+      const w = span(front), line = river ? -90 : -200, most = m.horse.length > 2 ? m.horse.slice(0, -1) : m.horse, last = m.horse.slice(most.length);
+      as("front")(front, 0, Math.min(-190, line), "Stand still and let them come. The foot only has to last until the horse has won.", step("start", "hold", { right: 0, forward: line, note: "stand, and take the charge" }), step("enemy_near", "attack", { value: 45 }));
+      as("reserve")(reserve, 0, -275, "A second line, to stop anyone who breaks through.", step("start", "hold"), step("lines_locked", "attack"));
+      wing("strike", most, 1, w, -195, "Nearly all my horsemen on one wing. Nothing he has on that side can stop them.", step("start", "attack", { prefer: HORSE_KILLERS, note: "the whole wing, ride them down" }), step("lines_locked", "attack", { note: "now into the side of their foot" }));
+      wing("guard", last, -1, w, -210, "A few riders keep watch on the other end.", step("start", "hold"), step("enemy_near", "attack", { value: 120, prefer: HORSE_KILLERS }));
       break;
     }
     case "sledgehammer": {

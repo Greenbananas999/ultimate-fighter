@@ -186,6 +186,7 @@ export function wayPast(r: Reg, x: number, z: number, blockers: Reg[], friends: 
     const fx = f.x - r.x, fz = f.z - r.z;
     const along = fx * ux + fz * uz;
     if (along <= 0 || along >= Math.min(d, B.LOOK_AHEAD + f.info.width / 2) || along >= firstAlong) continue;
+    if (sameSide(f, r, { x, z })) continue; // already round it, on the side it is making for
     const across = Math.abs(fx * uz - fz * ux);
     if (across < reach(f, uz, -ux) + r.info.width * 0.3) {
       first = f;
@@ -195,6 +196,12 @@ export function wayPast(r: Reg, x: number, z: number, blockers: Reg[], friends: 
   if (!first) return { x, z };
   const f = first, ax = Math.cos(f.facing), az = -Math.sin(f.facing);
   const out = f.info.width / 2 + r.info.width / 2 + B.FRIEND_GAP;
+  // Level with the end already? Then carry on past it, to the corner on the far side.
+  const beside = (r.x - f.x) * ax + (r.z - f.z) * az;
+  if (Math.abs(beside) > out - 5) {
+    const far = Math.sign(inFront(f, { x, z })) * (f.info.depth / 2 + r.info.depth + B.FRIEND_GAP), s = Math.sign(beside);
+    return { x: f.x + ax * out * s - az * far, z: f.z + az * out * s + ax * far };
+  }
   const ends = [1, -1]
     .map((s) => ({ x: f.x + ax * out * s, z: f.z + az * out * s }))
     .filter((p) => Math.abs(p.x) < B.FIELD_HALF_WIDTH - 20 && !friends.some((o) => o !== r && o !== f && Math.hypot(o.x - p.x, o.z - p.z) < (o.info.width + r.info.width) * 0.35))
@@ -210,12 +217,21 @@ export function advanceTo(r: Reg, x: number, z: number, friends: Reg[], dt: numb
     turnTo(r, facing, dt);
     return true;
   }
-  const standing = friends.filter(isStanding);
+  const standing = friends.filter((f) => isStanding(f) && !filesThrough(r, f));
   const next = wayPast(r, x, z, standing, friends);
   if (next) marchTo(r, next.x, next.z, dt, pace);
   return !!next;
 }
+/** How far in front of a regiment (or behind it, below 0) a point lies. */
+const inFront = (f: Reg, p: { x: number; z: number }) => (p.x - f.x) * Math.sin(f.facing) + (p.z - f.z) * Math.cos(f.facing);
+const sameSide = (f: Reg, p: { x: number; z: number }, q: { x: number; z: number }) => {
+  const a = inFront(f, p), b = inFront(f, q), half = f.info.depth / 2;
+  return (a > half && b > half) || (a < -half && b < -half);
+};
 const detour = (r: Reg, p: { x: number; z: number }, x: number, z: number) => Math.hypot(p.x - r.x, p.z - r.z) + Math.hypot(x - p.x, z - p.z);
+
+/** Unlimbered guns stand well apart, so foot marching up goes straight on between them, as Longstreet's men did at Gettysburg. */
+const filesThrough = (r: Reg, guns: Reg) => guns.data.type === "artillery" && guns.info.side === r.info.side && isFoot(r);
 
 /** Friends make room for each other, and enemies meet front to front instead of sinking into one another. */
 export function keepApart(regs: Reg[], dt: number) {
@@ -225,6 +241,7 @@ export function keepApart(regs: Reg[], dt: number) {
       const a = regs[i], b = regs[j];
       if (loose(a) || loose(b) || (a.passage && a.passage === b.passage)) continue;
       const friends = a.info.side === b.info.side;
+      if ((filesThrough(a, b) && a.marched) || (filesThrough(b, a) && b.marched)) continue;
       const gap = friends ? B.FRIEND_GAP / 2 : 0;
       if (!near(a, b, gap)) continue;
       const o = overlap(a, b);
