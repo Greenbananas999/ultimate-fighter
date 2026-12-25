@@ -145,19 +145,23 @@ export class Body {
     const wrist = this.at(`hand.${s}`);
     const palmX = new THREE.Vector3().setFromMatrixColumn(frame, 0).multiplyScalar(s === "R" ? 1 : -1); // out of the palm
     const thumbZ = new THREE.Vector3().setFromMatrixColumn(frame, 2);
+    const knuckles = new THREE.Vector3().setFromMatrixColumn(frame, 1).negate();
     const moves = new Map<number, THREE.Matrix4>();
     for (let f = 1; f <= 5; f++) {
       const chain = [1, 2, 3, 4].map((k) => this.at(`finger${f}-${k}.${s}`).clone());
       const dir = chain[1].clone().sub(chain[0]).normalize();
-      // Fingers fold about an axis across the palm. The thumb swings over the top of them.
-      const axis = f === 1
-        ? new THREE.Vector3().crossVectors(dir, palmX.clone().multiplyScalar(0.75).addScaledVector(thumbZ, -0.75)).normalize()
-        : new THREE.Vector3().crossVectors(dir, palmX).normalize();
-      const bend = f === 1 ? [0.55, 0.45, 0.7] : [1.12 + (f - 2) * 0.05, 1.55, 0.95];
+      // Fingers fold about an axis across the palm, far enough to close round a handle as thick as a broomstick.
+      const axis = new THREE.Vector3().crossVectors(dir, palmX).normalize(), bend = [1.12 + (f - 2) * 0.05, 1.25, 1.0];
       const m = new THREE.Matrix4();
       for (let k = 0; k < 3; k++) {
-        const at = chain[k].clone().applyMatrix4(m);
-        const step = new THREE.Matrix4().makeTranslation(at).multiply(new THREE.Matrix4().makeRotationAxis(axis, bend[k] * amount)).multiply(new THREE.Matrix4().makeTranslation(at.clone().negate()));
+        const at = chain[k].clone().applyMatrix4(m), turn = new THREE.Quaternion();
+        if (f === 1) {
+          // The thumb comes round the other side of the handle and lies over the fingers.
+          const [out, on, up] = THUMB[k], now = chain[k + 1].clone().applyMatrix4(m).sub(at).normalize();
+          turn.setFromUnitVectors(now, palmX.clone().multiplyScalar(out).addScaledVector(knuckles, on).addScaledVector(thumbZ, up).normalize());
+          turn.slerp(new THREE.Quaternion(), 1 - amount);
+        } else turn.setFromAxisAngle(axis, bend[k] * amount);
+        const step = new THREE.Matrix4().makeTranslation(at).multiply(new THREE.Matrix4().makeRotationFromQuaternion(turn)).multiply(new THREE.Matrix4().makeTranslation(at.clone().negate()));
         m.premultiply(step);
         moves.set(d.bones.indexOf(`finger${f}-${k + 1}.${s}`), m.clone());
       }
@@ -205,6 +209,9 @@ export class Body {
     return n;
   }
 }
+
+/** Which way each joint of a gripping thumb points: out from the palm, on towards the knuckles, up towards the thumb's side. */
+const THUMB = [[2.6, 1.9, 1.2], [2.4, 1.9, -1.6], [-0.3, 2.4, -2.1]];
 
 /** Axes for a limb: -Y runs from `a` to `b`, X is the hinge (as near to `hinge` as it can be). */
 export function limbFrame(a: THREE.Vector3, b: THREE.Vector3, hinge: THREE.Vector3): THREE.Matrix4 {

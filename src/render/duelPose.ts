@@ -11,28 +11,51 @@ type Part = Partial<Pose>;
 /** [seconds from impact, what changes]. */
 export type Clip = [number, Part][];
 
+/*
+ * Holding a weapon. A closed hand holds a handle roughly square to the forearm, never in line with it: the smallest
+ * angle a wrist allows between forearm and blade is about 30 degrees, the most about 120. So the arm and the `blade`
+ * number of each pose go together. `duelGrip` corrects what is slightly off, but a pose that asks for the impossible
+ * comes out looking strained. The forearm points rRaise + rElbow - lean round from straight down; the blade points
+ * 3.14 - blade round. Keep the second 0.6 to 1.6 bigger than the first (for a spear held overarm: 6.28 - blade).
+ */
 export const STAND: Pose = {
   hipsY: 0.93, hipsZ: 0, hipsX: 0, lean: 0, bend: 0, twist: 0, headPitch: 0, headYaw: 0,
-  rRaise: 0.12, rSweep: 0, rOut: 0.12, rElbow: 0.3, lRaise: 0.1, lSweep: 0, lOut: 0.14, lElbow: 0.3, blade: 2.3, bladeRoll: 0, shieldTilt: 0, shieldTurn: 0,
+  rRaise: 0.08, rSweep: 0, rOut: 0.16, rElbow: 0.3, lRaise: 0.1, lSweep: 0, lOut: 0.14, lElbow: 0.3, blade: 2.1, bladeRoll: 0, aim: 0, shieldTilt: 0, shieldTurn: 0,
 };
+/** How a weapon is held: in one hand, over the shoulder in one hand, in both close together, or in both spread along a shaft. */
+export type Hold = "one" | "over" | "two" | "pole";
+export function holdOf(kind: WeaponKind, bothHands: boolean): Hold {
+  if (kind === "javelin") return "over";
+  if (kind === "spear") return bothHands ? "pole" : "over";
+  if (!bothHands || kind === "longgun") return "one";
+  return kind === "polearm" || kind === "bayonet" || kind === "butt" ? "pole" : "two";
+}
+const LONG: WeaponKind[] = ["spear", "polearm", "javelin"];
+
+/** Waiting before the fight. A long shaft stands upright beside him. */
+export function standPose(kind: WeaponKind): Pose {
+  return LONG.includes(kind) ? { ...STAND, rRaise: 0.12, rOut: 0.32, rElbow: 1.35, blade: 0.06 } : STAND;
+}
 
 /** The ready stance for each kind of weapon. */
-export function guardPose(kind: WeaponKind, shield: boolean, style: FightStyle): Pose {
-  // Shield side forward, weapon cocked by the shoulder.
-  let p: Pose = { ...STAND, hipsY: 0.84, lean: 0.14, twist: -0.4, rRaise: 0.75, rOut: 0.25, rElbow: 1.5, lRaise: 0.95, lOut: 0.05, lElbow: 1.35, blade: 0.65 };
+export function guardPose(kind: WeaponKind, shield: boolean, style: FightStyle, hold: Hold = "one"): Pose {
+  // Shield side forward, elbow by the ribs, weapon up in front of the shoulder.
+  let p: Pose = { ...STAND, hipsY: 0.84, lean: 0.14, twist: -0.4, rRaise: 0.3, rOut: 0.32, rElbow: 1.4, lRaise: 0.95, lOut: 0.05, lElbow: 1.35, blade: 0.6, aim: 0.6 };
   if (!shield) p = { ...p, twist: -0.2, lRaise: 0.7, lOut: 0.3, lElbow: 1.5 };
-  if (kind === "spear" || kind === "polearm") {
+  if (hold === "two") p = { ...p, twist: -0.15, rRaise: 0.3, rOut: 0.2, rSweep: 0.45, rElbow: 1.25, blade: 0.75, aim: 0.9 }; // hilt in front of the belly
+  if (kind === "spear" || (kind === "polearm" && !shield)) {
     p = shield
-      ? { ...p, rRaise: 2.0, rOut: 0.45, rElbow: 2.0, blade: 1.85 } // overarm, point angled down at the enemy
-      : { ...p, twist: -0.6, rRaise: -0.42, rOut: 0.3, rElbow: 1.45, blade: 1.42 }; // couched at the hip in both hands
-  } else if (kind === "shortspear") p = { ...p, rRaise: 0.5, rElbow: 1.3, blade: 1.35 };
-  else if (kind === "greataxe") p = { ...p, twist: -0.3, rRaise: 0.9, rOut: 0.2, rElbow: 1.7, blade: 0.25 };
+      ? { ...p, rRaise: 1.45, rOut: 0.85, rElbow: 1.75, blade: 1.75, aim: 0.85 } // overarm, point angled down at the enemy
+      : { ...p, twist: -0.6, rRaise: -0.42, rOut: 0.3, rSweep: 0, rElbow: 1.45, blade: 1.42, aim: 0.9 }; // couched at the hip in both hands
+  } else if (kind === "polearm") p = { ...p, rRaise: 0.1, rElbow: 1.3, blade: 0.95 };
+  else if (kind === "shortspear") p = { ...p, rRaise: 0.15, rElbow: 1.15, blade: 1.2, aim: 0.85 };
+  else if (kind === "greataxe") p = { ...p, twist: -0.3, rRaise: 0.4, rOut: 0.25, rSweep: 0.35, rElbow: 1.4, blade: 0.3, aim: 0.4 };
   else if (kind === "bow") p = { ...p, hipsY: 0.9, lean: 0.03, twist: -0.3, rRaise: 0.3, rElbow: 0.9, lRaise: 0.7, lOut: 0.1, lElbow: 0.5 };
-  else if (kind === "javelin") p = { ...p, rRaise: 1.6, rOut: 0.4, rElbow: 1.9, blade: 1.35 };
-  else if (kind === "longgun") p = { ...p, hipsY: 0.89, lean: 0.06, twist: -0.35, rRaise: -0.12, rOut: 0.22, rElbow: 1.35, blade: 0.75, bladeRoll: -0.45 }; // held ready across the body
-  else if (kind === "bayonet" || kind === "butt") p = { ...p, twist: -0.62, rRaise: -0.5, rOut: 0.12, rElbow: 1.5, blade: 1.36, bladeRoll: -0.35 }; // on guard: point at the enemy's chest
-  else if (kind === "pistol") p = { ...p, hipsY: 0.88, twist: 0.1, rRaise: 0.35, rOut: 0.15, rElbow: 1.5, blade: 0.5, lRaise: 0.25, lOut: 0.35, lElbow: 0.7 };
-  else if (kind === "saber" && !shield) p = { ...p, twist: -0.05, rRaise: 0.8, rOut: 0.05, rElbow: 1.15, blade: 0.95 }; // blade centred on the enemy's eyes
+  else if (kind === "javelin") p = { ...p, rRaise: 1.45, rOut: 0.75, rElbow: 1.85, blade: 1.35, aim: 0.85 };
+  else if (kind === "longgun") p = { ...p, hipsY: 0.89, lean: 0.06, twist: -0.35, rRaise: -0.12, rOut: 0.22, rSweep: 0, rElbow: 1.35, blade: 0.75, bladeRoll: -0.45, aim: 0 }; // held ready across the body
+  else if (kind === "bayonet" || kind === "butt") p = { ...p, twist: -0.62, rRaise: -0.5, rOut: 0.12, rSweep: 0, rElbow: 1.5, blade: 1.36, bladeRoll: -0.35, aim: kind === "butt" ? 0 : 0.85 }; // on guard: point at the enemy's chest
+  else if (kind === "pistol") p = { ...p, hipsY: 0.88, twist: 0.1, rRaise: 0.35, rOut: 0.15, rElbow: 1.5, blade: 0.5, aim: 0, lRaise: 0.25, lOut: 0.35, lElbow: 0.7 };
+  else if (kind === "saber" && !shield) p = { ...p, twist: -0.05, blade: 0.85 }; // point towards the enemy's eyes
   // Temperament shows in the stance.
   if (style === "wild") p = { ...p, hipsY: p.hipsY - 0.03, lean: p.lean + 0.1, rOut: p.rOut + 0.15 };
   if (style === "agile") p = { ...p, hipsY: p.hipsY - 0.05, lean: p.lean + 0.04 };
@@ -41,38 +64,75 @@ export function guardPose(kind: WeaponKind, shield: boolean, style: FightStyle):
 
 const SLASH: Clip = [
   [-0.4, {}],
-  [-0.15, { rRaise: 2.55, rOut: 0.45, rElbow: 1.75, blade: -0.75, twist: -0.8, lean: -0.08, hipsY: 0.88, hipsZ: -0.06 }],
-  [0, { rRaise: 1.3, rOut: -0.1, rElbow: 0.25, blade: 1.75, twist: 0.7, lean: 0.36, hipsY: 0.8, hipsZ: 0.18 }],
-  [0.13, { rRaise: 0.6, rOut: -0.45, rElbow: 0.35, blade: 2.45, twist: 0.95, lean: 0.44, hipsY: 0.79, hipsZ: 0.2 }],
+  [-0.15, { rRaise: 1.75, rOut: 0.75, rSweep: 0, rElbow: 1.2, blade: -0.75, aim: 0, twist: -0.8, lean: -0.08, hipsY: 0.88, hipsZ: -0.06 }],
+  [0, { rRaise: 1.12, rOut: -0.05, rSweep: 0, rElbow: 0.25, blade: 1.5, aim: 0.3, twist: 0.7, lean: 0.36, hipsY: 0.8, hipsZ: 0.18 }],
+  [0.13, { rRaise: 0.55, rOut: -0.35, rSweep: 0.2, rElbow: 0.35, blade: 2.05, aim: 0, twist: 0.95, lean: 0.44, hipsY: 0.79, hipsZ: 0.2 }],
   [0.5, {}],
 ];
-/** A rising backhand cut, for variety. */
+const SLASH_TWO: Clip = [
+  [-0.4, {}],
+  [-0.15, { rRaise: 1.5, rOut: 0.5, rSweep: 0.2, rElbow: 1.45, blade: -0.65, aim: 0, twist: -0.6, lean: -0.08, hipsY: 0.88, hipsZ: -0.06 }],
+  [0, { rRaise: 0.98, rOut: 0, rSweep: 0.2, rElbow: 0.4, blade: 1.42, aim: 0.3, twist: 0.32, lean: 0.36, hipsY: 0.8, hipsZ: 0.2 }],
+  [0.13, { rRaise: 0.45, rOut: -0.2, rSweep: 0.35, rElbow: 0.5, blade: 1.95, aim: 0, twist: 0.65, lean: 0.44, hipsY: 0.79, hipsZ: 0.22 }],
+  [0.5, {}],
+];
+/** A backhand cut from over his left shoulder, for variety. */
 const BACKHAND: Clip = [
   [-0.4, {}],
-  [-0.15, { rRaise: 0.55, rOut: -0.65, rElbow: 1.7, blade: 2.5, twist: 0.75, lean: 0.2, hipsY: 0.8 }],
-  [0, { rRaise: 1.5, rOut: 0.5, rElbow: 0.3, blade: 1.2, twist: -0.45, lean: 0.25, hipsY: 0.82, hipsZ: 0.16 }],
-  [0.13, { rRaise: 2.1, rOut: 0.9, rElbow: 0.4, blade: 0.4, twist: -0.75, lean: 0.12, hipsZ: 0.16 }],
+  [-0.15, { rRaise: 0.95, rOut: -0.15, rSweep: 0.95, rElbow: 1.4, blade: 0.2, aim: 0, twist: 0.75, lean: 0.2, hipsY: 0.8 }],
+  [0, { rRaise: 1.15, rOut: 0.25, rSweep: 0, rElbow: 0.3, blade: 1.35, aim: 0.3, twist: -0.45, lean: 0.25, hipsY: 0.82, hipsZ: 0.16 }],
+  [0.13, { rRaise: 1.3, rOut: 0.85, rSweep: 0, rElbow: 0.45, blade: 0.75, aim: 0, twist: -0.75, lean: 0.12, hipsZ: 0.16 }],
+  [0.5, {}],
+];
+const BACKHAND_TWO: Clip = [
+  [-0.4, {}],
+  [-0.15, { rRaise: 1.15, rOut: -0.1, rSweep: 0.7, rElbow: 1.25, blade: 0.05, aim: 0, twist: 0.6, lean: 0.12, hipsY: 0.8 }],
+  [0, { rRaise: 0.98, rOut: 0.1, rSweep: 0.2, rElbow: 0.45, blade: 1.4, aim: 0.3, twist: -0.1, lean: 0.3, hipsY: 0.82, hipsZ: 0.18 }],
+  [0.13, { rRaise: 0.85, rOut: 0.4, rSweep: 0.1, rElbow: 0.75, blade: 0.95, aim: 0, twist: -0.55, lean: 0.18, hipsZ: 0.18 }],
   [0.5, {}],
 ];
 const HEAVY: Clip = [
   [-0.5, {}],
-  [-0.18, { rRaise: 2.75, rOut: 0.25, rElbow: 1.5, blade: -0.95, twist: -0.6, lean: -0.22, hipsY: 0.9, hipsZ: -0.1 }],
-  [0, { rRaise: 1.2, rOut: 0, rElbow: 0.2, blade: 1.9, twist: 0.55, lean: 0.5, hipsY: 0.74, hipsZ: 0.22 }],
-  [0.15, { rRaise: 0.55, rOut: -0.2, rElbow: 0.3, blade: 2.6, twist: 0.7, lean: 0.6, hipsY: 0.7, hipsZ: 0.24 }],
+  [-0.18, { rRaise: 1.85, rOut: 0.45, rSweep: 0.1, rElbow: 1.2, blade: -0.75, bladeRoll: 0, aim: 0, twist: -0.55, lean: -0.18, hipsY: 0.9, hipsZ: -0.1 }],
+  [0, { rRaise: 1.1, rOut: 0, rSweep: 0.1, rElbow: 0.35, blade: 1.55, aim: 0.5, twist: 0.35, lean: 0.5, hipsY: 0.74, hipsZ: 0.22 }],
+  [0.15, { rRaise: 0.55, rOut: -0.1, rSweep: 0.2, rElbow: 0.35, blade: 2.1, aim: 0.3, twist: 0.5, lean: 0.6, hipsY: 0.7, hipsZ: 0.24 }],
   [0.62, {}],
 ];
 const THRUST: Clip = [
   [-0.36, {}],
-  [-0.13, { rRaise: -0.35, rOut: 0.2, rElbow: 1.75, blade: 1.5, twist: -0.75, lean: 0.05, hipsZ: -0.12 }],
-  [0, { rRaise: 1.38, rOut: 0, rElbow: 0.1, blade: 1.57, twist: 0.7, lean: 0.4, hipsY: 0.77, hipsZ: 0.28 }],
-  [0.12, { rRaise: 1.35, rOut: 0, rElbow: 0.15, blade: 1.6, twist: 0.7, lean: 0.4, hipsY: 0.77, hipsZ: 0.28 }],
+  [-0.13, { rRaise: -0.35, rOut: 0.25, rSweep: 0, rElbow: 1.4, blade: 1.5, aim: 0.9, twist: -0.75, lean: 0.05, hipsZ: -0.12 }],
+  [0, { rRaise: 1.28, rOut: 0, rSweep: 0, rElbow: 0.15, blade: 1.55, aim: 0.9, twist: 0.7, lean: 0.4, hipsY: 0.77, hipsZ: 0.28 }],
+  [0.12, { rRaise: 1.26, rOut: 0, rSweep: 0, rElbow: 0.18, blade: 1.55, aim: 0.9, twist: 0.7, lean: 0.4, hipsY: 0.77, hipsZ: 0.28 }],
   [0.45, {}],
+];
+const THRUST_TWO: Clip = [
+  [-0.36, {}],
+  [-0.13, { rRaise: -0.1, rOut: 0.3, rSweep: 0.35, rElbow: 1.35, blade: 1.35, aim: 0.95, twist: -0.55, lean: 0.05, hipsZ: -0.12 }],
+  [0, { rRaise: 1.05, rOut: 0, rSweep: 0.2, rElbow: 0.4, blade: 1.5, aim: 0.95, twist: 0.25, lean: 0.4, hipsY: 0.77, hipsZ: 0.3 }],
+  [0.12, { rRaise: 1.05, rOut: 0, rSweep: 0.2, rElbow: 0.42, blade: 1.5, aim: 0.95, twist: 0.25, lean: 0.4, hipsY: 0.77, hipsZ: 0.3 }],
+  [0.45, {}],
+];
+/** A shaft in both hands: the back hand drives it forwards through the front one. */
+const THRUST_POLE: Clip = [
+  [-0.36, {}],
+  [-0.13, { rRaise: -0.65, rOut: 0.3, rElbow: 1.35, blade: 1.45, aim: 0.95, twist: -0.8, lean: 0.05, hipsZ: -0.12 }],
+  [0, { rRaise: 0.35, rOut: 0.15, rElbow: 1.15, blade: 1.48, aim: 0.95, twist: -0.25, lean: 0.36, hipsY: 0.77, hipsZ: 0.34 }],
+  [0.12, { rRaise: 0.35, rOut: 0.15, rElbow: 1.15, blade: 1.48, aim: 0.95, twist: -0.25, lean: 0.36, hipsY: 0.77, hipsZ: 0.34 }],
+  [0.45, {}],
+];
+/** Chopping with a polearm: the head goes up over the shoulder, then the front hand drives it down and out. */
+const HEAVY_POLE: Clip = [
+  [-0.5, {}],
+  [-0.18, { rRaise: 0.15, rOut: 0.5, rElbow: 1.7, blade: 0.0, bladeRoll: 0, aim: 0, twist: -0.65, lean: -0.12, hipsY: 0.9, hipsZ: -0.1 }],
+  [0, { rRaise: 0.35, rOut: 0.12, rElbow: 1.2, blade: 1.42, aim: 0.8, twist: -0.1, lean: 0.42, hipsY: 0.76, hipsZ: 0.28 }],
+  [0.15, { rRaise: 0.2, rOut: 0.15, rElbow: 1.15, blade: 1.8, aim: 0.6, twist: 0.05, lean: 0.5, hipsY: 0.72, hipsZ: 0.28 }],
+  [0.62, {}],
 ];
 const OVERARM: Clip = [
   [-0.36, {}],
-  [-0.13, { rRaise: 2.35, rOut: 0.5, rElbow: 2.3, blade: 1.9, twist: -0.7, lean: -0.05, hipsZ: -0.1 }],
-  [0, { rRaise: 1.75, rOut: 0.1, rElbow: 0.45, blade: 1.95, twist: 0.6, lean: 0.36, hipsY: 0.79, hipsZ: 0.26 }],
-  [0.12, { rRaise: 1.7, rOut: 0.1, rElbow: 0.5, blade: 1.95, twist: 0.6, lean: 0.36, hipsZ: 0.26 }],
+  [-0.13, { rRaise: 1.6, rOut: 1.0, rElbow: 1.95, blade: 1.75, aim: 0.85, twist: -0.75, lean: -0.05, hipsZ: -0.1 }],
+  [0, { rRaise: 1.75, rOut: 0.3, rElbow: 1.05, blade: 1.9, aim: 0.95, twist: 0.6, lean: 0.36, hipsY: 0.79, hipsZ: 0.26 }],
+  [0.12, { rRaise: 1.7, rOut: 0.3, rElbow: 1.05, blade: 1.9, aim: 0.95, twist: 0.6, lean: 0.36, hipsZ: 0.26 }],
   [0.45, {}],
 ];
 const BASH: Clip = [
@@ -84,10 +144,10 @@ const BASH: Clip = [
 ];
 const SHOOT: Clip = [
   [-0.75, {}],
-  [-0.45, { hipsY: 0.9, lean: 0, twist: -0.45, lRaise: 1.5, lOut: 0, lElbow: 0.05, rRaise: 1.45, rOut: 0.1, rElbow: 1.1 }],
-  [-0.08, { hipsY: 0.9, lean: -0.06, twist: -0.75, lRaise: 1.52, lOut: 0, lElbow: 0.03, rRaise: 1.5, rOut: 0.25, rElbow: 2.55 }],
-  [0, { hipsY: 0.9, lean: -0.04, twist: -0.7, lRaise: 1.5, lOut: 0, lElbow: 0.03, rRaise: 1.6, rOut: 0.5, rElbow: 2.2 }],
-  [0.3, { hipsY: 0.9, twist: -0.6, lRaise: 1.4, lElbow: 0.1, rRaise: 1.3, rOut: 0.5, rElbow: 1.6 }],
+  [-0.45, { hipsY: 0.9, lean: 0, twist: -0.6, lRaise: 1.5, lOut: 0, lElbow: 0.05, rRaise: 1.45, rOut: 0.1, rElbow: 1.1 }],
+  [-0.08, { hipsY: 0.9, lean: -0.04, twist: -0.8, lRaise: 1.52, lOut: 0, lElbow: 0.03, rRaise: 1.5, rOut: 0.25, rElbow: 2.55 }],
+  [0, { hipsY: 0.9, lean: -0.03, twist: -0.78, lRaise: 1.5, lOut: 0, lElbow: 0.03, rRaise: 1.6, rOut: 0.5, rElbow: 2.2 }],
+  [0.3, { hipsY: 0.9, twist: -0.65, lRaise: 1.4, lElbow: 0.1, rRaise: 1.3, rOut: 0.5, rElbow: 1.6 }],
   [0.7, {}],
 ];
 /** The kick of a gun into the shoulder. He is already aiming, so this only adds the jolt. */
@@ -95,28 +155,32 @@ const FIRE: Clip = [[-0.05, {}], [0, {}], [0.06, { lean: -0.1, hipsZ: -0.05, hea
 /** Up from the hip with the butt of a musket: the muzzle swings back over his shoulder. */
 const BUTT: Clip = [
   [-0.42, {}],
-  [-0.16, { rRaise: -0.3, rOut: 0.45, rElbow: 1.5, blade: 0.35, twist: -0.85, lean: 0.12, hipsY: 0.8, hipsZ: -0.1 }],
-  [0, { rRaise: 1.15, rOut: 0.05, rElbow: 0.75, blade: -1.15, twist: 0.65, lean: 0.3, hipsY: 0.8, hipsZ: 0.24 }],
-  [0.13, { rRaise: 1.5, rOut: -0.1, rElbow: 0.8, blade: -1.35, twist: 0.85, lean: 0.32, hipsZ: 0.24 }],
+  [-0.16, { rRaise: -0.3, rOut: 0.45, rElbow: 1.4, blade: 0.45, bladeRoll: -0.2, twist: -0.85, lean: 0.12, hipsY: 0.8, hipsZ: -0.1 }],
+  [0, { rRaise: 1.05, rOut: 0.1, rElbow: 0.9, blade: -0.45, bladeRoll: -0.3, twist: 0.55, lean: 0.3, hipsY: 0.8, hipsZ: 0.24 }],
+  [0.13, { rRaise: 1.3, rOut: 0, rElbow: 0.95, blade: -0.65, bladeRoll: -0.3, twist: 0.7, lean: 0.32, hipsZ: 0.24 }],
   [0.5, {}],
 ];
 /** How the body stands behind a levelled gun: side-on for a long one, arm out for a pistol. */
 export const AIMING: Record<"longgun" | "pistol", Partial<Pose>> = {
-  longgun: { hipsY: 0.9, lean: 0.07, twist: -0.62, headPitch: 0.1, rRaise: 1.0, rOut: 0.75, rElbow: 1.9, lRaise: 1.35, lOut: 0.1, lElbow: 0.6 },
+  longgun: { hipsY: 0.9, lean: 0.07, twist: -0.6, headPitch: 0.1, rRaise: 1.0, rOut: 0.75, rElbow: 1.9, lRaise: 1.35, lOut: 0.1, lElbow: 0.6 },
   pistol: { hipsY: 0.91, lean: 0.02, twist: 0.6, headPitch: 0.03, rRaise: 1.5, rOut: 0.12, rElbow: 0.14, blade: 1.57, lRaise: -0.2, lOut: 0.45, lElbow: 1.5 },
 };
 /** And while his hands are busy loading: feet planted, head down over the lock. */
 export const LOADING: Partial<Pose> = { hipsY: 0.91, lean: 0.12, twist: -0.12, headPitch: 0.32, bladeRoll: 0 };
 const THROW: Clip = [
   [-0.45, {}],
-  [-0.16, { rRaise: 2.9, rOut: 0.3, rElbow: 1.5, blade: 1.25, twist: -0.9, lean: -0.25, hipsZ: -0.16, lRaise: 1.3, lElbow: 0.3 }],
-  [0, { rRaise: 1.45, rOut: 0, rElbow: 0.1, blade: 1.75, twist: 0.8, lean: 0.42, hipsZ: 0.26, hipsY: 0.8 }],
-  [0.16, { rRaise: 0.6, rOut: -0.3, rElbow: 0.3, twist: 1.0, lean: 0.5, hipsZ: 0.28 }],
+  [-0.16, { rRaise: 1.6, rOut: 0.65, rSweep: 0, rElbow: 1.75, blade: 1.4, aim: 1, twist: -0.9, lean: -0.25, hipsZ: -0.16, lRaise: 1.3, lElbow: 0.3 }],
+  [0, { rRaise: 2.2, rOut: 0.2, rSweep: 0, rElbow: 0.95, blade: 1.55, aim: 1, twist: 0.8, lean: 0.42, hipsZ: 0.26, hipsY: 0.8 }],
+  [0.16, { rRaise: 0.7, rOut: -0.3, rElbow: 0.3, blade: 4, aim: 0, twist: 1.0, lean: 0.5, hipsZ: 0.28 }], // (the javelin has gone)
   [0.6, {}],
 ];
 
 export type AttackClip = "slash" | "backhand" | "heavy" | "thrust" | "overarm" | "bash" | "shoot" | "throw" | "fire" | "butt";
-export const ATTACKS: Record<AttackClip, Clip> = { slash: SLASH, backhand: BACKHAND, heavy: HEAVY, thrust: THRUST, overarm: OVERARM, bash: BASH, shoot: SHOOT, throw: THROW, fire: FIRE, butt: BUTT };
+const ATTACKS: Record<AttackClip, Clip> = { slash: SLASH, backhand: BACKHAND, heavy: HEAVY, thrust: THRUST, overarm: OVERARM, bash: BASH, shoot: SHOOT, throw: THROW, fire: FIRE, butt: BUTT };
+
+/** The same moves for weapons held in both hands, where the shoulders have to stay squarer to reach. */
+const TWO: Partial<Record<AttackClip, Clip>> = { slash: SLASH_TWO, thrust: THRUST_TWO, backhand: BACKHAND_TWO };
+const POLE: Partial<Record<AttackClip, Clip>> = { thrust: THRUST_POLE, heavy: HEAVY_POLE };
 
 /** Which move a weapon uses. `pick` is a steady number from the fight seed so the same fight replays the same way. */
 export function attackFor(kind: WeaponKind, shield: boolean, pick: number): AttackClip {
@@ -145,13 +209,17 @@ function stoppedVersion(clip: Clip): Clip {
   const upToImpact = clip.filter(([t]) => t <= 0);
   const hit = upToImpact[upToImpact.length - 1][1];
   if (hit.rRaise === undefined) return clip; // a shield bash has no blade to bounce
-  const thrusting = Math.abs((hit.blade ?? 0) - 1.57) < 0.45 && (hit.rElbow ?? 1) < 0.5;
-  const bounce: Part = thrusting
-    ? { ...hit, rOut: 0.55, rElbow: 0.9, blade: 1.15, bladeRoll: -0.5, twist: (hit.twist ?? 0) * 0.3, lean: 0.14, hipsZ: 0.04 } // the point is knocked wide
-    : { ...hit, rRaise: hit.rRaise + 0.4, rOut: (hit.rOut ?? 0) + 0.4, rElbow: 1.05, blade: (hit.blade ?? 1.6) - 0.85, twist: (hit.twist ?? 0) * 0.3, lean: 0.1, hipsZ: 0.03 }; // the edge skips up off the guard
+  const rocked: Part = { ...hit, twist: (hit.twist ?? 0) * 0.3, lean: 0.12, hipsZ: 0.04 }, elbow = hit.rElbow ?? 0.3;
+  const bounce: Part = clip === OVERARM
+    ? { ...rocked, rRaise: 1.6, rOut: 0.75, rElbow: 1.5, blade: 1.6 } // the point is knocked up and wide
+    : clip === THRUST_POLE
+      ? { ...rocked, rRaise: 0.1, rOut: 0.35, rElbow: 1.1, blade: 1.1, bladeRoll: -0.3, aim: 0.5 }
+      : (hit.aim ?? 0) > 0.85
+        ? { ...rocked, rRaise: hit.rRaise - 0.5, rOut: 0.5, rElbow: 0.9, blade: 0.9, bladeRoll: -0.4, aim: 0.3 }
+        : { ...rocked, rRaise: hit.rRaise + 0.12, rOut: (hit.rOut ?? 0) + 0.4, rElbow: elbow + 0.6, blade: (hit.blade ?? 1.6) - 0.95, aim: 0 }; // the edge skips up off the guard
   return [...upToImpact, [0.11, bounce], [0.26, { ...bounce, lean: 0.02, hipsZ: -0.06, hipsY: 0.86 }], [0.62, {}]];
 }
-export const STOPPED = Object.fromEntries(Object.entries(ATTACKS).map(([name, clip]) => [name, stoppedVersion(clip)])) as Record<AttackClip, Clip>;
+const STOPPED = new Map([...Object.values(ATTACKS), ...Object.values(TWO), ...Object.values(POLE)].map((clip) => [clip, stoppedVersion(clip)]));
 
 /**
  * And the same strikes when they land on the man: the weapon bites, sticks for an instant and is
@@ -161,31 +229,38 @@ function landedVersion(clip: Clip): Clip {
   const upToImpact = clip.filter(([t]) => t <= 0);
   const hit = upToImpact[upToImpact.length - 1][1];
   if (hit.rRaise === undefined) return clip;
-  return [...upToImpact, [0.1, { ...hit }], [0.24, { ...hit, rElbow: (hit.rElbow ?? 0.2) + 0.55, hipsZ: (hit.hipsZ ?? 0) - 0.08, lean: (hit.lean ?? 0.3) - 0.12 }], [0.62, {}]];
+  return [...upToImpact, [0.1, { ...hit }], [0.24, { ...hit, rRaise: hit.rRaise - 0.4, rElbow: (hit.rElbow ?? 0.2) + 0.6, hipsZ: (hit.hipsZ ?? 0) - 0.08, lean: (hit.lean ?? 0.3) - 0.12 }], [0.62, {}]];
 }
-export const LANDED = Object.fromEntries(Object.entries(ATTACKS).map(([name, clip]) => [name, landedVersion(clip)])) as Record<AttackClip, Clip>;
+const LANDED = new Map([...STOPPED.keys()].map((clip) => [clip, landedVersion(clip)]));
+
+/** The moves of a blow: missed (swings right through), stopped by a shield or a blade, or landed on the man. */
+export function attackMoves(name: AttackClip, hold: Hold, outcome: "missed" | "stopped" | "landed"): Clip {
+  // (A short stabbing spear is never turned over in the hand: from above it chops.)
+  const clip = (hold === "two" ? TWO[name] : hold === "pole" ? POLE[name] : hold === "one" && name === "overarm" ? SLASH : null) ?? ATTACKS[name];
+  return outcome === "missed" ? clip : (outcome === "stopped" ? STOPPED : LANDED).get(clip)!;
+}
 
 export type Reaction = "wound" | "gut" | "parry" | "parrySide" | "block" | "blockHigh" | "dodge" | "duck" | "sidestep" | "flinch";
 /** True when the defender stops the blow with shield or steel (as opposed to getting out of its way). */
 export const isStopped = (r: Reaction) => r === "block" || r === "blockHigh" || r === "parry" || r === "parrySide";
 
-export const REACTIONS: Record<Reaction, Clip> = {
+const REACTIONS: Record<Reaction, Clip> = {
   wound: [[-0.02, {}], [0.08, { lean: -0.42, twist: 0.5, headPitch: -0.4, hipsY: 0.87, hipsZ: -0.14, rOut: 0.7, lOut: 0.7, rElbow: 0.8, lElbow: 0.8 }], [0.3, { lean: 0.2, twist: 0.25, headPitch: 0.25, hipsY: 0.8 }], [0.7, {}]],
   gut: [[-0.02, {}], [0.08, { lean: 0.6, headPitch: 0.35, hipsY: 0.78, hipsZ: -0.24, rElbow: 1.3, lElbow: 1.6, lRaise: 0.5, lOut: -0.2 }], [0.35, { lean: 0.4, hipsY: 0.76, hipsZ: -0.12 }], [0.75, {}]],
   // Blade against blade. High: the sword goes up flat over the head, catches the cut and throws it off to the side.
   parry: [
     [-0.3, {}],
-    [-0.16, { rRaise: 1.2, rOut: 0.3, rElbow: 1.7, blade: 0.5, hipsY: 0.8, lean: 0.08 }],
-    [0, { rRaise: 2.0, rOut: 0.1, rElbow: 1.35, blade: 0.2, bladeRoll: 1.15, twist: 0.3, lean: -0.08, hipsY: 0.8, headPitch: -0.12 }],
-    [0.16, { rRaise: 1.75, rOut: 0.75, rElbow: 1.1, blade: 0.75, bladeRoll: 0.8, twist: 0.6, lean: 0.06, hipsY: 0.82 }],
+    [-0.16, { rRaise: 0.75, rOut: 0.4, rSweep: 0.1, rElbow: 1.35, blade: 0.35, bladeRoll: -0.3, aim: 0, hipsY: 0.8, lean: 0.08 }],
+    [0, { rRaise: 1.65, rOut: 0.55, rSweep: 0, rElbow: 1.15, blade: 0.25, bladeRoll: -1.1, aim: 0, twist: 0.1, lean: -0.08, hipsY: 0.8, headPitch: -0.12 }],
+    [0.16, { rRaise: 1.2, rOut: 0.75, rSweep: 0, rElbow: 1.15, blade: 0.3, bladeRoll: -0.2, aim: 0, twist: 0.35, lean: 0.06, hipsY: 0.82 }],
     [0.5, {}],
   ],
   // Low: the blade drops across the body and beats the thrust out to one side.
   parrySide: [
     [-0.3, {}],
-    [-0.14, { rRaise: 0.9, rOut: 0.6, rElbow: 1.5, blade: 0.9, twist: -0.45, hipsY: 0.82 }],
-    [0, { rRaise: 0.95, rOut: -0.35, rElbow: 1.0, blade: 1.0, bladeRoll: -0.7, twist: 0.5, lean: 0.1, hipsY: 0.8, hipsX: 0.05 }],
-    [0.16, { rRaise: 0.85, rOut: -0.7, rElbow: 0.8, blade: 1.3, bladeRoll: -0.9, twist: 0.75, lean: 0.12, hipsY: 0.8, hipsX: 0.06 }],
+    [-0.14, { rRaise: 0.4, rOut: 0.5, rSweep: 0, rElbow: 1.35, blade: 0.6, aim: 0.3, twist: -0.45, hipsY: 0.82 }],
+    [0, { rRaise: 0.75, rOut: -0.1, rSweep: 0.35, rElbow: 1.0, blade: 0.75, bladeRoll: -0.4, aim: 0, twist: 0.45, lean: 0.1, hipsY: 0.8, hipsX: 0.05 }],
+    [0.16, { rRaise: 0.7, rOut: -0.2, rSweep: 0.6, rElbow: 1.0, blade: 0.85, bladeRoll: -0.55, aim: 0, twist: 0.65, lean: 0.12, hipsY: 0.8, hipsX: 0.06 }],
     [0.5, {}],
   ],
   // Shield work. Mid: tuck in behind it, punch it out to meet the blow, then sweep the weapon away to the left.
@@ -211,18 +286,69 @@ export const REACTIONS: Record<Reaction, Clip> = {
   sidestep: [[-0.22, {}], [0, { bend: 0.32, hipsX: 0.08, hipsY: 0.8, twist: -0.3 }], [0.15, { bend: 0.2 }], [0.5, {}]],
 };
 
+/** Struck with both hands on the weapon: he holds on to it. */
+const WOUND_HELD: Clip = [[-0.02, {}], [0.08, { lean: -0.4, twist: 0.25, headPitch: -0.4, hipsY: 0.87, hipsZ: -0.14, rOut: 0.4 }], [0.3, { lean: 0.2, twist: 0.1, headPitch: 0.25, hipsY: 0.8 }], [0.7, {}]];
+/** With a sword in both hands: high, the hands go up before the face and the blade slants across to his left. */
+const TWO_REACTIONS: Partial<Record<Reaction, Clip>> = {
+  wound: WOUND_HELD,
+  parry: [
+    [-0.3, {}],
+    [-0.16, { rRaise: 0.7, rOut: 0.2, rSweep: 0.3, rElbow: 1.35, blade: 0.35, bladeRoll: -0.2, aim: 0, hipsY: 0.8, lean: 0.08 }],
+    [0, { rRaise: 1.45, rOut: 0.2, rSweep: 0.1, rElbow: 1.2, lRaise: 1.4, lOut: 0.1, lElbow: 1.4, blade: 0.2, bladeRoll: -0.75, aim: 0, twist: -0.25, lean: -0.08, hipsY: 0.8, headPitch: -0.12 }],
+    [0.16, { rRaise: 1.1, rOut: 0.4, rSweep: 0.1, rElbow: 1.25, blade: 0.3, bladeRoll: -0.1, aim: 0, twist: -0.15, lean: 0.06, hipsY: 0.82 }],
+    [0.5, {}],
+  ],
+};
+/** With a spear over the shoulder: the shaft beats the blow up, or down and across. */
+const OVER_REACTIONS: Partial<Record<Reaction, Clip>> = {
+  parry: [
+    [-0.3, {}],
+    [0, { rRaise: 1.7, rOut: 0.7, rElbow: 1.5, blade: 1.2, bladeRoll: -0.4, aim: 0.3, twist: 0.05, lean: -0.06, hipsY: 0.8 }],
+    [0.16, { rRaise: 1.65, rOut: 0.9, rElbow: 1.55, blade: 1.05, bladeRoll: -0.1, aim: 0, twist: 0.1, hipsY: 0.82 }],
+    [0.5, {}],
+  ],
+  parrySide: [
+    [-0.3, {}],
+    [0, { rRaise: 1.45, rOut: 0.55, rElbow: 1.5, blade: 1.95, bladeRoll: -0.2, aim: 0.3, twist: 0.15, lean: 0.16, hipsY: 0.8 }],
+    [0.16, { rRaise: 1.35, rOut: 0.4, rElbow: 1.5, blade: 2.0, bladeRoll: -0.35, aim: 0, twist: 0.3, lean: 0.16, hipsY: 0.8 }],
+    [0.5, {}],
+  ],
+};
+/** With a shaft in both hands: high, it goes up crosswise over the head; low, it sweeps the blow aside. */
+const POLE_REACTIONS: Partial<Record<Reaction, Clip>> = {
+  wound: WOUND_HELD,
+  parry: [
+    [-0.3, {}],
+    [-0.16, { rRaise: 0.35, rOut: 0.45, rElbow: 1.4, blade: 0.9, bladeRoll: -0.5, aim: 0, twist: -0.2, hipsY: 0.8 }],
+    [0, { rRaise: 1.75, rOut: 0.55, rElbow: 0.9, lRaise: 1.8, lOut: 0.4, lElbow: 0.9, blade: 0.35, bladeRoll: -1.35, aim: 0, twist: 0, lean: -0.06, hipsY: 0.8, headPitch: -0.12 }],
+    [0.16, { rRaise: 1.45, rOut: 0.6, rElbow: 1.1, lRaise: 1.5, lOut: 0.4, lElbow: 1.0, blade: 0.4, bladeRoll: -1.1, aim: 0, twist: 0.2, lean: 0.06, hipsY: 0.82 }],
+    [0.5, {}],
+  ],
+  parrySide: [
+    [-0.3, {}],
+    [-0.14, { rRaise: -0.2, rOut: 0.4, rElbow: 1.45, blade: 1.1, aim: 0.5, twist: -0.7, hipsY: 0.82 }],
+    [0, { rRaise: 0.2, rOut: 0.2, rElbow: 1.35, blade: 0.85, bladeRoll: -0.35, aim: 0, twist: -0.05, lean: 0.1, hipsY: 0.8, hipsX: 0.05 }],
+    [0.16, { rRaise: 0.25, rOut: 0.15, rElbow: 1.35, blade: 0.85, bladeRoll: -0.6, aim: 0, twist: 0.15, lean: 0.12, hipsY: 0.8, hipsX: 0.06 }],
+    [0.5, {}],
+  ],
+};
+export const reactionMoves = (name: Reaction, hold: Hold): Clip => ({ one: null, over: OVER_REACTIONS, two: TWO_REACTIONS, pole: POLE_REACTIONS })[hold]?.[name] ?? REACTIONS[name];
+
 /**
  * Feints: a step in and half a blow, pulled before it commits. Times are from the moment he checks it.
- * "cut" lifts the weapon as if to chop; "jab" pokes the point halfway out.
+ * "cut" lifts the weapon as if to chop; "jab" pokes the point halfway out; "over" does so from above the shoulder.
  */
-export const FEINTS: Record<"cut" | "jab", Clip> = {
-  cut: [[-0.4, {}], [-0.08, { rRaise: 2.3, rOut: 0.4, rElbow: 1.7, blade: -0.4, twist: -0.65, lean: 0.02, hipsY: 0.86 }], [0.06, { rRaise: 1.9, rOut: 0.2, rElbow: 1.2, blade: 0.5, twist: 0.1, lean: 0.24, hipsY: 0.8, hipsZ: 0.12 }], [0.5, {}]],
-  jab: [[-0.36, {}], [-0.12, { rRaise: 0.1, rOut: 0.2, rElbow: 1.7, blade: 1.5, twist: -0.6, hipsZ: -0.08 }], [0.04, { rRaise: 1.2, rOut: 0, rElbow: 0.75, blade: 1.55, twist: 0.35, lean: 0.3, hipsY: 0.78, hipsZ: 0.18 }], [0.45, {}]],
+export const FEINTS: Record<"cut" | "jab" | "pole" | "over", Clip> = {
+  cut: [[-0.4, {}], [-0.08, { rRaise: 1.6, rOut: 0.6, rSweep: 0, rElbow: 1.2, blade: -0.35, aim: 0, twist: -0.6, lean: 0.02, hipsY: 0.86 }], [0.06, { rRaise: 1.25, rOut: 0.25, rSweep: 0, rElbow: 0.95, blade: 0.5, aim: 0.3, twist: 0.1, lean: 0.24, hipsY: 0.8, hipsZ: 0.12 }], [0.5, {}]],
+  jab: [[-0.36, {}], [-0.12, { rRaise: -0.2, rOut: 0.25, rSweep: 0, rElbow: 1.4, blade: 1.45, aim: 0.9, twist: -0.6, hipsZ: -0.08 }], [0.04, { rRaise: 0.85, rOut: 0.05, rSweep: 0, rElbow: 0.6, blade: 1.5, aim: 0.9, twist: 0.35, lean: 0.3, hipsY: 0.78, hipsZ: 0.18 }], [0.45, {}]],
+  pole: [[-0.36, {}], [-0.12, { rRaise: -0.55, rElbow: 1.4, blade: 1.45, twist: -0.7, hipsZ: -0.08 }], [0.04, { rRaise: 0.15, rOut: 0.15, rElbow: 1.05, blade: 1.48, twist: -0.25, lean: 0.3, hipsY: 0.78, hipsZ: 0.2 }], [0.45, {}]],
+  over: [[-0.36, {}], [-0.12, { rRaise: 1.55, rOut: 1.0, rElbow: 1.9, blade: 1.75, twist: -0.65, hipsZ: -0.08 }], [0.04, { rRaise: 1.65, rOut: 0.5, rElbow: 1.35, blade: 1.85, twist: 0.25, lean: 0.3, hipsY: 0.78, hipsZ: 0.18 }], [0.45, {}]],
 };
 /** How the other man answers a feint: the shield (or the blade) jerks up and he rocks back half a step. */
-export const FLINCH: Record<"shield" | "blade", Clip> = {
+export const FLINCH: Record<"shield" | "blade" | "pole", Clip> = {
   shield: [[-0.14, {}], [0.1, { lRaise: 1.25, lOut: -0.15, lElbow: 1.05, twist: -0.6, lean: 0.06, hipsY: 0.79, hipsZ: -0.1, headPitch: 0.12 }], [0.3, { lRaise: 1.15, lElbow: 1.15, twist: -0.5, hipsZ: -0.06 }], [0.65, {}]],
-  blade: [[-0.14, {}], [0.1, { rRaise: 1.35, rOut: 0.1, rElbow: 1.45, blade: 0.45, bladeRoll: 0.5, lean: -0.14, hipsY: 0.84, hipsZ: -0.12 }], [0.3, { rRaise: 1.2, rElbow: 1.45, blade: 0.55, lean: -0.08, hipsZ: -0.06 }], [0.65, {}]],
+  blade: [[-0.14, {}], [0.1, { rRaise: 0.75, rOut: 0.35, rElbow: 1.3, blade: 0.35, bladeRoll: -0.3, lean: -0.14, hipsY: 0.84, hipsZ: -0.12 }], [0.3, { rRaise: 0.6, rElbow: 1.35, blade: 0.45, lean: -0.08, hipsZ: -0.06 }], [0.65, {}]],
+  pole: [[-0.14, {}], [0.1, { rRaise: 0, rElbow: 1.45, blade: 1.05, bladeRoll: -0.25, lean: -0.12, hipsY: 0.84, hipsZ: -0.12 }], [0.3, { rRaise: -0.15, rElbow: 1.45, blade: 1.2, lean: -0.06, hipsZ: -0.06 }], [0.65, {}]],
 };
 
 /** After the killing blow: stagger, sink to the knees, then go down. Times are from the blow. */
@@ -230,23 +356,23 @@ export const DEATH: Clip = [
   [0, {}],
   [0.1, { lean: -0.4, headPitch: -0.45, twist: 0.4, hipsY: 0.86, hipsZ: -0.15, rOut: 0.8, lOut: 0.8, rElbow: 0.6, lElbow: 0.6 }],
   [0.55, { lean: 0.25, headPitch: 0.3, hipsY: 0.74, rRaise: 0.2, rElbow: 0.4, lRaise: 0.4, lElbow: 1.2, lOut: -0.2 }],
-  [1.15, { lean: 0.3, headPitch: 0.55, hipsY: 0.46, hipsZ: -0.05, rRaise: 0.05, rOut: 0.2, rElbow: 0.2, lRaise: 0.1, lOut: 0.2, lElbow: 0.3, blade: 2.9, twist: 0.1 }],
-  [1.5, { lean: 0.35, headPitch: 0.6, hipsY: 0.44, rRaise: 0.05, rOut: 0.2, rElbow: 0.15, lRaise: 0.05, lOut: 0.2, lElbow: 0.2, blade: 3.0 }],
-  [2.3, { lean: 0.05, headPitch: 0.2, hipsY: 0.2, rRaise: 0.3, rOut: 0.6, rElbow: 0.3, lRaise: 0.2, lOut: 0.7, lElbow: 0.4, blade: 2.2 }],
+  [1.15, { lean: 0.3, headPitch: 0.55, hipsY: 0.46, hipsZ: -0.05, rRaise: 0.05, rOut: 0.2, rElbow: 0.2, lRaise: 0.1, lOut: 0.2, lElbow: 0.3, blade: 2.3, aim: 0, twist: 0.1 }],
+  [1.5, { lean: 0.35, headPitch: 0.6, hipsY: 0.44, rRaise: 0.05, rOut: 0.2, rElbow: 0.15, lRaise: 0.05, lOut: 0.2, lElbow: 0.2, blade: 2.35, aim: 0 }],
+  [2.3, { lean: 0.05, headPitch: 0.2, hipsY: 0.2, rRaise: 0.3, rOut: 0.6, rElbow: 0.3, lRaise: 0.2, lOut: 0.7, lElbow: 0.4, blade: 2.1, aim: 0 }],
 ];
 /** When the fall itself starts and ends (seconds after the blow). */
 export const FALL: [number, number] = [1.5, 2.3];
 
 /** How the winner carries the moment, by temperament. Times are from the killing blow. */
 export const VICTORY: Record<FightStyle, Clip> = {
-  wild: [[0.5, {}], [1.5, { hipsY: 0.9, lean: 0.1, twist: 0 }], [2.3, { hipsY: 0.93, lean: -0.22, twist: 0, headPitch: -0.5, rRaise: 2.85, rOut: 0.35, rElbow: 0.25, blade: 0, lRaise: 2.6, lOut: 0.6, lElbow: 0.35 }]],
-  disciplined: [[0.5, {}], [1.5, { hipsY: 0.92, lean: 0.03, twist: 0, rRaise: 1.25, rOut: 0, rElbow: 1.9, blade: 0, lRaise: 0.15, lOut: 0.1, lElbow: 0.3 }], [2.6, { hipsY: 0.93, lean: 0.08, twist: 0, headPitch: 0.3, rRaise: 0.15, rOut: 0.15, rElbow: 0.2, blade: 2.85, lRaise: 0.1, lOut: 0.12, lElbow: 0.3 }]],
-  agile: [[0.5, {}], [1.4, { hipsY: 0.88, lean: 0.1, twist: 0.2 }], [2.2, { hipsY: 0.93, lean: -0.08, twist: 0.25, headPitch: -0.25, rRaise: 2.8, rOut: 0.2, rElbow: 0.12, blade: 0, lRaise: 0.3, lOut: 0.5, lElbow: 1.5 }]],
+  wild: [[0.5, {}], [1.5, { hipsY: 0.9, lean: 0.1, twist: 0 }], [2.3, { hipsY: 0.93, lean: -0.22, twist: 0, headPitch: -0.5, rRaise: 2.4, rOut: 0.35, rSweep: 0, rElbow: 0.2, blade: -0.25, aim: 0, lRaise: 2.6, lOut: 0.6, lElbow: 0.35 }]],
+  disciplined: [[0.5, {}], [1.5, { hipsY: 0.92, lean: 0.03, twist: 0, rRaise: 0.65, rOut: 0.5, rSweep: 0.6, rElbow: 1.6, blade: 0, aim: 0, lRaise: 0.15, lOut: 0.1, lElbow: 0.3 }], [2.6, { hipsY: 0.93, lean: 0.08, twist: 0, headPitch: 0.3, rRaise: 0.08, rOut: 0.18, rSweep: 0, rElbow: 0.3, blade: 2.15, aim: 0, lRaise: 0.1, lOut: 0.12, lElbow: 0.3 }]],
+  agile: [[0.5, {}], [1.4, { hipsY: 0.88, lean: 0.1, twist: 0.2 }], [2.2, { hipsY: 0.93, lean: -0.08, twist: 0.25, headPitch: -0.25, rRaise: 2.4, rOut: 0.25, rSweep: 0, rElbow: 0.15, blade: -0.2, aim: 0, lRaise: 0.3, lOut: 0.5, lElbow: 1.5 }]],
 };
 
 /** A little ritual before the fight, by temperament. Times run 0 to 1.8 seconds. */
 export const FLOURISH: Record<FightStyle, Clip> = {
-  disciplined: [[0, {}], [0.6, { rRaise: 1.25, rOut: 0, rElbow: 1.95, blade: 0, headPitch: 0.05 }], [1.2, { rRaise: 1.25, rOut: 0, rElbow: 1.95, blade: 0, headPitch: 0.12 }], [1.8, {}]],
+  disciplined: [[0, {}], [0.6, { rRaise: 0.65, rOut: 0.5, rSweep: 0.6, rElbow: 1.6, blade: 0, headPitch: 0.05 }], [1.2, { rRaise: 0.65, rOut: 0.5, rSweep: 0.6, rElbow: 1.6, blade: 0, headPitch: 0.12 }], [1.8, {}]],
   wild: [[0, {}], [0.6, { lean: -0.2, headPitch: -0.45, rRaise: 0.6, rOut: 1.1, rElbow: 0.5, lRaise: 0.6, lOut: 1.1, lElbow: 0.5, blade: 0.6 }], [1.2, { lean: -0.25, headPitch: -0.5, rRaise: 0.7, rOut: 1.2, rElbow: 0.4, lRaise: 0.7, lOut: 1.2, lElbow: 0.4, blade: 0.5 }], [1.8, {}]],
   agile: [[0, {}], [0.5, { hipsY: 0.8, lean: 0.15, rRaise: 1.0, rOut: 0.7, rElbow: 0.4, blade: 1.3 }], [1.1, { hipsY: 0.86, lean: 0.1, twist: 0.4, rRaise: 0.7, rOut: 0.2, rElbow: 1.2, blade: 0.4 }], [1.8, {}]],
 };

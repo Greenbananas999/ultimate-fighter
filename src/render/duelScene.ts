@@ -194,7 +194,7 @@ export class DuelScene {
     });
     // Solid objects: steer blows onto shields, blades and bodies, and keep weapons from passing through them.
     if (time > 0) this.contacts.apply(time);
-    for (const f of this.fighters) f.finish(dt);
+    for (const f of this.fighters) f.finish();
     this.fighters.forEach((f, i) => {
       if (f.swinging) {
         f.edge(this.v1, this.v2);
