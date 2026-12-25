@@ -12,9 +12,10 @@ import { Particles } from "./battleFx";
 import { seeded } from "./battleWorld";
 import { buildArena, type Arena } from "./duelArena";
 import { bulkOf, surface } from "./coverShapes";
-import { DuelCamera } from "./duelCamera";
+import { DuelCamera, LENS } from "./duelCamera";
 import { BLOW_DELAY, Choreo, type Beat } from "./duelChoreo";
 import { Contacts } from "./duelContact";
+import { FilmEdit } from "./duelEdit";
 import { Fighter } from "./duelFighter";
 import { Trail } from "./duelFx";
 import { buildBullet } from "./duelGuns";
@@ -31,13 +32,7 @@ export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
 /** Seconds of build-up before the fight starts: a hero shot of each fighter. */
 export const INTRO_SECONDS = 4.4;
 /** Seconds the camera lingers after the kill. */
-export const OUTRO_SECONDS = 4.5;
-/** Playback speed at the heart of a normal hit, a critical hit and the killing blow (1 = full speed). */
-const SLOW_HIT = 0.5;
-const SLOW_CRIT = 0.3;
-const SLOW_KILL = 0.16;
-/** A blocked or parried blow gets a short, gentle slow-down so the deflection can be seen. */
-const SLOW_BLOCK = 0.6;
+export const OUTRO_SECONDS = 5.4;
 /** Below this many pictures a second, the replay is drawn a little coarser so it keeps moving smoothly. */
 const SMOOTH_FPS = 32;
 
@@ -45,10 +40,13 @@ export class DuelScene {
   readonly renderer: THREE.WebGLRenderer;
   readonly cam: DuelCamera;
   readonly choreo: Choreo;
+  /** Which blows get slow motion (the knobs are in duelEdit), and what is worth a shot of its own. */
+  private edit: FilmEdit;
   /** Slow motion on the big blows. */
   slowMotion = true;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(38, 1, 0.1, 600);
+  private camera = new THREE.PerspectiveCamera(LENS, 1, 0.1, 600);
+  private lens = LENS;
   private arena: Arena;
   private fighters: [Fighter, Fighter];
   private contacts: Contacts;
@@ -89,6 +87,7 @@ export class DuelScene {
     this.fighters = [new Fighter(0, a, FIGHTER_COLORS[0], this.choreo, looks[0]), new Fighter(1, b, FIGHTER_COLORS[1], this.choreo, looks[1])];
     this.contacts = new Contacts(this.fighters, this.choreo);
     this.contacts.rehearse();
+    this.edit = new FilmEdit(this.choreo);
     this.trails = [new Trail("#ffffff"), new Trail("#ffffff")];
     for (const f of this.fighters) this.scene.add(f.figure.root);
     for (const t of this.trails) this.scene.add(t.mesh);
@@ -167,20 +166,9 @@ export class DuelScene {
     return this.fight.events.filter((e) => this.choreo.toStage(e.t) + BLOW_DELAY <= time);
   }
 
-  /** Playback speed multiplier at this moment: eases down around heavy blows, most of all the kill. */
+  /** Playback speed multiplier at this moment: eases down for the blows that matter, most of all the kill. */
   pace(time: number): number {
-    if (!this.slowMotion) return 1;
-    let pace = 1;
-    for (const b of this.choreo.beats) {
-      const stopped = !b.hit && !b.ranged && isStopped(b.reaction);
-      if (!b.hit && !stopped) continue;
-      const dt = time - b.impact;
-      const [before, after, slow] = stopped ? [0.07, 0.24, SLOW_BLOCK] : b.kill ? [0.3, 1.1, SLOW_KILL] : b.crit ? [0.14, 0.45, SLOW_CRIT] : [0.08, 0.22, SLOW_HIT];
-      if (dt < -before || dt > after) continue;
-      const u = dt < 0 ? 1 + dt / before : 1 - dt / after; // 0 at the edges, 1 on the blow
-      pace = Math.min(pace, 1 - (1 - slow) * Math.min(1, u * 2.2));
-    }
-    return pace;
+    return this.slowMotion ? this.edit.pace(time) : 1;
   }
 
   /** Which fighter the intro is presenting right now (for the name card), or null. */
@@ -244,7 +232,11 @@ export class DuelScene {
     // Who shoots next while they are still far apart? The camera sits behind him.
     const next = ch.beats.find((b) => b.release > time - 0.4);
     const shooter = next ? next.actor : 0;
-    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, guns: !!ch.guns, loading: [!!ch.guns?.loading(0, time), !!ch.guns?.loading(1, time)], killTime: ch.killTime, loser: ch.loser, punch, shooter, seed: this.fight.seed, cover: this.fight.cover ?? [] });
+    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, guns: !!ch.guns, loading: [!!ch.guns?.loading(0, time), !!ch.guns?.loading(1, time)], killTime: ch.killTime, loser: ch.loser, punch, shooter, runner: this.edit.runner(time, this.cam.following), calm: this.edit.calm(time), seed: this.fight.seed, cover: this.fight.cover ?? [] });
+    if (this.camera.fov !== this.lens) {
+      this.lens = this.camera.fov;
+      this.particles.setScale(this.container.clientHeight * this.renderer.getPixelRatio(), this.lens);
+    }
     this.focus.set((stances[0].x + stances[1].x) / 2, 0, (stances[0].z + stances[1].z) / 2);
     // Far apart, only one of them can be in close view: that is where the sharp shadows go.
     if (Math.hypot(stances[0].x - stances[1].x, stances[0].z - stances[1].z) > 10) {
