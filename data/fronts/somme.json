@@ -100,11 +100,11 @@
     {
       "name": "German second line",
       "side": 1,
-      "strength": 2.2,
+      "strength": 2.7,
       "course": [[50.15, 2.69], [50.115, 2.695], [50.08, 2.71], [50.06, 2.72], [50.04, 2.727], [50.033, 2.76], [50.027, 2.8], [50.015, 2.826], [49.992, 2.848], [49.955, 2.85]]
     },
     {"name": "German second line, below the river", "side": 1, "strength": 1.2, "course": [[49.94, 2.845], [49.922, 2.842], [49.897, 2.836], [49.875, 2.85]]},
-    {"name": "German third line", "side": 1, "strength": 1.4, "course": [[50.1, 2.76], [50.07, 2.78], [50.05, 2.822], [50.03, 2.86], [50.0, 2.885], [49.96, 2.895]]}
+    {"name": "German third line", "side": 1, "strength": 2.4, "course": [[50.1, 2.76], [50.07, 2.78], [50.05, 2.822], [50.03, 2.86], [50.0, 2.885], [49.96, 2.895]]}
   ],
   "weather": [
     {"day": 0, "sky": "clear", "move": 0.8, "air": [0.3, 0]},
@@ -113,7 +113,8 @@
     {"day": 9, "sky": "cloud", "move": 0.7, "air": [0.25, 0.05]}
   ],
   "grounds": {"open": "farmland", "wood": "farmland", "town": "farmland", "hill": "farmland"},
-  "deadly": 3.2,
+  "deadly": 1.0,
+  "regroup": 60,
   "goal": {
     "side": 0,
     "win": 11,

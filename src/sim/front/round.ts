@@ -9,7 +9,7 @@ import { bleed, capture, compare, fightAnHour, wantOf } from "./combat";
 import { aim, giveOrders, modeOf, nextStep, setGoal, wayOut } from "./orders";
 import { copyState, foesAt, friendsAt, isDay, look, onMap, place, STATUSES, taskOf, weatherAt, type Clash, type FrontEvent, type Picture, type State, type Unit } from "./state";
 import { feed } from "./supply";
-import { apart, around, direction, hours, nameSpot, other, type World } from "./world";
+import { apart, around, direction, hours, nameSpot, other, title, type World } from "./world";
 
 /** What happened in a Firefight somebody watched, put back into the battle at that hour. */
 export interface Watched { hour: number; hex: number; side: Side; /** Did the attacker win? null = neither. */ won: boolean | null; attacker: number; defender: number; /** Men each battalion lost. */ lost: [number, number] }
@@ -104,7 +104,7 @@ function anHour(w: World, s: State, rng: Rng, events: FrontEvent[], watched: Wat
     for (const u of who) Object.assign(u, { status: "attacking", dug: 0, waited: 0, quietAt: s.hour });
     for (const u of foes) Object.assign(u, { status: u.status === "broken" ? "broken" : "defending", quietAt: s.hour });
     fightAnHour(w, s, c, who, foes, busy, rng);
-    for (const u of [...who, ...foes]) (u.tired = Math.min(100, u.tired + F.TIRED_FIGHT * (day ? 1 : 0.5))), (u.supply = Math.max(0, u.supply - F.SHOOT * (day ? 1 : 0.4)));
+    for (const u of [...who, ...foes]) (u.tired = Math.min(100, u.tired + F.TIRED_FIGHT * (day ? 1 : (f.night ?? 0.5)))), (u.supply = Math.max(0, u.supply - F.SHOOT * (day ? 1 : 0.4)));
     settle(w, s, p, c, who, foes, log);
     p = look(w, s);
   }
@@ -185,7 +185,7 @@ function march(w: World, s: State, p: Picture, u: Unit, day: boolean, sky: numbe
   if (friendsAt(p, u.next, u.side).length >= w.front.stack) return void (u.gone = Math.min(u.gone + 0.5, u.needs)); // traffic jam
   const d = direction(w, u.hex, u.next), mode = modeOf(w, s, u), foe = other(u.side);
   if (d < 0) return void (u.next = -1);
-  u.needs = (hours(w, u.hex, d, mode) * (p.near[foe][u.next] ? F.NEAR_ENEMY : 1) * (s.owner[u.next] === u.side ? 1 : 1.2)) / sky / (day ? 1 : F.NIGHT_MARCH) * (day ? 1 + F.AIR_ROADS * air : 1);
+  u.needs = (hours(w, u.hex, d, mode) * (p.near[foe][u.next] ? F.NEAR_ENEMY : 1) * (s.owner[u.next] === u.side ? 1 : 1.2)) / sky / (day ? 1 : Math.max(F.NIGHT_MARCH, w.front.night ?? 0)) * (day ? 1 + F.AIR_ROADS * air : 1);
   if (mode !== "foot" && u.supply < 0.12) u.needs *= 4; // out of petrol: on foot, or towed
   u.needs *= 1 + Math.max(0, u.tired - 60) / 60;
   u.gone++;
@@ -210,9 +210,9 @@ function settle(w: World, s: State, p: Picture, c: Clash, who: Unit[], foes: Uni
   for (const u of [...foes, ...who]) finish(w, s, u, log);
   const left = foes.filter(onMap);
   if (left.length && c.push <= -1) {
-    for (const u of who) if (onMap(u)) Object.assign(u, { status: "spent", spentUntil: s.hour + F.SPENT_HOURS, next: -1, gone: 0 });
+    for (const u of who) if (onMap(u)) Object.assign(u, { status: "spent", spentUntil: s.hour + (w.front.regroup ?? F.SPENT_HOURS), next: -1, gone: 0 });
     c.push = -1;
-    if (who.length > 1 || w.placeAt[c.hex] >= 0) log(other(c.side), "stop", `${left[0].name} throws back the attack ${near(w, c.hex)}.`, c.hex);
+    if (who.length > 1 || w.placeAt[c.hex] >= 0) log(other(c.side), "stop", `${title(w, left[0])} throws back the attack ${near(w, c.hex)}.`, c.hex);
     return;
   }
   if (left.length && c.push < limit) return;
@@ -222,12 +222,12 @@ function settle(w: World, s: State, p: Picture, c: Clash, who: Unit[], foes: Uni
     u.nerve = Math.max(0, u.nerve - F.NERVE_BEATEN);
     if (out < 0) {
       const all = u.men < u.men0 * 0.45 || u.nerve < 25 || c.odds > 4;
-      log(c.side, "surrender", all ? `${u.name} is trapped ${near(w, c.hex)} and surrenders.` : `${u.name} is trapped ${near(w, c.hex)}. Hundreds give up.`, c.hex, true);
+      log(c.side, "surrender", all ? `${title(w, u)} is trapped ${near(w, c.hex)} and surrenders.` : `${title(w, u)} is trapped ${near(w, c.hex)}. Hundreds give up.`, c.hex, true);
       capture(s, u, all ? 1 : F.TRAPPED);
       if (all) u.status = "gone";
       continue;
     }
-    if (over) capture(s, u, F.OVERRUN_LOSS);
+    if (over) capture(s, u, Math.min(F.OVERRUN_MOST, (F.OVERRUN_LOSS * 60) / Math.max(5, u.nerve)));
     const there = p.at.get(u.hex)!;
     there.splice(there.indexOf(u), 1);
     Object.assign(u, { hex: out, next: -1, gone: 0, dug: 0, goal: -1, status: u.status === "broken" ? "broken" : "ready", tired: Math.min(100, u.tired + 5) });
@@ -236,24 +236,25 @@ function settle(w: World, s: State, p: Picture, c: Clash, who: Unit[], foes: Uni
   }
   if (left.some((u) => onMap(u) && u.hex === c.hex)) return void (c.push = limit * 0.5); // still hanging on inside
   c.push = Infinity;
+  const slow = w.front.regroup;
   // The strongest units go in.
   for (const u of who.filter(onMap).sort((a, b) => b.men * b.nerve - a.men * a.nerve).slice(0, w.front.stack)) {
     const there = p.at.get(u.hex)!;
     there.splice(there.indexOf(u), 1);
-    Object.assign(u, { hex: c.hex, next: -1, gone: 0, status: "ready", nerve: Math.min(u.nerve0, u.nerve + 2) });
+    Object.assign(u, { hex: c.hex, next: -1, gone: 0, dug: Math.min(0.6, w.belt[other(c.side)][c.hex] * 0.3), status: slow ? "spent" : "ready", spentUntil: slow ? s.hour + slow / 2 : u.spentUntil, nerve: Math.min(u.nerve0, u.nerve + 2) });
     place(w, p, u);
   }
-  if (over && left.length) log(c.side, "through", `${who[0].name} breaks through ${near(w, c.hex)}.`, c.hex, true);
+  if (over && left.length) log(c.side, "through", `${title(w, who[0])} breaks through ${near(w, c.hex)}.`, c.hex, true);
   take(w, s, c.hex, c.side, log);
 }
 function shatter(w: World, s: State, u: Unit, log: Log) {
   Object.assign(u, { status: "broken", brokenUntil: s.hour + F.BROKEN_HOURS, next: -1 });
-  log(u.side, "break", `${u.name} breaks ${near(w, u.hex)}.`, u.hex);
+  log(u.side, "break", `${title(w, u)} breaks ${near(w, u.hex)}.`, u.hex);
 }
 function finish(w: World, s: State, u: Unit, log: Log) {
   if (!onMap(u)) return;
   if (u.men < u.men0 * F.FINISHED) {
-    log(u.side, "break", `${u.name} has been destroyed.`, u.hex, true);
+    log(u.side, "break", `${title(w, u)} has been destroyed.`, u.hex, true);
     capture(s, u, 0.6);
     u.status = "gone";
   } else if (u.nerve < F.NERVE_BREAKS && u.status !== "broken") shatter(w, s, u, log);
@@ -287,6 +288,11 @@ function rest(w: World, s: State, u: Unit, fought: boolean, exposed: boolean, lo
     u.shop -= back;
     u.tanks += back;
   }
+  if (u.cut && (fought || exposed) && u.nerve < 60) {
+    capture(s, u, F.GIVE_UP * (1 - u.nerve / 60));
+    finish(w, s, u, log);
+    if (!onMap(u)) return;
+  }
   if (fought) return finish(w, s, u, log);
   if (exposed) bleed(s, u, F.LOSS_CONTACT * w.front.deadly * (1 - 0.5 * u.dug));
   if (u.status === "defending" || u.status === "attacking") u.status = "ready";
@@ -308,5 +314,5 @@ function watchedFight(w: World, s: State, x: Watched, log: Log) {
   if (c) c.push = Math.max(-0.99, Math.min(1.5, c.push + F.WATCHED_PUSH * (x.won ? 1 : -1)));
   winner.nerve = Math.min(winner.nerve0, winner.nerve + F.WATCHED_NERVE);
   loser.nerve = Math.max(F.NERVE_BREAKS, loser.nerve - F.WATCHED_NERVE);
-  log(winner.side, "watched", `${winner.name} wins the firefight ${near(w, x.hex)}.`, x.hex, true);
+  log(winner.side, "watched", `${title(w, winner)} wins the firefight ${near(w, x.hex)}.`, x.hex, true);
 }

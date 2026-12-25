@@ -2,7 +2,7 @@
 import type { Side } from "../../data/fronts";
 import { FRONT as F } from "../balance";
 import { foesAt, friendsAt, isDay, onMap, weatherAt, type FrontEvent, type Picture, type State } from "./state";
-import { hours, nameSpot, other, type World } from "./world";
+import { hours, nameSpot, other, title, type World } from "./world";
 
 const EVERY = 6;
 /** Hours of driving from the nearest depot to every cell, and how well that depot is stocked. Infinity = nothing gets through. */
@@ -38,7 +38,7 @@ export function feed(w: World, s: State, p: Picture, log: (side: Side, kind: Fro
     }
     const tell = (ids: number[], kind: "cut" | "freed") => {
       if (!ids.length) return;
-      const u = s.units[ids[0]], rest = ids.length - 1, who = rest ? `${u.name} and ${rest} more ${rest > 1 ? "units" : "unit"}` : u.name, spot = nameSpot(w, u.hex);
+      const u = s.units[ids[0]], rest = ids.length - 1, who = rest ? `${title(w, u)} and ${rest} more ${rest > 1 ? "units" : "unit"}` : title(w, u), spot = nameSpot(w, u.hex);
       log(side, kind, kind === "cut" ? `${who} ${rest ? "are" : "is"} cut off ${/km/.test(spot) ? spot : `at ${spot}`}.` : `The road to ${who} is open again.`, u.hex, ids.length > 1);
     };
     tell(newly, "cut");

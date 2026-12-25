@@ -101,7 +101,7 @@
     {"day": 9, "sky": "cloud", "move": 0.85, "air": [0.35, 0.5]}
   ],
   "grounds": {"open": "farmland", "wood": "farmland", "town": "farmland", "hill": "farmland"},
-  "deadly": 1.25,
+  "deadly": 0.9,
   "goal": {
     "side": 0,
     "win": 11,

@@ -7,7 +7,7 @@
   "hours": 100,
   "roundHours": 12,
   "hexKm": 10,
-  "pace": 2,
+  "pace": 3,
   "stack": 3,
   "blurb": "A coalition army slides two hundred kilometres into empty desert and swings round behind the largest army in the Middle East. The question is whether it can close the door before the Guard gets out.",
   "region": {
@@ -59,6 +59,7 @@
   ],
   "grounds": {"open": "desert", "wood": "desert", "town": "town", "hill": "desert"},
   "deadly": 0.45,
+  "night": 1,
   "goal": {
     "side": 0,
     "win": 12,

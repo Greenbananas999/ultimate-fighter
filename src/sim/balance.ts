@@ -1595,17 +1595,21 @@ export const FRONT = {
   LUCK: 0.12,
   /** At night the fighting drops to this share. */
   NIGHT: 0.35,
-  /** A beaten attacker needs this many hours before he can try again. */
+  /** A beaten attacker needs this many hours before he can try again. A battle file can ask for more (`regroup`). */
   SPENT_HOURS: 11,
   /** "Hold to the last man" makes a unit give way this much later. */
   STAND: 1.9,
 
   /** Share of the men in an even fight who are hit each hour, attacking and defending. */
-  LOSS_ATTACK: 0.0105, LOSS_DEFEND: 0.0085,
+  LOSS_ATTACK: 0.0115, LOSS_DEFEND: 0.022,
   /** And in a quiet hour, simply from being next to the enemy: shelling, patrols, snipers and frostbite. */
-  LOSS_CONTACT: 0.0008,
+  LOSS_CONTACT: 0.0014,
   /** Tanks are knocked out this many times faster than men are hit. */
   LOSS_TANKS: 2,
+  /** Better soldiers lose fewer men and cost the enemy more: every 10 points of quality between two sides changes both by this many times. */
+  SKILL: 1.35,
+  /** Mines, wire and trenches make attacking bloodier: this much more for each point of a belt's strength. */
+  BELT_BLOOD: 1.4,
   /** Share of knocked-out tanks the workshops can bring back, and how many hours it takes. */
   REPAIR: 0.45, REPAIR_HOURS: 70,
   /** Nerve lost for each 1% of a unit's men lost, and for being driven back once. */
@@ -1619,6 +1623,10 @@ export const FRONT = {
   TRAPPED: 0.4,
   /** Caught by an attack this many times too strong, a unit is overrun and loses this share of its men as prisoners. */
   OVERRUN: 3.4, OVERRUN_LOSS: 0.25,
+  /** That share is for steady troops of nerve 60. Shaky ones give up in greater numbers, up to this share. */
+  OVERRUN_MOST: 0.85,
+  /** Cut off, under fire and out of hope: up to this share of a unit gives itself up every hour, the most when it has no nerve left. */
+  GIVE_UP: 0.03,
   /** Below this share of its men a unit is finished. */
   FINISHED: 0.14,
 

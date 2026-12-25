@@ -187,3 +187,9 @@ export function nameSpot(w: World, h: number): string {
   return `${Math.max(1, Math.round(km))} km ${way} of ${best.name}`;
 }
 export const other = (s: Side): Side => (s ? 0 : 1);
+
+/** A unit's name for the news. Names that several divisions use, like "1st Brigade", get the division added. */
+export function title(w: World, u: { side: Side; division: string; name: string }): string {
+  const all = w.front.sides[u.side].divisions, twice = all.filter((d) => d.units.some((x) => x.name === u.name)).length > 1;
+  return twice ? `${u.name}, ${all.find((d) => d.id === u.division)!.name.replace(/ \(.*/, "")},` : u.name;
+}

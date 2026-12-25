@@ -99,6 +99,10 @@ export const FrontSchema = z.object({
   grounds: z.object({ open: z.enum(GROUNDS), wood: z.enum(GROUNDS), town: z.enum(GROUNDS), hill: z.enum(GROUNDS) }),
   /** How bloody attacking was compared with 1944: machine guns against men in the open. */
   deadly: z.number().positive(),
+  /** How much of the daytime fighting goes on at night. Left out = the usual share. Night sights changed that by 1991. */
+  night: z.number().min(0).max(1).optional(),
+  /** Hours to get ready for another attack after being thrown back. Winning one takes half as long to follow up. Left out = a night's rest. In 1916 the guns had to be dragged up and the wire cut all over again. */
+  regroup: z.number().positive().optional(),
   /** One side has to take ground. It wins with `win` points or more and loses with `lose` or fewer. */
   goal: z.object({ side: z.union([z.literal(0), z.literal(1)]), win: z.number(), lose: z.number(), won: z.string(), lost: z.string(), draw: z.string() }),
   sides: z.tuple([SideSchema, SideSchema]),

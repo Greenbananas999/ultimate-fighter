@@ -29,14 +29,16 @@ export function compare(w: World, s: State, hex: number, attackers: Unit[], defe
   return { attack: attack * (day ? 1 + F.AIR * air[side] : 1), defend: Math.max(0.05, defend * (day ? 1 + F.AIR * air[other(side)] : 1)) };
 }
 
+const average = (us: Unit[]) => us.reduce((n, u) => n + u.quality, 0) / us.length;
+
 /** One hour of a clash. Moves the push and takes the losses. */
 export function fightAnHour(w: World, s: State, c: Clash, attackers: Unit[], defenders: Unit[], busy: Map<string, number>, rng: Rng) {
-  const { attack, defend } = compare(w, s, c.hex, attackers, defenders, busy), pace = c.night ? F.NIGHT : 1, belt = w.belt[other(c.side)][c.hex];
+  const { attack, defend } = compare(w, s, c.hex, attackers, defenders, busy), pace = c.night ? (w.front.night ?? F.NIGHT) : 1, skill = Math.pow(F.SKILL, (average(attackers) - average(defenders)) / 10), belt = w.belt[other(c.side)][c.hex];
   c.odds = attack / defend;
   const lean = Math.log2(c.odds / F.NEEDED) + (rng() - 0.5) * 2 * F.LUCK * 3;
   c.push += Math.max(-F.PUSH_MOST, Math.min(F.PUSH_MOST, lean * F.PUSH)) * pace;
   // The weaker side in the exchange is hurt more. Machine guns against men in the open make attacking dearer still.
-  const hurtA = F.LOSS_ATTACK * Math.pow(defend / attack, 0.85) * w.front.deadly * (1 + belt * 0.5) * pace, hurtD = F.LOSS_DEFEND * Math.pow(attack / defend, 0.7) * Math.sqrt(w.front.deadly) * pace;
+  const hurtA = F.LOSS_ATTACK * Math.pow(defend / attack, 0.85) * w.front.deadly * (1 + belt * F.BELT_BLOOD) * pace / skill, hurtD = F.LOSS_DEFEND * Math.pow(attack / defend, 0.7) * Math.sqrt(w.front.deadly) * pace * skill;
   for (const u of attackers) bleed(s, u, hurtA * (0.7 + rng() * 0.6));
   for (const u of defenders) bleed(s, u, hurtD * (0.7 + rng() * 0.6));
 }
