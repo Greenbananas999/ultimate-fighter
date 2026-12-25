@@ -416,6 +416,7 @@ body.battle-mode::before { display: none; }
 .fire-map .f-hedge { stroke: #3f9a55; stroke-width: 5; stroke-linecap: round; }
 .fire-map .f-bamboo { stroke: #7fae4a; stroke-width: 5; stroke-dasharray: 3 3; }
 .fire-map .f-house { stroke: #d8c9a4; stroke-width: 3; }
+.fire-map .f-hill { fill: var(--amber); fill-opacity: .085; fill-rule: evenodd; stroke: var(--amber); stroke-opacity: .28; stroke-width: 1; }
 .fire-map .f-clearing { fill: #a9b85e; opacity: .35; }
 .fire-map .f-wall { stroke: #b9b2a2; stroke-width: 4; }
 .fire-map .f-ditch { stroke: #a5793f; stroke-width: 4; stroke-dasharray: 8 4; }

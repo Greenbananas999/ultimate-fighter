@@ -1,11 +1,14 @@
 /** The firefight field as a flat map: blue on the left, red on the right, as in the older battles. */
 import { sizeOf, type FireField } from "../../sim/modern/ground";
 import { groundOnMap, onMap } from "../battle/map";
+import { hillsOnMap } from "./heights";
 
 export function fieldOnMap(f: FireField): string {
   const open = (f.thick?.clearings ?? []).map((c) => `<circle class="f-clearing" cx="${c.z}" cy="${-c.x}" r="${c.r}"/>`).join("");
   const holes = (f.craters ?? []).map((c) => `<circle class="f-crater" cx="${c.z}" cy="${-c.x}" r="${c.r}"/>`).join("");
-  return groundOnMap(f.base) + open + holes + f.lines.map((l) => {
+  // Real ground already comes with its own height lines.
+  const land = f.base.relief ? groundOnMap(f.base) : hillsOnMap(f.base, sizeOf(f)) + groundOnMap({ ...f.base, features: f.base.features.filter((k) => k.kind !== "hill") });
+  return land + open + holes + f.lines.map((l) => {
     const a = onMap({ x: l.ax, z: l.az }), b = onMap({ x: l.bx, z: l.bz });
     return `<line class="f-${l.style}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
   }).join("");
