@@ -20,7 +20,7 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
   const tape = () => renderTape(root, state, { back: select, run });
   async function run() {
     const loading = showLoading(state);
-    place = nextPlace();
+    place = state.place ?? nextPlace();
     // Fetch the fighters' bodies and the scenery while the simulations run. (If that fails, the replay says so.)
     void loadHuman().catch(() => undefined);
     void loadArena(place).catch(() => undefined);

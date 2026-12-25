@@ -18,13 +18,10 @@ function remembered(): Queue {
 }
 
 /**
- * Where the next duel is fought. The places are shuffled like a pack of cards and dealt one by one, so all of them
+ * Where the next duel is fought when no map is picked. The places are shuffled like a pack of cards and dealt one by one, so all of them
  * come up before any comes back, and never the same one twice in a row. (Mostly it is only scenery, but in a town men with guns fight from house to house.)
  */
 export function nextPlace(): Place {
-  // (`?place=ww2` at the end of the address keeps every duel in that place.)
-  const asked = PLACES.find((p) => p.id === new URLSearchParams(location.search).get("place"));
-  if (asked) return asked;
   const { next, last } = remembered();
   // (A place that no longer exists is passed over.)
   const pack = next.filter((id) => PLACES.some((p) => p.id === id));
