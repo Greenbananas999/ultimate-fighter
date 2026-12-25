@@ -2,17 +2,19 @@
 import * as THREE from "three";
 import type { Company, UnitKind } from "../../data/companies";
 import { FIRE, GAS } from "../../sim/balance";
-import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult, type TankInfo } from "../../sim/modern/firefight";
+import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult, type ManInfo, type TankInfo } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
 import type { SquadState } from "../../sim/modern/men";
 import type { Shot } from "../../sim/modern/shooting";
 import { CameraRig } from "../battleCamera";
 import { Particles } from "../battleFx";
 import { SIDE_COLORS } from "../battleScene";
+import { FlagLayer } from "../units/flagLayer";
+import { flagOfSquad } from "../units/modern";
 import { aimSun, buildLights, seeded } from "../battleWorld";
 import { groundHeight, setGround } from "../terrain";
 import { buildBocage, type Bocage } from "./bocage";
-import { figure, FIGURES, type Figure } from "./figures";
+import { figure, FIGURES, type Figure, type Job } from "./figures";
 import { buildLandscape, landscapeOf, type Scenery } from "./landscape";
 import { Tanks } from "./tanks";
 import { Grenades, THROW_SECONDS, Tracers } from "./tracers";
@@ -21,8 +23,12 @@ import { Grenades, THROW_SECONDS, Tracers } from "./tracers";
 const MUZZLE: Record<string, number> = { run: 1.1, stand: 1.2, kneel: 1.13, prone: 0.38 };
 /** Men are drawn this much bigger than life, so they can be told apart from the air. */
 const SCALE = 1.2;
-/** Closer than this a battalion shows its squads' labels, further away its companies'. */
+/** Closer than this a battalion shows its squads' flags, further away its companies'. */
 const TAGS_SPLIT = 300, TAGS_RIDES = 90;
+
+/** Further away than this the men are drawn with fewer corners; nobody can tell. */
+const ROUGH_FROM = 85;
+const WHEELED = new Set<UnitKind>(["tank", "car", "carrier"]);
 
 /** Short labels for the kinds of squad that have no number. */
 const TAGS: Partial<Record<UnitKind, string>> = { tank: "TANK", car: "CAR", mortar: "MORT", mg: "MG", gun: "AT", engineer: "ENG", scout: "SCOUT", sniper: "SNIPE" };
@@ -36,11 +42,14 @@ export class FirefightScene {
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(42, 1, 0.5, 7500);
   private sun: THREE.DirectionalLight;
-  private meshes = new Map<string, THREE.InstancedMesh>();
+  /** One mesh for each side, pose and job, with a fine and a rough shape. */
+  private meshes = new Map<string, { mesh: THREE.InstancedMesh; fine: THREE.BufferGeometry; rough: THREE.BufferGeometry }>();
+  private jobs: Job[];
+  private rough = false;
   private discs: THREE.InstancedMesh;
-  private tags: THREE.Sprite[];
-  /** One label per company, for a battalion seen from far away. */
-  private companyTags: { side: 0 | 1; company: number; sprite: THREE.Sprite }[] = [];
+  /** A flag for every squad, then one for every company of a battalion. */
+  private flags: FlagLayer;
+  private companyFlags: { side: 0 | 1; company: number }[] = [];
   private big = false;
   private company: { side: 0 | 1; company: number } | null = null;
   private particles = new Particles();
@@ -59,6 +68,7 @@ export class FirefightScene {
   private stride: Float32Array;
   /** When each man was hit, for the fall. */
   private fell: Float32Array;
+  /** Men who carry the squad's machine gun now, whatever they did before. */
   private bigGun: Uint8Array;
   /** Men who took over a dead man's bazooka. */
   private bearers = new Set<number>();
@@ -102,32 +112,35 @@ export class FirefightScene {
     this.scene.add(...this.scenery.parts, this.bocage.group, this.tanks.group, this.launchers, this.mortars);
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    for (const side of [0, 1] as const)
-      for (const f of FIGURES)
-        for (const big of [false, true]) {
-          const m = new THREE.InstancedMesh(figure(f, companies[side].look, big), mat, big ? Math.max(40, result.squads.filter((s) => s.side === side).length * 2) : result.starting[side]);
-          m.castShadow = true;
-          m.frustumCulled = false;
-          m.count = 0;
-          this.meshes.set(`${side}${f}${big}`, m);
-          this.scene.add(m);
+    this.jobs = result.men.map((m) => jobOf(m, result.squads[m.squad].kind, companies[m.side]));
+    for (const side of [0, 1] as const) {
+      const heads = new Map<Job, number>([["gunner", result.gunPassed.filter((p) => result.men[p.man].side === side).length]]);
+      result.men.forEach((m, i) => m.side === side && heads.set(this.jobs[i], (heads.get(this.jobs[i]) ?? 0) + 1));
+      for (const [job, n] of heads)
+        for (const f of n ? FIGURES : []) {
+          const fine = figure(f, companies[side].look, job), rough = figure(f, companies[side].look, job, true), mesh = new THREE.InstancedMesh(fine, mat, n);
+          mesh.castShadow = true;
+          mesh.frustumCulled = false;
+          mesh.count = 0;
+          this.meshes.set(`${side}${f}${job}`, { mesh, fine, rough });
+          this.scene.add(mesh);
         }
+    }
     this.discs = new THREE.InstancedMesh(new THREE.RingGeometry(0.42, 0.62, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, depthWrite: false }), result.men.length);
     const c = new THREE.Color();
     result.men.forEach((m, i) => this.discs.setColorAt(i, c.set(SIDE_COLORS[m.side])));
     this.discs.frustumCulled = false;
     const rides = new Map(result.tanks.map((t) => [t.squad, RIDES[t.model]]));
-    this.tags = result.squads.map((s, i) => {
-      const t = tag((s.kind === "gun" ? null : rides.get(i)) ?? TAGS[s.kind] ?? (s.kind === "hq" ? (s.platoon ? `${s.platoon} HQ` : "CO") : `${s.platoon}-${s.name.match(/\d+/)?.[0] ?? ""}`), SIDE_COLORS[s.side], s.kind === "hq" || s.kind === "carrier");
-      this.scene.add(t);
-      return t;
-    });
-    companies.forEach((c, side) => c.parts?.forEach((p, k) => {
-      const sprite = tag(p.letter, SIDE_COLORS[side], false);
-      this.companyTags.push({ side: side as 0 | 1, company: k + 1, sprite });
-      this.scene.add(sprite);
-    }));
-    this.scene.add(this.discs, this.tracers.lines, this.grenades.mesh, this.particles.points);
+    const label = (i: number) => {
+      const s = result.squads[i];
+      return (s.kind === "gun" ? null : rides.get(i)) ?? TAGS[s.kind] ?? (s.kind === "hq" ? (s.platoon ? `${s.platoon} HQ` : "CO") : `${s.platoon}-${s.name.match(/\d+/)?.[0] ?? ""}`);
+    };
+    companies.forEach((c, side) => c.parts?.forEach((_, k) => this.companyFlags.push({ side: side as 0 | 1, company: k + 1 })));
+    this.flags = new FlagLayer([
+      ...result.squads.map((s, i) => ({ flag: flagOfSquad(companies[s.side], s.kind), team: SIDE_COLORS[s.side], general: s.kind === "hq" && !s.platoon, label: label(i) })),
+      ...this.companyFlags.map((c) => ({ flag: flagOfSquad(companies[c.side], "rifle"), team: SIDE_COLORS[c.side], label: `${companies[c.side].parts![c.company - 1].letter} CO` })),
+    ], 160);
+    this.scene.add(this.discs, this.tracers.lines, this.grenades.mesh, this.particles.points, this.flags.mesh);
 
     this.yaw = Float32Array.from(result.men, (_, i) => result.manSnaps[0][i * MAN_FIELDS + 2]);
     this.stride = Float32Array.from(result.men, () => this.rand() * 6);
@@ -206,7 +219,12 @@ export class FirefightScene {
     this.smoke(time, dt);
     this.gas(time, dt);
 
-    for (const m of this.meshes.values()) m.count = 0;
+    const rough = this.rig.distance > ROUGH_FROM;
+    for (const m of this.meshes.values()) {
+      m.mesh.count = 0;
+      if (rough !== this.rough) m.mesh.geometry = rough ? m.rough : m.fine;
+    }
+    this.rough = rough;
     this.launchers.count = this.mortars.count = 0;
     const holes = this.result.gaps.filter((g) => g.t <= time);
     if (holes.length !== this.gapsShown) {
@@ -239,7 +257,7 @@ export class FirefightScene {
         pose = look === "run" ? (beat ? "runA" : "runB") : beat ? "walkA" : "walkB";
         if (speed < 0.05) pose = "kneel";
       } else pose = look;
-      const mesh = this.meshes.get(`${man.side}${pose}${!!this.bigGun[i]}`)!;
+      const mesh = this.meshes.get(`${man.side}${pose}${this.bigGun[i] ? "gunner" : this.jobs[i]}`)!.mesh;
       if (mesh.count < mesh.instanceMatrix.count) {
         this.o.position.set(x, up + (look === "run" && speed > 0.05 ? Math.abs(Math.sin(this.stride[i] * Math.PI * 2)) * 0.07 : 0), z);
         this.o.rotation.set(tilt, this.yaw[i], 0, "YXZ");
@@ -259,7 +277,7 @@ export class FirefightScene {
       if (fit) (sums[man.squad].x += x), (sums[man.squad].z += z), sums[man.squad].n++;
       if (look === "run" && speed > 1 && this.rand() < dt * 0.7) this.particles.dust(x, up, z, 0.3, this.rand);
     });
-    for (const m of this.meshes.values()) m.instanceMatrix.needsUpdate = true;
+    for (const m of this.meshes.values()) m.mesh.instanceMatrix.needsUpdate = true;
     this.discs.instanceMatrix.needsUpdate = true;
     this.result.squads.forEach((q, i) => {
       if (q.kind !== "mortar" || !sums[i].n) return;
@@ -279,11 +297,11 @@ export class FirefightScene {
 
     const ss = this.result.squadSnaps[k];
     this.frames = sums.map((s, i) => ({ ok: ss[i * SQUAD_FIELDS], nerve: ss[i * SQUAD_FIELDS + 1], state: SQUAD_STATES[ss[i * SQUAD_FIELDS + 2]], pin: ss[i * SQUAD_FIELDS + 3], x: s.n ? s.x / s.n : 0, z: s.n ? s.z / s.n : 0 }));
-    this.placeTags(sums);
-    this.placeCompanyTags();
+    this.placeFlags(sums);
     this.rig.update(real, this.lookAt(sums));
     aimSun(this.sun, this.rig.controls.target, Math.min(420, this.rig.distance));
     this.scenery.lookThrough(this.rig.distance < 100 ? this.rig.distance * 0.93 : 0);
+    this.flags.update(time, this.camera);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -379,33 +397,20 @@ export class FirefightScene {
     for (let n = 0; n < 26; n++) this.particles.spawn(x + (this.rand() - 0.5) * 5, y + this.rand() * 1.6, z + (this.rand() - 0.5) * 3, (this.rand() - 0.5) * 5, 1 + this.rand() * 3, (this.rand() - 0.5) * 5, 1.6 + this.rand() * 1.4, 1, 3, 0.36, 0.32, 0.22, 0.6);
   }
 
-  /** Squad labels float overhead and keep the same size on screen. */
-  private placeTags(sums: { x: number; z: number; n: number }[]) {
-    this.tags.forEach((t, i) => {
-      const s = sums[i], f = this.frames[i];
-      t.visible = s.n > 0 && f.state !== "out";
-      if (!t.visible) return;
-      t.position.set(f.x, groundHeight(f.x, f.z) + 5.5, f.z);
-      const d = this.camera.position.distanceTo(t.position), k = d * 0.034 * (i === this.focus || i === this.highlight ? 1.3 : 1);
-      t.scale.set(k * 2, k, 1);
-      if (this.big && d > TAGS_SPLIT && i !== this.focus && i !== this.highlight) t.visible = false;
-      // Trucks and half-tracks only get a label up close: from further off it is the men who matter.
-      if (this.result.squads[i].kind === "carrier" && d > TAGS_RIDES && i !== this.focus && i !== this.highlight) t.visible = false;
-      (t.material as THREE.SpriteMaterial).opacity = f.state === "fallingBack" || f.state === "rallying" ? 0.45 : 0.95;
+  /** Every squad's flag flies over it and keeps about the same size on screen. */
+  private placeFlags(sums: { x: number; z: number; n: number }[]) {
+    const eye = this.camera.position, away = (x: number, y: number, z: number) => Math.hypot(x - eye.x, y - eye.y, z - eye.z);
+    this.result.squads.forEach((s, i) => {
+      const f = this.frames[i], chosen = i === this.focus || i === this.highlight, y = groundHeight(f.x, f.z) + (WHEELED.has(s.kind) ? 3.2 : 2.3), d = away(f.x, y, f.z);
+      // Of a battalion seen from far away only the companies' flags are shown. Trucks and half-tracks get one up close: from further off it is the men who matter.
+      const shown = sums[i].n > 0 && f.state !== "out" && (chosen || ((!this.big || d <= TAGS_SPLIT) && (s.kind !== "carrier" || d <= TAGS_RIDES)));
+      this.flags.set(i, shown ? { x: f.x, y, z: f.z, size: Math.max(2.4, d * (s.kind === "rifle" || s.kind === "tank" ? 0.07 : 0.056)) * (chosen ? 1.25 : 1), tilt: f.state === "fallingBack" ? 0.35 : 0, alpha: f.state === "fallingBack" || f.state === "rallying" ? 0.55 : 1 } : null);
     });
-  }
-
-  private placeCompanyTags() {
-    for (const c of this.companyTags) {
+    this.companyFlags.forEach((c, k) => {
       const mine = this.result.squads.flatMap((s, i) => (s.side === c.side && s.company === c.company && (s.kind === "rifle" || s.kind === "mg") && this.frames[i].ok > 0 && this.frames[i].state !== "out" ? [this.frames[i]] : []));
-      c.sprite.visible = mine.length > 0;
-      if (!mine.length) continue;
-      const x = mine.reduce((n, f) => n + f.x, 0) / mine.length, z = mine.reduce((n, f) => n + f.z, 0) / mine.length;
-      c.sprite.position.set(x, groundHeight(x, z) + 16, z);
-      const d = this.camera.position.distanceTo(c.sprite.position), k = d * 0.05;
-      if (d < TAGS_SPLIT) c.sprite.visible = false;
-      c.sprite.scale.set(k * 2, k, 1);
-    }
+      const x = mine.reduce((n, f) => n + f.x, 0) / (mine.length || 1), z = mine.reduce((n, f) => n + f.z, 0) / (mine.length || 1), y = groundHeight(x, z) + 4, d = away(x, y, z);
+      this.flags.set(this.result.squads.length + k, mine.length && d >= TAGS_SPLIT ? { x, y, z, size: d * 0.11, tilt: 0, alpha: 1 } : null);
+    });
   }
 
   /** The chosen squad or company, or a point between where the shooting is and where the men are. */
@@ -426,6 +431,8 @@ export class FirefightScene {
   dispose() {
     this.ro.disconnect();
     this.rig.dispose();
+    this.flags.dispose();
+    for (const m of this.meshes.values()) (m.fine.dispose(), m.rough.dispose());
     this.scene.traverse((x) => {
       const m = x as THREE.Mesh;
       m.geometry?.dispose();
@@ -436,23 +443,15 @@ export class FirefightScene {
   }
 }
 
-function tag(text: string, color: string, small: boolean): THREE.Sprite {
-  const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 64;
-  const g = c.getContext("2d")!;
-  g.fillStyle = color;
-  g.globalAlpha = small ? 0.65 : 0.9;
-  g.beginPath();
-  g.roundRect(small ? 14 : 6, 10, small ? 100 : 116, 40, 9);
-  g.fill();
-  g.globalAlpha = 1;
-  g.fillStyle = "#fff";
-  g.font = `bold ${small ? 25 : 31}px system-ui, sans-serif`;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillText(text, 64, 31);
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, fog: false }));
+/** What a man does, as far as it shows. */
+function jobOf(m: ManInfo, kind: UnitKind, c: Company): Job {
+  if (m.kind === "auto" || m.kind === "mg") return "gunner";
+  if (m.kind === "flame") return "flame";
+  if (m.kind === "scoped") return "sniper";
+  if (/medic|stretcher/i.test(m.role)) return "medic";
+  // Before the 1930s signallers had wires, not a set on their back.
+  if (/radio|signal/i.test(m.role) && c.war !== "World War I") return "radio";
+  if (kind === "engineer" || /engineer|sapper|pioneer/i.test(m.role)) return "engineer";
+  if (m.leader || m.kind === "pistol") return "leader";
+  return m.kind === "smg" ? "smg" : "rifle";
 }

@@ -43,6 +43,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Skippable fake boot sequence (once per browser tab).
 - Duel flow: pick fighters from cards → tale of the tape (side-by-side stats, weapons by range, X-factors, confidence and notes) with battle-condition sliders → loading screen that counts the simulated fights while the 3D fight loads → the fight in 3D → final stats with win split, kills by weapon, fight-length chart and a play-by-play.
 - The duel and army select screens can group their cards by continent, time period, fighting style, and armor (duels) or army size (battles), all on one page (`src/ui/grouping.ts`). Continent and period come from the optional `continent` and `year` in the data files.
+- Random match-ups (`src/ui/random.ts`): the duel and battle screens have "Same type" (guns against guns, blades against blades; for armies, the same main troops) and "Anyone v anyone". Firefight has one button per unit size: battalion, company or platoon, from any war.
 - Rematch, change conditions or pick a new matchup from the results.
 - Spear fighters now back off to keep their point out front, and closing past a spear is slow, so spears soften opponents before the sword fight.
 
@@ -59,11 +60,19 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Each man chases his own place in the ranks, so formations march, wheel and close up like people rather than sliding blocks. Shaken regiments visibly stand looser before they break.
 - Charges lean in, speed up and kick up dust. On impact the shock ripples back through the ranks.
 - Melee has a proper battle line: the two sides press against each other instead of passing through, front ranks strike in their own rhythm, steel glints, the fallen topple over where the fighting is.
-- Routs: men go pale, turn and run their own way, the banner goes down.
+- Routs: men go pale, turn and run their own way, the flag droops.
 - Archers loose in volleys; arrows arc and stay stuck in the ground.
 - Coloured ground markings under every regiment (front edge glows while fighting, a wedge points at the target while charging) so you can read the battle from far away.
 - Camera: W A S D moves it, Q and E turn it, and it never shakes (WWII firefights too). Moving it turns FOLLOW off. FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
+
+**Unit flags and real uniforms — battles and firefights**
+- Every unit flies its own flag, outlined in its team color (blue or red). Known flags and badges are used where there are any: Caesar's legion emblems, the Takeda wind-and-forest banner, French regimental colors with their numbers, Union corps badges, Confederate battle flags, national flags in the firefights. The rest are made up to fit the people and the time. A gold star tops the general's flag, and the flag leans when a unit breaks.
+- WWII German units carry the bar cross on the color of their branch, not the party flag.
+- Men wear their unit's clothes, helmets, shields and weapons in real colors, march with moving legs, and elephants, chariots and cannon have their crews. Teams are told apart by the flag and the marking on the ground.
+- In firefights the machine gunner, sniper, medic, radio man, engineer and leader each carry their own gear. A battalion seen from far away shows one flag per company.
+- It stays light: one draw call per uniform and one for all flags, and far-off men are drawn with fewer shapes. With 24 regiments in view the whole field takes about half as many triangles as before.
+- An army without an entry gets sensible made-up flags and clothes by itself. To give it real ones, add its lines to `src/render/units/book/`; see every flag and man at `/dev/units.html` while `npm run dev` is running. Emblems are from game-icons.net (`src/render/units/CREDITS.md`).
 
 **Battles closer to the real thing**
 - **Knowing when to stop** (`src/sim/retreat.ts`): generals weigh the battle as it goes and march off when it is lost, or when both armies are worn out and nothing is moving. The men in contact cover the rest, then slip away in a lull. A battle can end with no winner.
@@ -197,9 +206,11 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 - When either man has a gun and they start at least 9 metres apart, the ground has logs, boulders, old walls, trees and standing stones on it, and the fight is worked out in two dimensions (`src/sim/cover/`). Closer than that, and between men without guns, nothing has changed.
 - They run for cover, duck, come up to shoot, load behind it, keep each other's heads down and work round the side. Men with swords and spears go from cover to cover and charge while the gun is empty. Each man only acts on what he has seen or heard, and trained, steady men hide and pick their shots better.
+- When they move (`src/sim/cover/mind.ts`): a man settles in for a few seconds first, and leaves good cover only for a clearly better place, one that is closer or looks round the side of the enemy's cover, or to catch an enemy who is loading. He never goes back to cover he has left, never takes the enemy's, and never runs past him.
 - Only the parts that show can be hit. A hit in the arm spoils his aim, one in the leg slows him. Stone stops everything, and a rifle can shoot through thin wood.
 - Musket men win about 30 to 65% against warriors without guns, and modern automatic weapons nearly always win. Two 1944 riflemen now fight for about 20 seconds instead of 4.
-- In the replay (`coverStage.ts` and `coverShapes.ts` in `src/render/`) they sprint, crouch, lean round trees and load on one knee, splinters and stone chips fly, and the camera runs along beside a man who breaks cover. The numbers are under `DUEL_COVER` in `src/sim/balance.ts`.
+- Everyone runs upright from cover to cover (`src/render/duelRun.ts`), with guns across the chest, swords and fists pumping, and spears level at the side. Five spy types creep there low instead: the Shinobi, CIA Agent, IRA Volunteer, Viet Cong Guerrilla and Mohawk Warrior. While they creep, four in ten hits miss them (`"sneaks": true` in the warrior file, `CREEPING` in `src/sim/balance.ts`).
+- In the replay (`coverStage.ts` and `coverShapes.ts` in `src/render/`) they crouch, lean round trees and load on one knee, splinters and stone chips fly, and the camera runs along beside a man who breaks cover. The numbers are under `DUEL_COVER` in `src/sim/balance.ts`.
 - `npx tsx scripts/coverduel.ts <id> <id> [runs]` compares a pair with and without cover, and `npx tsx scripts/coverpicture.ts <out.html> <id>:<id>:<seed>` draws a fight from above.
 
 **Realistic duel fighters**

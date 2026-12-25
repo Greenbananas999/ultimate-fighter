@@ -1,6 +1,7 @@
 import type { Warrior } from "../../data/schemas";
 import { el } from "../dom";
 import { groupedCards, WARRIOR_GROUPINGS } from "../grouping";
+import { randomPair, randomRow, styleOf } from "../random";
 import type { DuelState } from "./state";
 
 /** Pick two fighters from cards. First click = Fighter A, second = Fighter B. */
@@ -8,6 +9,7 @@ export function renderSelect(root: HTMLElement, warriors: Warrior[], state: Duel
   const slotA = el("div", { class: "slot slot-a" });
   const slotB = el("div", { class: "slot slot-b" });
   const nextBtn = el("button", { class: "mode run" }, el("strong", {}, "TALE OF THE TAPE ▶"));
+  const quickBtn = el("button", { class: "start" }, "TALE OF THE TAPE ▶");
   const cards = new Map<string, HTMLElement>();
 
   const refresh = () => {
@@ -17,7 +19,7 @@ export function renderSelect(root: HTMLElement, warriors: Warrior[], state: Duel
       card.classList.toggle("picked-a", state.a?.id === id);
       card.classList.toggle("picked-b", state.b?.id === id);
     }
-    nextBtn.disabled = !(state.a && state.b);
+    nextBtn.disabled = quickBtn.disabled = !(state.a && state.b);
   };
 
   for (const w of warriors) {
@@ -38,14 +40,24 @@ export function renderSelect(root: HTMLElement, warriors: Warrior[], state: Duel
     cards.set(w.id, card);
   }
 
+  const roll = (kind?: (w: Warrior) => string | undefined) => () => {
+    [state.a, state.b] = randomPair(warriors, kind, state.a) ?? [state.a, state.b];
+    refresh();
+  };
+  const random = randomRow([
+    { label: "SAME TYPE", hint: "Two fighters with the same kind of weapon: guns, bows, polearms or blades", roll: roll(styleOf(WARRIOR_GROUPINGS)) },
+    { label: "ANYONE V ANYONE", hint: "Any two fighters at all", roll: roll() },
+  ], quickBtn);
+
   const back = el("button", { class: "back" }, "◀ MAIN MENU");
   back.addEventListener("click", go.back);
-  nextBtn.addEventListener("click", go.next);
+  for (const b of [nextBtn, quickBtn]) b.addEventListener("click", go.next);
 
   root.replaceChildren(
     el("header", { class: "title" }, el("h1", {}, "SELECT COMBATANTS"), el("p", {}, "// CLICK TWO WARRIORS. CLICK AGAIN TO REMOVE.")),
     back,
     el("div", { class: "versus slots" }, slotA, el("span", { class: "vs" }, "VS"), slotB),
+    random,
     groupedCards("duel", warriors, cards, WARRIOR_GROUPINGS),
     nextBtn,
   );

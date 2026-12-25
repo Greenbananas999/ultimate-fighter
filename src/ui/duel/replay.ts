@@ -20,8 +20,8 @@ function line(e: DuelEvent, names: [string, string]): string | null {
     case "reload": return `${who} starts reloading the ${e.weapon}.`;
     case "reloaded": return `${who} has the ${e.weapon} loaded again.`;
     case "misfire": return `Click! ${who}'s ${e.weapon} misfires.`;
-    case "dash": return `${who} runs for cover.`;
-    case "rush": return `${who} runs round the side to catch ${foe} in the open.`;
+    case "dash": return `${who} ${e.creep ? "slips" : "runs"} to cover.`;
+    case "rush": return `${who} ${e.creep ? "creeps" : "runs"} round the side to catch ${foe} in the open.`;
     case "charge": return `${who} charges!`;
     case "retreat": return `${who} backs off to keep the spear point out front.`;
     default: return null;

@@ -23,6 +23,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - Army combat should be as realistic as possible: when choices are otherwise equal, pick the more realistic one. How regiments move and keep together follows `docs/how-armies-move.md`; keep that file and `src/sim/ranks.ts` in step.
 - Every new warrior/army file must pass `npm run validate` and include `confidence`, `sources` and `notes`. Use `/add-warrior`, `/add-army` and `/add-map`.
 - Generals live in `data/generals/`; armies and battles name them by id. Real battles are in `data/battles/`, and the stats of troop types shared by them in `data/troops.json`. Don't bend a battle file or the shared numbers to make one battle come out right.
+- What each unit's flag and men look like is in `src/render/units/book/` (firefight flags in `src/render/units/modern.ts`); check them at `/dev/units.html` while `npm run dev` runs.
 - The file name must equal the `id` inside it.
 - Bad data files are left out quietly: no error in the UI, never a crash. The reason goes to the browser console and `npm run validate`.
 - Original branding only. Don't use the TV show's name, logos, graphics or audio anywhere in the UI.

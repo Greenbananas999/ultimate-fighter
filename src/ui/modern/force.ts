@@ -2,6 +2,7 @@
 import { justOnePlatoon, WARS, withSupport, type Company, type GroundKind, type Support, type War } from "../../data/companies";
 import type { Modern } from "../../data/companyLoader";
 import type { Holder } from "../../sim/modern/orders";
+import { randomPair } from "../random";
 
 export type Size = "battalion" | "company" | "platoon";
 export interface Force { war: War; nation: string; branch: string; size: Size; support: Support; dugIn: boolean }
@@ -47,6 +48,14 @@ export function newForce(m: Modern, war: War, nation: string, like?: Force | nul
 export function opponents(m: Modern, war: War): FirePick["sides"] {
   const [a, b = a] = nationsOf(m, war), first = newForce(m, war, a), second = newForce(m, war, b, first);
   return second.size === first.size ? [first, second] : [newForce(m, war, a, second), { ...second, dugIn: true }];
+}
+/** Two different units of this size from any war, with all their heavy weapons and both attacking. */
+export function randomSides(m: Modern, size: Size, now: FirePick["sides"]): FirePick["sides"] {
+  const units = listOf(m, size), was = now[0] && now[0].size === size ? base(m, now[0]) : null;
+  const pair = randomPair(units, undefined, was);
+  if (!pair) return now;
+  const [a, b] = pair.map(({ war, nation, branch }): Force => ({ war, nation, branch, size, support: "tanks", dugIn: false }));
+  return [a, b];
 }
 /** To start with: Normandy. */
 export function firstPick(m: Modern): FirePick {
