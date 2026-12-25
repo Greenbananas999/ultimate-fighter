@@ -4,6 +4,7 @@ import { runRound } from "../src/sim/front/round";
 import { muster, onMap, type State } from "../src/sim/front/state";
 import { standingOrders } from "../src/sim/front/staff";
 import { points, verdict } from "../src/sim/front/result";
+import { pieces } from "../src/sim/front/line";
 import { makeWorld, type World } from "../src/sim/front/world";
 
 const [id, runsArg] = process.argv.slice(2).filter((x) => !x.startsWith("--")), front = fronts.find((f) => f.id === id), log = process.argv.includes("--log"), runs = log ? 1 : Number(runsArg ?? 10);
@@ -26,6 +27,7 @@ function draw(w: World, s: State) {
     console.log(line);
   }
 }
+let looks = 0, split = 0, lost = 0;
 const all: ReturnType<typeof verdict>[] = [];
 for (let k = 0; k < runs; k++) {
   let s = muster(w), round = 0;
@@ -37,6 +39,9 @@ for (let k = 0; k < runs; k++) {
       if (process.argv.includes("--map") && (round % 3 === 2 || round === 0)) draw(w, r.to);
     }
     s = r.to;
+    looks++;
+    split += pieces(w, s);
+    lost += s.units.filter((u) => onMap(u) && u.cut).length;
     round++;
   }
   all.push(verdict(w, s));
@@ -47,3 +52,4 @@ console.log(`  ${front.sides[0].adjective} wins ${share(all.filter((v) => v.winn
 console.log(`  ${front.sides[g.side].adjective} points ${mean((v) => v.points).toFixed(1)} of ${all[0].of} (wins at ${g.win}, loses at ${g.lose}; history ${Object.entries(front.history.held).reduce((n, [p, s]) => n + (s === g.side ? (w.places.find((q) => q.id === p)?.worth ?? 0) : 0), 0)})`);
 console.log(`  lost ${mean((v) => v.lost[0]).toFixed(0)} / ${mean((v) => v.lost[1]).toFixed(0)} (history ${front.history.losses.join(" / ")}), prisoners ${mean((v) => v.captured[0]).toFixed(0)} / ${mean((v) => v.captured[1]).toFixed(0)}, tanks ${mean((v) => v.wrecked[0]).toFixed(0)} / ${mean((v) => v.wrecked[1]).toFixed(0)}`);
 console.log("  " + all[0].places.filter((p) => p.worth).map((p) => { const n = all.filter((v) => v.places.find((q) => q.id === p.id)!.holder === g.side).length; return `${p.name} ${share(n)}${p.really === null ? "" : p.really === g.side ? " (yes)" : " (no)"}`; }).join(", "));
+console.log(`  the front: ${(split / looks).toFixed(1)} pieces of ground (2 = one solid line), ${(lost / looks).toFixed(1)} units cut off on average`);

@@ -15,6 +15,8 @@ export interface World {
   /** Shares of the cell, 0 to 1. */
   wood: Float32Array; town: Float32Array; marsh: Float32Array;
   sea: Uint8Array;
+  /** The land within three cells of each cell, itself included. */
+  disk: Int16Array[];
   /** By cell and direction: 0 = no road, 1 = a road, 2 = a main road. */
   road: Uint8Array;
   /** By cell and direction: 0 = no river between them, 1 = a small one, 2 = a big one. */
@@ -45,7 +47,7 @@ export function makeWorld(front: Front, region: Region): World {
       [[c + 1, r], [c + odd, r - 1], [c - 1 + odd, r - 1], [c - 1, r], [c - 1 + odd, r + 1], [c + odd, r + 1]].forEach(([p, q], d) => p >= 0 && q >= 0 && p < cols && q < rows && (near[h * 6 + d] = q * cols + p));
     }
   const w: World = {
-    front, region, cols, rows, n, x, y, near, high: new Float32Array(n), rough: new Float32Array(n), wood: new Float32Array(n), town: new Float32Array(n), marsh: new Float32Array(n), sea: new Uint8Array(n),
+    front, region, cols, rows, n, x, y, near, high: new Float32Array(n), rough: new Float32Array(n), wood: new Float32Array(n), town: new Float32Array(n), marsh: new Float32Array(n), sea: new Uint8Array(n), disk: [],
     road: new Uint8Array(n * 6), river: new Uint8Array(n * 6), belt: [new Float32Array(n), new Float32Array(n)], places: [], placeAt: new Int16Array(n).fill(-1), owner: new Int8Array(n), supply: [],
   };
   land(w);
@@ -67,6 +69,12 @@ export function makeWorld(front: Front, region: Region): World {
     w.owner[h] = (flat ? across > line : across < line) ? first : 1 - first;
   }
   for (const b of front.belts) walk(b.course.map(at), hex * 0.25, (px, py) => { const h = hexAt(w, px, py); w.belt[b.side][h] = Math.max(w.belt[b.side][h], b.strength); });
+  for (let h = 0; h < n; h++) {
+    const near3 = new Set([h]);
+    let ring = [h];
+    for (let k = 0; k < 3; k++) ring = ring.flatMap((o) => around(w, o).filter((q) => !near3.has(q) && near3.add(q)));
+    w.disk.push(Int16Array.from([...near3].filter((o) => !w.sea[o] || o === h)));
+  }
   w.supply = front.sides.map((s) => s.supply.map((v) => ({ hex: findSpot(w, v.at), rate: v.rate })));
   return w;
 }

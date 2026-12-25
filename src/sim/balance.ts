@@ -1660,6 +1660,30 @@ export const FRONT = {
 
   /** How strong an attack must look before a unit starts it: the main effort, an ordinary attack, a probe. */
   DARE: { main: 0.65, normal: 0.85, probe: 1.4 },
+  /**
+   * Keeping the front in one piece (see docs/how-front-lines-move.md). A unit goes on into enemy ground only while its own side holds
+   * this share of the ground around the next step. On a straight front that is about 0.4; a spearhead two or three steps ahead
+   * of its neighbours is down to 0.2. So the main effort may lead a little, and everyone else keeps level.
+   */
+  BACKING: { main: 0.22, normal: 0.3, probe: 0.34 },
+  /** With no enemy within three steps to strike its flanks, a unit needs only this part of that share. */
+  QUIET: 0.4,
+  /** A unit whose side holds less than this share of the ground around it is sticking out, and falls back level with its neighbours. */
+  STICKS_OUT: { attack: 0.2, hold: 0.42 },
+  /** Enemy troops cut off where our side holds more than this share of the ground around them are behind our line: this many units for each pocket, from within this many steps, turn back to deal with them. */
+  LEFT_BEHIND: 0.6,
+  MOP_UP: 1,
+  MOP_UP_REACH: 4,
+  /** When a unit widens a hole: above 0 it prefers empty ground, below 0 it turns on the enemy beside the hole, which rolls up his line. */
+  SHOULDER: -0.4,
+  /** How strongly troops hold the empty ground 0, 1, 2 and 3 steps from them. Set against whose ground lies around it, which counts from -1 (all theirs) to 1 (all ours). */
+  PULL: [0.7, 0.6, 0.25, 0],
+  /** How far the balance must tip against a piece of empty ground before it changes hands. Higher makes a rougher line. */
+  GIVES_WAY: 0.15,
+  /** How many steps troops may be brought from to watch an empty stretch of the line. */
+  POST_REACH: 14,
+  /** How many steps farther off a unit under orders to attack counts as, twice that for the main effort, so that others are sent first. */
+  POST_ATTACKER: 6,
   /** Hours a unit waits for help before it tries anyway, if it has at least this share of the weight it wants. */
   WAIT: 7, WAIT_SHARE: 0.5,
 

@@ -90,9 +90,9 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Archive of past results is still a placeholder.
 
 ## The Front
-- Somme: Allied losses run about 160,000 against 100,000, and Longueval and Combles fall too often.
-- Kursk and the Bulge: the defenders lose about half to two thirds of the men they really did.
-- Bulge: the Germans never keep Wiltz, Diekirch or Rochefort, because the American counterattack in the south comes a little too strong.
+- Somme: Allied losses run about 136,000 against 100,000.
+- Bulge: both sides lose about half of what they really did, and the Germans don't reach Rochefort.
+- Desert Storm: since the armies keep one line, the Coalition reaches its target in about 6 battles of 10 and seldom takes 73 Easting in time. In the rest nobody wins; Iraq never does.
 - Desert Storm Firefights use American troops for every coalition unit. British, French and Arab battalions could be added.
 - Not checked: replies from a real AI general, and how long one takes.
 

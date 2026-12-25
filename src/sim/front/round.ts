@@ -6,6 +6,7 @@ import type { FrontOrder, Side } from "../../data/fronts";
 import { FRONT as F } from "../balance";
 import { makeRng, type Rng } from "../rng";
 import { bleed, capture, compare, fightAnHour, wantOf } from "./combat";
+import { levelBack, manTheLine, mayEnter, tidy, wayHome, widen } from "./line";
 import { aim, giveOrders, modeOf, nextStep, setGoal, wayOut } from "./orders";
 import { copyState, foesAt, friendsAt, isDay, look, onMap, place, STATUSES, taskOf, weatherAt, type Clash, type FrontEvent, type Picture, type State, type Unit } from "./state";
 import { feed } from "./supply";
@@ -58,6 +59,8 @@ function anHour(w: World, s: State, rng: Rng, events: FrontEvent[], watched: Wat
   arrive(w, s, p, log);
   for (const x of watched) if (x.hour === s.hour) watchedFight(w, s, x, log);
   if (s.hour % 6 === 1) feed(w, s, p, log);
+
+  if (s.hour % 3 === 1) manTheLine(w, s, 0), manTheLine(w, s, 1);
 
   // Broken units come back when they have had time, if anyone is left.
   for (const u of s.units) if (u.status === "broken" && s.hour >= u.brokenUntil) Object.assign(u, { status: "ready", nerve: Math.max(u.nerve, 28), goal: -1, next: -1 });
@@ -113,7 +116,7 @@ function anHour(w: World, s: State, rng: Rng, events: FrontEvent[], watched: Wat
 
   for (const u of turn) if (onMap(u) && !attacking.has(u.i)) march(w, s, p, u, day, sky.move, sky.air[other(u.side)]);
   p = look(w, s);
-  hold(w, s, p);
+  hold(w, s, p, log);
   for (const u of s.units) rest(w, s, u, fighting.has(u.i), onMap(u) && !!p.near[other(u.side)][u.hex], log);
 }
 
@@ -146,6 +149,17 @@ function decide(w: World, s: State, p: Picture, u: Unit) {
     if (u.next < 0 || s.hour % 4 === 0) u.next = p.near[foe][u.hex] || s.clashes.some((c) => c.hex === u.hex) ? wayOut(w, s, p, u, foesNear(w, p, u)) : -1;
     return;
   }
+  // The line comes first: out of a pocket, back level with the neighbours, or off to a stretch nobody is watching.
+  const free = u.status !== "attacking" && u.status !== "defending", back = levelBack(w, s, p, u);
+  if (back >= 0) return void ((u.next = back), (u.gone = u.next === back ? u.gone : 0), (u.goal = -1));
+  if (u.cut && free && w.placeAt[u.hex] < 0) u.post = wayHome(w, s, u);
+  if (u.post >= 0 && free) {
+    if (u.post === u.hex) return void (u.next = -1);
+    const step = nextStep(w, s, p, u, u.post, !u.cut);
+    if (step !== u.next) (u.next = step), (u.gone = 0);
+    if (step >= 0 && !u.cut && step !== u.post && foesAt(p, step, u.side).length) u.next = -1;
+    return;
+  }
   const at = aim(w, u);
   // Taken: on to the second place, or settle down here.
   if (task === "attack" && at >= 0 && s.owner[at] === u.side && !around(w, at).some((h) => foesAt(p, h, u.side).length)) {
@@ -171,7 +185,10 @@ function decide(w: World, s: State, p: Picture, u: Unit) {
     if (h !== undefined) return void ((u.next = h), (u.gone = 0));
   }
   if (u.next >= 0 && s.hour % 4 && !(u.next === u.hex) && u.status !== "spent") return; // keep going the way we were going
-  const shy = task !== "attack" && task !== "surround", step = nextStep(w, s, p, u, u.goal, shy);
+  const shy = task !== "attack" && task !== "surround";
+  let step = nextStep(w, s, p, u, u.goal, shy, shy ? undefined : (h) => mayEnter(w, s, p, u, h));
+  // Too far ahead of the others to go straight on: widen the hole, or wait for them.
+  if (!shy && u.goal !== u.hex && p.near[foe][u.hex] && (step < 0 || apart(w, step, u.goal) >= apart(w, u.hex, u.goal))) step = widen(w, s, p, u, u.goal);
   if (step !== u.next) (u.next = step), (u.gone = 0);
   if (shy && step >= 0 && foesAt(p, step, u.side).length && task !== "reserve") u.next = -1;
 }
@@ -184,7 +201,7 @@ function march(w: World, s: State, p: Picture, u: Unit, day: boolean, sky: numbe
   }
   if (friendsAt(p, u.next, u.side).length >= w.front.stack) return void (u.gone = Math.min(u.gone + 0.5, u.needs)); // traffic jam
   const d = direction(w, u.hex, u.next), mode = modeOf(w, s, u), foe = other(u.side);
-  if (d < 0) return void (u.next = -1);
+  if (d < 0 || (u.status !== "broken" && !u.cut && !mayEnter(w, s, p, u, u.next))) return void (u.next = -1);
   u.needs = (hours(w, u.hex, d, mode) * (p.near[foe][u.next] ? F.NEAR_ENEMY : 1) * (s.owner[u.next] === u.side ? 1 : 1.2)) / sky / (day ? 1 : Math.max(F.NIGHT_MARCH, w.front.night ?? 0)) * (day ? 1 + F.AIR_ROADS * air : 1);
   if (mode !== "foot" && u.supply < 0.12) u.needs *= 4; // out of petrol: on foot, or towed
   u.needs *= 1 + Math.max(0, u.tired - 60) / 60;
@@ -261,26 +278,9 @@ function finish(w: World, s: State, u: Unit, log: Log) {
 }
 
 /** Ground belongs to whoever stands on it, or is the only one with troops beside it. */
-function hold(w: World, s: State, p: Picture) {
+function hold(w: World, s: State, p: Picture, log: Log) {
   for (const [h, us] of p.at) if (us.length) { const side = us[0].side; if (s.owner[h] !== side) s.owner[h] = side; }
-  if (s.hour % 3) return;
-  const was = s.owner.slice();
-  for (let h = 0; h < w.n; h++) {
-    const foe = other(was[h] as Side);
-    if (p.near[foe][h] && !p.near[was[h]][h] && !p.at.get(h)?.length && w.placeAt[h] < 0 && around(w, h).filter((o) => was[o] === foe).length >= 2) s.owner[h] = foe;
-  }
-  pockets(w, s, p);
-}
-/** Scraps of ground behind the lines with nobody left in them are given up. */
-function pockets(w: World, s: State, p: Picture) {
-  const seen = new Uint8Array(w.n);
-  for (let h = 0; h < w.n; h++) {
-    if (seen[h]) continue;
-    const side = s.owner[h], part = [h];
-    seen[h] = 1;
-    for (let i = 0; i < part.length; i++) for (const o of around(w, part[i])) if (!seen[o] && s.owner[o] === side) (seen[o] = 1), part.push(o);
-    if (part.length < 30 && !part.some((o) => p.at.get(o)?.length || w.supply[side].some((v) => v.hex === o))) for (const o of part) s.owner[o] = other(side as Side);
-  }
+  tidy(w, s, p, (h, side) => take(w, s, h, side, log));
 }
 /** A place changes hands. Called for fights; walking into an empty town is noticed in `notice`. */
 function take(w: World, s: State, h: number, side: Side, log: Log) {
