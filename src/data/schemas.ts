@@ -110,6 +110,8 @@ export const WarriorSchema = z.object({
   }),
   weapons: z.array(WeaponSchema).min(1),
   xFactors: z.array(XFactorSchema).default([]),
+  /** Spies, scouts and raiders in light clothes: between pieces of cover they creep low, and are harder to hit while they do. Left out = he runs. */
+  sneaks: z.boolean().optional(),
   confidence,
   sources: z.array(z.string()).min(1, "list at least one source"),
   addedBy: z.string().default("claude"),

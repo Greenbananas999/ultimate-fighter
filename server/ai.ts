@@ -263,6 +263,7 @@ Rules:
 - id: lowercase-with-dashes, e.g. "persian-immortal".
 - Every stat and weapon number is 0-100, compared against the other warriors in the example list. Best guesses are fine; say how you guessed in "notes".
 - weapons[].range is "short" (sword, axe, club), "mid" (spear, pike, polearm), "long" (bow, sling, javelin, firearm) or "special".
+- Add "sneaks": true only for lightly clothed spies, scouts and raiders; leave it out for everyone else.
 - Every gun needs a firearm object: {"lock":"matchlock"|"flintlock"|"percussion"|"cartridge","shots":shots before reloading,"reload":seconds,"reloads":times per duel (0 = never),"reach":metres,"pistol":true only for one-handed guns,"burst":bullets per pull of the trigger for automatic guns (2 to 6; leave out otherwise)}. Its range is "long". List the bayonet ("mid") and the butt or sidearm ("short") as separate weapons.
 - xFactors[].effect is one of morale, attack, defense, speed, stamina, accuracy; value is -25 to 25. 0-3 xFactors.
 - confidence: "high" if sources agree well, "medium" if some guessing, "low" if mostly legend.

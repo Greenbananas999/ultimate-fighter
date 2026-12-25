@@ -64,13 +64,8 @@ export function showing(from: Body, m: Body, pieces: Piece[]): { parts: Showing;
   return { parts, share, by };
 }
 
-/** A spot this far from `target`, a quarter turn round from where `me` stands, on the side that is clearer. */
-export function flank(me: Spot, target: Spot, far: number, pieces: Piece[]): Spot {
-  const a = Math.atan2(me.z - target.z, me.x - target.x);
-  const at = [1.25, -1.25].map((k) => ({ x: target.x + Math.cos(a + k) * far, z: target.z + Math.sin(a + k) * far }));
-  const blocked = (s: Spot) => pieces.filter((p) => gap(p, target) > p.r + 1 && offLine(p, s, target) < p.r).length * 5 + Math.abs(s.z) * 0.1;
-  return blocked(at[0]) <= blocked(at[1]) ? at[0] : at[1];
-}
+/** Does this piece hide something at `b` from a man standing at `a`? */
+export const inTheWay = (p: Piece, a: Spot, b: Spot) => offLine(p, a, b) < p.r;
 
 /** Is a man who is moving by (dx, dz) coming more or less straight at `me`? 1 = straight at him, 0 = across or away. */
 export function headOn(m: Spot, dx: number, dz: number, me: Spot): number {
