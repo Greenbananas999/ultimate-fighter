@@ -1,33 +1,52 @@
 /** The built-in captains: sound textbook plans, used when no AI is planning and for working out the odds. */
-import type { Company } from "../../data/companies";
+import type { Company, UnitKind } from "../../data/companies";
 import { toOwn } from "../plan";
 import type { FireField } from "./ground";
 import { commandable, type FirePlan, type FOrder, type Stance } from "./orders";
 
 /** Which side of the middle fields has more hedge to creep up behind: 1 = his right, -1 = his left. */
-function hiddenSide(field: FireField, side: 0 | 1): 1 | -1 {
+function hiddenSide(field: FireField, side: 0 | 1, middle = 0): 1 | -1 {
   let score = 0;
   for (const l of field.lines) {
     if (l.style !== "hedge") continue;
-    const mid = toOwn(side, (l.ax + l.bx) / 2, (l.az + l.bz) / 2);
+    const own = toOwn(side, (l.ax + l.bx) / 2, (l.az + l.bz) / 2), mid = { right: own.right - middle, forward: own.forward };
     const runsForward = Math.abs(l.bz - l.az) > Math.abs(l.bx - l.ax);
-    if (runsForward && Math.abs(mid.forward) < 60 && Math.abs(mid.right) > 90) score += Math.sign(mid.right) * Math.hypot(l.bx - l.ax, l.bz - l.az);
+    if (runsForward && Math.abs(mid.forward) < 60 && Math.abs(mid.right) > 90 && (!field.half || Math.abs(mid.right) < 270)) score += Math.sign(mid.right) * Math.hypot(l.bx - l.ax, l.bz - l.az);
   }
   return score >= 0 ? 1 : -1;
 }
 
+/** The troops one captain has to work with, as the numbers his plan calls them by. */
+export interface Hand { platoons: number[][]; guns: number[]; mortars: number[]; tanks: number[]; engineers: number[]; scouts: number[]; snipers: number[]; cars: number[]; antitank: number[] }
+/** Sort a pile of units into a hand. `find` lists the ones of a kind. */
+export const handOf = (platoons: number[][], find: (kind: UnitKind) => number[]): Hand => ({ platoons, guns: find("mg"), mortars: find("mortar"), tanks: find("tank"), engineers: find("engineer"), scouts: find("scout"), snipers: find("sniper"), cars: find("car"), antitank: find("gun") });
+
 export function builtInFirePlan(c: Company, side: 0 | 1, stance: Stance, field: FireField, way = c.captain.signature): FirePlan {
   const ids = commandable(c), no = (test: (u: Company["units"][number]) => boolean) => ids.map((i, k) => ({ u: c.units[i], k: k + 1 })).filter(({ u }) => test(u)).map(({ k }) => k);
-  const guns = no((u) => u.kind === "mg"), mortars = no((u) => u.kind === "mortar"), tanks = no((u) => u.kind === "tank");
   const platoons = [...new Set(ids.filter((i) => c.units[i].kind === "rifle").map((i) => c.units[i].platoon))].map((p) => no((u) => u.kind === "rifle" && u.platoon === p));
+  return companyPlan(handOf(platoons, (kind) => no((u) => u.kind === kind)), side, stance, field, way);
+}
+
+/** A company's plan on its own stretch of the front, `middle` metres to the right of the field's centre. */
+export function companyPlan(hand: Hand, side: 0 | 1, stance: Stance, field: FireField, way: Company["captain"]["signature"], middle = 0): FirePlan {
+  const { platoons, guns, mortars, tanks } = hand;
   // With a single platoon the squads take the platoons' jobs.
   const parts = platoons.length > 1 ? platoons : platoons[0].map((u) => [u]);
   const [first, second = [], ...rest] = parts, spare = rest.flat();
-  const small = platoons.length === 1, wide = small ? 46 : 75, s = hiddenSide(field, side);
-  const order = (units: number[], right: number, forward: number, why: string, steps: FOrder["steps"]): FOrder[] => (units.length ? [{ units, right, forward, why, steps }] : []);
+  const small = platoons.length === 1, wide = small ? 46 : 75, s = hiddenSide(field, side, middle);
+  const order = (units: number[], right: number, forward: number, why: string, steps: FOrder["steps"]): FOrder[] => (units.length ? [{ units, right: right + middle, forward, why, steps: steps.map((q) => (q.right == null ? q : { ...q, right: q.right + middle })) }] : []);
 
   /** Mortars fire from behind the last hedge whatever the plan is. */
   const bombs = (right: number) => order(mortars, right, -234, "Back here nobody can see the tubes, and the bombs reach every hedge in front.", [{ when: "start", do: "support" }]);
+
+  const { engineers, scouts, snipers, cars, antitank } = hand;
+  /** Snipers, scouts and anti-tank guns have the same work in every attack. */
+  const eyes = [
+    ...order(scouts, s * (small ? 95 : 215), -190, "Somebody has to look before we all go.", [{ when: "start", do: "move", right: s * (small ? 95 : 215), forward: -52, note: "see what's over there" }]),
+    ...order(snipers, -s * (small ? 60 : 130), -190, "A good shot in the hedge is worth a machine gun.", [{ when: "start", do: "support", right: -s * (small ? 60 : 130), forward: -50 }]),
+    ...order(antitank, 12, -225, "If their armor shows itself, these are waiting for it.", [{ when: "start", do: "hold" }, { when: "contact", do: "support", right: 12, forward: -50, note: "get those guns up to the hedge" }]),
+    ...order(cars, s * (small ? 70 : 120), -240, "Fast enough to be wherever they are needed.", [{ when: "start", do: "hold" }, { when: "contact", do: "support", right: s * (small ? 70 : 120), forward: -50 }]),
+  ];
 
   if (stance === "defend") {
     return {
@@ -40,6 +59,11 @@ export function builtInFirePlan(c: Company, side: 0 | 1, stance: Stance, field: 
         ...order(guns.slice(1), 165, -50, "The other corner, so the two guns cross.", [{ when: "start", do: "ambush" }]),
         ...order(spare, 0, -132, "Close enough to counterattack, far enough back to stay out of it.", [{ when: "start", do: "hold" }, { when: "we_waver", do: "assault", note: "counterattack now" }]),
         ...order(tanks, small ? 45 : 85, -128, "One hedge back it is out of sight until they have shown themselves.", [{ when: "start", do: "hold" }, { when: "contact", do: "support", right: small ? 45 : 85, forward: -50, note: "bring up the armor" }]),
+        ...order(antitank, small ? -30 : 20, -50, "Hidden in the hedge, waiting for their tanks.", [{ when: "start", do: "ambush" }]),
+        ...order(snipers, small ? 60 : 120, -50, "Officers and gunners first.", [{ when: "start", do: "support" }]),
+        ...order(scouts, small ? -80 : -215, -50, "Our eyes on the open side.", [{ when: "start", do: "ambush" }]),
+        ...order(engineers, small ? 0 : -60, -132, "Good men to have when something has to be put right.", [{ when: "start", do: "hold" }, { when: "we_waver", do: "assault" }]),
+        ...order(cars, small ? -45 : -85, -140, "One hedge back until there is something to shoot at.", [{ when: "start", do: "hold" }, { when: "contact", do: "support", right: small ? -45 : -85, forward: -50 }]),
         ...bombs(0),
       ],
     };
@@ -53,6 +77,8 @@ export function builtInFirePlan(c: Company, side: 0 | 1, stance: Stance, field: 
         ...all.flatMap((p, k) => order(p, all.length === 1 ? 0 : (k - (all.length - 1) / 2) * (small ? 60 : 145), -205, "Straight ahead is the shortest way.", [{ when: "start", do: "assault", note: "forward, everybody" }])),
         ...order(guns, 0, -180, "Follow up and shoot them in.", [{ when: "start", do: "support", right: 0, forward: -52 }]),
         ...order(tanks, 45, -205, "Armor in front makes them keep their heads down.", [{ when: "start", do: "assault", note: "tanks, lead off" }]),
+        ...order(engineers, 0, -215, "Right behind the first wave with the charges.", [{ when: "start", do: "assault" }]),
+        ...eyes,
         ...bombs(0),
       ],
     };
@@ -77,6 +103,8 @@ export function builtInFirePlan(c: Company, side: 0 | 1, stance: Stance, field: 
       ]),
       ...order(spare, 0, -215, "Somebody has to be left when it goes wrong.", [{ when: "start", do: "move", right: 0, forward: -132 }, { when: german ? "enemy_pinned" : "flank_in", do: "assault", note: "finish it" }, { when: "we_waver", do: "assault", note: "the reserve goes in" }]),
       ...order(tanks, -s * (small ? 60 : 95), -230, "They smash the machine guns from the hedge, then make us a hole to go through.", [{ when: "start", do: "move", right: -s * (small ? 45 : 60), forward: -132 }, { when: "contact", do: "support", right: -s * (small ? 45 : 60), forward: -50, note: "tanks up to the hedge" }, { when: "enemy_pinned", do: "assault", note: "take the tanks through" }]),
+      ...order(engineers, -s * (small ? 20 : 30), -222, "They blow the holes the tanks and the rest of us go through.", [{ when: "start", do: "move", right: -s * (small ? 20 : 30), forward: -132 }, { when: "enemy_pinned", do: "assault", note: "engineers, open that hedge" }, { when: "flank_in", do: "assault" }]),
+      ...eyes,
       ...bombs(s * 28),
     ],
   };

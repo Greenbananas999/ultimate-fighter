@@ -1,5 +1,5 @@
 import { loadRoster } from "./data/loader";
-import { loadCompanies } from "./data/companyLoader";
+import { loadModern } from "./data/modernFiles";
 import { runBoot } from "./ui/boot";
 import { startBattle } from "./ui/battle/flow";
 import { takePending } from "./ui/battle/maps";
@@ -11,7 +11,7 @@ import { startFirefight } from "./ui/modern/flow";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const roster = loadRoster();
 const { maps } = roster;
-const modern = loadCompanies();
+const modern = loadModern();
 roster.errors.push(...modern.errors);
 
 function showMenu() {
@@ -19,7 +19,7 @@ function showMenu() {
   bindMenu(app, {
     duel: () => startDuel(app, roster.warriors, showMenu),
     battle: () => startBattle(app, roster.armies, maps, showMenu),
-    firefight: () => startFirefight(app, modern.companies, showMenu),
+    firefight: () => startFirefight(app, modern, showMenu),
     history: () => startHistory(app, roster, showMenu),
   });
 }

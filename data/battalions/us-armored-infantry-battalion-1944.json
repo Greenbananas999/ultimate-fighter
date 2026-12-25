@@ -1,0 +1,235 @@
+{
+  "id": "us-armored-infantry-battalion-1944",
+  "name": "US Armored Infantry Battalion",
+  "nation": "United States",
+  "era": "France, 1944",
+  "blurb": "Three half-track companies with Shermans and armored cars. Drives up, jumps out and has a machine gun on every vehicle.",
+  "commander": {
+    "name": "Lt. Col. Harold Dunn",
+    "leadership": 69,
+    "tactics": 71,
+    "character": "Thinks in minutes and miles. Would rather go round than through, and hates standing still under mortars.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Keep the tracks off the road.",
+      "Tanks and tracks together.",
+      "Find the gates before we need them.",
+      "Hit them before they have dug.",
+      "Nobody sits in a half-track under fire.",
+      "Greyhounds out in front.",
+      "I want fifties on that hedge.",
+      "Move, move."
+    ]
+  },
+  "stats": { "training": 60, "nerve": 64, "fieldcraft": 48 },
+  "companies": [
+    {
+      "company": "us-armored-infantry-1944",
+      "letter": "A",
+      "captain": {
+        "name": "Capt. Ray Colton",
+        "leadership": 68,
+        "tactics": 67,
+        "character": "Used to working with tanks. Moves fast, gets his men out late and wants the half-tracks' guns firing before anyone runs.",
+        "signature": "fix-and-flank",
+        "musings": [
+          "Stay in the tracks until I say.",
+          "Drivers, find me a gate.",
+          "Fifties first, then the squads.",
+          "Don't park them in a row.",
+          "Keep up with the armor.",
+          "Those sides won't stop a machine gun.",
+          "Out and into the hedge, no standing about.",
+          "We hit and we keep moving."
+        ]
+      },
+      "without": [ "tank" ]
+    },
+    {
+      "company": "us-armored-infantry-1944",
+      "letter": "B",
+      "captain": {
+        "name": "Capt. Nate Sutter",
+        "leadership": 67,
+        "tactics": 70,
+        "character": "Aggressive. Likes to be first through the gate.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": [ "tank" ]
+    },
+    {
+      "company": "us-armored-infantry-1944",
+      "letter": "C",
+      "captain": {
+        "name": "Lt. Paul Reyes",
+        "leadership": 70,
+        "tactics": 64,
+        "character": "Calm and well liked. Does what he is told and does it on time.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": [ "tank" ]
+    }
+  ],
+  "guns": {
+    "m1": { "name": "M1 rifle", "kind": "rifle", "range": 457, "perMinute": 8, "burst": 1, "accuracy": 50, "pinning": 20, "ammo": 136 },
+    "carbine": { "name": "M1 carbine", "kind": "carbine", "range": 250, "perMinute": 8, "burst": 1, "accuracy": 40, "pinning": 14, "ammo": 90 },
+    "pistol": { "name": "M1911A1 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 },
+    "tank-mg": { "name": "M1919 tank machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 46, "pinning": 85, "ammo": 3000 },
+    "m1917": { "name": "M1917A1 heavy machine gun", "kind": "mg", "range": 1400, "perMinute": 13, "burst": 8, "accuracy": 54, "pinning": 92, "ammo": 2500 },
+    "garand-scoped": { "name": "M1903A4 sniper rifle", "kind": "scoped", "range": 750, "perMinute": 3, "burst": 1, "accuracy": 80, "pinning": 45, "ammo": 80 },
+    "flame-us": { "name": "M1 flamethrower", "kind": "flame", "range": 30, "perMinute": 8, "burst": 1, "accuracy": 50, "pinning": 100, "ammo": 7 },
+    "jeep-mg": { "name": "Jeep machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 7, "accuracy": 42, "pinning": 80, "ammo": 1200 },
+    "m2-50": { "name": ".50 cal M2 machine gun", "kind": "mg", "range": 1800, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 100, "ammo": 1000 },
+    "grease": { "name": "M3 submachine gun", "kind": "smg", "range": 90, "perMinute": 9, "burst": 4, "accuracy": 24, "pinning": 22, "ammo": 180 }
+  },
+  "mortars": {
+    "m1": { "name": "81 mm M1 mortar", "range": 3000, "minRange": 100, "perMinute": 2.5, "rounds": 60, "smoke": 12, "blast": 13 }
+  },
+  "vehicles": {
+    "sherman": {
+      "name": "Sherman",
+      "model": "sherman",
+      "turret": true,
+      "armour": { "front": 90, "side": 40 },
+      "speed": 6,
+      "breach": 40,
+      "cannon": { "name": "75 mm gun", "penetration": 78, "perMinute": 5, "shells": 65, "piercing": 25, "blast": 11 }
+    },
+    "jeep": {
+      "name": "Jeep",
+      "model": "jeep",
+      "turret": true,
+      "armour": { "front": 1, "side": 1 },
+      "speed": 8,
+      "bulletproof": 0
+    },
+    "gmc": {
+      "name": "2½-ton truck",
+      "model": "gmc",
+      "turret": true,
+      "armour": { "front": 1, "side": 1 },
+      "speed": 6,
+      "bulletproof": 0
+    },
+    "m3": {
+      "name": "M3 half-track",
+      "model": "m3",
+      "turret": true,
+      "armour": { "front": 12, "side": 6 },
+      "speed": 6,
+      "bulletproof": 0.9
+    },
+    "m8": {
+      "name": "M8 Greyhound",
+      "model": "m8",
+      "turret": true,
+      "armour": { "front": 20, "side": 10 },
+      "speed": 8,
+      "bulletproof": 0.98,
+      "cannon": { "name": "37 mm M6 gun", "penetration": 53, "perMinute": 9, "shells": 30, "piercing": 50, "blast": 4 }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      { "role": "Squad leader", "gun": "m1", "team": 0, "grenades": 2, "leader": true },
+      { "role": "Gunner", "gun": "m1917", "team": 0, "grenades": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "team": 1, "grenades": 0, "count": 4 }
+    ],
+    "mortar-81": [
+      { "role": "Squad leader", "gun": "pistol", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "team": 1, "grenades": 0, "count": 5 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "carbine", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Operations officer", "gun": "carbine", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "carbine", "team": 0, "grenades": 0, "count": 2 },
+      { "role": "Radio operator", "gun": "carbine", "team": 1, "grenades": 0, "count": 2 },
+      { "role": "Messenger", "gun": "m1", "team": 1, "grenades": 0, "count": 4 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "pistol", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "carbine", "team": 1, "grenades": 4, "leader": true },
+      { "role": "Engineer", "gun": "m1", "team": 1, "grenades": 3, "count": 7 },
+      { "role": "Engineer", "gun": "m1", "team": 0, "grenades": 3, "count": 2 }
+    ],
+    "assault-engineers": [
+      { "role": "Squad leader", "gun": "carbine", "team": 1, "grenades": 4, "leader": true },
+      { "role": "Flamethrower man", "gun": "flame-us", "team": 1, "grenades": 0 },
+      { "role": "Engineer", "gun": "m1", "team": 1, "grenades": 3, "count": 6 },
+      { "role": "Engineer", "gun": "m1", "team": 0, "grenades": 3, "count": 2 }
+    ],
+    "scouts": [
+      { "role": "Section leader", "gun": "carbine", "team": 1, "grenades": 2, "leader": true },
+      { "role": "Scout", "gun": "m1", "team": 1, "grenades": 2, "count": 3 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "garand-scoped", "team": 0, "grenades": 1, "leader": true },
+      { "role": "Observer", "gun": "carbine", "team": 0, "grenades": 1 }
+    ],
+    "jeep-crew": [
+      { "role": "Driver", "gun": "carbine", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "jeep-mg", "team": 0, "grenades": 0 }
+    ],
+    "halftrack-crew": [
+      { "role": "Driver", "gun": "grease", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "m2-50", "team": 0, "grenades": 0 }
+    ],
+    "m8-crew": [
+      { "role": "Commander", "gun": "carbine", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "carbine", "team": 0, "grenades": 0, "count": 2 }
+    ]
+  },
+  "units": [
+    { "name": "1st Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "3rd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "4th Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "1st 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "2nd 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "3rd 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "4th 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "5th 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "6th 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "1st Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "2nd Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "3rd Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "4th Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "5th Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "2nd Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "assault-engineers", "charges": 4 },
+    { "name": "1st Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "3rd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "Jeep of 1st Scout Section", "kind": "carrier", "platoon": 0, "squad": "jeep-crew", "weapon": "jeep", "carries": "1st Scout Section" },
+    { "name": "Jeep of 2nd Scout Section", "kind": "carrier", "platoon": 0, "squad": "jeep-crew", "weapon": "jeep", "carries": "2nd Scout Section" },
+    { "name": "Half-track of 1st Engineer Squad", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "m3", "carries": "1st Engineer Squad" },
+    { "name": "Half-track of 2nd Engineer Squad", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "m3", "carries": "2nd Engineer Squad" },
+    { "name": "1st M8 Greyhound", "kind": "car", "platoon": 0, "squad": "m8-crew", "weapon": "m8" },
+    { "name": "2nd M8 Greyhound", "kind": "car", "platoon": 0, "squad": "m8-crew", "weapon": "m8" }
+  ],
+  "artillery": { "name": "105 mm howitzers", "guns": 12, "salvos": 26, "delay": 75, "every": 11, "blast": 20 },
+  "paperStrength": 1001,
+  "confidence": "medium",
+  "sources": [
+    "https://www.battleorder.org/usa-armored-inf-rifle-co-1943",
+    "https://bayonetstrength.uk/USArmy/USArmdInfBn/2.%20TO%20Armd%20Inf%20Bn%20Sep1943.pdf",
+    "https://en.wikipedia.org/wiki/M3_half-track",
+    "https://en.wikipedia.org/wiki/M8_Greyhound"
+  ],
+  "notes": "Three armored rifle companies, each with its own anti-tank guns, plus mortars, scouts and a platoon of five Shermans lent by a tank battalion of the same division. The paper strength of 1,001 is the usual figure and could not be checked against the table itself. The 105 mm howitzers stand for one of the armored division's three artillery battalions. Headquarters, supply, maintenance and medical men are left out. Two engineer squads and two M8 armored cars are attached. Heavy machine guns are cut to four. Rates of fire, salvos, ammunition, charge sizes and all scores are judgement. All officers are invented."
+}

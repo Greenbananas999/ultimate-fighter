@@ -22,8 +22,9 @@ export function showFirePlans(companies: [Company, Company], field: FireField, h
   let marks = "";
   const cards = new Map<string, HTMLElement>();
   const columns = ([0, 1] as const).map((side) => {
-    const c = companies[side], stance = stanceOf(side, holder), { plan, ai } = plans[side], places = compileFirePlan(plan, c, side, stance), ids = commandable(c);
-    const list = allFireOrders(plan, c, stance).map((o, k) => {
+    const c = companies[side], stance = stanceOf(side, holder), { plan, ai } = plans[side], places = compileFirePlan(plan, c, side, stance, field), ids = commandable(c);
+    let company = -1;
+    const list = allFireOrders(plan, c, stance).flatMap((o, k) => {
       const units = o.units.map((u) => ids[u - 1]), id = `${side}-${k}`, mine = units.map((i) => places[i]!);
       const mid = (ps: { x: number; z: number }[]) => ({ x: ps.reduce((n, p) => n + p.x, 0) / ps.length, z: ps.reduce((n, p) => n + p.z, 0) / ps.length });
       let at = mid(mine), legs = "";
@@ -43,12 +44,14 @@ export function showFirePlans(companies: [Company, Company], field: FireField, h
       card.addEventListener("mouseenter", () => focus(id));
       card.addEventListener("mouseleave", () => focus(null));
       cards.set(id, card);
-      return card;
+      const p = c.parts?.[(o.company ?? 0) - 1], first = !!c.parts && company !== (o.company ?? 0);
+      company = o.company ?? 0;
+      return first ? [el("h3", { class: "plan-company" }, p ? `${p.letter} COMPANY · ${p.captain.name}${o.reserve ? " · RESERVE" : ""}` : "THE BATTALION'S OWN"), card] : [card];
     });
     return el("div", { class: "plan-side", style: `--side:${SIDE_COLORS[side]}` },
       el("h2", {}, c.captain.name), el("p", { class: "plan-title" }, `“${plan.name}”`), el("p", { class: "plan-idea" }, plan.idea), ai ? null : el("p", { class: "meta" }, "Built-in plan, not an AI plan"), ...list);
   });
-  const map = fireMap(`<defs>${SIDE_COLORS.map((c, s) => `<marker id="ftip${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join("")}</defs>${fieldOnMap(field)}${marks}`);
+  const map = fireMap(field, `<defs>${SIDE_COLORS.map((c, s) => `<marker id="ftip${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join("")}</defs>${fieldOnMap(field)}${marks}`);
   function focus(id: string | null) {
     map.classList.toggle("focused", id !== null);
     map.querySelectorAll(".p-group").forEach((n) => n.classList.toggle("on", n.getAttribute("data-id") === id));
@@ -78,6 +81,15 @@ export function showFirePlans(companies: [Company, Company], field: FireField, h
 
 /** "2nd Platoon" instead of listing its three squads. */
 function groupName(names: string[]): string {
+  names = names.map((n) => n.replace(/, [^,]+ Company$/, ""));
+  if (names.length > 3) {
+    const kinds = new Map<string, number>();
+    for (const n of names) {
+      const kind = n.replace(/^\d+\w+ /, "").replace(/, \d+\w+ Platoon$/, "");
+      kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+    }
+    return [...kinds].map(([kind, n]) => `${n} × ${kind}`).join(", ");
+  }
   const platoons = new Set(names.map((n) => n.split(", ")[1]));
   if (names.length === 3 && platoons.size === 1 && ![...platoons][0]) return names.join(", ");
   return names.length === 3 && platoons.size === 1 ? [...platoons][0]! : names.join(", ").replace(/(\d\w+ Squad), (\d\w+ Platoon)/g, "$1 ($2)");

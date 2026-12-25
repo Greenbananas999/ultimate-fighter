@@ -1,12 +1,26 @@
 /** What a squad does from moment to moment: carry out its orders, move in rushes, go to ground, fall back, rally. */
 import { FIRE } from "../balance";
-import { barrier, nextCover, takeCover, type Spot } from "./ground";
-import { gap, inFight, standing, type Man, type Side, type Squad } from "./men";
+import type { Leader } from "../../data/companies";
+import { barrier, nextCover, sizeOf, smoked, takeCover, type Spot } from "./ground";
+import { gap, inFight, onFoot, standing, within, type Man, type Side, type Squad } from "./men";
+import type { Battery } from "./artillery";
+import type { Colonel } from "./colonel";
 import type { Fight } from "./shooting";
 
 /** Things the whole company knows about. */
-export interface CompanyNews { /** First shots fired by or at us. */ contact: number; /** The furthest step any squad of each group in the plan has reached: the rest of the group goes when one goes. */ steps: Map<number, number>; broke: number; lost: number }
-export interface Battle extends Fight { /** A tank has broken a hole in a hedge. */ onGap: (at: Spot) => void; news: [CompanyNews, CompanyNews]; attacking: [boolean, boolean]; log: (side: Side, kind: string, text: string, squad?: number) => void }
+export interface CompanyNews { /** First shots fired by or at us. */ contact: number; /** The furthest step any squad of each group in the plan has reached: the rest of the group goes when one goes. */ steps: Map<number, number>; broke: number; lost: number; /** Its captain has called off his attack. */ halted: boolean }
+export interface Battle extends Fight { /** A tank has broken a hole in a hedge. */ onGap: (at: Spot) => void; /** For each side, one entry per company (index 0 = the battalion's own, or the only company). */ news: [CompanyNews[], CompanyNews[]]; /** Every squad that has given way, and where. */ breaks: { t: number; side: Side; company: number; x: number; z: number }[]; batteries: [Battery | null, Battery | null]; colonels: [Colonel, Colonel]; attacking: [boolean, boolean]; log: (side: Side, kind: string, text: string, squad?: number) => void }
+
+/** The company a squad is fighting with: its own, or the one it is lent to. */
+export const withCompany = (s: Squad) => s.orders?.company || s.company;
+export const newsOf = (b: Battle, s: Squad) => b.news[s.side][withCompany(s)];
+export const bossOf = (b: Battle, s: Squad): Leader => b.companies[s.side].parts?.[withCompany(s) - 1]?.captain ?? b.companies[s.side].captain;
+/** Has an enemy squad given way in this squad's part of the field? */
+const enemyBroke = (b: Battle, s: Squad) => b.breaks.some((k) => k.side !== s.side && (!b.companies[s.side].parts || within(k, s, FIRE.EARSHOT)));
+export function gaveWay(b: Battle, s: Squad) {
+  newsOf(b, s).broke++;
+  b.breaks.push({ t: b.t, side: s.side, company: withCompany(s), x: s.x, z: s.z });
+}
 
 export const ahead = (side: Side) => (side === 0 ? 1 : -1);
 const foes = (b: Battle, s: Squad) => b.squads.filter((e) => e.side !== s.side && inFight(e) && !e.hull);
@@ -43,7 +57,7 @@ export function threatened(b: Battle, s: Squad): boolean {
 
 /** Has the moment for this step of the plan come? */
 function due(b: Battle, s: Squad, k: number): boolean {
-  const step = s.orders!.steps[k], news = b.news[s.side], since = b.t - s.stepAt, group = s.orders!.group;
+  const step = s.orders!.steps[k], news = newsOf(b, s), since = b.t - s.stepAt, group = s.orders!.group;
   if (step.when !== "arrived" && s.arrived && (news.steps.get(group) ?? 0) >= k) return true;
   switch (step.when) {
     case "start": return true;
@@ -51,8 +65,8 @@ function due(b: Battle, s: Squad, k: number): boolean {
     case "arrived": return s.arrived;
     case "contact": return news.contact >= 0;
     case "enemy_pinned": return s.arrived && foes(b, s).some((e) => known(b, e) && e.pin > FIRE.RUSH_PIN * 0.8 && gap(s, e) < 170);
-    case "flank_in": return b.news[s.side ? 0 : 1].broke > 0 || b.squads.some((o) => o.side === s.side && standing(o) && !o.hull && o.orders && o.orders.group !== group && o.orders.steps[o.step].do === "assault" && foes(b, o).some((e) => known(b, e) && gap(o, e) < FIRE.FLANK_CLOSE));
-    case "enemy_breaks": return b.news[s.side ? 0 : 1].broke > 0;
+    case "flank_in": return enemyBroke(b, s) || b.squads.some((o) => o.side === s.side && standing(o) && !o.hull && o.orders && o.orders.group !== group && o.orders.company === s.orders!.company && o.orders.steps[o.step].do === "assault" && foes(b, o).some((e) => known(b, e) && gap(o, e) < FIRE.FLANK_CLOSE));
+    case "enemy_breaks": return enemyBroke(b, s);
     case "we_waver": return news.broke > 1 || news.lost > 0.18;
   }
 }
@@ -79,9 +93,9 @@ export function enter(b: Battle, s: Squad, k: number) {
   s.rush = false;
   s.waiting = -1;
   s.heldFire = step.do === "ambush";
-  const steps = b.news[s.side].steps;
+  const steps = newsOf(b, s).steps;
   steps.set(o.group, Math.max(k, steps.get(o.group) ?? 0));
-  if (step.note && o.lead) b.log(s.side, "order", `${b.companies[s.side].captain.name}: “${step.note}”`, s.i);
+  if (step.note && o.lead) b.log(s.side, "order", `${bossOf(b, s).name}: “${step.note}”`, s.i);
 }
 
 export function command(b: Battle, s: Squad) {
@@ -131,7 +145,7 @@ function faceTheDanger(b: Battle, s: Squad) {
 function assault(b: Battle, s: Squad) {
   const all = foes(b, s).filter((e) => known(b, e, 90)).sort((p, q) => near(s, p) - near(s, q)), e = all[0];
   // Nobody in sight: keep pushing towards the enemy's side of the field.
-  const at: Spot = e ? { x: e.seenX, z: e.seenZ } : { x: s.x * 0.85, z: Math.max(-190, Math.min(190, s.z + ahead(s.side) * 100)) };
+  const at: Spot = e ? { x: e.seenX, z: e.seenZ } : { x: s.x * (b.field.half ? 1 : 0.85), z: Math.max(60 - sizeOf(b.field).depth, Math.min(sizeOf(b.field).depth - 60, s.z + ahead(s.side) * 100)) };
   const d = gap(s, at);
   if (s.rush && e) {
     if (d < 7 || !known(b, e, 25)) {
@@ -167,7 +181,7 @@ function assault(b: Battle, s: Squad) {
   if (s.pinnedNow || waited < (e ? 25 : 4)) return;
   const last = e && d <= FIRE.RUSH_RANGE && !nextCover(b.field, s, at, 16, 20);
   if (!last) s.leg = null;
-  else if ((e.pin > FIRE.RUSH_PIN && s.pin < 0.35) || waited > FIRE.RUSH_PATIENCE) {
+  else if (((e.pin > FIRE.RUSH_PIN || smoked(b.field, s.x, s.z, at.x, at.z)) && s.pin < 0.35) || waited > FIRE.RUSH_PATIENCE) {
     s.rush = true;
     s.placed = "";
     b.log(s.side, "rush", `${s.name} rush ${e.name}!`, s.i);
@@ -177,7 +191,7 @@ const near = (s: Squad, e: Squad) => gap(s, { x: e.seenX, z: e.seenZ });
 
 /** Lieutenants stay just behind their squads, the captain a bit further back. */
 function followMen(b: Battle, s: Squad) {
-  const mine = b.squads.filter((o) => o.side === s.side && (o.kind === "rifle" || o.kind === "mg") && standing(o) && (s.platoon === 0 || o.platoon === s.platoon));
+  const mine = b.squads.filter((o) => o.side === s.side && (onFoot(o) || o.kind === "mg") && standing(o) && (s.platoon === 0 || o.platoon === s.platoon) && (s.company === 0 || o.company === s.company));
   if (mine.length) {
     const back = s.platoon ? 26 : 60;
     const at = { x: mine.reduce((n, o) => n + o.x, 0) / mine.length, z: mine.reduce((n, o) => n + o.z, 0) / mine.length - ahead(s.side) * back };
@@ -195,20 +209,20 @@ export function breakAway(b: Battle, s: Squad) {
   s.leg = null;
   s.placed = "";
   s.pinnedNow = false;
-  if (s.kind === "rifle") b.news[s.side].broke++;
+  if (onFoot(s)) gaveWay(b, s);
   const lost = 1 - s.ok.length / s.start;
   if (s.breaks > 2 || lost > FIRE.SPENT_SHARE) return giveUp(b, s, `${s.name} have had enough and pull out of the fight.`);
   s.state = "fallingBack";
   s.rallyAt = b.t + FIRE.RALLY_SECONDS;
-  const z = Math.max(-FIRE.HALF_DEPTH + 12, Math.min(FIRE.HALF_DEPTH - 12, s.z - ahead(s.side) * FIRE.FALL_BACK));
+  const deep = sizeOf(b.field).depth, z = Math.max(-deep + 12, Math.min(deep - 12, s.z - ahead(s.side) * FIRE.FALL_BACK));
   place(b, s, { x: s.x, z }, { x: s.x, z: z + ahead(s.side) * 60 }, 30);
   b.log(s.side, "break", `${s.name} fall back.`, s.i);
-  for (const o of b.squads) if (o !== s && o.side === s.side && standing(o) && gap(o, s) < FIRE.NEIGHBOUR_REACH) o.nerve -= FIRE.NERVE_NEIGHBOUR;
+  for (const o of b.squads) if (o !== s && o.side === s.side && o.company === s.company && standing(o) && gap(o, s) < FIRE.NEIGHBOUR_REACH) o.nerve -= FIRE.NERVE_NEIGHBOUR;
 }
 export function giveUp(b: Battle, s: Squad, text: string) {
   s.state = "out";
   if (s.ok.length) b.log(s.side, "out", text, s.i);
-  for (const m of s.ok) m.to = { x: m.x, z: -ahead(s.side) * (FIRE.HALF_DEPTH + 60) };
+  for (const m of s.ok) m.to = { x: m.x, z: -ahead(s.side) * (sizeOf(b.field).depth + 60) };
 }
 function recover(b: Battle, s: Squad) {
   if (s.arrived) s.state = "rallying";

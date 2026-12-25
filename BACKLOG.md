@@ -45,11 +45,13 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] The AI coach has only been tried with a stand-in, never with real Claude answers.
 
 ## Firefights (WWII and later)
-- [ ] Brécourt Manor doesn't come out right: Winters' plan won 5 of 60 (a straight charge 2 of 60), but the real attack worked. A small picked force that surprises scattered defenders is too weak in the model.
-- [ ] A dug-in company with its own mortars and assault gun still beats most attacks, even with Shermans. Artillery, smoke and engineers would be the next help for the attacker.
-- [ ] Tanks drive in straight lines: they break through a hedge rather than look for a gate, and can park on top of a side hedge.
-- [ ] Bazookas and Panzerfausts only fire at tanks, not at machine gun nests. A dead man's rockets are lost.
-- [ ] No mines, anti-tank guns or magnetic charges.
+- [ ] Brécourt Manor is closer but still not right: Winters' plan wins 15 of 60 and a straight charge 2 of 60, but the real attack worked. A small picked force that surprises scattered defenders is still too weak in the model.
+- [x] Smoke, engineers and artillery for the attacker. Attacks on a dug-in enemy with the same heavy weapons now win about one time in three (company) or one in five (battalion).
+- [x] Vehicles look for a gate and don't park on hedges. Now and then two half-tracks still end up side by side with their sides touching.
+- [x] Bazookas fire at machine gun nests, and a dead man's rockets are picked up.
+- [ ] No mines or magnetic charges. Aircraft are missing too.
+- [ ] AI colonels and captains have only been tried with a stand-in answer, not a real one from Claude.
+- [ ] Battalion medics, supply and the other two battalions of the regiment are not on the field.
 - [ ] Then modern Iraq: houses, body armour, night sights.
 - [ ] More companies: British, Soviet, paratroopers. Only Normandy-style ground so far.
 

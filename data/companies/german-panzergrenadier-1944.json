@@ -1,0 +1,193 @@
+{
+  "id": "german-panzergrenadier-1944",
+  "name": "German Panzergrenadier Company",
+  "nation": "Germany",
+  "era": "France, 1944",
+  "blurb": "Eight men and two MG 42s in every half-track. More firepower than any other infantry here, but few men to lose.",
+  "captain": {
+    "name": "Hptm. Erich Vogt",
+    "leadership": 72,
+    "tactics": 73,
+    "character": "Attacks from the vehicles as long as he dares. Quick to see an open flank and quicker to drive into it.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "Engines running.",
+      "Two guns a squad. Use both.",
+      "Through the gate and spread out.",
+      "We are too few to stand about.",
+      "Get the short seventy-fives onto that hedge.",
+      "Dismount at the last bank, not before.",
+      "If it stalls, pull back and come from the side.",
+      "Watch for their bazookas."
+    ]
+  },
+  "stats": { "training": 76, "nerve": 71, "fieldcraft": 66 },
+  "guns": {
+    "kar98k": { "name": "Kar98k rifle", "kind": "rifle", "range": 500, "perMinute": 6, "burst": 1, "accuracy": 54, "pinning": 18, "ammo": 60 },
+    "mg42": { "name": "MG 42 (bipod)", "kind": "auto", "range": 800, "perMinute": 13, "burst": 9, "accuracy": 60, "pinning": 90, "ammo": 1150 },
+    "mg42-tripod": { "name": "MG 42 (tripod)", "kind": "mg", "range": 2000, "perMinute": 15, "burst": 10, "accuracy": 64, "pinning": 100, "ammo": 2000 },
+    "mp40": { "name": "MP 40", "kind": "smg", "range": 100, "perMinute": 9, "burst": 4, "accuracy": 26, "pinning": 24, "ammo": 192 },
+    "pistol": { "name": "P38 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "vehicle-mg": { "name": "Vehicle MG 42", "kind": "mg", "range": 1000, "perMinute": 13, "burst": 9, "accuracy": 50, "pinning": 92, "ammo": 1500 }
+  },
+  "mortars": {
+    "grw34": { "name": "8 cm GrW 34 mortar", "range": 2400, "minRange": 90, "perMinute": 4, "rounds": 30, "smoke": 6, "blast": 12 }
+  },
+  "rockets": {
+    "panzerfaust": { "name": "Panzerfaust 30", "range": 32, "penetration": 200, "reload": 12 }
+  },
+  "vehicles": {
+    "sdkfz251": {
+      "name": "Sd.Kfz. 251 half-track",
+      "model": "sdkfz251",
+      "turret": true,
+      "armour": { "front": 14.5, "side": 8 },
+      "speed": 6,
+      "bulletproof": 0.93
+    },
+    "stummel": {
+      "name": "Sd.Kfz. 251/9",
+      "model": "sdkfz251-9",
+      "turret": true,
+      "armour": { "front": 14.5, "side": 8 },
+      "speed": 6,
+      "bulletproof": 0.93,
+      "cannon": { "name": "7.5 cm KwK 37 short gun", "penetration": 40, "perMinute": 5, "shells": 40, "piercing": 12, "blast": 11 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "mp40", "team": 1, "grenades": 2, "leader": true },
+      { "role": "Machine gunner", "gun": "mg42", "team": 0, "grenades": 1, "count": 2 },
+      { "role": "Assistant machine gunner", "gun": "pistol", "team": 0, "grenades": 0, "count": 2 },
+      { "role": "Rifleman", "gun": "kar98k", "team": 1, "grenades": 3, "count": 3 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "mp40", "leader": true },
+      { "role": "Messenger", "gun": "kar98k", "count": 2 },
+      { "role": "Stretcher bearer", "gun": "pistol", "team": 0, "grenades": 0 }
+    ],
+    "machine-gun": [
+      { "role": "Gun leader", "gun": "mp40", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "mg42-tripod", "team": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0 },
+      { "role": "Rifleman", "gun": "kar98k", "count": 3, "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "mp40", "leader": true },
+      { "role": "Section leader", "gun": "mp40", "team": 0 },
+      { "role": "Messenger", "gun": "kar98k", "count": 3 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "mp40", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "kar98k", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "halftrack-crew": [
+      { "role": "Driver", "gun": "mp40", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "vehicle-mg", "team": 0, "grenades": 0 }
+    ],
+    "stummel-crew": [
+      { "role": "Commander", "gun": "mp40", "team": 0, "grenades": 0, "leader": true },
+      { "role": "Gunner", "gun": "vehicle-mg", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    {
+      "name": "1st Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": { "type": "panzerfaust", "men": 2, "each": 1 }
+    },
+    {
+      "name": "2nd Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": { "type": "panzerfaust", "men": 2, "each": 1 }
+    },
+    {
+      "name": "3rd Squad, 1st Platoon",
+      "kind": "rifle",
+      "platoon": 1,
+      "squad": "rifle",
+      "rockets": { "type": "panzerfaust", "men": 2, "each": 1 }
+    },
+    {
+      "name": "1st Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": { "type": "panzerfaust", "men": 2, "each": 1 }
+    },
+    {
+      "name": "2nd Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": { "type": "panzerfaust", "men": 2, "each": 1 }
+    },
+    {
+      "name": "3rd Squad, 2nd Platoon",
+      "kind": "rifle",
+      "platoon": 2,
+      "squad": "rifle",
+      "rockets": { "type": "panzerfaust", "men": 2, "each": 1 }
+    },
+    {
+      "name": "1st Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": { "type": "panzerfaust", "men": 2, "each": 1 }
+    },
+    {
+      "name": "2nd Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": { "type": "panzerfaust", "men": 2, "each": 1 }
+    },
+    {
+      "name": "3rd Squad, 3rd Platoon",
+      "kind": "rifle",
+      "platoon": 3,
+      "squad": "rifle",
+      "rockets": { "type": "panzerfaust", "men": 2, "each": 1 }
+    },
+    { "name": "1st Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "1st 8 cm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "grw34" },
+    { "name": "2nd 8 cm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "grw34" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st Sd.Kfz. 251/9", "kind": "tank", "platoon": 0, "squad": "stummel-crew", "weapon": "stummel" },
+    { "name": "2nd Sd.Kfz. 251/9", "kind": "tank", "platoon": 0, "squad": "stummel-crew", "weapon": "stummel" },
+    { "name": "Half-track of 1st Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "1st Squad, 1st Platoon" },
+    { "name": "Half-track of 2nd Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "2nd Squad, 1st Platoon" },
+    { "name": "Half-track of 3rd Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "3rd Squad, 1st Platoon" },
+    { "name": "Half-track of 1st Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "1st Squad, 2nd Platoon" },
+    { "name": "Half-track of 2nd Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "2nd Squad, 2nd Platoon" },
+    { "name": "Half-track of 3rd Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "3rd Squad, 2nd Platoon" },
+    { "name": "Half-track of 1st Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "1st Squad, 3rd Platoon" },
+    { "name": "Half-track of 2nd Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "2nd Squad, 3rd Platoon" },
+    { "name": "Half-track of 3rd Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "3rd Squad, 3rd Platoon" },
+    { "name": "Half-track of 1st Heavy Machine Gun", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "1st Heavy Machine Gun" },
+    { "name": "Half-track of 2nd Heavy Machine Gun", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "2nd Heavy Machine Gun" },
+    { "name": "Half-track of 1st 8 cm Mortar", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "1st 8 cm Mortar" },
+    { "name": "Half-track of 2nd 8 cm Mortar", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "2nd 8 cm Mortar" }
+  ],
+  "look": { "cloth": "#5d6a5a", "trousers": "#59615a", "helmet": "#3f463f", "gear": "#2b2824" },
+  "confidence": "medium",
+  "sources": [
+    "https://www.battleorder.org/post/german-armored-panzergrenadier-squad-july-1944",
+    "https://en.wikipedia.org/wiki/Sd.Kfz._251",
+    "https://cdn.shopify.com/s/files/1/0266/2711/3023/files/German_Panzergrenadier_Bttn._1944.pdf"
+  ],
+  "notes": "The armoured squad of July 1944 had 10 men with two light machine guns; the driver and co-driver stay with the half-track's own gun, so eight fight on foot. The heavy platoon is simplified to two heavy machine guns, two 8 cm mortars and two Sd.Kfz. 251/9 half-tracks with a short 7.5 cm gun. Only about one Panzergrenadier battalion in four really had half-tracks; the others rode in trucks. Half-track armour (8 to 14.5 mm) is sourced; how much of the fire it stops, cross-country speed, the short gun's penetration and rates of fire are judgement. Captain Vogt is invented."
+}
