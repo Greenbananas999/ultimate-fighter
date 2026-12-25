@@ -27,6 +27,8 @@ const GONE = 2.5, RUNS_ON = 4.6;
 const FRIENDS_APART = 0.8, FOES_APART = 0.9;
 /** Nor nearer to the surface of a piece of cover than this. */
 const CLEAR = 0.32;
+/** No man moves faster than this (metres a second), and he goes round a piece of cover that is in his way at this pace. */
+const FASTEST = 7.5, AROUND = 5;
 /** The step in for a blow starts this long before it lands, and he is back this long after (seconds). */
 const STEP_IN = 0.55, STEP_OUT = 0.6;
 /** Times the step in is worked out again, because the man he goes for is moving too. */
@@ -238,6 +240,21 @@ export class SquadChoreo implements Script {
     return [x, z];
   }
 
+  /** Keep a path clear of the cover. Where it leads right through a tree he doesn't pop up on the far side: he stays on his own, or walks round. */
+  private goRound(tr: Track, n: number) {
+    let x = tr.x[0], z = tr.z[0];
+    for (let k = 0; k < n; k++) {
+      let [tx, tz] = this.outside(tr.x[k], tr.z[k], this.fight.cover);
+      const dx = tx - x, dz = tz - z, far = Math.hypot(dx, dz);
+      if (k && far > FASTEST * STEP_DT) {
+        const by = (AROUND * STEP_DT) / far;
+        [tx, tz] = this.outside(x + dx * by, z + dz * by, this.fight.cover);
+      }
+      tr.x[k] = x = tx;
+      tr.z[k] = z = tz;
+    }
+  }
+
   private workOutSteps() {
     const n = Math.ceil((this.end + AFTER) / STEP_DT) + 1, index = (t: number) => Math.max(0, Math.min(n - 1, Math.round(t / STEP_DT)));
     const raw: Track[] = this.men.map((_, i) => {
@@ -293,7 +310,7 @@ export class SquadChoreo implements Script {
     });
     const tracks = raw.map((tr, i) => {
       const pins = spaced.filter((b) => b.actor === i || b.target === i).map((b) => b.impact), out: Track = { x: weighty(tr.x, pins), z: weighty(tr.z, pins), yaw: weighty(tr.yaw, pins) };
-      if (this.fight.cover.length) for (let k = 0; k < n; k++) [out.x[k], out.z[k]] = this.outside(out.x[k], out.z[k], this.fight.cover);
+      if (this.fight.cover.length) this.goRound(out, n);
       return out;
     });
     const steps = tracks.map((tr, i) => {
