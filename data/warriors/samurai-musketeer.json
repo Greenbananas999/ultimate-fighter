@@ -1,0 +1,96 @@
+{
+  "id": "samurai-musketeer",
+  "name": "Samurai Musketeer",
+  "era": "Sengoku Japan, about 1575",
+  "origin": "Japan",
+  "continent": "asia",
+  "year": 1575,
+  "blurb": "A samurai of the age of Nagashino who has put aside the bow for a matchlock, and kept his sword for afterwards.",
+  "stats": {
+    "strength": 70,
+    "speed": 64,
+    "endurance": 72,
+    "training": 84,
+    "armor": 55,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Tanegashima matchlock",
+      "range": "long",
+      "damage": 86,
+      "accuracy": 56,
+      "speed": 30,
+      "armorPiercing": 78,
+      "notes": "Held to the cheek, with no shoulder stock. A glowing cord sets it off, so rain is its enemy.",
+      "firearm": {
+        "lock": "matchlock",
+        "shots": 1,
+        "reload": 18,
+        "reloads": 4,
+        "reach": 70
+      }
+    },
+    {
+      "name": "Katana",
+      "range": "short",
+      "damage": 78,
+      "accuracy": 82,
+      "speed": 76,
+      "armorPiercing": 42,
+      "notes": "The curved long sword, held in both hands."
+    },
+    {
+      "name": "Wakizashi",
+      "range": "short",
+      "damage": 56,
+      "accuracy": 74,
+      "speed": 82,
+      "armorPiercing": 32,
+      "notes": "The short companion sword."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Bushido",
+      "effect": "morale",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tanegashima_(gun)",
+    "https://www.thecollector.com/matchlock-guns-samurai-warfare/",
+    "https://aichinow.pref.aichi.jp/en/columns/detail/135/"
+  ],
+  "addedBy": "claude",
+  "notes": "Most matchlock men were foot soldiers (ashigaru); samurai used guns too, often finely made ones. Bamboo tubes with ready-measured charges cut the loading to about 18 seconds, which is an estimate. He wears lighter armor than the sword-and-bow samurai and a flat lacquered war hat, so armor is 55.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#c9a24a",
+    "clothes": "tunic",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "splints",
+    "armor": "medium",
+    "people": "eastasian",
+    "age": 0.35,
+    "build": "average",
+    "cloth": "#3a3f45",
+    "legCloth": "#4a4237",
+    "trim": "#8a5a1f",
+    "metal": "#33231c",
+    "torso": "laced",
+    "legs": "splints",
+    "feet": "tabi",
+    "helmet": "jingasa",
+    "hair": "#0e0d0f",
+    "hairStyle": "topknot",
+    "beardStyle": "moustache",
+    "kit": "none",
+    "skin": "#cfa27a",
+    "style": "disciplined"
+  }
+}

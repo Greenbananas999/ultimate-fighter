@@ -115,13 +115,16 @@ export function belt(k: Kit, color: string, o: { width?: number; off?: number; a
   }
 }
 
+/** The same hue as his health bar, but dyed cloth rather than neon. */
+export function sashCloth(k: Kit): Stuff {
+  const hue = { h: 0, s: 0, l: 0 };
+  new THREE.Color(k.sideColor).getHSL(hue, THREE.SRGBColorSpace);
+  return M.cloth(`#${new THREE.Color().setHSL(hue.h, 0.55, 0.33, THREE.SRGBColorSpace).getHexString()}`, "silk", true);
+}
 /** A cloth sash in the fighter's side colour, knotted at the hip, so you can always tell the two men apart. */
 export function sash(k: Kit, off = 0.028, at = 0.03, tails = true) {
   const side = k.look.shield === "none" ? 1 : -1; // knotted on the side away from the shield
-  // The same hue as his health bar, but dyed cloth rather than neon.
-  const hue = { h: 0, s: 0, l: 0 };
-  new THREE.Color(k.sideColor).getHSL(hue, THREE.SRGBColorSpace);
-  const stuff = M.cloth(`#${new THREE.Color().setHSL(hue.h, 0.55, 0.33, THREE.SRGBColorSpace).getHexString()}`, "silk", true);
+  const stuff = sashCloth(k);
   const y = k.t.y.belt + at, hold = k.bone("hips");
   k.band("sash", stuff, { bottom: y - 0.021, top: y + 0.021, off, hem: 0.006, hold, rows: 10, wave: (a, v) => 0.004 * Math.sin(v * Math.PI) + 0.0022 * Math.sin(v * 17 + Math.sin(a * 2 + 0.6) * 2.4) });
   const g = k.t.girth(y), a = side * 0.62, r = g.r[Math.round((((a / (Math.PI * 2)) + 1) % 1) * 72) % 72] + off;

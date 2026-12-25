@@ -44,13 +44,15 @@ export class GunSmoke {
     this.object.add(this.light, this.flame, this.glow);
   }
 
+  private strength = 1;
+
   private puff(at: THREE.Vector3, dir: THREE.Vector3, push: number, spread: number, life: number, size: number, grow: number, alpha: number) {
     const r = this.rand, shade = 0.9 + r() * 0.14, q = () => (r() - 0.5) * spread;
     this.particles.spawn(at.x + dir.x * r() * 0.15, at.y + dir.y * r() * 0.15, at.z + dir.z * r() * 0.15, dir.x * push + q() + 0.12, dir.y * push + q() * 0.6 + 0.1, dir.z * push + q(), life, size, grow, this.tint.r * shade, this.tint.g * shade, this.tint.b * shade, alpha);
   }
 
   /** A shot. `smoke` 1 = a musket's cloud of black powder, 0 = modern powder. `pan` is where a flintlock flashes too. */
-  shot(time: number, muzzle: THREE.Vector3, dir: THREE.Vector3, smoke: number, pan: THREE.Vector3 | null) {
+  shot(time: number, muzzle: THREE.Vector3, dir: THREE.Vector3, smoke: number, pan: THREE.Vector3 | null, quiet = false) {
     const r = this.rand, p = this.particles;
     this.since = time;
     this.until = time + FLASH;
@@ -61,6 +63,12 @@ export class GunSmoke {
     this.flame.lookAt(muzzle.clone().add(dir));
     this.flame.rotateZ(r() * 6);
     this.flame.scale.setScalar(smoke > 0 ? 0.8 + smoke * 0.45 : 0.75);
+    this.strength = quiet ? 0.08 : 1;
+    if (quiet) {
+      // A silencer hides nearly all of the flash.
+      this.flame.scale.setScalar(0.12);
+      this.glow.scale.setScalar(0.12);
+    }
     if (smoke > 0) {
       const n = Math.round(54 * smoke);
       // A jet out in front that slows and rolls up into a hanging cloud.
@@ -83,6 +91,7 @@ export class GunSmoke {
     if (!alone) return;
     this.since = time;
     this.until = time + FLASH * 0.7;
+    this.strength = 1;
     this.light.position.copy(pan);
     this.flame.scale.setScalar(0.001);
     this.glow.position.copy(pan);
@@ -97,7 +106,7 @@ export class GunSmoke {
 
   update(time: number) {
     const on = time >= this.since && time < this.until, k = on ? 1 - (time - this.since) / (this.until - this.since) : 0;
-    this.light.intensity = 26 * k;
+    this.light.intensity = 26 * k * this.strength;
     this.flame.visible = this.glow.visible = on;
     (this.flame.material as THREE.MeshBasicMaterial).opacity = 0.4 + 0.6 * k;
   }

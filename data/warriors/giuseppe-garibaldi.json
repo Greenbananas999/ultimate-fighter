@@ -1,0 +1,96 @@
+{
+  "id": "giuseppe-garibaldi",
+  "name": "Giuseppe Garibaldi",
+  "era": "Italian unification, 1860",
+  "origin": "Italy (the Redshirts)",
+  "continent": "europe",
+  "year": 1860,
+  "blurb": "The general of the Redshirts, who led from the front with a drawn sabre on two continents.",
+  "stats": {
+    "strength": 68,
+    "speed": 66,
+    "endurance": 78,
+    "training": 84,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Colt Navy revolver",
+      "range": "long",
+      "damage": 58,
+      "accuracy": 62,
+      "speed": 72,
+      "armorPiercing": 55,
+      "notes": "A six-shot cap-and-ball revolver. Far too slow to load again in a duel.",
+      "firearm": {
+        "lock": "percussion",
+        "shots": 6,
+        "reload": 60,
+        "reloads": 0,
+        "reach": 40,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Cavalry sabre",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 80,
+      "speed": 70,
+      "armorPiercing": 38,
+      "notes": "He cut his way out of a cavalry attack at Milazzo with one like it."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Hero of two worlds",
+      "effect": "morale",
+      "value": 12
+    },
+    {
+      "name": "Leads from the front",
+      "effect": "attack",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://warfarehistorynetwork.com/article/giuseppe-garibaldi-and-the-redshirts/",
+    "https://en.wikipedia.org/wiki/Garibaldi_shirt",
+    "https://hd.housedivided.dickinson.edu/node/30097"
+  ],
+  "addedBy": "claude",
+  "notes": "He was 53 in 1860 and often wounded or ill, but had fought in Brazil, Uruguay and Italy for 25 years. His agents bought arms from Samuel Colt, and Colt revolvers were widely used at the time, but which pistol he carried himself is a guess. His red shirt, grey poncho and round cap are as eyewitnesses and photographs show them.",
+  "look": {
+    "paint": "none",
+    "cape": "#8b8578",
+    "shield": "none",
+    "crest": "#23201d",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "mediterranean",
+    "age": 0.62,
+    "build": "average",
+    "cloth": "#9a2620",
+    "trim": "#c9a24a",
+    "metal": "#c9a24a",
+    "legCloth": "#5b6470",
+    "bootColor": "#2a1c14",
+    "skin": "#cf9f7c",
+    "torso": "workshirt",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "roundcap",
+    "hair": "#8a5a34",
+    "hairStyle": "long",
+    "beardStyle": "full",
+    "kit": "holster",
+    "necklace": "#23304f",
+    "neckwear": "scarf",
+    "style": "disciplined"
+  }
+}

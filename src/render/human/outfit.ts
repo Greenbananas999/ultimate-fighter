@@ -12,9 +12,12 @@ import * as C from "./clothes";
 import { beard, eyeMaterial, fitted, hairdo, type HairStyle } from "./face";
 import * as H from "./helmets";
 import * as Hats from "./hats";
+import * as HM from "./hatsModern";
 import * as HW from "./helmetsWorld";
 import * as HW2 from "./helmetsWorld2";
 import { Kit, type Piece } from "./kit";
+import * as MK from "./modernkit";
+import * as MW from "./modernwear";
 import * as M from "./materials";
 import { picture } from "./data";
 import { eachSide } from "./tailor";
@@ -67,12 +70,14 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   const kneeDrop = y.belt - y.knee;
 
   // ── Clothes ──
+  // Suits and combat dress: jacket and trousers of the same cloth.
+  const suiting = (color: string) => (look.weave === "camo" ? M.camo(color, look.trim, true) : look.weave === "pinstripe" ? M.pinstripe(color, true) : look.weave === "check" ? M.checked(color, look.trim) : M.cloth(color, "wool", look.torso === "suit"));
   const armoured = !["none", "pelt", "beast"].includes(look.torso);
   // Under a shirt of mail, scales or padding the cloth lies flat, so it can't push out between the rings.
   const snug = ["mail", "scale", "padded", "plate", "surcoat", "mailplates", "mirrors", "hussar"].includes(look.torso) ? { loose: 0.001, off: 0.005, flare: 0.03, depth: 0.004 } : {};
   if (look.clothes === "tunic") {
     const hidden = look.legs === "plate" || look.torso === "plate";
-    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", ...(look.weave === "plain" ? {} : { stuff: (look.weave === "check" ? M.checked : M.chequered)(look.cloth, look.trim) }), loose: armoured ? 0.008 : 0.016, flare: look.legs === "splints" ? 0.1 : 0.05, pleats: 15, ...snug });
+    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", ...(look.weave !== "check" && look.weave !== "chess" ? {} : { stuff: (look.weave === "check" ? M.checked : M.chequered)(look.cloth, look.trim) }), loose: armoured ? 0.008 : 0.016, flare: look.legs === "splints" ? 0.1 : 0.05, pleats: 15, ...snug });
   } else if (look.clothes === "robe") {
     // A long coat wrapped across the chest and tied with a sash.
     const stuff = M.cloth(look.cloth, "wool", true), edge = M.cloth(look.trim, "silk");
@@ -105,9 +110,12 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   if (look.clothes === "wrapper") W2.wrapper(k, look.cloth, look.trim);
   if (look.clothes === "plaid") W2.plaid(k, look.cloth, look.trim, look.metal);
   // The skirt of a padded coat comes later; trousers only need to reach just above its hem.
+  const long = { greatcoat: 1.28, kameez: 1, huntingshirt: 0.62 }[look.torso as string];
+  if (long && look.clothes === "none") k.under = y.belt - kneeDrop * long + 0.001;
   if (look.torso === "padded" && look.clothes === "none") k.under = y.belt - kneeDrop * 0.7 + 0.001;
-  if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare" && look.torso !== "beast")) C.trousers(k, look.weave === "check" ? M.checked(look.legCloth, look.trim) : M.cloth(look.legCloth, "wool"), look.legs === "wraps" ? { loose: 0.026, gather: L.thigh + 0.045, end: L.thigh + 0.1 } : { loose: snug.loose ? 0.013 : 0.02, ...(look.feet === "boots" ? { gather: L.thigh + 0.12, end: L.leg - 0.225 } : {}) });
-  if (look.legs === "breeches" || look.legs === "gaiters") U.lowerLegs(k, look.legCloth, look.legs === "gaiters" ? look.wrapColor : null, look.torso !== "fieldjacket");
+  if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare" && look.torso !== "beast")) C.trousers(k, suiting(look.legCloth), look.legs === "wraps" ? { loose: 0.026, gather: L.thigh + 0.045, end: L.thigh + 0.1 } : { loose: snug.loose ? 0.013 : 0.02, ...(look.feet === "boots" ? { gather: L.thigh + 0.12, end: L.leg - 0.225 } : {}) });
+  if (look.legs === "breeches" || look.legs === "gaiters") U.lowerLegs(k, look.legCloth, look.legs === "gaiters" ? look.wrapColor : null, !["fieldjacket", "greatcoat"].includes(look.torso));
+  if (look.legs === "shorts") MW.shorts(k, look.legCloth, look.trim);
   if (look.legs === "splints") C.trousers(k, M.cloth(look.legCloth, "silk"), { loose: 0.05, gather: L.thigh + 0.1, end: L.thigh + 0.14 });
   if (look.legs === "plate") C.trousers(k, M.cloth("#3a2f28", "wool"), { loose: 0.001, off: 0.004 });
   if (look.legs === "wraps") C.wraps(k, look.wrapColor, "legs", L.thigh + 0.05, L.leg - 0.012);
@@ -193,6 +201,15 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     // Riding boots go with the long German tunic, gaiters with the short American jacket.
     case "fieldjacket": U.fieldJacket(k, look.cloth, look.trim, look.feet === "boots"); waist = 0.04; break;
     case "shirt": U.sailorShirt(k, look.clothes === "plaid" ? "#ddd5c2" : look.cloth, look.trim, look.metal); waist = 0.037; break;
+    case "suit": waist = MW.suit(k, suiting(look.cloth), look.trim); break;
+    case "greatcoat": waist = MW.trenchCoat(k, look.cloth, look.trim); break;
+    case "combat": waist = MW.combatDress(k, suiting(look.cloth), look.trim); break;
+    case "tanktop": waist = MW.tankTop(k, look.cloth, look.trim); break;
+    case "kameez": waist = MW.kameez(k, look.cloth, look.trim); break;
+    case "workshirt": waist = MW.workShirt(k, look.cloth); break;
+    case "huntingshirt": waist = MW.huntingShirt(k, look.cloth, look.trim); break;
+    case "telogreika": waist = MW.telogreika(k, look.cloth); break;
+    case "kelly": waist = MW.kellyArmour(k, look.metal, look.cloth, look.trim); break;
     case "surcoat":
       W.surcoat(k, look.metal, look.cloth, look.emblem === "cross" ? look.trim : null);
       waist = -1;
@@ -250,8 +267,9 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   }
   if (look.feet === "sandals") C.sandals(k, "#5a3a22", look.torso === "banded" ? 2 : 0);
   if (look.legs === "plate") look = { ...look, feet: "bare" }; // the leg armour has its own steel shoes
-  const uniformed = ["coat", "sackcoat", "fieldjacket", "shirt"].includes(look.torso);
-  if (uniformed && look.feet === "shoes") {
+  const uniformed = ["coat", "sackcoat", "fieldjacket", "shirt", "suit", "greatcoat", "combat", "tanktop", "kameez", "workshirt", "huntingshirt", "telogreika", "kelly"].includes(look.torso);
+  if (look.feet === "flipflops") MW.flipflops(k, look.trim);
+  if (uniformed && look.feet === "shoes" && look.torso !== "huntingshirt") {
     U.buckleShoes(k, look.torso === "coat" || look.torso === "shirt" ? "#c9b27a" : null);
     look = { ...look, feet: "bare" };
   }
@@ -264,10 +282,19 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   if (look.kit === "cartridge") U.cartridgeBox(k, look.metal);
   if (look.kit === "webbing") U.webbing(k, look.feet === "boots");
   if (look.kit === "baldric") U.pistolSling(k, look.metal);
+  if (look.kit === "holster") MK.holster(k, look.metal, "#4a2f1c");
+  if (look.kit === "bandolier") MK.pouchBandolier(k, "#5a3a22");
+  if (look.kit === "bandoliers") MK.crossedCartridges(k, "#4a2f1c");
+  if (look.kit === "platecarrier") MK.plateCarrier(k, look.metal, look.trim);
+  if (look.kit === "chestrig") MK.chestRig(k, look.metal);
+  if (look.kit === "apostles") MK.powderBottles(k, "#4a2f1c");
+  if (look.kit === "drumpouch") MK.drumPouch(k, look.trim);
+  if (look.kit === "powderhorn") MK.powderHorn(k, "#5a3b22");
   if (uniformed) {
     // The side colour goes above the belt and its pouches.
-    if (look.kit === "none" || look.kit === "baldric") C.belt(k, "#2a1b12", { off: waist, buckle: look.metal, at: -0.02 });
-    C.sash(k, waist, 0.04, look.kit !== "webbing"); // its ends would tangle with the pouches
+    const beltless = ["suit", "greatcoat", "tanktop", "kelly", "workshirt"].includes(look.torso);
+    if (!beltless && ["none", "baldric", "bandoliers", "powderhorn"].includes(look.kit)) C.belt(k, "#2a1b12", { off: waist, buckle: look.metal, at: -0.02 });
+    if (look.torso !== "kelly") C.sash(k, waist, 0.04, !["webbing", "platecarrier", "drumpouch"].includes(look.kit)); // its ends would tangle with the pouches
   } else if (waist >= 0) {
     if (look.legs === "gladiator") {
       W.broadBelt(k, look.trim);
@@ -275,8 +302,9 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     } else if (look.torso !== "banded" && look.clothes !== "flax") C.belt(k, "#3a2415", { off: waist, buckle: look.torso === "none" && look.clothes !== "robe" ? look.trim : null, at: -0.008 });
     C.sash(k, waist + (look.torso === "banded" ? 0.013 : 0.007), look.torso === "banded" ? 0.034 : 0.026);
   } else C.sash(k, 0.043, 0.0);
-  if (look.necklace && look.neckwear === "gorget") W2.gorget(k, look.metal, look.necklace);
-  else if (look.necklace && look.neckwear !== "teeth") W.neckwear(k, look.neckwear, look.necklace, look.trim, look.clothes === "robe" ? 0.034 : armoured ? 0.02 : 0);
+  if (look.necklace && look.neckwear === "scarf") MK.scarf(k, look.necklace, look.torso === "none" ? 0.004 : 0.02);
+  else if (look.necklace && look.neckwear === "gorget") W2.gorget(k, look.metal, look.necklace);
+  else if (look.necklace && look.neckwear !== "teeth" && look.neckwear !== "scarf") W.neckwear(k, look.neckwear, look.necklace, look.trim, look.clothes === "robe" ? 0.034 : armoured ? 0.02 : 0);
   else if (look.necklace) {
     // Teeth and beads on a cord.
     const n = 19, o = body.at("neck"), bead = M.plain(look.necklace, 0.45), dark = M.plain("#3a2417", 0.6);
@@ -287,7 +315,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   }
 
   // ── Head ──
-  const bronze = look.metal, hidden = ["crested", "imperial", "kabuto", "greathelm", "bascinet", "headdress", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet", "conical", "pileus", "coral", "cane", "plumedhat", "bork", "hood", "szyszak", "bonnet", "mahiole"].includes(look.helmet);
+  const bronze = look.metal, hidden = ["crested", "imperial", "kabuto", "greathelm", "bascinet", "headdress", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet", "conical", "pileus", "coral", "cane", "plumedhat", "bork", "hood", "szyszak", "bonnet", "mahiole", "turban", "bearskin", "kellyhelm"].includes(look.helmet);
   switch (look.helmet) {
     case "crested": H.corinthian(k, bronze, look.crest); break;
     case "imperial": H.imperial(k, bronze, look.trim, look.crest); break;
@@ -326,15 +354,30 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     case "roach": HW2.roach(k, look.crest ?? "#a3231b", look.hair); break;
     case "bonnet": HW2.bonnet(k, "#26345e", look.cloth, look.crest); break;
     case "mahiole": HW2.mahiole(k, look.cape ?? look.cloth, look.crest ?? look.trim); break;
+    case "stetson": HM.stetson(k, look.crest ?? "#5a4632", "#2a2019"); break;
+    case "sombrero": HM.sombrero(k, look.crest ?? "#b89a62", look.trim); break;
+    case "fedora": HM.fedora(k, look.crest ?? look.cloth, "#121214"); break;
+    case "flatcap": HM.flatCap(k, look.crest ?? look.cloth); break;
+    case "turban": HM.turban(k, look.crest ?? "#2a2825"); break;
+    case "morion": HM.morion(k, bronze, look.trim); break;
+    case "bearskin": HM.bearskin(k, look.crest ?? "#a3231b", bronze); break;
+    case "conehat": HM.coneHat(k, look.crest ?? "#c9ae76"); break;
+    case "jingasa": HM.jingasa(k, bronze, look.crest ?? look.trim); break;
+    case "ushanka": HM.ushanka(k, look.cloth, look.crest ?? "#6b6255"); break;
+    case "brodie": HM.brodie(k, bronze); break;
+    case "opshelmet": HM.opsHelmet(k, bronze, look.crest); break;
+    case "truckercap": HM.truckerCap(k, look.crest ?? "#a3482a", look.trim); break;
+    case "roundcap": HM.roundCap(k, look.crest ?? look.cloth, look.trim); break;
+    case "kellyhelm": HM.kellyHelm(k, bronze); break;
     case "none": break;
   }
   const head = k.bone("head");
-  const hat = ["tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm"].includes(look.helmet);
+  const hat = ["tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm", "stetson", "sombrero", "fedora", "flatcap", "morion", "conehat", "jingasa", "ushanka", "brodie", "opshelmet", "truckercap", "roundcap"].includes(look.helmet);
   const style: HairStyle = hat ? (look.hairStyle === "tied" || look.hairStyle === "long" ? "tail" : "none") : hidden || look.helmet === "cap" || look.helmet === "softcap" ? (look.hairStyle === "long" && (["crested", "gallic", "conical", "pileus"].includes(look.helmet)) || (look.hairStyle === "tied" && look.helmet === "bonnet") ? "tail" : "none") : look.helmet === "furcap" || look.helmet === "nasal" ? (look.hairStyle === "braids" ? "sidebraids" : "none") : look.hairStyle;
   if (style === "tail" && (hat || look.helmet === "bonnet" || look.helmet === "pileus")) hairdo(k, "cropped", look.hair);
   // Under a plain cap the hair still shows at the sides and nape.
   hairdo(k, style === "none" && (hat || ["cap", "softcap", "pileus", "bonnet", "plumedhat", "mahiole", "cane"].includes(look.helmet)) && !["none", "shaved"].includes(look.hairStyle) ? "cropped" : style, look.hair);
-  if (look.helmet !== "kabuto" && look.helmet !== "bascinet" && look.helmet !== "greathelm" && look.helmet !== "gladiator" && look.helmet !== "hood") beard(k, look.beardStyle, look.hair);
+  if (look.helmet !== "kabuto" && look.helmet !== "bascinet" && look.helmet !== "greathelm" && look.helmet !== "gladiator" && look.helmet !== "hood" && look.helmet !== "kellyhelm" && !(look.helmet === "opshelmet" && look.crest)) beard(k, look.beardStyle, look.hair);
   k.add("eyes", fitted(body, "eyes/low-poly", head), eyeMaterial(PEOPLES[look.people].eyes), false);
   const brow = look.people === "eastasian" || look.people === "steppe" ? "eyebrow007" : look.people === "northern" ? "eyebrow010" : "eyebrow001";
   k.add("brows", fitted(body, `brows/${brow}`, head), new THREE.MeshStandardMaterial({ map: picture(`brows-${brow}`), color: new THREE.Color(look.hair).multiplyScalar(0.8), transparent: true, depthWrite: false, roughness: 0.8 }), false);

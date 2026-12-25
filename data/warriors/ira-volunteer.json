@@ -1,0 +1,110 @@
+{
+  "id": "ira-volunteer",
+  "name": "IRA Volunteer",
+  "era": "Irish War of Independence, 1919 to 1921",
+  "origin": "Ireland",
+  "continent": "europe",
+  "year": 1921,
+  "blurb": "A flying-column man in a trench coat and flat cap, who knows every ditch and has five friends behind the wall.",
+  "stats": {
+    "strength": 70,
+    "speed": 72,
+    "endurance": 84,
+    "training": 70,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Lee-Enfield rifle",
+      "range": "long",
+      "damage": 92,
+      "accuracy": 72,
+      "speed": 52,
+      "armorPiercing": 95,
+      "notes": "A captured British service rifle, ten rounds of .303.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 10,
+        "reload": 5,
+        "reloads": 3,
+        "reach": 450
+      }
+    },
+    {
+      "name": "Webley revolver",
+      "range": "long",
+      "damage": 66,
+      "accuracy": 64,
+      "speed": 72,
+      "armorPiercing": 58,
+      "notes": "A heavy .455 that breaks open to load.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 6,
+        "reload": 9,
+        "reloads": 2,
+        "reach": 35,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The brass-shod end of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Knows the ground",
+      "effect": "defense",
+      "value": 5
+    },
+    {
+      "name": "Fighting for home",
+      "effect": "morale",
+      "value": 8
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.theirishstory.com/?p=12531",
+    "https://www.irishtimes.com/culture/flying-columns-the-elite-guard-of-the-old-ira-1.4269851",
+    "https://www.rte.ie/brainstorm/2022/1128/1338703-trench-coat-ira-ireland-war-of-independence-civil-war"
+  ],
+  "addedBy": "claude",
+  "notes": "This is the IRA of the War of Independence, 1919 to 1921. SLIGHT BOOST: the owner asked for one, so training, endurance and the accuracy of both guns are each 4 or 5 points above what the sources suggest. Few volunteers were trained shots and cartridges were short (about 20 a rifle), so he has only three reloads.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#57503f",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.22,
+    "build": "lean",
+    "cloth": "#8b7b5c",
+    "trim": "#5c4a32",
+    "metal": "#7a6a44",
+    "legCloth": "#4c4438",
+    "bootColor": "#2f1f15",
+    "torso": "greatcoat",
+    "legs": "gaiters",
+    "wrapColor": "#3c2818",
+    "feet": "shoes",
+    "helmet": "flatcap",
+    "hair": "#6e3a1c",
+    "hairStyle": "short",
+    "beardStyle": "none",
+    "kit": "bandolier",
+    "style": "agile"
+  }
+}

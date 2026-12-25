@@ -1,0 +1,111 @@
+{
+  "id": "wild-west-cowboy",
+  "name": "Wild West Cowboy",
+  "era": "American cattle frontier, about 1870 to 1890",
+  "origin": "American West",
+  "continent": "north-america",
+  "year": 1880,
+  "blurb": "A trail hand with a Winchester in his hands and a Peacemaker on his hip, quick to draw and used to trouble.",
+  "stats": {
+    "strength": 70,
+    "speed": 74,
+    "endurance": 72,
+    "training": 58,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Winchester 1873 lever-action rifle",
+      "range": "long",
+      "damage": 72,
+      "accuracy": 64,
+      "speed": 78,
+      "armorPiercing": 70,
+      "notes": "Fifteen .44-40 cartridges under the barrel. He works the lever between shots, and loads it one round at a time.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 15,
+        "reload": 20,
+        "reloads": 2,
+        "reach": 150
+      }
+    },
+    {
+      "name": "Colt Single Action revolver",
+      "range": "long",
+      "damage": 64,
+      "accuracy": 58,
+      "speed": 74,
+      "armorPiercing": 60,
+      "notes": "The Peacemaker, .45 Colt. The hammer is cocked by thumb for every shot.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 6,
+        "reload": 16,
+        "reloads": 2,
+        "reach": 35,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Long Bowie knife",
+      "range": "short",
+      "damage": 56,
+      "accuracy": 62,
+      "speed": 72,
+      "armorPiercing": 30,
+      "notes": "A big clip-pointed knife, as much a camp tool as a weapon."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Quick draw",
+      "effect": "speed",
+      "value": 5
+    },
+    {
+      "name": "Nerve",
+      "effect": "morale",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://gundigest.com/collecting/10-guns-old-west-know",
+    "https://americanrifleman.org/content/the-45-colt-history-and-performance",
+    "https://inside.safariland.com/?p=29206"
+  ],
+  "addedBy": "claude",
+  "notes": "Real cowboys were ranch workers, not gunfighters, and many carried no pistol at work; this is one of the ones who did. Training 58 is a guess: he handles guns every week but was never drilled. The six-shooter was usually carried with five loaded for safety; in a duel he loads all six. Reload times are for feeding rounds in one at a time.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#6b4a2e",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.3,
+    "build": "lean",
+    "cloth": "#8a7b63",
+    "trim": "#4a3323",
+    "metal": "#b8924a",
+    "legCloth": "#4d5a6b",
+    "bootColor": "#4a2c1a",
+    "torso": "shirt",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "stetson",
+    "hair": "#5a3a1e",
+    "hairStyle": "short",
+    "beardStyle": "moustache",
+    "kit": "holster",
+    "necklace": "#8c2a22",
+    "neckwear": "scarf",
+    "style": "agile"
+  }
+}

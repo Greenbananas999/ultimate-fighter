@@ -73,7 +73,8 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [x] Stone walls, fences and trenches.
 - [x] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
 - [ ] Guns in duels: no cover, no lying down and no grenades, so a duel between 1944 riflemen is two men standing up and shooting.
-- [ ] Guns in duels: more gunmen would need no new code (samurai matchlocks, a cowboy's revolver, a Napoleonic rifleman). Submachine guns need a model of their own.
+- [x] Guns in duels: more gunmen (samurai matchlock, cowboy, Napoleonic grenadier) and submachine guns.
+- [ ] Guns in duels: a shotgun counts as one heavy shot, not a spread of pellets, and a silencer only changes how the shot looks. Ned Kelly's armour does not stop bullets better than the armour number allows.
 
 ## AI generals
 - [ ] In mid-battle, generals react by built-in rules (gaps, flanks, holes, retreat). The AI itself only plans beforehand.
