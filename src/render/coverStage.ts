@@ -19,10 +19,12 @@ export interface Placed {
   /** 1 = right up against his cover (so a long gun has to be held across). */
   tuck: number;
   running: boolean;
+  /** Running low and quietly, like a spy. */
+  creep: boolean;
 }
 
-/** How low he gets: tucked in behind low cover, shooting over it, caught in the open, running. */
-const TUCKED = 1, OVER = 0.66, CAUGHT = 0.75, DASHING = 0.16;
+/** How low he gets: tucked in behind low cover, shooting over it, caught in the open, creeping along. */
+const TUCKED = 1, OVER = 0.66, CAUGHT = 0.75, CREEPING = 0.16;
 /** How close his chest comes to what he hides behind (metres). */
 const HUG = 0.58, HUG_TALL = 0.68;
 /** How far past the edge of tall cover his chest is when he leans out. */
@@ -54,7 +56,7 @@ export class CoverStage {
         const running = a.pose === "run" && Math.hypot(b.x - a.x, b.z - a.z) > 0.3, p = now.behind >= 0 ? pieces[now.behind] : null;
         const facing = running ? Math.atan2(b.x - a.x, b.z - a.z) : Math.atan2(now.look[0] - x, now.look[1] - z);
         yaw += Math.max(-TURN * this.step, Math.min(TURN * this.step, wrap(facing - yaw)));
-        const low = p && !p.tall, want = now.pose === "run" ? DASHING : now.pose === "down" ? (low ? TUCKED : 0) : now.pose === "up" ? (low ? OVER : 0) : now.pose === "crouch" ? CAUGHT : 0;
+        const low = p && !p.tall, want = now.pose === "run" ? (now.creep ? CREEPING : 0) : now.pose === "down" ? (low ? TUCKED : 0) : now.pose === "up" ? (low ? OVER : 0) : now.pose === "crouch" ? CAUGHT : 0;
         crouch = towards(crouch, want, SINK * this.step);
         const out = p?.tall && now.pose === "up" ? 1 : 0;
         lean = towards(lean, out, SINK * this.step);
@@ -66,7 +68,7 @@ export class CoverStage {
           x += (dx / d) * close + (dz / d) * aside;
           z += (dz / d) * close - (dx / d) * aside;
         }
-        raw.push({ x, z, yaw, crouch, lean, tuck, running });
+        raw.push({ x, z, yaw, crouch, lean, tuck, running, creep: !!a.creep });
       }
       // Rub off the corners of his path.
       const reach = 5;
@@ -118,6 +120,6 @@ export class CoverStage {
   at(who: 0 | 1, t: number): Placed {
     const tr = this.tracks[who], f = Math.max(0, Math.min(tr.length - 1, t / this.step)), k = Math.floor(f), a = tr[k], b = tr[Math.min(tr.length - 1, k + 1)], u = f - k;
     const mix = (p: number, q: number) => p + (q - p) * u;
-    return { x: mix(a.x, b.x), z: mix(a.z, b.z), yaw: mix(a.yaw, b.yaw), crouch: mix(a.crouch, b.crouch), lean: mix(a.lean, b.lean), tuck: mix(a.tuck, b.tuck), running: a.running };
+    return { x: mix(a.x, b.x), z: mix(a.z, b.z), yaw: mix(a.yaw, b.yaw), crouch: mix(a.crouch, b.crouch), lean: mix(a.lean, b.lean), tuck: mix(a.tuck, b.tuck), running: a.running, creep: a.creep };
   }
 }

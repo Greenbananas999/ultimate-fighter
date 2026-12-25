@@ -146,8 +146,8 @@ export class Gunplay {
 }
 
 // ── Loading drill ──────────────────────────────────────────────────────
-/** Where the gun is: held across the hip, or stood on its butt in front of him. */
-type Hold = "hip" | "ground" | "high" | "ready" | "low";
+/** Where the gun is: held across the hip, stood on its butt in front of him, or across the chest while he runs. */
+type Hold = "hip" | "ground" | "high" | "ready" | "low" | "run";
 /** Where the loading hand is. "top" and "home" are the ramrod drawn right out and pushed right down. */
 type Reach = "grip" | "pouch" | "mouth" | "lock" | "muzzle" | "top" | "home" | "bolt" | "back" | "feed" | "belt";
 type Step = [until: number, hold: Hold, hand: Reach];
@@ -182,6 +182,7 @@ const HOLDS: Record<Hold, { at: THREE.Vector3; to: THREE.Vector3; top: THREE.Vec
   hip: { at: V(-0.12, 1.02, 0.24), to: V(0.42, 0.3, 0.86).normalize(), top: V(-0.35, 0.9, 0) },
   high: { at: V(-0.12, 1.14, 0.27), to: V(0.3, 0.42, 0.86).normalize(), top: V(-0.3, 0.9, 0) },
   ready: { at: V(-0.13, 0.98, 0.2), to: V(0.52, 0.8, 0.24).normalize(), top: V(-0.4, 0.3, -0.85) },
+  run: { at: V(-0.19, 1.0, 0.25), to: V(0.8, 0.58, 0.12).normalize(), top: V(-0.35, 0.5, 0.75) },
   low: { at: V(-0.17, 1.12, 0.17), to: V(0.62, -0.5, 0.55).normalize(), top: V(0.35, 0.8, 0.3) },
   ground: { at: V(0.13, 0.37, 0.3), to: V(-0.02, 1, 0.06).normalize(), top: V(0, 0, -1) },
 };
@@ -194,7 +195,7 @@ const SUNK = 0.5;
 /** Where a hold is when he crouches by `crouch` and is tucked in behind something by `tuck` (both 0 to 1). */
 function held(h: Hold, root: THREE.Matrix4, crouch: number, tuck: number): THREE.Matrix4 {
   const { at, to, top } = HOLDS[h], ground = h === "ground";
-  const p = ground ? at.clone().lerp(GROUND_LOW.at, crouch) : at.clone().setY(at.y - SUNK * crouch), d = ground ? to.clone().lerp(GROUND_LOW.to, crouch).normalize() : h === "ready" ? to.clone() : to.clone().lerp(ACROSS, tuck).normalize();
+  const p = ground ? at.clone().lerp(GROUND_LOW.at, crouch) : at.clone().setY(at.y - SUNK * crouch), d = ground ? to.clone().lerp(GROUND_LOW.to, crouch).normalize() : h === "ready" || h === "run" ? to.clone() : to.clone().lerp(ACROSS, tuck).normalize();
   return pointing(p.applyMatrix4(root), d.transformDirection(root), top.clone().transformDirection(root));
 }
 
@@ -222,9 +223,10 @@ export function between(a: THREE.Matrix4, b: THREE.Matrix4, k: number): THREE.Ma
 }
 
 /** The gun held ready across the body, muzzle up, when there is nobody to shoot yet. */
-export const ready = (root: THREE.Matrix4, gun: GunParts, crouch = 0, tuck = 0) => {
+export const ready = (root: THREE.Matrix4, gun: GunParts, crouch = 0, tuck = 0, running = 0) => {
   // (A short gun with a pistol grip is carried muzzle down, so it doesn't stand in front of his face.)
-  return held(gun.foregrip || (gun.fore ?? 0) < -0.04 ? "low" : "ready", root, crouch, tuck);
+  const still = held(gun.foregrip || (gun.fore ?? 0) < -0.04 ? "low" : "ready", root, crouch, tuck);
+  return running > 0 ? between(still, held("run", root, 0, 0), running) : still;
 };
 
 /** Work out one instant of the drill. `root` is the fighter's place in the world, `head` and `hips` his. */
@@ -276,7 +278,7 @@ export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root:
   const l = hold === hold0 ? LEFT[hold] : LEFT[hold0] + (LEFT[hold] - LEFT[hold0]) * k;
   return { gun: m, hand: hand === "grip" && hand0 === "grip" ? null : { at, axis: axisOf(hand0).lerp(axisOf(hand), k).normalize() }, left: gun.load === "clip" ? Math.min(l, 0.32) : gun.butt && gun.load !== "ram" ? FORE : l, byLeft };
 }
-const LEFT: Record<Hold, number> = { hip: 0.34, high: 0.32, ready: 0.36, low: 0.3, ground: 0.72 };
+const LEFT: Record<Hold, number> = { hip: 0.34, high: 0.32, ready: 0.36, low: 0.3, run: 0.36, ground: 0.72 };
 /** Where the left hand holds a gun with a magazine while it isn't loading. */
 const FORE = 0.3;
 

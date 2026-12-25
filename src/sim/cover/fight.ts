@@ -6,13 +6,13 @@ import * as B from "../balance";
 import { DUEL_COVER as C } from "../balance";
 import { between, makeRng } from "../rng";
 import type { DuelSliders } from "../sliders";
-import { behind, flank, gap, layCover, showing, walk, type Piece, type Pose } from "./ground";
-import { armed, makeMan, ready, type Arm, type Man } from "./man";
-import { think } from "./mind";
+import { behind, gap, layCover, showing, walk, type Piece, type Pose } from "./ground";
+import { armed, creeping, makeMan, ready, type Arm, type Man } from "./man";
+import { choose, think } from "./mind";
 import { saving, shoot, strike, take, type CoverEvent, type Fight } from "./shots";
 
 /** Where a man is, what he is doing, and the spot he is watching. */
-export interface ManNow { x: number; z: number; pose: Pose; behind: number; look: [number, number] }
+export interface ManNow { x: number; z: number; pose: Pose; behind: number; look: [number, number]; creep?: true }
 export interface CoverFrame { t: number; pos: [number, number]; hp: [number, number]; stamina: [number, number]; men: [ManNow, ManNow] }
 /** The same shape as any other duel's result (see duel.ts), with the cover and the men's places added. */
 export interface CoverDuel { seed: number; winner: 0 | 1 | null; duration: number; killWeapon: string | null; hpLeft: [number, number]; cover: Piece[]; events: CoverEvent[]; frames: CoverFrame[] }
@@ -47,6 +47,7 @@ function look(f: Fight, me: Man, foe: Man) {
     if (!before && gap(me.known, foe) > 1.5) me.aim = Math.max(me.aim, 0) + between(f.rng, ...C.FIND_AGAIN);
     me.known = { x: foe.x, z: foe.z, t: f.t };
   } else if (foe.pose === "run" && gap(me, foe) < C.HEARS) me.known = { x: foe.x, z: foe.z, t: f.t };
+  me.hisCover = f.pieces.find((p) => gap(p, me.known) < p.r + 0.9) ?? me.hisCover;
 }
 
 /** Hand to hand: spearmen and bayonets try to keep him off, swordsmen try to get inside. Same numbers as a sword duel. */
@@ -73,7 +74,7 @@ function act(f: Fight, me: Man, foe: Man) {
   if (d <= B.MID_RANGE_MAX && (me.sees || foe.sees)) {
     const point = me.arms.find((a) => a.loaded > 0 && a.spec && (a.spec.pistol || d > B.SHORT_RANGE_MAX));
     me.behind = null;
-    if (me.task.do !== "charge") me.task = { do: "charge" };
+    if (me.task.do !== "charge") me.task = { do: "charge", allIn: true };
     me.pose = "stand";
     if (point) {
       if (me.cooldown === 0) shoot(f, me, foe, point);
@@ -86,23 +87,24 @@ function act(f: Fight, me: Man, foe: Man) {
 
   // Too frightened to go on shooting, or caught by a rush while loading.
   if (me.task.do === "shoot" && me.behind && me.pin > C.PIN_STOPS && armed(foe)) me.task = { do: "hide", until: f.t + 0.5 };
-  if (me.task.do === "load" && !armed(foe) && f.t - me.known.t < 1 && gap(me, me.known) < B.GUN_RELOAD_ROOM) me.task = { do: "charge" };
+  if (me.task.do === "load" && !armed(foe) && f.t - me.known.t < 1 && gap(me, me.known) < B.GUN_RELOAD_ROOM) me.task = { do: "charge", allIn: true };
   // Caught loading by a man with a gun who has come round the side: go for him, or run.
   if (me.task.do === "load" && me.task.left > 1 && armed(foe) && me.sees && d < C.STOP_AND_SHOOT && showing(foe, me, f.pieces).share > 0.5) {
-    const close = d < 4 + me.bold * 6, to = f.pieces.filter((p) => p !== me.behind && gap(p, me) < C.LONGEST_DASH && gap(p, foe) > 4).sort((p, q) => gap(p, me) - gap(q, me))[0];
+    const close = d < 4 + me.bold * 6, to = choose(me, f.pieces, "hide", f.rng);
     me.behind = null;
     foe.emptyUntil = f.t + me.task.arm.spec!.reload; // the other man sees that he never finished
-    me.task = close || !to ? { do: "charge" } : { do: "dash", to };
-    f.log({ t: f.t, actor: me.i, action: me.task.do === "dash" ? "dash" : "charge", piece: to && !close ? f.pieces.indexOf(to) : undefined });
+    me.task = close || !to ? { do: "charge", allIn: true } : { do: "dash", to };
+    f.log({ t: f.t, actor: me.i, action: me.task.do === "dash" ? "dash" : "charge", piece: to && !close ? f.pieces.indexOf(to) : undefined, ...(me.w.sneaks && me.task.do === "dash" ? { creep: true as const } : {}) });
   }
   // Flanked: he can see the man who has got round him, or has just been shot at from the side.
   if (me.behind && (me.task.do === "hide" || me.task.do === "load") && me.pin < C.PIN_STOPS && me.sees && showing(foe, me, f.pieces).share > 0.5 && ready(me, d)) me.task = { do: "shoot", shots: 2, until: f.t + 3 };
   if (me.task.do === "think") {
     const next = think(me, foe, f.pieces, f.t, f.rng);
     if (next.do === "dash" || next.do === "charge" || next.do === "rush") {
+      if (me.behind) me.left.push(me.behind);
       me.behind = null;
       me.aim = -1;
-      f.log({ t: f.t, actor: me.i, action: next.do, piece: next.do === "dash" ? f.pieces.indexOf(next.to) : undefined });
+      f.log({ t: f.t, actor: me.i, action: next.do, piece: next.do === "dash" ? f.pieces.indexOf(next.to) : undefined, ...(me.w.sneaks && next.do !== "charge" ? { creep: true as const } : {}) });
     }
     if (next.do === "load") {
       me.aim = -1;
@@ -121,7 +123,7 @@ function act(f: Fight, me: Man, foe: Man) {
       me.pose = "run";
       if (!walk(me, behind(task.to, me.known), speed * C.DASH * dt, f.pieces)) return;
       me.behind = task.to;
-      me.since = f.t;
+      me.since = me.arrived = f.t;
       f.log({ t: f.t, actor: me.i, action: "arrive", piece: f.pieces.indexOf(task.to) });
       setPose(f, me, "down");
       me.task = { do: "think" };
@@ -133,8 +135,7 @@ function act(f: Fight, me: Man, foe: Man) {
       if (me.sees) {
         me.aim = aimTime(me, f) * 0.4;
         me.task = { do: "shoot", shots: 3, until: f.t + 4 };
-      } else if (task.tries > 0) me.task = { do: "rush", to: flank(me, me.known, C.SURE_SHOT, f.pieces), tries: task.tries - 1 }; // still hidden: keep circling
-      else me.task = { do: "think" };
+      } else me.task = { do: "charge" }; // still hidden: go on in, as long as the gun is empty
       return;
     case "charge": {
       me.pose = "run";
@@ -147,7 +148,7 @@ function act(f: Fight, me: Man, foe: Man) {
       if (walk(me, me.sees ? foe : me.known, speed * C.DASH * dt, f.pieces) && !me.sees) me.known = { x: foe.x, z: foe.z, t: f.t }; // he got there and has to look about
       // Think again if there is something to shoot, or the other man has loaded.
       if (!arm && !me.arms.some((a) => a.loaded > 0)) return;
-      if (f.t >= me.emptyUntil && d > C.SURE_SHOT * 1.5) me.task = { do: "think" };
+      if (!task.allIn && f.t >= me.emptyUntil && d > C.SURE_SHOT * 1.5) me.task = { do: "think" };
       return;
     }
     case "hide":
@@ -203,7 +204,7 @@ export function simulateCoverDuel(a: Warrior, b: Warrior, sliders: DuelSliders, 
       men[i].dz = men[i].z - z;
     }
     if (record && (tick % KEEP_EVERY === 0 || f.winner !== null)) {
-      const now = (m: Man): ManNow => ({ x: m.x, z: m.z, pose: m.pose, behind: m.behind ? f.pieces.indexOf(m.behind) : -1, look: [m.known.x, m.known.z] });
+      const now = (m: Man): ManNow => ({ x: m.x, z: m.z, pose: m.pose, behind: m.behind ? f.pieces.indexOf(m.behind) : -1, look: [m.known.x, m.known.z], ...(creeping(m) ? { creep: true as const } : {}) });
       const [p, q] = men;
       frames.push({ t: f.t, pos: [p.x, q.x], hp: [p.hp, q.hp], stamina: [Math.round(p.stamina), Math.round(q.stamina)], men: [now(p), now(q)] });
     }

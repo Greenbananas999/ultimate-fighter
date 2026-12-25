@@ -62,6 +62,7 @@
       "value": 7
     }
   ],
+  "sneaks": true,
   "confidence": "medium",
   "sources": [
     "https://en.wikipedia.org/wiki/SKS",
