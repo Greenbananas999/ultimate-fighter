@@ -4,6 +4,7 @@
  * Times in here are fight seconds.
  */
 import { TICK_SECONDS } from "../sim/balance";
+import type { ManNow } from "../sim/cover/fight";
 import type { Piece } from "../sim/cover/ground";
 import type { DuelResult } from "../sim/duel";
 import { layTown } from "../sim/town/lay";
@@ -40,13 +41,60 @@ const CLEAR = 0.32;
 const TURN = 7, SINK = 3.2;
 /** Extra pictures worked out between two of the fight's own. */
 const FINE = 4;
+export const FINE_STEP = TICK_SECONDS / FINE;
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const towards = (from: number, to: number, most: number) => from + Math.max(-most, Math.min(most, to - from));
 
+/** How one man carries himself through the whole fight, a picture every `FINE_STEP`: `men` is where the fight has him every tick. */
+export function carry(men: ManNow[], facing: number, pieces: Piece[], bulk: (p: Piece) => Bulk, footing: Footing | null = null): Placed[] {
+  const raw: Placed[] = [];
+  let yaw = facing, crouch = 0, lean = 0, tuck = 0, side = 1;
+  for (let k = 0; k < (men.length - 1) * FINE + 1; k++) {
+    const i = Math.floor(k / FINE), u = (k % FINE) / FINE, a = men[i], b = men[Math.min(men.length - 1, i + 1)], now = u < 0.5 ? a : b;
+    let x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u;
+    const running = a.pose === "run" && Math.hypot(b.x - a.x, b.z - a.z) > 0.3, p = now.behind >= 0 ? pieces[now.behind] : null;
+    const towardsIt = running ? Math.atan2(b.x - a.x, b.z - a.z) : Math.atan2(now.look[0] - x, now.look[1] - z);
+    yaw += Math.max(-TURN * FINE_STEP, Math.min(TURN * FINE_STEP, wrap(towardsIt - yaw)));
+    const low = p && !p.tall, want = now.pose === "run" ? (now.creep ? CREEPING : 0) : now.pose === "down" ? (low ? TUCKED : 0) : now.pose === "up" ? (low ? OVER : 0) : now.pose === "crouch" ? CAUGHT : 0;
+    crouch = towards(crouch, want, SINK * FINE_STEP);
+    const out = p?.tall && now.pose === "up" ? 1 : 0;
+    lean = towards(lean, out, SINK * FINE_STEP);
+    tuck = towards(tuck, p && !running ? 1 : 0, SINK * FINE_STEP);
+    if (p && isPost(p)) {
+      // Beside a doorway, or at the corner of a house: he steps out past the edge to shoot.
+      const dx = p.peek.x - p.x, dz = p.peek.z - p.z, ease = lean * lean * (3 - 2 * lean);
+      if (dx || dz) side = dx * Math.cos(yaw) - dz * Math.sin(yaw) < 0 ? 1 : -1;
+      x += dx * ease;
+      z += dz * ease;
+    } else if (p) {
+      side = 1;
+      // The fight treats cover as round. Bring him right up to the thing that is really standing there, and out past its edge to shoot.
+      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, size = bulk(p), ease = lean * lean * (3 - 2 * lean);
+      const close = surface(size, dx, dz) + (p.tall ? HUG_TALL : HUG) - d, aside = (surface(size, dz, -dx) + PAST) * ease;
+      x += (dx / d) * close + (dz / d) * aside;
+      z += (dz / d) * close - (dx / d) * aside;
+      // (A tree in a town may stand close to a house.)
+      if (footing) ({ x, z } = footing.reach(now, { x, z }));
+    }
+    raw.push({ x, z, yaw, crouch, lean: lean * side, tuck, running, creep: !!a.creep });
+  }
+  // Rub off the corners of his path.
+  const reach = 5;
+  return raw.map((r, k) => {
+    let x = 0, z = 0, n = 0;
+    for (let j = -reach; j <= reach; j++) {
+      const q = raw[Math.max(0, Math.min(raw.length - 1, k + j))], w = 1 + reach - Math.abs(j);
+      x += q.x * w; z += q.z * w; n += w;
+    }
+    const eased = { x: x / n, z: z / n };
+    return { ...r, ...(footing ? footing.reach(r, eased) : eased) };
+  });
+}
+
 export class CoverStage {
   private tracks: [Placed[], Placed[]] = [[], []];
-  private readonly step = TICK_SECONDS / FINE;
+  private readonly step = FINE_STEP;
   /** Among houses: where the walls are. */
   private footing: Footing | null = null;
 
@@ -54,48 +102,7 @@ export class CoverStage {
     const fr = fight.frames, pieces = fight.cover!;
     if (fight.town) this.footing = new Footing(layTown(fight.town, fight.seed));
     for (const who of [0, 1] as const) {
-      const raw: Placed[] = [];
-      let yaw = who ? -Math.PI / 2 : Math.PI / 2, crouch = 0, lean = 0, tuck = 0, side = 1;
-      for (let k = 0; k < (fr.length - 1) * FINE + 1; k++) {
-        const i = Math.floor(k / FINE), u = (k % FINE) / FINE, a = fr[i].men![who], b = fr[Math.min(fr.length - 1, i + 1)].men![who], now = u < 0.5 ? a : b;
-        let x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u;
-        const running = a.pose === "run" && Math.hypot(b.x - a.x, b.z - a.z) > 0.3, p = now.behind >= 0 ? pieces[now.behind] : null;
-        const facing = running ? Math.atan2(b.x - a.x, b.z - a.z) : Math.atan2(now.look[0] - x, now.look[1] - z);
-        yaw += Math.max(-TURN * this.step, Math.min(TURN * this.step, wrap(facing - yaw)));
-        const low = p && !p.tall, want = now.pose === "run" ? (now.creep ? CREEPING : 0) : now.pose === "down" ? (low ? TUCKED : 0) : now.pose === "up" ? (low ? OVER : 0) : now.pose === "crouch" ? CAUGHT : 0;
-        crouch = towards(crouch, want, SINK * this.step);
-        const out = p?.tall && now.pose === "up" ? 1 : 0;
-        lean = towards(lean, out, SINK * this.step);
-        tuck = towards(tuck, p && !running ? 1 : 0, SINK * this.step);
-        if (p && isPost(p)) {
-          // Beside a doorway, or at the corner of a house: he steps out past the edge to shoot.
-          const dx = p.peek.x - p.x, dz = p.peek.z - p.z, ease = lean * lean * (3 - 2 * lean);
-          if (dx || dz) side = dx * Math.cos(yaw) - dz * Math.sin(yaw) < 0 ? 1 : -1;
-          x += dx * ease;
-          z += dz * ease;
-        } else if (p) {
-          side = 1;
-          // The fight treats cover as round. Bring him right up to the thing that is really standing there, and out past its edge to shoot.
-          const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, bulk = this.bulk(p), ease = lean * lean * (3 - 2 * lean);
-          const close = surface(bulk, dx, dz) + (p.tall ? HUG_TALL : HUG) - d, aside = (surface(bulk, dz, -dx) + PAST) * ease;
-          x += (dx / d) * close + (dz / d) * aside;
-          z += (dz / d) * close - (dx / d) * aside;
-          // (A tree in a town may stand close to a house.)
-          if (this.footing) ({ x, z } = this.footing.reach(now, { x, z }));
-        }
-        raw.push({ x, z, yaw, crouch, lean: lean * side, tuck, running, creep: !!a.creep });
-      }
-      // Rub off the corners of his path.
-      const reach = 5;
-      this.tracks[who] = raw.map((r, k) => {
-        let x = 0, z = 0, n = 0;
-        for (let j = -reach; j <= reach; j++) {
-          const q = raw[Math.max(0, Math.min(raw.length - 1, k + j))], w = 1 + reach - Math.abs(j);
-          x += q.x * w; z += q.z * w; n += w;
-        }
-        const eased = { x: x / n, z: z / n };
-        return { ...r, ...(this.footing ? this.footing.reach(r, eased) : eased) };
-      });
+      this.tracks[who] = carry(fr.map((f) => f.men![who]), who ? -Math.PI / 2 : Math.PI / 2, pieces, (p) => this.bulk(p), this.footing);
     }
     if (!this.footing) this.giveRoom(pieces);
   }

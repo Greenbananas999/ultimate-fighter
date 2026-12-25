@@ -21,8 +21,9 @@ import { hash, Tempo } from "./duelTempo";
 import { buildWeapon } from "./duelWeapons";
 
 export interface Beat {
-  /** Who attacks. */
-  actor: 0 | 1;
+  /** Who attacks, and whom. */
+  actor: number;
+  target: number;
   /** When the blow lands (or the arrow arrives), in fight seconds. */
   impact: number;
   /** When a missile leaves the hand; same as impact for hand-to-hand blows. */
@@ -54,9 +55,35 @@ export interface Beat {
   aimed?: [number, number];
 }
 
+/**
+ * What a fighter needs from the plan of a fight, whether it is a duel or a squad duel. Men are numbered from 0.
+ * All times are on the replay clock.
+ */
+export interface Script {
+  readonly beats: Beat[];
+  /** Only the blows he strikes or receives. */
+  beatsOf(who: number): Beat[];
+  readonly feints: Feint[];
+  readonly guns: Gunplay | null;
+  /** 0 while he is far from any enemy, 1 within striking distance; and how much of a breather he is taking. */
+  closeness(time: number, who: number): number;
+  rest(time: number, who: number): number;
+  weaponAt(who: number, time: number): string;
+  steps(who: number): Steps | null;
+  /** When he has won and may celebrate (null if he never does). */
+  wonAt(who: number): number | null;
+  /** The enemy his weapon has to be kept out of right now, if any. */
+  rival(who: number, time: number): number | null;
+  /** How the two stand as this blow lands, while the blows are being rehearsed; call `respace` after changing its `spacing`. */
+  facing(beat: Beat): [attacker: Stance, defender: Stance];
+  respace(): void;
+  /** Blows with the same name are struck in the same way, so one rehearsal does for all of them. */
+  alike?(beat: Beat): string;
+}
+
 /** A fake attack during a breather: a step in and a half-swing to test the other man. Purely for show. */
 export interface Feint {
-  actor: 0 | 1;
+  actor: number;
   at: number;
   pick: number;
 }
@@ -100,17 +127,17 @@ const STEP_IN = 0.3;
 const STEP_IN_LONG = 0.5;
 // Striking distance = how far a striking body carries the shoulder forward + a comfortably extended arm
 // + the weapon from hand to point + how far in front of the other man the thing being hit is.
-const LUNGE = 0.42;
-const ARM = 0.45;
-const COVER_BODY = 0.22;
-const COVER_SHIELD = 0.55;
-const COVER_BLADE = 0.4;
+export const LUNGE = 0.42;
+export const ARM = 0.45;
+export const COVER_BODY = 0.22;
+export const COVER_SHIELD = 0.55;
+export const COVER_BLADE = 0.4;
 /** Seconds a hand-to-hand blow takes to land after the sim logs it. */
 export const BLOW_DELAY = 0.12;
 /** Arrow and javelin speed, metres per second. */
-const MISSILE_SPEED = 30;
+export const MISSILE_SPEED = 30;
 /** Bullets on screen: far slower than real ones, but still too quick to follow. */
-const BULLET_SPEED = 260;
+export const BULLET_SPEED = 260;
 /** Seconds either side of anything happening that are never hurried over. */
 const WAIT_MARGIN = 1.1;
 
@@ -119,14 +146,14 @@ const EASE = 0.3;
 /** How long after the end of the fight they may still move about (seconds). */
 const AFTER = 6;
 
-const smoothstep = (a: number, b: number, v: number) => {
+export const smoothstep = (a: number, b: number, v: number) => {
   const u = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return u * u * (3 - 2 * u);
 };
 /** A bump that rises from `start` to full at `peak`, then fades out by `end`. */
-const bump = (t: number, start: number, peak: number, end: number) => (t <= start || t >= end ? 0 : t < peak ? smoothstep(start, peak, t) : 1 - smoothstep(peak, end, t));
+export const bump = (t: number, start: number, peak: number, end: number) => (t <= start || t >= end ? 0 : t < peak ? smoothstep(start, peak, t) : 1 - smoothstep(peak, end, t));
 
-export class Choreo {
+export class Choreo implements Script {
   readonly beats: Beat[] = [];
   readonly feints: Feint[] = [];
   /** When the killing blow lands, or null if nobody died. */
@@ -189,7 +216,7 @@ export class Choreo {
         const length = lengthOf(kind, e.weapon ?? "");
         spacing = LUNGE + ARM + (outcome.action === "hit" ? length + COVER_BODY : reaction === parry ? length * 0.75 + COVER_BLADE : length + COVER_SHIELD);
       }
-      this.beats.push({ actor: e.actor, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, shot, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, rounds: e.rounds ?? 1, hits: outcome.action === "hit" ? (outcome.rounds ?? 1) : 0, reaction, pick, spacing, piece: outcome.piece, aimed: e.x === undefined ? undefined : [e.x, e.z!] });
+      this.beats.push({ actor: e.actor, target: foe, impact, release, weapon: e.weapon ?? "", kind, clip, ranged, shot, hit: outcome.action === "hit", crit: !!outcome.crit, kill, damage: outcome.damage ?? 0, rounds: e.rounds ?? 1, hits: outcome.action === "hit" ? (outcome.rounds ?? 1) : 0, reaction, pick, spacing, piece: outcome.piece, aimed: e.x === undefined ? undefined : [e.x, e.z!] });
     });
     // A defender who is busy striking can't also parry: he slips the blow instead.
     for (const b of this.beats) {
@@ -372,6 +399,20 @@ export class Choreo {
     return { along, across };
   }
 
+  beatsOf(): Beat[] {
+    return this.beats;
+  }
+  wonAt(who: number): number | null {
+    return who === this.loser ? null : this.killTime;
+  }
+  rival(who: number): number {
+    return 1 - who;
+  }
+  facing(beat: Beat): [Stance, Stance] {
+    const at = this.plan(beat.impact);
+    return [at[beat.actor], at[beat.target]];
+  }
+
   /** Call after changing any blow's `spacing`. */
   respace() {
     this.walk = null;
@@ -387,7 +428,7 @@ export class Choreo {
     }) as [Stance, Stance];
   }
   /** The steps a fighter takes (null while the blows are still being rehearsed). */
-  steps(who: 0 | 1): Steps | null {
+  steps(who: number): Steps | null {
     return this.walk?.steps[who] ?? null;
   }
   /** Go through the whole plan: give their paths some weight, then find the footsteps that carry them along. */
@@ -458,7 +499,7 @@ export class Choreo {
   }
 
   /** The weapon a fighter has in hand at a moment. */
-  weaponAt(who: 0 | 1, time: number): string {
+  weaponAt(who: number, time: number): string {
     const w = this.warriors[who].weapons;
     const fightTime = this.toFight(time);
     let name = (w.find((x) => x.range === "long") ?? w[0]).name;

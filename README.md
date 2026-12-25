@@ -17,6 +17,15 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ## What works now
 
+**Squad duels — up to five fighters a side**
+![Squad duels](docs/squad-duels.jpg)
+- Main menu → Squad Duel: fill two teams of one to five from the same cards as the 1v1 duel. The same man five times, five different ones or a mix, and the sides needn't be even (2v3, 1v5). Buttons copy a man or make a whole team of him, and there are four random match-ups.
+- They fight as a team (`src/sim/squad/`): shields go in front, bows and guns stay behind them, gunmen take turns so somebody always covers the man who moves, and a man goes to help a friend in trouble. Being set upon from the side or from behind is worse than from the front, and men in a crowd get in each other's way.
+- Last team standing wins. A man who is badly hurt or left alone may lose his nerve and run, and that puts him out of the fight.
+- The replay (`src/render/squad/`) uses the same fighters, places and blows as the 1v1 duel. The camera is planned before the fight starts: it introduces both teams, stays with the most important fight and is there for every death. Slow motion is only for the biggest kills and the last one. The end screen lists every man's kills and damage and names the best fighter.
+- Numbers for team fighting are under SQUAD in `src/sim/balance.ts`. In towns, squads fight in the open square and not from house to house.
+- `npx tsx scripts/squad.ts "samurai*3,shinobi" "spartan-hoplite*2" [runs] [--log] [--distance=30]` runs squad duels without the screen.
+
 **The Front — whole divisions on a real map**
 - Main menu → Front: the Bulge (1944), Kursk (1943), the Somme (1916) and Desert Storm (1991). Counters are regiments or brigades with their real names, moving hour by hour over a map made from measured heights, woods, rivers and roads.
 - Two AI generals write new orders every round (half a day to a day). They only know about enemies their own troops or aircraft can see. Without Claude Code both armies follow the orders their real generals gave. You only watch.

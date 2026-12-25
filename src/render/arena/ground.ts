@@ -19,7 +19,7 @@ export function heightAt(x: number, z: number, scale: number): number {
   return (noise(x * 0.045, z * 0.045) - 0.42) * 0.75 * ease(8, 13) * (1 - ease(19, 24)) * lane;
 }
 
-export function buildGround(place: Place, scale: number, shade: THREE.Texture, shadeSize: number, noiseMap: THREE.Texture): { mesh: THREE.Mesh; men: THREE.Vector4 } {
+export function buildGround(place: Place, scale: number, shade: THREE.Texture, shadeSize: number, noiseMap: THREE.Texture): { mesh: THREE.Mesh; men: THREE.Vector4[] } {
   const edge = place.wall ? place.wall * 1.02 : 34;
   const rings = [0, 1.5, 3, 5, 7, 9, 10.5, 12, 13.5, 15, 16.5, 18, 19.5, 21, 22.5, 24, 27, 30, 34, 40, 48, 61].filter((r) => r < edge).concat(edge).map((r) => r * scale);
   const cols = 96, bumps = place.town ? Infinity : scale, pos: number[] = [], turn: number[] = [], index: number[] = [];
@@ -37,8 +37,8 @@ export function buildGround(place: Place, scale: number, shade: THREE.Texture, s
   g.setIndex(index);
   g.computeVertexNormals();
 
-  // Where the two fighters stand, for the soft dark patch at their feet.
-  const men = new THREE.Vector4(99, 99, 99, 99);
+  // Where the fighters stand (two to a vector, ten at most), for the soft dark patch at their feet.
+  const men = Array.from({ length: 5 }, () => new THREE.Vector4(99, 99, 99, 99));
   const [outer, inner] = place.ground;
   const mat = new THREE.MeshLambertMaterial({ fog: false });
   mat.onBeforeCompile = (s) => {
@@ -54,7 +54,7 @@ export function buildGround(place: Place, scale: number, shade: THREE.Texture, s
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", /* glsl */ `#include <common>
         uniform sampler2D outer, outerN, inner, innerN, painted, noiseMap, shadeMap;
-        uniform vec2 tile, melt, sun; uniform vec4 men; uniform vec3 tintA, tintB; uniform float worn, lane, shadeSize, eye;
+        uniform vec2 tile, melt, sun; uniform vec4 men[5]; uniform vec3 tintA, tintB; uniform float worn, lane, shadeSize, eye;
         varying float vTurn; varying vec3 vSpot;
         vec3 lean;
         vec3 bumps(sampler2D pic, vec2 at) { vec3 n = texture2D(pic, at).xyz * 2.0 - 1.0; return vec3(n.x, n.z, n.y); }`)
@@ -74,8 +74,12 @@ export function buildGround(place: Place, scale: number, shade: THREE.Texture, s
       .replace("#include <lights_fragment_end>", /* glsl */ `#include <lights_fragment_end>
         // Soft shadows of the stones, worked out once when the place is built.
         float shade = texture2D(shadeMap, vec2(vSpot.x, -vSpot.z) / shadeSize + 0.5, 2.0).r;
-        vec2 one = vSpot.xz - men.xy, two = vSpot.xz - men.zw;
-        float under = 1.0 - 0.5 * exp(-dot(one, one) * 4.5) - 0.5 * exp(-dot(two, two) * 4.5);
+        float under = 1.0;
+        for (int i = 0; i < 5; i++) {
+          vec2 one = vSpot.xz - men[i].xy, two = vSpot.xz - men[i].zw;
+          under -= 0.5 * exp(-dot(one, one) * 4.5) + 0.5 * exp(-dot(two, two) * 4.5);
+        }
+        under = max(under, 0.3);
         reflectedLight.directDiffuse *= mix(0.25, 1.0, shade) * sun.x * under;
         reflectedLight.indirectDiffuse *= mix(0.7, 1.0, shade) * sun.y * under;`)
       .replace("#include <opaque_fragment>", /* glsl */ `#include <opaque_fragment>

@@ -116,7 +116,7 @@ export function shoot(f: Fight, me: Man, foe: Man, arm: Arm) {
 }
 
 /** Which part of a man a point on his outline belongs to (0 to 1). */
-function partAt(roll: number): Part {
+export function partAt(roll: number): Part {
   for (const k in C.BODY) if ((roll -= C.BODY[k as Part]) <= 0) return k as Part;
   return "legs";
 }

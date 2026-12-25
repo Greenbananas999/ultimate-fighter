@@ -27,6 +27,8 @@ export interface Arena {
   scale: number;
   /** The walls and roofs of the town, if there is one. */
   solid: Solid | null;
+  /** The big scenery round the fight (boulders, lanterns, ruins), for a camera that has to look past it. */
+  scenery: Piece[];
   /** Keep the shadow area, the fires, the wind and the weather up to date. */
   update(time: number, focus: THREE.Vector3, camera: THREE.Vector3, men: { x: number; z: number }[]): void;
 }
@@ -35,10 +37,13 @@ export interface Arena {
 const SHADOW_REACH = 7;
 /** In a town the houses throw them as well, so the area takes in the whole street, and needs a bigger picture. */
 const TOWN_SHADOWS = 25;
+/** Round a squad: enough for everybody in the picture. */
+const SQUAD_SHADOWS = 13;
 
-/** `clear` is how far from the centre the fighters start, so nothing is built in their way. Await loadArena(place) first. */
-export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, place: Place, seed: number, clear: number, cover: Piece[] = [], town: Town | null = null): Arena {
-  const mood = place.mood, rand = seeded(seed * 13 + 5), scale = town ? TOWN_SCALE : Math.max(1, (clear + 6) / 20), reach = town ? TOWN_SHADOWS : SHADOW_REACH;
+/** `clear` is how far from the centre the fighters start, so nothing is built in their way. Await loadArena(place) first.
+ * `squad`: more than two men, so the shadows reach further; and in a town they fight on the open green, where the cover stands as well. */
+export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, place: Place, seed: number, clear: number, cover: Piece[] = [], town: Town | null = null, squad = false): Arena {
+  const mood = place.mood, rand = seeded(seed * 13 + 5), scale = town ? TOWN_SCALE : Math.max(1, (clear + 6) / 20), reach = town ? TOWN_SHADOWS : squad ? SQUAD_SHADOWS : SHADOW_REACH;
   const blow: Blow = { time: { value: 0 } }, noiseMap = noiseTexture();
   scene.fog = new THREE.Fog(mood.horizon, 18 * scale, 120 * scale);
   scene.background = new THREE.Color(mood.horizon);
@@ -52,7 +57,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   const keyDir = new THREE.Vector3(Math.cos(0.9), mood.keyHeight * 1.6, Math.sin(0.9)).normalize();
   const key = new THREE.DirectionalLight(mood.key, mood.keyPower);
   key.castShadow = true;
-  key.shadow.mapSize.setScalar(town ? 4096 : 2048);
+  key.shadow.mapSize.setScalar(town || squad ? 4096 : 2048);
   Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: town ? 90 : 60 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
@@ -70,7 +75,8 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   if (built) {
     standing.add(built.object);
     for (const l of built.leaves) scene.add(l);
-  } else if (cover.length) standing.add(buildCover(place, cover, seeded(seed * 7 + 3)));
+  }
+  if (cover.length && (!built || squad)) standing.add(buildCover(place, cover, seeded(seed * 7 + 3)));
   scene.add(standing, torches.object);
 
   const shadeSize = 56 * scale, shade = bakeShade(renderer, standing, keyDir, shadeSize);
@@ -83,9 +89,9 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   scene.add(air.object);
 
   return {
-    mood, place, scale, solid: built?.solid ?? null,
+    mood, place, scale, solid: built?.solid ?? null, scenery: stones.taken.map(([x, z, r]) => ({ x, z, r, tall: true, stuff: "stone" })),
     update(time, focus, camera, men) {
-      ground.men.set(men[0].x, men[0].z, (men[1] ?? men[0]).x, men[1]?.z ?? 99);
+      ground.men.forEach((pair, i) => pair.set(men[i * 2]?.x ?? 99, men[i * 2]?.z ?? 99, men[i * 2 + 1]?.x ?? 99, men[i * 2 + 1]?.z ?? 99));
       blow.time.value = time + 20; // never below zero, not even in the introduction
       // (A town's shadows don't follow the men: the area covers all of it.)
       if (town) key.target.position.set(0, 0, 0);

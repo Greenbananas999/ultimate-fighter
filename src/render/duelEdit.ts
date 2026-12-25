@@ -16,9 +16,14 @@ interface Slow {
   /** Seconds after the blow by which it is back at full speed. */
   after: number;
 }
-const KILL: Slow = { speed: 0.2, before: 0.34, hold: 0.1, after: 0.85 };
-const CRIT: Slow = { speed: 0.38, before: 0.22, hold: 0.05, after: 0.5 };
+export const KILL: Slow = { speed: 0.2, before: 0.34, hold: 0.1, after: 0.85 };
+export const CRIT: Slow = { speed: 0.38, before: 0.22, hold: 0.05, after: 0.5 };
 const HIT: Slow = { speed: 0.55, before: 0.18, hold: 0.03, after: 0.36 };
+/** One slowed-down moment. */
+export interface SlowMoment {
+  at: number;
+  slow: Slow;
+}
 /** A killing shot from far off: the camera cuts to the man who is hit, so the change of speed hides in the cut. */
 const CUT_IN = 0.03;
 /** At least this long (seconds) between two slow-downs, and before the slow-down of the killing blow. */
@@ -43,8 +48,21 @@ const ease = (u: number) => {
   return v * v * (3 - 2 * v);
 };
 
+/** Playback speed at this moment, given all the slow ones. */
+export function paceAt(slows: SlowMoment[], time: number): number {
+  let pace = 1;
+  for (const { at, slow } of slows) {
+    const dt = time - at;
+    if (dt <= -slow.before || dt >= slow.after) continue;
+    const deep = dt < 0 ? ease(1 + dt / slow.before) : 1 - ease((dt - slow.hold) / (slow.after - slow.hold));
+    // Halving the speed always takes the same share of the ease, so the eye sees one steady change.
+    pace = Math.min(pace, slow.speed ** deep);
+  }
+  return pace;
+}
+
 export class FilmEdit {
-  private slows: { at: number; slow: Slow }[] = [];
+  private slows: SlowMoment[] = [];
   private runs: { who: 0 | 1; from: number; to: number }[] = [];
   private blows: number[];
 
@@ -74,15 +92,7 @@ export class FilmEdit {
 
   /** Playback speed at this moment. */
   pace(time: number): number {
-    let pace = 1;
-    for (const { at, slow } of this.slows) {
-      const dt = time - at;
-      if (dt <= -slow.before || dt >= slow.after) continue;
-      const deep = dt < 0 ? ease(1 + dt / slow.before) : 1 - ease((dt - slow.hold) / (slow.after - slow.hold));
-      // Halving the speed always takes the same share of the ease, so the eye sees one steady change.
-      pace = Math.min(pace, slow.speed ** deep);
-    }
-    return pace;
+    return paceAt(this.slows, time);
   }
 
   private findRuns() {
