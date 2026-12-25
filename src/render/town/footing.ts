@@ -6,34 +6,49 @@ import type { Town } from "../../sim/town/plan";
 const CLEAR = 0.34;
 /** The limit doesn't bite all at once, or he would jump as he passes the end of a wall: it comes on over this much (metres). */
 const SOFT = 0.3;
+/** A foot is put down no nearer to the middle of a wall, or to the surface of a thing, than this (metres). */
+const FOOT_CLEAR = 0.2;
 
 export class Footing {
   constructor(private town: Town) {}
 
-  /** How far it is from here to the nearest wall or thing (metres, at most 9). */
+  /** The walls that come within `d` metres of a spot, and perhaps a few more. (This is asked thousands of times before a replay starts.) */
+  private *near(p: Spot, d: number) {
+    for (const w of this.town.walls) {
+      const { a, b } = w;
+      if ((a.x > p.x + d && b.x > p.x + d) || (a.x < p.x - d && b.x < p.x - d) || (a.z > p.z + d && b.z > p.z + d) || (a.z < p.z - d && b.z < p.z - d)) continue;
+      yield w;
+    }
+  }
+
+  /** How far it is from here to the nearest wall or thing (metres, at most 4). */
   room(p: Spot): number {
-    let near = 9;
-    for (const w of this.town.walls) near = Math.min(near, apart(p, p, w.a, w.b));
+    let near = 4;
+    for (const w of this.near(p, near)) near = Math.min(near, off(p, w.a, w.b));
     for (const t of this.town.things) near = Math.min(near, apart(p, p, t, t) - t.r);
     return near;
   }
 
   /** Go from `from` (where the fight has him) towards `to`, but only as far as the walls leave room for. */
-  reach(from: Spot, to: Spot): Spot {
+  reach(from: Spot, to: Spot, clear = CLEAR, soft = SOFT): Spot {
     const dx = to.x - from.x, dz = to.z - from.z, long = Math.hypot(dx, dz);
     if (long < 1e-4) return to;
     let share = 1;
     const mind = (now: number, on: number) => {
       // `now` = how far he is from it to begin with, `on` = the nearest he would come to it on the way.
-      const least = Math.min(CLEAR, now), free = Math.max(0, Math.min(1, (on - least + SOFT) / SOFT));
+      const least = Math.min(clear, now), free = Math.max(0, Math.min(1, (on - least + soft) / soft));
       if (free < 1) share = Math.min(share, free + (1 - free) * Math.min(1, (now - least) / long));
     };
-    for (const { a, b } of this.town.walls) {
+    for (const { a, b } of this.near(from, long + clear)) {
       const now = apart(from, from, a, b);
-      if (now < long + CLEAR) mind(now, apart(from, to, a, b));
+      if (now < long + clear) mind(now, apart(from, to, a, b));
     }
     for (const t of this.town.things) mind(apart(from, from, t, t) - t.r, apart(from, to, t, t) - t.r);
     return { x: from.x + dx * share, z: from.z + dz * share };
+  }
+  /** Where a foot meant for `to` comes down, with his body at `body`. */
+  foothold(body: Spot, to: Spot): Spot {
+    return this.reach(body, to, FOOT_CLEAR, 0.01);
   }
 }
 

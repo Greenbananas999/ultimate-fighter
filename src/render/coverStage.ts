@@ -93,7 +93,8 @@ export class CoverStage {
           const q = raw[Math.max(0, Math.min(raw.length - 1, k + j))], w = 1 + reach - Math.abs(j);
           x += q.x * w; z += q.z * w; n += w;
         }
-        return { ...r, x: x / n, z: z / n };
+        const eased = { x: x / n, z: z / n };
+        return { ...r, ...(this.footing ? this.footing.reach(r, eased) : eased) };
       });
     }
     if (!this.footing) this.giveRoom(pieces);
@@ -146,6 +147,11 @@ export class CoverStage {
       if (d < need) { x = p.x + (dx / d) * need; z = p.z + (dz / d) * need; }
     }
     return { x, z };
+  }
+
+  /** Where he can put a foot down: not in a wall, nor on the far side of one. */
+  foothold(body: { x: number; z: number }, foot: { x: number; z: number }): { x: number; z: number } {
+    return this.footing ? this.footing.foothold(body, foot) : foot;
   }
 
   at(who: 0 | 1, t: number): Placed {

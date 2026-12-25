@@ -56,6 +56,10 @@ const ANGLES = Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2), NEA
 
 /** Lines of sight to either side of the man (radians), and what it costs if something close by is in the way. */
 const EDGES = [[-0.09, 1.4], [0.09, 1.4], [-0.2, 1.2], [0.2, 1.2], [-0.42, 0.7], [0.42, 0.7]];
+/** Half the width of a man (metres), and what it costs if a door post or a corner hides part of him all the time. */
+const SHOULDER = 0.22, PARTLY = 5;
+/** What it costs to stand in a doorway, where the frame fills the picture, and how near that is (metres). */
+const DOORWAY = 6, IN_FRAME = 0.55;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 interface Moment { t: number; men: [Stance, Stance]; heads: [number, number] }
 
@@ -137,6 +141,15 @@ export function planShots(choreo: Choreo, solid: Solid, intro: number, end: numb
       }
       return to - from;
     };
+    /** How much of that time a shoulder or the top of his head is hidden (0 to 1). */
+    const partly = (c: Spot3, rides: boolean, long: number): number => {
+      const shown = film.slice(0, Math.max(1, Math.ceil((film.length * long) / Math.max(STEP, to - from)))), few = [...new Set([0, 0.33, 0.67, 1].map((u) => Math.round(u * (shown.length - 1))))];
+      const bad = few.filter((k) => seen.some((i) => {
+        const m = film[k].men[i], h = film[k].heads[i], x = c[0] + (rides ? path[k][0] - start[0] : 0), z = c[2] + (rides ? path[k][2] - start[2] : 0), dx = m.x - x, dz = m.z - z, d = Math.hypot(dx, dz) || 1;
+        return [[SHOULDER, -0.38], [-SHOULDER, -0.38], [0, 0.2]].some(([p, q]) => solid.hit(x, c[1], z, m.x - (dz / d) * p, h + q, m.z + (dx / d) * p, true) < 1);
+      }));
+      return bad.length / few.length;
+    };
     const roomy = (x: number, y: number, z: number) => AROUND.every(([p, q]) => solid.hit(x - p, y, z - q, x + p, y, z + q, true) === 1) && solid.hit(x, y - BODY, z, x, y + BODY, z) === 1;
 
     let top = -Infinity, choice: { at: Spot3; rides: boolean; long: number } | null = null;
@@ -158,6 +171,8 @@ export function planShots(choreo: Choreo, solid: Solid, intro: number, end: numb
         if (side > 0.42 || down > 0.24) score -= 5;
       }
       if (score + 10 <= top) continue;
+      if (solid.inWall(c[0], c[2], IN_FRAME)) score -= DOORWAY;
+      if (score + 10 <= top) continue;
       // A wall close by at the edge of the picture hides half of it.
       const to = Math.atan2(start[0] - c[0], start[2] - c[2]), away = Math.hypot(start[0] - c[0], start[2] - c[2]);
       for (const [side, worth] of EDGES) {
@@ -166,6 +181,7 @@ export function planShots(choreo: Choreo, solid: Solid, intro: number, end: numb
       }
       const long = clear(c, rides);
       score += 10 * Math.min(1, long / enough);
+      if (score > top) score -= PARTLY * partly(c, rides, long);
       if (score > top) [top, choice] = [score, { at: c, rides, long }];
     }
     const c = choice!, base = { kind, on, from, rides: c.rides, origin: start, at: c.at };

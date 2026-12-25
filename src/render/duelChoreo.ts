@@ -393,7 +393,8 @@ export class Choreo {
   /** Go through the whole plan: give their paths some weight, then find the footsteps that carry them along. */
   private workOutSteps() {
     const n = Math.ceil((this.end + AFTER) / STEP_DT) + 1, tracks = [0, 1].map(() => ({ x: new Float64Array(n), z: new Float64Array(n), yaw: new Float64Array(n) }));
-    for (let k = 0; k < n; k++) this.plan(k * STEP_DT).forEach((s, i) => {
+    const plans = Array.from({ length: n }, (_, k) => this.plan(k * STEP_DT)), stage = this.stage;
+    for (let k = 0; k < n; k++) plans[k].forEach((s, i) => {
       const t = tracks[i], was = k ? t.yaw[k - 1] : s.yaw;
       t.x[k] = s.x;
       t.z[k] = s.z;
@@ -401,9 +402,12 @@ export class Choreo {
     });
     const pins = this.spaced.map((b) => b.impact), ease = (t: Track) => ({ x: weighty(t.x, pins), z: weighty(t.z, pins), yaw: weighty(t.yaw, pins) }), eased: [Track, Track] = [ease(tracks[0]), ease(tracks[1])];
     // (Cutting a corner must not take anyone through his cover.)
-    if (this.stage) for (const t of eased) for (let k = 0; k < n; k++) ({ x: t.x[k], z: t.z[k] } = this.stage.outside({ x: t.x[k], z: t.z[k] }));
+    if (stage) ([0, 1] as const).forEach((i) => {
+      const { x, z } = eased[i];
+      for (let k = 0; k < n; k++) ({ x: x[k], z: z[k] } = stage.outside({ x: x[k], z: z[k] }, stage.at(i, this.toFight(k * STEP_DT))));
+    });
     const blows = this.beats.filter((b) => !b.ranged).map((b) => b.impact).sort((x, y) => x - y);
-    const steps = eased.map((t, i) => new Steps(t, (time) => this.plan(time)[i], blows, this.loser === i ? this.killTime! + FALL[0] * 0.6 : Infinity)) as [Steps, Steps];
+    const steps = eased.map((t, i) => new Steps(t, (time) => plans[Math.max(0, Math.min(n - 1, Math.round(time / STEP_DT)))][i], blows, this.loser === i ? this.killTime! + FALL[0] * 0.6 : Infinity, stage ? (body, foot) => stage.foothold(body, foot) : undefined)) as [Steps, Steps];
     return { tracks: eased, steps };
   }
   /** The same straight from the plan, before the footwork is worked out (for rehearsing the blows). */

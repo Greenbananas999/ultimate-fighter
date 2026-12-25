@@ -70,6 +70,15 @@ export class Solid {
     }
     return first;
   }
+  /** Is this spot in a doorway, a window or right up against a wall: within `d` metres of the middle of one? */
+  inWall(x: number, z: number, d: number): boolean {
+    const w = this.walls;
+    for (let i = 0; i < w.length; i += 8) {
+      const ex = w[i + 2], ez = w[i + 3], px = x - w[i], pz = z - w[i + 1], u = Math.max(0, Math.min(1, (px * ex + pz * ez) / (ex * ex + ez * ez || 1)));
+      if ((px - ex * u) ** 2 + (pz - ez * u) ** 2 < d * d) return true;
+    }
+    return false;
+  }
   between(a: Vector3, b: Vector3, things = false): number {
     return this.hit(a.x, a.y, a.z, b.x, b.y, b.z, things);
   }
