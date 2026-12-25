@@ -51,6 +51,11 @@ interface Busy extends Span {
   finished: boolean;
 }
 
+/** The same moment as it fades: `left` runs from 1 (as it was) to 0 (the gun hangs from his hand). */
+export function lettingGo(now: GunMoment, left: number): GunMoment {
+  return { ...now, aim: now.aim * left, busy: now.busy && { ...now.busy, weight: now.busy.weight * left } };
+}
+
 export class Gunplay {
   readonly events: GunEvent[] = [];
   private aims: [Span[], Span[]] = [[], []];
@@ -192,7 +197,7 @@ export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root:
     switch (r) {
       case "grip": return onGun(V(0, 0, 0));
       case "pouch": return hips.clone().add(local(gun.load === "clip" ? -0.13 : -0.2, 0.04, gun.load === "clip" ? 0.17 : 0.03));
-      case "mouth": return head.clone().add(local(-0.045, 0.035, 0.15));
+      case "mouth": return head.clone().add(local(-0.06, -0.035, 0.135));
       case "lock": return onGun(gun.lock).addScaledVector(up, 0.03);
       case "bolt": return onGun(gun.lock).add(local(-0.035, 0, 0));
       case "back": return onGun(gun.lock).add(local(-0.035, 0, 0)).addScaledVector(along, -0.085);
