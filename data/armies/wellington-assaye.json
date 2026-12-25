@@ -18,7 +18,7 @@
       "speed": 47,
       "morale": 93,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 86,
+      "drill": 86, "square": true,
       "formation": { "turning": 82, "flexibility": 84, "cohesion": 82 },
       "combat": { "stamina": 62, "aggression": 86, "relief": 62, "grit": 84, "basis": "unit", "record": "First to reach the guns: one volley at fifty yards, then the bayonet. Later they went back and took them a second time." }
     },
@@ -32,7 +32,7 @@
       "speed": 47,
       "morale": 92,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 82,
+      "drill": 82, "square": true,
       "formation": { "turning": 82, "flexibility": 84, "cohesion": 82 },
       "combat": { "stamina": 62, "aggression": 86, "relief": 62, "grit": 84, "basis": "unit", "record": "Marched too close to the village and was shot to pieces, but what was left made a square behind the bodies and held." }
     },
@@ -46,7 +46,7 @@
       "speed": 46,
       "morale": 80,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 76,
+      "drill": 76, "square": true,
       "formation": { "turning": 78, "flexibility": 80, "cohesion": 78 },
       "combat": { "stamina": 66, "aggression": 72, "relief": 62, "grit": 70, "basis": "unit", "record": "Madras battalions of the East India Company. They charged the guns with the 78th, then some ran on too far." }
     },
@@ -60,7 +60,7 @@
       "speed": 46,
       "morale": 80,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 76,
+      "drill": 76, "square": true,
       "formation": { "turning": 78, "flexibility": 80, "cohesion": 78 },
       "combat": { "stamina": 66, "aggression": 72, "relief": 62, "grit": 70, "basis": "unit", "record": "Madras battalions of the East India Company. They charged the guns with the 78th, then some ran on too far." }
     },
@@ -74,7 +74,7 @@
       "speed": 52,
       "morale": 80,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 87,
+      "drill": 87, "square": true,
       "formation": { "turning": 87, "flexibility": 89, "cohesion": 87 },
       "combat": { "stamina": 68, "aggression": 74, "relief": 66, "grit": 82, "basis": "unit", "record": "Took a wrong turn towards Assaye village and drew the 74th after them into the worst of the fire." }
     },

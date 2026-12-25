@@ -5,7 +5,8 @@
  */
 import * as B from "./balance";
 import { active, attackAngle, dist, isRanged, targetCost, type BattleEvent, type Reg, type Side } from "./battle";
-import { advanceTo, angleDiff, dressing, marchTo, nearestFront, turnTo } from "./march";
+import { advanceTo, angleDiff, marchTo, nearestFront, turnTo } from "./march";
+import type { Ranks } from "./ranks";
 import { between, type Rng } from "./rng";
 import { vigour } from "./rhythm";
 import { saving } from "./supply";
@@ -18,8 +19,13 @@ interface Turn {
   shoot: (target: Reg) => void;
   /** The general wants this line to stay where it is: shoot, but don't advance. */
   holding: boolean;
+  ranks: Ranks;
 }
 
+/** Squares belong to armies that really used them in battle, and take drill. */
+export const formsSquare = (r: Reg) => !!r.data.square && r.drill >= B.SQUARE_MIN_DRILL;
+/** Is that cavalry riding at this regiment right now? Horsemen just standing about on the wing are no reason to form square. */
+export const threatens = (f: Reg, r: Reg) => f.target === r.i && (f.state === "charging" || f.state === "moving") && dist(r, f) < B.SQUARE_ALARM;
 /** In a finished square (still forming doesn't count). */
 export const isSquare = (r: Reg, t: number) => r.squareAt >= 0 && t >= r.squareAt;
 
@@ -63,7 +69,7 @@ function masked(r: Reg, foe: Reg, regs: Reg[]): boolean {
 
 /** One step for a line regiment that is not in hand-to-hand contact. */
 export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
-  const { t, dt, log } = turn;
+  const { t, dt, log, ranks } = turn;
   const live = foes.filter(active);
   if (!live.length) {
     // Everyone left is running: job done.
@@ -74,17 +80,24 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
 
   // ── Square: the answer to cavalry that means to charge (horse archers hang back, so just shoot them) ──
   const horse = live
-    .filter((f) => f.data.type === "cavalry" && !isRanged(f) && f.state !== "engaged" && dist(r, f) < B.SQUARE_ALARM && (f.target === r.i || r.squareAt >= 0))
+    .filter((f) => f.data.type === "cavalry" && !isRanged(f) && threatens(f, r))
     .sort((p, q) => dist(r, p) - dist(r, q))[0];
-  if (horse && r.drill >= B.SQUARE_MIN_DRILL) {
+  const footNear = live.some((f) => f.data.type !== "cavalry" && gap(r, f) < B.SQUARE_BREAKS_UP);
+  if (horse && formsSquare(r) && !footNear) {
     if (r.squareAt < 0) {
       r.squareAt = t + B.squareSeconds(r.drill);
       r.bayonet = -1;
       log(t, r.info.side, "square", `${r.info.name} FORM SQUARE against ${horse.info.name}!`);
     }
+    r.squareUntil = t + B.SQUARE_LINGER;
     r.state = "square";
     r.target = horse.i;
     if (isSquare(r, t) && r.ammo > 0 && r.volleyCooldown === 0) turn.shoot(horse);
+    return;
+  }
+  // The horsemen have sheered off: wait and see if they come again, unless enemy foot is close enough to shoot a square to pieces.
+  if (r.squareAt >= 0 && t < r.squareUntil && !footNear) {
+    r.state = "square";
     return;
   }
   r.squareAt = -1;
@@ -112,12 +125,22 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
   r.bayonet = -1;
 
   // ── Pick the enemy in front, preferring ones we can shoot without hitting friends ──
-  const byCost = [...live].sort((p, q) => targetCost(r, p) - targetCost(r, q));
+  const byCost = ranks.choose(r, live).sort((p, q) => targetCost(r, p) - targetCost(r, q));
   const open = byCost.filter((f) => f.state !== "engaged");
   const { weapon, range } = r.data.ranged!;
   const stand = Math.min(range, B.openFireDistance(weapon!, r.drill));
   const inRange = open.find((f) => gap(r, f) <= stand);
-  const target = inRange ?? open[0] ?? byCost[0];
+  // Nobody straight ahead in range? Then help the neighbours by firing at an angle.
+  const aslant = inRange ? undefined : live.filter((f) => f.state !== "engaged" && gap(r, f) <= stand && ranks.bearsOn(r, f)).sort((p, q) => gap(r, p) - gap(r, q))[0];
+  const target = inRange ?? aslant ?? open[0] ?? byCost[0];
+  const friends = regs.filter((f) => f.info.side === r.info.side && active(f));
+  if (!target) {
+    if (turn.holding) {
+      if (r.order!.x !== null || !ranks.follow(r, dt)) r.state = "idle";
+    }
+    else ranks.keepPlace(r, friends, dt); // nobody in front of us: stay with the line
+    return;
+  }
   r.target = target.i;
   const d = gap(r, target);
 
@@ -141,18 +164,19 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
   if (d <= stand && r.ammo > 0) {
     const p = nearestFront(r, target);
     const way = Math.atan2(p.x - r.x, p.z - r.z);
-    turnTo(r, way, dt);
+    turnTo(r, ranks.face(r, way, target), dt);
     r.state = "shooting";
-    if (r.volleyCooldown === 0 && Math.abs(angleDiff(way, r.facing)) < (r.lined ? B.WALL_OBLIQUE : B.FIRING_ARC)) turn.shoot(target);
+    if (r.volleyCooldown === 0 && Math.abs(angleDiff(way, r.facing)) < (r.lined ? B.WALL_OBLIQUE : B.OBLIQUE_FIRE)) turn.shoot(target);
     return;
   }
   const p = nearestFront(r, target);
   if (turn.holding) {
+    if (r.order!.x === null && ranks.follow(r, dt)) return;
     r.state = "idle";
-    if (d < 250) turnTo(r, Math.atan2(p.x - r.x, p.z - r.z), dt);
+    if (d < 250) turnTo(r, ranks.face(r, Math.atan2(p.x - r.x, p.z - r.z), target), dt);
     return;
   }
-  r.state = "moving";
-  const friends = regs.filter((f) => f.info.side === r.info.side && active(f));
-  if (!advanceTo(r, p.x, p.z, friends, dt, dressing(r, friends))) r.state = "idle"; // no room to get past: wait in reserve
+  const goal = ranks.steer(r, p), pace = ranks.pace(r, d);
+  // Out in front of the others, or no room to get past: wait.
+  r.state = pace > 0 && advanceTo(r, goal.x, goal.z, friends, dt, pace) ? "moving" : "idle";
 }

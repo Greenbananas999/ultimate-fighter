@@ -299,9 +299,6 @@ export const CHANGE_FRONT_WIDTH = 40;
 export const CHANGE_FRONT_FLEXIBILITY = 25;
 /** Nobody splits up with the enemy this close. */
 export const CHANGE_FRONT_CLEAR = 35;
-/** Until the enemy is this close, foot soldiers march with the whole line, turning no more than ADVANCE_ANGLE from straight ahead. */
-export const ADVANCE_DISTANCE = 130;
-export const ADVANCE_ANGLE = 0.25;
 /** How many blocks it splits into: 3 for a barely flexible unit, 8 for the best. */
 export function frontPieces(flexibility: number): number {
   return Math.round(2 + (flexibility / 100) * 6);
@@ -352,11 +349,6 @@ export const STANDING_SECONDS = 3;
 export const LOOK_AHEAD = 90;
 /** Two regiments are fighting hand to hand when their outlines are this close. */
 export const CONTACT_GAP = 4;
-/** Staying level: compare yourself with friendly foot up to this far to the side and this far ahead or behind... */
-export const DRESS_WIDTH = 220;
-export const DRESS_DEPTH = 60;
-/** ...and if you are out in front, slow down, but never below this share of marching speed. */
-export const DRESS_SLOWEST = 0.5;
 /** In melee the losing side gives ground a step or two at a time: a shove this fast (units per second)... */
 export const PUSH_SPEED = 0.6;
 /** ...lasting this long, once in every PUSH_EVERY seconds. At most about 2 metres each time. */
@@ -516,13 +508,19 @@ export const NERVE_DISTANCE = 35;
 /** Chance the defenders run = this + (charge stat − defender's morale) / 100. Shakier men run more often. */
 export const NERVE_BASE = 0.2;
 
-/** Line infantry starts forming square when charging cavalry is this close. */
+/** Line infantry starts forming square when cavalry coming straight for it is this close. */
 export const SQUARE_ALARM = 150;
+/** Once formed, a square stays formed this many seconds after the horsemen turn away, in case they come again. */
+export const SQUARE_LINGER = 25;
+/** Horsemen who find a square waiting for them look for easier prey for this many seconds. */
+export const SQUARE_SHY = 120;
+/** With enemy foot this close, nobody forms square, and a square goes back into line: packed like that, it would be shot to pieces. */
+export const SQUARE_BREAKS_UP = 70;
 /** Seconds to form square. Drill 100 = 5 s, drill 0 = 15 s. Too slow and the horsemen are in among them. */
 export function squareSeconds(drill: number): number {
   return 15 - drill * 0.1;
 }
-/** Troops with less drill than this never manage a square. */
+/** Troops with less drill than this never manage a square. (Only regiments marked "square" in their data file form one at all: see docs/how-armies-move.md.) */
 export const SQUARE_MIN_DRILL = 40;
 /** Horses won't run onto a hedge of bayonets: cavalry does only this share of its damage to a square. */
 export const SQUARE_VS_CAVALRY = 0.3;
@@ -952,6 +950,87 @@ export const WOOD_ATTACK: Record<UnitType, number> = { infantry: 0.95, spear: 0.
 export const WOOD_COVER = 0.5;
 
 // ═══════════════════════════════════════════════════════════════════════
+// KEEPING TOGETHER (see ranks.ts and docs/how-armies-move.md)
+// Only foot soldiers in the line follow these. Distances are in metres between the outlines of two regiments.
+// ═══════════════════════════════════════════════════════════════════════
+/** Gap neighbours in the line try to keep: about 10 for a phalanx, 20 for flexible troops such as Roman cohorts (10 to 20 is one estimate for maniples). */
+export function interval(flexibility: number): number {
+  return 8 + flexibility * 0.12;
+}
+/** Out in front by up to this much is fine. Beyond it a regiment slows down... */
+export const LEVEL = 6;
+/** ...and this far ahead of a neighbour who is still marching up, it halts and waits for him. */
+export const HALT_AHEAD = 28;
+/** On the advance the line bends no more than this towards an enemy to one side (0.12 = 12 metres for every 100 forward). */
+export const SLANT = 0.12;
+/** Men with shields edge to the right, behind the next man's shield: metres for every metre forward, less for steady troops. */
+export function shieldDrift(cohesion: number): number {
+  return 0.08 * (1 - cohesion / 100);
+}
+/** This close to the enemy they simply go for him. */
+export const LAST_RUSH = 40;
+/** An enemy this close is dealt with wherever he comes from. */
+export const THREAT = 30;
+/** A regiment with a clear front turns in on the enemy next door if he is no further to the side than this... */
+export const TURN_IN = 15;
+/** ...and after standing unused for this many seconds it looks further, by this many metres a second, up to a limit. */
+export const STAND_READY = 40;
+export const TURN_IN_GROWS = 1.5;
+export const TURN_IN_MOST = 160;
+/** With no friend this close it is on its own (a flanking column, for example) and uses its own judgement. */
+export const DETACHED = 90;
+/** Cut off like that, it still goes for enemies up to this close; otherwise it makes its way back to its friends. */
+export const LONE_REACH = 80;
+/** Foot soldiers only go for horsemen and light troops this close. Archers skip away before that (EVADE_DISTANCE), so chasing them just pulls the line apart. */
+export const CATCH = 45;
+/** With a neighbour locked in a fight, a regiment doesn't march on to an enemy further off than this. */
+export const LEASH = 70;
+/** Troops told to wait, and the horse on the wings, follow this far behind the line as it moves on. */
+export const FOLLOW = 90;
+/** Regiments this far ahead of or behind each other still count as the same line. */
+export const SAME_LINE = 50;
+/** The second line follows this far behind the first. Sources give about 90 metres for legions and 75 to 300 for musket armies; the field here is smaller. */
+export const SECOND_LINE = 60;
+/** A friend further ahead than this is not "the first line" any more. */
+export const SECOND_LINE_MOST = 260;
+/** While fighting, a regiment with neighbours turns at most this far out of the line (0.17 = about 10 degrees; musket lines, who can simply fire at an angle, half that)... */
+export const FRONT_BEND = 0.17;
+/** ...unless the enemy is this far round to the side (1.0 = about 57 degrees). */
+export const FLANK_THREAT = 1.0;
+/** Musket lines can fire this far to either side of straight ahead without breaking the line (0.8 = about 45 degrees; drill books had "right oblique, fire"). */
+export const OBLIQUE_FIRE = 0.8;
+/** Regiments of one line halt to wait for any of the others marching within this far to either side, not just the man next door. */
+export const LINE_REACH = 320;
+/** An army may form up at a slant (Epaminondas, Alexander, Frederick), but as one straight line: at most this steep (0.15 = 15 metres in 100). */
+export const LINE_SLANT = 0.15;
+/** Regiments within this many metres of the middle of the first line are meant to be part of it, so they form up level with it. */
+export const LINE_BAND = 80;
+/** While they fight, neighbours pull each other straight at up to this many metres a second: a regiment out in front lets the enemy come to it, one left behind presses on. */
+export const STRAIGHTEN = 0.5;
+/** Pushing the enemy back stops once a regiment is this far ahead of the friends beside it. */
+export const PUSH_AHEAD = 15;
+
+// How far past the front line a general lets anyone go. "The front" is the foremost of the two nearest regiments of foot.
+/** Foot may go this far past its own front (or up to the enemy's front line)... */
+export const PAST_FRONT_FOOT = 40;
+/** ...horsemen (and columns sent round the flank) this far past the enemy's front line, enough to hit it from behind... */
+export const PAST_FRONT_HORSE = 45;
+/** ...or this far when they are out on the wings, fighting the enemy's horse with no foot near. */
+export const PAST_FRONT_WING = 150;
+/** Archers and skirmishers go ahead to open the battle, but once the lines have met they stay this close to their own front. */
+export const PAST_FRONT_LIGHT = 10;
+/** Men who lose their heads and chase a beaten enemy get this much further before they turn back. */
+export const CHASE_EXTRA_FOOT = 25;
+export const CHASE_EXTRA_HORSE = 90;
+/** Anyone this far beyond the limit, and not fighting, comes back. */
+export const TOO_DEEP = 15;
+/** How far to each side to look for the enemy's front line. */
+export const FRONT_NEAR = 170;
+
+/** Between fights, the whole army takes up a new front once the enemy is this far off the old one (0.7 = 40 degrees). */
+export const NEW_FRONT = 0.7;
+
+// ═══════════════════════════════════════════════════════════════════════
 // GENERALS' ORDERS (see command.ts)
 // ═══════════════════════════════════════════════════════════════════════
 /** Armies must form up at least this far from the centre line, and no further back than DEPLOY_BACK. */
@@ -965,14 +1044,20 @@ export const PREFERRED_TYPE = 0.45;
 export const PREFERRED_REGIMENT = 0.25;
 /** "The lines are locked" = this share of the army's foot soldiers' regiments is in hand-to-hand fighting or a firefight. */
 export const LOCKED_SHARE = 0.4;
-/** Troops holding under fire they can't answer stop waiting after losing this share of their men. */
+/** A line holding under fire it can't answer goes forward, all of it together, once any of its regiments has lost this share of its men. */
 export const STAND_UNDER_FIRE = 0.2;
 /** Seconds an ordinary infantry regiment needs to march from its starting place to the middle. Waiting times are measured in this, so they still fit if speeds change. */
 export const CROSSING_SECONDS = DEPLOY_DISTANCE / regimentSpeed("infantry", 45);
-/** If almost nobody has fallen for this long, one general loses patience and orders everyone forward. */
+/** If the main lines still haven't met, or almost nobody has fallen, for this long, one general loses patience and orders everyone forward. */
 export const PATIENCE_SECONDS = CROSSING_SECONDS * 1.2;
 /** In an attacking army, troops still waiting for their signal after this long join the fight on their own. */
 export const WAIT_LIMIT_SECONDS = CROSSING_SECONDS * 3;
+/** Once the main lines have been fighting for this long, front-line foot and the cavalry stop waiting for a signal and join in... */
+export const COMMIT_SECONDS = 75;
+/** ...and the second line is let loose to fill gaps and lengthen the front. Reserves really were held back, often for hours, but seldom for the whole battle. */
+export const COMMIT_RESERVE_SECONDS = 180;
+/** An army that is defending waits this many times longer. */
+export const COMMIT_DEFENDER = 2;
 /** When the enemy has less than this share of his men still fighting, everyone joins the final push. */
 export const FINISH_THEM = 0.35;
 /** Marching orders count as finished if the regiment is still on the road after this many times the normal marching time, plus the grace seconds. */

@@ -135,6 +135,8 @@ const RegimentBase = z.object({
     .nullable(),
   /** Parade-ground training for gunpowder troops: faster reloading, holding fire, forming square. Defaults to 50. */
   drill: stat.optional(),
+  /** Did troops like these really form square against cavalry in battle? Left out = no: they stand in line and shoot. */
+  square: z.boolean().optional(),
   /** How the unit moves as a body of men. Left out = typical for its type (FORMATION_DEFAULTS in balance.ts). */
   formation: z
     .object({

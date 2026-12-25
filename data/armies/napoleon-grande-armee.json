@@ -17,7 +17,7 @@
       "speed": 47,
       "morale": 97,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 92,
+      "drill": 92, "square": true,
       "formation": { "turning": 92, "flexibility": 96, "cohesion": 92 },
       "combat": { "stamina": 70, "aggression": 66, "relief": 70, "grit": 95, "basis": "army", "record": "Picked veterans, kept back until the moment that mattered. At Austerlitz they were hardly needed." }
     },
@@ -31,7 +31,7 @@
       "speed": 49,
       "morale": 96,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 91,
+      "drill": 91, "square": true,
       "formation": { "turning": 91, "flexibility": 95, "cohesion": 91 },
       "combat": { "stamina": 72, "aggression": 68, "relief": 70, "grit": 94, "basis": "army", "record": "Picked veterans, kept back until the moment that mattered. At Austerlitz they were hardly needed." }
     },
@@ -45,7 +45,7 @@
       "speed": 54,
       "morale": 88,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 82,
+      "drill": 82, "square": true,
       "formation": { "turning": 82, "flexibility": 86, "cohesion": 82 },
       "combat": { "stamina": 72, "aggression": 76, "relief": 65, "grit": 82, "basis": "unit", "record": "In the lead of Saint-Hilaire's division when it came out of the mist and took the Pratzen Heights with the bayonet." }
     },
@@ -59,7 +59,7 @@
       "speed": 48,
       "morale": 86,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 66, "aggression": 72, "relief": 65, "grit": 80, "basis": "unit", "record": "The 14th and 36th Line, part of Saint-Hilaire's division, which won the Pratzen in a hard struggle." }
     },
@@ -73,7 +73,7 @@
       "speed": 48,
       "morale": 84,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 64, "aggression": 70, "relief": 65, "grit": 74, "basis": "unit", "record": "The 43rd and 55th Line, lent to Vandamme for the attack on the heights." }
     },
@@ -87,7 +87,7 @@
       "speed": 54,
       "morale": 80,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 70, "aggression": 72, "relief": 65, "grit": 62, "basis": "unit", "record": "Broken by the Russian Guard's cavalry on the heights, along with a battalion of the 4th Line." }
     },
@@ -101,7 +101,7 @@
       "speed": 48,
       "morale": 80,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 79,
+      "drill": 79, "square": true,
       "formation": { "turning": 79, "flexibility": 83, "cohesion": 79 },
       "combat": { "stamina": 64, "aggression": 70, "relief": 65, "grit": 64, "basis": "unit", "record": "The 28th Line and the 4th, which lost its eagle to the Russian Guard, the only French trophy taken that day." }
     },
@@ -115,7 +115,7 @@
       "speed": 48,
       "morale": 84,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 64, "aggression": 72, "relief": 65, "grit": 74, "basis": "army", "record": "The Grande Armée of 1805 had trained together for two years in the camps on the Channel. The 46th and 57th Line stormed the Staré Vinohrady hill with Vandamme." }
     },

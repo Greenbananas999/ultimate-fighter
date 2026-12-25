@@ -50,6 +50,7 @@ How orders work:
 - "note" is a few words of command shown with the plan, such as "now, the cavalry!". Give one for each important moment.
 - Regiments fight whoever touches them, shoot when they can, and skirmishers and horse archers fall back from danger on their own. Cavalry won't charge fresh infantry head-on: use it on flanks, on missile troops, or once the lines are locked. Wide units turn slowly, so avoid needless marching.
 - Each regiment has three drill scores out of 100. "turning" is how smartly it wheels as one block. "flexibility" is how well it can change front in pieces (below 25 it can't, so keep it pointing where it will fight). "cohesion" is how well it keeps its ranks and recovers from disorder.
+- Keep your foot on one level front: give the orders in the front line the same "forward", and don't aim any of them behind the enemy's line. Regiments won't go far past the front on their own, and idle ones are sent in once the lines have fought a while.
 - Troops told only to hold never attack by themselves, so give each group a later step that commits it.
 Use 4 to 9 orders with 1 to 4 steps each. Keep the JSON valid, with no comments.`;
 
