@@ -111,6 +111,7 @@ export class Contacts {
       // ...then reach: bend or straighten the arm to take up whatever distance is left.
       this.want.copy(attacker.strikePoint(this.v1, along)).lerp(this.goal, pull);
       for (let i = 0; i < 2; i++) attacker.moveWeapon(this.v2.copy(this.want).sub(attacker.strikePoint(this.v1, along)));
+      attacker.hold(along);
       if (beat.hit) buried[beat.actor] = true;
       if (at >= 0 && at < 0.06) this.points.set(beat, (this.points.get(beat) ?? new THREE.Vector3()).copy(attacker.strikePoint(this.v1, along)));
     }
@@ -118,7 +119,6 @@ export class Contacts {
     this.fighters.forEach((f, i) => {
       if (f.steerable) this.keepOut(f, this.fighters[1 - i], buried[i]);
     });
-    for (const f of this.fighters) f.regrip();
   }
 
   /** Where this blow should touch: the body for a hit, the shield for a block, the other weapon for a parry. */

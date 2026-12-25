@@ -94,7 +94,7 @@ async function main() {
   const draw = (t: number, dt: number) => {
     fighters.forEach((f, i) => {
       f.update(t, dt, { x: (i - (ids.length - 1) / 2) * gap, z: 0, yaw: 0 }, 1, 1, -1);
-      f.finish(dt);
+      f.finish();
     });
     arena.update(t, orbit.target, camera.position, ids.map((_, i) => ({ x: (i - (ids.length - 1) / 2) * gap, z: 0 })));
     renderer.render(scene, camera);
