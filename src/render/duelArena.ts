@@ -15,6 +15,7 @@ import { buildBanners, buildStones } from "./arena/stones";
 import type { Piece } from "../sim/cover/ground";
 import type { Town } from "../sim/town/plan";
 import { seeded } from "./battleWorld";
+import { SHADOW_ONLY } from "./squad/lighter";
 import type { Solid } from "./town/solid";
 import { buildTown } from "./town/town";
 
@@ -57,6 +58,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   const keyDir = new THREE.Vector3(Math.cos(0.9), mood.keyHeight * 1.6, Math.sin(0.9)).normalize();
   const key = new THREE.DirectionalLight(mood.key, mood.keyPower);
   key.castShadow = true;
+  if (squad) key.shadow.camera.layers.enable(SHADOW_ONLY);
   key.shadow.mapSize.setScalar(town || squad ? 4096 : 2048);
   Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: town ? 90 : 60 });
   key.shadow.bias = -0.0006;

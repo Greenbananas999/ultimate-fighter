@@ -50,13 +50,17 @@ export class Effects {
   }
 
   /** Everything that happens once, as the clock passes each blow, and whatever is in the air. `last` is the time of the last picture. */
-  update(time: number, last: number, stances: { x: number; z: number }[]) {
+  update(time: number, last: number) {
     for (const b of this.choreo.beats) {
       if (b.impact > last && b.impact <= time) this.onImpact(b);
-      if (b.kill && b.impact + 2.25 > last && b.impact + 2.25 <= time) this.puffAt(stances[b.target], 14); // the body hits the ground
       this.flyMissile(b, time, last);
     }
     for (const b of this.followUps) this.flyMissile(b, time, last);
+    for (const f of this.fighters) for (const t of f.fallen && time > f.fallen.from ? f.fallen.thuds : []) {
+      if (t.at <= last || t.at > time) continue;
+      this.puffAt(t, Math.round(3 + 13 * t.hard)); // a knee, his back, his sword hits the ground
+      if (t.hard > 0.4) this.shake(0.45 * t.hard);
+    }
     for (const g of this.choreo.guns?.events ?? []) {
       if (g.at <= last || g.at > time) continue;
       const from = this.fighters[g.actor].muzzle();

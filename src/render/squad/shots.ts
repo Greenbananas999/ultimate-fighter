@@ -108,6 +108,8 @@ export class Film {
     const flights = ch.fight.events.filter((e) => e.action === "flee" && deaths.every((d) => Math.abs(d.at - e.t) > 2.5)).map((e) => ({ at: e.t + 0.8, men: [e.actor] }));
     const marks: { at: number; men: number[]; shooter?: number }[] = [...deaths, ...flights].sort((a, b) => a.at - b.at), last = marks[marks.length - 1]?.at ?? 0;
     const winners = winner === null ? [] : this.all.filter((i) => ch.wonAt(i) !== null), finish = Math.min(end - 3, Math.max(last + AFTER_LAST, winners.length ? Math.min(...winners.map((i) => ch.wonAt(i)!)) + 0.2 : ch.end));
+    /** Until the body is down. */
+    const lasts = (m: { at: number; men: number[] }) => Math.max(m.at + (m.at === last ? AFTER_LAST : AFTER), ch.fallen(m.men[0], m.at) ? ch.down(m.men[0]) + 0.4 : 0);
     let t = 0, k = 0, quiet = 0;
     while (t < finish - 0.05) {
       while (marks[k] && marks[k].at < t + 0.2) k++;
@@ -119,12 +121,12 @@ export class Film {
           t = next.at - 0.03;
         }
         // One death after another close by stays in the same shot.
-        let to = next.at + (next.at === last ? AFTER_LAST : AFTER);
+        let to = lasts(next);
         const men = [...next.men];
         while (marks[k + 1] && marks[k + 1].at < Math.min(to + BEFORE, t + LONG) && marks[k + 1].men.every((m) => men.some((o) => this.gap(m, o, marks[k + 1].at) < KNOT && this.gap(m, o, t) < KNOT * 1.4))) {
           k++;
           for (const m of marks[k].men) if (!men.includes(m)) men.push(m);
-          to = marks[k].at + (marks[k].at === last ? AFTER_LAST : AFTER);
+          to = Math.max(to, lasts(marks[k]));
         }
         // (Another one elsewhere: go there in time, once this man is on his way down.)
         if (marks[k + 1]) to = Math.max(marks[k].at + 0.8, Math.min(to, marks[k + 1].at - 0.7));

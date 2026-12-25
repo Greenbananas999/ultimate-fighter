@@ -13,7 +13,8 @@ import { carry, FINE_STEP, type Placed } from "../coverStage";
 import { ARM, BLOW_DELAY, bump, BULLET_SPEED, COVER_BLADE, COVER_BODY, COVER_SHIELD, LUNGE, MISSILE_SPEED, smoothstep, type Beat, type Script, type Stance } from "../duelChoreo";
 import { Gunplay } from "../duelGunplay";
 import { weaponKind, type Look } from "../duelLook";
-import { attackFor, FALL, isStopped, type Reaction } from "../duelPose";
+import { planDeath, type Death } from "../duelDeath";
+import { attackFor, isStopped, type Reaction } from "../duelPose";
 import { STEP_DT, Steps, weighty, type Track } from "../duelSteps";
 import { hash } from "../duelTempo";
 import { buildWeapon } from "../duelWeapons";
@@ -45,6 +46,9 @@ export class SquadChoreo implements Script {
   /** When each man falls, and when each man who runs away is out of sight. */
   private falls: number[];
   private leaves: number[];
+  private deaths: ({ at: number; death: Death } | null)[];
+  /** Once his fall has been worked out: when it begins, when he is down, and where his body is. */
+  private lying: ({ from: number; down: number; spot(t: number): { x: number; z: number } } | null)[] = [];
   private walk: { tracks: Track[]; steps: Steps[] } | null = null;
   private wins: (number | null)[];
 
@@ -58,6 +62,10 @@ export class SquadChoreo implements Script {
     this.findBeats(looks);
     this.byMan = this.men.map((_, i) => this.beats.filter((b) => b.actor === i || b.target === i));
     this.falls = this.men.map((_, i) => this.beats.find((b) => b.kill && b.target === i)?.impact ?? Infinity);
+    this.deaths = this.men.map((_, i) => {
+      const b = this.beats.find((o) => o.kill && o.target === i);
+      return b ? { at: b.impact, death: planDeath(b, this.at(i, b.impact).crouch * (1 - this.closeness(b.impact, i))) } : null;
+    });
     this.guns = this.men.some((w) => w.weapons.some((x) => x.firearm)) ? new Gunplay(fight, this.men, (t) => t, (t) => t) : null;
     this.wins = this.men.map((_, i) => this.celebrates(i));
   }
@@ -133,6 +141,17 @@ export class SquadChoreo implements Script {
   wonAt(who: number): number | null {
     return this.wins[who];
   }
+  dies(who: number) {
+    return this.deaths[who];
+  }
+  /** From now on a man who falls is where his body is, not where he stood. */
+  lay(who: number, fall: { from: number; down: number; spot(t: number): { x: number; z: number } }) {
+    this.lying[who] = fall;
+  }
+  /** When his body has come to the ground. */
+  down(who: number): number {
+    return this.lying[who]?.down ?? this.falls[who] + 1.5;
+  }
   /** Is he up and in the fight (or running from it)? */
   up(who: number, t: number): boolean {
     return t < this.falls[who] && t < this.leaves[who];
@@ -196,12 +215,16 @@ export class SquadChoreo implements Script {
   /** Where the fight has him, before the steps in and out for the blows. */
   at(who: number, t: number): Placed {
     const tr = this.placed[who], f = Math.max(0, Math.min(tr.length - 1, t / FINE_STEP)), k = Math.floor(f), a = tr[k], b = tr[Math.min(tr.length - 1, k + 1)], u = f - k, mix = (p: number, q: number) => p + (q - p) * u;
-    return { x: mix(a.x, b.x), z: mix(a.z, b.z), yaw: mix(a.yaw, b.yaw), crouch: mix(a.crouch, b.crouch), lean: mix(a.lean, b.lean), tuck: mix(a.tuck, b.tuck), running: a.running, creep: a.creep };
+    return { x: mix(a.x, b.x), z: mix(a.z, b.z), yaw: mix(a.yaw, b.yaw), crouch: mix(a.crouch, b.crouch), lean: mix(a.lean, b.lean), tuck: mix(a.tuck, b.tuck), running: a.running, creep: a.creep, ...this.body(who, t) };
+  }
+  private body(who: number, t: number) {
+    const l = this.lying[who];
+    return l && t > l.from ? l.spot(t) : null;
   }
   /** How everyone stands at a moment. */
   stances(t: number): Stance[] {
     const { tracks } = (this.walk ??= this.workOutSteps()), f = Math.max(0, Math.min(tracks[0].x.length - 1, t / STEP_DT)), k = Math.floor(f), u = f - k, at = (a: Float64Array) => a[k] + ((a[k + 1] ?? a[k]) - a[k]) * u;
-    return tracks.map((tr, i) => ({ ...this.at(i, t), x: at(tr.x), z: at(tr.z), yaw: at(tr.yaw) }));
+    return tracks.map((tr, i) => ({ ...this.at(i, t), x: at(tr.x), z: at(tr.z), yaw: at(tr.yaw), ...this.body(i, t) }));
   }
 
   /** The spot `m`, moved clear of any cover it is inside. */
@@ -234,7 +257,12 @@ export class SquadChoreo implements Script {
     for (const b of this.beats) {
       const k = index(b.impact), a = raw[b.actor], d = raw[b.target], dx = d.x[k] - a.x[k], dz = d.z[k] - a.z[k], far = Math.hypot(dx, dz) || 1, ux = dx / far, uz = dz / far, t = b.impact;
       const back = (by: number, from: number, peak: number, to: number) => shift(d, t + from, t + to, ux * by, uz * by, (s) => bump(s, t + from, t + peak, t + to));
-      if (b.kill) shift(d, t, n * STEP_DT, ux * 0.45, uz * 0.45, (s) => smoothstep(t, t + 0.5, s));
+      if (b.kill) {
+        // Knocked back at once, then stumbling, until his legs give way.
+        const { gives, back: by, aside } = this.deaths[b.target]!.death, u = (s: number) => Math.max(0, Math.min(1, (s - t) / gives));
+        shift(d, t, n * STEP_DT, ux * by, uz * by, (s) => 0.35 * smoothstep(0, 0.3, u(s)) + 0.65 * u(s));
+        shift(d, t, n * STEP_DT, uz * aside, -ux * aside, (s) => smoothstep(0, 1, u(s)));
+      }
       else if (b.hit) back(b.crit ? 0.6 : 0.35, 0, 0.16, 0.95);
       else if (b.reaction === "dodge") back(0.4, -0.22, 0, 0.7);
       else if (b.reaction === "sidestep") shift(d, t - 0.24, t + 0.8, -uz * (b.pick % 2 ? 0.5 : -0.5), ux * (b.pick % 2 ? 0.5 : -0.5), (s) => bump(s, t - 0.24, t, t + 0.8));
@@ -270,7 +298,7 @@ export class SquadChoreo implements Script {
     });
     const steps = tracks.map((tr, i) => {
       const stances = Array.from({ length: n }, (_, k) => this.at(i, k * STEP_DT)), blows = this.byMan[i].filter((b) => !b.ranged).map((b) => b.impact);
-      return new Steps(tr, (t) => stances[index(t)], blows, this.falls[i] < Infinity ? this.falls[i] + FALL[0] * 0.6 : Infinity);
+      return new Steps(tr, (t) => stances[index(t)], blows, this.deaths[i] ? this.falls[i] + this.deaths[i].death.gives + 0.2 : Infinity);
     });
     return { tracks, steps };
   }

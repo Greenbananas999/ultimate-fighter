@@ -8,6 +8,8 @@ import type { Piece } from "../sim/cover/ground";
 import { scannedRocks } from "./arena/load";
 import { noise3 } from "./arena/noise";
 import type { Place } from "./arena/places";
+import type { Obstacles } from "./duelRagdoll";
+import type { Solid } from "./town/solid";
 import { block, ledge, standingStone, stoneMaterial, type Rand } from "./arena/hewn";
 
 /** Half the size of a piece as it is seen from the fighters' ends (metres): how thick along the fight line, how wide across it. */
@@ -31,6 +33,18 @@ export const bulkOf = (p: Piece, place: string): Bulk => BULK[shapeOf(p, place)]
 export function surface(b: Bulk, dx: number, dz: number): number {
   const n = Math.hypot(dx, dz) || 1;
   return 1 / Math.hypot(dx / n / b.thick, dz / n / b.wide);
+}
+
+/** Keeps a falling body or a dropped weapon out of the houses and the cover. */
+export function obstaclesAmong(solid: Solid | null, pieces: Piece[], place: string): Obstacles {
+  const cover = pieces.map((p) => ({ p, bulk: bulkOf(p, place) }));
+  return (at, r) => {
+    solid?.keepOut(at, r);
+    for (const { p, bulk } of cover) {
+      const dx = at.x - p.x, dz = at.z - p.z, d = Math.hypot(dx, dz) || 1e-3, need = surface(bulk, dx, dz) + r;
+      if (d < need && at.y < bulk.high) (at.x = p.x + (dx / d) * need), (at.z = p.z + (dz / d) * need);
+    }
+  };
 }
 
 /** A length of tree trunk standing on end, with bark laid round it. */

@@ -19,6 +19,7 @@ import { Contacts } from "./duelContact";
 import { FilmEdit } from "./duelEdit";
 import { Effects } from "./duelEffects";
 import { Fighter } from "./duelFighter";
+import { obstaclesAmong } from "./coverShapes";
 import { Trail } from "./duelFx";
 import { surroundings } from "./duelLight";
 import { lookFor } from "./duelLook";
@@ -32,8 +33,9 @@ export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
 // ── Pacing knobs (how the replay is shown; the fight itself is untouched) ──
 /** Seconds of build-up before the fight starts: a hero shot of each fighter. */
 export const INTRO_SECONDS = 4.4;
-/** Seconds the camera lingers after the kill. */
+/** Seconds the camera lingers after the kill at least, and once the body is down. */
 export const OUTRO_SECONDS = 5.4;
+const AFTER_FALL = 3.2;
 /** Below this many pictures a second, the replay is drawn a little coarser so it keeps moving smoothly. */
 const SMOOTH_FPS = 32;
 
@@ -88,8 +90,9 @@ export class DuelScene {
     this.contacts = new Contacts(this.fighters, this.choreo);
     this.contacts.rehearse();
     this.edit = new FilmEdit(this.choreo);
+    this.rehearseDeath();
     if (fight.town) {
-      this.cam.plan = planShots(this.choreo, this.edit, this.arena.solid!, INTRO_SECONDS, this.endTime, fight.seed);
+      this.cam.plan = planShots(this.choreo, (t) => this.places(t), this.fallen?.down ?? null, this.edit, this.arena.solid!, INTRO_SECONDS, this.endTime, fight.seed);
       if (this.cam.plan.some((s) => s.kind === "fallen")) this.edit.cutsToKill();
     }
     this.trails = [new Trail("#ffffff"), new Trail("#ffffff")];
@@ -132,9 +135,30 @@ export class DuelScene {
     this.drawn = 0;
   }
 
+  /** The man who has died, or is about to. */
+  private get fallen() {
+    return this.choreo.loser === null ? null : this.fighters[this.choreo.loser].fallen;
+  }
+  /** Where both men are. (One who was thrown off his feet is where his body is, not where he stood.) */
+  private places(time: number) {
+    const stances = this.choreo.place(time), fallen = this.fallen;
+    if (fallen && time > fallen.from) Object.assign(stances[this.choreo.loser!], fallen.spot(time));
+    return stances;
+  }
+  private rehearseDeath() {
+    const { loser, killTime } = this.choreo;
+    if (loser === null || killTime === null) return;
+    const f = this.fighters[loser], obstacles = obstaclesAmong(this.arena.solid, this.arena.solid ? [] : (this.fight.cover ?? []), this.arena.place.id);
+    f.rehearseFall((time, dt) => {
+      const v = this.vitals(time);
+      f.update(time, dt, this.choreo.place(time)[loser], v.hp[loser] / f.warrior.stats.health, v.stamina[loser] / 100, -1);
+      f.finish();
+    }, this.choreo.place(killTime)[loser === 0 ? 1 : 0], obstacles);
+  }
+
   /** When the replay should stop: after the winner has had his moment. */
   get endTime() {
-    return (this.choreo.killTime ?? this.choreo.end) + OUTRO_SECONDS;
+    return Math.max((this.choreo.killTime ?? this.choreo.end) + OUTRO_SECONDS, (this.fallen?.down ?? 0) + AFTER_FALL);
   }
   /** The fight's own clock (sim seconds) at a replay time. It runs slow during breathers. */
   fightClock(time: number) {
@@ -180,8 +204,8 @@ export class DuelScene {
     if (time < this.lastTime || time - this.lastTime > 2) this.reset();
     const dt = Math.max(0, time - this.lastTime);
     const ch = this.choreo;
-    const stances = ch.place(time);
-    const v = this.vitals(time);
+    const stances = this.places(time);
+    const fallen = this.fallen, v = this.vitals(time);
 
     this.fighters.forEach((f, i) => {
       const half = INTRO_SECONDS / 2;
@@ -199,7 +223,7 @@ export class DuelScene {
       } else this.trails[i].update(time, null, null);
     });
 
-    this.effects.update(time, this.lastTime, stances);
+    this.effects.update(time, this.lastTime);
     let punch = 0;
     for (const b of ch.beats) {
       const since = time - b.impact;
@@ -211,7 +235,7 @@ export class DuelScene {
     // Who shoots next while they are still far apart? The camera sits behind him.
     const next = ch.beats.find((b) => b.release > time - 0.4);
     const shooter = next?.actor ? 1 : 0;
-    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, guns: !!ch.guns, loading: [!!ch.guns?.loading(0, time), !!ch.guns?.loading(1, time)], killTime: ch.killTime, loser: ch.loser, punch, shooter, runner: this.edit.runner(time, this.cam.following), calm: this.edit.calm(time), seed: this.fight.seed, cover: this.fight.cover ?? [] });
+    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, guns: !!ch.guns, loading: [!!ch.guns?.loading(0, time), !!ch.guns?.loading(1, time)], killTime: ch.killTime, down: fallen?.down ?? null, loser: ch.loser, punch, shooter, runner: this.edit.runner(time, this.cam.following), calm: this.edit.calm(time), seed: this.fight.seed, cover: this.fight.cover ?? [] });
     if (this.camera.fov !== this.lens) {
       this.lens = this.camera.fov;
       this.particles.setScale(this.container.clientHeight * this.renderer.getPixelRatio(), this.lens);

@@ -15,6 +15,9 @@ const SPANS: Record<"wall" | Opening["kind"], (high: number) => number[]> = {
   gap: () => [],
 };
 
+/** Half the thickness of a wall (metres). */
+const WALL = 0.13;
+
 export class Solid {
   /** Eight numbers for each strip of wall: where it starts, how far it goes, and two solid spans. */
   private walls: number[] = [];
@@ -78,6 +81,19 @@ export class Solid {
       if ((px - ex * u) ** 2 + (pz - ez * u) ** 2 < d * d) return true;
     }
     return false;
+  }
+  /** Push a ball out of any wall or thing it has gone into (`at` is its centre, `r` its radius). */
+  keepOut(at: { x: number; y: number; z: number }, r: number) {
+    const w = this.walls, need = r + WALL;
+    for (let i = 0; i < w.length; i += 8) {
+      if (!((at.y >= w[i + 4] && at.y < w[i + 5]) || (at.y >= w[i + 6] && at.y < w[i + 7]))) continue;
+      const ex = w[i + 2], ez = w[i + 3], px = at.x - w[i], pz = at.z - w[i + 1], u = Math.max(0, Math.min(1, (px * ex + pz * ez) / (ex * ex + ez * ez || 1))), dx = px - ex * u, dz = pz - ez * u, d = Math.hypot(dx, dz);
+      if (d < need && d > 1e-4) (at.x += (dx / d) * (need - d)), (at.z += (dz / d) * (need - d));
+    }
+    for (const t of this.town.things) {
+      const dx = at.x - t.x, dz = at.z - t.z, d = Math.hypot(dx, dz) || 1e-3, far = t.r * 0.85 + r;
+      if (d < far && at.y < (t.tall ? 5 : LOW)) (at.x = t.x + (dx / d) * far), (at.z = t.z + (dz / d) * far);
+    }
   }
   between(a: Vector3, b: Vector3, things = false): number {
     return this.hit(a.x, a.y, a.z, b.x, b.y, b.z, things);
