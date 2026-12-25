@@ -8,7 +8,9 @@ import type { Hold } from "./duelPose";
 /** Metres covered in one full stride (a step with each foot) at a speed in metres a second. */
 export const strideLength = (speed: number) => 1 + 0.46 * speed;
 /** The share of a stride each foot spends on the ground. Less than half, so between steps both feet are in the air. */
-const GROUND = 0.26;
+export const RUN_GROUND = 0.26;
+/** The same for a creeping man. */
+export const CREEP_GROUND = 0.42;
 /** The leg in the drawings below fits a stride this long; longer and shorter ones are stretched to match. */
 const DRAWN = 3;
 
@@ -17,7 +19,7 @@ type Key = [number, number, number, number];
 const LEG: Key[] = [
   [0, 0.28, 0, -0.08], // lands just ahead of him
   [0.13, -0.12, 0, 0.02],
-  [GROUND, -0.5, 0.14, 0.75], // drives off the toes behind him
+  [RUN_GROUND, -0.5, 0.14, 0.75], // drives off the toes behind him
   [0.46, -0.42, 0.46, 1.35], // the heel kicks up
   [0.64, 0.06, 0.4, 0.6], // the knee comes through high
   [0.84, 0.46, 0.2, -0.12], // and the foot reaches out
@@ -32,7 +34,7 @@ export function runFoot(phase: number, long: number): { ahead: number; up: numbe
   const [k0, k1, k2, k3] = [at(i - 1), at(i), at(i + 1), at(i + 2)], span = k2[0] - k1[0], u = (phase - k1[0]) / span;
   // A smooth curve through the drawings (straight along the ground, so the foot doesn't slide).
   const on = (c: 1 | 2 | 3) => {
-    if (phase < GROUND && c === 1) return LEG[0][1] + ((LEG[2][1] - LEG[0][1]) * phase) / GROUND;
+    if (phase < RUN_GROUND && c === 1) return LEG[0][1] + ((LEG[2][1] - LEG[0][1]) * phase) / RUN_GROUND;
     const m1 = ((k2[c] - k0[c]) / (k2[0] - k0[0])) * span, m2 = ((k3[c] - k1[c]) / (k3[0] - k1[0])) * span, u2 = u * u, u3 = u2 * u;
     return (2 * u3 - 3 * u2 + 1) * k1[c] + (u3 - 2 * u2 + u) * m1 + (3 * u2 - 2 * u3) * k2[c] + (u3 - u2) * m2;
   };
@@ -41,7 +43,7 @@ export function runFoot(phase: number, long: number): { ahead: number; up: numbe
 
 /** The same for a man creeping along bent double: short steps, one foot always on the ground. */
 export function creepFoot(phase: number, long: number): { ahead: number; up: number; toe: number } {
-  const ground = 0.42, half = (ground * long) / 2, u = Math.max(0, (phase - ground) / (1 - ground));
+  const ground = CREEP_GROUND, half = (ground * long) / 2, u = Math.max(0, (phase - ground) / (1 - ground));
   return {
     ahead: 0.08 + (phase < ground ? half - (phase / ground) * 2 * half : half * (2 * u * u * (3 - 2 * u) - 1)),
     up: 0.34 * Math.sin(Math.PI * Math.pow(u, 0.7)),
