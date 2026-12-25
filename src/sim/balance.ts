@@ -547,8 +547,11 @@ export const FIRE = {
   RUN: 3.4,
   /** Seconds one team rushes while the other covers it, then they swap. */
   BOUND_SECONDS: 6,
-  /** Seconds to get over a hedgerow bank, a stone wall, or through a ditch. */
-  CLIMB: { hedge: 7, wall: 2.5, ditch: 1 },
+  /** Seconds to get over a hedgerow bank, a stone wall, through a ditch, in at a door or window, or through bamboo. */
+  CLIMB: { hedge: 7, wall: 2.5, ditch: 1, house: 4.5, bamboo: 3 },
+  /** Going uphill: for every metre up per metre forward, this share of the speed is lost, down to the second number. */
+  UPHILL: 1.2,
+  UPHILL_SLOWEST: 0.45,
   /** Metres between men. */
   SPACING: 4,
 
@@ -564,7 +567,9 @@ export const FIRE = {
   /** How much of a man there is to hit. Running men are harder to track. */
   TARGET: { run: 0.75, stand: 1, kneel: 0.6, prone: 0.3 },
   /** Share of shots that still find a man behind cover, on top of his being low down. */
-  COVER: { hedge: 0.2, wall: 0.3, ditch: 0.3, wood: 0.6 },
+  COVER: { hedge: 0.2, wall: 0.3, ditch: 0.3, wood: 0.6, house: 0.17, bamboo: 0.7 },
+  /** Metres of jungle a man can see through. Most fights in Vietnam were at 10 to 50 metres. */
+  JUNGLE_SEE: 40,
   /** Defenders had time to dig foxholes into the bank before the fight: this share of the hits, and of the fright, until they leave them. */
   DUG_IN: 0.55,
   DUG_IN_PIN: 0.85,
@@ -719,6 +724,9 @@ export const FIRE = {
   /** Fired at a machine gun or foxhole instead: metres from the burst at which men are hit. A man keeps this many rockets for tanks. */
   ROCKET_BLAST: 3.5,
   ROCKETS_KEPT: 2,
+  /** Grenade launchers: metres off the mark at full range, and how close to our own men they may land. */
+  LAUNCHER_ERROR: 9,
+  LAUNCHER_SAFETY: 12,
   /** Men with rockets creep up on a tank this close, if it has no infantry within the second distance to look after it. */
   HUNT_RANGE: 95,
   HUNT_ALONE: 32,

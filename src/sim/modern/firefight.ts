@@ -2,21 +2,22 @@
  * Company against company, man by man. Pure and deterministic: same companies, field, plans and seed = same fight.
  * The 3D view only replays the snapshots; it never decides anything.
  */
-import { strength, type Company, type FieldGun, type UnitKind, type Vehicle } from "../../data/companies";
+import { strength, type Company, type FieldGun, type GroundKind, type UnitKind, type Vehicle } from "../../data/companies";
 import { FIRE } from "../balance";
 import { between, makeRng } from "../rng";
 import { builtInFirePlan } from "./captain";
 import { battalionPlan } from "./battalion";
 import { callArtillery, startGuns } from "./artillery";
 import { colonelsLook, haltTheSpent } from "./colonel";
-import { makeBocage, sizeOf, takeCover, type FireField } from "./ground";
+import { sizeOf, takeCover, type FireField } from "./ground";
 import { inFight, inside, LAG, muster, onFoot, passTheGun, passTheRockets, refresh, rolling, standing, type Life, type Man, type Pose, type Side, type Squad, type SquadState, within } from "./men";
 import { compileFirePlan, stanceOf, type FirePlan, type Holder } from "./orders";
 import { lookAround, pickTarget, shoot, throwGrenade, type Shot } from "./shooting";
 import { board, commandCarrier } from "./carrier";
-import { huntTanks, landBombs, pierced, workMortar } from "./heavy";
+import { huntTanks, landBombs, launch, pierced, workMortar } from "./heavy";
 import { serveGun, useCharges } from "./special";
 import { commandTank } from "./tank";
+import { groundFor, localWords } from "./places";
 import { bossOf, breakAway, command, enter, gaveWay, moveMen, newsOf, withCompany, type Battle } from "./squad";
 
 export interface FireSetup { field: FireField; holder: Holder; plans: [FirePlan, FirePlan]; /** This side has no idea an attack is coming. */ surprised?: Side }
@@ -90,8 +91,9 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
     onPlate: (s, by) => rolling(s) && pierced(fight, s, by),
     onHit: (m) => {
       if (m.life !== "ok") return;
-      const s = m.squad;
-      m.life = rng() < FIRE.KILLED_SHARE ? "dead" : "wounded";
+      const s = m.squad, guard = companies[m.side].protection;
+      if (guard && rng() < guard.stops) return void (m.pin = Math.min(1, m.pin + 0.3)); // knocked down, but the vest held
+      m.life = rng() < (guard?.killed ?? FIRE.KILLED_SHARE) ? "dead" : "wounded";
       lastHit = fight.t;
       refresh(s);
       s.nerve -= FIRE.NERVE_LOSSES / s.start + (m.leader ? FIRE.NERVE_LEADER : 0);
@@ -157,6 +159,7 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
       }
       if (m.squad.heldFire || m.squad.aboard || fight.t < m.squad.alertAt || m.squad.state === "fallingBack") continue;
       throwGrenade(fight, m);
+      if (m.launcher) launch(fight, m);
       shoot(fight, m);
     }
     callArtillery(fight);
@@ -250,7 +253,7 @@ const crumbling = (f: Battle, side: Side) => {
   return line.filter((s) => !standing(s)).length > line.length * 0.5;
 };
 function settled(f: Battle, holder: Holder, how: string): [Side | null, string] {
-  return holder === "nobody" ? [null, `${how}. Neither side can shift the other.`] : [holder, `${how}, and ${f.companies[holder].captain.name} still holds the hedgerow.`];
+  return holder === "nobody" ? [null, `${how}. Neither side can shift the other.`] : [holder, `${how}, and ${f.companies[holder].captain.name} still holds the ${localWords("hedgerow", f.field)}.`];
 }
 
 /** Shooting puts a company on the alert. In a battalion only those within earshot: the others carry on as they were. */
@@ -263,15 +266,16 @@ function hear(f: Battle, shot: Shot) {
 }
 
 /** What a captain or colonel does when nobody else is planning for him. */
-export const standardPlan = (c: Company, side: Side, holder: Holder, field: FireField): FirePlan => (c.parts ? battalionPlan(c, side, stanceOf(side, holder), field) : builtInFirePlan(c, side, stanceOf(side, holder), field));
+export const standardPlan = (c: Company, side: Side, holder: Holder, field: FireField): FirePlan => inLocalWords(c.parts ? battalionPlan(c, side, stanceOf(side, holder), field) : builtInFirePlan(c, side, stanceOf(side, holder), field), field);
+const inLocalWords = (p: FirePlan, f: FireField): FirePlan => ({ name: localWords(p.name, f), idea: localWords(p.idea, f), orders: p.orders.map((o) => ({ ...o, why: o.why && localWords(o.why, f) })) });
 
 // ── Many fights at once, for the odds ───────────────────────────────────
 export interface FireOdds { runs: number; wins: [number, number]; draws: number; minutes: number; lost: [number, number]; killed: [number, number] }
 
-export function runFirefights(a: Company, b: Company, holder: Holder, runs: number, seed: number, onProgress?: (done: number) => void): FireOdds {
+export function runFirefights(a: Company, b: Company, holder: Holder, runs: number, seed: number, kind: GroundKind | "auto", onProgress?: (done: number) => void): FireOdds {
   const o: FireOdds = { runs, wins: [0, 0], draws: 0, minutes: 0, lost: [0, 0], killed: [0, 0] };
   for (let i = 0; i < runs; i++) {
-    const field = makeBocage((seed + i * 7919) >>> 0, !!(a.parts || b.parts));
+    const field = groundFor(a, b, (seed + i * 7919) >>> 0, kind);
     const plans: [FirePlan, FirePlan] = [standardPlan(a, 0, holder, field), standardPlan(b, 1, holder, field)];
     const r = simulateFirefight(a, b, (seed + i * 104729) >>> 0, { field, holder, plans }, false);
     if (r.winner === null) o.draws++;

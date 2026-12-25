@@ -3,7 +3,9 @@
   "name": "German Grenadier Company",
   "nation": "Germany",
   "branch": "Grenadiers",
+  "war": "World War II",
   "era": "Normandy, 1944",
+  "grounds": ["bocage", "farmland", "desert", "hills"],
   "blurb": "Small 9-man squads built around one fast-firing MG 42. The riflemen, with bolt-action Kar98ks, are there to protect and feed it.",
   "captain": {
     "name": "Oblt. Karl Brenner",
@@ -101,7 +103,7 @@
     { "name": "2nd Mortar Team", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "grw34" },
     { "name": "1st StuG", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "stug" }
   ],
-  "look": { "cloth": "#5d6a5a", "trousers": "#59615a", "helmet": "#3f463f", "gear": "#2b2824" },
+  "look": { "cloth": "#5d6a5a", "trousers": "#59615a", "helmet": "#3f463f", "gear": "#2b2824", "hat": "flared" },
   "confidence": "medium",
   "sources": [
     "https://battleorder.org/1944-schutzenkompanie",

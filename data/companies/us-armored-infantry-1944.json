@@ -3,7 +3,9 @@
   "name": "US Armored Infantry Company",
   "nation": "United States",
   "branch": "Armored Infantry",
+  "war": "World War II",
   "era": "France, 1944",
+  "grounds": ["bocage", "farmland", "jungle", "hills"],
   "blurb": "Riflemen who ride to the fight in M3 half-tracks. Fewer rifles than an ordinary company, but a machine gun on every vehicle and three anti-tank guns of their own.",
   "captain": {
     "name": "Capt. Ray Colton",

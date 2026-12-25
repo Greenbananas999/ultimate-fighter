@@ -3,7 +3,9 @@
   "name": "German Grenadier Battalion",
   "nation": "Germany",
   "branch": "Grenadiers",
+  "war": "World War II",
   "era": "Normandy, 1944",
+  "grounds": ["bocage", "farmland", "desert", "hills"],
   "blurb": "Fewer men but far more machine guns, with big 12 cm mortars behind them. Thin on artillery shells.",
   "commander": {
     "name": "Maj. Ernst Kessler",

@@ -3,7 +3,9 @@
   "name": "US Infantry Battalion",
   "nation": "United States",
   "branch": "Infantry",
+  "war": "World War II",
   "era": "Normandy, 1944",
+  "grounds": ["bocage", "farmland", "jungle", "hills"],
   "blurb": "Three big rifle companies with heavy machine guns, 81 mm mortars and a platoon of five Shermans behind them, and plenty of howitzers on the radio.",
   "commander": {
     "name": "Lt. Col. Frank Mercer",
