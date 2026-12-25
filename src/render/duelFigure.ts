@@ -140,6 +140,8 @@ export class Figure {
   /** How high the ankle joint sits above the sole. */
   readonly ankle: number;
   readonly outfit: Outfit;
+  /** The hard things on each bone (helmets, buckles, quivers). */
+  readonly fixtures = new Map<THREE.Bone, THREE.Object3D[]>();
   private readonly human: Body;
   private bones = new Map<string, THREE.Bone>();
   private shield: THREE.Group | null = null;
@@ -213,6 +215,7 @@ export class Figure {
       holder.applyMatrix4(h.frames.get(name)!.clone().invert());
       holder.add(object);
       this.bones.get(name)!.add(holder);
+      this.fixtures.set(this.bones.get(name)!, [...(this.fixtures.get(this.bones.get(name)!) ?? []), holder]);
     }
     if (this.outfit.shield) {
       this.shield = this.outfit.shield;
@@ -293,11 +296,10 @@ export class Figure {
       const index = g.getAttribute("skinIndex"), weight = g.getAttribute("skinWeight");
       look(g.getAttribute("position"), (i) => [0, 1, 2, 3].some((k) => index.getComponent(i, k) === head && weight.getComponent(i, k) > 0.5));
     }
-    for (const { bone: name, object } of this.outfit.fixed) {
-      if (name !== "head") continue;
-      object.updateMatrixWorld(true);
-      const from = this.m1.copy(object.parent!.matrixWorld).invert().clone();
-      object.traverse((m) => m instanceof THREE.Mesh && look(m.geometry.getAttribute("position"), () => true, from.clone().multiply(m.matrixWorld)));
+    for (const holder of this.fixtures.get(this.head as THREE.Bone) ?? []) {
+      holder.updateMatrixWorld(true);
+      const from = this.m1.copy(holder.matrixWorld).invert().clone();
+      holder.traverse((m) => m instanceof THREE.Mesh && look(m.geometry.getAttribute("position"), () => true, from.clone().multiply(m.matrixWorld)));
     }
     return out;
   }

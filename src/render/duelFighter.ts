@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import type { Warrior } from "../data/schemas";
 import { Figure, type GripStyle, type Holding, type Pose } from "./duelFigure";
-import type { Beat, Choreo, Stance } from "./duelChoreo";
+import type { Beat, Script, Stance } from "./duelChoreo";
 import { between, boltStroke, drill, lettingGo, pointing, quickStroke, ready, recoilStroke, type GunMoment } from "./duelGunplay";
 import { seatOf, type Pin } from "./duelGrip";
 import { holdAs } from "./duelGuns";
@@ -146,13 +146,14 @@ export class Fighter {
   /** How he falls, once it has been worked out (only for the man who dies). */
   fallen: FallenMan | null = null;
 
-  constructor(readonly who: 0 | 1, readonly warrior: Warrior, sideColor: string, private choreo: Choreo, look?: Look) {
+  /** `face` gives him his own face; without it every one of these warriors looks the same. */
+  constructor(readonly who: number, readonly warrior: Warrior, sideColor: string, private choreo: Script, look?: Look, face = warrior.id) {
     this.look = look ?? lookFor(warrior);
     const kinds = warrior.weapons.map((w) => weaponKind(w.name, w.range)), twoHands = this.look.shield !== "none" || warrior.weapons.some((w, i) => kinds[i] === "bow" || this.usesBothHands(kinds[i], w.name));
     // The bayonet and the butt belong to the gun he carries, so they share its model.
     const gun = warrior.weapons.find((w) => weaponKind(w.name, w.range) === "longgun"), gunModel = gun && buildWeapon("longgun", gun.name);
     // (A soldier's left hand lies open under his gun, unless it has an upright handle.)
-    this.figure = new Figure(this.look, sideColor, warrior.stats.strength, warrior.id, ["fist", kinds.includes("longgun") && !gunModel?.gun?.foregrip ? "cradle" : twoHands ? "fist" : "loose"]);
+    this.figure = new Figure(this.look, sideColor, warrior.stats.strength, face, ["fist", kinds.includes("longgun") && !gunModel?.gun?.foregrip ? "cradle" : twoHands ? "fist" : "loose"]);
     for (const w of warrior.weapons) {
       const kind = weaponKind(w.name, w.range);
       this.models.set(w.name, gunModel && (kind === "longgun" || kind === "bayonet" || kind === "butt") ? holdAs(kind, gunModel) : buildWeapon(kind, w.name));
@@ -160,6 +161,11 @@ export class Fighter {
     // Start with something in hand even before the fight plan says which weapon.
     this.arm((warrior.weapons.find((w) => weaponKind(w.name, w.range) !== "shield") ?? warrior.weapons[0]).name);
     this.current = "";
+  }
+
+  /** Every weapon he carries. */
+  get arms(): WeaponModel[] {
+    return [...this.models.values()];
   }
 
   reset() {
@@ -286,7 +292,7 @@ export class Fighter {
       (this.weapon.missile ?? this.weapon.object).visible = !this.fallen.unarmed;
       this.weapon.draw?.(null);
       this.fallen.show(time);
-      fig.setFlush(Math.max(0, 1 - (time - ch.killTime!) / 0.4));
+      fig.setFlush(Math.max(0, 1 - (time - ch.dies(this.who)!.at) / 0.4));
       this.capeSwing += (-0.3 - this.capeSwing) * Math.min(1, dt * 4);
       fig.setCape(this.capeSwing, this.fallen.from);
       this.speed = 0;
@@ -295,7 +301,7 @@ export class Fighter {
     }
     const shield = this.look.shield !== "none";
     // He changes weapon in good time for the next blow, but not in the middle of this one.
-    const blow = ch.beats.find((b) => b.actor === this.who && time > b.release - 0.5 && time < b.release + 0.3);
+    const beats = ch.beatsOf(this.who), blow = beats.find((b) => b.actor === this.who && time > b.release - 0.5 && time < b.release + 0.3);
     this.arm(blow?.weapon ?? ch.weaponAt(this.who, time + 0.5));
 
     // How fast is he actually moving over the ground?
@@ -321,7 +327,7 @@ export class Fighter {
     mix(standPose(this.kind), guard, ready * ready * (3 - 2 * ready), pose);
     let showing = time < 0 && introFlourish >= 0 && introFlourish < 1.8; // arms are busy with a flourish or a victory pose
     if (showing) playClip(FLOURISH[style], introFlourish, { ...pose }, pose);
-    const run = Math.max(0, Math.min(1, (this.speed - 1.6) / 2.5)) * (1 - ch.closeness(time));
+    const run = Math.max(0, Math.min(1, (this.speed - 1.6) / 2.5)) * (1 - ch.closeness(time, this.who));
     const beatRate = style === "agile" ? 5.2 : style === "wild" ? 3.4 : 2.6;
     const tired = 1 - stamina, hurt = 1 - hp;
     if (run > 0) {
@@ -348,7 +354,7 @@ export class Fighter {
     pose.lean += breath * (0.012 + tired * 0.05) + hurt * 0.16 + tired * 0.06;
     pose.blade += Math.sin(time * 1.7 + this.who * 2) * 0.05 + tired * 0.25;
     pose.rRaise -= tired * 0.12;
-    pose.bend += hurt * 0.08 * (this.who ? 1 : -1);
+    pose.bend += hurt * 0.08 * (this.who % 2 ? 1 : -1);
     pose.headPitch += hurt * 0.1;
     // Behind a gun he stands still and square to his work.
     const gunner = this.gunMoment(time);
@@ -369,7 +375,7 @@ export class Fighter {
     }
     pose.bend += 0.16 * lean;
     // Between exchanges he straightens up a little and lets the guard ease, then sinks back in to engage.
-    const rest = time > 0 ? ch.rest(time) : 0;
+    const rest = time > 0 ? ch.rest(time, this.who) : 0;
     pose.hipsY += 0.035 * rest;
     pose.lean -= 0.05 * rest;
     pose.lRaise -= (shield ? 0.12 : 0.08) * rest;
@@ -381,7 +387,7 @@ export class Fighter {
     this.nocked = false;
     let dead = false, done = -1, hidden = false, flush = 0;
     const base = this.a, out = this.b;
-    for (const beat of ch.beats) {
+    for (const beat of beats) {
       if (beat.actor === this.who) {
         const at = time - beat.release;
         if (at > -0.8 && at < 0.8) {
@@ -399,18 +405,13 @@ export class Fighter {
           }
           if (beat.clip === "throw" && at > 0 && at < 0.7) hidden = true; // the javelin has left his hand
         }
-        if (beat.kill && time - beat.impact > 0.5) {
-          this.victory(time - beat.impact, pose, base, out);
-          showing = true;
-          done = time - beat.impact - 0.5;
-        }
-      } else {
+      } else if (beat.target === this.who) {
         const at = time - beat.impact;
         if (beat.kill && at >= 0) {
           dead = true;
           done = at;
           Object.assign(base, pose);
-          playClip(ch.death!.clip, at, base, pose);
+          playClip(ch.dies(this.who)!.death.clip, at, base, pose);
           flush = Math.max(flush, 1 - at / 0.4);
         } else if (at > -0.4 && at < 0.8) {
           Object.assign(base, pose);
@@ -437,6 +438,12 @@ export class Fighter {
           pose.shieldTurn += 1.2 * wide;
         }
       }
+    }
+    const won = dead ? null : ch.wonAt(this.who);
+    if (won !== null && time - won > 0.5) {
+      this.victory(time - won, pose, base, out);
+      showing = true;
+      done = time - won - 0.5;
     }
     // Feints and flinches during the breathers (never while a real move is playing nearby).
     if (!dead) {
@@ -471,7 +478,7 @@ export class Fighter {
     const holding = done >= 0 ? 1 - smooth(done / 0.4) : showing ? 0 : time < 0 ? Math.max(0, 1 + time / 0.5) : 1;
     if (this.weapon.gun && (holding > 0 || !(dead || showing))) this.placeGun(gunner && done >= 0 ? lettingGo(gunner, holding) : gunner, stance.yaw, holding);
 
-    if (dead && done > 0.12 && ch.death!.clutch && !shield && this.kind !== "bow") {
+    if (dead && done > 0.12 && ch.dies(this.who)!.death.clutch && !shield && this.kind !== "bow") {
       // His free hand goes to the wound.
       fig.root.updateMatrixWorld(true);
       this.loadLeft = { at: this.wound(new THREE.Vector3()), axis: new THREE.Vector3(1, 0.35, 0).normalize().transformDirection(fig.chest.matrixWorld) };
@@ -511,7 +518,7 @@ export class Fighter {
    * killing blow comes from, and `obstacles` keeps him out of walls and cover.
    */
   rehearseFall(act: (time: number, dt: number) => void, from: { x: number; z: number }, obstacles?: Obstacles) {
-    const ch = this.choreo, { gives, fall } = ch.death!, begins = ch.killTime! + gives, dt = 1 / 60, fig = this.figure;
+    const { at: killed, death: { gives, fall } } = this.choreo.dies(this.who)!, begins = killed + gives, dt = 1 / 60, fig = this.figure;
     this.fallen = null;
     this.reset();
     let before: THREE.Vector3[] = [], weaponWas = new THREE.Matrix4(), shieldWas = new THREE.Matrix4();

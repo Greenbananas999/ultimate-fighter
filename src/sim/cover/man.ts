@@ -67,7 +67,7 @@ export interface Man extends Body {
  * Boldness: spirit and a love of close fighting push it up, a long-reaching gun and good training make him patient.
  * Each man also has good and bad days.
  */
-function boldness(w: Warrior, s: DuelSliders, rng: Rng): number {
+export function boldness(w: Warrior, s: DuelSliders, rng: Rng): number {
   const reach = Math.max(0, ...w.weapons.map((x) => x.firearm?.reach ?? 0));
   const spirit = (B.xFactor(w, "morale", s) + B.xFactor(w, "attack", s)) / 60;
   const b = 0.4 + spirit + (reach && reach <= 40 ? 0.2 : 0) - (reach > 200 ? 0.08 : 0) - (w.stats.training - 60) / 400 + (rng() - 0.5) * 0.4;

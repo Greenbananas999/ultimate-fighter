@@ -103,7 +103,7 @@ export function planShots(choreo: Choreo, place: (time: number) => [Stance, Stan
     const loading = ([0, 1] as const).filter((i) => choreo.guns?.loading(i, t)), runner = edit.runner(t, last?.kind === "run" ? last.on : null), same = (kind: Kind, who: (0 | 1)[]): [Kind, 0 | 1] => [kind, last?.kind === kind && who.includes(last.on as 0) && who.length > 1 ? last.on! : who[0]];
     if (runner !== null) return ["run", runner];
     if (loading.length) return same("load", loading);
-    return ["shoulder", choreo.beats.find((b) => b.release > t - 0.4)?.actor ?? 0];
+    return ["shoulder", choreo.beats.find((b) => b.release > t - 0.4)?.actor ? 1 : 0];
   }
 
   let t = -intro;

@@ -13,21 +13,17 @@ import { Particles } from "./battleFx";
 import { seeded } from "./battleWorld";
 import type { Place } from "./arena/places";
 import { buildArena, type Arena } from "./duelArena";
-import { bulkOf, surface } from "./coverShapes";
 import { DuelCamera, LENS } from "./duelCamera";
-import { BLOW_DELAY, Choreo, type Beat } from "./duelChoreo";
+import { BLOW_DELAY, Choreo } from "./duelChoreo";
 import { Contacts } from "./duelContact";
 import { FilmEdit } from "./duelEdit";
+import { Effects } from "./duelEffects";
 import { Fighter } from "./duelFighter";
-import type { Obstacles } from "./duelRagdoll";
+import { obstaclesAmong } from "./coverShapes";
 import { Trail } from "./duelFx";
-import { buildBullet } from "./duelGuns";
-import { BURST_GAP } from "./duelGunplay";
 import { surroundings } from "./duelLight";
 import { lookFor } from "./duelLook";
-import { isStopped } from "./duelPose";
 import { GunSmoke } from "./duelSmoke";
-import { buildMissile } from "./duelWeapons";
 import { planShots } from "./town/shots";
 
 export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
@@ -58,10 +54,7 @@ export class DuelScene {
   private trails: [Trail, Trail];
   private particles = new Particles();
   private smoke: GunSmoke;
-  /** Where bullets strike the cover or a wall, and whether it is wood. */
-  private struck = new Map<Beat, { at: THREE.Vector3; wood: boolean }>();
-  private missiles = new Map<Beat, THREE.Group>();
-  private followUps: Beat[] = [];
+  private effects: Effects;
   private rand = seeded(77); // decoration only: which way a spark flies
   private lastTime = -INTRO_SECONDS;
   private lastReal = performance.now();
@@ -106,21 +99,9 @@ export class DuelScene {
     this.smoke = new GunSmoke(this.particles, this.arena.mood, this.rand);
     // (Without guns there is no light to add, and the other fights are drawn exactly as before.)
     if (this.choreo.guns) this.scene.add(this.smoke.object);
-    for (const beat of this.choreo.beats) {
-      if (!beat.ranged) continue;
-      const m = beat.shot ? buildBullet() : buildMissile(beat.kind, this.choreo.weaponAt(beat.actor, beat.release));
-      m.visible = false;
-      this.scene.add(m);
-      this.missiles.set(beat, m);
-      // The rest of a burst: each bullet flies by itself, the ones that hit first.
-      for (let i = 1; i < beat.rounds; i++) {
-        const late = i * BURST_GAP, next: Beat = { ...beat, release: beat.release + late, impact: beat.impact + late, hit: i < beat.hits, pick: beat.pick + i * 3 }, bullet = buildBullet();
-        bullet.visible = false;
-        this.scene.add(bullet);
-        this.missiles.set(next, bullet);
-        this.followUps.push(next);
-      }
-    }
+    this.effects = new Effects(this.scene, this.arena, this.fighters, this.chests, this.choreo, this.contacts, this.particles, this.smoke, this.rand, fight.cover ?? []);
+    this.effects.shake = (amount) => this.cam.addShake(amount);
+    this.effects.popup = (at, text, crit) => this.onPopup?.(at, text, crit);
 
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
@@ -161,14 +142,7 @@ export class DuelScene {
   private rehearseDeath() {
     const { loser, killTime } = this.choreo;
     if (loser === null || killTime === null) return;
-    const f = this.fighters[loser], solid = this.arena.solid, cover = solid ? [] : (this.fight.cover ?? []).map((p) => ({ p, bulk: bulkOf(p, this.arena.place.id) }));
-    const obstacles: Obstacles = (at, r) => {
-      solid?.keepOut(at, r);
-      for (const { p, bulk } of cover) {
-        const dx = at.x - p.x, dz = at.z - p.z, d = Math.hypot(dx, dz) || 1e-3, need = surface(bulk, dx, dz) + r;
-        if (d < need && at.y < bulk.high) (at.x = p.x + (dx / d) * need), (at.z = p.z + (dz / d) * need);
-      }
-    };
+    const f = this.fighters[loser], obstacles = obstaclesAmong(this.arena.solid, this.arena.solid ? [] : (this.fight.cover ?? []), this.arena.place.id);
     f.rehearseFall((time, dt) => {
       const v = this.vitals(time);
       f.update(time, dt, this.choreo.place(time)[loser], v.hp[loser] / f.warrior.stats.health, v.stamina[loser] / 100, -1);
@@ -188,7 +162,7 @@ export class DuelScene {
   reset() {
     for (const f of this.fighters) f.reset();
     for (const t of this.trails) t.clear();
-    for (const m of this.missiles.values()) m.userData.from = undefined;
+    this.effects.reset();
     this.particles.clear();
     this.lastTime = -INTRO_SECONDS;
   }
@@ -243,38 +217,18 @@ export class DuelScene {
       } else this.trails[i].update(time, null, null);
     });
 
-    // Things that happen once, as the clock passes each blow.
+    this.effects.update(time, this.lastTime);
     let punch = 0;
     for (const b of ch.beats) {
       const since = time - b.impact;
       if (b.hit && since > -0.1 && since < 0.5) punch = Math.max(punch, (b.crit || b.kill ? 1 : 0.5) * (1 - Math.abs(since - 0.05) / 0.45));
-      if (b.impact > this.lastTime && b.impact <= time) this.onImpact(b);
-      this.flyMissile(b, time);
-    }
-    for (const b of this.followUps) this.flyMissile(b, time);
-    for (const t of fallen?.thuds ?? []) {
-      if (t.at <= this.lastTime || t.at > time) continue;
-      this.puffAt({ ...t, yaw: 0 }, Math.round(3 + 13 * t.hard)); // a knee, his back, his sword hits the ground
-      if (t.hard > 0.4) this.cam.addShake(0.45 * t.hard);
-    }
-    for (const g of ch.guns?.events ?? []) {
-      if (g.at <= this.lastTime || g.at > time) continue;
-      const from = this.fighters[g.actor].muzzle();
-      if (!from) continue;
-      if (g.what === "misfire") {
-        this.smoke.panFlash(time, from.pan ?? from.at);
-        this.onPopup?.(from.at.clone().setY(from.at.y + 0.5), "MISFIRE", false);
-      } else {
-        this.smoke.shot(time, from.at, from.dir, from.smoke, from.pan, from.quiet);
-        this.cam.addShake((this.fighters[g.actor].weapon.gun!.butt ? 0.5 : 0.35) * (g.follow || from.quiet ? 0.4 : 1));
-      }
     }
     this.smoke.update(time);
     this.particles.update(dt);
 
     // Who shoots next while they are still far apart? The camera sits behind him.
     const next = ch.beats.find((b) => b.release > time - 0.4);
-    const shooter = next ? next.actor : 0;
+    const shooter = next?.actor ? 1 : 0;
     this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, guns: !!ch.guns, loading: [!!ch.guns?.loading(0, time), !!ch.guns?.loading(1, time)], killTime: ch.killTime, down: fallen?.down ?? null, loser: ch.loser, punch, shooter, runner: this.edit.runner(time, this.cam.following), calm: this.edit.calm(time), seed: this.fight.seed, cover: this.fight.cover ?? [] });
     if (this.camera.fov !== this.lens) {
       this.lens = this.camera.fov;
@@ -289,115 +243,6 @@ export class DuelScene {
     this.arena.update(time, this.focus, this.camera.position, stances);
     this.lastTime = time;
     this.renderer.render(this.scene, this.camera);
-  }
-
-  /** Sparks, blood, dust, camera shake and the damage number for one landed (or stopped) blow. */
-  private onImpact(b: Beat) {
-    const foe = b.actor === 0 ? 1 : 0;
-    // Where it touched: the contact point for hand weapons, the shield for a blocked missile, else the chest.
-    const at = this.v1.copy(this.chests[foe]);
-    const touched = this.contacts.pointOf(b);
-    const stopped = !b.hit && isStopped(b.reaction);
-    if (touched) at.copy(touched);
-    else if (stopped) this.fighters[foe].shieldPoint(at);
-    const from = this.chests[b.actor];
-    const dx = at.x - from.x, dz = at.z - from.z, d = Math.hypot(dx, dz) || 1;
-    const rand = this.rand, p = this.particles;
-    if (b.hit) {
-      // A short spray away from the attacker.
-      const n = b.crit || b.kill ? 16 : 9;
-      for (let i = 0; i < n; i++) {
-        const sp = 0.6 + rand() * 1.6;
-        p.spawn(at.x, at.y + (rand() - 0.3) * 0.3, at.z, (dx / d) * sp + (rand() - 0.5) * 1.2, rand() * 1.2 - 0.3, (dz / d) * sp + (rand() - 0.5) * 1.2, 0.16 + rand() * 0.2, 0.04, 0.02, 0.42, 0.02, 0.02, 0.85);
-      }
-      this.cam.addShake(b.kill ? 1 : b.crit ? 0.8 : 0.4);
-      this.onPopup?.(at.clone().setY(at.y + 0.9), `-${b.damage}${b.crit ? " CRIT" : ""}`, b.crit);
-    } else if (stopped) {
-      // Steel on steel (or on a shield): a burst of sparks right where they met.
-      const sx = touched || b.ranged ? at.x : at.x - (dx / d) * 0.45, sz = touched || b.ranged ? at.z : at.z - (dz / d) * 0.45;
-      for (let i = 0; i < 14; i++) p.spawn(sx, at.y + (touched ? 0 : 0.1), sz, (rand() - 0.5) * 6, rand() * 4, (rand() - 0.5) * 6, 0.12 + rand() * 0.2, 0.06, 0, 1, 0.85, 0.5, 1);
-      this.cam.addShake(0.25);
-    }
-    if (!b.ranged) this.puffAt({ x: at.x, z: at.z, yaw: 0 }, 3);
-  }
-
-  private puffAt(s: { x: number; z: number; yaw: number }, n: number) {
-    for (let i = 0; i < n; i++) this.particles.dust(s.x + (this.rand() - 0.5) * 0.8, 0, s.z + (this.rand() - 0.5) * 0.8, 0.14, this.rand, this.arena.place.dust);
-  }
-
-  /** Arrows and javelins: fly in an arc from the hand; a miss carries on and sticks in the ground. */
-  private flyMissile(b: Beat, time: number) {
-    const m = this.missiles.get(b);
-    if (!m) return;
-    if (time < b.release) {
-      m.visible = false;
-      return;
-    }
-    const foe = b.actor === 0 ? 1 : 0;
-    const flight = b.impact - b.release;
-    const from = m.userData.from as THREE.Vector3 | undefined;
-    if (!from && b.piece !== undefined && b.shot) {
-      const muzzle = this.fighters[b.actor].muzzle()?.at ?? this.chests[b.actor], p = this.arena.solid ? this.onWall(b, muzzle) : this.onCover(b, muzzle);
-      if (p) this.struck.set(b, { at: p, wood: this.fight.cover![b.piece].stuff === "wood" });
-    }
-    if (!from || time - b.release < 0.05) {
-      // Remember where it left the hand and where it is going.
-      m.userData.from = (b.shot && this.fighters[b.actor].muzzle()?.at) || this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25);
-      const to = this.chests[foe].clone();
-      const hits = this.struck.get(b)?.at;
-      if (hits && !b.hit) to.copy(hits);
-      else if (!b.hit) {
-        const side = b.pick % 2 ? 1 : -1;
-        const dir = to.clone().sub(m.userData.from).setY(0).normalize();
-        to.addScaledVector(dir, 3.5 + (b.pick % 5)).add(new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(side * (0.5 + (b.pick % 3) * 0.3))).setY(0.02);
-        // (Among houses it doesn't get further than the first wall.)
-        const wall = this.arena.solid?.between(m.userData.from, to, true) ?? 1;
-        if (wall < 1) {
-          to.lerpVectors(m.userData.from, to, wall);
-          if (b.shot) this.struck.set(b, { at: to, wood: this.arena.place.town === "medieval" });
-        }
-      }
-      m.userData.to = to;
-    }
-    const struck = this.struck.get(b), a = m.userData.from as THREE.Vector3, to = m.userData.to as THREE.Vector3;
-    // A missile caught on a shield homes on the shield as it comes up, and stops there.
-    const caught = !b.hit && isStopped(b.reaction) && this.fighters[foe].shieldPoint(to);
-    const full = b.hit || caught ? flight : flight * (a.distanceTo(to) / Math.max(1, a.distanceTo(this.chests[foe])));
-    const u = Math.min(1, (time - b.release) / full);
-    m.visible = !((b.hit || caught || b.shot) && u >= 1);
-    if (b.shot && time >= b.release + full && this.lastTime < b.release + full) {
-      // (A bullet that went through the wood into him throws splinters as well.)
-      if (struck) this.smoke.chips(struck.at, this.v2.copy(a).sub(struck.at).setY(0).normalize(), struck.wood, b.rounds > 1 ? 0.7 : 1);
-      else if (!b.hit) this.smoke.dirt(to);
-    }
-    const arc = b.shot ? 0 : a.distanceTo(to) * 0.07;
-    const point = (uu: number, out: THREE.Vector3) => out.copy(a).lerp(to, uu).setY(a.y + (to.y - a.y) * uu + Math.sin(uu * Math.PI) * arc);
-    point(u, m.position);
-    m.lookAt(point(u + 0.02, this.v2));
-  }
-
-  /** The point on a piece of cover where a shot from `from` meets it (null if it would pass by). */
-  private onCover(b: Beat, from: THREE.Vector3): THREE.Vector3 | null {
-    const p = this.fight.cover?.[b.piece!], foe = this.chests[b.actor === 0 ? 1 : 0];
-    if (!p) return null;
-    const bulk = bulkOf(p, this.arena.place.id), dx = from.x - p.x, dz = from.z - p.z, d = Math.hypot(dx, dz) || 1, near = surface(bulk, dx, dz);
-    // Somewhere on the side that faces the gun, near whatever shows of the man behind it.
-    const wide = Math.max(-1, Math.min(1, ((foe.x - p.x) * -dz + (foe.z - p.z) * dx) / d / surface(bulk, -dz, dx))) * 0.5 + ((b.pick % 7) - 3) * 0.1, w = wide * surface(bulk, -dz, dx) * 0.8;
-    const high = p.tall ? 1.05 + (b.pick % 5) * 0.16 : bulk.high * (0.5 + (b.pick % 5) * 0.11);
-    return new THREE.Vector3(p.x + (dx / d) * near * (1 - 0.3 * wide * wide) - (dz / d) * w, high, p.z + (dz / d) * near * (1 - 0.3 * wide * wide) + (dx / d) * w);
-  }
-
-  /** The same in a town: the wall next to the window, doorway or corner that he fires at (null if he shoots clean through the opening). */
-  private onWall(b: Beat, from: THREE.Vector3): THREE.Vector3 | null {
-    const p = this.fight.cover![b.piece!], foe = this.chests[b.actor === 0 ? 1 : 0], to = new THREE.Vector3(), d = Math.hypot(p.x - from.x, p.z - from.z) || 1;
-    for (let i = 0; i < 6; i++) {
-      // A little to the side, or low, and more so each time, until there is something in the way close to him.
-      const side = ((b.pick + i) % 2 ? 1 : -1) * (0.25 + i * 0.16), high = p.tall ? 1.1 + ((b.pick + i) % 5) * 0.16 : 0.45 + ((b.pick + i) % 5) * 0.11;
-      to.set(foe.x + ((p.z - from.z) / d) * side, high, foe.z - ((p.x - from.x) / d) * side);
-      const u = this.arena.solid!.between(from, to, true);
-      if (u < 1 && (1 - u) * d < 3) return to.lerpVectors(from, to, u);
-    }
-    return null;
   }
 
   /** Screen position (px) of a world point, for HTML popups. */

@@ -7,6 +7,7 @@ import { takePending } from "./ui/battle/maps";
 import { startDuel } from "./ui/duel/flow";
 import { startFront } from "./ui/front/flow";
 import { reopenGeneral, startHistory } from "./ui/history/flow";
+import { startSquad } from "./ui/squad/flow";
 import { bindMenu, renderMenu } from "./ui/menu";
 import { startFirefight } from "./ui/modern/flow";
 
@@ -22,6 +23,7 @@ function showMenu() {
   renderMenu(app, roster);
   bindMenu(app, {
     duel: () => startDuel(app, roster.warriors, showMenu),
+    squad: () => startSquad(app, roster.warriors, showMenu),
     battle: () => startBattle(app, roster.armies, maps, showMenu),
     firefight: () => startFirefight(app, modern, showMenu),
     front: () => startFront(app, front.fronts, modern, showMenu),
