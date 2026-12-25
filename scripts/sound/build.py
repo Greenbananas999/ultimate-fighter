@@ -271,4 +271,15 @@ for man, kinds in {
             last = int(np.nonzero(e > e.max() - 34)[0][-1] + 8) * H
             save(f"{kind}-{man}", fade(x[:last], 0.08))
 
+# ── Before and after the fight: armour and leather that shift as a man moves, and his breath ──
+steps = "footsteps/footsteps/step_"
+for i, f in enumerate(("metal", "metal (2)", "metal (3)", "metal (4)")):
+    save("gear-metal", fade(mix((band(level(onset(load(f"{steps}{f}.ogg"))), 250), 0.9), (level(onset(load(f"{MORE}belt-buckle-0{i + 1}.wav"))), 0.35, 0.07)), 0.15), 2)
+for i, f in enumerate(("lth1", "lth2", "lth33", "lth4")):
+    save("gear-cloth", fade(mix((band(level(onset(load(f"{steps}{f}.ogg"))), 200), 0.7), (level(onset(load(f"{MORE}quiver-leather-squeeze-0{i * 2 + 1}.wav"))), 0.5, 0.05)), 0.15), 2)
+for start, long in ((0.02, 0.5), (1.2, 0.5), (2.42, 0.58)):
+    x = band(load("breathing.wav", start, long), 250, 5000)
+    swell = np.interp(np.arange(len(x)), [0, 0.12 * SR, len(x) - 0.25 * SR, len(x)], [0, 1, 0.8, 0]) ** 2 # (the hiss of the recording goes with it)
+    save("breath", x * swell, 2)
+
 print(sum(made.values()), "sounds,", sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, "*.ogg"))) // 1024, "KB")

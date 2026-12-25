@@ -1,5 +1,5 @@
 /** Plays the sounds. Everything goes: sound, distance, left or right, (echo,) volume, and a limiter so that it never crackles. */
-import { DULL, fading, loudness, NEAR, VARY, VOICES, WIDE, type Echo } from "./levels";
+import { DULL, EASE_IN, EASE_OUT, fading, loudness, NEAR, VARY, VOICES, WIDE, type Echo } from "./levels";
 
 const files = import.meta.glob("./assets/*.ogg", { eager: true, query: "?url&no-inline", import: "default" }) as Record<string, string>;
 /** The recordings of each sound: "gun-ak" has gun-ak-1, gun-ak-2 and so on. */
@@ -54,6 +54,14 @@ function open(): Desk | null {
     const into = ctx.createGain();
     into.gain.value = DRIVE;
     into.connect(limit);
+    // Wireless headphones and some speakers doze off when they hear nothing at all, and then miss the next sound.
+    // A hiss far too soft to hear keeps them awake.
+    const hiss = ctx.createBufferSource(), noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    noise.getChannelData(0).forEach((_, i, d) => (d[i] = (Math.random() - 0.5) * 0.0002));
+    hiss.buffer = noise;
+    hiss.loop = true;
+    hiss.connect(ctx.destination);
+    hiss.start();
     desk = { ctx, into, out };
   } catch (e) {
     console.warn("This browser can't play sound:", e);
@@ -144,6 +152,7 @@ export class Mixer {
   private last = new Map<string, number>();
   private count = 0;
   private film = 1;
+  private leaving = false;
   /** The fight is paused. */
   still = false;
   private room: AudioBuffer | null = null;
@@ -155,7 +164,7 @@ export class Mixer {
     settle();
   }
 
-  /** Plug this fight into the mixing desk. */
+  /** Plug this fight into the mixing desk. Its sound swells up. */
   join() {
     this.voices.clear();
     this.desk = open();
@@ -163,6 +172,9 @@ export class Mixer {
     const { ctx, into } = this.desk, [secs, strong] = this.place.echo, wet = ctx.createGain();
     this.bus = ctx.createGain();
     this.bus.connect(into);
+    this.bus.gain.setValueAtTime(0, ctx.currentTime);
+    this.bus.gain.linearRampToValueAtTime(1, ctx.currentTime + EASE_IN);
+    this.leaving = false;
     if (this.room?.sampleRate !== ctx.sampleRate) this.room = ring(ctx, secs);
     this.echo = ctx.createConvolver();
     this.echo.buffer = this.room;
@@ -222,23 +234,43 @@ export class Mixer {
     node.start(ctx.currentTime + Math.max(0, late));
   }
 
-  /** Cut everything short (the replay has been wound back). */
-  hush() {
-    for (const v of this.voices) v.node.stop();
+  /** Resolves once sound is really coming out (or after a moment, if the browser holds it back). */
+  async awake() {
+    const ctx = this.desk?.ctx, from = ctx?.currentTime;
+    for (let i = 0; i < 30 && ctx?.currentTime === from; i++) await new Promise((done) => setTimeout(done, 50));
+  }
+
+  /** The replay has jumped: what still sounds dies away quickly while the new part swells up. */
+  cut() {
+    this.leave(0.05);
+    this.join();
+  }
+  /** The last picture is near. */
+  dieAway() {
+    if (this.leaving || !this.desk) return;
+    this.leaving = true;
+    this.bus?.gain.setTargetAtTime(0, this.desk.ctx.currentTime, EASE_OUT / 3);
+  }
+  private leave(softly: number) {
+    const { bus } = this;
+    if (!bus || !this.desk) return;
+    const now = this.desk.ctx.currentTime;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setTargetAtTime(0, now, softly);
+    setTimeout(() => bus.disconnect(), softly * 7000);
   }
 
   dispose() {
     // Let it die away instead of cutting it off.
     this.pause(false);
-    if (this.desk) this.bus?.gain.setTargetAtTime(0, this.desk.ctx.currentTime, 0.12);
+    this.leave(0.25);
     setTimeout(() => {
-      this.bus?.disconnect();
       fights.delete(this);
       settle();
       if (fights.size > 0) return;
       clearInterval(watching);
       watching = 0;
-    }, 900);
+    }, 1800);
   }
 }
 

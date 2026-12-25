@@ -2,11 +2,13 @@
 import type * as THREE from "three";
 import type { Place } from "../render/arena/places";
 import type { Cue } from "./cues";
-import { ECHO, SLOW_PITCH } from "./levels";
+import { EASE_OUT, ECHO, SLOW_PITCH } from "./levels";
 import { fetchSounds, Mixer, type From } from "./mixer";
 
 /** The fight never waits longer than this for its sounds (milliseconds). Any that come later just join in. */
-const PATIENCE = 4000;
+const PATIENCE = 8000;
+/** A bigger step than this (seconds) is a jump to another part of the fight, not the next picture. */
+const JUMP = 0.3;
 
 /** Standing still for this long (seconds) means that the fight is paused. */
 const PAUSED = 0.12;
@@ -24,7 +26,7 @@ export class FightSound {
 
   private cues: Cue[];
 
-  constructor(cues: Cue[], place: Place) {
+  constructor(cues: Cue[], place: Place, private end: number) {
     this.cues = [...cues].sort((a, b) => soonest(a) - soonest(b));
     this.mixer = new Mixer(ECHO[place.id]);
   }
@@ -32,7 +34,7 @@ export class FightSound {
   /** Fetches only what this fight needs. */
   async load(): Promise<void> {
     const names = new Set(this.cues.map((c) => c.sound));
-    await Promise.race([fetchSounds(names), new Promise((done) => setTimeout(done, PATIENCE))]);
+    await Promise.race([Promise.all([fetchSounds(names), this.mixer.awake()]), new Promise((done) => setTimeout(done, PATIENCE))]);
   }
   /**
    * `last` is the time of the previous picture and `dt` the real seconds since. `pace` is the slow motion (1 = none).
@@ -44,13 +46,14 @@ export class FightSound {
     this.stood = time === last && !over ? this.stood + dt : 0;
     mixer.pause(this.stood > PAUSED);
     if (time === last) return;
-    if (time < last || time - last > 2) {
-      mixer.hush();
+    if (time < last || time - last > JUMP) {
+      mixer.cut();
       this.close = [];
       this.next = this.cues.findIndex((c) => soonest(c) > time - 0.05);
       if (this.next < 0) this.next = this.cues.length;
     }
-    const film = Math.min(1, pace) ** SLOW_PITCH, run = time > last && time - last <= 2 ? (time - last) / Math.max(0.001, dt) : 1;
+    if (time > this.end - EASE_OUT) mixer.dieAway();
+    const film = Math.min(1, pace) ** SLOW_PITCH, run = time > last && time - last <= JUMP ? (time - last) / Math.max(0.001, dt) : 1;
     mixer.setFilm(film);
     while (this.next < this.cues.length && soonest(this.cues[this.next]) <= time) this.close.push(this.cues[this.next++]);
     this.close = this.close.filter((c) => {

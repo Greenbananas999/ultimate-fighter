@@ -35,6 +35,8 @@ export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
 export const INTRO_SECONDS = 4.4;
 /** Seconds the camera lingers after the kill at least, and once the body is down. */
 export const OUTRO_SECONDS = 5.4;
+/** When each man has his moment in the introduction. */
+const saluteAt = (who: number) => -INTRO_SECONDS + (who * INTRO_SECONDS) / 2 + 0.25;
 const AFTER_FALL = 3.2;
 /** Below this many pictures a second, the replay is drawn a little coarser so it keeps moving smoothly. */
 const SMOOTH_FPS = 32;
@@ -107,7 +109,7 @@ export class DuelScene {
     this.effects.popup = (at, text, crit) => this.onPopup?.(at, text, crit);
 
     this.choreo.place(0); // (works out the footsteps)
-    this.sound = new FightSound(planCues(this.choreo, this.fighters, fight.events.map((e) => ({ ...e, at: this.choreo.toStage(e.t) })), this.arena.place, fight.cover ?? [], fight.seed), this.arena.place);
+    this.sound = new FightSound(planCues(this.choreo, this.fighters, fight.events.map((e) => ({ ...e, at: this.choreo.toStage(e.t) })), this.arena.place, fight.cover ?? [], fight.seed, { salutes: [0, 1].map(saluteAt), end: this.endTime }), this.arena.place, this.endTime);
 
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
@@ -208,8 +210,7 @@ export class DuelScene {
     const fallen = this.fallen, v = this.vitals(time);
 
     this.fighters.forEach((f, i) => {
-      const half = INTRO_SECONDS / 2;
-      const flourish = time < 0 ? time + INTRO_SECONDS - i * half - 0.25 : -1;
+      const flourish = time < 0 ? time - saluteAt(i) : -1;
       f.update(time, dt, stances[i], v.hp[i] / f.warrior.stats.health, v.stamina[i] / 100, flourish);
       f.chest(this.chests[i]);
     });
