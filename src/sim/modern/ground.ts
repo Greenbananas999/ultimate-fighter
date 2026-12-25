@@ -6,9 +6,20 @@ import { FIRE } from "../balance";
 import { groundAt, type Field } from "../field";
 import { between, makeRng } from "../rng";
 
-export type LineStyle = "hedge" | "wall" | "ditch";
+/** "trench" is a dug fire trench, "wire" a belt of barbed wire: see trench.ts. */
+export type LineStyle = "hedge" | "wall" | "ditch" | "trench" | "wire";
 export interface CoverLine { style: LineStyle; ax: number; az: number; bx: number; bz: number }
-export interface FireField { name: string; /** Woods and hills, in the same form as the older battlefields. */ base: Field; lines: CoverLine[]; /** Half its width and depth. Left out = the size for a single company. */ half?: { width: number; depth: number }; /** Goes up when a hedge is broken, so worked-out routes are looked at again. */ version?: number; /** Clouds from smoke bombs, while they last. */ smoke?: (Spot & { until: number })[] }
+export interface FireField { name: string; /** Woods and hills, in the same form as the older battlefields. */ base: Field; lines: CoverLine[]; /** Half its width and depth. Left out = the size for a single company. */ half?: { width: number; depth: number }; /** Goes up when a hedge is broken, so worked-out routes are looked at again. */ version?: number; /** Clouds from smoke bombs, while they last. */ smoke?: (Spot & { until: number })[];
+  /** Shell holes, which give a man cover where there is nothing else. */
+  craters?: (Spot & { r: number })[];
+  /** Clouds of gas, while they last: see gas.ts. */
+  gas?: Cloud[];
+  /** Which way the wind carries gas and smoke, in metres a second. */
+  wind?: { x: number; z: number } }
+/** A cloud of gas: where it is now, how wide, how thick (1 = fresh) and when it is gone. */
+export interface Cloud { x: number; z: number; r: number; thick: number; until: number }
+/** A man standing in one of these is as sheltered as if he were dug in. */
+export const SUNKEN: LineStyle[] = ["ditch", "trench"];
 export const sizeOf = (f: FireField) => f.half ?? { width: FIRE.HALF_WIDTH, depth: FIRE.HALF_DEPTH };
 
 export interface Spot { x: number; z: number }
@@ -74,7 +85,7 @@ const boxes = new WeakMap<FireField, { version: number; list: Boxed[] }>();
 function boxed(f: FireField): Boxed[] {
   const version = f.version ?? 0, old = boxes.get(f);
   if (old && old.version === version) return old.list;
-  const list = f.lines.map((l) => ({ l, x0: Math.min(l.ax, l.bx), x1: Math.max(l.ax, l.bx), z0: Math.min(l.az, l.bz), z1: Math.max(l.az, l.bz), ditch: l.style === "ditch" }));
+  const list = f.lines.map((l) => ({ l, x0: Math.min(l.ax, l.bx), x1: Math.max(l.ax, l.bx), z0: Math.min(l.az, l.bz), z1: Math.max(l.az, l.bz), ditch: SUNKEN.includes(l.style) }));
   boxes.set(f, { version, list });
   return list;
 }
@@ -85,16 +96,21 @@ export function sight(f: FireField, ax: number, az: number, bx: number, bz: numb
   let cover: LineStyle | "wood" | null = null;
   const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);
   for (const { l, x0: lx0, x1: lx1, z0: lz0, z1: lz1, ditch } of boxed(f)) {
-    // Down in a ditch you are covered from every side, unless the shooter is looking along it.
-    if (ditch && bx > lx0 - 2 && bx < lx1 + 2 && bz > lz0 - 2 && bz < lz1 + 2 && inDitch(l, bx, bz) && !inDitch(l, ax, az)) cover = "ditch";
+    // Down in a ditch or a trench you are covered from every side, unless the shooter is looking along it.
+    if (ditch && bx > lx0 - 2 && bx < lx1 + 2 && bz > lz0 - 2 && bz < lz1 + 2 && inDitch(l, bx, bz) && !inDitch(l, ax, az)) cover = l.style;
     if (lx1 < x0 || lx0 > x1 || lz1 < z0 || lz0 > z1) continue;
     const t = crossing(l, ax, az, bx, bz);
     if (t < 0) continue;
     const toB = (1 - t) * len;
-    if (toB <= reach) cover = cover === "hedge" ? cover : l.style;
+    // Wire is no shelter at all: a man lying in it is in the open.
+    if (l.style === "wire") continue;
+    if (toB <= reach) cover = cover === "hedge" || cover === "trench" ? cover : l.style;
     else if (l.style === "hedge" && t * len > reach) return { clear: false, cover: null };
   }
+  // A shell hole is the only cover there is in the middle of no man's land.
+  if (!cover && f.craters?.some((c) => (c.x - bx) ** 2 + (c.z - bz) ** 2 < c.r * c.r)) cover = "ditch";
   if (f.smoke?.length && len > 8 && smoked(f, ax, az, bx, bz)) return { clear: false, cover: null };
+  if (f.gas?.length && len > 8 && f.gas.some((c) => thickEnough(c) && crosses(c, ax, az, bx, bz))) return { clear: false, cover: null };
   for (const w of f.base.features) {
     if (w.kind !== "wood") continue;
     // Length of the line that lies inside the trees.
@@ -117,6 +133,15 @@ export function smoked(f: FireField, ax: number, az: number, bx: number, bz: num
   });
 }
 
+/** A cloud thick enough to hide what is behind it. */
+const thickEnough = (c: Cloud) => c.thick > 0.35;
+/** Does the line from a to b pass through this cloud? */
+function crosses(c: Cloud, ax: number, az: number, bx: number, bz: number): boolean {
+  const dx = bx - ax, dz = bz - az, long = dx * dx + dz * dz || 1;
+  const t = Math.max(0, Math.min(1, ((c.x - ax) * dx + (c.z - az) * dz) / long));
+  return (ax + dx * t - c.x) ** 2 + (az + dz * t - c.z) ** 2 < c.r * c.r;
+}
+
 /** A parking place clear of the hedges at the sides of a field (and of every hedge, if `all`). */
 export function clearOfHedges(f: FireField, p: Spot, all: boolean): Spot {
   let { x, z } = p;
@@ -130,7 +155,7 @@ export function clearOfHedges(f: FireField, p: Spot, all: boolean): Spot {
 
 /** Break a gap in whatever line lies between a and b. The field changes for good. */
 export function breakThrough(f: FireField, a: Spot, b: Spot, width: number): Spot | null {
-  const i = f.lines.findIndex((l) => l.style !== "ditch" && crossing(l, a.x, a.z, b.x, b.z) >= 0);
+  const i = f.lines.findIndex((l) => !SUNKEN.includes(l.style) && crossing(l, a.x, a.z, b.x, b.z) >= 0);
   if (i < 0) return null;
   const l = f.lines[i], len = Math.hypot(l.bx - l.ax, l.bz - l.az), t = crossing(l, a.x, a.z, b.x, b.z), at = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
   const along = Math.hypot(at.x - l.ax, at.z - l.az);
@@ -158,9 +183,13 @@ export function takeCover(f: FireField, at: Spot, toward: Spot, n: number, reach
   const len = Math.hypot(toward.x - at.x, toward.z - at.z) || 1, dx = (toward.x - at.x) / len, dz = (toward.z - at.z) / len;
   let best: { x: number; z: number; d: number } | null = null;
   const facing = f.lines.filter((l) => {
+    if (l.style === "wire") return false;
     const ll = Math.hypot(l.bx - l.ax, l.bz - l.az) || 1;
     return Math.abs(((l.bx - l.ax) * dx + (l.bz - l.az) * dz) / ll) < 0.6;
   });
+  // A trench is worth walking a long way for, and men stand in it rather than behind it.
+  const trench = pickTrench(f, at, reach * FIRE.TRENCH_PULL);
+  if (trench) return { spots: alongLine(trench.l, trench.p, n, FIRE.TRENCH_SPACING), covered: true };
   for (const l of facing) {
     const p = nearestOn(l, at.x, at.z), d = Math.hypot(p.x - at.x, p.z - at.z);
     if (d <= reach && (!best || d < best.d)) best = { ...p, d };
@@ -169,11 +198,7 @@ export function takeCover(f: FireField, at: Spot, toward: Spot, n: number, reach
   if (!best) {
     // A ditch leading towards the enemy: file into it, one behind the other.
     const along = f.lines.filter((l) => l.style === "ditch").map((l) => ({ l, p: nearestOn(l, at.x, at.z) })).find(({ p }) => Math.hypot(p.x - at.x, p.z - at.z) < reach);
-    if (along) {
-      const ll = Math.hypot(along.l.bx - along.l.ax, along.l.bz - along.l.az), ux = (along.l.bx - along.l.ax) / ll, uz = (along.l.bz - along.l.az) / ll;
-      for (let k = 0; k < n; k++) spots.push(nearestOn(along.l, along.p.x + ux * (k - (n - 1) / 2) * 2.5, along.p.z + uz * (k - (n - 1) / 2) * 2.5));
-      return { spots, covered: true };
-    }
+    if (along) return { spots: alongLine(along.l, along.p, n, 2.5), covered: true };
   }
   const mid = best ?? at;
   let hidden = 0;
