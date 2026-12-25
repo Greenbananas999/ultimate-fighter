@@ -6,6 +6,7 @@ import { AMMO_LOW, BATTLE_TICK } from "../../sim/balance";
 import type { Field } from "../../sim/field";
 import { clockTime, hourAt, WEATHER_NAMES } from "../../sim/weather";
 import { el } from "../dom";
+import { rollUp } from "../rollUp";
 import { PLAN_SOURCE, type Plans } from "./council";
 import { showPlans } from "./plans";
 import { compareOne } from "../history/compare";
@@ -31,7 +32,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
   const day = el("span", { class: "day-clock" });
   const strength = [0, 1].map((s) => el("div", { class: "fill", style: `background:${SIDE_COLORS[s]}` }));
   const strengthText = [0, 1].map(() => el("span", {}));
-  const panels = [el("div", { class: "reg-panel left" }), el("div", { class: "reg-panel right" })];
+  const panels = [0, 1].map(() => el("div", { class: "reg-list" }));
   const endBox = el("div", { class: "end-box", hidden: "" });
   const caption = el("div", { class: "moment-caption" });
   let speed = 1;
@@ -54,7 +55,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
   });
   // Camera buttons: follow the fighting, slow-motion highlights, and a pull-back to see everything.
   const followBtn = el("button", { class: "on" }, "◎ FOLLOW");
-  followBtn.title = "Camera follows the fighting. Right-drag to pan turns this off.";
+  followBtn.title = "Camera follows the fighting. Moving it yourself (W A S D or right-drag) turns this off.";
   followBtn.addEventListener("click", () => {
     if (scene.rig.follow) scene.rig.setFollow(false);
     else scene.watch(-1);
@@ -113,10 +114,10 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
         el("div", { class: "hud-mid" }, clock, day, el("div", { class: "speed" }, ...speedBtns, restart, backBtn), el("div", { class: "speed" }, followBtn, cineBtn, wideBtn, plansBtn)),
         el("div", { class: "army-bar right" }, el("strong", { style: `color:${SIDE_COLORS[1]}` }, b.general.name), el("div", { class: "bar" }, strength[1]), strengthText[1], planName(1)),
       ),
-      panels[0],
-      panels[1],
+      rollUp("BLUE UNITS", "reg-panel left", panels[0]),
+      rollUp("RED UNITS", "reg-panel right", panels[1]),
       caption,
-      el("p", { class: "hud-hint" }, "DRAG TO ROTATE · RIGHT-DRAG TO PAN · SCROLL TO ZOOM · CLICK A REGIMENT CARD TO FOLLOW IT · TOP BAR = MORALE, BLUE BAR = ENERGY LEFT · SPACE TO PAUSE"),
+      el("p", { class: "hud-hint" }, "W A S D TO MOVE · Q E OR DRAG TO ROTATE · SCROLL TO ZOOM · OPEN A UNIT LIST AND CLICK A REGIMENT TO FOLLOW IT · TOP BAR = MORALE, BLUE BAR = ENERGY LEFT · SPACE TO PAUSE"),
       endBox,
     ),
   );

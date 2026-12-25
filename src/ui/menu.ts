@@ -38,19 +38,6 @@ function warriorCard(w: Warrior) {
   );
 }
 
-function errorPanel(roster: Roster) {
-  if (!roster.errors.length) return null;
-  return el(
-    "section",
-    { class: "errors" },
-    el("h2", {}, `⚠ ${roster.errors.length} DATA FILE(S) REJECTED`),
-    ...roster.errors.map((e) =>
-      el("div", { class: "error" }, el("code", {}, e.file), el("ul", {}, ...e.problems.map((p) => el("li", {}, p)))),
-    ),
-    el("p", { class: "hint" }, "Fix the file(s) above, or run `npm run validate` for details. Everything else still loaded."),
-  );
-}
-
 export function renderMenu(root: HTMLElement, roster: Roster) {
   root.replaceChildren(
     el(
@@ -59,7 +46,6 @@ export function renderMenu(root: HTMLElement, roster: Roster) {
       el("h1", {}, "CLASH OF AGES"),
       el("p", {}, "// HISTORICAL COMBAT SIMULATION LAB · BUILD 0.1"),
     ),
-    errorPanel(roster) ?? "",
     el(
       "nav",
       { class: "modes" },
