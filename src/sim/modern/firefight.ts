@@ -223,6 +223,7 @@ function steady(f: Battle, s: Squad) {
 
 /** Men who are pinned with the enemy on top of them and no odds left give up. */
 function handsUp(f: Battle) {
+  if (f.companies.some((c) => c.noQuarter)) return;
   for (const s of f.squads) {
     if (!s.ok.length || s.hull || s.aboard || s.state === "out" || s.pin < 0.45) continue;
     const close = f.squads.reduce((n, e) => (e.side === s.side || !inFight(e) || !within(e, s, FIRE.SURRENDER_RANGE + e.spread + LAG) ? n : n + e.ok.filter((m) => m.pin < 0.6 && within(m, s, FIRE.SURRENDER_RANGE)).length), 0);

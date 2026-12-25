@@ -1,0 +1,145 @@
+{
+  "id": "chinese-volunteer-battalion-1951",
+  "name": "Chinese Volunteer Battalion",
+  "nation": "China",
+  "branch": "Volunteers",
+  "war": "Korean War",
+  "era": "Korea, 1951",
+  "grounds": ["hills", "farmland"],
+  "blurb": "Three big companies that attack one after another at the same spot. Many men, many grenades, almost no artillery.",
+  "commander": {
+    "name": "Battalion Commander Sun Dehai",
+    "leadership": 76,
+    "tactics": 72,
+    "character": "Marched with the army since he was fifteen. Sends one company to hold them and two to break in, and accepts the price.",
+    "signature": "frontal",
+    "musings": [
+      "Two in front, one behind.",
+      "Night is worth ten cannon.",
+      "Go round their road, then cut it.",
+      "The bugles tell them where we are not.",
+      "Runners, not wires.",
+      "Before dawn or not at all.",
+      "Their machine guns run dry too.",
+      "Every man carries a mortar bomb."
+    ]
+  },
+  "stats": { "training": 52, "nerve": 80, "fieldcraft": 68 },
+  "companies": [
+    {
+      "company": "chinese-volunteers-1951",
+      "letter": "1st",
+      "captain": {
+        "name": "Company Commander Zhao Guoqiang",
+        "leadership": 74,
+        "tactics": 70,
+        "character": "A veteran of the civil war. Finds the seam between two platoons and pushes squad after squad into it until it gives.",
+        "signature": "frontal",
+        "musings": ["Close with them. Close is safe.", "First squad throws, second squad runs.", "Wait for the bugle.", "Find where their two platoons meet.", "Their guns can't shoot what they can't see.", "Grenades first, always.", "One hill at a time.", "We ate the last of the rice yesterday."]
+      },
+      "without": []
+    },
+    {
+      "company": "chinese-volunteers-1951",
+      "letter": "2nd",
+      "captain": {
+        "name": "Company Commander Liu Shan",
+        "leadership": 72,
+        "tactics": 68,
+        "character": "Always first up the slope.",
+        "signature": "frontal",
+        "musings": []
+      },
+      "without": []
+    },
+    {
+      "company": "chinese-volunteers-1951",
+      "letter": "3rd",
+      "captain": {
+        "name": "Company Commander Wang Fa",
+        "leadership": 73,
+        "tactics": 71,
+        "character": "Patient, looks for the gap.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": []
+    }
+  ],
+  "guns": {
+    "rifle": { "name": "Type 99 or Mauser rifle", "kind": "rifle", "range": 450, "perMinute": 5, "burst": 1, "accuracy": 46, "pinning": 17, "ammo": 80 },
+    "smg": { "name": "Type 50 submachine gun", "kind": "smg", "range": 120, "perMinute": 10, "burst": 5, "accuracy": 28, "pinning": 30, "ammo": 213 },
+    "hmg": { "name": "Maxim machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 50, "pinning": 86, "ammo": 1200 },
+    "pistol": { "name": "Mauser pistol", "kind": "pistol", "range": 50, "perMinute": 8, "burst": 1, "accuracy": 22, "pinning": 7, "ammo": 40 }
+  },
+  "mortars": {
+    "t53": { "name": "82 mm Type 53 mortar", "range": 3000, "minRange": 90, "perMinute": 3.5, "rounds": 36, "blast": 12 }
+  },
+  "fieldGuns": {
+    "rr57": {
+      "name": "57 mm Type 36 recoilless rifle",
+      "model": "recoilless",
+      "cannon": { "name": "57 mm Type 36", "penetration": 75, "perMinute": 4, "shells": 14, "piercing": 8, "blast": 7 }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "smg", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "hmg", "team": 0 },
+      { "role": "Assistant gunner", "gun": "rifle", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "rifle", "count": 3, "team": 1 }
+    ],
+    "mortar-82": [
+      { "role": "Mortar leader", "gun": "rifle", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "rifle", "count": 4, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "smg", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "smg", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "smg", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "rifle", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "rifle", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "sappers": [
+      { "role": "Squad leader", "gun": "smg", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "smg", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "smg", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "smg", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "smg", "count": 3, "team": 1 }
+    ],
+    "recoilless": [
+      { "role": "Gun leader", "gun": "smg", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "rifle", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "rifle", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "rifle", "count": 2, "team": 1, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "3rd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "4th Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "1st 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "t53" },
+    { "name": "2nd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "t53" },
+    { "name": "3rd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "t53" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Demolition Squad", "kind": "engineer", "platoon": 0, "squad": "sappers", "charges": 6 },
+    { "name": "2nd Demolition Squad", "kind": "engineer", "platoon": 0, "squad": "sappers", "charges": 6 },
+    { "name": "1st Scout Squad", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Squad", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st 57 mm Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "rr57" },
+    { "name": "2nd 57 mm Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "rr57" }
+  ],
+  "paperStrength": 700,
+  "confidence": "medium",
+  "sources": [
+    "https://warhistory.org/ko/article/chinese-operations-in-the-korean-war-1950-1953-part-i",
+    "https://forums.civfanatics.com/threads/the-korean-war-the-peoples-liberation-army-1950.104638/post-2331862",
+    "https://dokumen.pub/us-soldier-versus-chinese-soldier-korea-1951-53-9781472845320-9781472845337-9781472845306-9781472845313.html",
+    "https://www.americanrifleman.org/content/communist-small-arms-of-the-korean-war"
+  ],
+  "notes": "Three companies plus a battalion's heavy machine guns, 82 mm mortars and copies of the American 57 mm recoilless rifle. The sources give no battalion headcount, so the paper strength is an estimate. Officers are invented."
+}

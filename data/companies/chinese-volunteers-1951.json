@@ -1,0 +1,108 @@
+{
+  "id": "chinese-volunteers-1951",
+  "name": "Chinese Volunteer Company",
+  "nation": "China",
+  "branch": "Volunteers",
+  "war": "Korean War",
+  "era": "Korea, 1951",
+  "grounds": ["hills", "farmland"],
+  "blurb": "Tough foot soldiers with submachine guns, grenades and very little else. No radios: bugles and whistles. They come in close, squad after squad, before the shells can stop them.",
+  "captain": {
+    "name": "Company Commander Zhao Guoqiang",
+    "leadership": 74,
+    "tactics": 70,
+    "character": "A veteran of the civil war. Finds the seam between two platoons and pushes squad after squad into it until it gives.",
+    "signature": "frontal",
+    "musings": [
+      "Close with them. Close is safe.",
+      "First squad throws, second squad runs.",
+      "Wait for the bugle.",
+      "Find where their two platoons meet.",
+      "Their guns can't shoot what they can't see.",
+      "Grenades first, always.",
+      "One hill at a time.",
+      "We ate the last of the rice yesterday."
+    ]
+  },
+  "stats": { "training": 52, "nerve": 80, "fieldcraft": 68 },
+  "guns": {
+    "rifle": { "name": "Type 99 or Mauser rifle", "kind": "rifle", "range": 450, "perMinute": 5, "burst": 1, "accuracy": 46, "pinning": 17, "ammo": 80 },
+    "smg": { "name": "Type 50 submachine gun", "kind": "smg", "range": 120, "perMinute": 10, "burst": 5, "accuracy": 28, "pinning": 30, "ammo": 213 },
+    "lmg": { "name": "ZB-26 light machine gun", "kind": "auto", "range": 600, "perMinute": 9, "burst": 4, "accuracy": 50, "pinning": 60, "ammo": 500 },
+    "hmg": { "name": "Maxim machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 50, "pinning": 86, "ammo": 1200 },
+    "pistol": { "name": "Mauser pistol", "kind": "pistol", "range": 50, "perMinute": 8, "burst": 1, "accuracy": 22, "pinning": 7, "ammo": 40 }
+  },
+  "mortars": {
+    "t31": { "name": "60 mm Type 31 mortar", "range": 1500, "minRange": 70, "perMinute": 5, "rounds": 30, "blast": 9 }
+  },
+  "rockets": {
+    "satchel": { "name": "Satchel charge", "range": 12, "penetration": 120, "reload": 20, "blast": 6 }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "smg", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Light machine gunner", "gun": "lmg", "team": 0 },
+      { "role": "Assistant gunner", "gun": "rifle", "team": 0, "grenades": 3 },
+      { "role": "Rifleman", "gun": "rifle", "count": 2, "team": 0, "grenades": 4 },
+      { "role": "Rifleman", "gun": "rifle", "count": 6, "team": 1, "grenades": 5 }
+    ],
+    "assault": [
+      { "role": "Squad leader", "gun": "smg", "team": 1, "leader": true, "grenades": 5 },
+      { "role": "Submachine gunner", "gun": "smg", "count": 5, "team": 1, "grenades": 5 },
+      { "role": "Grenadier", "gun": "rifle", "count": 2, "team": 1, "grenades": 6 },
+      { "role": "Light machine gunner", "gun": "lmg", "team": 0 },
+      { "role": "Assistant gunner", "gun": "rifle", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "smg", "team": 1, "leader": true },
+      { "role": "Bugler", "gun": "rifle", "team": 1 },
+      { "role": "Messenger", "gun": "rifle", "team": 1 }
+    ],
+    "machine-gun": [
+      { "role": "Gun leader", "gun": "smg", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "hmg", "team": 0 },
+      { "role": "Assistant gunner", "gun": "rifle", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "rifle", "count": 3, "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "pistol", "team": 1, "leader": true },
+      { "role": "Political officer", "gun": "pistol", "team": 0 },
+      { "role": "Bugler", "gun": "rifle", "team": 1 },
+      { "role": "Messenger", "gun": "smg", "count": 3, "team": 1 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "rifle", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "rifle", "count": 2, "team": 1, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "assault", "rockets": { "type": "satchel", "men": 2, "each": 1 } },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "assault", "rockets": { "type": "satchel", "men": 2, "each": 1 } },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "assault", "rockets": { "type": "satchel", "men": 2, "each": 1 } },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "1st Machine Gun Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd Machine Gun Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st 60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "t31" },
+    { "name": "2nd 60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "t31" },
+    { "name": "3rd 60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "t31" }
+  ],
+  "look": { "cloth": "#a08e63", "trousers": "#a08e63", "helmet": "#9a8a60", "gear": "#7c6a45", "hat": "cap" },
+  "confidence": "medium",
+  "sources": [
+    "https://warhistory.org/ko/article/chinese-operations-in-the-korean-war-1950-1953-part-i",
+    "https://forums.civfanatics.com/threads/the-korean-war-the-peoples-liberation-army-1950.104638/post-2331862",
+    "https://dokumen.pub/us-soldier-versus-chinese-soldier-korea-1951-53-9781472845320-9781472845337-9781472845306-9781472845313.html",
+    "https://www.americanrifleman.org/content/communist-small-arms-of-the-korean-war"
+  ],
+  "notes": "The sources agree on three rifle platoons with a weapons platoon of 60 mm mortars and machine guns, on a jumble of Japanese, Czech, Soviet and American weapons, on about 80 rounds and four or five grenades a man, and on attacking in short thrusts at one spot, with satchel charges against tanks. They don't give squad sizes; 11 men is a common figure. Some units had rifles for only a third of the men, which is not shown here. True human waves were rare. Scores are judgement. Commander Zhao is invented."
+}

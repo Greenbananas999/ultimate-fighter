@@ -1,0 +1,176 @@
+{
+  "id": "us-infantry-battalion-1951",
+  "name": "US Infantry Battalion",
+  "nation": "United States",
+  "branch": "Infantry",
+  "war": "Korean War",
+  "era": "Korea, 1951",
+  "grounds": ["hills", "farmland"],
+  "blurb": "Three rifle companies on neighboring hills with heavy machine guns, 75 mm recoilless rifles, tanks and plenty of shells.",
+  "commander": {
+    "name": "Lt. Col. James Whitfield",
+    "leadership": 68,
+    "tactics": 69,
+    "character": "Ties his companies together, keeps one back and trusts the artillery more than any map.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "No gaps between the companies.",
+      "Where are my flares?",
+      "One company stays behind the hill.",
+      "Walk the shells up the draw.",
+      "Hold until daylight and it's ours.",
+      "Heavy machine guns on the shoulders.",
+      "They blow bugles, we fire howitzers.",
+      "Take the high ground first."
+    ]
+  },
+  "stats": { "training": 57, "nerve": 63, "fieldcraft": 48 },
+  "companies": [
+    {
+      "company": "us-rifle-1951",
+      "letter": "A",
+      "captain": {
+        "name": "Capt. Robert Lindqvist",
+        "leadership": 67,
+        "tactics": 68,
+        "character": "Fought in Italy as a sergeant. Wants wire, grenades and ammunition before dark, and never leaves a gap between platoons.",
+        "signature": "fix-and-flank",
+        "musings": ["Dig before you eat.", "Tie in with second platoon.", "Extra grenades to every hole.", "They'll come after midnight.", "Listen for the bugles.", "Keep the BARs talking.", "I want shells on that saddle.", "Count your clips."]
+      },
+      "without": ["tank"]
+    },
+    {
+      "company": "us-rifle-1951",
+      "letter": "B",
+      "captain": {
+        "name": "Capt. Eugene Marsh",
+        "leadership": 69,
+        "tactics": 66,
+        "character": "Doesn't give up a hill he has climbed.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank"]
+    },
+    {
+      "company": "us-rifle-1951",
+      "letter": "C",
+      "captain": {
+        "name": "1st Lt. Sam Kowalski",
+        "leadership": 65,
+        "tactics": 69,
+        "character": "Good with maps and mortars.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank"]
+    }
+  ],
+  "guns": {
+    "m1": { "name": "M1 rifle", "kind": "rifle", "range": 457, "perMinute": 8, "burst": 1, "accuracy": 50, "pinning": 20, "ammo": 110 },
+    "carbine": { "name": "M2 carbine", "kind": "carbine", "range": 250, "perMinute": 10, "burst": 2, "accuracy": 36, "pinning": 18, "ammo": 120 },
+    "pistol": { "name": "M1911A1 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 },
+    "tank-mg": { "name": "Tank machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 46, "pinning": 85, "ammo": 3000 },
+    "m1917": { "name": "M1917A1 heavy machine gun", "kind": "mg", "range": 1400, "perMinute": 13, "burst": 8, "accuracy": 54, "pinning": 92, "ammo": 2500 },
+    "m1c": { "name": "M1C sniper rifle", "kind": "scoped", "range": 750, "perMinute": 4, "burst": 1, "accuracy": 80, "pinning": 45, "ammo": 80 }
+  },
+  "mortars": {
+    "m1": { "name": "81 mm M1 mortar", "range": 3000, "minRange": 90, "perMinute": 3, "rounds": 50, "smoke": 8, "blast": 13 }
+  },
+  "vehicles": {
+    "e8": {
+      "name": "M4A3E8 Sherman",
+      "model": "sherman",
+      "turret": true,
+      "armour": { "front": 100, "side": 40 },
+      "speed": 6,
+      "breach": 35,
+      "cannon": { "name": "76 mm gun", "penetration": 115, "perMinute": 5, "shells": 45, "piercing": 26, "blast": 10 }
+    }
+  },
+  "fieldGuns": {
+    "m20": {
+      "name": "75 mm M20 recoilless rifle",
+      "model": "recoilless",
+      "cannon": { "name": "75 mm M20", "penetration": 100, "perMinute": 4, "shells": 20, "piercing": 6, "blast": 10 }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "m1", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "m1917", "team": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "count": 3, "team": 1 }
+    ],
+    "mortar-81": [
+      { "role": "Mortar leader", "gun": "m1", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "count": 4, "team": 1, "grenades": 0 }
+    ],
+    "recoilless": [
+      { "role": "Gun leader", "gun": "m1", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "carbine", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "carbine", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "carbine", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "carbine", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "carbine", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "m1", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "m1", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "pistol", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "carbine", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "m1", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "m1", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "carbine", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "m1", "count": 3, "team": 1 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "m1c", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "m1", "team": 0, "grenades": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "3rd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "4th Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "1st 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "2nd 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "3rd 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "4th 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m1" },
+    { "name": "1st M4A3E8 Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "e8" },
+    { "name": "2nd M4A3E8 Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "e8" },
+    { "name": "3rd M4A3E8 Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "e8" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "2nd Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "1st Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "1st 75 mm Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "m20" },
+    { "name": "2nd 75 mm Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "m20" },
+    { "name": "3rd 75 mm Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "m20" }
+  ],
+  "artillery": { "name": "105 mm howitzers", "guns": 12, "salvos": 22, "delay": 80, "every": 12, "blast": 20 },
+  "paperStrength": 919,
+  "confidence": "medium",
+  "sources": [
+    "https://ciehub.info/ref/FM/7-10_1949.pdf",
+    "https://thekwe.org/topics/reports/after_action/commentary_on_infantry_weapons_korea_1950_51.pdf",
+    "https://dokumen.pub/us-soldier-versus-chinese-soldier-korea-1951-53-9781472845320-9781472845337-9781472845306-9781472845313.html"
+  ],
+  "notes": "Three rifle companies and what their heavy weapons company could put up; tanks, engineers and howitzers are lent. Paper strength is approximate. Officers are invented."
+}

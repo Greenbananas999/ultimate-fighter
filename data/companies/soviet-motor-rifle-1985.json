@@ -1,0 +1,138 @@
+{
+  "id": "soviet-motor-rifle-1985",
+  "name": "Soviet Motor Rifle Company",
+  "nation": "Soviet Union",
+  "branch": "Motor Rifles",
+  "war": "Soviet-Afghan War",
+  "era": "Afghanistan, 1985",
+  "grounds": ["mountains", "desert"],
+  "blurb": "Small squads that ride in BMPs with quick-firing cannon, plus belt-fed grenade launchers. Fearsome near the road, short of breath above it.",
+  "captain": {
+    "name": "Capt. Sergei Malinin",
+    "leadership": 66,
+    "tactics": 67,
+    "character": "On his second tour. Puts men on the heights before a wheel turns on the road, whatever headquarters says.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Heights first, road second.",
+      "Watch the caves above the bend.",
+      "AGS on the ridge line.",
+      "BMPs, elevate and wait.",
+      "Too quiet in that village.",
+      "No one drinks from the stream.",
+      "They'll shoot the last vehicle too.",
+      "Two months left. Stay careful."
+    ]
+  },
+  "stats": { "training": 60, "nerve": 58, "fieldcraft": 52 },
+  "guns": {
+    "ak74": { "name": "AK-74 rifle", "kind": "rifle", "range": 400, "perMinute": 11, "burst": 2, "accuracy": 46, "pinning": 27, "ammo": 450 },
+    "rpk": { "name": "RPK-74 machine gun", "kind": "auto", "range": 600, "perMinute": 11, "burst": 5, "accuracy": 47, "pinning": 58, "ammo": 900 },
+    "pkm": { "name": "PKM machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 53, "pinning": 88, "ammo": 1500 },
+    "svd": { "name": "SVD Dragunov rifle", "kind": "scoped", "range": 800, "perMinute": 5, "burst": 1, "accuracy": 80, "pinning": 44, "ammo": 90 },
+    "pm": { "name": "Makarov pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "tank-mg": { "name": "BMP machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 }
+  },
+  "mortars": {
+    "podnos": { "name": "82 mm Podnos mortar", "range": 4000, "minRange": 90, "perMinute": 6, "rounds": 50, "smoke": 4, "blast": 13 }
+  },
+  "rockets": {
+    "rpg7": { "name": "RPG-7", "range": 300, "penetration": 280, "reload": 9, "blast": 4.5 }
+  },
+  "launchers": {
+    "gp25": { "name": "GP-25 grenade launcher", "range": 200, "perMinute": 4, "rounds": 10, "blast": 5 },
+    "ags17": { "name": "AGS-17 grenade launcher", "range": 1000, "perMinute": 9, "rounds": 87, "blast": 5 }
+  },
+  "vehicles": {
+    "bmp2": {
+      "name": "BMP-2",
+      "model": "bmp2",
+      "turret": true,
+      "armour": { "front": 33, "side": 15 },
+      "speed": 8,
+      "cannon": { "name": "30 mm cannon", "penetration": 45, "perMinute": 12, "shells": 120, "piercing": 30, "blast": 3 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "ak74", "team": 1, "leader": true, "grenades": 3 },
+      { "role": "Machine gunner", "gun": "rpk", "team": 0 },
+      { "role": "RPG gunner", "gun": "ak74", "team": 0 },
+      { "role": "Rifleman", "gun": "ak74", "team": 0 },
+      { "role": "Grenadier", "gun": "ak74", "team": 1, "launcher": "gp25" },
+      { "role": "Rifleman", "gun": "ak74", "count": 2, "team": 1, "grenades": 3 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "ak74", "team": 1, "leader": true },
+      { "role": "Deputy", "gun": "ak74", "team": 0 },
+      { "role": "Marksman", "gun": "svd", "team": 0 },
+      { "role": "Medic", "gun": "ak74", "team": 1, "grenades": 0 }
+    ],
+    "machine-gun": [
+      { "role": "Machine gunner", "gun": "pkm", "team": 0, "leader": true },
+      { "role": "Assistant gunner", "gun": "ak74", "count": 2, "team": 0 }
+    ],
+    "grenade-launcher": [
+      { "role": "Launcher leader", "gun": "ak74", "team": 0, "leader": true },
+      { "role": "AGS-17 gunner", "gun": "pm", "team": 0, "launcher": "ags17" },
+      { "role": "Ammunition bearer", "gun": "ak74", "team": 0 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "ak74", "team": 1, "leader": true },
+      { "role": "Political officer", "gun": "ak74", "team": 0 },
+      { "role": "Artillery observer", "gun": "ak74", "team": 0 },
+      { "role": "Radio operator", "gun": "ak74", "count": 2, "team": 1 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "ak74", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "ak74", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "ak74", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "bmp-crew": [
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Driver", "gun": "pm", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "rpg7", "men": 1, "each": 4 } },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "rpg7", "men": 1, "each": 4 } },
+    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "rpg7", "men": 1, "each": 4 } },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "rpg7", "men": 1, "each": 4 } },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "rpg7", "men": 1, "each": 4 } },
+    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "rpg7", "men": 1, "each": 4 } },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "rpg7", "men": 1, "each": 4 } },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "rpg7", "men": 1, "each": 4 } },
+    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "rpg7", "men": 1, "each": 4 } },
+    { "name": "1st PKM Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd PKM Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "3rd PKM Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "1st AGS-17 Team", "kind": "mg", "platoon": 0, "squad": "grenade-launcher" },
+    { "name": "2nd AGS-17 Team", "kind": "mg", "platoon": 0, "squad": "grenade-launcher" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "podnos" },
+    { "name": "2nd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "podnos" },
+    { "name": "BMP of 1st Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "bmp-crew", "weapon": "bmp2", "carries": "1st Squad, 1st Platoon" },
+    { "name": "BMP of 2nd Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "bmp-crew", "weapon": "bmp2", "carries": "2nd Squad, 1st Platoon" },
+    { "name": "BMP of 3rd Squad, 1st Platoon", "kind": "carrier", "platoon": 1, "squad": "bmp-crew", "weapon": "bmp2", "carries": "3rd Squad, 1st Platoon" },
+    { "name": "BMP of 1st Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "bmp-crew", "weapon": "bmp2", "carries": "1st Squad, 2nd Platoon" },
+    { "name": "BMP of 2nd Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "bmp-crew", "weapon": "bmp2", "carries": "2nd Squad, 2nd Platoon" },
+    { "name": "BMP of 3rd Squad, 2nd Platoon", "kind": "carrier", "platoon": 2, "squad": "bmp-crew", "weapon": "bmp2", "carries": "3rd Squad, 2nd Platoon" },
+    { "name": "BMP of 1st Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "bmp-crew", "weapon": "bmp2", "carries": "1st Squad, 3rd Platoon" },
+    { "name": "BMP of 2nd Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "bmp-crew", "weapon": "bmp2", "carries": "2nd Squad, 3rd Platoon" },
+    { "name": "BMP of 3rd Squad, 3rd Platoon", "kind": "carrier", "platoon": 3, "squad": "bmp-crew", "weapon": "bmp2", "carries": "3rd Squad, 3rd Platoon" }
+  ],
+  "artillery": { "name": "122 mm howitzers", "guns": 6, "salvos": 7, "delay": 110, "every": 14, "blast": 23 },
+  "protection": { "stops": 0.16, "killed": 0.18 },
+  "look": { "cloth": "#a89b6e", "trousers": "#a89b6e", "helmet": "#6b6d47", "gear": "#6e6a4a", "hat": "round", "stock": "#6b3e22", "vest": "#6e6b48" },
+  "confidence": "medium",
+  "sources": [
+    "https://safar-publishing.com/post/soviet-infantry-section-battle-order",
+    "https://en.wikipedia.org/wiki/Motor_Rifle_Troops_(Soviet_Union)",
+    "https://en.wikipedia.org/wiki/BMP-2",
+    "http://www.oocities.org/Pentagon/6453/afghan5.html"
+  ],
+  "notes": "A full motor rifle company had about 110 men and ten or so BMPs; in Afghanistan companies were often far smaller, with extra PKMs and AGS-17s to make up for it. Here nine squads of seven get out of nine BMPs. The BMPs only come when heavy weapons are set to tanks. Lack of training for mountains shows in the low fieldcraft score. Helicopters, which mattered a great deal, are left out. A battery of 122 mm howitzers is on call. Scores are judgement. Captain Malinin is invented."
+}

@@ -1,0 +1,119 @@
+{
+  "id": "japanese-rifle-1944",
+  "name": "Japanese Rifle Company",
+  "nation": "Japan",
+  "branch": "Infantry",
+  "war": "World War II",
+  "era": "The Pacific, 1944",
+  "grounds": ["jungle", "hills"],
+  "blurb": "Large sections, nine knee mortars and men who don't surrender. Digs in where no one looks and waits until the enemy is almost on top of it.",
+  "captain": {
+    "name": "Capt. Kenji Morita",
+    "leadership": 72,
+    "tactics": 69,
+    "character": "Quiet and exact. Hides every position, forbids early fire, and expects each man to hold where he stands.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "No one fires until I do.",
+      "Cut the branches fresh each morning.",
+      "The knee mortars stay behind the bank.",
+      "Let the tank pass. Then the men.",
+      "Every hole must cover another.",
+      "We will not be relieved.",
+      "Save water.",
+      "Listen. They talk too much."
+    ]
+  },
+  "stats": { "training": 60, "nerve": 84, "fieldcraft": 66 },
+  "guns": {
+    "type99": { "name": "Type 99 rifle", "kind": "rifle", "range": 450, "perMinute": 5.5, "burst": 1, "accuracy": 48, "pinning": 17, "ammo": 120 },
+    "lmg": { "name": "Type 99 light machine gun", "kind": "auto", "range": 600, "perMinute": 10, "burst": 4, "accuracy": 54, "pinning": 62, "ammo": 540 },
+    "nambu": { "name": "Nambu pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "hmg": { "name": "Type 92 heavy machine gun", "kind": "mg", "range": 1200, "perMinute": 11, "burst": 6, "accuracy": 56, "pinning": 85, "ammo": 1500 },
+    "tank-mg": { "name": "Type 97 tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 }
+  },
+  "rockets": {
+    "mine": { "name": "Type 99 magnetic mine", "range": 8, "penetration": 40, "reload": 25, "blast": 3 }
+  },
+  "launchers": {
+    "knee": { "name": "Knee mortar", "range": 500, "perMinute": 3, "rounds": 18, "blast": 5.5 }
+  },
+  "vehicles": {
+    "chiha": {
+      "name": "Type 97 Chi-Ha",
+      "model": "chiha",
+      "turret": true,
+      "armour": { "front": 28, "side": 22 },
+      "speed": 6,
+      "breach": 40,
+      "cannon": { "name": "57 mm gun", "penetration": 22, "perMinute": 6, "shells": 60, "piercing": 15, "blast": 8 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Section leader", "gun": "type99", "team": 1, "leader": true },
+      { "role": "Machine gunner", "gun": "lmg", "team": 0, "grenades": 1 },
+      { "role": "Assistant gunner", "gun": "type99", "count": 2, "team": 0 },
+      { "role": "Rifleman", "gun": "type99", "count": 3, "team": 0 },
+      { "role": "Rifleman", "gun": "type99", "count": 6, "team": 1 }
+    ],
+    "grenade": [
+      { "role": "Section leader", "gun": "type99", "team": 1, "leader": true },
+      { "role": "Grenade discharger", "gun": "type99", "count": 3, "team": 0, "launcher": "knee" },
+      { "role": "Ammunition bearer", "gun": "type99", "count": 6, "team": 1 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "nambu", "team": 1, "leader": true },
+      { "role": "Liaison sergeant", "gun": "type99", "team": 0 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "nambu", "team": 1, "leader": true },
+      { "role": "Sergeant major", "gun": "type99", "team": 0 },
+      { "role": "Messenger", "gun": "type99", "count": 4, "team": 1 },
+      { "role": "Bugler", "gun": "type99", "team": 1 }
+    ],
+    "machine-gun": [
+      { "role": "Gun leader", "gun": "type99", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "hmg", "team": 0 },
+      { "role": "Assistant gunner", "gun": "type99", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "type99", "count": 4, "team": 1 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "nambu", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "nambu", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "nambu", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "2nd Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "3rd Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "4th Section, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "grenade", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "1st Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "2nd Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "3rd Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "4th Section, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "grenade", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "1st Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "2nd Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "3rd Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "4th Section, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "grenade", "rockets": { "type": "mine", "men": 1, "each": 1 } },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st Type 92 Machine Gun", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd Type 92 Machine Gun", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "1st Type 97 Chi-Ha", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "chiha" },
+    { "name": "2nd Type 97 Chi-Ha", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "chiha" }
+  ],
+  "noQuarter": true,
+  "look": { "cloth": "#8c8456", "trousers": "#8c8456", "helmet": "#6f6a45", "gear": "#7a5f3a", "hat": "neckflap" },
+  "confidence": "medium",
+  "sources": [
+    "https://www.lonesentry.com/manuals/handbook-japanese-military/major-ww2-organizations.html",
+    "https://en.wikipedia.org/wiki/Type_97_Chi-Ha_medium_tank",
+    "https://en.wikipedia.org/wiki/Type_89_grenade_discharger"
+  ],
+  "notes": "The American wartime handbook gives a company of about 181 with three rifle sections and a section of three grenade dischargers in each platoon; carriers and clerks are left out here. The two heavy machine guns are lent by the battalion and tanks by the division, which rarely had any. One man in each section carries a magnetic mine for use against tanks. Very few surrendered, and prisoners were seldom taken on either side, so nobody gives up in a fight with them. Banzai charges happened but were not standard and were often forbidden by 1944. Scores are judgement. Captain Morita is invented."
+}
