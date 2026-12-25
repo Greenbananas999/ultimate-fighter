@@ -1,0 +1,103 @@
+{
+  "id": "afghan-mujahideen",
+  "name": "Afghan Mujahideen",
+  "era": "Soviet-Afghan War, about 1983",
+  "origin": "Afghanistan",
+  "continent": "asia",
+  "year": 1983,
+  "blurb": "A mountain marksman with his grandfather's rifle, taught from boyhood not to waste a cartridge.",
+  "stats": {
+    "strength": 68,
+    "speed": 72,
+    "endurance": 90,
+    "training": 60,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Lee-Enfield rifle",
+      "range": "long",
+      "damage": 92,
+      "accuracy": 74,
+      "speed": 48,
+      "armorPiercing": 95,
+      "notes": "An old British .303, ten rounds, accurate well past the range of a Kalashnikov.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 10,
+        "reload": 5,
+        "reloads": 4,
+        "reach": 550
+      }
+    },
+    {
+      "name": "Khyber knife",
+      "range": "short",
+      "damage": 54,
+      "accuracy": 64,
+      "speed": 70,
+      "armorPiercing": 34,
+      "notes": "A long, straight single-edged blade of the frontier."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The brass-shod end of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Mountain marksman",
+      "effect": "accuracy",
+      "value": 5
+    },
+    {
+      "name": "Holy war",
+      "effect": "morale",
+      "value": 10
+    }
+  ],
+  "sneaks": true,
+  "confidence": "medium",
+  "sources": [
+    "https://www.strategypage.com/htmw/htweap/20090107.aspx",
+    "https://www.wearethemighty.com/history/soviet-afghan-war-mujahideen-snipers/",
+    "https://forgottenweapons.com/vintage-saturday-mujahideen"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. A rival for the Spetsnaz Operator, though that man is from about 2010. Before the 1980s Afghan boys were taught careful shooting because cartridges were dear, so he shoots much better than the Taliban Fighter but far slower. Many mujahideen switched to captured Kalashnikovs. That he carries a Khyber knife is a guess.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#8a6f4e",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "neareastern",
+    "age": 0.45,
+    "build": "lean",
+    "cloth": "#a39a80",
+    "trim": "#5a4a38",
+    "metal": "#6d6a5c",
+    "legCloth": "#a39a80",
+    "skin": "#b5835a",
+    "torso": "kameez",
+    "legs": "trousers",
+    "feet": "sandals",
+    "helmet": "pakol",
+    "hair": "#1d1510",
+    "hairStyle": "cropped",
+    "beardStyle": "full",
+    "kit": "bandolier",
+    "style": "agile"
+  }
+}

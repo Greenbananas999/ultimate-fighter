@@ -4,9 +4,10 @@
  * lock is on the right (-X), so when a fighter levels it the sights are uppermost.
  */
 import * as THREE from "three";
-import { add, beech, blued, box, brass, bright, guard, lockwork, loft, matchwork, parkerized, plate, shared, tube, V, walnut } from "./duelGunParts";
+import { add, beech, blued, box, brass, bright, guard, knifeBayonet, lockwork, loft, matchwork, parkerized, plate, shared, tube, V, walnut } from "./duelGunParts";
 import type { WeaponKind } from "./duelLook";
 import type { WeaponModel } from "./duelWeapons";
+import { armyGun } from "./duelGunsArmies";
 import { modernGun } from "./duelGunsModern";
 import { oldGun } from "./duelGunsOld";
 import * as M from "./human/materials";
@@ -27,14 +28,6 @@ function socketBayonet(g: THREE.Object3D, muzzle: number, z: number, tip: number
   m.computeVertexNormals();
   add(g, m.translate(0, (tip + muzzle + 0.03) / 2, 0), bright(), -0.034, 0, z);
 }
-/** A knife bayonet under the barrel. */
-function knifeBayonet(g: THREE.Object3D, muzzle: number, z: number, tip: number, handle: THREE.Material) {
-  add(g, box(0.02, 0.105, 0.026), handle, 0, muzzle - 0.04, z + 0.026);
-  add(g, box(0.014, 0.008, 0.062), blued(), 0, muzzle + 0.016, z + 0.012);
-  add(g, new THREE.TorusGeometry(0.0115, 0.003, 6, 18).rotateX(PI / 2), blued(), 0, muzzle + 0.016, z);
-  add(g, plate([[-0.012, 0], [0.011, 0], [0.011, tip - muzzle - 0.06], [-0.012, tip - muzzle - 0.02]], 0.0035), bright(), 0, muzzle + 0.02, z + 0.027);
-}
-
 /** A muzzle-loading musket. Flintlocks are smooth-bores of the 1700s, caplocks the rifle muskets of the 1860s. */
 function musket(n: string): WeaponModel {
   const g = new THREE.Group(), caplock = /springfield|enfield|minie|percussion|rifle/.test(n), plain = /trade|matchlock/.test(n), match = /matchlock/.test(n), bess = !caplock && !/charleville|french/.test(n), enfield = /enfield/.test(n);
@@ -142,7 +135,7 @@ const ashRod = () => shared("rodwood", () => M.wood("#8a6236"));
 /** Any gun by name, held to shoot, to stab with its bayonet, or to swing by the barrel end of the grip. */
 export function buildGun(kind: WeaponKind, name: string): WeaponModel {
   const n = name.toLowerCase();
-  const model = modernGun(n) ?? oldGun(n) ?? (kind === "pistol" ? flintlockPistol(/steel/.test(n)) : /garand|\bm1\b/.test(n) ? garand() : /98|mauser|bolt|lee|mosin|arisaka/.test(n) ? mauser() : musket(n));
+  const model = armyGun(n) ?? modernGun(n) ?? oldGun(n) ?? (kind === "pistol" ? flintlockPistol(/steel/.test(n)) : /garand|\bm1\b/.test(n) ? garand() : /98|mauser|bolt|lee|mosin|arisaka/.test(n) ? mauser() : musket(n));
   return holdAs(kind, model);
 }
 /** The same gun used another way: only the end that does the hurting changes. */

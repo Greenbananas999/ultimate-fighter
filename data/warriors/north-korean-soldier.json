@@ -1,0 +1,105 @@
+{
+  "id": "north-korean-soldier",
+  "name": "North Korean Soldier",
+  "era": "Present day",
+  "origin": "North Korea (Korean People's Army)",
+  "continent": "asia",
+  "year": 2015,
+  "blurb": "A front-line infantryman hardened by ten years of service, long marches and short rations.",
+  "stats": {
+    "strength": 62,
+    "speed": 66,
+    "endurance": 84,
+    "training": 66,
+    "armor": 8,
+    "health": 94
+  },
+  "weapons": [
+    {
+      "name": "Type 88 rifle",
+      "range": "long",
+      "damage": 68,
+      "accuracy": 56,
+      "speed": 76,
+      "armorPiercing": 87,
+      "notes": "The North Korean copy of the AK-74, 5.45 mm, thirty rounds.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 30,
+        "reload": 3.5,
+        "reloads": 5,
+        "reach": 350,
+        "burst": 3
+      }
+    },
+    {
+      "name": "Type 88 bayonet",
+      "range": "mid",
+      "damage": 48,
+      "accuracy": 64,
+      "speed": 62,
+      "armorPiercing": 34,
+      "notes": "A knife bayonet fixed under the muzzle."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The hard end of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Iron discipline",
+      "effect": "morale",
+      "value": 10
+    },
+    {
+      "name": "Long marches",
+      "effect": "stamina",
+      "value": 5
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Type_88_assault_rifle",
+    "https://www.globalsecurity.org/military/world/dprk/kpa-training.htm",
+    "https://rfa.org/english/news/korea/lightens-01142015154111.html",
+    "https://armamentresearch.com/an-overview-of-camouflage-patterns-used-by-the-democratic-peoples-republic-of-korea/"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. The owner didn't name a period, so this is a present-day regular, not a man of the Korean War. Reports describe hard physical drill but poor food, so endurance is high while strength and health are a little low. How well ordinary soldiers shoot is not really known: accuracy is a guess. He wears the plain mustard-green field uniform; many units now wear camouflage. No badges are shown.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "eastasian",
+    "age": 0.12,
+    "build": "lean",
+    "cloth": "#6f6b42",
+    "trim": "#5c5836",
+    "metal": "#5d6040",
+    "legCloth": "#6f6b42",
+    "bootColor": "#1d1b19",
+    "skin": "#c99a70",
+    "torso": "fatigues",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "domehelmet",
+    "hair": "#0e0d0f",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "kit": "chestrig",
+    "style": "disciplined"
+  }
+}

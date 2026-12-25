@@ -430,3 +430,38 @@ export function straw(color: string, both = false): Stuff {
 
 /** Smooth plastic or rubber, as something to wear. */
 export const plainStuff = (color: string, roughness = 0.7): Stuff => ({ mat: plain(color, roughness), size: 0.3 });
+
+/** The American six-colour desert print of the Gulf War: sand with broad pale and brown waves, and pebbles (dark with a white edge) scattered over it. */
+export function chips(color: string, other: string, both = false): Stuff {
+  const screen = (c: THREE.Color) => c.convertLinearToSRGB(), sand = screen(new THREE.Color(color)), brown = screen(new THREE.Color(other)), pale = screen(new THREE.Color(color).lerp(new THREE.Color("#ffffff"), 0.35)), black = screen(new THREE.Color("#2a221c")), white = screen(new THREE.Color("#d9d2c2"));
+  const n = 9, t = makeTile(`chips-${color}-${other}`, 512, 3, (u, v, s) => {
+    const weave = Math.sin(u * 512 * Math.PI) * Math.sin(v * 512 * Math.PI), c = { r: sand.r, g: sand.g, b: sand.b };
+    const print = (p: THREE.Color, k: number) => {
+      c.r += (p.r - c.r) * k;
+      c.g += (p.g - c.g) * k;
+      c.b += (p.b - c.b) * k;
+    };
+    // (Fewer lumps across than down makes the shapes lie flat, like dunes.)
+    print(pale, step(noise(u, v, 3, 7, 6) * 0.65 + noise(u, v, 6, 8, 12) * 0.35, 0.56, 0.59));
+    print(brown, step(noise(u, v, 3, 21, 7) * 0.65 + noise(u, v, 7, 22, 14) * 0.35, 0.58, 0.61));
+    const x = u * n, y = v * n;
+    for (const [tone, dx, dy] of [[white, 0.05, 0.06], [black, 0, 0]] as const) {
+      let k = 0;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const cx = Math.floor(x) + i, cy = Math.floor(y) + j, wx = ((cx % n) + n) % n, wy = ((cy % n) + n) % n;
+        if (hash(wx + 40, wy + 11) < 0.55) continue;
+        const px = x - cx - 0.25 - hash(wx, wy + 3) * 0.5 - dx, py = y - cy - 0.25 - hash(wy + 5, wx + 9) * 0.5 - dy, r = 0.1 + hash(wx + 2, wy) * 0.09, a = Math.atan2(py, px);
+        k = Math.max(k, 1 - step(Math.hypot(px * 0.8, py * 1.25), r * (0.85 + 0.15 * Math.sin(a * 3 + wx)), r + 0.02));
+      }
+      print(tone, k * 0.88);
+    }
+    const shade = 0.88 + cloud(u, v, 4, 3) * 0.2 + weave * 0.03;
+    s.h = weave * 0.12 + cloud(u, v, 4, 5) * 4;
+    s.r = c.r * shade;
+    s.g = c.g * shade;
+    s.b = c.b * shade;
+    s.rough = 0.92;
+    s.metal = 0;
+  });
+  return stuff(0.42, t, "#ffffff", { both });
+}

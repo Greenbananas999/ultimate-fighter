@@ -1,0 +1,103 @@
+{
+  "id": "french-foreign-legionnaire",
+  "name": "French Foreign Legionnaire",
+  "era": "North Africa, about 1903",
+  "origin": "France (Foreign Legion)",
+  "continent": "europe",
+  "year": 1903,
+  "blurb": "A hard-marching soldier of no country in a white kepi, with a needle bayonet longer than his forearm.",
+  "stats": {
+    "strength": 74,
+    "speed": 64,
+    "endurance": 92,
+    "training": 78,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Lebel rifle",
+      "range": "long",
+      "damage": 90,
+      "accuracy": 66,
+      "speed": 38,
+      "armorPiercing": 94,
+      "notes": "8 mm, eight rounds in a tube under the barrel, pushed in one at a time.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 8,
+        "reload": 11,
+        "reloads": 8,
+        "reach": 450
+      }
+    },
+    {
+      "name": "Lebel bayonet",
+      "range": "mid",
+      "damage": 62,
+      "accuracy": 68,
+      "speed": 64,
+      "armorPiercing": 46,
+      "notes": "A cross-shaped needle fifty-two centimetres long."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 62,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "The hard end of the rifle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "March or die",
+      "effect": "stamina",
+      "value": 8
+    },
+    {
+      "name": "The Legion never surrenders",
+      "effect": "morale",
+      "value": 11
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.1898miniaturas.com/en/?p=3791",
+    "https://www.ospreypublishing.com/ca/french-foreign-legion-18721914-9781849083263/",
+    "https://en.wikipedia.org/wiki/French_Foreign_Legion"
+  ],
+  "addedBy": "claude",
+  "notes": "Stats are guesses set level with the other gun fighters. The Lebel hits as hard as its rivals but takes much longer to fill. He wears the blue-grey greatcoat with its corners buttoned back, white trousers, and a white kepi cover with a neck cloth. Real legionnaires wore a long blue sash; here the coloured sash shows which side he is on instead. The Legion's grenade badge is left off.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#e9e4d6",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "weave": "plain",
+    "people": "northern",
+    "age": 0.35,
+    "build": "average",
+    "cloth": "#46536a",
+    "trim": "#8c2a22",
+    "metal": "#c9a24a",
+    "legCloth": "#ded8c8",
+    "wrapColor": "#1f1a17",
+    "skin": "#cf9a72",
+    "torso": "capote",
+    "legs": "gaiters",
+    "feet": "shoes",
+    "helmet": "whitekepi",
+    "hair": "#3a2718",
+    "hairStyle": "none",
+    "beardStyle": "full",
+    "kit": "cartridgeboxes",
+    "style": "disciplined"
+  }
+}

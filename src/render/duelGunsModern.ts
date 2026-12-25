@@ -1,16 +1,16 @@
 /** Guns with magazines: submachine guns, assault rifles, a semi-automatic carbine, a pump shotgun, the Lee-Enfield and automatic pistols. */
 import * as THREE from "three";
-import { add, beech, blued, box, brass, bright, guard, loft, mouth, parkerized, pistolGrip, plate, polymer, shared, sights, tan, trigger, tube, V, walnut } from "./duelGunParts";
+import { add, beech, blued, box, brass, bright, guard, knifeBayonet, loft, mouth, parkerized, pistolGrip, plate, polymer, shared, sights, tan, trigger, tube, V, walnut } from "./duelGunParts";
 import type { WeaponModel } from "./duelWeapons";
 import * as M from "./human/materials";
 
 const PI = Math.PI;
-const grip = V(0, 0.28, -0.96);
-const redwood = () => shared("redwood", () => M.wood("#7d3f1e"));
+export const grip = V(0, 0.28, -0.96);
+export const redwood = () => shared("redwood", () => M.wood("#7d3f1e"));
 const glass = () => shared("lens", () => M.plain("#30161c", 0.08));
 
 /** A curved magazine: `bend` metres forward at the bottom, hanging `long` below. */
-function curvedMag(mat: THREE.Material, wide: number, deep: number, long: number, bend: number) {
+export function curvedMag(mat: THREE.Material, wide: number, deep: number, long: number, bend: number) {
   const front: [number, number][] = [], back: [number, number][] = [], n = 10;
   for (let i = 0; i <= n; i++) {
     const v = i / n, f = bend * v * v;
@@ -27,8 +27,8 @@ function curvedMag(mat: THREE.Material, wide: number, deep: number, long: number
   return g;
 }
 
-/** The Kalashnikov: wooden furniture for the old one, black plastic for the AK-74M. */
-function kalashnikov(black: boolean): WeaponModel {
+/** The Kalashnikov: wooden furniture for the old one, black plastic for the AK-74M. `blade` = metres of knife bayonet past the muzzle. */
+export function kalashnikov(black: boolean, blade = 0): WeaponModel {
   const g = new THREE.Group(), z = -0.082, muzzle = black ? 0.63 : 0.575, steel = blued(), wood = black ? polymer() : redwood();
   add(g, plate([[0.05, -0.045], [0.096, -0.045], [0.096, 0.235], [0.05, 0.235], [0.045, 0.1], [0.045, 0.0]], 0.031), steel);
   add(g, loft([[-0.046, z - 0.012, 0.012, 0.014], [-0.03, z - 0.016, 0.0165, 0.0155], [0.17, z - 0.016, 0.0165, 0.0155], [0.185, z - 0.013, 0.013, 0.014]]), steel); // dust cover
@@ -58,8 +58,9 @@ function kalashnikov(black: boolean): WeaponModel {
   g.add(bolt);
   add(bolt, new THREE.CapsuleGeometry(0.0046, 0.018, 4, 8).rotateZ(PI / 2), bright(), -0.026, 0.13, z - 0.006);
   add(bolt, box(0.004, 0.07, 0.012), bright(), -0.0155, 0.1, z - 0.004);
+  if (blade) knifeBayonet(g, muzzle, z, muzzle + blade, polymer());
   mouth(g, muzzle, z, 0.005);
-  return { object: g, edge: [muzzle - 0.1, muzzle], offhand: 0.32, handle: grip, gun: { muzzle: V(0, muzzle, z), lock: V(-0.02, 0.13, z - 0.01), butt: V(0, -0.3, -0.03), load: "mag", pan: false, smoke: 0, bolt, mag, feed: V(0, 0.15, 0.06), fore: -0.066, sight: 0.05 } };
+  return { object: g, edge: blade ? [muzzle + 0.03, muzzle + blade] : [muzzle - 0.1, muzzle], offhand: 0.32, handle: grip, gun: { muzzle: V(0, muzzle, z), lock: V(-0.02, 0.13, z - 0.01), butt: V(0, -0.3, -0.03), load: "mag", pan: false, smoke: 0, bolt, mag, feed: V(0, 0.15, 0.06), fore: -0.066, sight: 0.05 } };
 }
 
 /** A short-barrelled M4 with a red-dot sight and a rail round the barrel. */
@@ -94,7 +95,7 @@ function shortM4(): WeaponModel {
 }
 
 /** A round drum magazine lying across under the gun, seen as a disc from the front. */
-function drum(r: number, deep: number, mat: THREE.Material) {
+export function drum(r: number, deep: number, mat: THREE.Material) {
   const g = new THREE.Group();
   add(g, new THREE.CylinderGeometry(r, r, deep, 40), mat);
   for (const s of [-1, 1]) {
@@ -295,11 +296,11 @@ function autoPistol(kind: keyof typeof PISTOLS): WeaponModel {
 
 /** Every gun in this file, by name. Null = not one of these. */
 export function modernGun(n: string): WeaponModel | null {
-  if (/pistol/.test(n) && !/flintlock|steel|wheel/.test(n)) return autoPistol(/silenc|suppress|high standard/.test(n) ? "standard" : /1911|\.45|colt/.test(n) ? "colt" : /browning|hi-power|tokarev|luger|makarov/.test(n) ? "browning" : /sig|p226|beretta/.test(n) ? "sig" : "plastic");
+  if (/pistol/.test(n) && !/flintlock|steel|wheel/.test(n)) return autoPistol(/silenc|suppress|high standard/.test(n) ? "standard" : /1911|\.45|colt/.test(n) ? "colt" : /browning|hi-power|tokarev|luger|makarov|tariq/.test(n) ? "browning" : /sig|p226|beretta/.test(n) ? "sig" : "plastic");
   if (/thompson|tommy/.test(n)) return thompson();
   if (/ppsh|submachine|\bsmg\b/.test(n)) return ppsh();
   if (/\bak\b|ak-?\d|kalash|\bakm\b/.test(n)) return kalashnikov(/74|10\d|12/.test(n));
-  if (/mk ?18|\bm4|\bm16|\bar-?15|\bhk ?416/.test(n)) return shortM4();
+  if (/mk ?18|\bm4|\bhk ?416/.test(n)) return shortM4();
   if (/\bsks\b|simonov/.test(n)) return simonov();
   if (/shotgun|trench gun/.test(n)) return pumpGun(/trench|1897/.test(n));
   if (/lee-enfield/.test(n)) return leeEnfield(/no\.? ?4/.test(n));
