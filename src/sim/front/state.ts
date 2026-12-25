@@ -18,6 +18,8 @@ export interface Unit {
   order: FrontOrder | null; leg: number;
   /** The cell it wants to be in, or -1 = not worked out yet. */
   goal: number;
+  /** A stretch of the front it was sent to watch, before its general's order. -1 = none. */
+  post: number;
   /** The next cell on its way, hours already spent getting there and hours it takes. */
   next: number; gone: number; needs: number;
   spentUntil: number; brokenUntil: number; waited: number; cut: boolean; quietAt: number;
@@ -45,7 +47,7 @@ export function muster(w: World): State {
     const nerve = u.nerve ?? d.nerve;
     units.push({
       i: units.length, side: side as Side, id: unitId(d.id, u.name), division: d.id, short: d.short, name: u.name, kind: u.kind, men: u.men, men0: u.men, tanks: u.tanks, tanks0: u.tanks, worth: u.worth, shop: 0,
-      quality: u.quality ?? d.quality, nerve, nerve0: nerve, tired: 10, supply: 1, dug: u.arrives ? 0 : 0.5, hex: findSpot(w, u.at), status: u.arrives ? "coming" : "ready", arrives: u.arrives ?? 0, order: null, leg: 0, goal: -1, next: -1, gone: 0, needs: 0,
+      quality: u.quality ?? d.quality, nerve, nerve0: nerve, tired: 10, supply: 1, dug: u.arrives ? 0 : 0.5, hex: findSpot(w, u.at), status: u.arrives ? "coming" : "ready", arrives: u.arrives ?? 0, order: null, leg: 0, goal: -1, post: -1, next: -1, gone: 0, needs: 0,
       spentUntil: 0, brokenUntil: 0, waited: 0, cut: false, quietAt: 0, fights: u.fights ?? s.fights[u.kind]!,
     });
   })));

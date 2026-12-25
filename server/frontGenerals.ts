@@ -24,6 +24,7 @@ How it works:
 - "surround": get round "at" and cut it off rather than storm it. "hold": defend "at" and the ground around it, or a line from "at" to "to". Add "stand": true to hold to the last man; use it sparingly. "delay": give ground slowly towards "at". "withdraw": break contact and march to "at". "reserve": wait near "at" and hit back at an enemy who comes too close.
 - "at", "to" and "then" must be ids from the list of places. Nothing else works.
 - Several units attacking one place from different sides count for much more. Concentrate. Armour is strong in open country and weak in woods and towns. Exhausted, unsupplied or shaky units fail; rest them with "hold" or "reserve" out of the line. A unit cut off from the supply points runs dry in two or three days, so guard your roads and cut the enemy's.
+- Your army keeps one unbroken front by itself: units nearby are sent to empty stretches, attackers don't run far ahead of their neighbours, and troops left sticking out fall back level. So attack with divisions side by side, give the flanks of a breakthrough someone to hold them, and keep reserves to plug holes.
 - "why" is shown to the player on the map: under 25 words, the real reason.
 Keep the JSON valid, with no comments.`;
 

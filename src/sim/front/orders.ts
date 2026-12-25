@@ -73,8 +73,8 @@ export function modeOf(w: World, s: State, u: Unit): Mode {
   return u.kind === "armor" ? "tracks" : "wheels";
 }
 
-/** Quickest way to a cell, as this unit would judge it: round strongpoints rather than through them, and not nose to tail with friends. Returns the next step, or -1. */
-export function nextStep(w: World, s: State, p: Picture, u: Unit, goal: number, shy: boolean): number {
+/** Quickest way to a cell, as this unit would judge it: round strongpoints rather than through them, and not nose to tail with friends. `may` can rule out some of the cells beside it. Returns the next step, or -1. */
+export function nextStep(w: World, s: State, p: Picture, u: Unit, goal: number, shy: boolean, may?: (h: number) => boolean): number {
   if (goal === u.hex || goal < 0) return -1;
   const mode = modeOf(w, s, u), cost = new Float64Array(w.n).fill(Infinity), from = new Int16Array(w.n).fill(-1), heap: [number, number][] = [[0, u.hex]], foe = u.side ? 0 : 1, mine = Math.max(0.3, weight(w, u, u.hex)) * 2;
   cost[u.hex] = 0;
@@ -84,7 +84,7 @@ export function nextStep(w: World, s: State, p: Picture, u: Unit, goal: number, 
     if (c > cost[h]) continue;
     for (let d = 0; d < 6; d++) {
       const o = w.near[h * 6 + d];
-      if (o < 0 || (w.sea[o] && mode !== "air")) continue;
+      if (o < 0 || (w.sea[o] && mode !== "air") || (may && h === u.hex && !may(o))) continue;
       let t = hours(w, h, d, mode);
       const there = p.at.get(o);
       if (there) {
