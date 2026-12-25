@@ -12,10 +12,11 @@ import type { Warrior } from "../data/schemas";
 import { TICK_SECONDS } from "../sim/balance";
 import type { DuelResult } from "../sim/duel";
 import { weaponKind, type Look, type WeaponKind } from "./duelLook";
-import { attackFor, isStopped, type AttackClip, type Reaction } from "./duelPose";
+import { attackFor, FALL, isStopped, type AttackClip, type Reaction } from "./duelPose";
 import { CoverStage } from "./coverStage";
 import type { Place } from "./arena/places";
 import { Gunplay } from "./duelGunplay";
+import { STEP_DT, Steps, weighty, type Track } from "./duelSteps";
 import { hash, Tempo } from "./duelTempo";
 import { buildWeapon } from "./duelWeapons";
 
@@ -113,6 +114,11 @@ const BULLET_SPEED = 260;
 /** Seconds either side of anything happening that are never hurried over. */
 const WAIT_MARGIN = 1.1;
 
+/** The sim moves men along at a steady pace and stops them dead. Their paths are eased over this long either side (fight seconds). */
+const EASE = 0.3;
+/** How long after the end of the fight they may still move about (seconds). */
+const AFTER = 6;
+
 const smoothstep = (a: number, b: number, v: number) => {
   const u = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return u * u * (3 - 2 * u);
@@ -141,6 +147,8 @@ export class Choreo {
   private stage: CoverStage | null = null;
   /** The blows that set their own striking distance, widest first. */
   private spaced: Beat[] = [];
+  /** Their paths and every step they take, once the distances of the blows are settled. */
+  private walk: { tracks: [Track, Track]; steps: [Steps, Steps] } | null = null;
 
   constructor(private fight: DuelResult, private warriors: [Warrior, Warrior], looks: [Look, Look], place: Place["id"]) {
     this.room = ELBOW_ROOM + (looks[0].shield !== "none" && looks[1].shield !== "none" ? SHIELD_ROOM : 0);
@@ -267,6 +275,17 @@ export class Choreo {
     const k = Math.floor(f), k2 = Math.min(fr.length - 1, k + 1), u = f - k;
     return [fr[k].pos[0] + (fr[k2].pos[0] - fr[k].pos[0]) * u, fr[k].pos[1] + (fr[k2].pos[1] - fr[k].pos[1]) * u];
   }
+  /** The same with the starts and stops softened. */
+  private easedPos(fightTime: number): [number, number] {
+    let a = 0, b = 0, all = 0;
+    for (let k = -3; k <= 3; k++) {
+      const p = this.simPos(fightTime + (k / 4) * EASE), w = 4 - Math.abs(k);
+      a += p[0] * w;
+      b += p[1] * w;
+      all += w;
+    }
+    return [a / all, b / all];
+  }
   /** The same on the ground, [x, z] each. */
   private simSpots(fightTime: number): [[number, number], [number, number]] {
     if (!this.stage) return this.simPos(fightTime).map((x) => [x, 0]) as [[number, number], [number, number]];
@@ -355,13 +374,42 @@ export class Choreo {
 
   /** Call after changing any blow's `spacing`. */
   respace() {
+    this.walk = null;
     this.spaced = this.beats.filter((b) => b.spacing > 0).sort((x, y) => y.spacing - x.spacing);
   }
 
   /** Where each fighter stands and which way he faces at a moment. */
   place(time: number): [Stance, Stance] {
+    const { tracks } = (this.walk ??= this.workOutSteps()), plan = this.plan(time), f = Math.max(0, Math.min(tracks[0].x.length - 1, time / STEP_DT)), k = Math.floor(f), u = f - k;
+    return plan.map((s, i) => {
+      const at = (a: ArrayLike<number>) => a[k] + ((a[k + 1] ?? a[k]) - a[k]) * u;
+      return { ...s, x: at(tracks[i].x), z: at(tracks[i].z), yaw: at(tracks[i].yaw) };
+    }) as [Stance, Stance];
+  }
+  /** The steps a fighter takes (null while the blows are still being rehearsed). */
+  steps(who: 0 | 1): Steps | null {
+    return this.walk?.steps[who] ?? null;
+  }
+  /** Go through the whole plan: give their paths some weight, then find the footsteps that carry them along. */
+  private workOutSteps() {
+    const n = Math.ceil((this.end + AFTER) / STEP_DT) + 1, tracks = [0, 1].map(() => ({ x: new Float64Array(n), z: new Float64Array(n), yaw: new Float64Array(n) }));
+    for (let k = 0; k < n; k++) this.plan(k * STEP_DT).forEach((s, i) => {
+      const t = tracks[i], was = k ? t.yaw[k - 1] : s.yaw;
+      t.x[k] = s.x;
+      t.z[k] = s.z;
+      t.yaw[k] = was + Math.atan2(Math.sin(s.yaw - was), Math.cos(s.yaw - was));
+    });
+    const pins = this.spaced.map((b) => b.impact), ease = (t: Track) => ({ x: weighty(t.x, pins), z: weighty(t.z, pins), yaw: weighty(t.yaw, pins) }), eased: [Track, Track] = [ease(tracks[0]), ease(tracks[1])];
+    // (Cutting a corner must not take anyone through his cover.)
+    if (this.stage) for (const t of eased) for (let k = 0; k < n; k++) ({ x: t.x[k], z: t.z[k] } = this.stage.outside({ x: t.x[k], z: t.z[k] }));
+    const blows = this.beats.filter((b) => !b.ranged).map((b) => b.impact).sort((x, y) => x - y);
+    const steps = eased.map((t, i) => new Steps(t, (time) => this.plan(time)[i], blows, this.loser === i ? this.killTime! + FALL[0] * 0.6 : Infinity)) as [Steps, Steps];
+    return { tracks: eased, steps };
+  }
+  /** The same straight from the plan, before the footwork is worked out (for rehearsing the blows). */
+  plan(time: number): [Stance, Stance] {
     const t = Math.max(0, time);
-    const [a, b] = this.simPos(this.toFight(t));
+    const [a, b] = this.easedPos(this.toFight(t));
     const mid = (a + b) / 2 - this.origin;
     const men = this.stage && ([0, 1] as const).map((i) => this.stage!.at(i, this.toFight(t)));
     const f0 = this.footwork(0, t), f1 = this.footwork(1, t);
@@ -373,7 +421,7 @@ export class Choreo {
     // As a blow comes in, the attacker judges his distance so the point arrives on its target, not short of it or through it.
     // (When two blows land together the closer distance wins: a long weapon can be drawn back, a short one can't be stretched.)
     // (Among cover he may still be running up, so he starts sooner and closes the gap without a lurch.)
-    const lead = men ? 0.75 : 0.35;
+    const lead = men ? 0.75 : 0.6;
     for (const beat of this.spaced) {
       if (t < beat.impact - lead || t > beat.impact + 0.6) continue;
       const judged = smoothstep(beat.impact - lead, beat.impact - 0.03, t) * (1 - smoothstep(beat.impact + 0.12, beat.impact + 0.6, t));

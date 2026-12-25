@@ -74,7 +74,7 @@ export class Contacts {
       const foe = beat.actor === 0 ? 1 : 0;
       const attacker = this.fighters[beat.actor], defender = this.fighters[foe];
       for (let pass = 0; pass < 3; pass++) {
-        const stances = this.choreo.place(beat.impact);
+        const stances = this.choreo.plan(beat.impact);
         this.fighters.forEach((f, i) => {
           f.reset();
           f.update(beat.impact, 0, stances[i], 1, 1, -1);
