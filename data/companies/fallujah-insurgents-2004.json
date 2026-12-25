@@ -1,0 +1,94 @@
+{
+  "id": "fallujah-insurgents-2004",
+  "name": "Fallujah Insurgents",
+  "nation": "Iraqi insurgents",
+  "branch": "Insurgents",
+  "war": "Iraq War",
+  "era": "Fallujah, November 2004",
+  "grounds": ["town"],
+  "blurb": "Small cells of eight in fortified houses, with rifles, RPGs and knocked-through walls. No plan above the street, but many are ready to die in it.",
+  "captain": {
+    "name": "Abu Samir",
+    "leadership": 62,
+    "tactics": 64,
+    "character": "A former army sergeant. Lets patrols walk deep into a street, then opens fire from three houses at once and slips away through the walls.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "Let them come inside.",
+      "Fire, then through the wall.",
+      "Save the RPG for the tank's back.",
+      "Third house, upstairs window.",
+      "Block the stairs with sandbags.",
+      "They won't leave their wounded.",
+      "Move the mortar after five.",
+      "The street belongs to us at night."
+    ]
+  },
+  "stats": { "training": 34, "nerve": 76, "fieldcraft": 58 },
+  "guns": {
+    "ak": { "name": "AK-47 rifle", "kind": "rifle", "range": 300, "perMinute": 11, "burst": 2, "accuracy": 34, "pinning": 28, "ammo": 210 },
+    "rpk": { "name": "RPK machine gun", "kind": "auto", "range": 600, "perMinute": 11, "burst": 5, "accuracy": 40, "pinning": 58, "ammo": 480 },
+    "pkm": { "name": "PKM machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 47, "pinning": 86, "ammo": 1000 },
+    "svd": { "name": "Dragunov rifle", "kind": "scoped", "range": 700, "perMinute": 5, "burst": 1, "accuracy": 72, "pinning": 42, "ammo": 60 }
+  },
+  "mortars": {
+    "m60": { "name": "60 mm mortar", "range": 1500, "minRange": 70, "perMinute": 4, "rounds": 20, "blast": 9 }
+  },
+  "rockets": {
+    "rpg7": { "name": "RPG-7", "range": 250, "penetration": 280, "reload": 10, "blast": 4.5 }
+  },
+  "squads": {
+    "cell": [
+      { "role": "Cell leader", "gun": "ak", "team": 1, "leader": true, "grenades": 3 },
+      { "role": "Machine gunner", "gun": "rpk", "team": 0, "grenades": 1 },
+      { "role": "RPG gunner", "gun": "ak", "team": 0, "grenades": 1 },
+      { "role": "Fighter", "gun": "ak", "count": 2, "team": 0 },
+      { "role": "Fighter", "gun": "ak", "count": 3, "team": 1, "grenades": 3 }
+    ],
+    "machine-gun": [
+      { "role": "Gunner", "gun": "pkm", "team": 0, "leader": true },
+      { "role": "Fighter", "gun": "ak", "count": 2, "team": 0 }
+    ],
+    "sniper": [
+      { "role": "Sniper", "gun": "svd", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Lookout", "gun": "ak", "team": 0 }
+    ],
+    "mortar": [
+      { "role": "Mortar man", "gun": "ak", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Helper", "gun": "ak", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "leaders": [
+      { "role": "Commander", "gun": "ak", "team": 1, "leader": true },
+      { "role": "Bodyguard", "gun": "ak", "count": 3, "team": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Cell, Northern Group", "kind": "rifle", "platoon": 1, "squad": "cell", "rockets": { "type": "rpg7", "men": 1, "each": 6 } },
+    { "name": "2nd Cell, Northern Group", "kind": "rifle", "platoon": 1, "squad": "cell", "rockets": { "type": "rpg7", "men": 1, "each": 6 } },
+    { "name": "3rd Cell, Northern Group", "kind": "rifle", "platoon": 1, "squad": "cell", "rockets": { "type": "rpg7", "men": 1, "each": 6 } },
+    { "name": "1st Cell, Market Group", "kind": "rifle", "platoon": 2, "squad": "cell", "rockets": { "type": "rpg7", "men": 1, "each": 6 } },
+    { "name": "2nd Cell, Market Group", "kind": "rifle", "platoon": 2, "squad": "cell", "rockets": { "type": "rpg7", "men": 1, "each": 6 } },
+    { "name": "3rd Cell, Market Group", "kind": "rifle", "platoon": 2, "squad": "cell", "rockets": { "type": "rpg7", "men": 1, "each": 6 } },
+    { "name": "1st Cell, Railway Group", "kind": "rifle", "platoon": 3, "squad": "cell", "rockets": { "type": "rpg7", "men": 1, "each": 6 } },
+    { "name": "2nd Cell, Railway Group", "kind": "rifle", "platoon": 3, "squad": "cell", "rockets": { "type": "rpg7", "men": 1, "each": 6 } },
+    { "name": "3rd Cell, Railway Group", "kind": "rifle", "platoon": 3, "squad": "cell", "rockets": { "type": "rpg7", "men": 1, "each": 6 } },
+    { "name": "PKM Team, Northern Group", "kind": "mg", "platoon": 1, "squad": "machine-gun" },
+    { "name": "PKM Team, Market Group", "kind": "mg", "platoon": 2, "squad": "machine-gun" },
+    { "name": "PKM Team, Railway Group", "kind": "mg", "platoon": 3, "squad": "machine-gun" },
+    { "name": "Commander and Guards", "kind": "hq", "platoon": 0, "squad": "leaders" },
+    { "name": "1st Sniper", "kind": "sniper", "platoon": 0, "squad": "sniper" },
+    { "name": "2nd Sniper", "kind": "sniper", "platoon": 0, "squad": "sniper" },
+    { "name": "1st 60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m60" },
+    { "name": "2nd 60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m60" }
+  ],
+  "noQuarter": true,
+  "look": { "cloth": "#4b4a46", "trousers": "#39414f", "helmet": "#cbbfa8", "gear": "#5a5140", "hat": "scarf", "stock": "#5a3d25" },
+  "confidence": "medium",
+  "sources": [
+    "https://www.mca-marines.org/wp-content/uploads/TDG-Weapons-Guide.pdf",
+    "https://mwi.westpoint.edu/urban-warfare-case-study-7-second-battle-of-fallujah/",
+    "https://www.usmcu.edu/portals/218/fallujah.pdf",
+    "https://www.csmonitor.com/2006/0829/p03s02-usmi.html"
+  ],
+  "notes": "About 3,000 fighters held the city in groups of roughly 4 to 12 with light weapons, RPGs and mortars. They had no companies: this file gathers nine cells and a few teams, 95 men, into a force that can meet a Marine company. Some fought to the death and others fled; few gave up during a fight, so nobody surrenders here. Roadside bombs and booby-trapped houses, a large part of the real danger, are left out. Training is set low because it varied from former soldiers to volunteers with days of practice. Abu Samir is invented."
+}

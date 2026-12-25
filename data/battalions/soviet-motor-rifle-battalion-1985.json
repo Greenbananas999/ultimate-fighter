@@ -1,0 +1,139 @@
+{
+  "id": "soviet-motor-rifle-battalion-1985",
+  "name": "Soviet Motor Rifle Battalion",
+  "nation": "Soviet Union",
+  "branch": "Motor Rifles",
+  "war": "Soviet-Afghan War",
+  "era": "Afghanistan, 1985",
+  "grounds": ["mountains", "desert"],
+  "blurb": "Three companies in BMPs with more grenade launchers and 120 mm mortars, built to push a column through a valley.",
+  "commander": {
+    "name": "Maj. Viktor Danilov",
+    "leadership": 67,
+    "tactics": 69,
+    "character": "Careful with the column. Wants a company on each side of the valley and the guns already laid.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Pickets on both ridges.",
+      "No vehicle stops in the narrows.",
+      "Guns laid on the gorge before we enter.",
+      "Where are the helicopters?",
+      "Third Company, higher.",
+      "They let the first five past.",
+      "Sweep the green zone twice.",
+      "Burned vehicles off the road."
+    ]
+  },
+  "stats": { "training": 60, "nerve": 58, "fieldcraft": 52 },
+  "companies": [
+    {
+      "company": "soviet-motor-rifle-1985",
+      "letter": "1st",
+      "captain": {
+        "name": "Capt. Sergei Malinin",
+        "leadership": 66,
+        "tactics": 67,
+        "character": "On his second tour. Puts men on the heights before a wheel turns on the road, whatever headquarters says.",
+        "signature": "fix-and-flank",
+        "musings": ["Heights first, road second.", "Watch the caves above the bend.", "AGS on the ridge line.", "BMPs, elevate and wait.", "Too quiet in that village.", "No one drinks from the stream.", "They'll shoot the last vehicle too.", "Two months left. Stay careful."]
+      },
+      "without": ["mortar"]
+    },
+    {
+      "company": "soviet-motor-rifle-1985",
+      "letter": "2nd",
+      "captain": {
+        "name": "Capt. Oleg Tarasenko",
+        "leadership": 65,
+        "tactics": 68,
+        "character": "Good in the hills.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["mortar"]
+    },
+    {
+      "company": "soviet-motor-rifle-1985",
+      "letter": "3rd",
+      "captain": {
+        "name": "Senior Lt. Dmitri Orlov",
+        "leadership": 63,
+        "tactics": 64,
+        "character": "New, eager to learn.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["mortar"]
+    }
+  ],
+  "guns": {
+    "ak74": { "name": "AK-74 rifle", "kind": "rifle", "range": 400, "perMinute": 11, "burst": 2, "accuracy": 46, "pinning": 27, "ammo": 450 },
+    "svd": { "name": "SVD Dragunov rifle", "kind": "scoped", "range": 800, "perMinute": 5, "burst": 1, "accuracy": 80, "pinning": 44, "ammo": 90 },
+    "pm": { "name": "Makarov pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 }
+  },
+  "mortars": {
+    "m120": { "name": "120 mm mortar", "range": 5700, "minRange": 300, "perMinute": 3, "rounds": 40, "smoke": 6, "blast": 19 }
+  },
+  "launchers": {
+    "ags17": { "name": "AGS-17 grenade launcher", "range": 1000, "perMinute": 9, "rounds": 87, "blast": 5 }
+  },
+  "squads": {
+    "mortar-120": [
+      { "role": "Mortar leader", "gun": "ak74", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "ak74", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "ak74", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "grenade-launcher": [
+      { "role": "Launcher leader", "gun": "ak74", "team": 0, "leader": true },
+      { "role": "AGS-17 gunner", "gun": "pm", "team": 0, "launcher": "ags17" },
+      { "role": "Ammunition bearer", "gun": "ak74", "team": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "ak74", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "ak74", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "ak74", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "ak74", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "ak74", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "ak74", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "ak74", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "ak74", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "ak74", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "ak74", "count": 5, "team": 1 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "svd", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "ak74", "team": 0, "grenades": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st 120 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-120", "weapon": "m120" },
+    { "name": "2nd 120 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-120", "weapon": "m120" },
+    { "name": "3rd 120 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-120", "weapon": "m120" },
+    { "name": "4th 120 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-120", "weapon": "m120" },
+    { "name": "1st Battalion AGS-17 Team", "kind": "mg", "platoon": 0, "squad": "grenade-launcher" },
+    { "name": "2nd Battalion AGS-17 Team", "kind": "mg", "platoon": 0, "squad": "grenade-launcher" },
+    { "name": "3rd Battalion AGS-17 Team", "kind": "mg", "platoon": 0, "squad": "grenade-launcher" },
+    { "name": "4th Battalion AGS-17 Team", "kind": "mg", "platoon": 0, "squad": "grenade-launcher" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Sapper Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "2nd Sapper Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "1st Recon Squad", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Recon Squad", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "snipers" }
+  ],
+  "artillery": { "name": "122 mm howitzers", "guns": 12, "salvos": 12, "delay": 100, "every": 14, "blast": 23 },
+  "paperStrength": 500,
+  "confidence": "medium",
+  "sources": [
+    "https://safar-publishing.com/post/soviet-infantry-section-battle-order",
+    "https://en.wikipedia.org/wiki/Motor_Rifle_Troops_(Soviet_Union)",
+    "https://en.wikipedia.org/wiki/BMP-2",
+    "http://www.oocities.org/Pentagon/6453/afghan5.html"
+  ],
+  "notes": "Three companies with a battalion's mortar battery and grenade launcher platoon; sappers are attached. Paper strength is approximate and units in Afghanistan were usually well below it. Officers are invented."
+}

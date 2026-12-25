@@ -229,6 +229,7 @@ function steady(f: Battle, s: Squad) {
 
 /** Men who are pinned with the enemy on top of them and no odds left give up. */
 function handsUp(f: Battle) {
+  if (f.companies.some((c) => c.noQuarter)) return;
   for (const s of f.squads) {
     if (!s.ok.length || s.hull || s.aboard || s.state === "out" || s.pin < 0.45) continue;
     const close = f.squads.reduce((n, e) => (e.side === s.side || !inFight(e) || !within(e, s, FIRE.SURRENDER_RANGE + e.spread + LAG) ? n : n + e.ok.filter((m) => m.pin < 0.6 && within(m, s, FIRE.SURRENDER_RANGE)).length), 0);
@@ -273,7 +274,7 @@ function hear(f: Battle, shot: Shot) {
 
 /** What a captain or colonel does when nobody else is planning for him. */
 export const standardPlan = (c: Company, side: Side, holder: Holder, field: FireField): FirePlan => inLocalWords(c.parts ? battalionPlan(c, side, stanceOf(side, holder), field) : builtInFirePlan(c, side, stanceOf(side, holder), field), field);
-const inLocalWords = (p: FirePlan, f: FireField): FirePlan => ({ name: localWords(p.name, f), idea: localWords(p.idea, f), orders: p.orders.map((o) => ({ ...o, why: o.why && localWords(o.why, f) })) });
+const inLocalWords = (p: FirePlan, f: FireField): FirePlan => ({ name: localWords(p.name, f), idea: localWords(p.idea, f), orders: p.orders.map((o) => ({ ...o, why: o.why && localWords(o.why, f), steps: o.steps.map((t) => (t.note ? { ...t, note: localWords(t.note, f) } : t)) })) });
 
 // ── Many fights at once, for the odds ───────────────────────────────────
 export interface FireOdds { runs: number; wins: [number, number]; draws: number; minutes: number; lost: [number, number]; killed: [number, number] }

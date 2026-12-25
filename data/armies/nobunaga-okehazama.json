@@ -1,0 +1,96 @@
+{
+  "id": "nobunaga-okehazama",
+  "name": "Nobunaga's Raiders at Okehazama",
+  "general": "oda-nobunaga",
+  "campaign": "Okehazama, 1560",
+  "signature": "sledgehammer",
+  "era": "AD 1560 (Battle of Okehazama, Sengoku Japan)",
+  "continent": "asia",
+  "year": 1560,
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Nobunaga and His Riders",
+      "count": 200,
+      "attack": 76,
+      "defense": 62,
+      "charge": 78,
+      "speed": 72,
+      "morale": 96,
+      "ranged": null,
+      "formation": { "turning": 80, "flexibility": 74, "cohesion": 82 },
+      "combat": { "stamina": 70, "aggression": 88, "relief": 55, "grit": 82, "basis": "unit", "record": "Nobunaga rode out of his castle at dawn with a handful of men and let the rest catch up." }
+    },
+    {
+      "type": "infantry",
+      "name": "Oda Household Samurai",
+      "count": 700,
+      "attack": 77,
+      "defense": 66,
+      "charge": 68,
+      "speed": 50,
+      "morale": 95,
+      "ranged": null,
+      "formation": { "turning": 62, "flexibility": 54, "cohesion": 80 },
+      "combat": { "stamina": 76, "aggression": 94, "relief": 48, "grit": 90, "basis": "unit", "record": "Broke into the enemy's camp after a thunderstorm. Mori Shinsuke and Hattori Koheita killed the enemy general between them." }
+    },
+    {
+      "type": "spear",
+      "name": "Oda Spearmen (Right)",
+      "count": 600,
+      "attack": 69,
+      "defense": 74,
+      "charge": 56,
+      "speed": 47,
+      "morale": 89,
+      "ranged": null,
+      "formation": { "turning": 50, "flexibility": 40, "cohesion": 74 },
+      "combat": { "stamina": 68, "aggression": 86, "relief": 45, "grit": 82, "basis": "unit", "record": "Came out of the rain and went straight for the enemy's headquarters." }
+    },
+    {
+      "type": "spear",
+      "name": "Oda Spearmen (Left)",
+      "count": 600,
+      "attack": 69,
+      "defense": 74,
+      "charge": 56,
+      "speed": 47,
+      "morale": 89,
+      "ranged": null,
+      "formation": { "turning": 50, "flexibility": 40, "cohesion": 74 },
+      "combat": { "stamina": 68, "aggression": 86, "relief": 45, "grit": 82, "basis": "unit", "record": "Came out of the rain and went straight for the enemy's headquarters." }
+    },
+    {
+      "type": "archer",
+      "name": "Oda Archers",
+      "count": 300,
+      "attack": 32,
+      "defense": 32,
+      "charge": 10,
+      "speed": 49,
+      "morale": 80,
+      "ranged": { "range": 155, "damage": 40, "ammo": 22 },
+      "formation": { "turning": 68, "flexibility": 60, "cohesion": 66 },
+      "combat": { "stamina": 62, "aggression": 26, "relief": 45, "grit": 56, "basis": "type", "record": "Bows still filled the gaps while the matchlocks were loading." }
+    },
+    {
+      "type": "skirmisher",
+      "name": "Early Matchlocks",
+      "count": 100,
+      "attack": 38,
+      "defense": 34,
+      "charge": 14,
+      "speed": 50,
+      "morale": 78,
+      "ranged": { "range": 120, "damage": 64, "ammo": 30, "weapon": "musket" },
+      "drill": 64,
+      "formation": { "turning": 70, "flexibility": 62, "cohesion": 70 },
+      "combat": { "stamina": 62, "aggression": 26, "relief": 58, "grit": 64, "basis": "type", "record": "Guns had been in Japan for less than twenty years, and there were not many of them yet." }
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_Okehazama"
+  ],
+  "notes": "Nobunaga could raise only 2,000 to 3,000 men against about 25,000; this is 2,500. The page doesn't say what kinds of troops they were, so the mix is a guess, and so are the matchlocks. They won by surprise, which an ordinary battle here doesn't give them, so expect them to lose to most armies. The 0 to 100 scores are judgement."
+}

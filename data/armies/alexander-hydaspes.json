@@ -1,0 +1,121 @@
+{
+  "id": "alexander-hydaspes",
+  "name": "Alexander's Hydaspes Crossing Force",
+  "general": "alexander-the-great",
+  "campaign": "India, 326 BC",
+  "era": "326 BC (Battle of the Hydaspes, India)",
+  "continent": "europe",
+  "year": -326,
+  "regiments": [
+    {
+      "type": "cavalry",
+      "name": "Alexander's Companions",
+      "count": 2000,
+      "attack": 82,
+      "defense": 65,
+      "charge": 95,
+      "speed": 80,
+      "morale": 94,
+      "ranged": null,
+      "formation": { "turning": 85, "flexibility": 80, "cohesion": 90 },
+      "combat": { "stamina": 75, "aggression": 90, "relief": 60, "grit": 88, "basis": "unit", "record": "Charged the Indian horse on the river side with Alexander in front." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Coenus's Squadrons",
+      "count": 1000,
+      "attack": 82,
+      "defense": 65,
+      "charge": 95,
+      "speed": 80,
+      "morale": 92,
+      "ranged": null,
+      "formation": { "turning": 85, "flexibility": 80, "cohesion": 90 },
+      "combat": { "stamina": 75, "aggression": 90, "relief": 60, "grit": 88, "basis": "unit", "record": "Rode right round the enemy and hit the Indian cavalry from behind." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Dahae Horse Archers",
+      "count": 1000,
+      "attack": 62,
+      "defense": 50,
+      "charge": 65,
+      "speed": 90,
+      "morale": 76,
+      "ranged": { "range": 150, "damage": 40, "ammo": 30 },
+      "formation": { "turning": 97, "flexibility": 95, "cohesion": 85 },
+      "combat": { "stamina": 92, "aggression": 42, "relief": 88, "grit": 68, "basis": "unit", "record": "Steppe riders who opened the battle by shooting up the enemy's left." }
+    },
+    {
+      "type": "cavalry",
+      "name": "Bactrian and Sogdian Horse",
+      "count": 1000,
+      "attack": 68,
+      "defense": 56,
+      "charge": 75,
+      "speed": 76,
+      "morale": 74,
+      "ranged": { "range": 30, "damage": 25, "ammo": 6 },
+      "formation": { "turning": 78, "flexibility": 72, "cohesion": 64 },
+      "combat": { "stamina": 64, "aggression": 72, "relief": 45, "grit": 56, "basis": "army", "record": "Alexander's old enemies, now riding for him." }
+    },
+    {
+      "type": "infantry",
+      "name": "Hypaspists",
+      "count": 2500,
+      "attack": 75,
+      "defense": 75,
+      "charge": 45,
+      "speed": 50,
+      "morale": 93,
+      "ranged": null,
+      "formation": { "turning": 70, "flexibility": 55, "cohesion": 88 },
+      "combat": { "stamina": 92, "aggression": 70, "relief": 60, "grit": 90, "basis": "army", "record": "By now they had fought from Greece to the Punjab, and went at the elephants with axes and curved swords." }
+    },
+    {
+      "type": "spear",
+      "name": "Phalanx",
+      "count": 2000,
+      "attack": 70,
+      "defense": 88,
+      "charge": 30,
+      "speed": 35,
+      "morale": 88,
+      "ranged": null,
+      "formation": { "turning": 25, "flexibility": 5, "cohesion": 90 },
+      "combat": { "stamina": 82, "aggression": 60, "relief": 15, "grit": 90, "basis": "unit", "record": "Waited until the cavalry had done its work, then locked shields and walked forward into the elephants." }
+    },
+    {
+      "type": "skirmisher",
+      "name": "Agrianians",
+      "count": 700,
+      "attack": 50,
+      "defense": 35,
+      "charge": 30,
+      "speed": 65,
+      "morale": 90,
+      "ranged": { "range": 35, "damage": 40, "ammo": 6 },
+      "formation": { "turning": 80, "flexibility": 75, "cohesion": 50 },
+      "combat": { "stamina": 82, "aggression": 60, "relief": 50, "grit": 74, "basis": "unit", "record": "Javelin men who went for the elephants' eyes and drivers." }
+    },
+    {
+      "type": "archer",
+      "name": "Archers",
+      "count": 800,
+      "attack": 25,
+      "defense": 25,
+      "charge": 5,
+      "speed": 50,
+      "morale": 76,
+      "ranged": { "range": 180, "damage": 40, "ammo": 25 },
+      "formation": { "turning": 70, "flexibility": 60, "cohesion": 60 },
+      "combat": { "stamina": 60, "aggression": 20, "relief": 40, "grit": 45, "basis": "type", "record": "Hired specialist archers." }
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Battle_of_the_Hydaspes",
+    "https://www.livius.org/articles/battle/hydaspes/"
+  ],
+  "notes": "Arrian gives 6,000 foot and 5,000 horse for the part of the army that crossed the river at night with Alexander, though it was probably larger. The total here follows him, and the History Lab's version of the battle uses 17,000. The split between units is a guess. Craterus and the rest of the army, on the other bank, are left out. The 0 to 100 scores are judgement."
+}

@@ -5,7 +5,7 @@ export type P = [number, number];
 export const TRACK = "#2b2a27", STEEL = "#33342f";
 /** Paint: olive drab for the Americans, sand yellow with green for the Germans, and so on. "sand" is the desert colour of modern American vehicles. */
 export const PAINT = { us: { hull: "#59603a", trim: "#474c2e", canvas: "#7b7a55", man: "#6f6a48", helmet: "#4a4f31" }, de: { hull: "#a08d5d", trim: "#6d6a43", canvas: "#8d8a6c", man: "#5e6452", helmet: "#474c43" },
-  su: { hull: "#4d5a39", trim: "#3d472e", canvas: "#6e6b4b", man: "#7a6f4a", helmet: "#454b31" }, jp: { hull: "#7f7647", trim: "#5b5a35", canvas: "#8a825a", man: "#8a7d50", helmet: "#6a6440" },
+  su: { hull: "#5c6a43", trim: "#495436", canvas: "#6e6b4b", man: "#7a6f4a", helmet: "#454b31" }, jp: { hull: "#7f7647", trim: "#5b5a35", canvas: "#8a825a", man: "#8a7d50", helmet: "#6a6440" },
   it: { hull: "#a8956a", trim: "#7b7550", canvas: "#a59a78", man: "#6f7360", helmet: "#5b604c" }, fr: { hull: "#5f6748", trim: "#6e5a3a", canvas: "#8d8661", man: "#6d6547", helmet: "#565a44" }, uk: { hull: "#6d6a4a", trim: "#55523a", canvas: "#8a8463", man: "#7a7452", helmet: "#55553f" }, ru: { hull: "#5a6240", trim: "#464d32", canvas: "#7c7855", man: "#8a7f58", helmet: "#4e5436" }, sand: { hull: "#b8a581", trim: "#a08e6d", canvas: "#a89a78", man: "#a79a78", helmet: "#9c8e6c" } };
 export type Army = keyof typeof PAINT;
 /** The whole vehicle, and the part that turns with the gun (null when it has no turret). Facing +z. */

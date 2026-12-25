@@ -35,7 +35,7 @@ export function assemble(b: Battalion, companies: Company[]): Company {
     for (const [key, men] of Object.entries(c.squads)) out.squads[own(key)] = men.map((m) => ({ ...m, gun: own(m.gun), launcher: m.launcher && own(m.launcher) }));
     for (const u of c.units) if (!part.without.includes(u.kind) && !(u.kind === "carrier" && part.without.includes(c.units.find((o) => o.name === u.carries)!.kind))) units.push({ ...u, carries: u.carries && `${u.carries}, ${part.letter} Company`, name: `${u.name}, ${part.letter} Company`, company: k + 1, squad: own(u.squad), weapon: u.weapon && own(u.weapon), rockets: u.rockets && { ...u.rockets, type: own(u.rockets.type) } });
   });
-  const whole = { id: b.id, name: b.name, nation: b.nation, branch: b.branch, war: b.war, era: b.era, grounds: b.grounds, blurb: b.blurb, captain: b.commander, stats: b.stats, ...out, look: first!.look, protection: first!.protection, trenches: b.trenches, confidence: b.confidence, sources: b.sources, notes: b.notes };
+  const whole = { id: b.id, name: b.name, nation: b.nation, branch: b.branch, war: b.war, era: b.era, grounds: b.grounds, blurb: b.blurb, captain: b.commander, stats: b.stats, ...out, look: first!.look, protection: first!.protection, noQuarter: first!.noQuarter, trenches: b.trenches, confidence: b.confidence, sources: b.sources, notes: b.notes };
   // The same checks as for a company file: every gun, squad and vehicle that is named has to exist.
   const r = CompanySchema.safeParse({ ...whole, units: [...units, ...b.units].map(({ ...u }) => u) });
   if (!r.success) throw new Error(r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));

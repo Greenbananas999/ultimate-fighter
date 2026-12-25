@@ -1,0 +1,168 @@
+{
+  "id": "french-infantry-battalion-1940",
+  "name": "French Infantry Battalion",
+  "nation": "France",
+  "branch": "Infantry",
+  "war": "World War II",
+  "era": "Battle of France, 1940",
+  "grounds": ["farmland", "town"],
+  "blurb": "Three companies on a prepared line, with a dozen Hotchkiss guns' worth of firepower behind them and slow, tough tanks.",
+  "commander": {
+    "name": "Maj. Lucien Moreau",
+    "leadership": 65,
+    "tactics": 64,
+    "character": "Wounded at Verdun in 1916. Believes in fire above all and holds his reserve close.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "Fire kills. We learned that.",
+      "Hold the crossroads.",
+      "Get a runner to the colonel.",
+      "The 25s must cover the road.",
+      "They are trying to go round again.",
+      "Hotchkiss crews, change barrels.",
+      "Counterattack with the tanks, now.",
+      "I will not write that order."
+    ]
+  },
+  "stats": { "training": 55, "nerve": 58, "fieldcraft": 50 },
+  "companies": [
+    {
+      "company": "french-rifle-1940",
+      "letter": "1st",
+      "captain": {
+        "name": "Capt. Henri Delacroix",
+        "leadership": 63,
+        "tactics": 62,
+        "character": "A reservist and schoolteacher. Lays out his fields of fire with care and trusts prepared positions over dashes.",
+        "signature": "ambush-and-counterattack",
+        "musings": ["The machine gun commands the road.", "Hold the village and we hold the line.", "Where is the liaison officer?", "Hotchkiss at the edge of the wood.", "They have radios in every tank.", "No withdrawal without written orders.", "Sedan must not happen twice.", "The artillery will answer. It must."]
+      },
+      "without": ["tank", "mg"]
+    },
+    {
+      "company": "french-rifle-1940",
+      "letter": "2nd",
+      "captain": {
+        "name": "Lt. Etienne Garnier",
+        "leadership": 68,
+        "tactics": 65,
+        "character": "Regular officer, wants to attack.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "mg"]
+    },
+    {
+      "company": "french-rifle-1940",
+      "letter": "3rd",
+      "captain": {
+        "name": "Capt. Paul Lemaire",
+        "leadership": 61,
+        "tactics": 62,
+        "character": "Careful and stubborn.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": ["tank", "mg"]
+    }
+  ],
+  "guns": {
+    "mas": { "name": "MAS-36 or Lebel rifle", "kind": "rifle", "range": 500, "perMinute": 6, "burst": 1, "accuracy": 51, "pinning": 18, "ammo": 90 },
+    "hotchkiss": { "name": "Hotchkiss machine gun", "kind": "mg", "range": 1200, "perMinute": 12, "burst": 7, "accuracy": 55, "pinning": 88, "ammo": 1800 },
+    "ruby": { "name": "Ruby pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 18, "pinning": 6, "ammo": 27 },
+    "tank-mg": { "name": "Reibel tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 }
+  },
+  "mortars": {
+    "brandt": { "name": "81 mm Brandt mortar", "range": 2800, "minRange": 90, "perMinute": 7, "rounds": 60, "blast": 13 }
+  },
+  "vehicles": {
+    "r35": {
+      "name": "Renault R35",
+      "model": "r35",
+      "turret": true,
+      "armour": { "front": 45, "side": 40 },
+      "speed": 3,
+      "breach": 45,
+      "cannon": { "name": "37 mm SA 18 gun", "penetration": 20, "perMinute": 5, "shells": 58, "piercing": 30, "blast": 4.5 }
+    }
+  },
+  "fieldGuns": {
+    "sa34": {
+      "name": "25 mm Hotchkiss gun",
+      "model": "light-at",
+      "cannon": { "name": "25 mm SA 34", "penetration": 45, "perMinute": 12, "shells": 60, "piercing": 60, "blast": 1 }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "mas", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "hotchkiss", "team": 0 },
+      { "role": "Assistant gunner", "gun": "ruby", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "mas", "count": 3, "team": 1 }
+    ],
+    "mortar-81": [
+      { "role": "Mortar leader", "gun": "mas", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "ruby", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "mas", "count": 4, "team": 1, "grenades": 0 }
+    ],
+    "at-gun": [
+      { "role": "Gun leader", "gun": "mas", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "mas", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "mas", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "mas", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "ruby", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "ruby", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "ruby", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "mas", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "mas", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Commander and gunner", "gun": "tank-mg", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Driver", "gun": "ruby", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "mas", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "mas", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "mas", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "mas", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "mas", "count": 5, "team": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "3rd Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "4th Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "5th Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "6th Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "7th Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "8th Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "1st 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "brandt" },
+    { "name": "2nd 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "brandt" },
+    { "name": "1st Renault R35", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "r35" },
+    { "name": "2nd Renault R35", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "r35" },
+    { "name": "3rd Renault R35", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "r35" },
+    { "name": "4th Renault R35", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "r35" },
+    { "name": "5th Renault R35", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "r35" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "Engineer Group", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "1st Scout Group", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Group", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st 25 mm Gun", "kind": "gun", "platoon": 0, "squad": "at-gun", "weapon": "sa34" },
+    { "name": "2nd 25 mm Gun", "kind": "gun", "platoon": 0, "squad": "at-gun", "weapon": "sa34" }
+  ],
+  "artillery": { "name": "75 mm guns", "guns": 12, "salvos": 22, "delay": 110, "every": 8, "blast": 14 },
+  "paperStrength": 780,
+  "confidence": "medium",
+  "sources": [
+    "http://www.miniatures.de/toe-1940-french-infantry.html",
+    "http://www.littlewars.se/french1940/oob_di.html",
+    "http://www.littlewars.se/french1940/oob_rifle_platoon.html",
+    "https://en.wikipedia.org/wiki/Renault_R35"
+  ],
+  "notes": "Three companies and a thinned support company: eight of the sixteen or so machine guns, both 81 mm mortars and two 25 mm anti-tank guns. Paper strength is approximate. Tanks and engineers are lent. Officers are invented."
+}

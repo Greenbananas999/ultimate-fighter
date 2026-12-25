@@ -1,0 +1,146 @@
+{
+  "id": "us-rifle-1951",
+  "name": "US Rifle Company",
+  "nation": "United States",
+  "branch": "Infantry",
+  "war": "Korean War",
+  "era": "Korea, 1951",
+  "grounds": ["hills", "farmland"],
+  "blurb": "Nine-man squads with M1s and a BAR, and a weapons squad in every platoon. Shells and machine guns are what hold the hill when the bugles start.",
+  "captain": {
+    "name": "Capt. Robert Lindqvist",
+    "leadership": 67,
+    "tactics": 68,
+    "character": "Fought in Italy as a sergeant. Wants wire, grenades and ammunition before dark, and never leaves a gap between platoons.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Dig before you eat.",
+      "Tie in with second platoon.",
+      "Extra grenades to every hole.",
+      "They'll come after midnight.",
+      "Listen for the bugles.",
+      "Keep the BARs talking.",
+      "I want shells on that saddle.",
+      "Count your clips."
+    ]
+  },
+  "stats": { "training": 57, "nerve": 63, "fieldcraft": 48 },
+  "guns": {
+    "m1": { "name": "M1 rifle", "kind": "rifle", "range": 457, "perMinute": 8, "burst": 1, "accuracy": 50, "pinning": 20, "ammo": 110 },
+    "bar": { "name": "BAR", "kind": "auto", "range": 500, "perMinute": 9, "burst": 4, "accuracy": 45, "pinning": 60, "ammo": 640 },
+    "m1919": { "name": "M1919A6 machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 48, "pinning": 85, "ammo": 1000 },
+    "carbine": { "name": "M2 carbine", "kind": "carbine", "range": 250, "perMinute": 10, "burst": 2, "accuracy": 36, "pinning": 18, "ammo": 120 },
+    "pistol": { "name": "M1911A1 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 },
+    "tank-mg": { "name": "Tank machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 46, "pinning": 85, "ammo": 3000 }
+  },
+  "mortars": {
+    "m19": { "name": "60 mm M19 mortar", "range": 1800, "minRange": 60, "perMinute": 7, "rounds": 60, "smoke": 6, "blast": 9 }
+  },
+  "rockets": {
+    "b35": { "name": "3.5-inch bazooka", "range": 100, "penetration": 280, "reload": 14, "blast": 4.5 }
+  },
+  "launchers": {
+    "rg": { "name": "Rifle grenade", "range": 150, "perMinute": 2, "rounds": 6, "blast": 6 }
+  },
+  "vehicles": {
+    "e8": {
+      "name": "M4A3E8 Sherman",
+      "model": "sherman",
+      "turret": true,
+      "armour": { "front": 100, "side": 40 },
+      "speed": 6,
+      "breach": 35,
+      "cannon": { "name": "76 mm gun", "penetration": 115, "perMinute": 5, "shells": 45, "piercing": 26, "blast": 10 }
+    }
+  },
+  "fieldGuns": {
+    "m18": {
+      "name": "57 mm M18 recoilless rifle",
+      "model": "recoilless",
+      "cannon": { "name": "57 mm M18", "penetration": 75, "perMinute": 5, "shells": 14, "piercing": 6, "blast": 7 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "m1", "team": 1, "leader": true },
+      { "role": "Assistant squad leader", "gun": "m1", "team": 0 },
+      { "role": "Automatic rifleman", "gun": "bar", "team": 0 },
+      { "role": "Assistant automatic rifleman", "gun": "m1", "team": 0 },
+      { "role": "Rifle grenadier", "gun": "m1", "team": 1, "launcher": "rg" },
+      { "role": "Rifleman", "gun": "m1", "count": 4, "team": 1 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "carbine", "team": 1, "leader": true },
+      { "role": "Platoon sergeant", "gun": "m1", "team": 0 },
+      { "role": "Messenger", "gun": "m1", "count": 2, "team": 1 },
+      { "role": "Medic", "gun": "pistol", "team": 0, "grenades": 0 }
+    ],
+    "machine-gun": [
+      { "role": "Squad leader", "gun": "m1", "team": 0, "leader": true },
+      { "role": "Machine gunner", "gun": "m1919", "team": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "count": 2, "team": 1 },
+      { "role": "Rocket gunner", "gun": "m1", "team": 1 },
+      { "role": "Loader", "gun": "carbine", "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "carbine", "team": 1, "leader": true },
+      { "role": "First sergeant", "gun": "carbine", "team": 0 },
+      { "role": "Artillery observer", "gun": "carbine", "team": 0 },
+      { "role": "Messenger", "gun": "m1", "count": 3, "team": 1 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "m1", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "recoilless": [
+      { "role": "Gun leader", "gun": "m1", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "carbine", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "carbine", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carbine", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "pistol", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "Weapons Squad, 1st Platoon", "kind": "mg", "platoon": 1, "squad": "machine-gun", "rockets": { "type": "b35", "men": 1, "each": 7 } },
+    { "name": "Weapons Squad, 2nd Platoon", "kind": "mg", "platoon": 2, "squad": "machine-gun", "rockets": { "type": "b35", "men": 1, "each": 7 } },
+    { "name": "Weapons Squad, 3rd Platoon", "kind": "mg", "platoon": 3, "squad": "machine-gun", "rockets": { "type": "b35", "men": 1, "each": 7 } },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st 60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m19" },
+    { "name": "2nd 60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m19" },
+    { "name": "3rd 60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m19" },
+    { "name": "1st 57 mm Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "m18" },
+    { "name": "2nd 57 mm Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "m18" },
+    { "name": "3rd 57 mm Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "m18" },
+    { "name": "1st M4A3E8 Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "e8" },
+    { "name": "2nd M4A3E8 Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "e8" }
+  ],
+  "artillery": { "name": "105 mm howitzers", "guns": 6, "salvos": 8, "delay": 90, "every": 13, "blast": 20 },
+  "look": { "cloth": "#6d6a45", "trousers": "#6b6a45", "helmet": "#4a5033", "gear": "#8f8560", "hat": "round" },
+  "confidence": "medium",
+  "sources": [
+    "https://ciehub.info/ref/FM/7-10_1949.pdf",
+    "https://thekwe.org/topics/reports/after_action/commentary_on_infantry_weapons_korea_1950_51.pdf",
+    "https://dokumen.pub/us-soldier-versus-chinese-soldier-korea-1951-53-9781472845320-9781472845337-9781472845306-9781472845313.html"
+  ],
+  "notes": "The 1949 field manual gives three rifle squads and a weapons squad in each platoon, and 60 mm mortars and 57 mm recoilless rifles in the weapons platoon. Nine men to a squad is a commonly given figure. About 200 men on paper; cooks, clerks and drivers are left out. S. L. A. Marshall's 1951 report is the source for just over 100 rounds per M1, two grenades a man, 50 to 75 bombs per mortar and rifle fire mattering only inside 200 yards. Tanks and the six howitzers are lent. Scores, accuracy and pinning are judgement. Captain Lindqvist is invented."
+}

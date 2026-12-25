@@ -192,6 +192,8 @@ export const CompanySchema = z
     trenches: TrenchSchema.optional(),
     /** Body armour and the hospital: share of hits a vest stops, and share of the men hit who die. Left out = no vest, and 1944's odds. */
     protection: z.object({ stops: z.number().min(0).max(0.9), killed: z.number().min(0).max(1) }).optional(),
+    /** In fights with them hardly anyone was taken prisoner, on either side, so nobody puts his hands up. */
+    noQuarter: z.boolean().optional(),
     look: z.object({ cloth: color, trousers: color, helmet: color, gear: color, hat: z.enum(HATS).default("round"), /** Rifle stock. */ stock: color.optional(), /** Body armour worn over the shirt. */ vest: color.optional() }),
     confidence: z.enum(["low", "medium", "high"]),
     sources: z.array(z.string()).min(1, "list at least one source"),

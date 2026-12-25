@@ -1,0 +1,117 @@
+{
+  "id": "viet-cong-1967",
+  "name": "Viet Cong Main Force Company",
+  "nation": "Viet Cong",
+  "branch": "Main Force",
+  "war": "Vietnam War",
+  "era": "South Vietnam, 1967",
+  "grounds": ["jungle", "farmland"],
+  "blurb": "Full-time guerrillas from the South who know every path. Mixed weapons, few men, sappers with explosives, and nobody harder to find.",
+  "captain": {
+    "name": "Sau Hoang",
+    "leadership": 74,
+    "tactics": 73,
+    "character": "A farmer's son who has fought since the French war. Never fights where he is expected and never stays long.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "My uncle's paddies are over there.",
+      "They walk like buffalo.",
+      "Mines on the path, us beside it.",
+      "Ten minutes, then we are gone.",
+      "Save the rockets for the bunkers.",
+      "Nobody fires before me.",
+      "The tunnel is our back door.",
+      "They own the day. We don't need it."
+    ]
+  },
+  "stats": { "training": 52, "nerve": 68, "fieldcraft": 82 },
+  "guns": {
+    "ak": { "name": "AK-47 (Type 56) rifle", "kind": "rifle", "range": 350, "perMinute": 10, "burst": 2, "accuracy": 41, "pinning": 28, "ammo": 150 },
+    "sks": { "name": "SKS rifle", "kind": "rifle", "range": 400, "perMinute": 8, "burst": 1, "accuracy": 45, "pinning": 20, "ammo": 100 },
+    "rpd": { "name": "RPD machine gun", "kind": "auto", "range": 800, "perMinute": 11, "burst": 5, "accuracy": 48, "pinning": 66, "ammo": 450 },
+    "carbine": { "name": "Captured M1 carbine", "kind": "carbine", "range": 250, "perMinute": 8, "burst": 1, "accuracy": 40, "pinning": 14, "ammo": 75 },
+    "pistol": { "name": "K-54 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "sgm": { "name": "SGM machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 52, "pinning": 86, "ammo": 1000 }
+  },
+  "mortars": {
+    "t60": { "name": "60 mm Type 63 mortar", "range": 1500, "minRange": 70, "perMinute": 6, "rounds": 36, "blast": 9 }
+  },
+  "rockets": {
+    "rpg2": { "name": "B-40 rocket", "range": 120, "penetration": 180, "reload": 11, "blast": 4 }
+  },
+  "fieldGuns": {
+    "rr57": {
+      "name": "57 mm recoilless rifle",
+      "model": "recoilless",
+      "cannon": { "name": "57 mm Type 36", "penetration": 75, "perMinute": 4, "shells": 12, "piercing": 8, "blast": 7 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "ak", "team": 1, "leader": true, "grenades": 3 },
+      { "role": "Machine gunner", "gun": "rpd", "team": 0, "grenades": 1 },
+      { "role": "Assistant gunner", "gun": "carbine", "team": 0 },
+      { "role": "Rocket gunner", "gun": "sks", "team": 0, "grenades": 1 },
+      { "role": "Fighter", "gun": "ak", "count": 2, "team": 1, "grenades": 3 },
+      { "role": "Fighter", "gun": "sks", "count": 2, "team": 1, "grenades": 3 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "ak", "team": 1, "leader": true },
+      { "role": "Messenger", "gun": "carbine", "team": 1 }
+    ],
+    "machine-gun": [
+      { "role": "Gun leader", "gun": "ak", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "sgm", "team": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "sks", "count": 2, "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "pistol", "team": 1, "leader": true },
+      { "role": "Political officer", "gun": "pistol", "team": 0 },
+      { "role": "Messenger", "gun": "carbine", "count": 3, "team": 1 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "carbine", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "sks", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "recoilless": [
+      { "role": "Gun leader", "gun": "ak", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "sks", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "sappers": [
+      { "role": "Cell leader", "gun": "ak", "team": 1, "leader": true, "grenades": 5 },
+      { "role": "Sapper", "gun": "ak", "count": 5, "team": 1, "grenades": 5 }
+    ]
+  },
+  "units": [
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "rpg2", "men": 1, "each": 3 } },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "rpg2", "men": 1, "each": 3 } },
+    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "rpg2", "men": 1, "each": 3 } },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "rpg2", "men": 1, "each": 3 } },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "rpg2", "men": 1, "each": 3 } },
+    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "rpg2", "men": 1, "each": 3 } },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "rpg2", "men": 1, "each": 3 } },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "rpg2", "men": 1, "each": 3 } },
+    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "rpg2", "men": 1, "each": 3 } },
+    { "name": "Machine Gun Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "t60" },
+    { "name": "Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "rr57" },
+    { "name": "Sapper Cell", "kind": "engineer", "platoon": 0, "squad": "sappers", "charges": 3 }
+  ],
+  "look": { "cloth": "#2c2d30", "trousers": "#2c2d30", "helmet": "#b59b66", "gear": "#6a5a3d", "hat": "cap" },
+  "confidence": "low",
+  "sources": [
+    "https://www.fireandfury.com/orbats/modvnob_vcmainforce.pdf",
+    "https://en.wikipedia.org/wiki/NLF_and_PAVN_strategy,_organization_and_structure",
+    "https://ia802801.us.archive.org/25/items/VietCongAndNVATunnelsAndFortificationsOfTheVietnamWar/Viet%20Cong%20and%20NVA%20Tunnels%20and%20Fortifications%20of%20the%20Vietnam%20War.pdf",
+    "https://en.wikipedia.org/wiki/RPG-2"
+  ],
+  "notes": "A main force battalion had 400 to 600 men in three infantry companies with a fire support company; the weapons of each company follow the battle-order list used, but it gives no headcounts, so 8-man squads and 103 men in all are a guess. AK-47s were standard by 1967 with SKS rifles and captured American weapons beside them. Booby traps and tunnels are left out, though mines and traps caused a large share of real losses. The leader is invented."
+}
