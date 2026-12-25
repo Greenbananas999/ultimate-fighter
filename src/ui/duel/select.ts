@@ -1,5 +1,6 @@
 import type { Warrior } from "../../data/schemas";
 import { el } from "../dom";
+import { groupedCards, WARRIOR_GROUPINGS } from "../grouping";
 import type { DuelState } from "./state";
 
 /** Pick two fighters from cards. First click = Fighter A, second = Fighter B. */
@@ -45,7 +46,7 @@ export function renderSelect(root: HTMLElement, warriors: Warrior[], state: Duel
     el("header", { class: "title" }, el("h1", {}, "SELECT COMBATANTS"), el("p", {}, "// CLICK TWO WARRIORS. CLICK AGAIN TO REMOVE.")),
     back,
     el("div", { class: "versus slots" }, slotA, el("span", { class: "vs" }, "VS"), slotB),
-    el("div", { class: "pick-grid" }, ...cards.values()),
+    groupedCards("duel", warriors, cards, WARRIOR_GROUPINGS),
     nextBtn,
   );
   refresh();

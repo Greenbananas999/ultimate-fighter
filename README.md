@@ -20,7 +20,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 **Milestone 1 — skeleton + data**
 - Vite + TypeScript app with a lab-style main menu (Duel, Battle and Archive are placeholders for later milestones).
 - zod schemas for warriors and armies (`src/data/schemas.ts`). Every file in `data/` is validated at load time.
-- A broken or invalid data file shows a red "DATA FILE REJECTED" panel listing each problem. The rest of the roster still loads.
+- A broken or invalid data file is left out without a message in the app, and everything else still loads. `npm run validate` (or the browser console) says what is wrong with it.
 - 4 warriors: Spartan Hoplite and Roman Legionary (hand-made), Samurai and Viking Berserker (added with `/add-warrior`).
 - 1 army: Hannibal's Carthaginian Army (added with `/add-army`).
 - `/add-warrior` and `/add-army` slash commands in `.claude/commands/`.
@@ -33,7 +33,8 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 **Milestone 3 — lab UI**
 - Skippable fake boot sequence (once per browser tab).
-- Duel flow: pick fighters from cards → tale of the tape (side-by-side stats, weapons by range, X-factors, confidence and notes) with battle-condition sliders → dramatic running screen with a big counter and a live feed of real run results → verdict screen with win split, kills by weapon, fight-length chart and a play-by-play.
+- Duel flow: pick fighters from cards → tale of the tape (side-by-side stats, weapons by range, X-factors, confidence and notes) with battle-condition sliders → loading screen that counts the simulated fights while the 3D fight loads → the fight in 3D → final stats with win split, kills by weapon, fight-length chart and a play-by-play.
+- The duel and army select screens can group their cards by continent, time period, fighting style, and armor (duels) or army size (battles), all on one page (`src/ui/grouping.ts`). Continent and period come from the optional `continent` and `year` in the data files.
 - Rematch, change conditions or pick a new matchup from the results.
 - Spear fighters now back off to keep their point out front, and closing past a spear is slow, so spears soften opponents before the sword fight.
 
@@ -41,18 +42,18 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Main menu → Battle: pick two armies (Alexander, Caesar, Hannibal), optionally "Run 100 battles" for win odds, then deploy.
 - Regiment-level battle engine (`src/sim/battle.ts`): light troops screen the front, cavalry on the wings waits for the lines to lock and then hits flanks and rears, spears punish cavalry, archers and slingers shoot until approached, legions throw a pilum volley before contact. Morale drops from losses, flank and rear attacks, nearby routs and losing the general; regiments break and run.
 - Three.js battlefield (`src/render/battleScene.ts`): one capsule per 10 men in InstancedMeshes, mounted troops as horse-and-rider capsules, banners (gold for the general), cosmetic hills, arrows in flight, corpses left on the field, routing regiments scatter.
-- HUD: pause/1×/2×/4×/8×, replay, army strength bars, live regiment cards with morale and state, end-of-battle summary.
+- HUD: pause/1×/2×/4×/8×, replay, army strength bars, live regiment cards with morale and state (in a drop-down for each side, closed at first), end-of-battle summary.
 - Headless: `npx tsx scripts/battle.ts <army> <army> [runs] [--log]`.
 
 **Battle visuals pass — realistic first, with a little drama**
 - Soldiers are low-poly men with heads, shields and weapons (swordsmen, spearmen, bowmen, horse and rider) instead of plain capsules, lit by a low warm sun with real shadows, on a meadow ringed by woods under a hazy sky. Shadows switch themselves off on slow computers.
 - Each man chases his own place in the ranks, so formations march, wheel and close up like people rather than sliding blocks. Shaken regiments visibly stand looser before they break.
-- Charges lean in, speed up and kick up dust. On impact the shock ripples back through the ranks and the camera trembles slightly if you are close.
+- Charges lean in, speed up and kick up dust. On impact the shock ripples back through the ranks.
 - Melee has a proper battle line: the two sides press against each other instead of passing through, front ranks strike in their own rhythm, steel glints, the fallen topple over where the fighting is.
 - Routs: men go pale, turn and run their own way, the banner goes down.
 - Archers loose in volleys; arrows arc and stay stuck in the ground.
 - Coloured ground markings under every regiment (front edge glows while fighting, a wedge points at the target while charging) so you can read the battle from far away.
-- Camera: FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
+- Camera: W A S D moves it, Q and E turn it, and it never shakes (WWII firefights too). Moving it turns FOLLOW off. FOLLOW keeps the fighting in view, click a regiment card to follow that regiment, WHOLE FIELD pulls back. HIGHLIGHTS eases into slow motion with a close-up and caption on the big moments (first clash, cavalry charges, the general breaking) at 1× and 2× speed. Space pauses.
 - All of it is replay-only (`src/render/battle*.ts`): the sim and the results are untouched.
 
 **Battles closer to the real thing**
@@ -123,7 +124,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 **Troop movement — real speeds, real drill**
 - At 1× units move at real speeds: foot walks at about 1.2 metres a second, horse trots at about 3.7, and both go 1.8 times faster for the last rush. The two lines take a few minutes to meet, so use 2× or 4× for the approach. Most battles last 15 to 25 minutes, and none longer than 90.
-- Every unit has three formation stats (0 to 100): **turning** (how smartly it wheels as one block), **flexibility** (how well it splits into smaller blocks) and **cohesion** (how well it keeps ranks and recovers from a scramble). They sit in a `formation` block in the army file; leave it out and the unit gets typical values for its type. The army select screen lists them.
+- Every unit has three formation stats (0 to 100): **turning** (how smartly it wheels as one block), **flexibility** (how well it splits into smaller blocks) and **cohesion** (how well it keeps ranks and recovers from a scramble). They sit in a `formation` block in the army file; leave it out and the unit gets typical values for its type. The army select screen lists them in a drop-down under the armies.
 - A regiment turns like a gate, and the man on the outer end never goes faster than marching pace. Flexible units make big turns in pieces: blocks march to the new line one after another. The phalanx can't, so it is slow to turn.
 - Men can face about on the spot, but the unit is disordered for a while, and fights worse. The same goes for a unit caught halfway through changing front.
 - The line stays level on the advance, units go round friends who are standing in the way, and the losing side of a melee gives ground a step or two at a time.
@@ -204,7 +205,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - In 3D: muskets shouldered on the march and levelled to fire, a kneeling front rank, volleys that ripple down the line, drifting smoke, field guns that recoil, hollow squares, and lines that close ranks as men fall.
 
 **Milestone 5 — 3D duel replay**
-- "Watch the fight in 3D" on the verdict screen replays the representative fight from its event log (`src/render/duelScene.ts`).
+- The 3D fight comes straight after the loading screen, and "Watch the fight again" on the final stats replays it. It shows the representative fight from its event log (`src/render/duelScene.ts`).
 - Low-poly fighters (capsule body, sphere head, helmet) carry a shape for their current weapon: spear, sword, axe, bow or shield. They walk in, thrust, swing, bash, shoot arrows or throw javelins, flash red and stagger when hit, sidestep misses, and fall on the killing blow.
 - Health and stamina bars, floating damage numbers (gold for criticals), a live play-by-play, pause/0.5×/1×/2× and replay.
 
@@ -215,7 +216,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Known balance issues are tracked in `BACKLOG.md`.
 
 **Milestone 7 — optional AI extras**
-- **AI commentary**: on the duel verdict screen, "🎙 AI COMMENTARY" writes a play-by-play of the representative fight and a short "why it went this way".
+- **AI commentary**: on the final stats screen, "🎙 AI COMMENTARY" writes a play-by-play of the representative fight and a short "why it went this way".
 - **Scout a warrior**: on the menu, "Add a Warrior" → type a name → the AI searches the web, fills in the stats, checks the file against the same rules as `npm run validate`, and saves `data/warriors/<id>.json`. Always eyeball the numbers after.
 - Both run through a tiny server built into `npm run dev` (`server/`), so they only work there, not in a static build. If no AI is set up, the buttons simply don't show.
 

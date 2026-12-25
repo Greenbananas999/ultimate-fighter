@@ -5,6 +5,8 @@ import type { OddsMessage, OddsRequest } from "../../sim/battleWorker";
 import { FIELD_CHOICES, type FieldChoice } from "../../sim/field";
 import { HOUR_CHOICES, WEATHER_CHOICES, type SkyChoice } from "../../sim/weather";
 import { el } from "../dom";
+import { ARMY_GROUPINGS, groupedCards } from "../grouping";
+import { rollUp } from "../rollUp";
 import { mapCard, mapMaker } from "./maps";
 import { unitTable } from "./units";
 
@@ -61,6 +63,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
   const oddsBtn = el("button", { class: "back" }, "⚄ RUN 100 BATTLES FOR THE ODDS");
   const oddsOut = el("div", { class: "odds" });
   const units = el("div", { class: "unit-tables" });
+  const unitList = rollUp("THE UNITS IN EACH ARMY", "unit-roll", units);
   const cards = new Map<string, HTMLElement>();
 
   const ground = el("div", { class: "ground-pick" }, el("span", { class: "meta" }, "BATTLEFIELD:"));
@@ -109,6 +112,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
     }
     fight.disabled = oddsBtn.disabled = !(pick.a && pick.b);
     oddsOut.replaceChildren();
+    unitList.hidden = !pick.a && !pick.b;
     units.replaceChildren(...[pick.a, pick.b].filter((x) => x !== null).map(unitTable));
   };
   for (const army of armies) {
@@ -154,7 +158,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
     el("header", { class: "title" }, el("h1", {}, "BATTLE"), el("p", {}, "// SELECT TWO ARMIES. CLICK AGAIN TO REMOVE.")),
     back,
     el("div", { class: "versus slots" }, slotA, el("span", { class: "vs" }, "VS"), slotB),
-    el("div", { class: "pick-grid" }, ...cards.values()),
+    groupedCards("battle", armies, cards, ARMY_GROUPINGS),
     ground,
     real,
     mapInfo,
@@ -164,7 +168,7 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
     oddsBtn,
     oddsOut,
     fight,
-    units,
+    unitList,
   );
   refresh();
   showGround();

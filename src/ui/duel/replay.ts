@@ -4,6 +4,10 @@ import { loadArena } from "../../render/arena/load";
 import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
 import { loadHuman } from "../../render/human/data";
 import { el } from "../dom";
+import type { Loading } from "./loading";
+
+/** How long the winner is shown before the final stats come up by themselves, in milliseconds. */
+const WINNER_MS = 5000;
 
 function line(e: DuelEvent, names: [string, string]): string | null {
   const who = names[e.actor], foe = names[e.actor === 0 ? 1 : 0];
@@ -20,8 +24,8 @@ function line(e: DuelEvent, names: [string, string]): string | null {
   }
 }
 
-/** Full-screen 3D replay of one duel. */
-export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b: Warrior, onBack: () => void) {
+/** One duel in full-screen 3D. It is put together behind the loading screen. `onDone` gets the reason if it couldn't be shown. */
+export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b: Warrior, loading: Loading, onDone: (problem?: string) => void) {
   document.body.classList.add("battle-mode");
   const names: [string, string] = [a.name, b.name];
   const stage = el("div", { class: "stage" });
@@ -56,6 +60,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   const restart = el("button", {}, "↺");
   restart.title = "Replay from the start";
   restart.addEventListener("click", () => {
+    clearTimeout(toStats);
     time = -INTRO_SECONDS;
     endBox.hidden = true;
     popups.replaceChildren();
@@ -75,7 +80,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   skipBtn.addEventListener("click", () => {
     time = Math.max(time, -0.3);
   });
-  const back = el("button", {}, "◀ RESULTS");
+  const back = el("button", {}, "FINAL STATS ▶");
   back.addEventListener("click", () => close());
 
   root.replaceChildren(
@@ -86,21 +91,27 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       card,
       el("div", { class: "hud-top" },
         fighterBar(0, a),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `REPLAY · SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back), el("div", { class: "speed" }, directorBtn, slowBtn, skipBtn)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back), el("div", { class: "speed" }, directorBtn, slowBtn, skipBtn)),
         fighterBar(1, b)),
       pbp,
       el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"),
       endBox),
   );
 
-  // The fighters' bodies and clothes take a moment to load and be put together; the fight starts when they are ready.
-  const loading = el("div", { class: "duel-loading" }, "THE FIGHTERS ARE ARMING…");
-  stage.append(loading);
-  let scene: DuelScene | null = null, closed = false;
+  let scene: DuelScene | null = null, closed = false, toStats = 0;
+  /** Say what comes next, and give the browser a moment to draw it. */
+  const step = (share: number, doing: string) => {
+    loading.step(share, doing);
+    return new Promise((done) => setTimeout(done, 50));
+  };
+  loading.onSkip(() => close());
   const start = async () => {
     try {
-      await Promise.all([loadHuman(), loadArena(fight.seed)]);
-      await new Promise((done) => setTimeout(done, 50)); // let the message appear first
+      await step(0.25, "CALLING THE FIGHTERS");
+      await loadHuman();
+      await step(0.5, "FINDING THE GROUND");
+      await loadArena(fight.seed);
+      await step(0.7, "PUTTING ON THE ARMOR");
       if (closed) return;
       const ready = new DuelScene(stage, fight, a, b);
       scene = ready;
@@ -111,12 +122,15 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
         popups.append(n);
         setTimeout(() => n.remove(), 1200);
       };
-      loading.remove();
+      await step(0.9, "TAKING THEIR PLACES");
+      if (closed) return;
+      ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain
+      loading.close();
       last = performance.now();
       frameId = requestAnimationFrame((now) => frame(now, ready));
     } catch (e) {
       console.error(e);
-      loading.textContent = `The 3D replay could not be shown: ${e instanceof Error ? e.message : String(e)} The result of the fight is not affected. Press RESULTS to go back.`;
+      if (!closed) close(`The 3D fight could not be shown: ${e instanceof Error ? e.message : String(e)} The stats are not affected.`);
     }
   };
   let resumeSpeed = 1;
@@ -167,9 +181,10 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
         el("h2", {}, "FIGHT OVER"),
         el("div", { class: "banner", style: w === null ? "" : `color:${FIGHTER_COLORS[w]}` }, w === null ? "DRAW" : `${names[w].toUpperCase()} WINS`),
         el("p", {}, w === null ? "Time ran out with both still standing." : `Killing blow: ${fight.killWeapon} after ${fight.duration.toFixed(1)} s`),
-        el("div", { class: "actions" }, btnEl("↺ WATCH AGAIN", () => restart.click()), btnEl("◀ BACK TO RESULTS", () => close())),
+        el("div", { class: "actions" }, btnEl("FINAL STATS ▶", () => close()), btnEl("↺ WATCH AGAIN", () => restart.click())),
       );
       endBox.hidden = false;
+      toStats = window.setTimeout(close, WINNER_MS);
     }
     frameId = requestAnimationFrame((next) => frame(next, scene));
   };
@@ -180,12 +195,15 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
     x.addEventListener("click", fn);
     return x;
   }
-  function close() {
+  function close(problem?: string) {
+    if (closed) return;
     closed = true;
+    clearTimeout(toStats);
+    loading.close();
     cancelAnimationFrame(frameId);
     window.removeEventListener("keydown", onKey);
     scene?.dispose();
     document.body.classList.remove("battle-mode");
-    onBack();
+    onDone(problem);
   }
 }
