@@ -1,0 +1,171 @@
+{
+  "id": "japanese-infantry-battalion-1944",
+  "name": "Japanese Infantry Battalion",
+  "nation": "Japan",
+  "branch": "Infantry",
+  "war": "World War II",
+  "era": "The Pacific, 1944",
+  "grounds": ["jungle", "hills"],
+  "blurb": "Three strong companies, heavy machine guns and two small howitzers the crews can carry. Holds to the last man.",
+  "commander": {
+    "name": "Maj. Shigeru Okabe",
+    "leadership": 74,
+    "tactics": 71,
+    "character": "Studied the ground for months. Trades space for enemy lives and strikes back at night or in rain.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "The hill behind is the real line.",
+      "Move the battalion guns after three shots.",
+      "Their artillery is their courage.",
+      "Let them have the beach.",
+      "Reserve waits in the gully.",
+      "No fires. No smoke.",
+      "Count rounds, not days.",
+      "The left company will be the bait."
+    ]
+  },
+  "stats": { "training": 60, "nerve": 84, "fieldcraft": 66 },
+  "companies": [
+    {
+      "company": "japanese-rifle-1944",
+      "letter": "1st",
+      "captain": {
+        "name": "Capt. Kenji Morita",
+        "leadership": 72,
+        "tactics": 69,
+        "character": "Quiet and exact. Hides every position, forbids early fire, and expects each man to hold where he stands.",
+        "signature": "ambush-and-counterattack",
+        "musings": ["No one fires until I do.", "Cut the branches fresh each morning.", "The knee mortars stay behind the bank.", "Let the tank pass. Then the men.", "Every hole must cover another.", "We will not be relieved.", "Save water.", "Listen. They talk too much."]
+      },
+      "without": ["tank", "mg"]
+    },
+    {
+      "company": "japanese-rifle-1944",
+      "letter": "2nd",
+      "captain": {
+        "name": "Lt. Isamu Hara",
+        "leadership": 72,
+        "tactics": 64,
+        "character": "Fierce, wants to counterattack.",
+        "signature": "frontal",
+        "musings": []
+      },
+      "without": ["tank", "mg"]
+    },
+    {
+      "company": "japanese-rifle-1944",
+      "letter": "3rd",
+      "captain": {
+        "name": "Capt. Tadashi Kuroda",
+        "leadership": 70,
+        "tactics": 70,
+        "character": "An engineer by trade.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": ["tank", "mg"]
+    }
+  ],
+  "guns": {
+    "type99": { "name": "Type 99 rifle", "kind": "rifle", "range": 450, "perMinute": 5.5, "burst": 1, "accuracy": 48, "pinning": 17, "ammo": 120 },
+    "nambu": { "name": "Nambu pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "hmg": { "name": "Type 92 heavy machine gun", "kind": "mg", "range": 1200, "perMinute": 11, "burst": 6, "accuracy": 56, "pinning": 85, "ammo": 1500 },
+    "tank-mg": { "name": "Type 97 tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 },
+    "scoped": { "name": "Type 99 sniper rifle", "kind": "scoped", "range": 700, "perMinute": 3.5, "burst": 1, "accuracy": 80, "pinning": 45, "ammo": 80 }
+  },
+  "vehicles": {
+    "chiha": {
+      "name": "Type 97 Chi-Ha",
+      "model": "chiha",
+      "turret": true,
+      "armour": { "front": 28, "side": 22 },
+      "speed": 6,
+      "breach": 40,
+      "cannon": { "name": "57 mm gun", "penetration": 22, "perMinute": 6, "shells": 60, "piercing": 15, "blast": 8 }
+    }
+  },
+  "fieldGuns": {
+    "t92": {
+      "name": "70 mm Type 92 battalion gun",
+      "model": "light-at",
+      "cannon": { "name": "70 mm Type 92", "penetration": 30, "perMinute": 5, "shells": 36, "piercing": 4, "blast": 11 }
+    },
+    "t94": {
+      "name": "37 mm Type 94 gun",
+      "model": "light-at",
+      "cannon": { "name": "37 mm Type 94", "penetration": 42, "perMinute": 9, "shells": 40, "piercing": 28, "blast": 4.5 }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "type99", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "hmg", "team": 0 },
+      { "role": "Assistant gunner", "gun": "type99", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "type99", "count": 4, "team": 1 }
+    ],
+    "battalion-gun": [
+      { "role": "Gun leader", "gun": "type99", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "type99", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "type99", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "type99", "count": 4, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "nambu", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "nambu", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "nambu", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "type99", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "type99", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "nambu", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "nambu", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "nambu", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "type99", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "type99", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "type99", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "type99", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "type99", "count": 3, "team": 1 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "scoped", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "type99", "team": 0, "grenades": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Type 92 Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd Type 92 Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "3rd Type 92 Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "4th Type 92 Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "5th Type 92 Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "6th Type 92 Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "1st Type 97 Chi-Ha", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "chiha" },
+    { "name": "2nd Type 97 Chi-Ha", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "chiha" },
+    { "name": "3rd Type 97 Chi-Ha", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "chiha" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Engineer Section", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 5 },
+    { "name": "2nd Engineer Section", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 5 },
+    { "name": "1st Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "3rd Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "1st 70 mm Battalion Gun", "kind": "gun", "platoon": 0, "squad": "battalion-gun", "weapon": "t92" },
+    { "name": "2nd 70 mm Battalion Gun", "kind": "gun", "platoon": 0, "squad": "battalion-gun", "weapon": "t92" },
+    { "name": "1st 37 mm Gun", "kind": "gun", "platoon": 0, "squad": "battalion-gun", "weapon": "t94" },
+    { "name": "2nd 37 mm Gun", "kind": "gun", "platoon": 0, "squad": "battalion-gun", "weapon": "t94" }
+  ],
+  "artillery": { "name": "75 mm mountain guns", "guns": 8, "salvos": 8, "delay": 120, "every": 14, "blast": 13 },
+  "paperStrength": 1100,
+  "confidence": "medium",
+  "sources": [
+    "https://www.lonesentry.com/manuals/handbook-japanese-military/major-ww2-organizations.html",
+    "https://en.wikipedia.org/wiki/Type_97_Chi-Ha_medium_tank",
+    "https://en.wikipedia.org/wiki/Type_89_grenade_discharger"
+  ],
+  "notes": "The handbook gives about 1,100 men for a standard battalion, many of them carrying supplies; some had four companies, others three as here. The 37 mm guns come from the regiment and tanks and engineers from the division. Officers are invented."
+}

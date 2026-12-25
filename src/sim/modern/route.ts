@@ -1,5 +1,5 @@
 /** Finding a way for vehicles: through the gates where there are any, and for tanks through a bank when going round takes longer. */
-import { barrier, sizeOf, type FireField, type Spot } from "./ground";
+import { barrier, hides, sizeOf, type FireField, type Spot } from "./ground";
 
 /** The field is cut into squares this many metres across. Gates are 5 or 6 wide, so none is missed. */
 const CELL = 4;
@@ -13,7 +13,7 @@ function gridOf(f: FireField): Grid {
   const g: Grid = { cols, rows, x0: -width - 20 + CELL / 2, z0: -depth - 20 + CELL / 2, right: new Uint8Array(cols * rows), down: new Uint8Array(cols * rows), lines: f.version ?? 0 };
   for (const l of f.lines) {
     if (l.style === "ditch") continue;
-    const kind = l.style === "hedge" ? 1 : 2;
+    const kind = hides(l.style) && l.style !== "bamboo" ? 1 : 2;
     const c0 = Math.max(0, Math.floor((Math.min(l.ax, l.bx) - g.x0) / CELL) - 1), c1 = Math.min(cols - 2, Math.ceil((Math.max(l.ax, l.bx) - g.x0) / CELL) + 1);
     const r0 = Math.max(0, Math.floor((Math.min(l.az, l.bz) - g.z0) / CELL) - 1), r1 = Math.min(rows - 2, Math.ceil((Math.max(l.az, l.bz) - g.z0) / CELL) + 1);
     const one: FireField = { name: "", base: { name: "", features: [] }, lines: [l] };

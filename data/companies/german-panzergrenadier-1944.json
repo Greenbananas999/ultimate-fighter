@@ -3,7 +3,9 @@
   "name": "German Panzergrenadier Company",
   "nation": "Germany",
   "branch": "Panzergrenadiers",
+  "war": "World War II",
   "era": "France, 1944",
+  "grounds": ["bocage", "farmland", "desert", "hills"],
   "blurb": "Eight men and two MG 42s in every half-track. More firepower than any other infantry here, but few men to lose.",
   "captain": {
     "name": "Hptm. Erich Vogt",
@@ -183,7 +185,7 @@
     { "name": "Half-track of 1st 8 cm Mortar", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "1st 8 cm Mortar" },
     { "name": "Half-track of 2nd 8 cm Mortar", "kind": "carrier", "platoon": 0, "squad": "halftrack-crew", "weapon": "sdkfz251", "carries": "2nd 8 cm Mortar" }
   ],
-  "look": { "cloth": "#5d6a5a", "trousers": "#59615a", "helmet": "#3f463f", "gear": "#2b2824" },
+  "look": { "cloth": "#5d6a5a", "trousers": "#59615a", "helmet": "#3f463f", "gear": "#2b2824", "hat": "flared" },
   "confidence": "medium",
   "sources": [
     "https://www.battleorder.org/post/german-armored-panzergrenadier-squad-july-1944",

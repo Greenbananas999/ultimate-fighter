@@ -1,7 +1,8 @@
 /** What a squad does from moment to moment: carry out its orders, move in rushes, go to ground, fall back, rally. */
 import { FIRE } from "../balance";
 import type { Leader } from "../../data/companies";
-import { barrier, nextCover, sizeOf, smoked, takeCover, type Spot } from "./ground";
+import { localWords } from "./places";
+import { barrier, nextCover, sizeOf, slope, smoked, takeCover, type Spot } from "./ground";
 import { gap, inFight, onFoot, standing, within, type Man, type Side, type Squad } from "./men";
 import type { Battery } from "./artillery";
 import type { Colonel } from "./colonel";
@@ -95,7 +96,7 @@ export function enter(b: Battle, s: Squad, k: number) {
   s.heldFire = step.do === "ambush";
   const steps = newsOf(b, s).steps;
   steps.set(o.group, Math.max(k, steps.get(o.group) ?? 0));
-  if (step.note && o.lead) b.log(s.side, "order", `${bossOf(b, s).name}: “${step.note}”`, s.i);
+  if (step.note && o.lead) b.log(s.side, "order", `${bossOf(b, s).name}: “${localWords(step.note, b.field)}”`, s.i);
 }
 
 export function command(b: Battle, s: Squad) {
@@ -276,7 +277,7 @@ function step(b: Battle, m: Man, d: number, run: boolean, to = m.to) {
     m.z += dz * Math.min(d, 2.8);
     return;
   }
-  const go = Math.min(d, (run ? FIRE.RUN : FIRE.WALK) * (1 - 0.4 * m.pin) * b.dt), x = m.x + dx * go, z = m.z + dz * go;
+  const go = Math.min(d, (run ? FIRE.RUN : FIRE.WALK) * (1 - 0.4 * m.pin) * Math.max(FIRE.UPHILL_SLOWEST, 1 - Math.max(0, slope(b.field, m.x, m.z, dx, dz)) * FIRE.UPHILL) * b.dt), x = m.x + dx * go, z = m.z + dz * go;
   // Nobody strolls through a bank of earth and thorn: it takes a while to get over.
   const wall = barrier(b.field, m.x, m.z, m.x + dx * Math.min(d, go + 0.9), m.z + dz * Math.min(d, go + 0.9));
   if (wall) m.climb = FIRE.CLIMB[wall] * (run ? 0.75 : 1);

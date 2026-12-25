@@ -1,0 +1,123 @@
+{
+  "id": "french-rifle-1940",
+  "name": "French Rifle Company",
+  "nation": "France",
+  "branch": "Infantry",
+  "war": "World War II",
+  "era": "Battle of France, 1940",
+  "grounds": ["farmland", "town"],
+  "blurb": "Four platoons built around an excellent light machine gun, with rifle grenades in every group. Strong when dug in, slow to change plans.",
+  "captain": {
+    "name": "Capt. Henri Delacroix",
+    "leadership": 63,
+    "tactics": 62,
+    "character": "A reservist and schoolteacher. Lays out his fields of fire with care and trusts prepared positions over dashes.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "The machine gun commands the road.",
+      "Hold the village and we hold the line.",
+      "Where is the liaison officer?",
+      "Hotchkiss at the edge of the wood.",
+      "They have radios in every tank.",
+      "No withdrawal without written orders.",
+      "Sedan must not happen twice.",
+      "The artillery will answer. It must."
+    ]
+  },
+  "stats": { "training": 55, "nerve": 58, "fieldcraft": 50 },
+  "guns": {
+    "mas": { "name": "MAS-36 or Lebel rifle", "kind": "rifle", "range": 500, "perMinute": 6, "burst": 1, "accuracy": 51, "pinning": 18, "ammo": 90 },
+    "fm": { "name": "FM 24/29 light machine gun", "kind": "auto", "range": 600, "perMinute": 10, "burst": 4, "accuracy": 53, "pinning": 62, "ammo": 650 },
+    "hotchkiss": { "name": "Hotchkiss machine gun", "kind": "mg", "range": 1200, "perMinute": 12, "burst": 7, "accuracy": 55, "pinning": 88, "ammo": 1800 },
+    "ruby": { "name": "Ruby pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 18, "pinning": 6, "ammo": 27 },
+    "tank-mg": { "name": "Reibel tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 }
+  },
+  "mortars": {
+    "m35": { "name": "60 mm Mle 1935 mortar", "range": 1700, "minRange": 70, "perMinute": 8, "rounds": 50, "blast": 9 }
+  },
+  "launchers": {
+    "vb": { "name": "VB rifle grenade", "range": 170, "perMinute": 3, "rounds": 12, "blast": 6 }
+  },
+  "vehicles": {
+    "r35": {
+      "name": "Renault R35",
+      "model": "r35",
+      "turret": true,
+      "armour": { "front": 45, "side": 40 },
+      "speed": 3,
+      "breach": 45,
+      "cannon": { "name": "37 mm SA 18 gun", "penetration": 20, "perMinute": 5, "shells": 58, "piercing": 30, "blast": 4.5 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Group leader", "gun": "mas", "team": 1, "leader": true },
+      { "role": "Machine gunner", "gun": "fm", "team": 0, "grenades": 1 },
+      { "role": "Loader", "gun": "ruby", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "mas", "count": 3, "team": 0 },
+      { "role": "Corporal", "gun": "mas", "team": 1, "grenades": 3 },
+      { "role": "Rifle grenadier", "gun": "mas", "team": 1, "launcher": "vb" },
+      { "role": "Rifleman", "gun": "mas", "count": 4, "team": 1, "grenades": 3 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "ruby", "team": 1, "leader": true },
+      { "role": "Second in command", "gun": "mas", "team": 0 },
+      { "role": "Messenger", "gun": "mas", "count": 2, "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "ruby", "team": 1, "leader": true },
+      { "role": "Adjutant", "gun": "ruby", "team": 0 },
+      { "role": "Observer", "gun": "mas", "count": 2, "team": 0 },
+      { "role": "Messenger", "gun": "mas", "count": 3, "team": 1 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "mas", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "ruby", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "mas", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "machine-gun": [
+      { "role": "Gun leader", "gun": "mas", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "hotchkiss", "team": 0 },
+      { "role": "Assistant gunner", "gun": "ruby", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "mas", "count": 3, "team": 1 }
+    ],
+    "tank-crew": [
+      { "role": "Commander and gunner", "gun": "tank-mg", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Driver", "gun": "ruby", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Group, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "2nd Group, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "3rd Group, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "1st Group, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "2nd Group, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "3rd Group, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "1st Group, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "2nd Group, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "3rd Group, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "1st Group, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "rifle" },
+    { "name": "2nd Group, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "rifle" },
+    { "name": "3rd Group, 4th Platoon", "kind": "rifle", "platoon": 4, "squad": "rifle" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "4th Platoon HQ", "kind": "hq", "platoon": 4, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd Hotchkiss Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "60 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m35" },
+    { "name": "1st Renault R35", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "r35" },
+    { "name": "2nd Renault R35", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "r35" },
+    { "name": "3rd Renault R35", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "r35" }
+  ],
+  "look": { "cloth": "#8a7a4d", "trousers": "#8a7a4d", "helmet": "#6a6a48", "gear": "#6d4f31", "hat": "crest" },
+  "confidence": "medium",
+  "sources": [
+    "http://www.miniatures.de/toe-1940-french-infantry.html",
+    "http://www.littlewars.se/french1940/oob_di.html",
+    "http://www.littlewars.se/french1940/oob_rifle_platoon.html",
+    "https://en.wikipedia.org/wiki/Renault_R35"
+  ],
+  "notes": "The sources give four platoons of three 12-man groups, one FM 24/29 and a rifle grenade launcher in each group, and one 60 mm mortar for a company of about 190. The two Hotchkiss guns are lent by the battalion, tanks by the army. The infantry had no hand-held weapon against tanks at all. R35s carried a First World War gun and one man in the turret did everything. Morale varied enormously between units in 1940. Scores are judgement. Captain Delacroix is invented."
+}

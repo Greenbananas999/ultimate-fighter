@@ -1,0 +1,133 @@
+{
+  "id": "nva-infantry-battalion-1967",
+  "name": "North Vietnamese Infantry Battalion",
+  "nation": "North Vietnam",
+  "branch": "Infantry",
+  "war": "Vietnam War",
+  "era": "South Vietnam, 1967",
+  "grounds": ["jungle", "hills", "farmland"],
+  "blurb": "Three companies of hardened light infantry with their own mortars and sappers. No guns or tanks, and no help coming.",
+  "commander": {
+    "name": "Maj. Tran Duc Long",
+    "leadership": 74,
+    "tactics": 76,
+    "character": "Patient. Chooses the ground weeks ahead, holds the front thinly and keeps a company to strike the flank.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "The ground was chosen long ago.",
+      "They will come up the easy slope.",
+      "Third Company waits for my signal.",
+      "Strike, then vanish.",
+      "Count their machine guns first.",
+      "Rain is on our side.",
+      "No one fires at a helicopter without orders.",
+      "We fight again tomorrow, so save the men."
+    ]
+  },
+  "stats": { "training": 60, "nerve": 75, "fieldcraft": 74 },
+  "companies": [
+    {
+      "company": "nva-infantry-1967",
+      "letter": "1st",
+      "captain": {
+        "name": "Capt. Nguyen Van Thanh",
+        "leadership": 72,
+        "tactics": 74,
+        "character": "Plans for days and fights for minutes. Lets the enemy come very close, so their artillery can't be used, then hits from the side.",
+        "signature": "ambush-and-counterattack",
+        "musings": ["Hold them by the belt buckle.", "Closer. Let them come closer.", "No smoke, no talking.", "The machine gun covers the trail.", "Their guns can't fire if we are among them.", "We leave before the aircraft come.", "Every bunker covers another one.", "Take the wounded with us."]
+      },
+      "without": []
+    },
+    {
+      "company": "nva-infantry-1967",
+      "letter": "2nd",
+      "captain": {
+        "name": "Lt. Pham Van Loc",
+        "leadership": 70,
+        "tactics": 72,
+        "character": "Calm under shelling.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": []
+    },
+    {
+      "company": "nva-infantry-1967",
+      "letter": "3rd",
+      "captain": {
+        "name": "Lt. Le Quang Minh",
+        "leadership": 72,
+        "tactics": 70,
+        "character": "Leads the counterattacks himself.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": []
+    }
+  ],
+  "guns": {
+    "ak": { "name": "AK-47 (Type 56) rifle", "kind": "rifle", "range": 350, "perMinute": 10, "burst": 2, "accuracy": 41, "pinning": 28, "ammo": 150 },
+    "sks": { "name": "SKS rifle", "kind": "rifle", "range": 400, "perMinute": 8, "burst": 1, "accuracy": 45, "pinning": 20, "ammo": 100 },
+    "pistol": { "name": "K-54 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "dshk": { "name": "DShK 12.7 mm machine gun", "kind": "mg", "range": 1500, "perMinute": 9, "burst": 5, "accuracy": 50, "pinning": 100, "ammo": 600 },
+    "svt": { "name": "Mosin sniper rifle", "kind": "scoped", "range": 800, "perMinute": 3, "burst": 1, "accuracy": 80, "pinning": 45, "ammo": 60 }
+  },
+  "mortars": {
+    "t82": { "name": "82 mm Type 53 mortar", "range": 3000, "minRange": 90, "perMinute": 5, "rounds": 36, "blast": 12 }
+  },
+  "squads": {
+    "mortar-82": [
+      { "role": "Mortar leader", "gun": "ak", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "sks", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "ak", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "ak", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "ak", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "ak", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "ak", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "sappers": [
+      { "role": "Squad leader", "gun": "ak", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "ak", "count": 5, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "ak", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "ak", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "ak", "count": 3, "team": 1 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "svt", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "ak", "team": 0, "grenades": 1 }
+    ],
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "ak", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "dshk", "team": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "sks", "count": 3, "team": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "t82" },
+    { "name": "2nd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "t82" },
+    { "name": "3rd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "t82" },
+    { "name": "1st 12.7 mm Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd 12.7 mm Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Sapper Squad", "kind": "engineer", "platoon": 0, "squad": "sappers", "charges": 6 },
+    { "name": "2nd Sapper Squad", "kind": "engineer", "platoon": 0, "squad": "sappers", "charges": 6 },
+    { "name": "1st Scout Cell", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Cell", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" }
+  ],
+  "paperStrength": 550,
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/NLF_and_PAVN_strategy,_organization_and_structure",
+    "https://ia802801.us.archive.org/25/items/VietCongAndNVATunnelsAndFortificationsOfTheVietnamWar/Viet%20Cong%20and%20NVA%20Tunnels%20and%20Fortifications%20of%20the%20Vietnam%20War.pdf",
+    "https://en.wikipedia.org/wiki/RPG-2"
+  ],
+  "notes": "Three companies as in the company file, plus the 82 mm mortars, 12.7 mm machine guns and sappers that a battalion or its regiment kept. Real numbers changed from month to month. Officers are invented."
+}

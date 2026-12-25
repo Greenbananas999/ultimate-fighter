@@ -15,7 +15,7 @@ const WHEN: Record<SquadStep["when"], (v: number) => string> = {
   enemy_pinned: () => "When the enemy is pinned:", flank_in: () => "When the side attack goes in:", enemy_breaks: () => "When an enemy squad breaks:", we_waver: () => "If we start to waver:",
 };
 const DO: Record<SquadStep["do"], string> = {
-  hold: "hold here.", ambush: "stay hidden and hold fire until they are close.", move: "move up, one team covering the other.", support: "line the cover and keep up a steady fire.", assault: "attack, hedge by hedge.", withdraw: "fall back.",
+  hold: "hold here.", ambush: "stay hidden and hold fire until they are close.", move: "move up, one team covering the other.", support: "line the cover and keep up a steady fire.", assault: "attack, from one piece of cover to the next.", withdraw: "fall back.",
 };
 
 export function showFirePlans(companies: [Company, Company], field: FireField, holder: Holder, plans: FirePlans, onClose?: () => void): () => void {
@@ -64,7 +64,7 @@ export function showFirePlans(companies: [Company, Company], field: FireField, h
   const shut = el("button", { class: "back" }, "✕ CLOSE");
   const box = el("div", { class: "plans-screen", role: "dialog", "aria-label": "Battle plans" },
     el("div", { class: "plans-head" }, el("h1", {}, "BATTLE PLANS"), shut),
-    el("div", { class: "plans-row" }, columns[0], el("div", { class: "plans-map" }, map, el("p", { class: "meta" }, "SOLID LINE: MOVE · DASHED LINE: ATTACK · GREEN: HEDGE · GREY: STONE WALL · BROWN: DITCH")), columns[1]));
+    el("div", { class: "plans-row" }, columns[0], el("div", { class: "plans-map" }, map, el("p", { class: "meta" }, "SOLID LINE: MOVE · DASHED LINE: ATTACK · GREEN: HEDGE OR BAMBOO · GREY: LOW WALL · SAND: HOUSE · BROWN: DITCH OR TRENCH")), columns[1]));
   const close = () => {
     if (!box.isConnected) return;
     window.removeEventListener("keydown", onKey);

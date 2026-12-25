@@ -4,6 +4,15 @@
  */
 import { z } from "zod";
 
+/** In the order the set-up screen shows them. */
+export const WARS = ["World War I", "World War II", "Korean War", "Vietnam War", "Soviet-Afghan War", "Iraq War"] as const;
+export type War = (typeof WARS)[number];
+/** Kinds of ground to fight on, see src/sim/modern/places.ts. */
+export const GROUNDS = ["bocage", "farmland", "desert", "jungle", "hills", "mountains", "town"] as const;
+export type GroundKind = (typeof GROUNDS)[number];
+/** What the men wear on their heads. Looks only. */
+export const HATS = ["round", "flared", "brodie", "crest", "neckflap", "modern", "cap", "pith", "pakol", "scarf"] as const;
+
 const stat = z.number().min(0).max(100);
 const color = z.string().regex(/^#[0-9a-f]{6}$/i, "use a colour like #5b5a3c");
 
@@ -46,14 +55,24 @@ export const RocketSchema = z.object({
   penetration: z.number().positive(),
   /** Seconds to get the next one ready. */
   reload: z.number().positive(),
+  /** Metres from the burst at which men are hit. Left out = the usual for a small rocket; 0 = a solid shot, useless against men. */
+  blast: z.number().nonnegative().optional(),
+});
+/** Throws small grenades further than an arm can: a rifle grenade cup, an M79, or a launcher under a rifle barrel. */
+export const LauncherSchema = z.object({
+  name: z.string().min(1),
+  range: z.number().positive(),
+  perMinute: z.number().positive(),
+  rounds: z.number().int().positive(),
+  blast: z.number().positive(),
 });
 const CannonSchema = z.object({ name: z.string().min(1), penetration: z.number().positive(), perMinute: z.number().positive(), shells: z.number().int().nonnegative(), piercing: z.number().int().nonnegative(), blast: z.number().positive() });
 /** A gun on wheels, towed into place and served by its crew. */
-export const FieldGunSchema = z.object({ name: z.string().min(1), model: z.enum(["m1-57", "pak40"]), cannon: CannonSchema });
+export const FieldGunSchema = z.object({ name: z.string().min(1), model: z.enum(["m1-57", "pak40", "light-at", "recoilless"]), cannon: CannonSchema });
 export const VehicleSchema = z.object({
   name: z.string().min(1),
   /** Which 3D model to draw. */
-  model: z.enum(["sherman", "stug", "panzer4", "m3", "sdkfz251", "sdkfz251-9", "m8", "sdkfz222", "gmc", "opel", "jeep", "kubelwagen"]),
+  model: z.enum(["sherman", "stug", "panzer4", "m3", "sdkfz251", "sdkfz251-9", "m8", "sdkfz222", "gmc", "opel", "jeep", "kubelwagen", "t34", "chiha", "m13", "r35", "m48", "abrams", "bmp2"]),
   /** Without a turret the whole vehicle has to turn to aim. */
   turret: z.boolean(),
   /** Armour in millimetres, counting its slope. */
@@ -75,6 +94,8 @@ export const ManSchema = z.object({
   team: z.union([z.literal(0), z.literal(1)]).default(1),
   leader: z.boolean().default(false),
   grenades: z.number().int().nonnegative().default(2),
+  /** A grenade launcher he has besides his gun. */
+  launcher: z.string().optional(),
 });
 
 export const LeaderSchema = z.object({
@@ -104,6 +125,18 @@ export const UnitSchema = z.object({
   rockets: z.object({ type: z.string(), men: z.number().int().positive(), each: z.number().int().positive() }).optional(),
 });
 
+/** Guns miles behind the lines, called up by radio. */
+export const ArtillerySchema = z.object({
+  name: z.string().min(1),
+  /** Guns that fire together, and how many such salvos the battalion may ask for. */
+  guns: z.number().int().positive(),
+  salvos: z.number().int().positive(),
+  /** Seconds from the call to the first shell, and between salvos. */
+  delay: z.number().positive(),
+  every: z.number().positive(),
+  blast: z.number().positive(),
+});
+
 /** Kinds that are a vehicle with its crew. */
 export const onWheels = (kind: string) => kind === "tank" || kind === "car" || kind === "carrier";
 
@@ -114,7 +147,10 @@ export const CompanySchema = z
     nation: z.string().min(1),
     /** The kind of troops, such as "Infantry". A company and a battalion of the same nation and branch are offered as two sizes of one unit. */
     branch: z.string().min(1),
+    war: z.enum(WARS),
     era: z.string().min(1),
+    /** The kinds of ground these men fought on, most typical first. */
+    grounds: z.array(z.enum(GROUNDS)).min(1),
     blurb: z.string().min(1),
     captain: LeaderSchema,
     stats: z.object({
@@ -130,15 +166,23 @@ export const CompanySchema = z
     /** platoon 0 = belongs to the company, not to a platoon. */
     mortars: z.record(z.string(), MortarSchema).default({}),
     rockets: z.record(z.string(), RocketSchema).default({}),
+    launchers: z.record(z.string(), LauncherSchema).default({}),
     vehicles: z.record(z.string(), VehicleSchema).default({}),
     fieldGuns: z.record(z.string(), FieldGunSchema).default({}),
     units: z.array(UnitSchema).min(1),
-    look: z.object({ cloth: color, trousers: color, helmet: color, gear: color }),
+    /** Guns behind the lines that answer this company's radio when it fights alone. In a battalion the battalion's guns do it. */
+    artillery: ArtillerySchema.optional(),
+    /** Body armour and the hospital: share of hits a vest stops, and share of the men hit who die. Left out = no vest, and 1944's odds. */
+    protection: z.object({ stops: z.number().min(0).max(0.9), killed: z.number().min(0).max(1) }).optional(),
+    /** In fights with them hardly anyone was taken prisoner, on either side, so nobody puts his hands up. */
+    noQuarter: z.boolean().optional(),
+    look: z.object({ cloth: color, trousers: color, helmet: color, gear: color, hat: z.enum(HATS).default("round"), /** Rifle stock. */ stock: color.optional(), /** Body armour worn over the shirt. */ vest: color.optional() }),
     confidence: z.enum(["low", "medium", "high"]),
     sources: z.array(z.string()).min(1, "list at least one source"),
     notes: z.string().min(1),
   })
   .superRefine((c, ctx) => {
+    for (const [name, men] of Object.entries(c.squads)) for (const m of men) if (m.launcher && !c.launchers[m.launcher]) ctx.addIssue({ code: "custom", path: ["squads", name], message: `"${m.role}" has "${m.launcher}", which isn't in launchers` });
     for (const [name, men] of Object.entries(c.squads)) for (const m of men) if (!c.guns[m.gun]) ctx.addIssue({ code: "custom", path: ["squads", name], message: `"${m.role}" carries "${m.gun}", which isn't in guns` });
     c.units.forEach((u, i) => {
       if (!c.squads[u.squad]) ctx.addIssue({ code: "custom", path: ["units", i, "squad"], message: `no squad called "${u.squad}"` });
@@ -154,21 +198,11 @@ export const CompanySchema = z
 /** One of the companies inside a battalion. Units say which one they belong to by number, from 1; 0 = the battalion itself. */
 export interface Part { letter: string; captain: Leader }
 /** A side in a firefight: a single company, or a whole battalion put together from several (see battalions.ts). */
-export type Company = Omit<z.infer<typeof CompanySchema>, "units"> & { units: (z.infer<typeof UnitSchema> & { company?: number })[]; parts?: Part[]; artillery?: Artillery };
-/** Guns miles behind the lines, called up by radio. */
-export const ArtillerySchema = z.object({
-  name: z.string().min(1),
-  /** Guns that fire together, and how many such salvos the battalion may ask for. */
-  guns: z.number().int().positive(),
-  salvos: z.number().int().positive(),
-  /** Seconds from the call to the first shell, and between salvos. */
-  delay: z.number().positive(),
-  every: z.number().positive(),
-  blast: z.number().positive(),
-});
+export type Company = Omit<z.infer<typeof CompanySchema>, "units"> & { units: (z.infer<typeof UnitSchema> & { company?: number })[]; parts?: Part[] };
 export type Artillery = z.infer<typeof ArtillerySchema>;
 export type Gun = z.infer<typeof GunSchema>;
 export type Mortar = z.infer<typeof MortarSchema>;
+export type Launcher = z.infer<typeof LauncherSchema>;
 export type Rocket = z.infer<typeof RocketSchema>;
 export type FieldGun = z.infer<typeof FieldGunSchema>;
 export type Cannon = z.infer<typeof CannonSchema>;
@@ -184,7 +218,7 @@ const withRides = (units: Company["units"]) => units.filter((u) => u.kind !== "c
 /** How much heavy help a company gets: nothing, its mortars, or mortars, anti-tank guns, armoured cars and tanks. */
 export type Support = "none" | "mortars" | "tanks";
 export function withSupport(c: Company, support: Support): Company {
-  return { ...c, artillery: support === "none" ? undefined : c.artillery, units: withRides(c.units.filter((u) => (u.kind === "mortar" ? support !== "none" : u.kind === "tank" || u.kind === "gun" || u.kind === "car" ? support === "tanks" : true))) };
+  return { ...c, artillery: support === "none" ? undefined : c.artillery, units: withRides(c.units.filter((u) => (u.kind === "mortar" ? support !== "none" : u.kind === "tank" || u.kind === "gun" || u.kind === "car" || (u.kind === "carrier" && c.vehicles[u.weapon!].cannon) ? support === "tanks" : true))) };
 }
 
 /** The same company cut down to its first platoon with one machine gun team, one mortar and one tank, for a smaller fight. */

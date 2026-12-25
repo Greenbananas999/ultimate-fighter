@@ -1,0 +1,179 @@
+{
+  "id": "italian-infantry-battalion-1941",
+  "name": "Italian Infantry Battalion",
+  "nation": "Italy",
+  "branch": "Infantry",
+  "war": "World War II",
+  "era": "North Africa, 1941",
+  "grounds": ["desert", "hills", "farmland"],
+  "blurb": "Three companies with small 47 mm guns, Breda machine guns and M13 tanks, holding a line in open desert.",
+  "commander": {
+    "name": "Lt. Col. Ettore Salviati",
+    "leadership": 64,
+    "tactics": 65,
+    "character": "A veteran of the Alps. Ties his line to the guns and keeps the tanks behind for the counterblow.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "Strongpoints, not a line.",
+      "The 47s fire at the sides.",
+      "Dust on the horizon. Count it.",
+      "Put the mortars in the wadi.",
+      "The tanks wait for my flare.",
+      "Lay the mines before dark.",
+      "Our guns will not leave us.",
+      "Keep the company commanders talking."
+    ]
+  },
+  "stats": { "training": 50, "nerve": 54, "fieldcraft": 48 },
+  "companies": [
+    {
+      "company": "italian-rifle-1941",
+      "letter": "1st",
+      "captain": {
+        "name": "Capt. Carlo Benedetti",
+        "leadership": 62,
+        "tactics": 62,
+        "character": "Shares his water with his men and is loved for it. Digs in well, and knows exactly how little he can ask of the Bredas.",
+        "signature": "ambush-and-counterattack",
+        "musings": ["Clean the Bredas again.", "Sand in everything.", "Stay low, there's no cover for miles.", "The mortars, short and quick.", "Whose tanks are those?", "Hold until the gunners are ready.", "Water at sunset, not before.", "We'll do it properly or not at all."]
+      },
+      "without": ["tank", "mg", "mortar"]
+    },
+    {
+      "company": "italian-rifle-1941",
+      "letter": "2nd",
+      "captain": {
+        "name": "Lt. Mario Ferrante",
+        "leadership": 65,
+        "tactics": 60,
+        "character": "Young and bold.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "mg", "mortar"]
+    },
+    {
+      "company": "italian-rifle-1941",
+      "letter": "3rd",
+      "captain": {
+        "name": "Capt. Giulio Orsini",
+        "leadership": 61,
+        "tactics": 64,
+        "character": "Calm, former gunner.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": ["tank", "mg", "mortar"]
+    }
+  ],
+  "guns": {
+    "carcano": { "name": "Carcano rifle", "kind": "rifle", "range": 450, "perMinute": 6, "burst": 1, "accuracy": 47, "pinning": 16, "ammo": 120 },
+    "breda37": { "name": "Breda 37 machine gun", "kind": "mg", "range": 1100, "perMinute": 11, "burst": 6, "accuracy": 53, "pinning": 82, "ammo": 1500 },
+    "beretta": { "name": "Beretta pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 },
+    "tank-mg": { "name": "Breda tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 }
+  },
+  "mortars": {
+    "brixia": { "name": "45 mm Brixia mortar", "range": 530, "minRange": 60, "perMinute": 12, "rounds": 80, "blast": 4.5 },
+    "m35": { "name": "81 mm Model 35 mortar", "range": 3000, "minRange": 90, "perMinute": 6, "rounds": 50, "blast": 13 }
+  },
+  "vehicles": {
+    "m13": {
+      "name": "M13/40",
+      "model": "m13",
+      "turret": true,
+      "armour": { "front": 38, "side": 25 },
+      "speed": 4,
+      "breach": 40,
+      "cannon": { "name": "47 mm gun", "penetration": 48, "perMinute": 6, "shells": 60, "piercing": 30, "blast": 6.5 }
+    }
+  },
+  "fieldGuns": {
+    "da47": {
+      "name": "47 mm Model 35 gun",
+      "model": "light-at",
+      "cannon": { "name": "47 mm Model 35", "penetration": 50, "perMinute": 9, "shells": 50, "piercing": 30, "blast": 6.5 }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "carcano", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "breda37", "team": 0 },
+      { "role": "Assistant gunner", "gun": "beretta", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "carcano", "count": 3, "team": 1 }
+    ],
+    "mortar-81": [
+      { "role": "Mortar leader", "gun": "carcano", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "beretta", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carcano", "count": 4, "team": 1, "grenades": 0 }
+    ],
+    "mortar-45": [
+      { "role": "Mortar leader", "gun": "carcano", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "beretta", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carcano", "team": 1, "grenades": 0 }
+    ],
+    "at-gun": [
+      { "role": "Gun leader", "gun": "carcano", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "beretta", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "beretta", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carcano", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "beretta", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "beretta", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "beretta", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "carcano", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "carcano", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "beretta", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "beretta", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "beretta", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "carcano", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "carcano", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "carcano", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "carcano", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "carcano", "count": 4, "team": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Breda 37 Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd Breda 37 Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "3rd Breda 37 Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "4th Breda 37 Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "5th Breda 37 Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "6th Breda 37 Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "1st 45 mm Brixia Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-45", "weapon": "brixia" },
+    { "name": "2nd 45 mm Brixia Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-45", "weapon": "brixia" },
+    { "name": "3rd 45 mm Brixia Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-45", "weapon": "brixia" },
+    { "name": "4th 45 mm Brixia Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-45", "weapon": "brixia" },
+    { "name": "1st 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m35" },
+    { "name": "2nd 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m35" },
+    { "name": "1st M13/40", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "m13" },
+    { "name": "2nd M13/40", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "m13" },
+    { "name": "3rd M13/40", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "m13" },
+    { "name": "4th M13/40", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "m13" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "1st Scout Squad", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Squad", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st 47 mm Gun", "kind": "gun", "platoon": 0, "squad": "at-gun", "weapon": "da47" },
+    { "name": "2nd 47 mm Gun", "kind": "gun", "platoon": 0, "squad": "at-gun", "weapon": "da47" },
+    { "name": "3rd 47 mm Gun", "kind": "gun", "platoon": 0, "squad": "at-gun", "weapon": "da47" },
+    { "name": "4th 47 mm Gun", "kind": "gun", "platoon": 0, "squad": "at-gun", "weapon": "da47" }
+  ],
+  "artillery": { "name": "75 mm guns", "guns": 12, "salvos": 9, "delay": 130, "every": 11, "blast": 14 },
+  "paperStrength": 650,
+  "confidence": "low",
+  "sources": [
+    "http://ejuhola.kapsi.fi/dl/Italian-Platoon-Africa_1940-1941.pdf",
+    "https://en.wikipedia.org/wiki/Breda_30",
+    "https://en.wikipedia.org/wiki/Brixia_Model_35",
+    "https://en.wikipedia.org/wiki/Fiat_M13/40"
+  ],
+  "notes": "Three companies plus a selection of battalion and regimental weapons. No full battalion table was found, so the numbers of guns and the paper strength are estimates. Tanks and engineers are lent. Officers are invented."
+}

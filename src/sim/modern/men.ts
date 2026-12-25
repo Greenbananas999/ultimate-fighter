@@ -1,5 +1,5 @@
 /** Who is on the field: every man, and the squads they belong to. */
-import { onWheels, type Cannon, type Company, type FieldGun, type Gun, type Mortar, type Rocket, type UnitKind, type Vehicle } from "../../data/companies";
+import { onWheels, type Cannon, type Company, type FieldGun, type Gun, type Launcher, type Mortar, type Rocket, type UnitKind, type Vehicle } from "../../data/companies";
 import { FIRE } from "../balance";
 import type { Spot } from "./ground";
 import type { SquadOrders } from "./orders";
@@ -74,6 +74,10 @@ export interface Man {
   rocket: Rocket | null;
   rockets: number;
   rocketIn: number;
+  /** A grenade launcher besides his gun, and grenades for it. */
+  launcher: Launcher | null;
+  launches: number;
+  launchIn: number;
   /** Creeping up on a tank: where he will fire from. */
   hunt: Spot | null;
 }
@@ -157,7 +161,7 @@ export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], f
       for (let n = 0; n < m.count; n++)
         squad.men.push({
           i: id++, side, squad, role: m.role, gun: c.guns[m.gun], leader: m.leader, team: m.team, x: 0, z: 0, facing: side ? Math.PI : 0, to: { x: 0, z: 0 },
-          life: "ok", pose: "stand", pin: 0, ammo: c.guns[m.gun].ammo, grenades: m.grenades, reload: 1 + (n % 3), throwIn: 0, climb: 0, still: 0, lastShot: -99, spotted: -1, rocket: null, rockets: 0, rocketIn: 0, hunt: null,
+          life: "ok", pose: "stand", pin: 0, ammo: c.guns[m.gun].ammo, grenades: m.grenades, reload: 1 + (n % 3), throwIn: 0, climb: 0, still: 0, lastShot: -99, spotted: -1, rocket: null, rockets: 0, rocketIn: 0, launcher: m.launcher ? c.launchers[m.launcher] : null, launches: m.launcher ? c.launchers[m.launcher].rounds : 0, launchIn: 4, hunt: null,
         });
     squad.start = squad.men.length;
     squad.nerve = squad.nerveCap = Math.min(100, c.stats.nerve * day);
