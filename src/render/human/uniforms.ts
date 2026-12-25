@@ -15,12 +15,12 @@ export function onTrunk(k: Kit, h: number, a: number, off: number) {
   const g = k.t.girth(h), at = (((a / (PI * 2)) % 1) + 1) % 1 * 72, m = Math.floor(at), u = at - m, r = g.r[m % 72] * (1 - u) + g.r[(m + 1) % 72] * u + off;
   return new THREE.Vector3(Math.sin(a) * r, h, g.cz + Math.cos(a) * r);
 }
-function button(k: Kit, m: Stuff, h: number, a: number, off: number, r = 0.0078) {
+export function button(k: Kit, m: Stuff, h: number, a: number, off: number, r = 0.0078) {
   const p = onTrunk(k, h, a, off);
   k.stud(h < k.t.y.belt ? "hips" : h < k.t.y.chest ? "spine" : "chest", new THREE.SphereGeometry(r, 12, 8).scale(1, 1, 0.5), m, p.x, p.y, p.z, [0, a, 0]);
 }
 /** A box (pouch, cartridge box) sitting against the hips. */
-function pouch(k: Kit, stuff: Stuff, h: number, a: number, off: number, [w, tall, deep]: [number, number, number], flap?: Stuff) {
+export function pouch(k: Kit, stuff: Stuff, h: number, a: number, off: number, [w, tall, deep]: [number, number, number], flap?: Stuff) {
   const p = onTrunk(k, h, a, off + deep / 2);
   k.stud("hips", new THREE.BoxGeometry(w, tall, deep, 3, 3, 2), stuff, p.x, p.y, p.z, [0, a, 0]);
   if (!flap) return;
@@ -31,15 +31,15 @@ function pouch(k: Kit, stuff: Stuff, h: number, a: number, off: number, [w, tall
  * A clean-edged piece cut out of a layer over the trunk. Each edge is a distance (above zero = keep) that changes
  * steadily across the cloth, so narrow straps come out whole instead of vanishing between the body's points.
  */
-export function cutOut(k: Kit, name: string, cut: Cut, stuff: Stuff, off: ShellOptions["off"], edges: ((x: number, h: number, z: number) => number)[], hem = 0.004) {
-  const s = k.t.shellOf(k.t.pattern(cut), { off, smooth: 16, tile: stuff.size });
+export function cutOut(k: Kit, name: string, cut: Cut, stuff: Stuff, off: ShellOptions["off"], edges: ((x: number, h: number, z: number) => number)[], hem = 0.004, smooth = 16) {
+  const s = k.t.shellOf(k.t.pattern(cut), { off, smooth, tile: stuff.size });
   for (const e of edges) s.clip(Array.from({ length: s.count }, (_, i) => e(s.pos[i * 3], s.pos[i * 3 + 1], s.pos[i * 3 + 2])));
   k.add(name, s.hem(hem), stuff);
 }
 /** Where slung belts cross, below the breastbone. */
-const crossing = (k: Kit) => k.t.y.neck - 0.25;
+export const crossing = (k: Kit) => k.t.y.neck - 0.25;
 /** A strap from one shoulder to the opposite hip, front and back. `s` 1 = over his left shoulder. */
-function sling(k: Kit, stuff: Stuff, s: number, width: number, off: number) {
+export function sling(k: Kit, stuff: Stuff, s: number, width: number, off: number) {
   const mid = crossing(k), across = (x: number, h: number) => (h - mid) * 0.58 - s * x * 0.81;
   cutOut(k, "sling", { neck: -0.012, armhole: -0.012, bottom: k.t.y.belt - 0.03 }, stuff, off, [(x, h) => width / 2 - across(x, h), (x, h) => width / 2 + across(x, h)]);
 }
@@ -52,9 +52,13 @@ interface CoatShape {
   gap?: (h: number) => number;
   bottom: number;
   kind?: "wool" | "linen";
+  /** The cloth itself, if it is not plain. */
+  stuff?: Stuff;
+  /** How far muscles are smoothed away underneath (tailored cloth hangs straighter). */
+  smooth?: number;
 }
 /** Body and sleeves of a coat. Returns how far it stands off, so trimmings can sit on top. */
-function shell(k: Kit, o: CoatShape) {
+export function shell(k: Kit, o: CoatShape) {
   const L = k.t.length, arm = k.t.along.arm, front = k.body.at("chest").z;
   const off = (i: number, x: number, h: number) => {
     const t = k.t.arm.R[i] > 0.4 ? arm.R[i] : k.t.arm.L[i] > 0.4 ? arm.L[i] : -1;
@@ -62,11 +66,11 @@ function shell(k: Kit, o: CoatShape) {
     return o.off + Math.max(0, wobble(x * 2.2 + h * 1.3, 5)) * o.loose * 0.25;
   };
   const gap = o.gap, open = gap ? (_i: number, x: number, h: number, z: number) => (z < front ? 0.3 : Math.abs(x) - gap(h)) : undefined;
-  k.wear("coat", { neck: 0.016, sleeve: L.arm - 0.012, bottom: o.bottom, also: open }, M.cloth(o.color, o.kind ?? "wool"), { off, smooth: 16, hem: 0.006, folds: k.t.creases(0.002 + o.loose * 0.12), see: !!gap });
+  k.wear("coat", { neck: 0.016, sleeve: L.arm - 0.012, bottom: o.bottom, also: open }, o.stuff ?? M.cloth(o.color, o.kind ?? "wool"), { off, smooth: o.smooth ?? 16, hem: 0.006, folds: k.t.creases(0.002 + o.loose * 0.12), see: !!gap });
   return off;
 }
 /** A turned-down or standing collar. */
-function collar(k: Kit, stuff: Stuff, off: number, o: { stand?: number; fall?: number; open?: number } = {}) {
+export function collar(k: Kit, stuff: Stuff, off: number, o: { stand?: number; fall?: number; open?: number } = {}) {
   const y = k.t.y, front = k.body.at("neck").z;
   k.wear("collar", { neck: o.stand ?? 0.045, bottom: y.neck - (o.fall ?? 0.03), armhole: -0.075, also: (_i, x, h, z) => (o.open && z > front ? Math.abs(x) - o.open * (1 + (y.neck + 0.04 - h) * 6) : 0.3) }, stuff, { off, smooth: 12, hem: 0.006, see: true });
 }

@@ -1,0 +1,107 @@
+{
+  "id": "mexican-revolutionary",
+  "name": "Mexican Revolutionary",
+  "era": "Mexican Revolution, about 1914",
+  "origin": "Mexico (Villa’s Northern Division)",
+  "continent": "north-america",
+  "year": 1914,
+  "blurb": "A horseman of the northern army, crossed with cartridge belts, with a carbine that everyone sings about.",
+  "stats": {
+    "strength": 70,
+    "speed": 72,
+    "endurance": 78,
+    "training": 58,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Winchester .30-30 carbine",
+      "range": "long",
+      "damage": 82,
+      "accuracy": 62,
+      "speed": 74,
+      "armorPiercing": 86,
+      "notes": "The lever-action “treinta-treinta” of the songs. Loaded one round at a time.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 7,
+        "reload": 12,
+        "reloads": 5,
+        "reach": 200
+      }
+    },
+    {
+      "name": "Colt Single Action revolver",
+      "range": "long",
+      "damage": 64,
+      "accuracy": 56,
+      "speed": 72,
+      "armorPiercing": 60,
+      "notes": "A Colt like the one Pancho Villa carried.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 6,
+        "reload": 16,
+        "reloads": 2,
+        "reach": 35,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Machete",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 64,
+      "speed": 62,
+      "armorPiercing": 28,
+      "notes": "The cane-cutter’s blade."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Viva la Revolución",
+      "effect": "morale",
+      "value": 9
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://frontierpartisans.com/firearms-of-the-frontier-partisans-the-guns-of-pancho-villa/",
+    "https://gunmagwarehouse.com/blog/?p=426726",
+    "https://www.getty.edu/news/faces-of-the-mexican-revolution"
+  ],
+  "addedBy": "claude",
+  "notes": "Villa’s men carried whatever they could buy or capture, above all Mausers and Winchester 94 carbines. Many were cowhands and miners with little drill but plenty of riding and shooting, so training is 58.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#b89a62",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "american",
+    "age": 0.32,
+    "build": "average",
+    "cloth": "#cfc3a4",
+    "trim": "#5a3a26",
+    "metal": "#b8924a",
+    "legCloth": "#7a6a50",
+    "bootColor": "#4a2c1a",
+    "skin": "#b07a50",
+    "torso": "shirt",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "sombrero",
+    "hair": "#14100d",
+    "hairStyle": "short",
+    "beardStyle": "moustache",
+    "kit": "bandoliers",
+    "necklace": "#7d221a",
+    "neckwear": "scarf",
+    "style": "wild"
+  }
+}

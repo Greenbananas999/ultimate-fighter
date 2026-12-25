@@ -6,7 +6,7 @@
 import type { Warrior, Weapon } from "../data/schemas";
 import type { BeardStyle, HairStyle } from "./human/face";
 
-export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "gladiator" | "gallic" | "turbanhelm" | "kulah" | "lamellar" | "headcloth" | "openbascinet" | "feathers" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm" | "conical" | "pileus" | "coral" | "cane" | "plumedhat" | "bork" | "lionmane" | "hood" | "szyszak" | "roach" | "bonnet" | "mahiole";
+export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "gladiator" | "gallic" | "turbanhelm" | "kulah" | "lamellar" | "headcloth" | "openbascinet" | "feathers" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm" | "conical" | "pileus" | "coral" | "cane" | "plumedhat" | "bork" | "lionmane" | "hood" | "szyszak" | "roach" | "bonnet" | "mahiole" | "stetson" | "sombrero" | "fedora" | "flatcap" | "turban" | "morion" | "bearskin" | "conehat" | "jingasa" | "ushanka" | "brodie" | "opshelmet" | "truckercap" | "roundcap" | "kellyhelm";
 export type Shield = "none" | "round" | "roundwood" | "tower" | "kite" | "oval" | "feathered" | "wicker" | "arched" | "thureos" | "dhal" | "lacquer" | "hide" | "cone" | "screen" | "square" | "gasha" | "targe";
 /** How they carry themselves: drilled and economical, wild and heavy, or light on their feet. */
 export type FightStyle = "disciplined" | "wild" | "agile";
@@ -37,29 +37,29 @@ export interface Look {
   bootColor: string;
   // ── Clothes, from the skin outwards ──
   clothes: "none" | "tunic" | "robe" | "loincloth" | "kilt" | "linenkilt" | "flax" | "wrapper" | "plaid";
-  /** Pattern of tunic and trousers: checks and chessboard squares use `trim` as the second colour. */
-  weave: "plain" | "check" | "chess";
+  /** Pattern of tunic and trousers: checks and chessboard squares use `trim` as the second colour. Camouflage and pinstripe are for modern clothes. */
+  weave: "plain" | "check" | "chess" | "camo" | "pinstripe";
   sleeves: "none" | "short" | "long";
   /** Covered legs (trousers, hakama, leg armour) instead of bare. */
   trousers: boolean;
-  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast" | "surcoat" | "mailplates" | "mirrors" | "coat" | "sackcoat" | "fieldjacket" | "shirt" | "leopard" | "yoke" | "slashed" | "wrapfront" | "hussar";
+  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast" | "surcoat" | "mailplates" | "mirrors" | "coat" | "sackcoat" | "fieldjacket" | "shirt" | "leopard" | "yoke" | "slashed" | "wrapfront" | "hussar" | "suit" | "greatcoat" | "combat" | "tanktop" | "kameez" | "workshirt" | "huntingshirt" | "kelly" | "telogreika";
   arms: "bare" | "bracers" | "metal" | "splints" | "plate" | "wraps" | "rings" | "tufts" | "manica";
-  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts" | "mail" | "gladiator" | "leggings" | "breeches" | "gaiters" | "fringes" | "hose" | "stockings";
-  feet: "bare" | "sandals" | "shoes" | "boots" | "tabi";
+  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts" | "mail" | "gladiator" | "leggings" | "breeches" | "gaiters" | "fringes" | "hose" | "stockings" | "shorts";
+  feet: "bare" | "sandals" | "shoes" | "boots" | "tabi" | "flipflops";
   helmet: Helmet;
   /** Colour of the crest, plume, horns or feathers (null = none). */
   crest: string | null;
   cape: string | null;
   /** Colour of what hangs round his neck (null = nothing), and what it is. */
   necklace: string | null;
-  neckwear: "teeth" | "beads" | "torc" | "collar" | "pendant" | "hairpipe" | "gorget";
+  neckwear: "teeth" | "beads" | "torc" | "collar" | "pendant" | "hairpipe" | "gorget" | "scarf";
   // ── What he carries ──
   shield: Shield;
   shieldColor: string;
   /** What is painted on the shield or coat. */
   emblem: "none" | "cross" | "lambda" | "wings" | "spiral" | "steps" | "sun";
-  /** Belts and pouches: white crossbelts, a cartridge box on a sling, canvas webbing, or a strap full of pistols. */
-  kit: "none" | "crossbelts" | "cartridge" | "webbing" | "baldric";
+  /** Belts and pouches: white crossbelts, a cartridge box on a sling, canvas webbing, a strap full of pistols, a gunman's holster belt, cartridge belts, a plate carrier, magazine pouches... */
+  kit: "none" | "crossbelts" | "cartridge" | "webbing" | "baldric" | "holster" | "bandolier" | "bandoliers" | "platecarrier" | "chestrig" | "apostles" | "drumpouch" | "powderhorn";
   // ── Everything else ──
   armor: Armor;
   style: FightStyle;
@@ -71,6 +71,17 @@ const CULTURES: { match: RegExp; look: Partial<Look> }[] = [
   { match: /redcoat|continental soldier|minuteman|grenadier guard|napoleonic|musketman/, look: { people: "northern", cloth: "#8e2320", trim: "#1f3a63", metal: "#c9a24a", legCloth: "#e6dfcc", clothes: "none", sleeves: "long", trousers: true, torso: "coat", arms: "bare", legs: "gaiters", feet: "shoes", helmet: "tricorne", hairStyle: "tied", beardStyle: "none", kit: "crossbelts" } },
   { match: /union infantry|confederate|civil war/, look: { people: "northern", cloth: "#1d2740", trim: "#2a3654", metal: "#c9a24a", legCloth: "#6f8aa6", clothes: "none", sleeves: "long", trousers: true, torso: "sackcoat", arms: "bare", legs: "trousers", feet: "shoes", helmet: "kepi", beardStyle: "full", kit: "cartridge" } },
   { match: /pirate|buccaneer|corsair/, look: { cloth: "#d9cfb8", trim: "#8c2a22", legCloth: "#3a3f52", clothes: "none", sleeves: "long", trousers: true, torso: "shirt", arms: "bare", legs: "breeches", feet: "shoes", helmet: "bandana", crest: "#8c2a22", hairStyle: "long", beardStyle: "full", kit: "baldric" } },
+  // Gunmen of the last centuries, from the fighters already in the game.
+  { match: /arquebus|tercio|conquistador/, look: { clothes: "none", sleeves: "long", trousers: true, arms: "bare", people: "mediterranean", cloth: "#6d1f1c", trim: "#c9973c", metal: "#a7adb2", legCloth: "#7a2a20", torso: "slashed", legs: "hose", feet: "shoes", helmet: "morion", kit: "apostles" } },
+  { match: /cowboy|gunslinger|gunfighter|outlaw|sheriff|old west|wild west/, look: { crest: "#6b4a2e", clothes: "none", sleeves: "long", trousers: true, arms: "bare", people: "northern", cloth: "#8a7b63", trim: "#4a3323", metal: "#b8924a", legCloth: "#4d5a6b", bootColor: "#4a2c1a", torso: "shirt", legs: "trousers", feet: "boots", helmet: "stetson", kit: "holster", necklace: "#8c2a22", neckwear: "scarf" } },
+  { match: /frontiersman|mountain man|fur trapper|backwoods/, look: { crest: "#3a3128", clothes: "none", sleeves: "long", trousers: false, arms: "bare", people: "northern", cloth: "#a58a5f", trim: "#c0a878", metal: "#b8924a", legCloth: "#7a5c3a", torso: "huntingshirt", legs: "leggings", feet: "shoes", helmet: "slouch", kit: "powderhorn" } },
+  { match: /mexican revol|villista|zapatista/, look: { crest: "#b89a62", clothes: "none", sleeves: "long", trousers: true, arms: "bare", people: "american", cloth: "#cfc3a4", trim: "#5a3a26", metal: "#b8924a", legCloth: "#7a6a50", bootColor: "#4a2c1a", skin: "#b07a50", torso: "shirt", legs: "trousers", feet: "boots", helmet: "sombrero", kit: "bandoliers", necklace: "#7d221a", neckwear: "scarf" } },
+  { match: /gangster|mobster|mafia|\bfbi\b|\bcia\b|\bkgb\b|secret agent|detective/, look: { crest: "#3f4247", clothes: "none", sleeves: "long", trousers: true, arms: "bare", people: "northern", cloth: "#4b4f57", trim: "#6e1f24", metal: "#8a8d92", legCloth: "#4b4f57", torso: "suit", legs: "trousers", feet: "shoes", helmet: "fedora", kit: "none" } },
+  { match: /doughboy|\bwwi\b|\bww1\b|first world war/, look: { clothes: "none", sleeves: "long", trousers: true, arms: "bare", people: "northern", cloth: "#6e6647", trim: "#5c5439", metal: "#565a42", legCloth: "#6e6647", wrapColor: "#837b57", torso: "fieldjacket", legs: "wraps", feet: "shoes", helmet: "brodie", kit: "webbing" } },
+  { match: /soviet|red army/, look: { crest: "#6b6255", clothes: "none", sleeves: "long", trousers: true, arms: "bare", people: "northern", cloth: "#77714f", trim: "#5b5338", metal: "#6d6a4c", legCloth: "#5f5f42", bootColor: "#1d1815", torso: "telogreika", legs: "trousers", feet: "boots", helmet: "ushanka", kit: "drumpouch" } },
+  { match: /navy seal|spetsnaz|special forces|special operations|commando|\bsas\b|delta force/, look: { clothes: "none", sleeves: "long", trousers: true, arms: "bare", people: "northern", cloth: "#8d7f62", trim: "#6f6248", metal: "#7d6f52", legCloth: "#8d7f62", bootColor: "#7a6040", torso: "combat", legs: "trousers", feet: "boots", helmet: "opshelmet", beardStyle: "full", kit: "platecarrier", weave: "camo" } },
+  { match: /taliban|mujahid|afghan/, look: { crest: "#2a2825", clothes: "none", sleeves: "long", trousers: true, arms: "bare", people: "neareastern", cloth: "#8d8468", trim: "#4a4132", metal: "#6d6a5c", legCloth: "#8d8468", skin: "#b5835a", torso: "kameez", legs: "trousers", feet: "sandals", helmet: "turban", beardStyle: "long", kit: "chestrig" } },
+  { match: /viet ?cong|vietminh|viet minh/, look: { crest: "#c9ae76", clothes: "none", sleeves: "long", trousers: true, arms: "bare", people: "eastasian", cloth: "#22211f", trim: "#22211f", metal: "#5a5038", legCloth: "#22211f", torso: "workshirt", legs: "trousers", feet: "sandals", helmet: "conehat", kit: "chestrig", necklace: "#59616b", neckwear: "scarf", skin: "#c4946a" } },
   { match: /wwii|ww2|second world war|1944/, look: { people: "northern", cloth: "#6f6c4c", trim: "#5f5c3e", metal: "#4a5038", legCloth: "#6a5d43", clothes: "none", sleeves: "long", trousers: true, torso: "fieldjacket", arms: "bare", legs: "gaiters", feet: "shoes", helmet: "steelpot", hairStyle: "cropped", kit: "webbing" } },
   { match: /spart|hoplite|greek|greece|macedon|athen/, look: { people: "mediterranean", cloth: "#7d1a18", trim: "#c9a24a", metal: "#b98a45", clothes: "tunic", sleeves: "short", torso: "muscle", arms: "bracers", legs: "greaves", feet: "sandals", helmet: "crested", crest: "#8f1a17", shield: "round", shieldColor: "#a87a38", emblem: "lambda", cape: "#7d1a18", skin: "#c18f68", hair: "#1f140d", hairStyle: "long", beardStyle: "full" } },
   { match: /roman|legion|rome|praetorian|gladiator/, look: { people: "mediterranean", cloth: "#7f2019", trim: "#c79a48", metal: "#b4b9be", clothes: "tunic", sleeves: "short", torso: "banded", trousers: false, arms: "bracers", legs: "bare", feet: "sandals", helmet: "imperial", crest: "#9a1c18", shield: "tower", shieldColor: "#8a1b17", emblem: "wings", skin: "#c4946e", hair: "#241710", hairStyle: "cropped", beardStyle: "stubble" } },
@@ -107,7 +118,7 @@ export function weaponKind(name: string, range: Weapon["range"]): WeaponKind {
   const n = name.toLowerCase();
   // A soldier's musket is three weapons in one: it shoots, stabs with the bayonet and clubs with the butt.
   if (range === "long" && /pistol|revolver/.test(n)) return "pistol";
-  if (range === "long" && /musket|rifle|carbine|arquebus|blunderbuss|shotgun|flintlock|\b(smg|gun)\b/.test(n)) return "longgun";
+  if (range === "long" && /musket|rifle|carbine|arquebus|matchlock|tanegashima|submachine|blunderbuss|shotgun|flintlock|\b(smg|gun)\b/.test(n)) return "longgun";
   if (/bayonet/.test(n)) return "bayonet";
   if (/\bbutt\b/.test(n)) return "butt";
   if (/shield bash|\bbash\b/.test(n) || (SHIELD_WORD.test(n) && range !== "long")) return "shield";
@@ -118,11 +129,11 @@ export function weaponKind(name: string, range: Weapon["range"]): WeaponKind {
   if (/iklwa|stabbing spear/.test(n)) return "shortspear";
   if (/spear|dory|yari|pilum|javelin|lance|pike|sarissa|assegai|trident/.test(n) || range === "mid") return "spear";
   if (/dane axe|great ?axe|two-handed axe|bardiche|sparth/.test(n)) return "greataxe";
-  if (/axe|hatchet|tomahawk|francisca/.test(n)) return "axe";
+  if (/axe|hatchet|tomahawk|francisca|spade|shovel/.test(n)) return "axe";
   if (/tewhatewha|patu|\bmere\b/.test(n)) return "club";
-  if (/mace|club|hammer|leiomano|knobkerrie|iwisa|macuahuitl|morning ?star|flail|cudgel/.test(n)) return "club";
-  if (/katana|sabre|cutlass|saber|scimitar|tachi|shamshir|szabla|yatagan|shotel|falchion|kopis|kilij|khopesh|talwar|\bdao\b/.test(n)) return "saber";
-  if (/gladius|xiphos|seax|dagger|knife|short sword|wakizashi|tanto|akinakes|katar|pugio|sica|dirk|kunai/.test(n)) return "shortsword";
+  if (/mace|club|hammer|leiomano|knobkerrie|iwisa|macuahuitl|morning ?star|flail|cudgel|\bbat\b/.test(n)) return "club";
+  if (/katana|sabre|cutlass|saber|scimitar|tachi|shamshir|szabla|yatagan|shotel|falchion|kopis|kilij|khopesh|talwar|machete|\bdao\b/.test(n)) return "saber";
+  if (/gladius|xiphos|seax|dagger|knife|short sword|wakizashi|tanto|akinakes|katar|pugio|sica|dirk|kunai|kukri/.test(n)) return "shortsword";
   return "sword";
 }
 

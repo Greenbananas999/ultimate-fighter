@@ -18,6 +18,8 @@ export interface DuelEvent {
   weapon?: string;
   damage?: number;
   crit?: boolean;
+  /** Automatic guns: rounds fired in this burst (on the attack), and how many of them hit (on the hit). */
+  rounds?: number;
 }
 
 /** Position of both fighters each tick, for the 3D replay. */
@@ -121,9 +123,10 @@ export function simulateDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed:
       log({ t, actor: side, action: "misfire", weapon: weapon.name });
       return;
     }
-    gun.loaded--;
+    const rounds = Math.min(spec.burst, gun.loaded), several = (n: number) => (spec.burst > 1 ? { rounds: n } : {});
+    gun.loaded -= rounds;
     me.cooldown = B.attackCooldown(weapon);
-    log({ t, actor: side, action: "attack", weapon: weapon.name });
+    log({ t, actor: side, action: "attack", weapon: weapon.name, ...several(rounds) });
     const atk = (B.attackSkill(me.w, weapon) + B.xFactor(me.w, "accuracy", sliders)) * fatigue;
     const def = (B.defenseSkill(foe.w) + B.xFactor(foe.w, "speed", sliders)) * B.GUN_DODGE_SHARE;
     // Wet powder is already covered by misfires, so rain doesn't spoil the aim as well.
@@ -131,19 +134,23 @@ export function simulateDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed:
     let chance = B.hitChance(atk, def) * sight * (1 - B.GUN_FAR_LOSS * Math.min(1, distance / spec.reach));
     if (foe.moving === "advance") chance *= B.GUN_CHARGED_ACCURACY;
     if (foe.gunner.guns.some((g) => g.loaded > 0 && distance <= g.spec.reach)) chance *= B.GUN_UNDER_FIRE_ACCURACY;
-    if (rng() >= B.applyRandomness(chance, sliders.randomness)) {
-      log({ t, actor: side, action: "miss", weapon: weapon.name });
-      return;
+    // Every round of a burst takes its own chance, and does its own harm.
+    let hits = 0, damage = 0, vital = false;
+    for (let i = 0; i < rounds; i++) {
+      if (rng() >= B.applyRandomness(chance * B.GUN_BURST_CLIMB ** i, sliders.randomness)) continue;
+      const crit = rng() < B.GUN_VITAL_CHANCE;
+      damage += weapon.damage * B.GUN_DAMAGE_SCALE * between(rng, 1 - spread, 1 + spread) * (1 - B.armorBlock(foe.w.stats.armor, weapon.armorPiercing)) * (crit ? B.GUN_VITAL_MULTIPLIER : 1);
+      vital ||= crit;
+      hits++;
     }
-    const crit = rng() < B.GUN_VITAL_CHANCE;
-    const dmg = weapon.damage * B.GUN_DAMAGE_SCALE * between(rng, 1 - spread, 1 + spread) * (1 - B.armorBlock(foe.w.stats.armor, weapon.armorPiercing)) * (crit ? B.GUN_VITAL_MULTIPLIER : 1);
-    wound(side, foe, weapon.name, dmg, crit);
+    if (hits) wound(side, foe, weapon.name, damage, vital, several(hits));
+    else log({ t, actor: side, action: "miss", weapon: weapon.name });
   };
   /** Take the damage off, and end the fight if that was the last of him. */
-  const wound = (side: Side, foe: Fighter, weapon: string, amount: number, crit: boolean) => {
+  const wound = (side: Side, foe: Fighter, weapon: string, amount: number, crit: boolean, more: Partial<DuelEvent> = {}) => {
     const dmg = Math.max(0.5, Math.round(amount * 10) / 10);
     foe.hp = Math.max(0, foe.hp - dmg);
-    log({ t, actor: side, action: "hit", weapon, damage: dmg, crit });
+    log({ t, actor: side, action: "hit", weapon, damage: dmg, crit, ...more });
     if (foe.hp > 0) return;
     winner = side;
     killWeapon = weapon;

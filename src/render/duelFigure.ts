@@ -71,6 +71,8 @@ export interface GripStyle {
   turnLeft: number;
   /** How far the left hand may slide down or up from its usual place (metres). */
   slide: [number, number];
+  /** Where the left hand holds, off the line through the right hand (weapon's frame). */
+  aside?: THREE.Vector3;
   /** How far the left wrist bends back to carry it on the palm (radians). */
   cock: number;
   /** Can be held thumb-backwards (a spear raised over the shoulder). */
@@ -99,6 +101,8 @@ export interface Holding {
   elbows: Partial<Record<Side, { at: THREE.Vector3; pull: number }>>;
   /** The right hand is somewhere else: at a point, closed round something running along `axis`, knuckles facing `front`. */
   right: { at: THREE.Vector3; axis: THREE.Vector3; front?: THREE.Vector3 } | null;
+  /** The same for the left hand, when it lets go of a gun to load it. */
+  left?: { at: THREE.Vector3; axis: THREE.Vector3 } | null;
 }
 /** How far a held thing gives way before it matters: metres, radians of tilt, radians of roll. */
 const LOOSE = { move: 0.07, tilt: 0.16, roll: 0.5 }, PINNED = { move: 0.1, tilt: 0.3, roll: 0.5 }, FIRM = { move: 0.006, tilt: 0.02, roll: 0.03 };
@@ -423,6 +427,7 @@ export class Figure {
     if (o.both) {
       const under = lean(job(this.armL, grip.seatLeft, grip.turnLeft, o.along, grip.slide), this.tmp.set(0, o.along, 0).applyQuaternion(task.turn).add(task.at));
       under.cock = grip.cock;
+      under.aside = grip.aside;
       task.hands.push(under);
     }
     if (task.hands.length) {
@@ -460,6 +465,12 @@ export class Figure {
       task.at.copy(carry.at).sub(this.tmp.set(...hold.fist).applyQuaternion(carry.turn));
       shieldAt.copy(world());
       leftDoes = "shield";
+    } else if (o.left && !o.both) {
+      const other: GripTask = { at: new THREE.Vector3(), turn: new THREE.Quaternion(), give: REACHING, pin: null, ends: null, byFace: true, hands: [job(this.armL, SQUARE, 9)] };
+      inChest(this.m1.compose(o.left.at, this.q1.setFromUnitVectors(UP, o.left.axis), ONE), other.at, other.turn);
+      solvers.left.solve(other, [left], o.dt, again);
+      this.bendTo(this.armL, left);
+      leftDoes = "busy";
     } else solvers.left.forget();
     if (leftDoes === "free") this.relax(this.armL);
     // Moving over to something new, a hand takes what it holds along with it. Not if the other hand has it already, though: a

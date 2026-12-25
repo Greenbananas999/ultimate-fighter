@@ -1,0 +1,100 @@
+{
+  "id": "american-frontiersman",
+  "name": "American Frontiersman",
+  "era": "American frontier, 1770s",
+  "origin": "Kentucky and the Ohio valley",
+  "continent": "north-america",
+  "year": 1778,
+  "blurb": "A long hunter who can bark a squirrel at sixty paces, and has a tomahawk for the half minute after.",
+  "stats": {
+    "strength": 72,
+    "speed": 72,
+    "endurance": 84,
+    "training": 68,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Kentucky long rifle",
+      "range": "long",
+      "damage": 84,
+      "accuracy": 80,
+      "speed": 24,
+      "armorPiercing": 76,
+      "notes": "A slim .45 with a rifled barrel over a metre long. Very accurate, very slow to load.",
+      "firearm": {
+        "lock": "flintlock",
+        "shots": 1,
+        "reload": 28,
+        "reloads": 4,
+        "reach": 120
+      }
+    },
+    {
+      "name": "Tomahawk",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 72,
+      "speed": 68,
+      "armorPiercing": 42,
+      "notes": "A light axe for camp, trade and fighting."
+    },
+    {
+      "name": "Hunting knife",
+      "range": "short",
+      "damage": 52,
+      "accuracy": 66,
+      "speed": 76,
+      "armorPiercing": 28,
+      "notes": "For skinning, and for the worst moments."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Woodcraft",
+      "effect": "defense",
+      "value": 6
+    },
+    {
+      "name": "Dead shot",
+      "effect": "accuracy",
+      "value": 6
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://www.outdoorlife.com/guns/kentucky-rifle-history/",
+    "https://militaryhistorynow.com/2020/05/04/the-kentucky-rifle-how-americas-famed-frontier-long-gun-changed-warfare/",
+    "https://en.wikipedia.org/wiki/Long_rifle"
+  ],
+  "addedBy": "claude",
+  "notes": "The rifle was best at about 60 yards and seldom trusted past 100 to 150. A practised man loaded in just under half a minute, slower than a soldier’s musket, and there is no bayonet. He wears a felt hat: Daniel Boone did, and the coonskin cap is mostly a later legend.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#3a3128",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": false,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.38,
+    "build": "lean",
+    "cloth": "#a58a5f",
+    "trim": "#c0a878",
+    "metal": "#b8924a",
+    "legCloth": "#7a5c3a",
+    "torso": "huntingshirt",
+    "legs": "leggings",
+    "feet": "shoes",
+    "helmet": "slouch",
+    "hair": "#6a4524",
+    "hairStyle": "tied",
+    "beardStyle": "stubble",
+    "kit": "powderhorn",
+    "style": "agile"
+  }
+}

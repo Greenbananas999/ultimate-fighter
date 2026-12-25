@@ -1,0 +1,111 @@
+{
+  "id": "us-navy-seal",
+  "name": "US Navy SEAL",
+  "era": "Modern, about 2011",
+  "origin": "United States (Navy SEALs)",
+  "continent": "north-america",
+  "year": 2011,
+  "blurb": "A modern special operations sailor with a short carbine, body armor and years of close-quarters training.",
+  "stats": {
+    "strength": 82,
+    "speed": 80,
+    "endurance": 88,
+    "training": 94,
+    "armor": 36,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Mk 18 carbine",
+      "range": "long",
+      "damage": 68,
+      "accuracy": 78,
+      "speed": 82,
+      "armorPiercing": 86,
+      "notes": "A short-barrelled M4 in 5.56 mm with a red-dot sight, fired in quick pairs.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 30,
+        "reload": 2.5,
+        "reloads": 6,
+        "reach": 300,
+        "burst": 2
+      }
+    },
+    {
+      "name": "SIG Sauer P226 pistol",
+      "range": "long",
+      "damage": 56,
+      "accuracy": 74,
+      "speed": 84,
+      "armorPiercing": 55,
+      "notes": "9 mm, fifteen rounds.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 15,
+        "reload": 2.5,
+        "reloads": 3,
+        "reach": 50,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Combat knife",
+      "range": "short",
+      "damage": 54,
+      "accuracy": 76,
+      "speed": 84,
+      "armorPiercing": 30,
+      "notes": "A fixed blade carried on the belt. Mostly a tool."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Close-quarters training",
+      "effect": "accuracy",
+      "value": 5
+    },
+    {
+      "name": "Never quit",
+      "effect": "morale",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://americanspecialops.com/special-ops-weapons/cqbr.php",
+    "https://sofrep.com/news/sof-loadout-breakdown-issued-gear-for-green-berets-seals-raiders-air-force-special-operations-command-and-delta/",
+    "https://athlonoutdoors.com/article/weapons-of-the-us-navy-seals/"
+  ],
+  "addedBy": "claude",
+  "notes": "The Mk 18 was first taken up by the SEAL teams. He gets the highest training of the gun fighters. Armor 36 is a plate carrier and helmet. A SEAL almost never fights alone; one man in a duel loses his best weapon, which is the team. No unit badges are shown.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.3,
+    "build": "strong",
+    "cloth": "#8d7f62",
+    "trim": "#6f6248",
+    "metal": "#7d6f52",
+    "legCloth": "#8d7f62",
+    "bootColor": "#7a6040",
+    "torso": "combat",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "opshelmet",
+    "hair": "#6b4526",
+    "hairStyle": "short",
+    "beardStyle": "full",
+    "kit": "platecarrier",
+    "weave": "camo",
+    "style": "disciplined"
+  }
+}

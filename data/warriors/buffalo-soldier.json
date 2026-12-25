@@ -1,0 +1,107 @@
+{
+  "id": "buffalo-soldier",
+  "name": "Buffalo Soldier",
+  "era": "American Indian Wars, about 1875",
+  "origin": "United States (10th Cavalry)",
+  "continent": "north-america",
+  "year": 1875,
+  "blurb": "A trooper of the Black cavalry regiments that rode the hardest postings in the West and rarely lost a man to desertion.",
+  "stats": {
+    "strength": 74,
+    "speed": 68,
+    "endurance": 84,
+    "training": 78,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Springfield cavalry carbine",
+      "range": "long",
+      "damage": 88,
+      "accuracy": 66,
+      "speed": 42,
+      "armorPiercing": 85,
+      "notes": "The 1873 trapdoor carbine: one big .45-55 round at a time, quickly loaded.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 1,
+        "reload": 3.5,
+        "reloads": 30,
+        "reach": 200
+      }
+    },
+    {
+      "name": "Colt Single Action revolver",
+      "range": "long",
+      "damage": 64,
+      "accuracy": 60,
+      "speed": 72,
+      "armorPiercing": 60,
+      "notes": "The cavalry’s six-shooter.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 6,
+        "reload": 16,
+        "reloads": 2,
+        "reach": 35,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Cavalry sabre",
+      "range": "short",
+      "damage": 68,
+      "accuracy": 68,
+      "speed": 64,
+      "armorPiercing": 36,
+      "notes": "More often left in barracks than carried, but he has brought his."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Regimental pride",
+      "effect": "morale",
+      "value": 9
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Springfield_Model_1873",
+    "https://en.wikipedia.org/wiki/Buffalo_Soldier",
+    "https://www.nps.gov/chir/learn/historyculture/history-10th-cav.htm"
+  ],
+  "addedBy": "claude",
+  "notes": "The 9th and 10th Cavalry had among the lowest desertion rates in the army. Army tests gave 8 aimed shots a minute for recruits and up to 15 for old hands, so a reload is 3.5 seconds. Early copper cartridges sometimes jammed; that is left out.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#4a4438",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "african",
+    "age": 0.28,
+    "build": "average",
+    "skin": "#6b452d",
+    "cloth": "#1d2740",
+    "trim": "#1d2740",
+    "metal": "#c9a24a",
+    "legCloth": "#6f8aa6",
+    "bootColor": "#1f1713",
+    "torso": "sackcoat",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "slouch",
+    "hair": "#0d0b0a",
+    "hairStyle": "cropped",
+    "beardStyle": "moustache",
+    "kit": "holster",
+    "necklace": "#c99a2e",
+    "neckwear": "scarf",
+    "style": "disciplined"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "id": "viet-cong-guerrilla",
+  "name": "Viet Cong Guerrilla",
+  "era": "Vietnam War, about 1967",
+  "origin": "South Vietnam",
+  "continent": "asia",
+  "year": 1967,
+  "blurb": "A village guerrilla in black cotton and rubber sandals, who shoots, vanishes, and shoots again.",
+  "stats": {
+    "strength": 60,
+    "speed": 78,
+    "endurance": 84,
+    "training": 62,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "SKS carbine",
+      "range": "long",
+      "damage": 74,
+      "accuracy": 62,
+      "speed": 78,
+      "armorPiercing": 86,
+      "notes": "A light semi-automatic carbine in 7.62 mm, loaded from ten-round clips.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 10,
+        "reload": 4,
+        "reloads": 8,
+        "reach": 300
+      }
+    },
+    {
+      "name": "SKS bayonet",
+      "range": "mid",
+      "damage": 48,
+      "accuracy": 60,
+      "speed": 64,
+      "armorPiercing": 34,
+      "notes": "A blade that folds out from under the barrel."
+    },
+    {
+      "name": "Machete",
+      "range": "short",
+      "damage": 58,
+      "accuracy": 62,
+      "speed": 66,
+      "armorPiercing": 28,
+      "notes": "A jungle blade from the village smithy."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Ambush",
+      "effect": "accuracy",
+      "value": 5
+    },
+    {
+      "name": "Patience",
+      "effect": "morale",
+      "value": 7
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/SKS",
+    "https://docsteach.org/documents/document/viet-cong-soldier-bunker-sks-rifle",
+    "https://unodigitalhumanitiesprojects.omeka.net/exhibits/show/the-national-liberation-front-/equipment"
+  ],
+  "addedBy": "claude",
+  "notes": "After 1965 most rifles came down the trail from the north: Chinese-made AKs and SKS carbines. The black clothes and rubber sandals are well recorded. Palm-leaf hats were ordinary farm wear and were not usually worn in a fight, but he keeps his on. Training varied a great deal, so 62 is a middle guess.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#c9ae76",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "eastasian",
+    "age": 0.18,
+    "build": "lean",
+    "cloth": "#22211f",
+    "trim": "#22211f",
+    "metal": "#5a5038",
+    "legCloth": "#22211f",
+    "torso": "workshirt",
+    "legs": "trousers",
+    "feet": "sandals",
+    "helmet": "conehat",
+    "hair": "#0e0d0f",
+    "hairStyle": "short",
+    "beardStyle": "none",
+    "kit": "chestrig",
+    "necklace": "#59616b",
+    "neckwear": "scarf",
+    "skin": "#c4946a",
+    "style": "agile"
+  }
+}

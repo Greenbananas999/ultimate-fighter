@@ -1,0 +1,97 @@
+{
+  "id": "red-army-gunner",
+  "name": "Red Army Submachine Gunner",
+  "era": "Second World War, 1942",
+  "origin": "Soviet Union (WWII)",
+  "continent": "europe",
+  "year": 1942,
+  "blurb": "A Stalingrad street fighter in a quilted jacket, with a drum of seventy-one and a sharpened spade.",
+  "stats": {
+    "strength": 72,
+    "speed": 64,
+    "endurance": 80,
+    "training": 64,
+    "armor": 6,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "PPSh-41 submachine gun",
+      "range": "long",
+      "damage": 50,
+      "accuracy": 56,
+      "speed": 86,
+      "armorPiercing": 52,
+      "notes": "A drum of 71 rounds, and over a thousand a minute.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 71,
+        "reload": 6,
+        "reloads": 3,
+        "reach": 150,
+        "burst": 6
+      }
+    },
+    {
+      "name": "Entrenching spade",
+      "range": "short",
+      "damage": 60,
+      "accuracy": 64,
+      "speed": 60,
+      "armorPiercing": 42,
+      "notes": "The small infantry shovel, edges filed sharp."
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 20,
+      "notes": "Solid birch, and it was used."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Not one step back",
+      "effect": "morale",
+      "value": 10
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://en.wikipedia.org/wiki/PPSh-41",
+    "https://www.recoilweb.com/ppsh-41-the-gun-that-saved-mother-russia-104261.html",
+    "https://artsandculture.google.com/asset/a-7-62-mm-ppsh-41-ussr/KgHSvvVd_jp61Q?hl=en"
+  ],
+  "addedBy": "claude",
+  "notes": "Whole companies carried the PPSh, made for street and trench fighting. It fires small, fast pistol bullets, so each hit does less than a rifle but he throws a great many. Six rounds a burst takes about a third of a second. Training 64 because wartime training was often a few weeks.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#6b6255",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.25,
+    "build": "average",
+    "cloth": "#77714f",
+    "trim": "#5b5338",
+    "metal": "#6d6a4c",
+    "legCloth": "#5f5f42",
+    "bootColor": "#1d1815",
+    "torso": "telogreika",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "ushanka",
+    "hair": "#7a5a34",
+    "hairStyle": "cropped",
+    "beardStyle": "stubble",
+    "kit": "drumpouch",
+    "style": "wild"
+  }
+}

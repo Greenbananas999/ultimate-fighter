@@ -68,7 +68,7 @@ function describe(e: DuelEvent, names: [string, string]): string | null {
     case "advance": return `${t} ${who} advances.`;
     case "retreat": return `${t} ${who} backs off to keep the spear point between them.`;
     case "switchWeapon": return `${t} ${who} readies the ${e.weapon}.`;
-    case "hit": return `${t} ${who} hits ${foe} with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
+    case "hit": return `${t} ${who} hits ${foe} ${e.rounds && e.rounds > 1 ? `${e.rounds} times ` : ""}with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
     case "miss": return `${t} ${who}'s ${e.weapon} misses.`;
     case "kill": return `${t} ☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()} WITH THE ${e.weapon!.toUpperCase()}.`;
     default: return null;

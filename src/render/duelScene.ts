@@ -17,6 +17,7 @@ import { Contacts } from "./duelContact";
 import { Fighter } from "./duelFighter";
 import { Trail } from "./duelFx";
 import { buildBullet } from "./duelGuns";
+import { BURST_GAP } from "./duelGunplay";
 import { surroundings } from "./duelLight";
 import { lookFor } from "./duelLook";
 import { isStopped } from "./duelPose";
@@ -54,6 +55,7 @@ export class DuelScene {
   private particles = new Particles();
   private smoke: GunSmoke;
   private missiles = new Map<Beat, THREE.Group>();
+  private followUps: Beat[] = [];
   private rand = seeded(77); // decoration only: which way a spark flies
   private lastTime = -INTRO_SECONDS;
   private lastReal = performance.now();
@@ -97,6 +99,14 @@ export class DuelScene {
       m.visible = false;
       this.scene.add(m);
       this.missiles.set(beat, m);
+      // The rest of a burst: each bullet flies by itself, the ones that hit first.
+      for (let i = 1; i < beat.rounds; i++) {
+        const late = i * BURST_GAP, next: Beat = { ...beat, release: beat.release + late, impact: beat.impact + late, hit: i < beat.hits, pick: beat.pick + i * 3 }, bullet = buildBullet();
+        bullet.visible = false;
+        this.scene.add(bullet);
+        this.missiles.set(next, bullet);
+        this.followUps.push(next);
+      }
     }
 
     this.resizeObs = new ResizeObserver(() => this.resize());
@@ -211,6 +221,7 @@ export class DuelScene {
       if (b.kill && b.impact + 2.25 > this.lastTime && b.impact + 2.25 <= time) this.puffAt(stances[b.actor === 0 ? 1 : 0], 14); // the body hits the ground
       this.flyMissile(b, time);
     }
+    for (const b of this.followUps) this.flyMissile(b, time);
     for (const g of ch.guns?.events ?? []) {
       if (g.at <= this.lastTime || g.at > time) continue;
       const from = this.fighters[g.actor].muzzle();
@@ -219,8 +230,8 @@ export class DuelScene {
         this.smoke.panFlash(time, from.pan ?? from.at);
         this.onPopup?.(from.at.clone().setY(from.at.y + 0.5), "MISFIRE", false);
       } else {
-        this.smoke.shot(time, from.at, from.dir, from.smoke, from.pan);
-        this.cam.addShake(this.fighters[g.actor].weapon.gun!.butt ? 0.5 : 0.35);
+        this.smoke.shot(time, from.at, from.dir, from.smoke, from.pan, from.quiet);
+        this.cam.addShake((this.fighters[g.actor].weapon.gun!.butt ? 0.5 : 0.35) * (g.follow || from.quiet ? 0.4 : 1));
       }
     }
     this.smoke.update(time);
