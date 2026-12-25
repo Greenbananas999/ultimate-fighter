@@ -25,6 +25,8 @@ export class FightSound {
   private stood = -Infinity;
 
   private cues: Cue[];
+  /** The time of the previous picture. The sound keeps this for itself, because the scene starts afresh when the replay is wound back. */
+  private last: number | null = null;
 
   constructor(cues: Cue[], place: Place, private end: number) {
     this.cues = [...cues].sort((a, b) => soonest(a) - soonest(b));
@@ -37,11 +39,12 @@ export class FightSound {
     await Promise.race([Promise.all([fetchSounds(names), this.mixer.awake()]), new Promise((done) => setTimeout(done, PATIENCE))]);
   }
   /**
-   * `last` is the time of the previous picture and `dt` the real seconds since. `pace` is the slow motion (1 = none).
+   * `dt` is the real seconds since the previous picture. `pace` is the slow motion (1 = none).
    * `men` is where everyone is, `over` is true once the replay has come to its end.
    */
-  update(time: number, last: number, dt: number, pace: number, men: THREE.Vector3[], camera: THREE.PerspectiveCamera, over: boolean) {
-    const { mixer } = this;
+  update(time: number, dt: number, pace: number, men: THREE.Vector3[], camera: THREE.PerspectiveCamera, over: boolean) {
+    const { mixer } = this, last = this.last ?? time;
+    this.last = time;
     // Paused: the clock stands still for longer than a hiccup of the picture lasts.
     this.stood = time === last && !over ? this.stood + dt : 0;
     mixer.pause(this.stood > PAUSED);

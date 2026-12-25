@@ -195,7 +195,7 @@ export class SquadScene {
     const dt = Math.max(0, time - this.lastTime), stances = ch.stances(time), v = this.vitals(time);
 
     this.fighters.forEach((f, i) => {
-      const seen = ch.seen(i, time), team = ch.team(i), won = ch.wonAt(i);
+      const seen = ch.seen(i, time), won = ch.wonAt(i);
       f.figure.root.visible = seen;
       this.tags[i].visible = seen && time > 0 && !ch.fallen(i, time) && (won === null || time < won);
       if (!seen) return;
@@ -220,7 +220,7 @@ export class SquadScene {
     this.lighter.forEach((l, i) => this.fighters[i].figure.root.visible && l.update(this.camera));
     this.arena.update(time, this.cam.look, this.camera.position, stances);
     this.camera.updateMatrixWorld();
-    this.sound.update(time, this.lastTime, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
+    this.sound.update(time, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
     this.lastTime = time;
     if (!this.warm) this.warmUp();
     this.renderer.render(this.scene, this.camera);

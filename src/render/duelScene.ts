@@ -249,7 +249,7 @@ export class DuelScene {
     }
     this.arena.update(time, this.focus, this.camera.position, stances);
     this.camera.updateMatrixWorld();
-    this.sound.update(time, this.lastTime, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
+    this.sound.update(time, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
     this.lastTime = time;
     this.renderer.render(this.scene, this.camera);
   }
