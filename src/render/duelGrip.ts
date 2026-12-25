@@ -27,8 +27,6 @@ const EASY = {
   /** How far the handle can lie slanting across the palm instead of square to it. */
   slant: 26,
 };
-/** The handle's natural slant across the palm of the modelled fist (degrees). */
-export const FIST_SLANT = 0;
 
 /** One arm: which side (right 1, left -1), the shoulder's place, the length of its bones, and where its fist closes. */
 export interface ArmShape {
@@ -55,14 +53,19 @@ export interface HandJob {
   /** Extra twist of the forearm he puts up with for this (radians): with the elbow held high the palm has to turn right in. */
   wring?: number;
 }
+/** A spot this far along the weapon (metres) that should not move, and how much that matters (0 to 1). */
+export interface Pin {
+  at: number;
+  hold: number;
+}
 export interface GripTask {
   /** Where the move wants the weapon. */
   at: THREE.Vector3;
   turn: THREE.Quaternion;
   /** How far the weapon can give way before it matters: metres, radians of tilt, radians of roll about itself. */
   give: { move: number; tilt: number; roll: number };
-  /** A spot along the weapon that must stay where it is (the point of a blade that is touching something). */
-  pin: number | null;
+  /** Where the weapon is touching something: the point of a blade, say. */
+  pin: Pin | null;
   /** The weapon's two ends along itself, so that its shaft can be kept out of his own head and chest. */
   ends: [number, number] | null;
   /** He is meant to have his hands by his face: drawing a bow, sighting along a gun. */
@@ -82,6 +85,10 @@ const WEAPON = 6, HAND = 4, MOST = WEAPON + 2 * HAND, ROWS = 72;
 const STEP = 1e-4;
 /** One unit of shift or slide is this many metres, so that all the unknowns are of similar size. */
 const UNIT = 0.1;
+/** The fastest each unknown may change (units a second). A better hold found all at once is moved into, not jumped to. */
+const RATE = [25, 25, 25, 10, 10, 10, 14, 0, 6, 12, 14, 0, 6, 12];
+/** And the fastest an elbow swings round the line from shoulder to wrist (radians a second). */
+const ELBOW_RATE = 14;
 
 const over = (v: number, limit: number) => (v > limit ? v - limit : v < -limit ? v + limit : 0);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -94,6 +101,15 @@ export class Grip {
   /** The last answer, used as the first guess for the next picture so that movement stays smooth. */
   private x = new Float64Array(MOST);
   private hands = 0;
+  private side = 0;
+  /** What was really shown in this picture and the last one: it follows the answer, but no faster than an arm can move. */
+  private shown = new Float64Array(MOST);
+  private before = new Float64Array(MOST);
+  /** Which way each elbow stuck out, now and in the last picture (null = not known). */
+  private elbows: (THREE.Vector3 | null)[] = [null, null];
+  private elbowsBefore: (THREE.Vector3 | null)[] = [null, null];
+  /** The discomfort that remained when it last looked for a completely different hold. */
+  private tried = 0;
   private r0 = new Float64Array(ROWS);
   private r1 = new Float64Array(ROWS);
   private j = new Float64Array(ROWS * MOST);
@@ -109,17 +125,31 @@ export class Grip {
   /** Forget the last picture (after a jump in time or a change of weapon). */
   forget() {
     this.hands = 0;
+    this.elbows = [null, null];
+    this.tried = 0;
   }
 
-  /** Works out the hold. Writes the weapon's final place back into `task` and each arm's into `out`. */
-  solve(task: GripTask, out: ArmPlace[], rounds = 5) {
-    const size = WEAPON + HAND * task.hands.length;
-    let best = Infinity;
-    if (this.hands === task.hands.length) best = this.improve(task, this.x, size, rounds);
-    if (best > 14) {
+  /**
+   * Works out the hold. Writes the weapon's final place back into `task` and each arm's into `out`.
+   * `dt` is the seconds since the last picture; `again` means a second go at the same picture.
+   */
+  solve(task: GripTask, out: ArmPlace[], dt: number, again = false) {
+    const size = WEAPON + HAND * task.hands.length, side = task.hands[0].arm.side, first = !this.hands || this.side !== side;
+    // (A hand that has just joined in starts from a plain hold.)
+    if (!first && this.hands < task.hands.length) this.x.fill(0, WEAPON + HAND);
+    if (first || this.hands !== task.hands.length) this.elbows[first ? 0 : 1] = this.elbows[1] = null;
+    if (!again) {
+      this.before.set(this.shown);
+      this.elbowsBefore = [...this.elbows];
+    }
+    // The elbow is measured from where the move would put it. Start from where it really was.
+    this.measure(task, this.x, this.r0, out);
+    task.hands.forEach((hand, i) => (this.x[WEAPON + HAND * i + 1] -= this.turned(hand, out[i], this.elbowsBefore[i])));
+    let best = first ? Infinity : this.improve(task, this.x, size, 5);
+    this.tried = Math.min(this.tried, best);
+    if (best > 14 && best > this.tried * 1.3) {
       // Nothing to go on, or he has got himself into a knot: try a few quite different holds and keep the best.
       const keep = this.x.slice(), from = this.x.slice();
-      const first = this.hands !== task.hands.length;
       let found = first ? Infinity : best * 0.6 - 2;
       for (const turn of task.hands[0].turn > 1 ? [0, 1, -1, 2.2, -2.2] : [0, 0.5, -0.5]) {
         for (const swing of [0, 1, -1]) {
@@ -136,13 +166,42 @@ export class Grip {
         }
       }
       this.x.set(keep);
-      best = this.improve(task, this.x, size, first ? 8 : 2);
+      best = this.tried = this.improve(task, this.x, size, first ? 8 : 2);
+    }
+    for (let i = 0; i < size; i++) {
+      const joined = i >= WEAPON + HAND * this.hands, quick = i < WEAPON && task.pin ? 1 + 9 * task.pin.hold : 1;
+      let left = this.x[i] - this.before[i];
+      if (i >= WEAPON && (i - WEAPON) % HAND === 0) left = Math.atan2(Math.sin(left), Math.cos(left)); // the short way round
+      this.shown[i] = this.x[i] - (first || joined || dt <= 0 || !RATE[i] ? 0 : over(left, RATE[i] * dt * quick));
     }
     this.hands = task.hands.length;
+    this.side = side;
     this.strain = best;
-    this.measure(task, this.x, this.r0, out);
+    this.measure(task, this.shown, this.r0, out);
+    let held = false;
+    task.hands.forEach((hand, i) => {
+      const extra = dt > 0 ? over(this.turned(hand, out[i], this.elbowsBefore[i]), ELBOW_RATE * dt) : 0;
+      if (!extra) return;
+      this.shown[WEAPON + HAND * i + 1] -= extra;
+      held = true;
+    });
+    if (held) this.measure(task, this.shown, this.r0, out);
+    task.hands.forEach((hand, i) => (this.elbows[i] = this.sticksOut(hand, out[i])));
     task.at.copy(g);
     task.turn.copy(q0);
+  }
+
+  /** The direction an elbow sticks out from the line between shoulder and wrist. */
+  private sticksOut(hand: HandJob, place: ArmPlace): THREE.Vector3 {
+    const line = p.copy(place.wrist).sub(hand.arm.shoulder).normalize();
+    return new THREE.Vector3().crossVectors(place.hinge, line).normalize();
+  }
+  /** How far an elbow has swung round that line since `was` (radians, in the sense of the `swing` unknown). */
+  private turned(hand: HandJob, place: ArmPlace, was: THREE.Vector3 | null): number {
+    if (!was) return 0;
+    const now = this.sticksOut(hand, place), line = p.copy(place.wrist).sub(hand.arm.shoulder).normalize();
+    d1.copy(was).addScaledVector(line, -was.dot(line));
+    return d1.lengthSq() < 0.04 ? 0 : Math.atan2(o.crossVectors(d1, now).dot(line), d1.dot(now));
   }
 
   /** A few rounds of nudging every unknown towards less discomfort. Returns the total discomfort left. */
@@ -209,8 +268,8 @@ export class Grip {
     r[k++] = x[4] / roll;
     r[k++] = x[5] / tilt;
     if (task.pin !== null) {
-      p.set(0, 1, 0).applyQuaternion(task.turn).multiplyScalar(task.pin).add(task.at);
-      p.sub(g).addScaledVector(u, -task.pin);
+      p.set(0, 1, 0).applyQuaternion(task.turn).multiplyScalar(task.pin.at).add(task.at);
+      p.sub(g).addScaledVector(u, -task.pin.at).multiplyScalar(task.pin.hold ** 2);
       r[k++] = p.x / 0.008;
       r[k++] = p.y / 0.008;
       r[k++] = p.z / 0.008;
@@ -277,7 +336,7 @@ export class Grip {
     r[k++] = ((tip > EASY.down * RAD ? tip - EASY.down * RAD : tip < -EASY.up * RAD ? tip + EASY.up * RAD : 0) / (6 * RAD)) * ease;
     r[k++] = (tip - 6 * RAD) / (55 * RAD);
     r[k++] = Math.max(0, slant - EASY.slant * RAD) / (5 * RAD) + Math.min(0, slant) / (3 * RAD);
-    r[k++] = (slant - FIST_SLANT * RAD) / (45 * RAD);
+    r[k++] = slant / (45 * RAD);
     r[k++] = over(round, job.turn) / 0.12;
     r[k++] = round / (6 + job.turn * 3);
     r[k++] = swing / (job.wring ? Math.max(0.4, 1.5 - job.wring * 1.8) : 1.5);

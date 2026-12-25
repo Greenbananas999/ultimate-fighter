@@ -160,12 +160,16 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The two men in a duel replay are now modelled on a real human body (free MakeHuman data, see `src/render/human/CREDITS.md`) with real faces, eyes, skin and hands that close round what they hold. Every warrior gets his own face, age and build.
 - Clothes and armour are cut to fit that body and bend with it: tunics with pleats and folds, segmented and laced armour in separate plates, mail, scales, fur, full plate, laced sandals, boots. Helmets, shields and weapons are built in detail after real examples. Long hair, braids and beards are made of separate locks.
 - Two-handed weapons are held in both hands, and archers nock an arrow and draw the bow before they shoot.
+- Hands, wrists and elbows are worked out from the weapon for every picture (`src/render/duelGrip.ts`), so nobody bends a joint further than a real person can. The fist stays closed round the handle, the second hand stays on the shaft, and spears over the shoulder are held thumb-backwards. The angles that suit each move are explained at the top of `src/render/duelPose.ts`.
+
+![How five fighters held their weapons before and after](docs/duel-grips.jpg)
+
 - New warriors dress themselves from their origin, armour and weapons, as before. An optional `look` block in the warrior file changes any part of it (people, age, build, hair, beard, clothes, armour, helmet, colours, shield).
 - **12 more warriors, 20 in all**: Murmillo Gladiator, Persian Immortal, Egyptian Khopesh Warrior, Gallic Warrior, Knight Templar, Mamluk, Rajput, Shaolin Monk, Han Halberdier, Gallowglass, Māori Toa and Lakota Warrior. Each has his own weapons, armour, sources and notes on what was guessed. Shields hang on the back while a man shoots his bow.
 
 ![The twelve new fighters](docs/duel-fighters-new.jpg)
 
-- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the four places.
+- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the four places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
 - Replay-only: who wins and why has not changed. The first replay takes a few seconds to dress the fighters.
 
 **Four places to fight a duel**

@@ -4,7 +4,7 @@
  * Poses are plain numbers (see Pose). Appearance comes from a Look; nothing here knows about the sim.
  */
 import * as THREE from "three";
-import { Grip, seatOf, type ArmPlace, type ArmShape, type GripTask, type HandJob } from "./duelGrip";
+import { Grip, seatOf, type ArmPlace, type ArmShape, type GripTask, type HandJob, type Pin } from "./duelGrip";
 import type { Look } from "./duelLook";
 import { SHIELD_HOLD } from "./duelShields";
 import { SIDES, type Body, type Side } from "./human/body";
@@ -85,8 +85,8 @@ export interface Holding {
   along: number;
   /** How exactly the weapon has to stay where it is: 1 for a levelled gun or a drawn bow. */
   firm: number;
-  /** A spot along the weapon that must not move (it is touching something). */
-  pin: number | null;
+  /** Where the weapon is touching something, or about to. */
+  pin: Pin | null;
   /** Where the right elbow should be (a point in the world) and how much that matters, 0 to 1. Otherwise the pose decides. */
   elbow?: { at: THREE.Vector3; pull: number };
   /** The right hand is somewhere else: at a point, closed round something running along `axis`, knuckles facing `front`. */
@@ -96,6 +96,8 @@ export interface Holding {
 const LOOSE = { move: 0.07, tilt: 0.16, roll: 0.5 }, PINNED = { move: 0.1, tilt: 0.3, roll: 0.5 }, FIRM = { move: 0.006, tilt: 0.02, roll: 0.03 };
 const CARRY = { move: 0.035, tilt: 0.25, roll: 0.3 }, REACHING = { move: 0.012, tilt: 0.6, roll: 9 }, STRING = { move: 0.004, tilt: 0.25, roll: 0.25 };
 const UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), SQUARE = seatOf(UP, new THREE.Vector3(0, 0, 1));
+/** What an arm is busy with, how much of the move over to it is left (1 to 0), and how it was bent in this picture and the last. */
+const newHabit = () => ({ doing: "", left: 0, now: [0, 1, 2].map(() => new THREE.Quaternion()), was: [0, 1, 2].map(() => new THREE.Quaternion()) });
 const newPlace = (): ArmPlace => ({ elbow: new THREE.Vector3(), wrist: new THREE.Vector3(), hinge: new THREE.Vector3(), hand: new THREE.Quaternion() });
 
 const bone = (parent: THREE.Object3D, name: string, p: THREE.Vector3) => {
@@ -300,26 +302,32 @@ export class Figure {
   // ── Hands ──
   private solvers = { main: new Grip(), left: new Grip(), right: new Grip() };
   private places: [ArmPlace, ArmPlace] = [newPlace(), newPlace()];
-  /** What the left arm did last, so that letting go and taking hold are movements and not jumps. */
-  private leftDoing = "";
-  private leftEase = 0;
-  private leftWas = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
-  /** How far the right hand has turned round to hold a spear thumb-backwards (0 to 1). */
-  private flip = 0;
+  /** What each arm did last, so that letting go and taking hold are movements and not jumps. */
+  private habits = { R: newHabit(), L: newHabit() };
+  /** How far the right hand has turned round to hold a spear thumb-backwards (0 to 1; below 0 = not known yet), now and a picture ago. */
+  private flip = -1;
+  private flipWas = -1;
 
   /** Forget what the arms were doing (after a jump in time). */
   forget() {
+    this.letGo();
+    this.habits.R.doing = this.habits.L.doing = "";
+  }
+  /** He is about to hold something else: the arms move over to it from where they are. */
+  letGo() {
     for (const s of Object.values(this.solvers)) s.forget();
-    this.leftDoing = "";
     this.flip = -1;
   }
 
   /**
    * Close the hands round what they hold. The pose has put the weapon (and shield) roughly where the move wants
    * them; this finds how real arms would hold them there (see duelGrip) and moves arms, weapon and shield to suit.
+   * `again` = a second go at the same picture, after something has pushed the weapon.
    */
-  settle(o: Holding) {
+  settle(o: Holding, again: boolean) {
     this.root.updateMatrixWorld(true);
+    if (again) this.flip = this.flipWas;
+    else this.flipWas = this.flip;
     const solvers = this.solvers, [right, left] = this.places;
     const inChest = (m: THREE.Matrix4, at: THREE.Vector3, turn: THREE.Quaternion) => this.m2.copy(this.chest.matrixWorld).invert().multiply(m).decompose(at, turn, this.tmp);
     const task: GripTask = { at: new THREE.Vector3(), turn: new THREE.Quaternion(), give: LOOSE, pin: null, ends: null, hands: [] };
@@ -334,13 +342,16 @@ export class Figure {
     };
     const world = () => new THREE.Matrix4().compose(task.at, task.turn, ONE).premultiply(this.chest.matrixWorld);
     const shieldAt = this.shield ? this.shield.matrixWorld.clone() : null, gripR = this.gripR.matrixWorld.clone(), gripL = this.gripL.matrixWorld.clone();
-    let doing = "free";
+    let leftDoes = "free", rightDoes = "free";
 
     // The weapon, in one hand or both.
     const { weapon, grip } = o, inHand = o.kind === "bow" ? gripL : gripR, holder = o.kind === "bow" ? this.gripL : this.gripR;
     inChest(weapon.matrixWorld, task.at, task.turn);
-    const loose = o.pin !== null ? PINNED : LOOSE, blend = (a: number, b: number) => a * (b / a) ** o.firm;
-    task.give = { move: blend(loose.move, FIRM.move), tilt: blend(loose.tilt, FIRM.tilt), roll: blend(loose.roll, FIRM.roll) };
+    const held = o.pin?.hold ?? 0, blend = (part: "move" | "tilt" | "roll") => {
+      const loose = LOOSE[part] + (PINNED[part] - LOOSE[part]) * held;
+      return loose * (FIRM[part] / loose) ** o.firm;
+    };
+    task.give = { move: blend("move"), tilt: blend("tilt"), roll: blend("roll") };
     task.pin = o.pin;
     task.ends = grip.close ? null : grip.ends;
     task.byFace = o.firm > 0;
@@ -357,11 +368,14 @@ export class Figure {
     if (o.both) task.hands.push(job(this.armL, grip.seatLeft, grip.turnLeft, o.along, grip.slide));
     if (task.hands.length) {
       const list = o.kind === "bow" ? [left] : o.right ? [left] : [right, left];
-      solvers.main.solve(task, list);
-      if (o.kind !== "bow" && !o.right) this.bendTo(this.armR, right);
+      solvers.main.solve(task, list, o.dt, again);
+      if (o.kind !== "bow" && !o.right) {
+        this.bendTo(this.armR, right);
+        rightDoes = weapon.uuid;
+      }
       if (o.both || o.kind === "bow") {
         this.bendTo(this.armL, left);
-        doing = "weapon";
+        leftDoes = weapon.uuid;
       }
       inHand.copy(world().multiply(weapon.matrix.clone().invert()));
     }
@@ -372,8 +386,9 @@ export class Figure {
       if (o.right.front) this.m1.makeBasis(new THREE.Vector3().crossVectors(o.right.axis, o.right.front), o.right.axis, o.right.front).setPosition(o.right.at);
       inChest(this.m1, other.at, other.turn);
       if (o.right.front) lean(other.hands[0], other.at);
-      solvers.right.solve(other, [right]);
+      solvers.right.solve(other, [right], o.dt, again);
       this.bendTo(this.armR, right);
+      rightDoes = "busy";
     } else solvers.right.forget();
     if (o.kind === "bow" && !o.right) this.relax(this.armR);
     // The shield.
@@ -381,14 +396,18 @@ export class Figure {
       const hold = SHIELD_HOLD[this.look.shield];
       inChest(shieldAt, task.at, task.turn);
       const at = new THREE.Vector3(...hold.fist), carry: GripTask = { at: at.applyQuaternion(task.turn).add(task.at), turn: task.turn, give: CARRY, pin: null, ends: null, hands: [job(this.armL, seatOf(new THREE.Vector3(...hold.axis), new THREE.Vector3(...hold.fingers)), 0.35)] };
-      solvers.left.solve(carry, [left]);
+      solvers.left.solve(carry, [left], o.dt, again);
       this.bendTo(this.armL, left);
       task.at.copy(carry.at).sub(this.tmp.set(...hold.fist).applyQuaternion(carry.turn));
       shieldAt.copy(world());
-      doing = "shield";
+      leftDoes = "shield";
     } else solvers.left.forget();
-    if (doing === "free") this.relax(this.armL);
-    this.easeLeft(doing, o.dt);
+    if (leftDoes === "free") this.relax(this.armL);
+    // Moving over to something new, a hand takes what it holds along with it.
+    const carried = rightDoes === weapon.uuid ? this.bones.get("hand.R")! : null, inFist = carried && this.palm(carried).invert().multiply(inHand);
+    this.easeArm(this.armR, rightDoes, o.dt, again);
+    this.easeArm(this.armL, leftDoes, o.dt, again);
+    if (carried && this.habits.R.left > 0) inHand.copy(this.palm(carried)).multiply(inFist!);
     // The arms have moved: put what they hold where it belongs.
     const put = (g: THREE.Object3D, at: THREE.Matrix4) => {
       this.m1.copy(g.parent!.matrixWorld).invert().multiply(at).decompose(g.position, g.quaternion, g.scale);
@@ -426,19 +445,28 @@ export class Figure {
     this.setHand(arm, this.q1.setFromEuler(EULER.set(0.12, 0, 0)));
   }
 
-  /** When the left hand lets go or takes hold, it moves there over a fifth of a second. */
-  private easeLeft(doing: string, dt: number) {
-    const hand = this.bones.get("hand.L")!, parts = [this.armL.upper, this.armL.lower, hand];
-    if (this.leftDoing && this.leftDoing !== doing && dt > 0) this.leftEase = 1;
-    this.leftDoing = doing;
-    if (dt <= 0) this.leftEase = 0;
-    if (this.leftEase > 0) {
-      this.leftEase = Math.max(0, this.leftEase - dt * 5);
-      const k = 1 - this.leftEase * this.leftEase * (3 - 2 * this.leftEase);
-      parts.forEach((part, i) => part.quaternion.slerp(this.leftWas[i], 1 - k));
-      this.setHand(this.armL, this.q1.copy(hand.quaternion));
+  /** A hand bone's place in the world right now. */
+  private palm(hand: THREE.Object3D) {
+    hand.updateWorldMatrix(true, false);
+    return hand.matrixWorld.clone();
+  }
+
+  /** When a hand lets go or takes hold of something else, it moves there over a fifth of a second. */
+  private easeArm(arm: Limb, doing: string, dt: number, again: boolean) {
+    const habit = this.habits[arm.side], hand = this.bones.get(`hand.${arm.side}`)!, parts = [arm.upper, arm.lower, hand];
+    if (!again) {
+      if (habit.doing && habit.doing !== doing) habit.left = 1;
+      habit.doing = doing;
+      habit.left = dt > 0 ? Math.max(0, habit.left - dt * 5) : 0;
+      habit.now.forEach((q, i) => habit.was[i].copy(q));
     }
-    parts.forEach((part, i) => this.leftWas[i].copy(part.quaternion));
+    if (habit.left > 0) {
+      // (Each step covers the same share of what is left of the way, so it ends exactly on the new hold.)
+      const share = Math.min(1, (dt * 5) / (habit.left + dt * 5));
+      parts.forEach((part, i) => part.quaternion.copy(this.q1.copy(habit.was[i]).slerp(part.quaternion, share)));
+      this.setHand(arm, this.q1.copy(hand.quaternion));
+    }
+    parts.forEach((part, i) => habit.now[i].copy(part.quaternion));
   }
 
   /** The caps of the shoulders and the skirts follow the limbs. */

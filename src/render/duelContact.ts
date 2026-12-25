@@ -111,7 +111,7 @@ export class Contacts {
       // ...then reach: bend or straighten the arm to take up whatever distance is left.
       this.want.copy(attacker.strikePoint(this.v1, along)).lerp(this.goal, pull);
       for (let i = 0; i < 2; i++) attacker.moveWeapon(this.v2.copy(this.want).sub(attacker.strikePoint(this.v1, along)));
-      attacker.hold(along);
+      attacker.hold(attacker.strikePoint(this.v1, along), pull);
       if (beat.hit) buried[beat.actor] = true;
       if (at >= 0 && at < 0.06) this.points.set(beat, (this.points.get(beat) ?? new THREE.Vector3()).copy(attacker.strikePoint(this.v1, along)));
     }
@@ -181,6 +181,7 @@ export class Contacts {
     who.hand(this.hand);
     const a = this.want.copy(from).sub(this.hand).normalize(), b = this.goal.copy(to).sub(this.hand).normalize();
     who.turnWeapon(this.turn.setFromUnitVectors(a, b));
+    who.hold(to, 1);
   }
 }
 

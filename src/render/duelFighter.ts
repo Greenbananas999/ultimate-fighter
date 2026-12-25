@@ -7,7 +7,7 @@ import type { Warrior } from "../data/schemas";
 import { Figure, type GripStyle, type Pose } from "./duelFigure";
 import type { Beat, Choreo, Stance } from "./duelChoreo";
 import { between, boltStroke, drill, pointing, ready, type GunMoment } from "./duelGunplay";
-import { seatOf } from "./duelGrip";
+import { seatOf, type Pin } from "./duelGrip";
 import { holdAs } from "./duelGuns";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { AIMING, attackMoves, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, holdOf, isStopped, LOADING, mix, playClip, reactionMoves, STAND, standPose, VICTORY } from "./duelPose";
@@ -68,6 +68,9 @@ export class Fighter {
   private models = new Map<string, WeaponModel>();
   private current = "";
   private twoHanded = false;
+  /** The stance he was in, and how much of the move over to a new weapon's stance is left (1 to 0). */
+  private guard: Pose = { ...STAND };
+  private changing = 0;
   private thrown = false;
   private feet: [Foot, Foot] = [newFoot(), newFoot()]; // left, right
   private snap = true;
@@ -86,7 +89,7 @@ export class Fighter {
   private grip!: GripStyle;
   /** Something has pushed the weapon since the arms were last fitted to it, or it is touching something. */
   private pushed = false;
-  private pin: number | null = null;
+  private pin: Pin | null = null;
   private lastDt = 0;
   /** True when the left hand should be holding the weapon's shaft this frame. */
   private bothHands = false;
@@ -98,6 +101,8 @@ export class Fighter {
   /** Guns: where the right hand is when it isn't on the grip, and whether the gun is being placed by the drill. */
   private loadHand: { at: THREE.Vector3; axis: THREE.Vector3 } | null = null;
   private gunPlaced = false;
+  /** Where the gun was in the last picture (measured from his chest), and how much of a move to a new place is left. */
+  private gunWas = { at: new THREE.Matrix4(), placed: false, left: 0 };
   /** How exactly the gun has to stay where it was put (0 = carried, 1 = aimed or being loaded). */
   private firm = 0;
 
@@ -124,6 +129,7 @@ export class Fighter {
   private arm(name: string) {
     if (name === this.current) return;
     this.current = name;
+    this.changing = 1;
     const def = this.warrior.weapons.find((w) => w.name === name);
     let kind = weaponKind(name, def?.range ?? "short");
     if (kind === "shield") {
@@ -143,7 +149,7 @@ export class Fighter {
     let grip = this.grips.get(model);
     if (!grip) this.grips.set(model, (grip = gripStyle(kind, model)));
     this.grip = grip;
-    fig.forget();
+    fig.letGo();
     if (kind === "bow") {
       model.object.rotation.set(0, Math.PI / 2, 0);
       fig.gripL.add(model.object);
@@ -213,10 +219,9 @@ export class Fighter {
     fig.gripR.updateMatrixWorld(true);
     this.pushed = true;
   }
-  /** The spot this far along the striking part (0 to 1) is touching something: keep it there while the arms are fitted. */
-  hold(along: number) {
-    const [from, to] = this.weapon.edge;
-    this.pin = from + (to - from) * along;
+  /** The weapon is meeting something at this point of it: keep it there while the arms are fitted. `firmly` runs 0 to 1. */
+  hold(point: THREE.Vector3, firmly: number) {
+    if (!this.pin || firmly >= this.pin.hold) this.pin = { at: point.distanceTo(this.hand(this.tmp)), hold: firmly };
   }
 
   /** World position of the chest (camera target, popups, missile aim). */
@@ -231,7 +236,9 @@ export class Fighter {
   update(time: number, dt: number, stance: Stance, hp: number, stamina: number, introFlourish: number) {
     const fig = this.figure, ch = this.choreo, style = this.look.style;
     const shield = this.look.shield !== "none";
-    this.arm(ch.weaponAt(this.who, time + 0.5));
+    // He changes weapon in good time for the next blow, but not in the middle of this one.
+    const blow = ch.beats.find((b) => b.actor === this.who && time > b.release - 0.5 && time < b.release + 0.3);
+    this.arm(blow?.weapon ?? ch.weaponAt(this.who, time + 0.5));
 
     // How fast is he actually moving over the ground?
     if (this.snap) {
@@ -251,7 +258,8 @@ export class Fighter {
     // ── Base stance: standing tall before the fight, guard once it starts, a forward lean when running ──
     const pose = this.pose;
     const hold = holdOf(this.kind, this.twoHanded);
-    const guard = guardPose(this.kind, shield, style, hold);
+    this.changing = this.snap || dt <= 0 ? 0 : Math.max(0, this.changing - dt / 0.3);
+    const guard = mix(guardPose(this.kind, shield, style, hold), this.guard, smooth(this.changing), this.guard);
     const ready = time < 0 ? Math.max(0, 1 + time / 0.5) : 1; // drop into guard over the last half second of the intro
     mix(standPose(this.kind), guard, ready * ready * (3 - 2 * ready), pose);
     let showing = time < 0 && introFlourish >= 0 && introFlourish < 1.8; // arms are busy with a flourish or a victory pose
@@ -340,9 +348,9 @@ export class Fighter {
           // and stays wide until the weapon has been pulled back out.
           const open = at < -0.03 ? (at + 0.26) / 0.23 : at < 0.33 ? 1 : 1 - (at - 0.33) / 0.42;
           const wide = open * open * (3 - 2 * open);
-          pose.lOut += 0.8 * wide;
-          pose.lRaise -= 0.25 * wide;
-          pose.shieldTurn += 1.0 * wide;
+          pose.lOut += 1.6 * wide;
+          pose.lRaise += 0.2 * wide;
+          pose.shieldTurn += 1.2 * wide;
         }
       }
     }
@@ -388,6 +396,8 @@ export class Fighter {
     this.firm = 0;
     if (this.weapon.gun && !dead && !showing) this.placeGun(gunner, stance.yaw, time < 0 ? Math.max(0, 1 + time / 0.5) : 1);
 
+    if (this.weapon.gun) this.steadyGun(dt);
+
     if (!this.gunPlaced && pose.aim > 0) this.pointAhead(stance.yaw, pose.aim);
 
     // (Before the fight a sword or a spear waits in one hand.)
@@ -404,27 +414,43 @@ export class Fighter {
     if (this.kind !== "bow" && !this.gunPlaced) this.offGround(tip);
     this.lastDt = dt;
     this.pin = null;
-    this.settle(dt, this.kind === "bow" ? this.drawBow() : null);
+    this.settle(dt, this.kind === "bow" ? this.drawBow() : null, false);
     fig.root.updateMatrixWorld(true);
     this.snap = false;
   }
 
   /** Close the hands round what they hold and bend the arms to suit. */
-  private settle(dt: number, nock: THREE.Vector3 | null) {
+  private settle(dt: number, nock: THREE.Vector3 | null, again: boolean) {
     const bow = this.kind === "bow", o = this.weapon.object;
     const string = nock && { at: nock, axis: new THREE.Vector3(-1, 0, 0).transformDirection(o.matrixWorld), front: new THREE.Vector3(0, -1, 0).transformDirection(o.matrixWorld) };
     // Drawing a bow, the elbow goes back in line with the arrow; behind a levelled long gun it stands out to the side.
     const shoulder = this.figure.armR.upper.getWorldPosition(new THREE.Vector3()), yaw = this.figure.root.rotation.y;
     const elbow = string ? { at: nock!.clone().addScaledVector(string.front, -0.35).setY(nock!.y - 0.05), pull: 1 }
       : this.weapon.gun?.butt && this.firm > 0 && !this.loadHand ? { at: shoulder.add(new THREE.Vector3(-Math.cos(yaw), -0.7, Math.sin(yaw))), pull: this.firm } : undefined;
-    this.figure.settle({ dt, elbow, weapon: o, grip: this.grip, kind: bow ? "bow" : "normal", both: this.bothHands, along: this.leftAt, firm: bow ? this.aim : this.firm, pin: this.pin, right: string ?? this.loadHand });
+    this.figure.settle({ dt, elbow, weapon: o, grip: this.grip, kind: bow ? "bow" : "normal", both: this.bothHands, along: this.leftAt, firm: bow ? this.aim : this.firm, pin: this.pin, right: string ?? this.loadHand }, again);
     this.pushed = false;
   }
 
   /** Last step of each frame, once blows have been steered onto their targets: the arms follow the weapon. */
   finish() {
-    if (this.pushed) this.settle(this.lastDt, null);
+    if (this.pushed) this.settle(this.lastDt, null, true);
     this.figure.finish(this.speed);
+  }
+
+  /** Bringing a gun up, or letting it drop, takes a quarter of a second: it never jumps from one place to another. */
+  private steadyGun(dt: number) {
+    const grip = this.figure.gripR, was = this.gunWas, chest = this.figure.chest;
+    this.figure.root.updateMatrixWorld(true);
+    if (this.snap || dt <= 0) was.left = 0;
+    else if (was.placed !== this.gunPlaced) was.left = 1;
+    if (was.left > 0) {
+      const share = Math.min(1, (dt * 4) / was.left);
+      grip.matrix.copy(grip.parent!.matrixWorld).invert().multiply(between(chest.matrixWorld.clone().multiply(was.at), grip.matrixWorld, share)).decompose(grip.position, grip.quaternion, grip.scale);
+      grip.updateMatrixWorld(true);
+      was.left = Math.max(0, was.left - dt * 4);
+    }
+    was.placed = this.gunPlaced;
+    was.at.copy(chest.matrixWorld).invert().multiply(grip.matrixWorld);
   }
 
   /** However the body is turned, a levelled spear or bayonet points at the enemy. */

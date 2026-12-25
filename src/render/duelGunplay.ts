@@ -132,7 +132,7 @@ const FLINT: Step[] = [
 ];
 /** The same with a percussion cap: powder and ball first, cap last. */
 const CAP: Step[] = [
-  [0.05, "ground", "grip"], [0.13, "ground", "pouch"], [0.2, "ground", "mouth"], [0.29, "ground", "muzzle"], [0.36, "ground", "muzzle"],
+  [0.03, "hip", "grip"], [0.13, "ground", "pouch"], [0.2, "ground", "mouth"], [0.29, "ground", "muzzle"], [0.36, "ground", "muzzle"],
   [0.43, "ground", "top"], [0.49, "ground", "home"], [0.54, "ground", "top"], [0.59, "ground", "home"], [0.64, "ground", "top"], [0.69, "ground", "home"], [0.75, "ground", "muzzle"], [0.82, "hip", "pouch"], [0.9, "hip", "lock"], [0.95, "hip", "lock"], [1, "hip", "grip"],
 ];
 /** Clip from the belt, thumb it down, let the bolt go. */
