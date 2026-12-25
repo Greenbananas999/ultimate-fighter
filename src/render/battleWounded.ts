@@ -1,7 +1,7 @@
 /** Wounded men limping back from the front line, out of the fight. Pure decoration driven by the replay clock. */
 import * as THREE from "three";
 import { groundHeight } from "./terrain";
-import { soldierGeometry } from "./battleSoldiers";
+import { plainMan } from "./units/soldier";
 
 const POOL = 500;
 /** Limping pace, metres per second, and how far they get before they are lost among the baggage. */
@@ -17,7 +17,7 @@ export class Wounded {
   private tmp = new THREE.Object3D();
 
   constructor() {
-    this.mesh = new THREE.InstancedMesh(soldierGeometry("bow"), new THREE.MeshLambertMaterial({ vertexColors: true }), POOL);
+    this.mesh = new THREE.InstancedMesh(plainMan(), new THREE.MeshLambertMaterial({ vertexColors: true }), POOL);
     this.mesh.castShadow = true;
     this.mesh.frustumCulled = false;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

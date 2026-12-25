@@ -122,7 +122,7 @@ export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { f
     ),
   );
 
-  const scene = new BattleScene(stage, result, setup.field);
+  const scene = new BattleScene(stage, result, setup.field, [a, b]);
   scene.rig.onFollowChange = (on) => followBtn.classList.toggle("on", on);
   // Space pauses and un-pauses.
   let resumeSpeed = 1;
