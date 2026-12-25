@@ -25,6 +25,13 @@ const BITE_CUT = 0.03;
 const BITE_THRUST = 0.05;
 /** Fighters stand this much closer than the exact striking distance, so the arm has some bend left to aim with. */
 const SLACK = 0.08;
+/** How much of the aiming with the butt of a gun is done by turning it (0 to 1). The rest is done by moving it. */
+const BUTT_TURN = 0.4;
+/** A bayonet that would go into someone is drawn back this far at the most (metres) before it is turned aside. */
+const DRAW_BACK = 0.4;
+/** How fast it goes back, and forward again once there is room (metres a second). */
+const BACK = 7;
+const FORWARD = 1.4;
 /** A weapon rests this far off a shield's face. */
 const SKIN = 0.02;
 
@@ -46,6 +53,10 @@ export class Contacts {
   private v3 = new THREE.Vector3();
   private v4 = new THREE.Vector3();
   private turn = new THREE.Quaternion();
+  /** How far each man is holding his bayonet back, and the seconds since the last picture. */
+  private held: [number, number] = [0, 0];
+  private before = 0;
+  private passed = 0;
 
   constructor(private fighters: [Fighter, Fighter], private choreo: Choreo) {}
 
@@ -92,6 +103,8 @@ export class Contacts {
   }
 
   apply(time: number) {
+    this.passed = time > this.before && time < this.before + 0.2 ? time - this.before : 1;
+    this.before = time;
     // 1. Steer blows onto what they hit.
     const buried = [false, false]; // his weapon is in the other man right now: leave it there
     for (const beat of this.choreo.beats) {
@@ -107,7 +120,8 @@ export class Contacts {
       // Aim: turn the weapon in the hand towards the target...
       attacker.hand(this.hand);
       const from = attacker.strikePoint(this.v1, along).sub(this.hand).normalize(), to = this.v2.copy(this.goal).sub(this.hand).normalize();
-      attacker.turnWeapon(this.turn.setFromUnitVectors(from, to).slerp(IDENTITY, 1 - pull));
+      // (Only part of the way for the butt of a gun: the rest of the gun is over his shoulder and has to stay there.)
+      attacker.turnWeapon(this.turn.setFromUnitVectors(from, to).slerp(IDENTITY, 1 - pull * (attacker.kind === "butt" ? BUTT_TURN : 1)));
       // ...then reach: bend or straighten the arm to take up whatever distance is left.
       this.want.copy(attacker.strikePoint(this.v1, along)).lerp(this.goal, pull);
       for (let i = 0; i < 2; i++) attacker.moveWeapon(this.v2.copy(this.want).sub(attacker.strikePoint(this.v1, along)));
@@ -142,9 +156,42 @@ export class Contacts {
     return true;
   }
 
+  /** Draw `who`'s weapon back along itself, no further than it takes for the point to stay out of the other man and his shield. */
+  private holdBack(who: Fighter, other: Fighter) {
+    const hand = who.hand(new THREE.Vector3()), tip = who.strikePoint(new THREE.Vector3()), back = who.muzzle()!.dir.negate();
+    const hips = other.figure.hips.getWorldPosition(new THREE.Vector3()), head = other.figure.head.getWorldPosition(new THREE.Vector3());
+    head.add(this.v3.copy(head).sub(hips).multiplyScalar(0.3));
+    const shield = other.figure.shieldObject, size = other.look.shield !== "none" ? SHIELD_SIZE[other.look.shield] : null;
+    const clear = (by: number) => {
+      const h = hand.clone().addScaledVector(back, by), t = tip.clone().addScaledVector(back, by);
+      if (closest(h, t, hips, head, this.v3, this.v4) > 0.12 && this.v3.distanceTo(this.v4) < BODY - 0.04) return false;
+      if (!shield || !size) return true;
+      const face = size.front + SKIN;
+      shield.worldToLocal(h);
+      shield.worldToLocal(t);
+      if (h.z <= face || t.z >= face) return true;
+      const u = (h.z - face) / (h.z - t.z), x = (h.x + (t.x - h.x) * u) / size.hw, y = (h.y + (t.y - h.y) * u) / size.hh;
+      return size.round ? x * x + y * y >= 1 : Math.abs(x) >= 1 || Math.abs(y) >= 1;
+    };
+    let short = 0, enough = who.kind === "butt" || clear(0) ? 0 : DRAW_BACK;
+    for (let i = 0; i < 7 && enough > 0; i++) {
+      const half = (short + enough) / 2;
+      if (clear(half)) enough = half;
+      else short = half;
+    }
+    // Back quickly and forward again slowly, or it would shake when the other man's shield only just gets in the way.
+    enough = THREE.MathUtils.clamp(enough, this.held[who.who] - this.passed * FORWARD, this.held[who.who] + this.passed * BACK);
+    this.held[who.who] = enough;
+    if (enough <= 0) return;
+    who.moveWeapon(back.multiplyScalar(enough));
+    if (who.kind === "bayonet") who.hold(who.strikePoint(this.tip), 1);
+  }
+
   /** Swing `who`'s weapon back out of the other man's shield and body if it has gone into either. */
   private keepOut(who: Fighter, other: Fighter, buried: boolean) {
     if (buried) return; // the blow has landed on him: it got past his guard
+    // (A rifle takes both arms. Swung aside as fast as a sword it would tie them in a knot, so it is held back instead.)
+    if (who.kind === "bayonet" || (who.kind === "butt" && this.held[who.who] > 0)) this.holdBack(who, other);
     const shield = other.figure.shieldObject;
     if (shield && other.look.shield !== "none") {
       // Work in the shield's own frame, where its face is a flat plate at a fixed depth.
