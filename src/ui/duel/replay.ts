@@ -1,5 +1,7 @@
 import type { Warrior } from "../../data/schemas";
+import type { Piece } from "../../sim/cover/ground";
 import type { DuelEvent, DuelResult } from "../../sim/duel";
+import { isPost } from "../../sim/town/posts";
 import { loadArena } from "../../render/arena/load";
 import type { Place } from "../../render/arena/places";
 import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
@@ -11,12 +13,12 @@ import type { Loading } from "./loading";
 const WINNER_MS = 5000;
 
 const PART = { head: "head", torso: "body", arms: "arm", legs: "leg" };
-function line(e: DuelEvent, names: [string, string]): string | null {
+function line(e: DuelEvent, names: [string, string], cover: Piece[] = []): string | null {
   const who = names[e.actor], foe = names[e.actor === 0 ? 1 : 0];
   switch (e.action) {
     case "switchWeapon": return `${who} readies the ${e.weapon}.`;
     case "hit": return `${who} hits ${foe} ${e.rounds && e.rounds > 1 ? `${e.rounds} times ` : ""}with the ${e.weapon} ${e.part ? `in the ${PART[e.part]} ` : ""}for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
-    case "miss": return e.piece === undefined ? `${who}'s ${e.weapon} misses.` : `${who}'s ${e.weapon} strikes the cover.`;
+    case "miss": return e.piece === undefined ? `${who}'s ${e.weapon} misses.` : `${who}'s ${e.weapon} strikes the ${isPost(cover[e.piece]) ? "wall" : "cover"}.`;
     case "kill": return `☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()}!`;
     case "reload": return `${who} starts reloading the ${e.weapon}.`;
     case "reloaded": return `${who} has the ${e.weapon} loaded again.`;
@@ -177,7 +179,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
     const evs = scene.eventsUntil(time);
     if (evs.length !== shownEvents) {
       shownEvents = evs.length;
-      const lines = evs.map((e) => ({ e, text: line(e, names) })).filter((x) => x.text).slice(-5);
+      const lines = evs.map((e) => ({ e, text: line(e, names, fight.cover) })).filter((x) => x.text).slice(-5);
       pbp.replaceChildren(...lines.map(({ e, text }) => el("div", { class: `feed-line ${e.action === "kill" ? "k-rout" : e.crit ? "k-charge" : ""}`, style: `border-color:${FIGHTER_COLORS[e.actor]}` }, `${e.t.toFixed(1).padStart(5)}s  ${text}`)));
     }
     if (!wasEnd && time >= end) {

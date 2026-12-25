@@ -3,9 +3,9 @@
  * never by where the enemy really is or what he is really doing.
  */
 import * as B from "../balance";
-import { DUEL_COVER as C } from "../balance";
+import { DUEL_COVER as C, DUEL_TOWN as T } from "../balance";
 import type { Rng } from "../rng";
-import { behind, gap, inTheWay, roundTheSide, type Piece, type Spot } from "./ground";
+import { gap, roundTheSide, type Ground, type Piece, type Spot } from "./ground";
 import { armed, empty, pick, ready, type Man, type Task } from "./man";
 
 /** What he believes: can the enemy shoot at him right now? */
@@ -31,47 +31,42 @@ function swing(from: Spot, to: Spot, foe: Spot): number {
  *  "advance" = he is safe where he is, so it has to be clearly better: closer, or with a view round the side of the enemy's cover.
  * Never the enemy's own cover, never past him, and he doesn't go back to where he has been.
  */
-export function choose(me: Man, pieces: Piece[], why: "hide" | "advance", rng: Rng): Piece | null {
+export function choose(me: Man, ground: Ground, why: "hide" | "advance", rng: Rng): Piece | null {
   if (!me.usesCover) return null;
   const foe = me.known, now = gap(me, foe), gun = me.arms.filter((a) => a.loaded > 0 || a.reloads > 0).sort((a, b) => b.reach - a.reach)[0];
   // A pistol wants to be close, a rifle is happy anywhere, and a sword has to get there.
   const nearEnough = gun ? Math.max(C.SURE_SHOT, Math.min(18, gun.reach * 0.5)) : 0;
   let best: Piece | null = null, most = why === "hide" ? -Infinity : C.WORTH_MOVING;
-  for (const p of pieces) {
+  const consider = (p: Piece, worth: number) => {
+    if (worth + ground.best <= most || !ground.hides(p, foe)) return;
+    worth -= ground.against(p, me, foe, !!gun);
+    if (worth > most) [best, most] = [p, worth];
+  };
+  // Among houses he may not be able to see the enemy from where he is at all. Then anywhere with a view of him is better.
+  const runs = ground.runs(me), lost = ground.town && !ground.views({ ...me, pose: "up" }, foe) ? T.BLIND : 0;
+  for (const p of ground.pieces) {
     if (p === me.behind || p === me.hisCover || gap(p, foe) < C.TOO_NEAR) continue;
-    const to = behind(p, foe), run = gap(me, to), d = gap(to, foe), round = swing(me, to, foe);
+    const to = ground.behind(p, foe), run = runs(p, to), d = gap(to, foe), round = swing(me, to, foe);
     if (run > C.LONGEST_DASH || round > C.TOO_FAR_ROUND || passes(me, to, foe) < Math.min(now, C.TOO_NEAR) - 0.1) continue;
     const been = me.left.includes(p);
     if (why === "hide") {
-      const worth = -run - Math.max(0, 8 - d) - (been ? 3 : 0) + rng();
-      if (worth > most) [best, most] = [p, worth];
+      consider(p, -run - Math.max(0, 8 - d) - (been ? 3 : 0) + rng());
       continue;
     }
     if (been) continue;
     const closer = Math.max(0, now - nearEnough) - Math.max(0, d - nearEnough), side = gun ? Math.min(1, roundTheSide(to, me, foe) * 1.6) * C.SIDE_VIEW : 0;
-    const worth = closer + side - Math.max(0, d - now) - run * C.RUN_COST + rng() * 1.5;
-    if (worth > most) [best, most] = [p, worth];
+    consider(p, lost + closer + side - Math.max(0, d - now) - run * C.RUN_COST + rng() * 1.5);
   }
   return best;
 }
 
-/** The nearest spot from which the enemy's cover no longer hides him, if he can be there within so many seconds. */
-function openSide(me: Man, pieces: Piece[], within: number): Spot | null {
-  const foe = me.known, a = Math.atan2(me.z - foe.z, me.x - foe.x);
-  let best: Spot | null = null, least = Math.min(C.LONGEST_DASH, within * (1 / seconds(me, 1)));
-  for (const turn of [0.5, 0.75, 1, 1.25, 1.5]) for (const side of [1, -1]) for (const far of [C.SURE_SHOT, C.SURE_SHOT + 3]) {
-    const to = { x: foe.x + Math.cos(a + turn * side) * far, z: foe.z + Math.sin(a + turn * side) * far }, run = gap(me, to);
-    if (run >= least || pieces.some((p) => gap(p, to) < p.r + 0.5 || inTheWay(p, to, foe))) continue;
-    [best, least] = [to, run];
-  }
-  return best;
-}
-
-export function think(me: Man, foe: Man, pieces: Piece[], t: number, rng: Rng): Task {
+export function think(me: Man, foe: Man, ground: Ground, t: number, rng: Rng): Task {
   const d = gap(me, me.known), gun = ready(me, d), dry = empty(me), afraid = fearsShot(me, foe, t);
-  const safe = me.behind !== null, waited = t - me.since, settled = t - me.arrived > pick(C.SETTLE, me);
+  const safe = me.behind !== null && ground.hides(me.behind, me.known), waited = t - me.since, settled = t - me.arrived > pick(C.SETTLE, me);
+  // (Waiting in a house for a man who isn't looking this way gets nobody anywhere.)
+  const patience = pick(C.FED_UP, me) * (ground.town && t - me.saw > T.UNSEEN ? T.GO_LOOKING : 1);
   const dash = (why: "hide" | "advance"): Task | null => {
-    const to = choose(me, pieces, why, rng);
+    const to = choose(me, ground, why, rng);
     return to && { do: "dash", to };
   };
 
@@ -96,13 +91,13 @@ export function think(me: Man, foe: Man, pieces: Piece[], t: number, rng: Rng): 
     if (!afraid && left > 2 && t >= me.askAgain && settled) {
       me.askAgain = t + C.ASK_AGAIN;
       if (rng() < C.PRESS + me.bold * (1 - C.PRESS)) {
-        const to = openSide(me, pieces, left - 1);
+        const to = ground.flank(me, me.known, Math.min(C.LONGEST_DASH, (left - 1) / seconds(me, 1)));
         const go: Task | null = to ? { do: "rush", to } : dash("advance") ?? (seconds(me, d - C.SURE_SHOT) + 1 < left ? { do: "charge" } : null);
         if (go) return go;
       }
     }
     // Nobody is getting anywhere: try a better place if there is one, and in the end go straight at him.
-    if (settled && waited > pick(C.FED_UP, me)) {
+    if (settled && waited > patience) {
       me.since = t;
       if (t > C.RESTLESS[1] || (t > C.RESTLESS[0] && rng() < me.bold * 0.4)) return { do: "charge", allIn: true };
       const to = dash("advance");
@@ -132,7 +127,7 @@ export function think(me: Man, foe: Man, pieces: Piece[], t: number, rng: Rng): 
   // ── Cold steel only. Work closer from cover to cover, always forwards, and charge when it is close or the gun is empty.
   if (!armed(foe) || d < C.CHARGE_FROM) return { do: "charge", allIn: true };
   if (!afraid && seconds(me, d) < me.emptyUntil - t + 1.5) return { do: "charge", allIn: true };
-  const bored = waited > pick(C.FED_UP, me) * 0.5;
+  const bored = waited > patience * 0.5;
   // Not while he is looking down the barrel, unless he has run out of patience.
   if (safe && (!settled || (!bored && !(rng() < 0.12 + me.bold * 0.2)))) return { do: "hide", until: t + 0.5 };
   me.since = t;

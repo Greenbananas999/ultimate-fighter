@@ -1558,6 +1558,28 @@ export const DUEL_COVER = {
   STOP_AND_SHOOT: 12,
 };
 
+/** Gun duels in a town, from house to house. Everything in DUEL_COVER counts here too (see src/sim/town). */
+export const DUEL_TOWN = {
+  /** Having lost sight of the enemy for this many seconds, he hears where he is... */
+  LISTEN: 4,
+  /** ...give or take this share of the distance between them. */
+  ROUGHLY: 0.18,
+  /** Not having seen the enemy for this many seconds, he goes looking for him sooner: his patience shrinks to this share of the usual. */
+  UNSEEN: 3,
+  GO_LOOKING: 0.4,
+  /** Over a window sill or a yard wall he sees out, and it hides him, when he is this close to it (metres). */
+  AT_THE_SILL: 1.25,
+  // ── What makes one place better than another, in metres he would run further for it ──
+  /** He couldn't shoot at the enemy from there. */
+  BLIND: 7,
+  /** It is inside a house, with walls all round him. */
+  INDOORS: 2.5,
+  /** The whole way there is in the enemy's sight. */
+  IN_SIGHT: 6,
+  /** Creeping up on an enemy's side he keeps between these distances of him (metres). */
+  FLANK_FROM: [3, 13] as [number, number],
+};
+
 // ── Front: whole divisions on a map ─────────────────────────────────────
 /**
  * Front mode moves regiments hour by hour. An attack is a tug of war for one piece of ground: the attacker's weight

@@ -1,5 +1,6 @@
 /** Fetches the pictures a place needs. Only the place being fought in is kept, and each picture is fetched only once. */
 import * as THREE from "three";
+import { picturesOf } from "../town/look";
 import type { Place } from "./places";
 
 const files = import.meta.glob("./assets/*.{webp,bin}", { eager: true, query: "?url&no-inline", import: "default" }) as Record<string, string>;
@@ -55,11 +56,12 @@ const loadRocks = () => once("rocks.bin", async () => {
 });
 
 /** Everything needed to draw this place. */
-export async function loadArena({ id, ground, greenery, bare }: Place): Promise<void> {
-  const names = new Set([`${id}-far`, greenery, "rocks", "stone", "bark", ...ground]);
+export async function loadArena({ id, ground, greenery, bare, town }: Place): Promise<void> {
+  const walls = town ? picturesOf(town) : [], names = new Set([`${id}-far`, greenery, "rocks", "stone", "bark", ...ground, ...walls]);
   if (!bare) names.add(`${id}-near`);
-  for (const n of ["rocks", "stone", "bark", ...ground]) names.add(`${n}-n`);
-  // Let go of the last place's pictures: they are large, and ten places' worth would fill the memory.
+  if (town) names.add("foliage");
+  for (const n of ["rocks", "stone", "bark", ...ground, ...walls]) names.add(`${n}-n`);
+  // Let go of the last place's pictures: they are large, and fourteen places' worth would fill the memory.
   for (const n of [...waiting.keys(), ...pictures.keys()]) {
     if (names.has(n) || n === "rocks.bin") continue;
     pictures.get(n)?.dispose();

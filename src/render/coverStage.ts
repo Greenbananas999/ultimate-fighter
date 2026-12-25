@@ -6,7 +6,10 @@
 import { TICK_SECONDS } from "../sim/balance";
 import type { Piece } from "../sim/cover/ground";
 import type { DuelResult } from "../sim/duel";
-import { bulkOf, surface } from "./coverShapes";
+import { layTown } from "../sim/town/lay";
+import { isPost } from "../sim/town/posts";
+import { bulkOf, surface, type Bulk } from "./coverShapes";
+import { Footing } from "./town/footing";
 
 export interface Placed {
   x: number;
@@ -14,7 +17,7 @@ export interface Placed {
   yaw: number;
   /** 0 = upright, 1 = tucked right down. */
   crouch: number;
-  /** 0 = square behind his cover, 1 = leaning out round it to his right. */
+  /** 0 = square behind his cover, 1 = leaning out round it to his right, -1 = to his left. */
   lean: number;
   /** 1 = right up against his cover (so a long gun has to be held across). */
   tuck: number;
@@ -44,12 +47,15 @@ const towards = (from: number, to: number, most: number) => from + Math.max(-mos
 export class CoverStage {
   private tracks: [Placed[], Placed[]] = [[], []];
   private readonly step = TICK_SECONDS / FINE;
+  /** Among houses: where the walls are. */
+  private footing: Footing | null = null;
 
   constructor(private fight: DuelResult, private place: string) {
     const fr = fight.frames, pieces = fight.cover!;
+    if (fight.town) this.footing = new Footing(layTown(fight.town, fight.seed));
     for (const who of [0, 1] as const) {
       const raw: Placed[] = [];
-      let yaw = who ? -Math.PI / 2 : Math.PI / 2, crouch = 0, lean = 0, tuck = 0;
+      let yaw = who ? -Math.PI / 2 : Math.PI / 2, crouch = 0, lean = 0, tuck = 0, side = 1;
       for (let k = 0; k < (fr.length - 1) * FINE + 1; k++) {
         const i = Math.floor(k / FINE), u = (k % FINE) / FINE, a = fr[i].men![who], b = fr[Math.min(fr.length - 1, i + 1)].men![who], now = u < 0.5 ? a : b;
         let x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u;
@@ -61,14 +67,23 @@ export class CoverStage {
         const out = p?.tall && now.pose === "up" ? 1 : 0;
         lean = towards(lean, out, SINK * this.step);
         tuck = towards(tuck, p && !running ? 1 : 0, SINK * this.step);
-        if (p) {
+        if (p && isPost(p)) {
+          // Beside a doorway, or at the corner of a house: he steps out past the edge to shoot.
+          const dx = p.peek.x - p.x, dz = p.peek.z - p.z, ease = lean * lean * (3 - 2 * lean);
+          if (dx || dz) side = dx * Math.cos(yaw) - dz * Math.sin(yaw) < 0 ? 1 : -1;
+          x += dx * ease;
+          z += dz * ease;
+        } else if (p) {
+          side = 1;
           // The fight treats cover as round. Bring him right up to the thing that is really standing there, and out past its edge to shoot.
-          const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, bulk = bulkOf(p, place), ease = lean * lean * (3 - 2 * lean);
+          const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, bulk = this.bulk(p), ease = lean * lean * (3 - 2 * lean);
           const close = surface(bulk, dx, dz) + (p.tall ? HUG_TALL : HUG) - d, aside = (surface(bulk, dz, -dx) + PAST) * ease;
           x += (dx / d) * close + (dz / d) * aside;
           z += (dz / d) * close - (dx / d) * aside;
+          // (A tree in a town may stand close to a house.)
+          if (this.footing) ({ x, z } = this.footing.reach(now, { x, z }));
         }
-        raw.push({ x, z, yaw, crouch, lean, tuck, running, creep: !!a.creep });
+        raw.push({ x, z, yaw, crouch, lean: lean * side, tuck, running, creep: !!a.creep });
       }
       // Rub off the corners of his path.
       const reach = 5;
@@ -81,7 +96,7 @@ export class CoverStage {
         return { ...r, x: x / n, z: z / n };
       });
     }
-    this.giveRoom(pieces);
+    if (!this.footing) this.giveRoom(pieces);
   }
 
   /** Two men with blades out don't fight round a tree trunk: move the pair together into the open beside it. */
@@ -107,11 +122,27 @@ export class CoverStage {
     for (const track of this.tracks) track.forEach((m, k) => { m.x += wx[k]; m.z += wz[k]; });
   }
 
-  /** The same spot, moved just clear of any cover it is inside. */
-  outside(m: { x: number; z: number }): { x: number; z: number } {
+  /** What stands in a town is round, and as big as the fight says. */
+  private bulk(p: Piece): Bulk {
+    return this.footing ? { thick: p.r, wide: p.r, high: 1 } : bulkOf(p, this.place);
+  }
+
+  /** How much room there is round a spot: metres to the nearest cover or wall (at most 9). */
+  room(x: number, z: number): number {
+    return this.footing ? this.footing.room({ x, z }) : Math.min(9, ...this.fight.cover!.map((p) => Math.hypot(p.x - x, p.z - z) - p.r));
+  }
+
+  /** Is there room for two men to pace round each other? 1 = plenty, 0 = one of them has his back to a wall. (On open ground the cover is kept clear of them.) */
+  elbows(a: { x: number; z: number }, b: { x: number; z: number }): number {
+    return this.footing ? Math.max(0, Math.min(1, (Math.min(this.footing.room(a), this.footing.room(b)) - 0.4) / 0.9)) : 1;
+  }
+
+  /** The spot `m`, moved just clear of any cover it is inside. In a town he only gets as far as the walls allow, coming `from` where the fight has him. */
+  outside(m: { x: number; z: number }, from: { x: number; z: number }): { x: number; z: number } {
+    if (this.footing) return this.footing.reach(from, m);
     let { x, z } = m;
     for (const p of this.fight.cover!) {
-      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 0.01, need = surface(bulkOf(p, this.place), dx, dz) + CLEAR;
+      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 0.01, need = surface(this.bulk(p), dx, dz) + CLEAR;
       if (d < need) { x = p.x + (dx / d) * need; z = p.z + (dz / d) * need; }
     }
     return { x, z };

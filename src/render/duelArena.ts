@@ -1,6 +1,6 @@
 /**
- * The duelling ground: one of ten places, each with its own light. Purely scenery. Which stone stands where comes
- * from the fight's seed, so replays of the same fight look the same. The parts live in the arena folder.
+ * The duelling ground: one of fourteen places, each with its own light. Which stone stands where comes
+ * from the fight's seed, so replays of the same fight look the same. The parts live in the arena and town folders.
  */
 import * as THREE from "three";
 import { buildCover } from "./coverShapes";
@@ -8,12 +8,15 @@ import { buildAir } from "./arena/air";
 import { buildTorches } from "./arena/fire";
 import { bakeShade, buildGround } from "./arena/ground";
 import { noiseTexture } from "./arena/noise";
-import type { Mood, Place } from "./arena/places";
+import { TOWN_SCALE, type Mood, type Place } from "./arena/places";
 import { buildFalling, buildPlants, type Blow } from "./arena/plants";
 import { buildBackdrop } from "./arena/sky";
 import { buildBanners, buildStones } from "./arena/stones";
 import type { Piece } from "../sim/cover/ground";
+import type { Town } from "../sim/town/plan";
 import { seeded } from "./battleWorld";
+import type { Solid } from "./town/solid";
+import { buildTown } from "./town/town";
 
 export type { Mood } from "./arena/places";
 
@@ -22,16 +25,20 @@ export interface Arena {
   place: Place;
   /** How much bigger than usual the place is (fights that start far apart need more room). */
   scale: number;
+  /** The walls and roofs of the town, if there is one. */
+  solid: Solid | null;
   /** Keep the shadow area, the fires, the wind and the weather up to date. */
   update(time: number, focus: THREE.Vector3, camera: THREE.Vector3, men: { x: number; z: number }[]): void;
 }
 
 /** How far around the fight fighters throw sharp shadows (metres each way). */
 const SHADOW_REACH = 7;
+/** In a town the houses throw them as well, so the area takes in the whole street, and needs a bigger picture. */
+const TOWN_SHADOWS = 25;
 
 /** `clear` is how far from the centre the fighters start, so nothing is built in their way. Await loadArena(place) first. */
-export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, place: Place, seed: number, clear: number, cover: Piece[] = []): Arena {
-  const mood = place.mood, rand = seeded(seed * 13 + 5), scale = Math.max(1, (clear + 6) / 20);
+export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, place: Place, seed: number, clear: number, cover: Piece[] = [], town: Town | null = null): Arena {
+  const mood = place.mood, rand = seeded(seed * 13 + 5), scale = town ? TOWN_SCALE : Math.max(1, (clear + 6) / 20), reach = town ? TOWN_SHADOWS : SHADOW_REACH;
   const blow: Blow = { time: { value: 0 } }, noiseMap = noiseTexture();
   scene.fog = new THREE.Fog(mood.horizon, 18 * scale, 120 * scale);
   scene.background = new THREE.Color(mood.horizon);
@@ -45,8 +52,8 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   const keyDir = new THREE.Vector3(Math.cos(0.9), mood.keyHeight * 1.6, Math.sin(0.9)).normalize();
   const key = new THREE.DirectionalLight(mood.key, mood.keyPower);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
-  Object.assign(key.shadow.camera, { left: -SHADOW_REACH, right: SHADOW_REACH, top: SHADOW_REACH, bottom: -SHADOW_REACH, near: 1, far: 60 });
+  key.shadow.mapSize.setScalar(town ? 4096 : 2048);
+  Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: town ? 90 : 60 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
   const rim = new THREE.DirectionalLight(mood.rim, mood.rimPower);
@@ -59,25 +66,31 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   const banners = buildBanners(([[-3.2, -9.6], [5.4, -10.2], [1.6, 10.4]] as [number, number][]).slice(0, place.banners), scale, rand, blow);
   const standing = new THREE.Group();
   standing.add(stones.object, torches.standing, banners.object);
-  if (cover.length) standing.add(buildCover(place, cover, seeded(seed * 7 + 3)));
+  const built = town && buildTown(town, seed, blow);
+  if (built) {
+    standing.add(built.object);
+    for (const l of built.leaves) scene.add(l);
+  } else if (cover.length) standing.add(buildCover(place, cover, seeded(seed * 7 + 3)));
   scene.add(standing, torches.object);
 
   const shadeSize = 56 * scale, shade = bakeShade(renderer, standing, keyDir, shadeSize);
   const ground = buildGround(place, scale, shade, shadeSize, noiseMap);
   scene.add(ground.mesh);
-  const free = (x: number, z: number, from: number) => Math.hypot(x, z) > from && !(from > 0 && Math.abs(z) < 2.5 && Math.abs(x) < clear + 4) && !stones.taken.some(([tx, tz, r]) => Math.hypot(x - tx, z - tz) < r * 0.8) && cover.every((p) => Math.hypot(x - p.x, z - p.z) > p.r * 0.7);
-  scene.add(buildPlants(place, scale, rand, blow, shade, shadeSize, free));
+  const free = built ? (x: number, z: number) => built.open(x, z) && (Math.abs(z) > place.worn + 0.2 || rand() < 0.03) : (x: number, z: number, from: number) => Math.hypot(x, z) > from && !(from > 0 && Math.abs(z) < 2.5 && Math.abs(x) < clear + 4) && !stones.taken.some(([tx, tz, r]) => Math.hypot(x - tx, z - tz) < r * 0.8) && cover.every((p) => Math.hypot(x - p.x, z - p.z) > p.r * 0.7);
+  scene.add(buildPlants(place, scale, rand, blow, shade, shadeSize, free, built?.corner));
   const falling = place.falling ? buildFalling(place, rand, blow) : null, air = buildAir(place, scale, rand, blow);
   if (falling) scene.add(falling.mesh);
   scene.add(air.object);
 
   return {
-    mood, place, scale,
+    mood, place, scale, solid: built?.solid ?? null,
     update(time, focus, camera, men) {
       ground.men.set(men[0].x, men[0].z, (men[1] ?? men[0]).x, men[1]?.z ?? 99);
       blow.time.value = time + 20; // never below zero, not even in the introduction
-      key.position.copy(focus).addScaledVector(keyDir, 30);
-      key.target.position.copy(focus);
+      // (A town's shadows don't follow the men: the area covers all of it.)
+      if (town) key.target.position.set(0, 0, 0);
+      else key.target.position.copy(focus);
+      key.position.copy(key.target.position).addScaledVector(keyDir, town ? 45 : 30);
       rim.position.copy(focus).addScaledVector(keyDir, -20).setY(focus.y + 9);
       rim.target.position.copy(focus);
       backdrop.update(camera);

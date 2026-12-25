@@ -49,23 +49,6 @@ def plainer(im):
     return np.clip(m + (im - m) * 0.12, 0, 1).astype(np.float32)
 
 
-def wrap_blur(a, s):
-    return cv2.GaussianBlur(np.pad(a, N // 2, "wrap"), (0, 0), s)[N // 2 : -N // 2, N // 2 : -N // 2]
-
-
-def grit(seed, s=0.7):
-    n = wrap_blur(np.random.default_rng(seed).normal(size=(N, N)).astype(np.float32), s)
-    return n / n.std()
-
-
-def heights(h, strength):
-    """Bump picture from a height map (in pixels)."""
-    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2
-    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2
-    n = np.dstack([-gx * strength, gy * strength, np.ones_like(gx)])
-    return n / np.linalg.norm(n, axis=-1, keepdims=True) * 0.5 + 0.5
-
-
 def sand():
     """Wind ripples: wavy ridges, steeper on one side, that split and join."""
     y, x = np.mgrid[0:N, 0:N] / N

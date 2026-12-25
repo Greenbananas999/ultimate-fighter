@@ -25,7 +25,7 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
     void loadHuman().catch(() => undefined);
     void loadArena(place).catch(() => undefined);
     try {
-      watch(await simulate(state, loading), loading);
+      watch(await simulate(state, place.town, loading), loading);
     } catch (err) {
       loading.close();
       root.replaceChildren(

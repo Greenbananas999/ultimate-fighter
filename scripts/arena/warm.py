@@ -270,22 +270,22 @@ def sky_world(height, strength=1.0, dust=1.0, air=1.0, ozone=1.0, sun=False):
     return w
 
 
-def paint(name, W, SP, which, hold, top=34):
-    """Paint the near ring, the far view and the clear sky of a place. `hold` is the ground that hides things without showing."""
+def paint(name, W, SP, which, hold, top=34, eye=1.6):
+    """Paint the near ring, the far view and the clear sky of a place, seen from `eye` metres up. `hold` is the ground that hides things without showing."""
     sc = bpy.context.scene
     vl = sc.view_layers[0].layer_collection.children
     if which in ("near", "both"):
         for o in hold:
             o.is_holdout = True
         vl["far"].exclude = True
-        pano(WORK + name + "_near.exr", W, -8, 42, SP)
+        pano(WORK + name + "_near.exr", W, -8, 42, SP, eye)
         for o in hold:
             o.is_holdout = False
         vl["far"].exclude = False
     if which in ("far", "both"):
         if "near" in vl:
             vl["near"].exclude = True
-        pano(WORK + name + "_far.exr", W, -10, top, SP)
+        pano(WORK + name + "_far.exr", W, -10, top, SP, eye)
         sc.render.film_transparent = False
         for c in vl:
             c.exclude = True

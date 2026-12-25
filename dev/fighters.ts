@@ -2,7 +2,7 @@
  * Fighter workshop: look at any duel fighter up close, without running a fight. Only for development
  * (open /dev/fighters.html while `npm run dev` is running); it is not part of the built app.
  *
- * In the address: ?ids=samurai,zulu-impi &view=full|face|chest|legs|back|side|hand|lefthand &weapon=0 &mood=0..9 (which place)
+ * In the address: ?ids=samurai,zulu-impi &view=full|face|chest|legs|back|side|hand|lefthand &weapon=0 &mood=0..13 (which place; the last four are the towns)
  * &move=slash (over and over, slowly; also thrust, backhand, heavy, overarm, throw, shoot, bash, butt, fire, or a
  * defence: parry, parrySide, block, blockHigh, dodge, duck, wound) &when=-0.1 (stop it this many seconds from the blow)
  * &aim=0..1 (guns: level it) &load=0..1 (guns: how far through reloading)
@@ -19,6 +19,7 @@ import { Fighter } from "../src/render/duelFighter";
 import { surroundings } from "../src/render/duelLight";
 import { FIGHTER_COLORS } from "../src/render/duelScene";
 import { loadHuman } from "../src/render/human/data";
+import { layTown } from "../src/sim/town/lay";
 
 const files = import.meta.glob("../data/warriors/*.json", { eager: true, import: "default" }) as Record<string, unknown>;
 const all = Object.keys(files).map((f) => f.replace(/^.*\/|\.json$/g, ""));
@@ -53,7 +54,7 @@ async function main() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   document.body.append(renderer.domElement);
-  const scene = new THREE.Scene(), arena = buildArena(renderer, scene, ground, num("mood", 2), 10);
+  const scene = new THREE.Scene(), arena = buildArena(renderer, scene, ground, num("mood", 2), 10, [], ground.town ? layTown(ground.town, 1, true) : null);
   surroundings(renderer, scene, arena.place);
 
   const gap = num("gap", 1.35), fighters: Fighter[] = [];

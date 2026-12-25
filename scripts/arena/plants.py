@@ -156,6 +156,13 @@ def flowering(seed):
     return np.asarray(out).copy()
 
 
+def spray(path, mul):
+    """A leafy branch of a tree."""
+    im = np.asarray(Image.open(path).convert("RGBA")).copy()
+    im[..., :3] = (im[..., :3] * np.array(mul)).clip(0, 255)
+    return cell(im)
+
+
 def pack(rows, name):
     at = np.vstack([np.hstack([bleed(c) for c in r]) for r in rows])
     Image.fromarray(at).save(OUT + name + ".webp", quality=84, method=6, exact=True)
@@ -173,4 +180,14 @@ pack(
         [petal(1, (255, 226, 236)), petal(2, (255, 240, 245)), petal(3, (250, 206, 222)), flowering(5)],
     ),
     "lush",
+)
+
+# Leaves for the trees that stand in the towns. (The lower row is spare.)
+EZ = WORK + "npm/ez/package/src/lib/assets/leaves/"
+pack(
+    (
+        [spray(EZ + "oak_color.png", (0.92, 0.88, 0.80)), spray(EZ + "ash_color.png", (0.92, 0.86, 0.74)), plant("13", (1.4, 1.35, 1.0)), plant("39", (1.25, 1.2, 0.85))],
+        [np.zeros((C, C, 4), np.uint8)] * 4,
+    ),
+    "foliage",
 )

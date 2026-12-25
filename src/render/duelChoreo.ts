@@ -65,7 +65,7 @@ export interface Stance {
   z: number;
   /** Direction the fighter faces (radians, 0 = +Z). */
   yaw: number;
-  /** Gun duels with cover: how far he crouches (0 to 1), leans out to his right (0 to 1), and whether he is running. */
+  /** Gun duels with cover: how far he crouches (0 to 1), leans out to his right (0 to 1, or to his left: 0 to -1), and whether he is running. */
   crouch?: number;
   lean?: number;
   running?: boolean;
@@ -233,7 +233,7 @@ export class Choreo {
   private clearAround(time: number): number {
     if (!this.stage) return 1;
     const [a, b] = this.simSpots(this.toFight(time)), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
-    return smoothstep(2.2, 3.4, Math.min(9, ...this.fight.cover!.map((p) => Math.hypot(p.x - x, p.z - z) - p.r)));
+    return smoothstep(2.2, 3.4, this.stage.room(x, z));
   }
 
   /** Spells when neither man moves, strikes or shoots (fight seconds). */
@@ -385,9 +385,9 @@ export class Choreo {
     h0 += squeeze;
     h1 += squeeze;
     if (men) {
-      const mx = (men[0].x + men[1].x) / 2, mz = (men[0].z + men[1].z) / 2, line = Math.atan2(men[1].z - men[0].z, men[1].x - men[0].x) + PACING * Math.sin(this.angle(t)) * near, cx = Math.cos(line), cz = Math.sin(line);
+      const mx = (men[0].x + men[1].x) / 2, mz = (men[0].z + men[1].z) / 2, line = Math.atan2(men[1].z - men[0].z, men[1].x - men[0].x) + PACING * Math.sin(this.angle(t)) * near * this.stage!.elbows(men[0], men[1]), cx = Math.cos(line), cz = Math.sin(line);
       // (Among cover they pace to and fro round each other rather than right round, and nobody is pushed into a wall.)
-      const at = [{ x: mx - cx * h0 - cz * f0.across, z: mz - cz * h0 + cx * f0.across }, { x: mx + cx * h1 + cz * f1.across, z: mz + cz * h1 - cx * f1.across }].map((p) => this.stage!.outside(p));
+      const at = [{ x: mx - cx * h0 - cz * f0.across, z: mz - cz * h0 + cx * f0.across }, { x: mx + cx * h1 + cz * f1.across, z: mz + cz * h1 - cx * f1.across }].map((p, i) => this.stage!.outside(p, men[i]));
       return at.map((p, i) => {
         // Face to face he watches his man; otherwise he looks where he believes him to be, or where he is running.
         const m = men[i], foe = Math.atan2(at[1 - i].x - p.x, at[1 - i].z - p.z), off = Math.atan2(Math.sin(foe - m.yaw), Math.cos(foe - m.yaw));

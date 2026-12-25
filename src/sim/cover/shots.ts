@@ -5,7 +5,7 @@ import { DUEL_COVER as C } from "../balance";
 import { misfires, type Gun } from "../duelGuns";
 import { between, type Rng } from "../rng";
 import type { DuelSliders } from "../sliders";
-import { gap, headOn, showing, type Part, type Piece } from "./ground";
+import { gap, headOn, type Ground, type Part } from "./ground";
 import { creeping, type Arm, type Man } from "./man";
 
 /** What only happens in a duel with cover. */
@@ -26,7 +26,7 @@ export interface CoverEvent {
   x?: number;
   z?: number;
 }
-export interface Fight { t: number; rng: Rng; sliders: DuelSliders; pieces: Piece[]; log: (e: CoverEvent) => void; winner: 0 | 1 | null; killWeapon: string | null }
+export interface Fight { t: number; rng: Rng; sliders: DuelSliders; ground: Ground; log: (e: CoverEvent) => void; winner: 0 | 1 | null; killWeapon: string | null }
 
 const tired = (m: Man) => B.fatigueMultiplier(m.stamina) * (m.hp / m.w.stats.health > B.WOUNDED_THRESHOLD ? 1 : 1 - B.WOUNDED_PENALTY);
 
@@ -78,7 +78,7 @@ export function shoot(f: Fight, me: Man, foe: Man, arm: Arm) {
   // Firing at the cover he ducked behind, but he has slipped away.
   if (!me.sees && gap(me.known, foe) > 1.5) return f.log({ t: f.t, actor: me.i, action: "miss", weapon: weapon.name });
 
-  const view = showing(me, foe, f.pieces), at = view.by ? f.pieces.indexOf(view.by) : undefined;
+  const view = f.ground.showing(me, foe), at = view.by ? f.ground.pieces.indexOf(view.by) : undefined;
   const skill = (B.attackSkill(me.w, weapon) + B.xFactor(me.w, "accuracy", s)) * tired(me);
   const dodge = (B.defenseSkill(foe.w) + B.xFactor(foe.w, "speed", s)) * (spec ? B.GUN_DODGE_SHARE : 1);
   const weather = s.weather === "rain" && spec ? 1 : B.WEATHER[s.weather].longAccuracy;

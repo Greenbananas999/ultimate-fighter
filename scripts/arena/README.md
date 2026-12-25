@@ -20,11 +20,14 @@ a point 1.6 m above the middle of the arena, with the sun or moon always on the 
    The six newer places (`savanna`, `desert`, `blossom`, `jungle`, `fjord`, `sands`) are drawn one ring at a time:
    `python savanna.py near 8192 14`, then `python savanna.py far 8192 14` (`sands.py` only `far`). Their trees, palms
    and bushes come from `warm.py`.
+   The four towns (`medieval`, `hamlet`, `ww2`, `iraq`) are different: `node houses.mjs $ARENA_WORK` first writes out the
+   game's own houses, so that the painted ones look the same, then `python towns.py ww2 near 8192 14` and the same with
+   `far` draws them, and `python finish_towns.py ww2 8192` finishes both.
 5. `python finish_pines.py 8192` (there is a `finish_` script for every place) adds the sky, distance
    haze, the light on the water and the colours, and writes the game's pictures. The newer places get their clouds and
    northern lights from `clouds.py`. Look at the result in `look_<place>.jpg` in the work folder.
 6. `python grounds.py`, `plants.py` and `rocks.py` make the ground, plant and boulder pictures. `grounds.py sand mud`
-   makes only those two. Draw `blossom` before `plants.py`: it uses the same sprays of blossom.
+   makes only those two. `walls.py` makes the brick, masonry, plaster, thatch, tile, plank and cobble pictures. Draw `blossom` before `plants.py`: it uses the same sprays of blossom.
 
 Set `ARENA_OUT` to another folder to try things without touching the game.
 What stands where, the light and the weather of each place are set in `src/render/arena/places.ts`.

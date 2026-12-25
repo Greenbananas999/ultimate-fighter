@@ -1,6 +1,7 @@
 import type { BatchSummary } from "../../sim/batch";
 import { runInWorker } from "../../sim/runInWorker";
 import { el } from "../dom";
+import type { TownId } from "../../sim/town/plan";
 import type { DuelState } from "./state";
 
 /** The loading screen. It lies over the page while the 3D fight is put together behind it. */
@@ -44,11 +45,11 @@ export function showLoading(state: DuelState): Loading {
   };
 }
 
-/** Runs all the simulated fights, counting them on the loading screen. */
-export function simulate(state: DuelState, loading: Loading): Promise<BatchSummary> {
+/** Runs all the simulated fights, counting them on the loading screen. In a town the walls change the fight, so all of them are fought there. */
+export function simulate(state: DuelState, town: TownId | undefined, loading: Loading): Promise<BatchSummary> {
   loading.step(0.05, "FIGHTING IT OUT ON PAPER");
   return runInWorker(
-    { a: state.a!, b: state.b!, sliders: state.sliders, runs: state.runs, seed: (Math.random() * 2 ** 32) >>> 0 },
+    { a: state.a!, b: state.b!, sliders: state.sliders, runs: state.runs, seed: (Math.random() * 2 ** 32) >>> 0, town },
     loading.count,
   ).then((s) => {
     loading.count(state.runs);

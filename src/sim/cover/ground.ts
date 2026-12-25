@@ -11,8 +11,53 @@ export type Showing = Record<Part, number>;
 export type Pose = "stand" | "crouch" | "up" | "down" | "run";
 export interface Body extends Spot { pose: Pose; behind: Piece | null }
 
-const ALL: Showing = { head: 1, torso: 1, arms: 1, legs: 1 };
-const NONE: Showing = { head: 0, torso: 0, arms: 0, legs: 0 };
+/** What a fight needs to know about where it is fought. Open ground is just below, towns are in ../town/ground.ts. */
+export interface Ground {
+  pieces: Piece[];
+  /** Among houses he can lose sight of the other man altogether, and has to go and look for him. */
+  town: boolean;
+  /** Where his head is: he may be leaning out from his hiding place. */
+  at(m: Body): Spot;
+  showing(from: Body, m: Body): { parts: Showing; share: number; by: Piece | null };
+  /** Is there nothing between a man and a spot on the ground? And could he walk (or strike) straight across? */
+  views(m: Body, spot: Spot): boolean;
+  clear(a: Spot, b: Spot): boolean;
+  /** Where he stands behind a piece so that it hides him from `threat`. */
+  behind(p: Piece, threat: Spot): Spot;
+  /** Would it hide him from there? And what else counts against it (in points, see DUEL_COVER.WORTH_MOVING; less than 0 = in its favour)? */
+  hides(p: Piece, threat: Spot): boolean;
+  against(p: Piece, me: Spot, threat: Spot, gun: boolean): number;
+  /** The most that anything can earn by that. */
+  best: number;
+  /** How far he has to run to a piece, standing at `to`. */
+  runs(me: Spot): (p: Piece, to: Spot) => number;
+  /** The nearest spot from which the target's cover no longer hides him, if there is one within `most` metres. */
+  flank(me: Spot, target: Spot, most: number): Spot | null;
+  /** Walk one step towards a goal, going round whatever is in the way. Returns true on arrival. */
+  walk(m: Spot, goal: Spot, step: number): boolean;
+  /** A step back from an enemy at arm's length, if there is room. */
+  giveGround(m: Spot, goal: Spot, step: number): void;
+}
+
+/** Open ground with a few logs, stones and trees. */
+export const openGround = (pieces: Piece[]): Ground => ({
+  pieces, town: false,
+  at: (m) => m,
+  showing: (from, m) => showing(from, m, pieces),
+  views: () => true,
+  clear: () => true,
+  behind,
+  hides: () => true,
+  against: () => 0,
+  best: 0,
+  runs: (me) => (_, to) => gap(me, to),
+  flank: (me, target, most) => openSide(me, target, most, pieces),
+  walk: (m, goal, step) => walk(m, goal, step, pieces),
+  giveGround: (m, goal, step) => void walk(m, goal, step, pieces),
+});
+
+export const ALL: Showing = { head: 1, torso: 1, arms: 1, legs: 1 };
+export const NONE: Showing = { head: 0, torso: 0, arms: 0, legs: 0 };
 export const gap = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /**
@@ -40,7 +85,7 @@ export function layCover(distance: number, rng: Rng): Piece[] {
 }
 
 /** How far a piece's middle is from the straight line between two spots, or Infinity if it isn't between them. */
-function offLine(p: Spot, a: Spot, b: Spot): number {
+export function offLine(p: Spot, a: Spot, b: Spot): number {
   const dx = b.x - a.x, dz = b.z - a.z, len = dx * dx + dz * dz;
   if (len < 0.01) return Infinity;
   const u = ((p.x - a.x) * dx + (p.z - a.z) * dz) / len;
@@ -59,13 +104,28 @@ export function showing(from: Body, m: Body, pieces: Piece[]): { parts: Showing;
     else if (p.tall || (m.pose !== "stand" && m.pose !== "run" && gap(p, m) < 3)) { parts = NONE; break; }
     else if (parts === ALL) parts = C.SHOWS.farLow;
   }
-  let share = 0;
-  for (const k in C.BODY) share += C.BODY[k as Part] * parts[k as Part];
-  return { parts, share, by };
+  return { parts, share: shareOf(parts), by };
 }
 
-/** Does this piece hide something at `b` from a man standing at `a`? */
-export const inTheWay = (p: Piece, a: Spot, b: Spot) => offLine(p, a, b) < p.r;
+/** How much of his whole outline that is, from 0 to 1. */
+export function shareOf(parts: Showing): number {
+  let share = 0;
+  for (const k in C.BODY) share += C.BODY[k as Part] * parts[k as Part];
+  return share;
+}
+
+
+/** The nearest spot in open ground from which the target's cover no longer hides him, if there is one within `most` metres. */
+function openSide(me: Spot, target: Spot, most: number, pieces: Piece[]): Spot | null {
+  const a = Math.atan2(me.z - target.z, me.x - target.x);
+  let best: Spot | null = null, least = most;
+  for (const turn of [0.5, 0.75, 1, 1.25, 1.5]) for (const side of [1, -1]) for (const far of [C.SURE_SHOT, C.SURE_SHOT + 3]) {
+    const to = { x: target.x + Math.cos(a + turn * side) * far, z: target.z + Math.sin(a + turn * side) * far }, run = gap(me, to);
+    if (run >= least || pieces.some((p) => gap(p, to) < p.r + 0.5 || offLine(p, to, target) < p.r)) continue;
+    [best, least] = [to, run];
+  }
+  return best;
+}
 
 /** Is a man who is moving by (dx, dz) coming more or less straight at `me`? 1 = straight at him, 0 = across or away. */
 export function headOn(m: Spot, dx: number, dz: number, me: Spot): number {

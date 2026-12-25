@@ -236,19 +236,31 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ![The twelve new fighters](docs/duel-fighters-new.jpg)
 
-- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the ten places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
+- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the fourteen places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
 - Replay-only: who wins and why has not changed. The first replay takes a few seconds to dress the fighters.
 
-**Ten places to fight a duel**
+**Fourteen places to fight a duel**
 
-![The ten duelling grounds](docs/duel-places.jpg)
+![The fourteen duelling grounds](docs/duel-places.jpg)
 
 - Duels now happen in real surroundings instead of on a bare field: **sea cliffs at sunset** with an old stone circle, a **mountain lake by moonlight** among pine trees, **misty autumn woods** with leaves coming down, and a **snowy pass** below a ruined castle. The light, camera and staging are as before.
 - Six more places came later: a **golden savanna** under a snow-capped mountain, **desert ruins** half buried in sand, a **cherry blossom garden** with a red gate, pagoda and falling petals, a **rain forest** with a stepped temple, a **northern fjord** under the northern lights, and a **Roman arena** with a full crowd.
+- Four towns came last, and those are more than scenery (see below): a **medieval village** after the rain, a **farming hamlet** in high summer, a **WWII town** in ruins with smoke over it, and a **dusty Iraqi town** with palms and a mosque.
 - The ground is made from photographs of real grass, leaves, sand, earth and snow, worn down in the middle. Boulders, standing stones, ruined walls, fallen trunks, grass that moves in the wind, banners, and iron torches with living flames stand around it. Armour reflects the place it is in.
-- **The place is random.** The ten places are shuffled like a pack of cards and dealt one per duel, so you see all ten before any comes back, and never the same one twice in a row. "Watch the fight again" keeps the place that fight was in. The browser remembers where the pack was, so it carries on next time.
-- Fights that start far apart get a bigger clearing. It is scenery only: it never changes who wins.
+- **The place is random.** The fourteen places are shuffled like a pack of cards and dealt one per duel, so you see all of them before any comes back, and never the same one twice in a row. "Watch the fight again" keeps the place that fight was in. The browser remembers where the pack was, so it carries on next time. To stay in one place, put its name at the end of the address, for example `http://localhost:5173/?place=ww2` (also `medieval`, `hamlet`, `iraq` and the others in `places.ts`).
+- Fights that start far apart get a bigger clearing. Apart from gunfights in the four towns it is scenery only, and never changes who wins.
 - The places are described in `src/render/arena/places.ts`, and the shuffle is in `src/ui/duel/rotation.ts`; where the pictures come from is in `src/render/arena/CREDITS.md`, and how to draw another place is in `scripts/arena/README.md`.
+
+**House to house**
+
+![Gunmen fighting from windows, doorways and street corners in the four towns](docs/duel-towns.jpg)
+
+- In the four towns, men with guns fight through the houses. Every wall, door, window, shell hole and yard wall is real for the fight as well as for the eye: what you can see through, he can shoot through, and nothing else. The street is laid out afresh in one of eight ways per town.
+- They shoot from inside through windows and doorways, round the corners of houses, over yard walls and from behind carts, rubble, barrels and concrete barriers, and run from house to house by the doors. Out of sight they lose track of each other, listen for footsteps, and go looking. Swordsmen use the houses to get close.
+- Stone, brick and mud walls stop everything; a modern rifle can shoot through the thin walls of the medieval village and the wooden barns.
+- All the simulated duels are then fought in that town too, so the odds belong to the place. Two 1944 riflemen fight for 17 to 29 seconds on average, depending on the town. Men without guns, and duels that start closer than 9 metres, fight on an open square between the houses, with the same results as anywhere else.
+- The camera shots of a town fight are planned before it starts (`src/render/town/shots.ts`), so walls don't get in the way: behind a man in his room, outside his window, or down the street he runs along.
+- The rules are in `src/sim/town/` (numbers under `DUEL_TOWN` in `src/sim/balance.ts`), the houses are built in `src/render/town/`. `npx tsx scripts/coverduel.ts <id> <id> [runs] --town=ww2` fights a pair in a town without pictures.
 
 **Another twelve armies (32 in all)**
 - Ramesses II, Pyrrhus, Han Xin, William Wallace, Timur, Joan of Arc, Pachacuti (Inca), Cuitláhuac (Aztecs), Suleiman, Takeda Shingen, Frederick the Great and Wellington, each with a researched general.
