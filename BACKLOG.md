@@ -64,6 +64,8 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 ## Armies
 - [ ] Saladin beats Richard every time on open ground (10 of 10), and almost without loss. At Arsuf Richard's crossbows and close order kept a bigger army of horse archers off. The rules don't let foot shelter crossbowmen or knights.
 - [ ] Vercingetorix and the other bigger armies win mostly on numbers. An "equal numbers" switch on the battle screen would make small armies such as Harold's or Henry's fair opponents for everyone.
+- [ ] Napoleon beats Wellington about 9 times in 10, on hills too. The rules don't let a general hide his line behind a crest, and there are no Prussians to come and help.
+- [ ] Joan of Arc never beat Henry V in 20 battles: her vanguard can't catch archers before they are ready, as it did at Patay.
 - [ ] No movable stakes (Agincourt) or field fences (Nagashino) unless the ground has walls.
 
 ## Line infantry

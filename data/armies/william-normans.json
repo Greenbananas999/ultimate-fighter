@@ -3,6 +3,8 @@
   "name": "William the Conqueror's Norman Army",
   "general": "william-the-conqueror",
   "era": "AD 1066 (Battle of Hastings)",
+  "continent": "europe",
+  "year": 1066,
   "regiments": [
     {
       "type": "cavalry",

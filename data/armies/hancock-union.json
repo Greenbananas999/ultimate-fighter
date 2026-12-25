@@ -3,6 +3,8 @@
   "name": "Hancock's Union II Corps",
   "general": "winfield-hancock",
   "era": "1863 (Battle of Gettysburg, American Civil War)",
+  "continent": "north-america",
+  "year": 1863,
   "regiments": [
     {
       "type": "line",

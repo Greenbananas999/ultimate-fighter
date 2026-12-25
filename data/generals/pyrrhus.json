@@ -1,0 +1,29 @@
+{
+  "id": "pyrrhus",
+  "name": "Pyrrhus of Epirus",
+  "leadership": 91,
+  "tactics": 90,
+  "style": {
+    "character": "Brilliant, restless and always in the thick of it. He wins, counts his dead, and starts the next war anyway.",
+    "tactics": [
+      "Pins the legions with the phalanx and wins with horse and elephants (Heraclea).",
+      "Holds the elephants back until the enemy's cavalry threatens a flank (Heraclea).",
+      "Sends Thessalian horse into troops the elephants have disordered (Heraclea).",
+      "Mixes archers and slingers among the elephants to protect them (Asculum).",
+      "Moves to flat ground where the phalanx can work (Asculum, second day).",
+      "Keeps a picked squadron behind the line for emergencies (Asculum)."
+    ],
+    "signature": "hammer",
+    "musings": [
+      "Their camp isn't built by barbarians.",
+      "Not the elephants. Not yet.",
+      "One more win like the last and we're finished.",
+      "Find me flat ground.",
+      "I'll lead the horse myself."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Heraclea",
+      "https://en.wikipedia.org/wiki/Battle_of_Asculum"
+    ]
+  }
+}

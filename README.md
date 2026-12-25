@@ -178,8 +178,13 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The fight's seed picks the place, so the same replay always looks the same. Fights that start far apart get a bigger clearing. It is scenery only: it never changes who wins.
 - The places are described in `src/render/arena/places.ts`; where the pictures come from is in `src/render/arena/CREDITS.md`, and how to draw another place is in `scripts/arena/README.md`.
 
-**Twelve more armies**
-- 20 armies to choose from. The new ones, each with a researched general: Pausanias (Greeks at Plataea), Vercingetorix, Attila, Khalid ibn al-Walid, Harold Godwinson, William the Conqueror, Saladin, Richard the Lionheart, Henry V, Oda Nobunaga, Napoleon and Shaka.
+**Another twelve armies (32 in all)**
+- Ramesses II, Pyrrhus, Han Xin, William Wallace, Timur, Joan of Arc, Pachacuti (Inca), Cuitláhuac (Aztecs), Suleiman, Takeda Shingen, Frederick the Great and Wellington, each with a researched general.
+- Rivals for armies already here: Shingen v Nobunaga, Wellington v Napoleon, Joan v Henry V, Pyrrhus v Hannibal. Wallace fits the real Stirling Bridge map (pick him first, so he gets Abbey Craig).
+- Every army file now records a `continent` (where the people came from) and a `year` (negative for BC), ready for grouping the selection screen.
+
+**The first twelve more armies**
+- Added first, each with a researched general: Pausanias (Greeks at Plataea), Vercingetorix, Attila, Khalid ibn al-Walid, Harold Godwinson, William the Conqueror, Saladin, Richard the Lionheart, Henry V, Oda Nobunaga, Napoleon and Shaka.
 - They come at their historical size, or a share of it where the real army was too big for the field (Vercingetorix, Napoleon). So Hastings (7,500 a side) and Agincourt (8,500 English) are small, and those armies lose to ones four or five times as large. Each file's `notes` says what is known and what is a guess.
 - Good matches: William v Harold on the real Hastings map (Harold wins about 6 in 10; pick William first, so Harold gets the ridge), Henry V v Richard, Caesar v Vercingetorix, Alexander v Pausanias, Attila v Khalid.
 

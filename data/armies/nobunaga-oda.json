@@ -3,6 +3,8 @@
   "name": "Oda Nobunaga's Army",
   "general": "oda-nobunaga",
   "era": "AD 1575 (Battle of Nagashino, Sengoku Japan)",
+  "continent": "asia",
+  "year": 1575,
   "regiments": [
     {
       "type": "skirmisher",

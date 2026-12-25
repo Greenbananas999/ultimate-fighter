@@ -6,6 +6,9 @@ const confidence = z.enum(["low", "medium", "high"]);
 const slug = z.string().regex(/^[a-z0-9-]+$/, "id must be lowercase-with-dashes");
 /** The built-in ways of fighting (see src/sim/doctrine.ts). */
 export const SIGNATURES = ["hammer", "reserves", "envelop", "feint", "turn-flank", "defend", "sledgehammer"] as const;
+/** Where a people came from. The selection screens group by it. */
+export const CONTINENTS = ["africa", "asia", "europe", "north-america", "south-america", "oceania"] as const;
+export const placeInTime = { continent: z.enum(CONTINENTS).optional(), year: z.number().int().optional() }; // year = their peak; negative for BC
 
 /** What a gun needs on top of the usual weapon numbers. Here the weapon's `speed` is how fast it fires again while still loaded. */
 export const DuelFirearmSchema = z.object({
@@ -225,6 +228,7 @@ export const ArmyFileSchema = z.object({
   name: z.string().min(1),
   general: slug,
   era: z.string().min(1),
+  ...placeInTime,
   regiments: z.array(RegimentSchema).min(1),
   confidence,
   sources: z.array(z.string()),

@@ -1,0 +1,94 @@
+{
+  "id": "pachacuti-inca",
+  "name": "Pachacuti's Inca Army",
+  "general": "pachacuti",
+  "era": "About AD 1438 (Defence of Cusco, Chanka War)",
+  "continent": "south-america",
+  "year": 1438,
+  "regiments": [
+    {
+      "type": "infantry",
+      "name": "Inca Nobles of the Guard",
+      "count": 2000,
+      "attack": 73,
+      "defense": 58,
+      "charge": 56,
+      "speed": 52,
+      "morale": 94,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 66 },
+      "combat": { "stamina": 78, "aggression": 72, "relief": 50, "grit": 90, "basis": "army", "record": "Highborn men with big gold ear-plugs and star-headed maces, who fought beside the ruler." }
+    },
+    {
+      "type": "infantry",
+      "name": "Upper Cusco (Hanan)",
+      "count": 4000,
+      "attack": 64,
+      "defense": 52,
+      "charge": 50,
+      "speed": 52,
+      "morale": 84,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 66 },
+      "combat": { "stamina": 74, "aggression": 68, "relief": 46, "grit": 76, "basis": "army", "record": "Defended their own city when the old king had fled. Each ethnic group fought under its own chief, in two halves that competed with each other." }
+    },
+    {
+      "type": "infantry",
+      "name": "Lower Cusco (Hurin)",
+      "count": 4000,
+      "attack": 63,
+      "defense": 52,
+      "charge": 50,
+      "speed": 52,
+      "morale": 83,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 66 },
+      "combat": { "stamina": 74, "aggression": 68, "relief": 46, "grit": 76, "basis": "army", "record": "Defended their own city when the old king had fled. Each ethnic group fought under its own chief, in two halves that competed with each other." }
+    },
+    {
+      "type": "infantry",
+      "name": "Allied Valley Peoples",
+      "count": 4000,
+      "attack": 58,
+      "defense": 46,
+      "charge": 48,
+      "speed": 52,
+      "morale": 70,
+      "ranged": null,
+      "formation": { "turning": 58, "flexibility": 48, "cohesion": 66 },
+      "combat": { "stamina": 70, "aggression": 60, "relief": 36, "grit": 54, "basis": "army", "record": "Each ethnic group fought under its own chief, in two halves that competed with each other." }
+    },
+    {
+      "type": "spear",
+      "name": "Long Spearmen",
+      "count": 3000,
+      "attack": 58,
+      "defense": 60,
+      "charge": 32,
+      "speed": 46,
+      "morale": 76,
+      "ranged": null,
+      "formation": { "turning": 46, "flexibility": 34, "cohesion": 66 },
+      "combat": { "stamina": 70, "aggression": 48, "relief": 40, "grit": 66, "basis": "army", "record": "Stood at the back of the Inca order of battle with spears up to six metres long." }
+    },
+    {
+      "type": "skirmisher",
+      "name": "Slingers",
+      "count": 3000,
+      "attack": 38,
+      "defense": 28,
+      "charge": 20,
+      "speed": 62,
+      "morale": 74,
+      "ranged": { "range": 140, "damage": 40, "ammo": 26 },
+      "formation": { "turning": 80, "flexibility": 74, "cohesion": 58 },
+      "combat": { "stamina": 76, "aggression": 40, "relief": 46, "grit": 56, "basis": "army", "record": "Opened every battle with a storm of stones. The Andean sling could dent a steel helmet a century later." }
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Inca_army",
+    "https://en.wikipedia.org/wiki/Pachacuti"
+  ],
+  "notes": "Very uncertain. The Chanka war is known from stories written down by the Spanish a century later, and many scholars think it is largely legend. No numbers survive for it, so 20,000 is a guess for a small state fighting for its life; later Inca armies were said to reach 100,000 or more. The weapons and order of battle are those of the later Inca army. The 0 to 100 scores are judgement."
+}

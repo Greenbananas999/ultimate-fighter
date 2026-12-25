@@ -3,6 +3,8 @@
   "name": "Sir Henry Clinton's British Army",
   "general": "henry-clinton",
   "era": "1778 (Battle of Monmouth, Revolutionary War)",
+  "continent": "europe",
+  "year": 1778,
   "regiments": [
     {
       "type": "line",

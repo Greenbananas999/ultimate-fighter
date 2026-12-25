@@ -1,0 +1,29 @@
+{
+  "id": "duke-of-wellington",
+  "name": "The Duke of Wellington",
+  "leadership": 91,
+  "tactics": 95,
+  "style": {
+    "character": "Cool, dry and careful of his men's lives. He is always at the spot that matters, and never seems hurried.",
+    "tactics": [
+      "Hides his infantry behind the crest so guns can't hurt them (Waterloo).",
+      "Stands his line up at the last moment for one volley and a charge (Waterloo).",
+      "Fortifies farms in front of the line to break up attacks (Hougoumont and La Haye Sainte).",
+      "Forms squares and lets cavalry wear itself out (Waterloo).",
+      "Shifts troops from quiet places to the crisis himself (Waterloo).",
+      "Goes over to a general advance only when the enemy breaks (Waterloo)."
+    ],
+    "signature": "defend",
+    "musings": [
+      "Behind the ridge, and lie down.",
+      "Hard pounding. We'll see who pounds longest.",
+      "They'll come on in the same old way.",
+      "Where are the Prussians?",
+      "Not a yard until I say so."
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Battle_of_Waterloo",
+      "https://en.wikipedia.org/wiki/Order_of_battle_of_the_Waterloo_campaign"
+    ]
+  }
+}

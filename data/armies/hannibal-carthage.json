@@ -3,6 +3,8 @@
   "name": "Hannibal's Carthaginian Army",
   "general": "hannibal-barca",
   "era": "Late 3rd century BC (Second Punic War)",
+  "continent": "africa",
+  "year": -216,
   "regiments": [
     {
       "type": "infantry",
