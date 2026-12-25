@@ -500,3 +500,5 @@ body.battle-mode::before { display: none; }
 .squad-table th { font-size: 11px; font-weight: normal; letter-spacing: .1em; color: var(--dim); }
 .squad-table th, .squad-table td { border-bottom: 1px solid var(--line); padding: 5px 6px; }
 .squad-table .out td { opacity: .6; }
+/* The teams stay in sight while you scroll through the cards. */
+@media (min-height: 600px) and (min-width: 761px) { .squad-teams { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; } }

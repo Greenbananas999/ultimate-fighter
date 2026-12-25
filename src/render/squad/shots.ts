@@ -54,33 +54,34 @@ export class Film {
 
   constructor(private choreo: SquadChoreo, private cover: Piece[], private solid: Solid | null, intro: number, private end: number) {
     this.all = choreo.men.map((_, i) => i);
-    for (const team of [0, 1] as Team[]) this.shots.push({ from: -intro + (team * intro) / 2, to: -intro / 2 + (team * intro) / 2, kind: "team", men: this.all.filter((i) => choreo.team(i) === team), angle: 0, drift: 0, ...this.pastFaces(team) });
+    for (const team of [0, 1] as Team[]) this.shots.push({ from: -intro + (team * intro) / 2, to: -intro / 2 + (team * intro) / 2, kind: "team", men: this.all.filter((i) => choreo.team(i) === team), drift: 0, ...this.pastFaces(team) });
     this.plan();
   }
 
-  /** The faces of one team as they wait. */
-  line(team: Team, far: number, u: number): { eye: Spot; look: Spot } {
+  /** The faces of one team as they wait, seen from straight ahead or from an angle. */
+  line(team: Team, far: number, angle: number, u: number): { eye: Spot; look: Spot } {
     const men = this.all.filter((i) => this.choreo.team(i) === team).map((i) => this.choreo.at(i, 0)), way = team ? -1 : 1, front = Math.max(...men.map((m) => m.x * way)) * way, zs = men.map((m) => m.z), low = Math.min(...zs), high = Math.max(...zs), e = u * u * (3 - 2 * u);
-    const z = (low + high) / 2 + way * (e - 0.5) * Math.max(0.8, (high - low) * 1.25 - far * 0.55);
-    return { eye: { x: front + way * far, z: z + way * 0.9 }, look: { x: front, z } };
+    const z = (low + high) / 2 + way * (e - 0.5) * Math.max(0.8, (high - low) * 1.25 - far * 0.55), dx = way * far, dz = way * 0.9, c = Math.cos(angle), s = Math.sin(angle);
+    return { eye: { x: front + dx * c - dz * s, z: z + dx * s + dz * c }, look: { x: front, z } };
   }
-  /** From how far off, and how high, to go past them so that no tree or wall is in the way. */
-  private pastFaces(team: Team): { far: number; high: number } {
-    let best = { far: 4, high: 1.3 }, least = Infinity;
-    const wide = this.all.filter((i) => this.choreo.team(i) === team).length;
-    for (const far of [2.7, 3.2, 3.8, 4.5, 5.4]) for (const high of [1.3, 2.1]) {
-      let bad = Math.abs(far - (2.8 + wide * 0.45)) * 0.4 + (high > 2 ? 0.5 : 0);
+  /** From how far off, how high and at what angle to go past them, so that no tree or wall is in the way and few men are hidden. */
+  private pastFaces(team: Team): { far: number; high: number; angle: number } {
+    let best = { far: 4, high: 1.3, angle: 0 }, least = Infinity;
+    const men = this.all.filter((i) => this.choreo.team(i) === team).map((i) => this.choreo.at(i, 0));
+    for (const far of [2.7, 3.2, 3.8, 4.5, 5.4]) for (const high of [1.3, 2.1]) for (const angle of [0, 0.35, -0.35, 0.7, -0.7, 1, -1]) {
+      let bad = Math.abs(far - (2.8 + men.length * 0.45)) * 0.4 + (high > 2 ? 0.5 : 0) + Math.abs(angle) * 0.6;
       for (let k = 0; k <= 8; k++) {
-        const { eye, look } = this.line(team, far, k / 8);
+        const { eye, look } = this.line(team, far, angle, k / 8);
         for (const p of this.cover) {
           if (Math.hypot(p.x - eye.x, p.z - eye.z) < p.r + 0.8) bad += 3;
-          for (const side of [-1.2, 0, 1.2]) {
-            const [d, u] = near(p, eye, { x: look.x, z: look.z + side });
-            if (d < p.r + 0.1 && u > 0 && u < 0.98 && (p.tall || high + (0.8 - high) * u < 1.1)) bad += 0.6;
+          for (const spot of [look, ...men]) {
+            const [d, u] = near(p, eye, spot);
+            if (d < p.r + 0.35 && u > 0 && u < 0.98 && (p.tall || high + (0.8 - high) * u < 1.1)) bad += 0.6;
           }
         }
+        for (const m of men) if (men.some((o) => o !== m && ((n) => n[0] < 0.4 && n[1] > 0 && n[1] < 0.95)(near(o, eye, m)))) bad += 0.12;
       }
-      if (bad < least) [best, least] = [{ far, high }, bad];
+      if (bad < least) [best, least] = [{ far, high, angle }, bad];
     }
     return best;
   }

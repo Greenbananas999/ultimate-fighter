@@ -4,7 +4,7 @@ import { el } from "../dom";
 import { bestOf, namesOf, TEAMS, teamLine, type SquadState } from "./state";
 import { killTable } from "./table";
 
-const pct = (n: number) => `${(n * 100).toFixed(0)}%`;
+const pct = (n: number) => (n > 0 && n < 0.01 ? "under 1%" : n < 1 && n > 0.99 ? "over 99%" : `${(n * 100).toFixed(0)}%`);
 
 /** The final stats: who wins how often, what each man is worth, and how the fight you watched went. */
 export function renderResults(root: HTMLElement, s: SquadSummary, state: SquadState, go: { rematch: () => void; settings: () => void; newMatch: () => void; menu: () => void; watch: () => void }, problem?: string) {

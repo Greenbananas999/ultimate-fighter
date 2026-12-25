@@ -53,7 +53,7 @@ export class SquadCamera {
     const s = this.film.at(time);
     if (s.kind === "team") {
       // Before the fight: slowly past the faces of one team.
-      const { eye, look } = this.film.line(this.choreo.team(s.men[0]), s.far, (time - s.from) / (s.to - s.from));
+      const { eye, look } = this.film.line(this.choreo.team(s.men[0]), s.far, s.angle, (time - s.from) / (s.to - s.from));
       this.pos.set(eye.x, s.high, eye.z);
       this.look.set(look.x, 1.15, look.z);
     } else {

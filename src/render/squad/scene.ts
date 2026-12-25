@@ -91,7 +91,7 @@ export class SquadScene {
     this.effects.popup = (at, text, crit) => this.onPopup?.(at, text, crit);
     this.pickSlows();
 
-    this.cam = new SquadCamera(this.camera, this.renderer.domElement, new Film(ch, fight.cover, this.arena.solid, INTRO_SECONDS, this.endTime), ch);
+    this.cam = new SquadCamera(this.camera, this.renderer.domElement, new Film(ch, [...fight.cover, ...this.arena.scenery], this.arena.solid, INTRO_SECONDS, this.endTime), ch);
     this.cam.controls.maxDistance = 17 * this.arena.scale;
     this.effects.shake = (amount) => this.cam.addShake(amount * 0.8);
     this.resizeObs = new ResizeObserver(() => this.resize());

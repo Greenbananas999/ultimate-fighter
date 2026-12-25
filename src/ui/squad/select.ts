@@ -81,7 +81,7 @@ export function renderSelect(root: HTMLElement, warriors: Warrior[], state: Squa
   root.replaceChildren(
     el("header", { class: "title" }, el("h1", {}, "PICK TWO SQUADS"), el("p", {}, "// CLICK WARRIORS TO FILL THE LIT TEAM. ONE TO FIVE A SIDE, AND THE SIDES NEEDN'T BE EVEN.")),
     back,
-    el("div", { class: "versus slots" }, panels[0], el("span", { class: "vs" }, "VS"), panels[1]),
+    el("div", { class: "versus slots squad-teams" }, panels[0], el("span", { class: "vs" }, "VS"), panels[1]),
     random,
     groupedCards("squad", warriors, cards, WARRIOR_GROUPINGS),
     nextBtn,
