@@ -8,7 +8,8 @@ export interface Force { nation: string; branch: string; size: Size; support: Su
 export interface FirePick { sides: [Force | null, Force | null] }
 
 export const SIZES: [Size, string][] = [["battalion", "BATTALION"], ["company", "COMPANY"], ["platoon", "PLATOON"]];
-export const HELP: [Support, string][] = [["none", "NONE"], ["mortars", "MORTARS"], ["tanks", "MORTARS, GUNS AND TANKS"]];
+/** Name and a few more words for each amount of heavy weapons. */
+export const HELP: [Support, string, string][] = [["none", "NONE", ""], ["mortars", "MORTARS", ""], ["tanks", "ALL", "guns, tanks"]];
 
 const listOf = (m: Modern, size: Size) => (size === "battalion" ? m.battalions : m.companies);
 const base = (m: Modern, f: Pick<Force, "nation" | "branch" | "size">) => listOf(m, f.size).find((c) => c.nation === f.nation && c.branch === f.branch);

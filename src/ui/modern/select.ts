@@ -1,13 +1,15 @@
-/** Firefight set-up, laid out like the army screen: click a nation, choose its unit in the pop-up, then fight. */
+/** Firefight set-up, laid out like the army screen: click a nation, choose its unit in the box beside it, then fight. */
 import { strength } from "../../data/companies";
 import type { Modern } from "../../data/companyLoader";
 import { el } from "../dom";
-import { branchesOf, HELP, holderOf, isBig, muster, nationsOf, newForce, sides as sidesOf, sizesOf, type FirePick, type Force } from "./force";
+import { branchesOf, holderOf, isBig, muster, nationsOf, newForce, sides as sidesOf, sizesOf, type FirePick } from "./force";
 import { fireOdds } from "./odds";
 import { openUnitPopup } from "./unitPopup";
 
 /** A battalion fight takes several seconds to work out, so its odds come from fewer of them. */
 const runsFor = (p: FirePick) => (isBig(p) ? 24 : 60);
+
+const WEAPONS = { none: "no heavy weapons", mortars: "mortars", tanks: "mortars, guns and tanks" };
 
 function nationCard(m: Modern, nation: string) {
   const files = [...m.companies, ...m.battalions].filter((c) => c.nation === nation), men = branchesOf(m, nation).flatMap((branch) => sizesOf(m, nation, branch).map((size) => strength(muster(m, { nation, branch, size, support: "tanks", dugIn: false }))));
@@ -31,7 +33,7 @@ export function renderFireSelect(root: HTMLElement, m: Modern, pick: FirePick, g
     slots.forEach((slot, s) => {
       const f = pick.sides[s], c = f && muster(m, f);
       slot.replaceChildren(el("span", {}, s ? "RED" : "BLUE"), el("strong", {}, c?.name ?? "— select —"),
-        el("span", {}, f && c ? `${c.captain.name} · ${strength(c)} men · ${f.dugIn ? "dug in" : "attacking"} · heavy weapons: ${HELP.find(([h]) => h === f.support)![1].toLowerCase()}` : "Click a nation below."),
+        el("span", {}, f && c ? `${c.captain.name} · ${strength(c)} men · ${f.dugIn ? "dug in" : "attacking"} · ${WEAPONS[f.support]}` : "Click a nation below."),
         el("span", { class: "slot-change" }, f ? "CHANGE ▸" : ""));
       (slot as HTMLButtonElement).disabled = !f;
     });
@@ -43,16 +45,18 @@ export function renderFireSelect(root: HTMLElement, m: Modern, pick: FirePick, g
     oddsBtn.textContent = `⚄ RUN ${runsFor(pick)} FIREFIGHTS FOR THE ODDS`;
     oddsOut.replaceChildren();
   };
-  const open = (f: Force, side: 0 | 1) => openUnitPopup(m, pick, f, side, refresh);
-  slots.forEach((slot, s) => slot.addEventListener("click", () => pick.sides[s] && open(pick.sides[s]!, s as 0 | 1)));
+  const open = (side: 0 | 1) => {
+    refresh();
+    openUnitPopup(m, pick, side, cards.get(pick.sides[side]!.nation)!, refresh);
+  };
+  slots.forEach((slot, s) => slot.addEventListener("click", () => pick.sides[s] && open(s as 0 | 1)));
   for (const nation of nationsOf(m)) {
     const card = nationCard(m, nation);
-    // A nation that already fights opens as it stands. Otherwise it fills the empty side, or takes Red's place.
+    // Like the army screen, a click picks: it fills the empty side, or takes Red's place. A nation that already fights just opens.
     card.addEventListener("click", () => {
-      const empty = pick.sides.findIndex((f) => !f), mine = pick.sides.findIndex((f) => f?.nation === nation);
-      if (empty >= 0) open(newForce(m, nation, pick.sides[1 - empty]), empty as 0 | 1);
-      else if (mine >= 0) open(pick.sides[mine]!, mine as 0 | 1);
-      else open(newForce(m, nation, pick.sides[0]), 1);
+      const empty = pick.sides.findIndex((f) => !f), mine = pick.sides.findIndex((f) => f?.nation === nation), side = (empty >= 0 ? empty : mine >= 0 ? mine : 1) as 0 | 1;
+      if (empty >= 0 || mine < 0) pick.sides[side] = newForce(m, nation, pick.sides[side ? 0 : 1]);
+      open(side);
     });
     cards.set(nation, card);
   }
