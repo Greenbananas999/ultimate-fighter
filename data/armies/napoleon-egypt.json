@@ -18,7 +18,7 @@
       "speed": 48,
       "morale": 90,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 78,
+      "drill": 78, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 72, "aggression": 70, "relief": 65, "grit": 80, "basis": "unit", "record": "Led the march on the right and took the first Mamluk charge almost before its square was closed." }
     },
@@ -32,7 +32,7 @@
       "speed": 48,
       "morale": 85,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 78,
+      "drill": 78, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 72, "aggression": 70, "relief": 65, "grit": 80, "basis": "unit", "record": "Stood in a hollow square with guns at the corners and let the Mamluks break on it." }
     },
@@ -46,7 +46,7 @@
       "speed": 48,
       "morale": 85,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 78,
+      "drill": 78, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 72, "aggression": 70, "relief": 65, "grit": 80, "basis": "unit", "record": "Stood in a hollow square with guns at the corners and let the Mamluks break on it." }
     },
@@ -60,7 +60,7 @@
       "speed": 48,
       "morale": 85,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 78,
+      "drill": 78, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 72, "aggression": 70, "relief": 65, "grit": 80, "basis": "army", "record": "Veterans of Italy, marching through sand in woollen coats." }
     },
@@ -74,7 +74,7 @@
       "speed": 48,
       "morale": 88,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 78,
+      "drill": 78, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 72, "aggression": 70, "relief": 65, "grit": 80, "basis": "unit", "record": "Formed attack columns and stormed the fortified village of Embabeh by the Nile." }
     },
@@ -88,7 +88,7 @@
       "speed": 48,
       "morale": 76,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 68,
+      "drill": 68, "square": true,
       "formation": { "turning": 79, "flexibility": 83, "cohesion": 79 },
       "combat": { "stamina": 64, "aggression": 70, "relief": 65, "grit": 64, "basis": "army", "record": "Cavalrymen who had crossed the sea without horses and marched on foot until they could take some." }
     },

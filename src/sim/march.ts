@@ -162,12 +162,15 @@ export const isStanding = (r: Reg) => r.still >= B.STANDING_SECONDS && !r.reform
 /** Is an enemy too close to risk splitting up? */
 export const isPressed = (r: Reg, foes: Reg[]) => foes.some((f) => active(f) && near(r, f, B.CHANGE_FRONT_CLEAR) && overlap(r, f).depth > -B.CHANGE_FRONT_CLEAR);
 
-/** On the long approach foot soldiers keep to the line of march, drifting towards their enemy rather than turning on him early. */
-export function approach(r: Reg, goal: { x: number; z: number }) {
-  const ahead = (goal.z - r.z) * (r.info.side === 0 ? 1 : -1), across = goal.x - r.x;
-  if (ahead < B.ADVANCE_DISTANCE) return goal;
-  const most = ahead * Math.tan(B.ADVANCE_ANGLE);
-  return { x: r.x + clamp(across, -most, most), z: goal.z };
+/** Step sideways or back to a spot close by, still facing the enemy. Nobody turns a whole regiment about to move it a few paces. */
+export function shuffleTo(r: Reg, x: number, z: number, heading: number, dt: number) {
+  turnTo(r, heading, dt);
+  const d = Math.hypot(x - r.x, z - r.z);
+  if (r.reform || d < 0.01) return;
+  const step = Math.min(d, r.speed * B.SIDESTEP * dt);
+  r.x += ((x - r.x) / d) * step;
+  r.z += ((z - r.z) / d) * step;
+  r.marched = true;
 }
 
 /**
@@ -214,22 +217,6 @@ export function advanceTo(r: Reg, x: number, z: number, friends: Reg[], dt: numb
 }
 const detour = (r: Reg, p: { x: number; z: number }, x: number, z: number) => Math.hypot(p.x - r.x, p.z - r.z) + Math.hypot(x - p.x, z - p.z);
 
-/** How a regiment should pace itself to stay level with its neighbours in the battle line (1 = normal). */
-export function dressing(r: Reg, friends: Reg[]): number {
-  const s = Math.sin(r.facing), c = Math.cos(r.facing);
-  let sum = 0, n = 0;
-  for (const f of friends) {
-    if (f === r || !isFoot(f) || (f.state !== "moving" && f.state !== "charging")) continue;
-    const dx = f.x - r.x, dz = f.z - r.z;
-    if (Math.abs(dx * c - dz * s) > B.DRESS_WIDTH || Math.cos(f.facing - r.facing) < 0.7) continue;
-    const ahead = dx * s + dz * c;
-    if (Math.abs(ahead) > B.DRESS_DEPTH) continue;
-    sum += ahead;
-    n++;
-  }
-  return n ? clamp(1 + (sum / n) * 0.05 * (r.form.cohesion / 65), B.DRESS_SLOWEST, 1) : 1; // steady units keep a straighter line
-}
-
 /** Friends make room for each other, and enemies meet front to front instead of sinking into one another. */
 export function keepApart(regs: Reg[], dt: number) {
   const loose = (r: Reg) => r.state === "routing" || r.state === "destroyed" || r.state === "fled";
@@ -256,11 +243,12 @@ export function keepApart(regs: Reg[], dt: number) {
 }
 
 /** The shoving match: the side that is winning steps forward and the other gives ground. */
-export function pushAndGive(r: Reg, foe: Reg, dealt: number, taken: number, dt: number) {
+export function pushAndGive(r: Reg, foe: Reg, dealt: number, taken: number, dt: number, line: { mayPush(r: Reg): boolean }) {
   if (!active(r) || !active(foe)) return;
   const total = dealt + taken;
   if (total <= 0) return;
   const edge = (dealt - taken) / total + (r.morale - foe.morale) / 100; // above 0 = we are winning
+  if (!line.mayPush(edge > 0 ? r : foe)) return; // his neighbours haven't kept up
   const step = clamp(edge, -1, 1) * B.PUSH_SPEED * dt;
   const d = Math.hypot(foe.x - r.x, foe.z - r.z) || 1;
   const dx = ((foe.x - r.x) / d) * step, dz = ((foe.z - r.z) / d) * step;

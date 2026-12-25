@@ -19,12 +19,14 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 
 ## Battle balance
 - [ ] Hannibal loses to Alexander, Caesar and the Mongols nearly every time, on open ground with standing orders.
-- [ ] The odds between other ancient armies are lopsided too: the Mongols beat Alexander about 7 times in 8, and Caesar beats the Mongols about 7 times in 8. Caesar against Alexander is about even.
+- [ ] The odds between other ancient armies are lopsided too: the Mongols beat Alexander about 7 times in 8, and Caesar beats the Mongols about 7 times in 8. 
 - [ ] Monmouth is still too bloody (about 25% losses a side against 3 to 9% in reality), even with retreats, heat and nightfall. Musket fights probably kill too quickly.
 - [ ] Brigade by brigade, Gettysburg losses often miss (Garnett lost 65%, the simulator gives him about 20%), though the two sides' totals are close.
 - Note: the 3D battle scene itself is being improved separately; keep balance changes to `src/sim/balance.ts`, `src/sim/battle.ts` and army data.
 
-- [ ] Foot can chase archers round the field for minutes at the end of a battle without catching them.
+- [x] Foot can chase archers round the field for minutes at the end of a battle without catching them.
+- [ ] Keeping together (`docs/how-armies-move.md`) moved some odds: Caesar now beats Alexander about 4 times in 5, Wellington beats Napoleon 3 times in 8, and Longstreet beats Hancock 2 times in 3. In the History Lab Trebia slipped (6 of 12) while Issus and Pharsalus got better.
+- [ ] Late in a battle, when regiments have broken, the lines still come apart more than they should.
 
 ## Battle realism, next steps
 - [ ] Encirclement and the slaughter of a beaten army: surrounded men should have nowhere to run.
@@ -37,6 +39,7 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 
 ## History Lab
 - [ ] With the real orders, five battles go the wrong way: Cannae and Pharsalus (Hannibal and Caesar hardly ever win), Pickett's Charge (the charge works every time, even against the stone wall), and Issus and Munda (won about one time in three). Issus and Munda came out right before retreats and weather were added.
+- [ ] Keeping the lines together left the overall marks about the same, but with the real orders Issus (4 to 1 wins in 12), Gaugamela (12 to 9) and Zama (8 to 6) slipped. Alexander's wedge into a gap is the likely thing to look at.
 - [ ] Beaten ancient armies lose far too few men: about 4% dead at Cannae against 55 to 80% in the sources. Being surrounded, and the pursuit, should kill far more. Most musket battles are too bloody.
 - [ ] Monmouth was a draw, but the simulator still nearly always names a winner.
 - [ ] Run `npm run lab` and train the generals again after any change to the battle rules, then save the habits that hold up.
