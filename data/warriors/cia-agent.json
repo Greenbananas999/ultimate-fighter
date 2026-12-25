@@ -1,0 +1,104 @@
+{
+  "id": "cia-agent",
+  "name": "CIA Agent",
+  "era": "Cold War, about 1962",
+  "origin": "United States (CIA)",
+  "continent": "north-america",
+  "year": 1962,
+  "blurb": "A Cold War field officer in a grey suit, with a silenced pistol for quiet work and a bigger one for when it goes wrong.",
+  "stats": {
+    "strength": 64,
+    "speed": 72,
+    "endurance": 66,
+    "training": 82,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Silenced High Standard pistol",
+      "range": "long",
+      "damage": 46,
+      "accuracy": 86,
+      "speed": 88,
+      "armorPiercing": 35,
+      "notes": ".22 calibre with a built-in silencer. A weak bullet, but very steady and accurate.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 10,
+        "reload": 3,
+        "reloads": 3,
+        "reach": 30,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Browning Hi-Power pistol",
+      "range": "long",
+      "damage": 56,
+      "accuracy": 62,
+      "speed": 82,
+      "armorPiercing": 55,
+      "notes": "9 mm, thirteen rounds. Loud, and much harder hitting.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 13,
+        "reload": 3,
+        "reloads": 2,
+        "reach": 45,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Commando dagger",
+      "range": "short",
+      "damage": 52,
+      "accuracy": 74,
+      "speed": 86,
+      "armorPiercing": 35,
+      "notes": "A slim double-edged fighting knife of the kind taught to wartime agents."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Surprise",
+      "effect": "accuracy",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/High_Standard_HDM",
+    "https://taskandpurpose.com/tech-tactics/history-cias-silent-pistol-choice/",
+    "https://athlonoutdoors.com/article/cia-oss-spy-guns/"
+  ],
+  "addedBy": "claude",
+  "notes": "The silenced .22 High Standard was made for wartime agents and stayed in CIA use for decades; one was carried by U-2 pilots. Most real CIA officers never fired a shot at work, so this is a trained field man on a bad day. That he carries the Browning and the dagger as well is a guess. The silencer only changes how the shot looks: the rules treat it like any pistol.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#3f4247",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.35,
+    "build": "average",
+    "cloth": "#4b4f57",
+    "trim": "#6e1f24",
+    "metal": "#8a8d92",
+    "legCloth": "#4b4f57",
+    "torso": "suit",
+    "legs": "trousers",
+    "feet": "shoes",
+    "helmet": "fedora",
+    "hair": "#3a2718",
+    "hairStyle": "short",
+    "beardStyle": "none",
+    "kit": "none",
+    "style": "disciplined"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "id": "us-rifle-1967",
+  "name": "US Rifle Company",
+  "nation": "United States",
+  "branch": "Infantry",
+  "war": "Vietnam War",
+  "era": "South Vietnam, 1967",
+  "grounds": ["jungle", "farmland"],
+  "blurb": "Small squads with M16s and M79 grenade launchers, six M60s, and a radio that brings howitzers. Finds the enemy on foot, then lets the shells do the work.",
+  "captain": {
+    "name": "Capt. Daniel Mercer",
+    "leadership": 66,
+    "tactics": 68,
+    "character": "Careful with his men. Stops at the first shot, gets the machine guns up and calls for artillery before he moves again.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Stay off the trail.",
+      "Five meters apart, all of you.",
+      "Get me guns on the radio.",
+      "Too quiet. No birds.",
+      "M60s up front when it starts.",
+      "Find them, fix them, let artillery finish it.",
+      "Nobody goes in alone.",
+      "Watch the tree line on the left."
+    ]
+  },
+  "stats": { "training": 60, "nerve": 61, "fieldcraft": 50 },
+  "guns": {
+    "m16": { "name": "M16A1 rifle", "kind": "rifle", "range": 460, "perMinute": 11, "burst": 2, "accuracy": 47, "pinning": 26, "ammo": 340 },
+    "m60": { "name": "M60 machine gun", "kind": "mg", "range": 1100, "perMinute": 12, "burst": 7, "accuracy": 50, "pinning": 86, "ammo": 1200 },
+    "pistol": { "name": "M1911A1 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 },
+    "tank-mg": { "name": "Tank machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 8, "accuracy": 48, "pinning": 88, "ammo": 3000 }
+  },
+  "mortars": {
+    "m29": { "name": "81 mm M29 mortar", "range": 3600, "minRange": 90, "perMinute": 6, "rounds": 50, "smoke": 6, "blast": 13 }
+  },
+  "rockets": {
+    "law": { "name": "M72 rocket", "range": 140, "penetration": 250, "reload": 9, "blast": 3.5 }
+  },
+  "launchers": {
+    "m79": { "name": "M79 grenade launcher", "range": 200, "perMinute": 5, "rounds": 30, "blast": 5 }
+  },
+  "vehicles": {
+    "m48": {
+      "name": "M48 Patton",
+      "model": "m48",
+      "turret": true,
+      "armour": { "front": 200, "side": 80 },
+      "speed": 7,
+      "breach": 25,
+      "cannon": { "name": "90 mm gun", "penetration": 190, "perMinute": 5, "shells": 45, "piercing": 15, "blast": 13 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "m16", "team": 1, "leader": true, "grenades": 3 },
+      { "role": "Grenadier", "gun": "pistol", "team": 1, "launcher": "m79" },
+      { "role": "Rifleman", "gun": "m16", "count": 3, "team": 1, "grenades": 3 },
+      { "role": "Fire team leader", "gun": "m16", "team": 0, "grenades": 3 },
+      { "role": "Rifleman", "gun": "m16", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "m16", "team": 1, "leader": true },
+      { "role": "Platoon sergeant", "gun": "m16", "team": 0 },
+      { "role": "Radio operator", "gun": "m16", "team": 1 },
+      { "role": "Medic", "gun": "pistol", "team": 0, "grenades": 0 }
+    ],
+    "machine-gun": [
+      { "role": "Gunner", "gun": "m60", "team": 0, "leader": true },
+      { "role": "Assistant gunner", "gun": "m16", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "m16", "count": 2, "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "m16", "team": 1, "leader": true },
+      { "role": "First sergeant", "gun": "m16", "team": 0 },
+      { "role": "Artillery observer", "gun": "m16", "team": 0 },
+      { "role": "Radio operator", "gun": "m16", "count": 3, "team": 1 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "m16", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "m16", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "pistol", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "pistol", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "law", "men": 2, "each": 1 } },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "law", "men": 2, "each": 1 } },
+    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "law", "men": 2, "each": 1 } },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "law", "men": 2, "each": 1 } },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "law", "men": 2, "each": 1 } },
+    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "law", "men": 2, "each": 1 } },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "law", "men": 2, "each": 1 } },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "law", "men": 2, "each": 1 } },
+    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "law", "men": 2, "each": 1 } },
+    { "name": "1st M60 Team", "kind": "mg", "platoon": 1, "squad": "machine-gun" },
+    { "name": "2nd M60 Team", "kind": "mg", "platoon": 1, "squad": "machine-gun" },
+    { "name": "3rd M60 Team", "kind": "mg", "platoon": 2, "squad": "machine-gun" },
+    { "name": "4th M60 Team", "kind": "mg", "platoon": 2, "squad": "machine-gun" },
+    { "name": "5th M60 Team", "kind": "mg", "platoon": 3, "squad": "machine-gun" },
+    { "name": "6th M60 Team", "kind": "mg", "platoon": 3, "squad": "machine-gun" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m29" },
+    { "name": "2nd 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m29" },
+    { "name": "1st M48 Patton", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "m48" },
+    { "name": "2nd M48 Patton", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "m48" }
+  ],
+  "artillery": { "name": "105 mm howitzers", "guns": 6, "salvos": 10, "delay": 90, "every": 13, "blast": 20 },
+  "protection": { "stops": 0.04, "killed": 0.22 },
+  "look": { "cloth": "#5d6440", "trousers": "#5d6440", "helmet": "#58603e", "gear": "#4c5133", "hat": "round", "stock": "#1f2123" },
+  "confidence": "medium",
+  "sources": [
+    "https://battleorder.org/us-army-vietnam-1970",
+    "https://www.battleorder.org/us-airmobile-1965",
+    "https://www.americanrifleman.org/content/vietnam-the-short-range-shooting-war/",
+    "https://en.wikipedia.org/wiki/M60_machine_gun"
+  ],
+  "notes": "On paper a company had about 170 men in 10-man squads. Companies in the field were nearly always short, so squads here have 8 and 122 men take the field on foot. Two M60s per platoon and M79 grenadiers in each squad follow the tables; the page used gives the 1970 tables, with the older M79 put back for 1967. The mortars were often left at the fire base: two are here. The tanks are lent. Artillery is one battery of six 105 mm howitzers. Rates of fire, ammunition, accuracy, pinning and the three scores are judgement. Captain Mercer is invented."
+}

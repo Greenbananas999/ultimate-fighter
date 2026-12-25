@@ -1,0 +1,95 @@
+{
+  "id": "spanish-arquebusier",
+  "name": "Spanish Arquebusier",
+  "era": "Italian Wars, about 1525",
+  "origin": "Spain",
+  "continent": "europe",
+  "year": 1525,
+  "blurb": "One of the Spanish shot who brought down the knights of France at Pavia, with a gun and a good Toledo sword.",
+  "stats": {
+    "strength": 70,
+    "speed": 62,
+    "endurance": 72,
+    "training": 76,
+    "armor": 48,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Arquebus (matchlock)",
+      "range": "long",
+      "damage": 84,
+      "accuracy": 50,
+      "speed": 30,
+      "armorPiercing": 76,
+      "notes": "A light matchlock fired from the shoulder. Best at 50 to 60 metres.",
+      "firearm": {
+        "lock": "matchlock",
+        "shots": 1,
+        "reload": 22,
+        "reloads": 4,
+        "reach": 60
+      }
+    },
+    {
+      "name": "Toledo sword",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 76,
+      "speed": 72,
+      "armorPiercing": 42,
+      "notes": "A straight cut-and-thrust sword with rings to guard the fingers."
+    },
+    {
+      "name": "Parrying dagger",
+      "range": "short",
+      "damage": 50,
+      "accuracy": 70,
+      "speed": 82,
+      "armorPiercing": 34,
+      "notes": "For the left hand, or for the end of the fight."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Veteran of the Italian wars",
+      "effect": "morale",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://warhistory.org/2021/07/20/spanish-arquebusier/",
+    "https://myarmoury.com/feature_armies_spanish.php",
+    "https://sevenswords.uk/arquebusiers/"
+  ],
+  "addedBy": "claude",
+  "notes": "The arquebus was lighter and shorter than the later musket and accurate to about 50 to 60 metres. The 22 second reload is an estimate for a man in a hurry. Early arquebusiers often wore no armor at all; this one has a morion helmet and a breastplate, which not all could afford. The high morion is strictly a little later than Pavia.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "medium",
+    "people": "mediterranean",
+    "age": 0.35,
+    "build": "average",
+    "cloth": "#6d1f1c",
+    "trim": "#c9973c",
+    "metal": "#a7adb2",
+    "legCloth": "#7a2a20",
+    "torso": "slashed",
+    "legs": "hose",
+    "feet": "shoes",
+    "helmet": "morion",
+    "hair": "#1c120c",
+    "hairStyle": "short",
+    "beardStyle": "goatee",
+    "kit": "apostles",
+    "style": "disciplined"
+  }
+}

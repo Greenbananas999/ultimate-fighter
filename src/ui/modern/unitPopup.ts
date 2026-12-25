@@ -33,11 +33,11 @@ export function openUnitPopup(m: Modern, pick: FirePick, start: 0 | 1, card: HTM
   };
 
   const show = (pressed = "") => {
-    const sizes = sizesOf(m, force.nation, force.branch);
+    const sizes = sizesOf(m, force.war, force.nation, force.branch);
     if (!sizes.includes(force.size)) force.size = sizes[0];
     options.replaceChildren(
       row<0 | 1>("SIDE", [[0, "BLUE"], [1, "RED"]], side, swap),
-      row("TYPE", branchesOf(m, force.nation).map((b): [string, string] => [b, b.toUpperCase()]), force.branch, (v) => (force.branch = v)),
+      row("TYPE", branchesOf(m, force.war, force.nation).map((b): [string, string] => [b, b.toUpperCase()]), force.branch, (v) => (force.branch = v)),
       row("SIZE", SIZES.filter(([s]) => sizes.includes(s)).map(([s, name]): [typeof s, string, string] => [s, name, `${strength(muster(m, { ...force, size: s }))} men`]), force.size, (v) => (force.size = v)),
       row("HEAVY", HELP, force.support, (v) => (force.support = v)),
       row("ORDERS", [[false, "ATTACK"], [true, "DUG IN"]], force.dugIn, dig));
@@ -47,7 +47,7 @@ export function openUnitPopup(m: Modern, pick: FirePick, start: 0 | 1, card: HTM
   };
   const done = el("button", { class: "mode run" }, el("strong", {}, "✔ DONE")), remove = el("button", { class: "back" }, "REMOVE");
   show();
-  const close = openBeside(card, force.nation.toUpperCase(), el("div", { class: "pop-body" }, options, details, el("div", { class: "pop-end" }, done, remove)));
+  const close = openBeside(card, `${force.nation}, ${force.war}`.toUpperCase(), el("div", { class: "pop-body" }, options, details, el("div", { class: "pop-end" }, done, remove)));
   done.addEventListener("click", close);
   remove.addEventListener("click", () => {
     pick.sides[side] = null;

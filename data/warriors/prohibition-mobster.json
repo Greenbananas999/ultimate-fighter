@@ -1,0 +1,111 @@
+{
+  "id": "prohibition-mobster",
+  "name": "Prohibition Mobster",
+  "era": "Chicago, 1920s",
+  "origin": "United States (Prohibition)",
+  "continent": "north-america",
+  "year": 1927,
+  "blurb": "A pinstriped gunman from the bootlegging wars with a Tommy gun, a drum of fifty, and no manners.",
+  "stats": {
+    "strength": 72,
+    "speed": 62,
+    "endurance": 58,
+    "training": 50,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Thompson submachine gun",
+      "range": "long",
+      "damage": 56,
+      "accuracy": 52,
+      "speed": 82,
+      "armorPiercing": 55,
+      "notes": "The Tommy gun: .45 calibre, a fifty-round drum, and close to a thousand rounds a minute.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 50,
+        "reload": 6,
+        "reloads": 2,
+        "reach": 100,
+        "burst": 5
+      }
+    },
+    {
+      "name": "Colt 1911 pistol",
+      "range": "long",
+      "damage": 64,
+      "accuracy": 58,
+      "speed": 78,
+      "armorPiercing": 58,
+      "notes": "The .45 automatic. Seven heavy, slow bullets.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 7,
+        "reload": 3,
+        "reloads": 2,
+        "reach": 40,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Baseball bat",
+      "range": "short",
+      "damage": 56,
+      "accuracy": 58,
+      "speed": 54,
+      "armorPiercing": 20,
+      "notes": "Ash, thirty-four inches. For debts."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Ruthless",
+      "effect": "attack",
+      "value": 5
+    },
+    {
+      "name": "Firepower",
+      "effect": "accuracy",
+      "value": 3
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://modernfirearms.net/en/submachine-guns/thompson-1921-tommy-gun-eng/",
+    "https://en.wikipedia.org/wiki/Tommy_Gun",
+    "https://www.americanrifleman.org/content/a-look-back-at-the-thompson-submachine-gun/"
+  ],
+  "addedBy": "claude",
+  "notes": "He is violent but not a trained soldier, so training is 50 and his aim is wild; the gun makes up for it. The 1921 Thompson fires around 1,000 rounds a minute, so a burst of five takes under half a second. He is a made-up gangster, not a real one.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#1f2024",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "mediterranean",
+    "age": 0.4,
+    "build": "heavy",
+    "cloth": "#26282f",
+    "trim": "#7d1f26",
+    "metal": "#c9a24a",
+    "legCloth": "#26282f",
+    "weave": "pinstripe",
+    "torso": "suit",
+    "legs": "trousers",
+    "feet": "shoes",
+    "helmet": "fedora",
+    "hair": "#17110d",
+    "hairStyle": "short",
+    "beardStyle": "stubble",
+    "kit": "none",
+    "skin": "#c99a74",
+    "style": "wild"
+  }
+}

@@ -97,9 +97,25 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - In the terminal: `npm run lab` marks every battle, `npm run lab -- cannae 20` looks at one, `npm run lab -- train hannibal-barca` trains one general (`all` for everyone, `--save` to keep it).
 - **Where it stands:** with the real orders the right side usually wins 10 of the 15 battles that had a winner. Issus, Cannae, Pharsalus, Munda and Pickett's Charge come out wrong. (Before retreats, walls and weather it was 12: Issus and Munda have slipped.) Ancient losers die in far too small numbers, and most musket battles are too bloody. The generals ship untrained, because better battle rules will change what they learn.
 
-**Firefights — WWII, from a platoon to a battalion, squad by squad**
+**The Great War — trenches, wire, gas and the first tanks**
+- Four new armies, each as a company and a battalion: Germany 1918, Britain 1917, France 1918 and Russia 1916 (`data/companies/` and `data/battalions/`). They sit in a World War I row on the Firefight screen and can fight each other or anyone from a later war.
+- A trench belongs to the army, not to the ground. An army that dug in as a habit brings its own fire trench, support trench, communication trenches and belts of barbed wire wherever it fights, and no-man's-land between the two is pitted with shell holes. Troops who did not dig, such as the US Marines in Fallujah, get nothing, so a Great War company facing them still has its trench and they do not. The rules are in `src/sim/modern/trench.ts`.
+- Over the top: a long bombardment first, then the waves climb out of the jumping-off trench a minute apart and walk, while the machine guns, mortars and snipers shoot from their own parapet and the engineers and tanks go early to open the wire. Men who press too close behind their own creeping barrage get caught by it.
+- Wire stops men dead while they cut it, which takes each army its own time, shells tear gaps in it, and anything bulletproof flattens a path. A Mark IV is wide enough to cross a trench; a Renault FT is not, and has to find a way round.
+- Gas shells lay clouds that drift downwind, spread and thin out. Men hear the alarm, mask up, and until they do they are hurt by it; masked men see and shoot worse and move slower. Gas rarely kills: it takes men out of the fight. It is a game rule only, in `src/sim/modern/gas.ts`, with its numbers under `GAS` in `balance.ts`.
+- Tanks: the Mark IV in male and female versions, the A7V and the Renault FT with a 37 mm or a machine gun. Russia has none, because it fielded none of its own.
+- The armies are not copies of each other. Germany keeps twelve MG 08s inside the battalion and three light guns in every company, and opens with a short, heavy, gas-laden bombardment. Britain has the brigade's Vickers, eight Stokes mortars and a creeping barrage on a timetable. France is the smallest and makes up for it with Hotchkiss guns, 37 mm infantry guns and a swarm of Renaults. Russia has four Maxims to a battalion, the weakest artillery of the four and no creeping barrage, and cuts wire by hand at night.
+- These fights take far longer than a 1944 one, which is the point: a company attack on a held trench runs 10 to 15 minutes of fight time and usually fails, and two Russian companies grinding at each other can run nearly half an hour.
+- Command line: `npx tsx scripts/firefight.ts british-infantry-1917 german-infantry-1918 20 --holds=b`, and the battalions by the same names with `-battalion-` in them.
+
+**Firefights — from the Great War to Iraq, from a platoon to a battalion, squad by squad**
 - The set-up screen works like the army screen: click a nation and a small box opens beside its card, with its type of unit, size, heavy weapons, whether it is dug in, and which side it fights for. The two sides can be different sizes. Add a nation by adding files; a company and a battalion with the same `nation` and `branch` are offered as sizes of one unit.
-- Main menu → Firefight: a whole battalion a side (490 to 725 men), one company, or one platoon, in the Normandy hedgerows. Four forces to pick from: US infantry, US armored infantry in half-tracks, German grenadiers, and German Panzergrenadiers in half-tracks.
+- Main menu → Firefight: a whole battalion a side (345 to 725 men), one company, or one platoon. Armies are grouped by war, and any two can fight, also from different wars:
+  - World War II: United States and Germany (each on foot or in half-tracks), Soviet Union, Britain, France 1940, Italy 1941, Japan.
+  - Korea: United States, China, North Korea. Vietnam: United States, North Vietnam, Viet Cong.
+  - Afghanistan 1985: Soviet motor rifles in BMP-2s, mujahideen. Iraq 2004: US Marines, Fallujah insurgents. The mujahideen and insurgents only come as a company or a platoon.
+- Seven battlefields: hedgerows, open farmland, desert, jungle, ridges, mountains and a town. "To suit them" picks one both armies fought on. Hills hide whatever is behind them and are slow to climb, in the jungle a man sees about 40 metres, and in town men fight from inside the houses.
+- Grenade launchers, recoilless rifles, satchel charges, body armor and better medical care count where an army had them. Nobody surrenders in fights with the Japanese, the insurgents or the mujahideen.
 - A battalion has three companies, each with its own captain. The colonel gives every company a job (attack, keep them busy, hold, or wait in reserve), sends in the reserve where a company breaks through or is in trouble, and has howitzers on the radio. The field is about twice as wide and twice as deep as a company's.
 - Specialists: engineers who blow holes in hedges (one squad has a flamethrower), scouts, snipers who pick off leaders and gunners, and anti-tank guns towed by trucks. Vehicles: half-tracks, trucks, jeeps, armoured cars, a half-track with a short 75, and Panzer IVs beside the Shermans and StuGs. Men ride up, then get out before the shooting. Bullets go through thin sides; wheels need a gate to get through a hedge.
 - Mortars lay smoke to hide an attack that is stuck, bazooka men fire at machine gun nests too, and fire along a line of men from its end does far more harm.
@@ -156,6 +172,16 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Musket men come out roughly even with each other and win between about 25% and 70% of their duels against older warriors, most often 40 to 50%. The 1944 riflemen win about 85 to 100% against everyone older. Fights between men without guns come out exactly as before.
 - In the replay they level the gun, fire with flash and smoke, and go through the real drill: tear the cartridge, prime, pour, ram. The camera moves in while they load. Muskets, rifles, pistols, bayonets, coats, hats and helmets are all modelled for this.
 - New guns are one `firearm` block in a warrior file. `/add-warrior` and the AI scout both know it. In the fighter workshop add `&aim=1` or `&load=0.5` to see a man aiming or loading.
+
+**20 more gun fighters, 59 fighters in all**
+
+![The twenty new gun fighters](docs/duel-gunmen.jpg)
+
+- Spanish Arquebusier, Samurai Musketeer, American Frontiersman, Old Guard Grenadier, Giuseppe Garibaldi, Wild West Cowboy, Buffalo Soldier, Ned Kelly, Mexican Revolutionary, Doughboy Trench Raider, IRA Volunteer (1919 to 1921), Prohibition Mobster, Red Army Submachine Gunner, Gurkha Rifleman, CIA Agent, Viet Cong Guerrilla, Spetsnaz Operator, US Navy SEAL, Taliban Fighter and Florida Man.
+- **Automatic guns.** `burst` in the `firearm` block says how many bullets leave with one pull of the trigger (left out = 1). Every bullet takes its own chance to hit, and each is less likely than the one before because the gun climbs (`GUN_BURST_CLIMB` in `src/sim/balance.ts`). A man with two guns counts the burst when he picks one.
+- In the replay, box magazines and drums are swapped, shells are pushed in, levers and pumps are worked and pistol slides move. The new guns are in `src/render/duelGunsModern.ts` and `duelGunsOld.ts`, the hand weapons in `duelWeaponsModern.ts`, the clothes, kit and hats in `src/render/human/modernwear.ts`, `modernkit.ts` and `hatsModern.ts`.
+- The owner asked for a slight boost for the IRA Volunteer and a slight cut for the Taliban Fighter: about 5 points on a few numbers each, which moves their win rates by 1 to 3 points in a hundred. The files say which numbers.
+- Against warriors without guns, the matchlock and long-rifle men win about 50 to 75% of duels, Florida Man about 67%, and the rest 77 to 100%. Older fighters fight each other exactly as before.
 
 **Realistic duel fighters**
 

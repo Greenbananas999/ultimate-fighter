@@ -13,7 +13,7 @@ function line(e: DuelEvent, names: [string, string]): string | null {
   const who = names[e.actor], foe = names[e.actor === 0 ? 1 : 0];
   switch (e.action) {
     case "switchWeapon": return `${who} readies the ${e.weapon}.`;
-    case "hit": return `${who} hits ${foe} with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
+    case "hit": return `${who} hits ${foe} ${e.rounds && e.rounds > 1 ? `${e.rounds} times ` : ""}with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
     case "miss": return `${who}'s ${e.weapon} misses.`;
     case "kill": return `☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()}!`;
     case "reload": return `${who} starts reloading the ${e.weapon}.`;

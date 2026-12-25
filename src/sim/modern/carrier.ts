@@ -3,6 +3,7 @@ import { FIRE } from "../balance";
 import { sight, sizeOf, takeCover, type Spot } from "./ground";
 import { drive, onField, ownSpace, sendTo, type Driven } from "./drive";
 import { inFight, refresh, within, type Squad } from "./men";
+import { shootCannon } from "./tank";
 import { ahead, followPlan, known, type Battle } from "./squad";
 
 /** Before the fight: passengers get in if they have somewhere to go, otherwise the vehicle parks behind them. */
@@ -59,6 +60,7 @@ export function commandCarrier(b: Battle, s: Driven) {
     } else sendTo(s, onField(b, { x: h.x, z: -dir * (sizeOf(b.field).depth - 25) }));
   }
   drive(b, s);
+  if (h.type.cannon) shootCannon(b, s, h);
   sitIn(s);
   s.state = h.speed > 0.1 ? "moving" : s.target >= 0 ? "firing" : "holding";
 }

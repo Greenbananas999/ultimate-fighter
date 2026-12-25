@@ -374,3 +374,59 @@ function coloured(kind: "stripe" | "check" | "chess", color: string, other: stri
 export const striped = (color: string, other: string, both = false) => coloured("stripe", color, other, both);
 export const checked = (color: string, other: string, both = false) => coloured("check", color, other, both);
 export const chequered = (color: string, other: string, both = false) => coloured("chess", color, other, both);
+
+/** Printed camouflage: `color` with soft patches of `other` and a few small dark and pale shapes. */
+export function camo(color: string, other: string, both = false): Stuff {
+  const screen = (c: THREE.Color) => c.convertLinearToSRGB(), a = screen(new THREE.Color(color)), b = screen(new THREE.Color(other)), dark = screen(new THREE.Color(other).multiplyScalar(0.42)), pale = screen(new THREE.Color(color).multiplyScalar(1.55));
+  const t = makeTile(`camo-${color}-${other}`, 512, 3, (u, v, s) => {
+    const weave = Math.sin(u * 512 * Math.PI) * Math.sin(v * 512 * Math.PI), c = { r: a.r, g: a.g, b: a.b };
+    const print = (p: THREE.Color, k: number) => {
+      c.r += (p.r - c.r) * k;
+      c.g += (p.g - c.g) * k;
+      c.b += (p.b - c.b) * k;
+    };
+    print(b, step(cloud(u, v, 5, 11, 9), 0.47, 0.55));
+    print(pale, step(cloud(u, v, 8, 23, 16), 0.6, 0.64) * 0.7);
+    print(dark, step(cloud(u, v, 9, 37, 17), 0.62, 0.65) * 0.85);
+    const shade = 0.86 + cloud(u, v, 4, 3) * 0.24 + weave * 0.03;
+    s.h = weave * 0.12 + cloud(u, v, 4, 5) * 4;
+    s.r = c.r * shade;
+    s.g = c.g * shade;
+    s.b = c.b * shade;
+    s.rough = 0.92;
+    s.metal = 0;
+  });
+  return stuff(0.42, t, "#ffffff", { both });
+}
+
+/** Fine wool with a thin chalk line every couple of centimetres. */
+export function pinstripe(color: string, both = false): Stuff {
+  const a = new THREE.Color(color).convertLinearToSRGB();
+  const t = makeTile(`pinstripe-${color}`, 512, 2, (u, v, s) => {
+    const line = 1 - step(Math.abs(frac(u * 14) - 0.5) * 2, 0.02, 0.07), shade = 0.86 + cloud(u, v, 5, 3) * 0.2, chalk = line * (0.42 + 0.2 * noise(u, v, 128, 4));
+    s.h = cloud(u, v, 4, 5) * 3;
+    s.r = a.r * shade + (0.78 - a.r) * chalk;
+    s.g = a.g * shade + (0.77 - a.g) * chalk;
+    s.b = a.b * shade + (0.74 - a.b) * chalk;
+    s.rough = 0.88;
+    s.metal = 0;
+  });
+  return stuff(0.3, t, "#ffffff", { both });
+}
+
+/** Plaited straw: split leaves laid over and under. */
+export function straw(color: string, both = false): Stuff {
+  const t = makeTile("straw", 512, 3, (u, v, s) => {
+    const n = 22, x = Math.floor(u * n), y = Math.floor(v * n), over = (x + y) % 2, p = Math.sin(frac(u * n) * Math.PI), q = Math.sin(frac(v * n) * Math.PI), h = over ? p : q;
+    s.h = h * 1.6;
+    s.r = 0.62 + h * 0.26 + hash(x * 2 + over, y) * 0.16;
+    s.g = s.r * 0.99;
+    s.b = s.r * 0.95;
+    s.rough = 0.8;
+    s.metal = 0;
+  });
+  return stuff(0.25, t, color, { both });
+}
+
+/** Smooth plastic or rubber, as something to wear. */
+export const plainStuff = (color: string, roughness = 0.7): Stuff => ({ mat: plain(color, roughness), size: 0.3 });

@@ -9,12 +9,12 @@ const smooth = THREE.MathUtils.smoothstep;
 const PI = Math.PI;
 
 /** Head measurements with a little room for padding. */
-const size = (k: Kit, pad: number) => {
+export const size = (k: Kit, pad: number) => {
   const h = k.headSize;
   return { h, wide: h.half + pad, deep: (h.front - h.back) / 2 + pad, brow: h.browY + 0.03, z: h.midZ, head: k.bone("head") };
 };
 /** A brim (double-sided): `out` and `up` say how far each spot is from the hatband. */
-function brim(k: Kit, stuff: Stuff, pad: number, y: number, out: (v: number, a: number) => number, up: (v: number, a: number) => number, edge?: Stuff) {
+export function brim(k: Kit, stuff: Stuff, pad: number, y: number, out: (v: number, a: number) => number, up: (v: number, a: number) => number, edge?: Stuff) {
   const { wide, deep, z, head } = size(k, pad);
   const row = (v: number, a: number): [number, number, number, number] => [wide + out(v, a), y + up(v, a), deep + out(v, a), z];
   k.add("brim", k.ring(108, 10, -PI, PI, row, head, 0.32).hem(0.004), stuff);

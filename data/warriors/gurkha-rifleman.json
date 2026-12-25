@@ -1,0 +1,97 @@
+{
+  "id": "gurkha-rifleman",
+  "name": "Gurkha Rifleman",
+  "era": "Second World War, Burma, 1944",
+  "origin": "Nepal (British Indian Army)",
+  "continent": "asia",
+  "year": 1944,
+  "blurb": "A small, cheerful hillman from Nepal who would rather finish it with the kukri.",
+  "stats": {
+    "strength": 72,
+    "speed": 76,
+    "endurance": 92,
+    "training": 84,
+    "armor": 2,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Lee-Enfield No. 4 rifle",
+      "range": "long",
+      "damage": 92,
+      "accuracy": 68,
+      "speed": 54,
+      "armorPiercing": 95,
+      "notes": "Ten rounds of .303, and the quickest bolt of the war.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 10,
+        "reload": 5,
+        "reloads": 5,
+        "reach": 450
+      }
+    },
+    {
+      "name": "Kukri",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 82,
+      "speed": 76,
+      "armorPiercing": 46,
+      "notes": "The forward-curved Nepalese knife, heavy at the front like an axe."
+    },
+    {
+      "name": "Spike bayonet",
+      "range": "mid",
+      "damage": 48,
+      "accuracy": 64,
+      "speed": 62,
+      "armorPiercing": 40,
+      "notes": "A plain steel spike. Nobody loved it."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Better to die than be a coward",
+      "effect": "morale",
+      "value": 13
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://www.forcesnews.com/services/gurkhas/welcome-jungle-exploits-gurkhas-wartime-burma",
+    "https://www.wearethemighty.com/mighty-trending/how-a-one-armed-gurkha-fought-200-japanese-troops-with-a-bolt-action-rifle/",
+    "https://en.wikipedia.org/wiki/Lee%E2%80%93Enfield"
+  ],
+  "addedBy": "claude",
+  "notes": "In May 1945 Lachhiman Gurung held off an attack alone for four hours with one hand. British riflemen were expected to fire 15 aimed shots a minute. Endurance 92 for men raised in the Himalaya.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#7a6a4a",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "eastasian",
+    "age": 0.2,
+    "build": "lean",
+    "cloth": "#5d6446",
+    "trim": "#4d5439",
+    "metal": "#6a6a52",
+    "legCloth": "#5d6446",
+    "wrapColor": "#8f8661",
+    "torso": "fieldjacket",
+    "legs": "gaiters",
+    "feet": "shoes",
+    "helmet": "slouch",
+    "hair": "#0e0d0f",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "kit": "webbing",
+    "skin": "#b98a62",
+    "style": "agile"
+  }
+}

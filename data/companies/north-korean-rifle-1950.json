@@ -1,0 +1,121 @@
+{
+  "id": "north-korean-rifle-1950",
+  "name": "North Korean Rifle Company",
+  "nation": "North Korea",
+  "branch": "Infantry",
+  "war": "Korean War",
+  "era": "Korea, 1950",
+  "grounds": ["hills", "farmland"],
+  "blurb": "Soviet weapons and Soviet drill, with many veterans of China's civil war in the ranks. Presses the front with T-34s while the rest go round.",
+  "captain": {
+    "name": "Senior Lt. Pak Chol-su",
+    "leadership": 70,
+    "tactics": 70,
+    "character": "Fought in Manchuria. Fixes the enemy from the front with fire and armor and sends a platoon round behind him at once.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Tanks on the road, men on the hills.",
+      "Go round. Always go round.",
+      "They run when we are behind them.",
+      "Maxims forward.",
+      "Don't stop to loot.",
+      "The river before nightfall.",
+      "Anti-tank rifles watch the road.",
+      "Seoul was easier than this."
+    ]
+  },
+  "stats": { "training": 58, "nerve": 72, "fieldcraft": 56 },
+  "guns": {
+    "mosin": { "name": "Mosin-Nagant rifle", "kind": "rifle", "range": 500, "perMinute": 5.5, "burst": 1, "accuracy": 50, "pinning": 17, "ammo": 100 },
+    "ppsh": { "name": "PPSh-41 submachine gun", "kind": "smg", "range": 120, "perMinute": 10, "burst": 5, "accuracy": 28, "pinning": 30, "ammo": 213 },
+    "dp": { "name": "DP light machine gun", "kind": "auto", "range": 700, "perMinute": 9, "burst": 5, "accuracy": 47, "pinning": 62, "ammo": 420 },
+    "maxim": { "name": "Maxim machine gun", "kind": "mg", "range": 1000, "perMinute": 13, "burst": 8, "accuracy": 52, "pinning": 88, "ammo": 1500 },
+    "tt": { "name": "TT pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "tank-mg": { "name": "DT tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 80, "ammo": 1800 }
+  },
+  "mortars": {
+    "m37": { "name": "82 mm M1937 mortar", "range": 3000, "minRange": 90, "perMinute": 5, "rounds": 36, "blast": 12 }
+  },
+  "rockets": {
+    "ptrd": { "name": "PTRD anti-tank rifle", "range": 220, "penetration": 32, "reload": 7, "blast": 0 }
+  },
+  "vehicles": {
+    "t34": {
+      "name": "T-34/85",
+      "model": "t34",
+      "turret": true,
+      "armour": { "front": 90, "side": 55 },
+      "speed": 7,
+      "breach": 30,
+      "cannon": { "name": "85 mm gun", "penetration": 110, "perMinute": 5, "shells": 36, "piercing": 20, "blast": 12 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "ppsh", "team": 1, "leader": true, "grenades": 3 },
+      { "role": "Machine gunner", "gun": "dp", "team": 0, "grenades": 1 },
+      { "role": "Assistant gunner", "gun": "mosin", "team": 0 },
+      { "role": "Rifleman", "gun": "mosin", "count": 2, "team": 0 },
+      { "role": "Submachine gunner", "gun": "ppsh", "count": 2, "team": 1, "grenades": 3 },
+      { "role": "Rifleman", "gun": "mosin", "count": 4, "team": 1, "grenades": 3 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "ppsh", "team": 1, "leader": true },
+      { "role": "Deputy", "gun": "ppsh", "team": 0 },
+      { "role": "Messenger", "gun": "mosin", "team": 1 }
+    ],
+    "machine-gun": [
+      { "role": "Gun leader", "gun": "ppsh", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "maxim", "team": 0 },
+      { "role": "Assistant gunner", "gun": "mosin", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "mosin", "count": 2, "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "tt", "team": 1, "leader": true },
+      { "role": "Political officer", "gun": "tt", "team": 0 },
+      { "role": "Messenger", "gun": "ppsh", "count": 3, "team": 1 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "ppsh", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tt", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "mosin", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "tt", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "tt", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "tt", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "3rd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle", "rockets": { "type": "ptrd", "men": 1, "each": 14 } },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "3rd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle", "rockets": { "type": "ptrd", "men": 1, "each": 14 } },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "3rd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle", "rockets": { "type": "ptrd", "men": 1, "each": 14 } },
+    { "name": "1st Machine Gun Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd Machine Gun Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m37" },
+    { "name": "2nd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m37" },
+    { "name": "1st T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "2nd T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" }
+  ],
+  "look": { "cloth": "#a39a6a", "trousers": "#a39a6a", "helmet": "#97905f", "gear": "#5f4a30", "hat": "cap" },
+  "confidence": "low",
+  "sources": [
+    "https://www.americanrifleman.org/content/communist-small-arms-of-the-korean-war",
+    "https://en.wikipedia.org/wiki/Battle_of_Osan",
+    "https://koreanwaronline.com/arms/captweap.htm",
+    "https://battleorder.org/ussr-rifle-co-1944"
+  ],
+  "notes": "The weapons are well recorded: Mosin rifles, PPSh submachine guns, DP and Maxim machine guns, anti-tank rifles, 82 mm mortars and T-34/85 tanks, which led the attacks from the first American battle at Osan. No table for a rifle company was found, so squads of 11 and the layout are copied from the Soviet pattern the army was trained in. Mortars and tanks are lent by higher levels. Scores are judgement. Lieutenant Pak is invented."
+}

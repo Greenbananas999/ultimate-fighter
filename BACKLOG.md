@@ -56,7 +56,9 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] AI colonels and captains have only been tried with a stand-in answer, not a real one from Claude.
 - [ ] Battalion medics, supply and the other two battalions of the regiment are not on the field.
 - [ ] Then modern Iraq: houses, body armour, night sights.
-- [ ] More companies: British, Soviet, paratroopers. Only Normandy-style ground so far.
+- [x] More armies: Soviet, British, French, Italian and Japanese (WWII), Korea, Vietnam, Afghanistan and Iraq, on seven kinds of ground.
+- [ ] Not in the newer wars yet: helicopters and jets, mines, booby traps and roadside bombs, night fighting. They mattered a great deal, so the side that had them is a little too weak.
+- [ ] In the jungle the big Japanese sections beat an equal US company more often than they should. Paratroopers and airmobile troops are not in.
 
 ## Real battlefields
 - [ ] Walls, fences and weather are stored in each map file (`walls`, `sky`) but not used yet: the battle engine has to learn them first.
@@ -76,7 +78,8 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [x] Stone walls, fences and trenches.
 - [x] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
 - [ ] Guns in duels: no cover, no lying down and no grenades, so a duel between 1944 riflemen is two men standing up and shooting.
-- [ ] Guns in duels: more gunmen would need no new code (samurai matchlocks, a cowboy's revolver, a Napoleonic rifleman). Submachine guns need a model of their own.
+- [x] Guns in duels: more gunmen (samurai matchlock, cowboy, Napoleonic grenadier) and submachine guns.
+- [ ] Guns in duels: a shotgun counts as one heavy shot, not a spread of pellets, and a silencer only changes how the shot looks. Ned Kelly's armour does not stop bullets better than the armour number allows.
 
 ## AI generals
 - [ ] In mid-battle, generals react by built-in rules (gaps, flanks, holes, retreat). The AI itself only plans beforehand.

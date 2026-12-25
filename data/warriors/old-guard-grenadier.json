@@ -1,0 +1,96 @@
+{
+  "id": "old-guard-grenadier",
+  "name": "Old Guard Grenadier",
+  "era": "Napoleonic Wars, about 1807",
+  "origin": "France",
+  "continent": "europe",
+  "year": 1807,
+  "blurb": "One of Napoleon’s grumblers: a tall, scarred veteran in a bearskin who has never seen the Guard retreat.",
+  "stats": {
+    "strength": 80,
+    "speed": 60,
+    "endurance": 84,
+    "training": 92,
+    "armor": 4,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Charleville musket",
+      "range": "long",
+      "damage": 88,
+      "accuracy": 46,
+      "speed": 30,
+      "armorPiercing": 82,
+      "notes": "The Guard pattern of the French 1777 musket, .69 calibre.",
+      "firearm": {
+        "lock": "flintlock",
+        "shots": 1,
+        "reload": 15,
+        "reloads": 8,
+        "reach": 75
+      }
+    },
+    {
+      "name": "Musket bayonet",
+      "range": "mid",
+      "damage": 62,
+      "accuracy": 74,
+      "speed": 62,
+      "armorPiercing": 48,
+      "notes": "A long three-edged spike. The Guard’s favourite argument."
+    },
+    {
+      "name": "Briquet sabre",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 72,
+      "speed": 66,
+      "armorPiercing": 34,
+      "notes": "A short, heavy, brass-hilted sword worn by grenadiers."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "The Guard dies but does not surrender",
+      "effect": "morale",
+      "value": 14
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://warfarehistorynetwork.com/article/napoleons-old-guard-infantry/",
+    "https://en.wikipedia.org/wiki/Uniforms_of_La_Grande_Arm%C3%A9e",
+    "https://www.ima-usa.com/products/original-french-napoleonic-m-1777-charleville-flintlock-musket-by-maubeuge-arsenal-c-1800"
+  ],
+  "addedBy": "claude",
+  "notes": "Men were let in only after several campaigns, so training is 92 and morale is high. The musket is no better than anyone else’s, but he loads it a little quicker than a line soldier. The famous words about dying and not surrendering were probably invented by a newspaper.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#a3231b",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.45,
+    "build": "strong",
+    "cloth": "#1f2c4d",
+    "trim": "#e6dfcc",
+    "metal": "#c9a24a",
+    "legCloth": "#e6dfcc",
+    "wrapColor": "#e6dfcc",
+    "torso": "coat",
+    "legs": "gaiters",
+    "feet": "shoes",
+    "helmet": "bearskin",
+    "hair": "#4a3018",
+    "hairStyle": "tied",
+    "beardStyle": "moustache",
+    "kit": "crossbelts",
+    "style": "disciplined"
+  }
+}

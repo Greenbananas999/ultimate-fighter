@@ -1,0 +1,103 @@
+{
+  "id": "spetsnaz-operator",
+  "name": "Spetsnaz Operator",
+  "era": "Russian special forces, about 2010",
+  "origin": "Russia (GRU Spetsnaz)",
+  "continent": "europe",
+  "year": 2010,
+  "blurb": "A masked Russian special forces soldier who trains to fight with a rifle, a knife, or the sharpened edge of his shovel.",
+  "stats": {
+    "strength": 82,
+    "speed": 78,
+    "endurance": 86,
+    "training": 90,
+    "armor": 34,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "AK-74M rifle",
+      "range": "long",
+      "damage": 68,
+      "accuracy": 70,
+      "speed": 78,
+      "armorPiercing": 88,
+      "notes": "5.45 mm, thirty rounds, fired in short bursts.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 30,
+        "reload": 3,
+        "reloads": 6,
+        "reach": 400,
+        "burst": 3
+      }
+    },
+    {
+      "name": "Entrenching spade",
+      "range": "short",
+      "damage": 64,
+      "accuracy": 72,
+      "speed": 66,
+      "armorPiercing": 45,
+      "notes": "The MPL-50, sharpened on three edges. Spetsnaz practise striking, parrying and throwing with it."
+    },
+    {
+      "name": "Combat knife",
+      "range": "short",
+      "damage": 54,
+      "accuracy": 76,
+      "speed": 84,
+      "armorPiercing": 30,
+      "notes": "A plain fighting knife with a six-inch blade."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Hard training",
+      "effect": "stamina",
+      "value": 5
+    },
+    {
+      "name": "Close combat drills",
+      "effect": "attack",
+      "value": 4
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://athlonoutdoors.com/article/spetsnaz-knives-russian-special-forces/",
+    "https://en.wikipedia.org/wiki/AK-74",
+    "https://en.wikipedia.org/wiki/Spetsnaz_GRU"
+  ],
+  "addedBy": "claude",
+  "notes": "Armor 34 is a modern vest and helmet: good against blades and pistols, much less against rifle rounds. The spade is thrown in training, but here he only strikes with it. Stats are guesses set level with the other modern special forces soldiers. No unit badges are shown.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#23251f",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.3,
+    "build": "strong",
+    "cloth": "#5b6146",
+    "trim": "#3c4030",
+    "metal": "#4a4f3c",
+    "legCloth": "#5b6146",
+    "bootColor": "#1d1a18",
+    "torso": "combat",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "opshelmet",
+    "hair": "#4a3320",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "kit": "platecarrier",
+    "weave": "camo",
+    "style": "disciplined"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "id": "soviet-rifle-battalion-1944",
+  "name": "Soviet Rifle Battalion",
+  "nation": "Soviet Union",
+  "branch": "Infantry",
+  "war": "World War II",
+  "era": "Eastern Front, 1944",
+  "grounds": ["farmland", "town"],
+  "blurb": "Three rifle companies with Maxims, 82 mm mortars, two 45 mm guns and a company of T-34s in close support.",
+  "commander": {
+    "name": "Maj. Grigori Belov",
+    "leadership": 73,
+    "tactics": 71,
+    "character": "Demands speed. Puts tanks, guns and the best company on one narrow stretch and feeds the break.",
+    "signature": "frontal",
+    "musings": [
+      "Everything on one point.",
+      "Guns up with the infantry, not behind.",
+      "Where are my T-34s?",
+      "The first trench is only the first.",
+      "No halts under fire.",
+      "Second echelon follows on my flare.",
+      "They're good. We're many, and we're good.",
+      "Tea after the river."
+    ]
+  },
+  "stats": { "training": 57, "nerve": 73, "fieldcraft": 60 },
+  "companies": [
+    {
+      "company": "soviet-rifle-1944",
+      "letter": "1st",
+      "captain": {
+        "name": "Senior Lt. Alexei Voronin",
+        "leadership": 70,
+        "tactics": 68,
+        "character": "Came all the way from Stalingrad. Hits with everything at one place, then sends the submachine gunners through the hole.",
+        "signature": "frontal",
+        "musings": ["Submachine gunners, stay behind the tank.", "Don't lie down. Lying down is death.", "Close in and the mortars can't touch you.", "Watch the attic windows.", "The Maxim keeps them polite.", "One push, all together.", "Minsk is that way.", "Take their bread, leave the boots."]
+      },
+      "without": ["tank", "mortar"]
+    },
+    {
+      "company": "soviet-rifle-1944",
+      "letter": "2nd",
+      "captain": {
+        "name": "Capt. Ivan Sokolov",
+        "leadership": 71,
+        "tactics": 68,
+        "character": "Old soldier. Saves his men where he can.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "mortar"]
+    },
+    {
+      "company": "soviet-rifle-1944",
+      "letter": "3rd",
+      "captain": {
+        "name": "Lt. Rustam Aliev",
+        "leadership": 72,
+        "tactics": 66,
+        "character": "First out of the trench.",
+        "signature": "frontal",
+        "musings": []
+      },
+      "without": ["tank", "mortar"]
+    }
+  ],
+  "guns": {
+    "mosin": { "name": "Mosin-Nagant rifle", "kind": "rifle", "range": 500, "perMinute": 5.5, "burst": 1, "accuracy": 50, "pinning": 17, "ammo": 90 },
+    "ppsh": { "name": "PPSh-41 submachine gun", "kind": "smg", "range": 120, "perMinute": 10, "burst": 5, "accuracy": 28, "pinning": 30, "ammo": 213 },
+    "maxim": { "name": "Maxim machine gun", "kind": "mg", "range": 1000, "perMinute": 13, "burst": 8, "accuracy": 52, "pinning": 88, "ammo": 1500 },
+    "scoped": { "name": "Mosin PU sniper rifle", "kind": "scoped", "range": 800, "perMinute": 3, "burst": 1, "accuracy": 82, "pinning": 45, "ammo": 60 },
+    "tt": { "name": "TT pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "tank-mg": { "name": "DT tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 }
+  },
+  "mortars": {
+    "m37": { "name": "82 mm M1937 mortar", "range": 3000, "minRange": 90, "perMinute": 2.5, "rounds": 36, "smoke": 4, "blast": 12 }
+  },
+  "vehicles": {
+    "t34": {
+      "name": "T-34/85",
+      "model": "t34",
+      "turret": true,
+      "armour": { "front": 90, "side": 55 },
+      "speed": 7,
+      "breach": 30,
+      "cannon": { "name": "85 mm gun", "penetration": 110, "perMinute": 5, "shells": 36, "piercing": 20, "blast": 12 }
+    }
+  },
+  "fieldGuns": {
+    "m42": {
+      "name": "45 mm M-42 gun",
+      "model": "light-at",
+      "cannon": { "name": "45 mm M-42", "penetration": 65, "perMinute": 9, "shells": 30, "piercing": 20, "blast": 6 }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "ppsh", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "maxim", "team": 0 },
+      { "role": "Assistant gunner", "gun": "mosin", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "mosin", "count": 3, "team": 1 }
+    ],
+    "mortar-82": [
+      { "role": "Mortar leader", "gun": "ppsh", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "mosin", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "mosin", "count": 4, "team": 1, "grenades": 0 }
+    ],
+    "gun-45": [
+      { "role": "Gun leader", "gun": "ppsh", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "mosin", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "mosin", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "mosin", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "ppsh", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "ppsh", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "ppsh", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "mosin", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "mosin", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "tt", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "tt", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "tt", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "ppsh", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "ppsh", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "ppsh", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "ppsh", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "ppsh", "count": 4, "team": 1 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "scoped", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "ppsh", "team": 0, "grenades": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Maxim Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd Maxim Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "3rd Maxim Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "4th Maxim Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "5th Maxim Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "6th Maxim Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "1st 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "2nd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "3rd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "4th 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "5th 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "6th 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "1st T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "2nd T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "3rd T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "4th T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "5th T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Sapper Section", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "2nd Sapper Section", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "1st Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "1st 45 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-45", "weapon": "m42" },
+    { "name": "2nd 45 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-45", "weapon": "m42" }
+  ],
+  "artillery": { "name": "122 mm howitzers", "guns": 8, "salvos": 10, "delay": 110, "every": 14, "blast": 23 },
+  "paperStrength": 619,
+  "confidence": "medium",
+  "sources": [
+    "https://battleorder.org/ussr-rifle-co-1944",
+    "https://en.wikipedia.org/wiki/T-34-85",
+    "https://en.wikipedia.org/wiki/PTRD-41"
+  ],
+  "notes": "Three companies plus the machine gun company, mortar company and gun platoon of a battalion, slightly thinned. Paper strength is a commonly quoted figure that could not be checked here. Tanks, sappers and scouts are lent. Officers are invented."
+}

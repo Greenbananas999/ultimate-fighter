@@ -28,7 +28,7 @@ function tapeRow(label: string, a: number, b: number) {
 }
 
 /** "1 shot, 16 s to reload, good to 80 m" */
-const gunLine = (g: DuelFirearm) => `${g.shots} ${g.shots === 1 ? "shot" : "shots"}, ${g.reloads ? `${g.reload} s to reload` : "no reloading"}, good to ${g.reach} m`;
+const gunLine = (g: DuelFirearm) => `${g.shots} ${g.shots === 1 ? "shot" : "shots"}${g.burst > 1 ? ` in bursts of ${g.burst}` : ""}, ${g.reloads ? `${g.reload} s to reload` : "no reloading"}, good to ${g.reach} m`;
 
 function arsenal(w: Warrior) {
   return el(

@@ -1,0 +1,178 @@
+{
+  "id": "north-korean-battalion-1950",
+  "name": "North Korean Rifle Battalion",
+  "nation": "North Korea",
+  "branch": "Infantry",
+  "war": "Korean War",
+  "era": "Korea, 1950",
+  "grounds": ["hills", "farmland"],
+  "blurb": "Three rifle companies with Maxims, mortars, 45 mm guns and four T-34s: the force that broke through in the summer of 1950.",
+  "commander": {
+    "name": "Maj. Ri Yong-ho",
+    "leadership": 72,
+    "tactics": 72,
+    "character": "Moves fast and expects others to. Pins the front with tanks and swings two companies wide.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Speed. They have no second line.",
+      "Tanks to the front, companies to the hills.",
+      "Do not wait for the guns.",
+      "Their flank is hanging in the air.",
+      "Cut the road behind them.",
+      "Maxims on the high ground.",
+      "No rest until the river.",
+      "Keep the radio for the tanks."
+    ]
+  },
+  "stats": { "training": 58, "nerve": 72, "fieldcraft": 56 },
+  "companies": [
+    {
+      "company": "north-korean-rifle-1950",
+      "letter": "1st",
+      "captain": {
+        "name": "Senior Lt. Pak Chol-su",
+        "leadership": 70,
+        "tactics": 70,
+        "character": "Fought in Manchuria. Fixes the enemy from the front with fire and armor and sends a platoon round behind him at once.",
+        "signature": "fix-and-flank",
+        "musings": ["Tanks on the road, men on the hills.", "Go round. Always go round.", "They run when we are behind them.", "Maxims forward.", "Don't stop to loot.", "The river before nightfall.", "Anti-tank rifles watch the road.", "Seoul was easier than this."]
+      },
+      "without": ["tank", "mortar"]
+    },
+    {
+      "company": "north-korean-rifle-1950",
+      "letter": "2nd",
+      "captain": {
+        "name": "Senior Lt. Kim Myong-jin",
+        "leadership": 70,
+        "tactics": 68,
+        "character": "Hard on his men, harder on himself.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "mortar"]
+    },
+    {
+      "company": "north-korean-rifle-1950",
+      "letter": "3rd",
+      "captain": {
+        "name": "Lt. Choe Song-min",
+        "leadership": 68,
+        "tactics": 72,
+        "character": "Good at finding a way round.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "mortar"]
+    }
+  ],
+  "guns": {
+    "mosin": { "name": "Mosin-Nagant rifle", "kind": "rifle", "range": 500, "perMinute": 5.5, "burst": 1, "accuracy": 50, "pinning": 17, "ammo": 100 },
+    "ppsh": { "name": "PPSh-41 submachine gun", "kind": "smg", "range": 120, "perMinute": 10, "burst": 5, "accuracy": 28, "pinning": 30, "ammo": 213 },
+    "maxim": { "name": "Maxim machine gun", "kind": "mg", "range": 1000, "perMinute": 13, "burst": 8, "accuracy": 52, "pinning": 88, "ammo": 1500 },
+    "tt": { "name": "TT pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "tank-mg": { "name": "DT tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 80, "ammo": 1800 },
+    "mosin-scoped": { "name": "Mosin sniper rifle", "kind": "scoped", "range": 800, "perMinute": 3, "burst": 1, "accuracy": 82, "pinning": 45, "ammo": 60 }
+  },
+  "mortars": {
+    "m37": { "name": "82 mm M1937 mortar", "range": 3000, "minRange": 90, "perMinute": 2.5, "rounds": 36, "blast": 12 }
+  },
+  "vehicles": {
+    "t34": {
+      "name": "T-34/85",
+      "model": "t34",
+      "turret": true,
+      "armour": { "front": 90, "side": 55 },
+      "speed": 7,
+      "breach": 30,
+      "cannon": { "name": "85 mm gun", "penetration": 110, "perMinute": 5, "shells": 36, "piercing": 20, "blast": 12 }
+    }
+  },
+  "fieldGuns": {
+    "m42": {
+      "name": "45 mm M-42 gun",
+      "model": "light-at",
+      "cannon": { "name": "45 mm M-42", "penetration": 65, "perMinute": 9, "shells": 30, "piercing": 20, "blast": 6 }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "ppsh", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "maxim", "team": 0 },
+      { "role": "Assistant gunner", "gun": "mosin", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "mosin", "count": 3, "team": 1 }
+    ],
+    "mortar-82": [
+      { "role": "Mortar leader", "gun": "ppsh", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tt", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "mosin", "count": 4, "team": 1, "grenades": 0 }
+    ],
+    "gun-45": [
+      { "role": "Gun leader", "gun": "ppsh", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "mosin", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "mosin", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "mosin", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "ppsh", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "ppsh", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "ppsh", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "mosin", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "mosin", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "tt", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "tt", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "tt", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "ppsh", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "mosin", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "mosin", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "ppsh", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "ppsh", "count": 3, "team": 1 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "mosin-scoped", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "ppsh", "team": 0, "grenades": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "3rd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "4th Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "1st 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "2nd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "3rd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "4th 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "5th 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "6th 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "m37" },
+    { "name": "1st T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "2nd T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "3rd T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "4th T-34/85", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "t34" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "1st Scout Squad", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Squad", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "1st 45 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-45", "weapon": "m42" },
+    { "name": "2nd 45 mm Gun", "kind": "gun", "platoon": 0, "squad": "gun-45", "weapon": "m42" }
+  ],
+  "artillery": { "name": "122 mm howitzers", "guns": 6, "salvos": 6, "delay": 140, "every": 16, "blast": 23 },
+  "paperStrength": 650,
+  "confidence": "low",
+  "sources": [
+    "https://www.americanrifleman.org/content/communist-small-arms-of-the-korean-war",
+    "https://en.wikipedia.org/wiki/Battle_of_Osan",
+    "https://koreanwaronline.com/arms/captweap.htm",
+    "https://battleorder.org/ussr-rifle-co-1944"
+  ],
+  "notes": "Three companies plus the machine guns, mortars and 45 mm guns of a battalion on the Soviet pattern, with tanks from the 105th Armored Brigade lent to it. Paper strength is an estimate. Officers are invented."
+}

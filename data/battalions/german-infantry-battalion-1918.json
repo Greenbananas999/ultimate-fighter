@@ -1,0 +1,536 @@
+{
+  "id": "german-infantry-battalion-1918",
+  "name": "German Infantry Battalion",
+  "nation": "Germany",
+  "branch": "Infantry",
+  "war": "World War I",
+  "era": "The spring offensives, 1918",
+  "grounds": [
+    "farmland",
+    "hills",
+    "town"
+  ],
+  "blurb": "Three small rifle companies thick with light machine guns, a machine gun company of twelve MG 08s, trench mortars, stormtroops to lead the way and a short, violent bombardment instead of a long one.",
+  "commander": {
+    "name": "Maj. Wilhelm Brandt",
+    "leadership": 76,
+    "tactics": 78,
+    "character": "A Bruchm\u00fcller man. Five hours of gas and shell, not five days, then the stormtroops into the gaps and the rifle companies through behind them. Never attacks a strongpoint he can walk around.",
+    "signature": "stormtroop",
+    "musings": [
+      "Five hours of fire, not five days. Surprise is worth more.",
+      "Gas first, then the high explosive on their batteries.",
+      "Stormtroops go for the gaps. Leave the nests to the others.",
+      "Light machine guns forward with the leading squads.",
+      "Do not wait for the flanks. Keep going.",
+      "The mortars take the strongpoints the troops walk past.",
+      "Every squad has its own job and knows it.",
+      "If they stop, we have lost the thing that makes it work."
+    ]
+  },
+  "stats": {
+    "training": 74,
+    "nerve": 70,
+    "fieldcraft": 72
+  },
+  "trenches": {
+    "wire": 3,
+    "support": true,
+    "cutters": 20
+  },
+  "companies": [
+    {
+      "company": "german-infantry-1918",
+      "letter": "1st",
+      "captain": {
+        "name": "Hptm. Ernst Vollmer",
+        "leadership": 74,
+        "tactics": 72,
+        "character": "Trained his company on the new storm tactics at Sedan and believes every word of them. Goes for the gaps and leaves the strongpoints to the men behind.",
+        "signature": "stormtroop",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    },
+    {
+      "company": "german-infantry-1918",
+      "letter": "2nd",
+      "captain": {
+        "name": "Oblt. Rudolf Sanne",
+        "leadership": 68,
+        "tactics": 70,
+        "character": "Quiet, exact, and never attacks without his light machine guns already in position.",
+        "signature": "stormtroop",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    },
+    {
+      "company": "german-infantry-1918",
+      "letter": "3rd",
+      "captain": {
+        "name": "Lt. Georg Hoffmann",
+        "leadership": 63,
+        "tactics": 67,
+        "character": "Nineteen and in command because there is nobody else. Does what he is told, quickly.",
+        "signature": "stormtroop",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "sniper"
+      ]
+    }
+  ],
+  "guns": {
+    "gewehr98": {
+      "name": "Gewehr 98 rifle",
+      "kind": "rifle",
+      "range": 500,
+      "perMinute": 7,
+      "burst": 1,
+      "accuracy": 56,
+      "pinning": 19,
+      "ammo": 90
+    },
+    "mg0815": {
+      "name": "MG 08/15 (bipod)",
+      "kind": "auto",
+      "range": 900,
+      "perMinute": 12,
+      "burst": 9,
+      "accuracy": 58,
+      "pinning": 88,
+      "ammo": 1000
+    },
+    "mg08": {
+      "name": "MG 08 (sledge mount)",
+      "kind": "mg",
+      "range": 2000,
+      "perMinute": 15,
+      "burst": 10,
+      "accuracy": 64,
+      "pinning": 100,
+      "ammo": 3000
+    },
+    "mp18": {
+      "name": "MP 18 submachine gun",
+      "kind": "smg",
+      "range": 120,
+      "perMinute": 10,
+      "burst": 5,
+      "accuracy": 28,
+      "pinning": 32,
+      "ammo": 192
+    },
+    "luger": {
+      "name": "Luger pistol",
+      "kind": "pistol",
+      "range": 40,
+      "perMinute": 8,
+      "burst": 1,
+      "accuracy": 20,
+      "pinning": 6,
+      "ammo": 24
+    },
+    "gewehr98-scoped": {
+      "name": "Gewehr 98 with scope",
+      "kind": "scoped",
+      "range": 800,
+      "perMinute": 3,
+      "burst": 1,
+      "accuracy": 84,
+      "pinning": 42,
+      "ammo": 70
+    },
+    "flame-ww1": {
+      "name": "Wex flamethrower",
+      "kind": "flame",
+      "range": 25,
+      "perMinute": 6,
+      "burst": 1,
+      "accuracy": 50,
+      "pinning": 100,
+      "ammo": 5
+    },
+    "tank-mg": {
+      "name": "MG 08 in a tank mount",
+      "kind": "mg",
+      "range": 1000,
+      "perMinute": 12,
+      "burst": 8,
+      "accuracy": 48,
+      "pinning": 85,
+      "ammo": 800
+    }
+  },
+  "mortars": {
+    "minenwerfer": {
+      "name": "7.6 cm light Minenwerfer",
+      "range": 1050,
+      "minRange": 100,
+      "perMinute": 5,
+      "rounds": 34,
+      "smoke": 6,
+      "blast": 13
+    }
+  },
+  "vehicles": {
+    "a7v": {
+      "name": "A7V",
+      "model": "a7v",
+      "turret": false,
+      "armour": {
+        "front": 30,
+        "side": 20
+      },
+      "speed": 2.2,
+      "crosses": 2.1,
+      "breach": 75,
+      "cannon": {
+        "name": "5.7 cm Maxim-Nordenfelt gun",
+        "penetration": 40,
+        "perMinute": 4,
+        "shells": 140,
+        "piercing": 40,
+        "blast": 9
+      }
+    }
+  },
+  "squads": {
+    "battalion-hq": [
+      {
+        "role": "Battalion commander",
+        "gun": "luger",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Adjutant",
+        "gun": "mp18",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Artillery liaison officer",
+        "gun": "luger",
+        "team": 0,
+        "grenades": 0,
+        "count": 2
+      },
+      {
+        "role": "Signaller",
+        "gun": "gewehr98",
+        "team": 1,
+        "grenades": 0,
+        "count": 3
+      },
+      {
+        "role": "Runner",
+        "gun": "gewehr98",
+        "team": 1,
+        "grenades": 0,
+        "count": 4
+      },
+      {
+        "role": "Stretcher bearer",
+        "gun": "luger",
+        "team": 1,
+        "grenades": 0,
+        "count": 2
+      }
+    ],
+    "mg08-team": [
+      {
+        "role": "Gun leader",
+        "gun": "luger",
+        "team": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "mg08",
+        "team": 0
+      },
+      {
+        "role": "Belt feeder",
+        "gun": "luger",
+        "team": 0
+      },
+      {
+        "role": "Belt carrier",
+        "gun": "gewehr98",
+        "team": 1,
+        "count": 3
+      }
+    ],
+    "minenwerfer-team": [
+      {
+        "role": "Mortar leader",
+        "gun": "luger",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "luger",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Bomb carrier",
+        "gun": "gewehr98",
+        "team": 1,
+        "grenades": 0,
+        "count": 3
+      }
+    ],
+    "snipers": [
+      {
+        "role": "Sniper",
+        "gun": "gewehr98-scoped",
+        "team": 0,
+        "grenades": 1,
+        "leader": true
+      },
+      {
+        "role": "Observer",
+        "gun": "gewehr98",
+        "team": 0,
+        "grenades": 1
+      }
+    ],
+    "stosstrupp": [
+      {
+        "role": "Troop leader",
+        "gun": "mp18",
+        "team": 1,
+        "grenades": 6,
+        "leader": true
+      },
+      {
+        "role": "Submachine gunner",
+        "gun": "mp18",
+        "team": 1,
+        "grenades": 4,
+        "count": 2
+      },
+      {
+        "role": "Flamethrower man",
+        "gun": "flame-ww1",
+        "team": 1,
+        "grenades": 0
+      },
+      {
+        "role": "Light machine gunner",
+        "gun": "mg0815",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Grenadier",
+        "gun": "gewehr98",
+        "team": 1,
+        "grenades": 12,
+        "count": 4
+      },
+      {
+        "role": "Pioneer",
+        "gun": "gewehr98",
+        "team": 0,
+        "grenades": 6,
+        "count": 2
+      }
+    ]
+  },
+  "units": [
+    {
+      "name": "Battalion HQ",
+      "kind": "hq",
+      "platoon": 0,
+      "squad": "battalion-hq"
+    },
+    {
+      "name": "1st MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "2nd MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "3rd MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "4th MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "5th MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "6th MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "7th MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "8th MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "9th MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "10th MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "11th MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "12th MG 08",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "mg08-team"
+    },
+    {
+      "name": "1st Light Minenwerfer",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "minenwerfer-team",
+      "weapon": "minenwerfer"
+    },
+    {
+      "name": "2nd Light Minenwerfer",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "minenwerfer-team",
+      "weapon": "minenwerfer"
+    },
+    {
+      "name": "3rd Light Minenwerfer",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "minenwerfer-team",
+      "weapon": "minenwerfer"
+    },
+    {
+      "name": "4th Light Minenwerfer",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "minenwerfer-team",
+      "weapon": "minenwerfer"
+    },
+    {
+      "name": "1st Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "2nd Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "3rd Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "4th Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "1st Stormtroop",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "stosstrupp",
+      "charges": 6
+    },
+    {
+      "name": "2nd Stormtroop",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "stosstrupp",
+      "charges": 6
+    },
+    {
+      "name": "A7V 'Wotan'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "stosstrupp",
+      "weapon": "a7v"
+    }
+  ],
+  "artillery": {
+    "name": "7.7 cm and 10.5 cm guns",
+    "guns": 16,
+    "salvos": 18,
+    "delay": 50,
+    "every": 9,
+    "blast": 17,
+    "creeping": true,
+    "gas": {
+      "name": "Gas shell",
+      "strength": 1.2
+    }
+  },
+  "paperStrength": 980,
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/German_Army_(German_Empire)",
+    "https://en.wikipedia.org/wiki/Stormtroopers_(Imperial_Germany)",
+    "https://en.wikipedia.org/wiki/MG_08",
+    "https://en.wikipedia.org/wiki/A7V",
+    "https://en.wikipedia.org/wiki/German_spring_offensive"
+  ],
+  "notes": "Three rifle companies and a machine gun company, the 1918 establishment, with companies down to about 150 men each by then. The machine gun company's twelve MG 08s are the battalion's own, which is the big difference from the British battalion: the Germans kept their heavy guns inside the battalion and added three light MG 08/15s to every company on top. Two stormtroop detachments stand for the battalion's trained assault men, usually drawn from the companies for an attack rather than kept apart, so they are fewer here than a whole Sturmbataillon. Only twenty A7Vs were ever built, so one with a battalion is already generous and it is there to show what the thing was like, not what was normal. The artillery is short and heavy on gas, Bruchm\u00fcller's method, which is why it has fewer salvos than the British and more gas. Officers are invented. Rates of fire, ammunition, accuracy, pinning, blast sizes, armour and the three scores are judgement, not sourced figures. The A7V crew is drawn from the stormtroop list because its real crew of eighteen is too many for one squad."
+}

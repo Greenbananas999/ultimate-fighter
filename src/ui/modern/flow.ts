@@ -1,7 +1,8 @@
 import type { Modern } from "../../data/companyLoader";
 import { fightItOut } from "./fight";
 import type { FireResult } from "../../sim/modern/firefight";
-import { makeBocage, type FireField } from "../../sim/modern/ground";
+import type { FireField } from "../../sim/modern/ground";
+import { groundFor } from "../../sim/modern/places";
 import { el } from "../dom";
 import { briefCaptains } from "./council";
 import type { FirePlans } from "./plans";
@@ -24,7 +25,7 @@ export function startFirefight(root: HTMLElement, modern: Modern, toMenu: () => 
   };
   const select = () => {
     page(false);
-    renderFireSelect(root, modern, pick, { back: toMenu, fight: () => council(makeBocage((Math.random() * 2 ** 32) >>> 0, isBig(pick))) });
+    renderFireSelect(root, modern, pick, { back: toMenu, fight: () => council(groundFor(...sides(modern, pick)!, (Math.random() * 2 ** 32) >>> 0, pick.ground, holderOf(pick))) });
   };
   const council = (field: FireField) => {
     page(false);

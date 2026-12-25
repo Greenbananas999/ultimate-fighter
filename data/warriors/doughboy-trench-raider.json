@@ -1,0 +1,96 @@
+{
+  "id": "doughboy-trench-raider",
+  "name": "Doughboy Trench Raider",
+  "era": "First World War, 1918",
+  "origin": "United States (WWI)",
+  "continent": "north-america",
+  "year": 1918,
+  "blurb": "An American infantryman who clears trenches with a shotgun, a long bayonet and a knuckle-duster knife.",
+  "stats": {
+    "strength": 74,
+    "speed": 64,
+    "endurance": 72,
+    "training": 66,
+    "armor": 8,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Winchester trench shotgun",
+      "range": "long",
+      "damage": 94,
+      "accuracy": 64,
+      "speed": 66,
+      "armorPiercing": 38,
+      "notes": "The 1897 pump gun. Hold the trigger back and it fires as fast as he can work the slide.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 6,
+        "reload": 9,
+        "reloads": 4,
+        "reach": 40
+      }
+    },
+    {
+      "name": "Shotgun bayonet",
+      "range": "mid",
+      "damage": 56,
+      "accuracy": 62,
+      "speed": 56,
+      "armorPiercing": 38,
+      "notes": "A seventeen-inch blade on a short gun."
+    },
+    {
+      "name": "Trench knife",
+      "range": "short",
+      "damage": 56,
+      "accuracy": 68,
+      "speed": 78,
+      "armorPiercing": 34,
+      "notes": "A stabbing blade with a knuckle guard."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Trench sweeper",
+      "effect": "attack",
+      "value": 6
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://www.shootingillustrated.com/content/the-classics-winchester-model-1897-trench-gun/",
+    "https://www.americanrifleman.org/content/the-trench-gun-in-world-war-i/",
+    "https://en.wikipedia.org/wiki/Winchester_Model_1897"
+  ],
+  "addedBy": "claude",
+  "notes": "Five shells in the tube and one in the chamber. Buckshot is terrible close up and almost useless past 40 metres, so anyone with a rifle has the edge at long range. The rules treat a shell of nine pellets as one heavy blow. Germany complained officially about this gun.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "arms": "bare",
+    "armor": "none",
+    "people": "northern",
+    "age": 0.22,
+    "build": "average",
+    "cloth": "#6e6647",
+    "trim": "#5c5439",
+    "metal": "#565a42",
+    "legCloth": "#6e6647",
+    "wrapColor": "#837b57",
+    "torso": "fieldjacket",
+    "legs": "wraps",
+    "feet": "shoes",
+    "helmet": "brodie",
+    "hair": "#5a3a1e",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "kit": "webbing",
+    "style": "wild"
+  }
+}

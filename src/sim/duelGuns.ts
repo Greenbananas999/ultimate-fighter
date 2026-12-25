@@ -73,7 +73,7 @@ export function gunMove(w: Warrior, me: Gunner, cooldown: number, at: Situation,
     }
   }
 
-  const ready = me.guns.filter((g) => g.loaded > 0 && (g.spec.pistol || at.distance > B.SHORT_RANGE_MAX)).sort((a, b) => (fits(b, at.distance) ? 1 : 0) - (fits(a, at.distance) ? 1 : 0) || B.weaponScore(b.weapon) - B.weaponScore(a.weapon));
+  const ready = me.guns.filter((g) => g.loaded > 0 && (g.spec.pistol || at.distance > B.SHORT_RANGE_MAX)).sort((a, b) => (fits(b, at.distance) ? 1 : 0) - (fits(a, at.distance) ? 1 : 0) || B.gunScore(b.weapon) - B.gunScore(a.weapon));
   const gun = ready[0];
   if (gun) {
     const shots = me.guns.reduce((n, g) => n + g.loaded, 0);
