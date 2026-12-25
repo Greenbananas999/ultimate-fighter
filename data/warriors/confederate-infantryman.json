@@ -3,6 +3,8 @@
   "name": "Confederate Infantryman",
   "era": "American Civil War, 1861 to 1865",
   "origin": "Confederate States",
+  "continent": "north-america",
+  "year": 1863,
   "blurb": "Ragged, footsore and hard to stop, with an imported English rifle and often a big knife in his belt.",
   "stats": {
     "strength": 66,

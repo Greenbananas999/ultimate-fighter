@@ -3,6 +3,8 @@
   "name": "Spartan Hoplite",
   "era": "5th century BC",
   "origin": "Sparta, Greece",
+  "continent": "europe",
+  "year": -480,
   "blurb": "Raised from age seven in the agoge, the Spartan was a full-time soldier in a world of part-time farmers. Bronze, spear and shield, and no plan to retreat.",
   "stats": {
     "strength": 75,

@@ -3,6 +3,8 @@
   "name": "Mamluk",
   "era": "13th–16th century",
   "origin": "Mamluk Sultanate, Egypt and Syria",
+  "continent": "africa",
+  "year": 1260,
   "blurb": "Bought as a boy on the steppe, trained for years with bow, lance and sabre, then freed to fight for the Sultan. His kind stopped the Mongols at Ain Jalut.",
   "stats": {
     "strength": 70,

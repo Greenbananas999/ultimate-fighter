@@ -355,13 +355,13 @@ export function lockHair(color: string): THREE.MeshStandardMaterial {
 
 export const plain = (color: THREE.ColorRepresentation, roughness = 0.7, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 
-/** Woven cloth with a second colour: broad stripes down it, or crossed into checks. */
-function coloured(kind: "stripe" | "check", color: string, other: string, both: boolean): Stuff {
+/** Woven cloth with a second colour: broad stripes down it, crossed into checks, or a chessboard of squares. */
+function coloured(kind: "stripe" | "check" | "chess", color: string, other: string, both: boolean): Stuff {
   const a = new THREE.Color(color).convertLinearToSRGB(), b = new THREE.Color(other).convertLinearToSRGB(), threads = 100, n = kind === "stripe" ? 8 : 4;
   const t = makeTile(`${kind}-${color}-${other}`, 512, 3, (u, v, s) => {
     const p = Math.abs(Math.sin(u * threads * Math.PI * 2)), q = Math.abs(Math.sin(v * threads * Math.PI * 2)), over = (Math.floor(u * threads * 2) + Math.floor(v * threads * 2)) % 2;
     const wear = cloud(u, v, 5, 3), shade = 0.74 + (over ? p : q) * 0.1 + wear * 0.26, x = frac(u * n), y = frac(v * n);
-    const line = (w: number) => (w < 0.42 ? 1 : w > 0.66 && w < 0.74 ? 0.85 : 0), mixed = kind === "stripe" ? (x < 0.34 ? 1 : 0) : (line(x) + line(y)) / 2;
+    const line = (w: number) => (w < 0.42 ? 1 : w > 0.66 && w < 0.74 ? 0.85 : 0), mixed = kind === "chess" ? (Math.floor(u * n) + Math.floor(v * n)) % 2 : kind === "stripe" ? (x < 0.34 ? 1 : 0) : (line(x) + line(y)) / 2;
     s.h = (over ? p : q) * 0.22 + cloud(u, v, 4, 5) * 4;
     s.r = (a.r + (b.r - a.r) * mixed) * shade;
     s.g = (a.g + (b.g - a.g) * mixed) * shade;
@@ -373,3 +373,4 @@ function coloured(kind: "stripe" | "check", color: string, other: string, both: 
 }
 export const striped = (color: string, other: string, both = false) => coloured("stripe", color, other, both);
 export const checked = (color: string, other: string, both = false) => coloured("check", color, other, both);
+export const chequered = (color: string, other: string, both = false) => coloured("chess", color, other, both);

@@ -1,0 +1,91 @@
+{
+  "id": "dacian-falxman",
+  "name": "Dacian Falxman",
+  "era": "1st–2nd century AD",
+  "origin": "Dacia, Carpathian Mountains",
+  "continent": "europe",
+  "year": 101,
+  "blurb": "He gave up his shield for a long hooked blade that split Roman shields and helmets so well the legions changed their armour.",
+  "stats": {
+    "strength": 82,
+    "speed": 66,
+    "endurance": 74,
+    "training": 66,
+    "armor": 10,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Dacian javelin",
+      "range": "long",
+      "damage": 52,
+      "accuracy": 60,
+      "speed": 46,
+      "armorPiercing": 38,
+      "notes": "One throw before the rush."
+    },
+    {
+      "name": "Two-handed falx",
+      "range": "mid",
+      "damage": 90,
+      "accuracy": 66,
+      "speed": 46,
+      "armorPiercing": 82,
+      "notes": "A blade nearly a metre long on a shaft of the same length, sharp on the inside of the curve. It hooks over a shield and comes down point first."
+    },
+    {
+      "name": "Sica",
+      "range": "short",
+      "damage": 60,
+      "accuracy": 68,
+      "speed": 72,
+      "armorPiercing": 34,
+      "notes": "The one-handed little brother: a short curved knife that stabs round a shield."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Shield splitter",
+      "effect": "attack",
+      "value": 8
+    },
+    {
+      "name": "Unafraid of death",
+      "effect": "morale",
+      "value": 7
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Falx",
+    "https://en.wikipedia.org/wiki/Dacian_warfare"
+  ],
+  "notes": "The falx gets the best armour-piercing of any hand weapon outside the poleaxe family because the Romans really did reinforce helmets and arm guards after meeting it. Armour 10: the Dacians on the Adamclisi monument mostly fight without any. Training is a guess; he is a tribal warrior rather than a full-time soldier. Dacians believed the dead went to the god Zalmoxis, hence the morale factor.",
+  "addedBy": "claude",
+  "look": {
+    "people": "northern",
+    "age": 0.35,
+    "build": "strong",
+    "skin": "#cfa07a",
+    "hair": "#5a3a20",
+    "hairStyle": "long",
+    "beardStyle": "full",
+    "cloth": "#cfc3a2",
+    "trim": "#8a6236",
+    "metal": "#8d949b",
+    "legCloth": "#7b6a4c",
+    "clothes": "tunic",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "none",
+    "arms": "bare",
+    "legs": "trousers",
+    "feet": "shoes",
+    "helmet": "pileus",
+    "crest": "#6d2620",
+    "cape": null,
+    "shield": "none",
+    "armor": "none",
+    "style": "wild"
+  }
+}

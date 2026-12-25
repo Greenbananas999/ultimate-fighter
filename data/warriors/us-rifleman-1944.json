@@ -3,6 +3,8 @@
   "name": "American Rifleman (1944)",
   "era": "Second World War, 1944",
   "origin": "United States (WWII)",
+  "continent": "north-america",
+  "year": 1944,
   "blurb": "A drafted GI in Normandy with the best infantry rifle of the war: eight shots as fast as he can pull the trigger.",
   "stats": {
     "strength": 68,

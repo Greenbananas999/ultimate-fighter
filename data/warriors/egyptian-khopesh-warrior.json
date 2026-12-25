@@ -3,6 +3,8 @@
   "name": "Egyptian Khopesh Warrior",
   "era": "New Kingdom, 16th–11th century BC",
   "origin": "Egypt under the Ramessides",
+  "continent": "africa",
+  "year": -1274,
   "blurb": "Pharaoh's close-order infantry: a cowhide shield, a sheaf of javelins and the khopesh, the sickle sword that hooks a shield aside and hacks behind it.",
   "stats": {
     "strength": 70,

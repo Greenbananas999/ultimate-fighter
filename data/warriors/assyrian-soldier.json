@@ -1,0 +1,100 @@
+{
+  "id": "assyrian-soldier",
+  "name": "Assyrian Soldier",
+  "era": "8th–7th century BC",
+  "origin": "Neo-Assyrian Empire, Mesopotamia",
+  "continent": "asia",
+  "year": -700,
+  "blurb": "One of the first men anywhere to serve in a standing army, armed with iron from the king's own arsenal.",
+  "stats": {
+    "strength": 74,
+    "speed": 55,
+    "endurance": 76,
+    "training": 82,
+    "armor": 62,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Assyrian composite bow",
+      "range": "long",
+      "damage": 50,
+      "accuracy": 66,
+      "speed": 50,
+      "armorPiercing": 44,
+      "notes": "Wood, horn and sinew. The palace reliefs show archers behind every siege shield."
+    },
+    {
+      "name": "Iron thrusting spear",
+      "range": "mid",
+      "damage": 68,
+      "accuracy": 72,
+      "speed": 58,
+      "armorPiercing": 54,
+      "notes": "About as long as the man is tall and a little more, used over or under the shield."
+    },
+    {
+      "name": "Assyrian iron sword",
+      "range": "short",
+      "damage": 64,
+      "accuracy": 68,
+      "speed": 64,
+      "armorPiercing": 42,
+      "notes": "Straight, short and worn high on the belt. On the reliefs it finishes the job."
+    },
+    {
+      "name": "Bronze-faced shield bash",
+      "range": "short",
+      "damage": 26,
+      "accuracy": 58,
+      "speed": 48,
+      "armorPiercing": 12,
+      "notes": "A cone-shaped shield with a hand grip in the middle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Standing army discipline",
+      "effect": "defense",
+      "value": 5
+    },
+    {
+      "name": "Terror as policy",
+      "effect": "morale",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.worldhistory.org/image/3035/assyrian-soldiers/",
+    "https://odysseyadventures.ca/articles/lachish_slides/lachish_Relief01.html",
+    "https://www.britishmuseum.org/collection/object/W_1856-0909-14_1"
+  ],
+  "notes": "Armour 62: scale shirt, pointed iron helmet and a big round shield. That is a well-equipped man of the royal corps; the common spearmen on the Lachish reliefs wear only a tunic. One man rarely carried bow, spear and sword together; the reliefs show archers and spearmen in pairs, and this fighter combines the two. Weapon numbers are set a little under the Persian and Roman equivalents because early iron was uneven.",
+  "addedBy": "claude",
+  "look": {
+    "people": "neareastern",
+    "age": 0.35,
+    "skin": "#a9764c",
+    "hair": "#14100d",
+    "hairStyle": "long",
+    "beardStyle": "long",
+    "cloth": "#7a2b22",
+    "trim": "#d9b36a",
+    "metal": "#8b8f92",
+    "clothes": "tunic",
+    "sleeves": "short",
+    "trousers": false,
+    "torso": "scale",
+    "arms": "bracers",
+    "legs": "bare",
+    "feet": "boots",
+    "bootColor": "#4a2c1a",
+    "helmet": "conical",
+    "crest": null,
+    "cape": null,
+    "shield": "cone",
+    "shieldColor": "#b98a48",
+    "emblem": "none"
+  }
+}

@@ -3,6 +3,8 @@
   "name": "Māori Toa",
   "era": "16th–18th century",
   "origin": "Aotearoa (New Zealand)",
+  "continent": "oceania",
+  "year": 1750,
   "blurb": "A warrior schooled from childhood to read an enemy's feet. The taiaha feints with its carved tongue and strikes with the blade; the greenstone mere ends it.",
   "stats": {
     "strength": 82,

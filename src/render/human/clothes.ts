@@ -70,6 +70,8 @@ export function hem(k: Kit, stuff: Stuff, top: number, bottom: number, o: { off:
 /** Trousers. `loose` puffs them out; `end` is how far down the leg they go (default: the ankle). */
 export function trousers(k: Kit, stuff: Stuff, o: { loose?: number; end?: number; off?: number; gather?: number } = {}) {
   const { leg, thigh } = k.t.length, loose = o.loose ?? 0.02, end = o.end ?? leg + 0.02, L = k.t.along.leg;
+  // A close layer beneath closes the gap that shows at the crotch when he strides.
+  if (k.under < k.t.y.belt) k.wear("trousers", { parts: ["torso", "legs"], top: Math.min(k.t.y.belt - 0.1, k.under + 0.17), leg: 0.32, also: (_i, x) => 0.065 - Math.abs(x) }, stuff, { off: 0.0035, smooth: 4, see: true });
   // Under a tunic only the part that shows is made.
   k.wear("trousers", { parts: ["torso", "legs"], top: Math.min(k.t.y.belt + 0.04, k.under + (loose > 0.03 ? 0.07 : 0.09)), leg: end }, stuff, {
     smooth: 22,
@@ -243,8 +245,8 @@ export function bracers(k: Kit, color: string, o: { metal?: boolean; from?: numb
 }
 
 /** A cloak from the shoulders. Returns the function that makes it stream and ripple. */
-export function cloak(k: Kit, color: string, trim: string | null, o: { length?: number } = {}) {
-  const COLS = 26, ROWS = 20, y = k.t.y, len = o.length ?? y.neck - 0.28, stuff = M.cloth(color, "wool", true);
+export function cloak(k: Kit, color: string, trim: string | null, o: { length?: number; stuff?: Stuff } = {}) {
+  const COLS = 26, ROWS = 20, y = k.t.y, len = o.length ?? y.neck - 0.28, stuff = o.stuff ?? M.cloth(color, "wool", true);
   const chest = k.bone("chest"), half = Math.abs(k.body.at("upper.L").x) + 0.035, backZ = k.body.at("neck").z;
   // Rest shape: gathered round the neck and over the shoulders, then falling in folds down the back.
   const p = k.body.pos, n = k.t.n;

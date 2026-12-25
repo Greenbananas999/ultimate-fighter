@@ -3,6 +3,8 @@
   "name": "Roman Legionary",
   "era": "1st century AD",
   "origin": "Roman Empire",
+  "continent": "europe",
+  "year": 80,
   "blurb": "A long-service professional who marched 30 km a day, built a fort every night and fought as part of the most organised army of the ancient world.",
   "stats": {
     "strength": 70,

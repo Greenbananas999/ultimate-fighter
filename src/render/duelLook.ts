@@ -6,8 +6,8 @@
 import type { Warrior, Weapon } from "../data/schemas";
 import type { BeardStyle, HairStyle } from "./human/face";
 
-export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "gladiator" | "gallic" | "turbanhelm" | "kulah" | "lamellar" | "headcloth" | "openbascinet" | "feathers" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm";
-export type Shield = "none" | "round" | "roundwood" | "tower" | "kite" | "oval" | "feathered" | "wicker" | "arched" | "thureos" | "dhal" | "lacquer" | "hide";
+export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "gladiator" | "gallic" | "turbanhelm" | "kulah" | "lamellar" | "headcloth" | "openbascinet" | "feathers" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm" | "conical" | "pileus" | "coral" | "cane" | "plumedhat" | "bork" | "lionmane" | "hood" | "szyszak" | "roach" | "bonnet" | "mahiole";
+export type Shield = "none" | "round" | "roundwood" | "tower" | "kite" | "oval" | "feathered" | "wicker" | "arched" | "thureos" | "dhal" | "lacquer" | "hide" | "cone" | "screen" | "square" | "gasha" | "targe";
 /** How they carry themselves: drilled and economical, wild and heavy, or light on their feet. */
 export type FightStyle = "disciplined" | "wild" | "agile";
 export type Armor = "none" | "light" | "medium" | "heavy";
@@ -36,15 +36,15 @@ export interface Look {
   wrapColor: string;
   bootColor: string;
   // ── Clothes, from the skin outwards ──
-  clothes: "none" | "tunic" | "robe" | "loincloth" | "kilt" | "linenkilt" | "flax";
-  /** Pattern of tunic and trousers: checks use `trim` as the second colour. */
-  weave: "plain" | "check";
+  clothes: "none" | "tunic" | "robe" | "loincloth" | "kilt" | "linenkilt" | "flax" | "wrapper" | "plaid";
+  /** Pattern of tunic and trousers: checks and chessboard squares use `trim` as the second colour. */
+  weave: "plain" | "check" | "chess";
   sleeves: "none" | "short" | "long";
   /** Covered legs (trousers, hakama, leg armour) instead of bare. */
   trousers: boolean;
-  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast" | "surcoat" | "mailplates" | "mirrors" | "coat" | "sackcoat" | "fieldjacket" | "shirt";
+  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast" | "surcoat" | "mailplates" | "mirrors" | "coat" | "sackcoat" | "fieldjacket" | "shirt" | "leopard" | "yoke" | "slashed" | "wrapfront" | "hussar";
   arms: "bare" | "bracers" | "metal" | "splints" | "plate" | "wraps" | "rings" | "tufts" | "manica";
-  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts" | "mail" | "gladiator" | "leggings" | "breeches" | "gaiters";
+  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts" | "mail" | "gladiator" | "leggings" | "breeches" | "gaiters" | "fringes" | "hose" | "stockings";
   feet: "bare" | "sandals" | "shoes" | "boots" | "tabi";
   helmet: Helmet;
   /** Colour of the crest, plume, horns or feathers (null = none). */
@@ -52,7 +52,7 @@ export interface Look {
   cape: string | null;
   /** Colour of what hangs round his neck (null = nothing), and what it is. */
   necklace: string | null;
-  neckwear: "teeth" | "beads" | "torc" | "collar" | "pendant" | "hairpipe";
+  neckwear: "teeth" | "beads" | "torc" | "collar" | "pendant" | "hairpipe" | "gorget";
   // ── What he carries ──
   shield: Shield;
   shieldColor: string;
@@ -113,15 +113,16 @@ export function weaponKind(name: string, range: Weapon["range"]): WeaponKind {
   if (/shield bash|\bbash\b/.test(n) || (SHIELD_WORD.test(n) && range !== "long")) return "shield";
   if (/bow(?!ie)|yumi/.test(n)) return "bow";
   if (range === "long") return "javelin"; // thrown: javelins, darts, assegai, sling stones
-  if (/poleaxe|halberd|naginata|glaive|bill\b|tepoztopilli|staff|taiaha/.test(n)) return "polearm";
+  if (/zweih|great ?sword/.test(n)) return "sword"; // long enough to count as mid range, but swung like a sword
+  if (/poleaxe|halberd|naginata|glaive|bill\b|falx|tepoztopilli|staff|taiaha/.test(n)) return "polearm";
   if (/iklwa|stabbing spear/.test(n)) return "shortspear";
   if (/spear|dory|yari|pilum|javelin|lance|pike|sarissa|assegai|trident/.test(n) || range === "mid") return "spear";
   if (/dane axe|great ?axe|two-handed axe|bardiche|sparth/.test(n)) return "greataxe";
   if (/axe|hatchet|tomahawk|francisca/.test(n)) return "axe";
   if (/tewhatewha|patu|\bmere\b/.test(n)) return "club";
-  if (/mace|club|hammer|knobkerrie|iwisa|macuahuitl|morning ?star|flail|cudgel/.test(n)) return "club";
-  if (/katana|sabre|cutlass|saber|scimitar|tachi|shamshir|falchion|kopis|kilij|khopesh|talwar|\bdao\b/.test(n)) return "saber";
-  if (/gladius|xiphos|seax|dagger|knife|short sword|wakizashi|tanto|akinakes|katar|pugio/.test(n)) return "shortsword";
+  if (/mace|club|hammer|leiomano|knobkerrie|iwisa|macuahuitl|morning ?star|flail|cudgel/.test(n)) return "club";
+  if (/katana|sabre|cutlass|saber|scimitar|tachi|shamshir|szabla|yatagan|shotel|falchion|kopis|kilij|khopesh|talwar|\bdao\b/.test(n)) return "saber";
+  if (/gladius|xiphos|seax|dagger|knife|short sword|wakizashi|tanto|akinakes|katar|pugio|sica|dirk|kunai/.test(n)) return "shortsword";
   return "sword";
 }
 

@@ -8,7 +8,7 @@ const PI = Math.PI;
 type Painter = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 
 /** A board of any outline (points in metres, going round), bent by `depth`, with a painted face, a wooden back and a rim. */
-function cutBoard(g: THREE.Group, name: string, pts: [number, number][], hw: number, hh: number, depth: (x: number, y: number) => number, paint: Painter, edge: M.Stuff, rough = 0.75, edgeR = 0.009) {
+export function cutBoard(g: THREE.Group, name: string, pts: [number, number][], hw: number, hh: number, depth: (x: number, y: number) => number, paint: Painter, edge: M.Stuff, rough = 0.75, edgeR = 0.009) {
   const face = subdivide(new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), 1), 3), p = face.attributes.position, uv = face.attributes.uv, W = 768, H = Math.round((768 * hh) / hw);
   for (let i = 0; i < p.count; i++) {
     uv.setXY(i, (p.getX(i) / hw + 1) / 2, (p.getY(i) / hh + 1) / 2);
@@ -20,7 +20,7 @@ function cutBoard(g: THREE.Group, name: string, pts: [number, number][], hw: num
   add(g, rim(pts.map(([x, y]) => new THREE.Vector3(x, y, depth(x, y) - 0.005)), edgeR), edge);
 }
 /** Short strokes all lying the same way, for hide with the hair left on. */
-function hairs(c: CanvasRenderingContext2D, w: number, h: number, n = 8000) {
+export function hairs(c: CanvasRenderingContext2D, w: number, h: number, n = 8000) {
   for (let i = 0; i < n; i++) {
     const x = Math.abs(Math.sin(i * 12.99) * 43758.5) % w, y = Math.abs(Math.sin(i * 78.2) * 12543.1) % h;
     c.strokeStyle = i % 2 ? "rgba(255,250,235,0.13)" : "rgba(20,10,5,0.12)";
@@ -40,7 +40,7 @@ function patches(c: CanvasRenderingContext2D, spots: [number, number, number][])
     c.fill();
   }
 }
-const handle = (g: THREE.Group, long: number, upright = true) => add(g, new THREE.CylinderGeometry(0.013, 0.013, long, 10).rotateZ(upright ? 0 : PI / 2), M.wood("#6b4a2d"), 0, 0, -0.04);
+export const handle = (g: THREE.Group, long: number, upright = true) => add(g, new THREE.CylinderGeometry(0.013, 0.013, long, 10).rotateZ(upright ? 0 : PI / 2), M.wood("#6b4a2d"), 0, 0, -0.04);
 
 /** Builds the shields listed here; returns null for the ones in duelShields.ts. */
 export function worldShield(kind: Shield, color: string, trim: string, emblem: Look["emblem"]): THREE.Group | null {

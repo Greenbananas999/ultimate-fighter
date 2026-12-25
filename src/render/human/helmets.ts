@@ -20,7 +20,7 @@ export function bowl(k: Kit, o: { pad?: number; down?: number; peak?: number; ri
 }
 
 /** Horsehair crest standing over the helmet from `from` to `to` (radians from straight up, + = towards the face). */
-function crest(k: Kit, color: string, o: { from: number; to: number; tall: number; lift: number; wide?: number; box?: Stuff; across?: boolean; fringe?: number }) {
+export function crest(k: Kit, color: string, o: { from: number; to: number; tall: number; lift: number; wide?: number; box?: Stuff; across?: boolean; fringe?: number }) {
   const h = k.headSize, cy = h.browY + 0.012, up = h.top + 0.017 - cy, deep = (o.across ? h.half : (h.front - h.back) / 2) + 0.017, w = o.wide ?? 0.02;
   const hair = M.fur(color);
   hair.mat.roughness = 0.8;

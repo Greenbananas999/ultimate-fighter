@@ -3,6 +3,8 @@
   "name": "Medieval English Knight",
   "era": "14th century (Hundred Years' War)",
   "origin": "England",
+  "continent": "europe",
+  "year": 1356,
   "blurb": "A noble warrior in a full harness of steel plate, trained since boyhood to fight on horse and on foot. In the 1300s English knights often dismounted to fight.",
   "stats": {
     "strength": 80,

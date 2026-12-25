@@ -3,6 +3,8 @@
   "name": "Murmillo Gladiator",
   "era": "1st century BC–3rd century AD",
   "origin": "Roman Empire (arena)",
+  "continent": "europe",
+  "year": 80,
   "blurb": "The heavyweight of the arena: a huge finned helmet, a legionary's big shield and a padded sword arm, with nothing at all over his chest.",
   "stats": {
     "strength": 82,

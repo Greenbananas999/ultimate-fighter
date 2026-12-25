@@ -3,6 +3,8 @@
   "name": "Gallowglass",
   "era": "13th–16th century",
   "origin": "Western Isles of Scotland and Ireland",
+  "continent": "europe",
+  "year": 1400,
   "blurb": "A hired giant from the Hebrides, paid in cattle to stand where others run. Quilted coat to the knee, mail hood, and an axe as tall as his chin.",
   "stats": {
     "strength": 86,

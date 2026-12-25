@@ -3,6 +3,8 @@
   "name": "British Redcoat",
   "era": "American Revolution, 1770s to 1780s",
   "origin": "Great Britain",
+  "continent": "europe",
+  "year": 1777,
   "blurb": "A long-service regular who stood in line at sixty paces, fired on command, and then finished it with the bayonet.",
   "stats": {
     "strength": 68,

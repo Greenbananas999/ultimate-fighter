@@ -3,6 +3,8 @@
   "name": "Lakota Warrior",
   "era": "18th–19th century",
   "origin": "Great Plains, North America",
+  "continent": "north-america",
+  "year": 1850,
   "blurb": "A buffalo hunter who could have eight arrows in the air at once and thought it braver to touch an enemy than to kill him.",
   "stats": {
     "strength": 70,

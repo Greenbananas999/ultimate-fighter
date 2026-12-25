@@ -3,6 +3,8 @@
   "name": "Persian Immortal",
   "era": "6th–4th century BC",
   "origin": "Achaemenid Persia",
+  "continent": "asia",
+  "year": -480,
   "blurb": "One of the Great King's ten thousand, never one man fewer. Scales of iron under a bright robe, a golden apple on his spear, and a great bow for the first word.",
   "stats": {
     "strength": 70,

@@ -3,6 +3,8 @@
   "name": "Zulu Impi Warrior",
   "era": "Early 19th century",
   "origin": "Zulu Kingdom, southern Africa",
+  "continent": "africa",
+  "year": 1820,
   "blurb": "A warrior of Shaka's regiments: barefoot, drilled on fifty-mile forced marches, and trained to close fast and stab with the short iklwa behind a huge oxhide shield.",
   "stats": {
     "strength": 72,

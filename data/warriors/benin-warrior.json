@@ -1,0 +1,93 @@
+{
+  "id": "benin-warrior",
+  "name": "Benin Warrior",
+  "era": "15th–17th century",
+  "origin": "Kingdom of Benin, West Africa",
+  "continent": "africa",
+  "year": 1550,
+  "blurb": "A soldier of the Oba, dressed in leopard skin and ringing with bronze bells so that the enemy heard him coming.",
+  "stats": {
+    "strength": 78,
+    "speed": 68,
+    "endurance": 74,
+    "training": 74,
+    "armor": 32,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Benin throwing spear",
+      "range": "long",
+      "damage": 54,
+      "accuracy": 62,
+      "speed": 50,
+      "armorPiercing": 38,
+      "notes": "Light iron-headed spear, thrown before closing."
+    },
+    {
+      "name": "Benin war spear",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 70,
+      "speed": 60,
+      "armorPiercing": 46,
+      "notes": "Broad leaf-shaped iron head on a hardwood shaft."
+    },
+    {
+      "name": "Umozo war sword",
+      "range": "short",
+      "damage": 68,
+      "accuracy": 72,
+      "speed": 65,
+      "armorPiercing": 40,
+      "notes": "Iron sword with a blade that widens towards the end, for heavy cuts."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Leopard of the Oba",
+      "effect": "morale",
+      "value": 7
+    },
+    {
+      "name": "Bronze bells",
+      "effect": "attack",
+      "value": 3
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://www.metmuseum.org/art/collection/search/316393",
+    "https://www.worldhistory.org/image/10346/benin-warriors-plaque/",
+    "https://www.britishmuseum.org/collection/object/E_Af1951-32-1"
+  ],
+  "notes": "His dress comes from the famous brass plaques of the 1500s: tall helmet, leopard-tooth collar, bell on the chest, leopard-skin and quilted armour, wide shield. The plaques show how he looked but not how he fought, so every number is a guess set beside the Zulu and Aztec warriors. Armour 32 is for quilting, hide and a large shield.",
+  "addedBy": "claude",
+  "look": {
+    "people": "african",
+    "age": 0.3,
+    "build": "strong",
+    "skin": "#4c2e20",
+    "hair": "#0d0b0a",
+    "hairStyle": "shaved",
+    "beardStyle": "none",
+    "cloth": "#7c1f1c",
+    "trim": "#c89a45",
+    "metal": "#b88a42",
+    "clothes": "wrapper",
+    "sleeves": "none",
+    "trousers": false,
+    "torso": "leopard",
+    "arms": "rings",
+    "legs": "bare",
+    "feet": "bare",
+    "helmet": "coral",
+    "crest": "#8e2a1c",
+    "cape": null,
+    "necklace": "#e9dfc6",
+    "neckwear": "teeth",
+    "shield": "screen",
+    "shieldColor": "#6e4a2a",
+    "emblem": "none"
+  }
+}

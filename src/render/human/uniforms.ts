@@ -11,7 +11,7 @@ const smooth = THREE.MathUtils.smoothstep;
 const PI = Math.PI;
 
 /** A point on the trunk at a height and compass angle (0 = front, + = his left), `off` metres off the skin. */
-function onTrunk(k: Kit, h: number, a: number, off: number) {
+export function onTrunk(k: Kit, h: number, a: number, off: number) {
   const g = k.t.girth(h), at = (((a / (PI * 2)) % 1) + 1) % 1 * 72, m = Math.floor(at), u = at - m, r = g.r[m % 72] * (1 - u) + g.r[(m + 1) % 72] * u + off;
   return new THREE.Vector3(Math.sin(a) * r, h, g.cz + Math.cos(a) * r);
 }
@@ -31,7 +31,7 @@ function pouch(k: Kit, stuff: Stuff, h: number, a: number, off: number, [w, tall
  * A clean-edged piece cut out of a layer over the trunk. Each edge is a distance (above zero = keep) that changes
  * steadily across the cloth, so narrow straps come out whole instead of vanishing between the body's points.
  */
-function cutOut(k: Kit, name: string, cut: Cut, stuff: Stuff, off: ShellOptions["off"], edges: ((x: number, h: number, z: number) => number)[], hem = 0.004) {
+export function cutOut(k: Kit, name: string, cut: Cut, stuff: Stuff, off: ShellOptions["off"], edges: ((x: number, h: number, z: number) => number)[], hem = 0.004) {
   const s = k.t.shellOf(k.t.pattern(cut), { off, smooth: 16, tile: stuff.size });
   for (const e of edges) s.clip(Array.from({ length: s.count }, (_, i) => e(s.pos[i * 3], s.pos[i * 3 + 1], s.pos[i * 3 + 2])));
   k.add(name, s.hem(hem), stuff);

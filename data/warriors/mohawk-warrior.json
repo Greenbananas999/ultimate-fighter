@@ -1,0 +1,102 @@
+{
+  "id": "mohawk-warrior",
+  "name": "Mohawk Warrior",
+  "era": "17th–18th century",
+  "origin": "Haudenosaunee Confederacy, Mohawk Valley",
+  "continent": "north-america",
+  "year": 1750,
+  "blurb": "Keeper of the Eastern Door: a woodland fighter who shoots once from cover and then arrives with a club.",
+  "stats": {
+    "strength": 74,
+    "speed": 84,
+    "endurance": 84,
+    "training": 76,
+    "armor": 4,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Flintlock trade musket",
+      "range": "long",
+      "damage": 80,
+      "accuracy": 60,
+      "speed": 32,
+      "armorPiercing": 78,
+      "notes": "Light smoothbore bought with beaver pelts. No bayonet; he has better things.",
+      "firearm": {
+        "lock": "flintlock",
+        "shots": 1,
+        "reload": 20,
+        "reloads": 15,
+        "reach": 70
+      }
+    },
+    {
+      "name": "Ball-headed war club",
+      "range": "short",
+      "damage": 72,
+      "accuracy": 68,
+      "speed": 64,
+      "armorPiercing": 52,
+      "notes": "Carved from one piece of maple, with a ball the size of a fist at the end of the curve."
+    },
+    {
+      "name": "Pipe tomahawk",
+      "range": "short",
+      "damage": 64,
+      "accuracy": 66,
+      "speed": 70,
+      "armorPiercing": 42,
+      "notes": "Steel hatchet that is also a tobacco pipe."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "War cry",
+      "effect": "morale",
+      "value": 6
+    },
+    {
+      "name": "Woodland ambusher",
+      "effect": "attack",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.metmuseum.org/art/collection/search/319113",
+    "https://www.brooklynmuseum.org/objects/63501",
+    "https://100objects.qahn.org/node/140"
+  ],
+  "notes": "Dated to about 1750, when wooden body armour had long been given up because of muskets, so armour is 4. The musket is a little weaker than an army one and has no bayonet. The deer-hair crest and scalp lock are shown in many paintings from the 1700s. The paint is a plain pattern made up for the game.",
+  "addedBy": "claude",
+  "look": {
+    "people": "american",
+    "age": 0.28,
+    "build": "lean",
+    "skin": "#a4704a",
+    "hair": "#0d0b0b",
+    "hairStyle": "none",
+    "beardStyle": "none",
+    "cloth": "#1f2b4a",
+    "trim": "#b3271e",
+    "metal": "#c7ccd0",
+    "legCloth": "#26345a",
+    "clothes": "loincloth",
+    "trousers": false,
+    "torso": "none",
+    "arms": "bare",
+    "legs": "leggings",
+    "feet": "shoes",
+    "helmet": "roach",
+    "crest": "#a3231b",
+    "cape": null,
+    "necklace": "#e9e2d2",
+    "neckwear": "gorget",
+    "paint": "red",
+    "shield": "none",
+    "kit": "none",
+    "armor": "none",
+    "style": "agile"
+  }
+}

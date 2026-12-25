@@ -3,6 +3,8 @@
   "name": "Han Dynasty Halberdier",
   "era": "2nd century BC–2nd century AD",
   "origin": "Han China",
+  "continent": "asia",
+  "year": -100,
   "blurb": "A soldier of the empire that held the Silk Road. He stabs with the point of his ji, hooks with the side blade, and finishes with an iron sabre.",
   "stats": {
     "strength": 70,

@@ -1,0 +1,89 @@
+{
+  "id": "winged-hussar",
+  "name": "Polish Winged Hussar",
+  "era": "16th–17th century",
+  "origin": "Polish–Lithuanian Commonwealth",
+  "continent": "europe",
+  "year": 1683,
+  "blurb": "The cavalryman who broke armies many times his own number, here on his own two feet with wings on his back.",
+  "stats": {
+    "strength": 80,
+    "speed": 54,
+    "endurance": 70,
+    "training": 88,
+    "armor": 76,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Hussar lance",
+      "range": "mid",
+      "damage": 72,
+      "accuracy": 64,
+      "speed": 44,
+      "armorPiercing": 70,
+      "notes": "The real one was about five metres long and hollow. On foot he fights with a shorter length of it."
+    },
+    {
+      "name": "Hussar szabla",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 78,
+      "speed": 74,
+      "armorPiercing": 42,
+      "notes": "The Polish sabre, with a thumb ring that makes it quick and exact."
+    },
+    {
+      "name": "Nadziak war hammer",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 64,
+      "speed": 54,
+      "armorPiercing": 80,
+      "notes": "Hammer on one side, long beak on the other. Made to go through armour."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Hussar's pride",
+      "effect": "morale",
+      "value": 9
+    },
+    {
+      "name": "Lost without his horse",
+      "effect": "speed",
+      "value": -5
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://myarmoury.com/feature_hussars.php",
+    "https://www.wikipedia.org/wiki/Husaria"
+  ],
+  "notes": "Armour 76: polished breastplate, shoulder and arm plates and helmet, about 15 kilograms, with mail under it but little on the legs. The wings were probably worn on parade far more than in battle; he wears them because he would not be a winged hussar without them, and they change nothing in the fight. Speed is cut because he was a horseman.",
+  "addedBy": "claude",
+  "look": {
+    "people": "northern",
+    "age": 0.35,
+    "skin": "#dbae8b",
+    "hair": "#6b4524",
+    "hairStyle": "none",
+    "beardStyle": "moustache",
+    "cloth": "#9a211d",
+    "trim": "#c9a24a",
+    "metal": "#c3c9ce",
+    "legCloth": "#7f1d1a",
+    "clothes": "robe",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "hussar",
+    "arms": "metal",
+    "legs": "trousers",
+    "feet": "boots",
+    "bootColor": "#b98a35",
+    "helmet": "szyszak",
+    "crest": null,
+    "cape": null,
+    "shield": "none"
+  }
+}

@@ -3,6 +3,8 @@
   "name": "Shaolin Warrior Monk",
   "era": "16th century (Ming dynasty)",
   "origin": "Shaolin Monastery, China",
+  "continent": "asia",
+  "year": 1550,
   "blurb": "The monks whose staffs broke the coastal pirates in 1553. No armour, no fear, and a plain pole that is everywhere at once.",
   "stats": {
     "strength": 66,

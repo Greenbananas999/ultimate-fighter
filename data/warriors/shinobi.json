@@ -1,0 +1,93 @@
+{
+  "id": "shinobi",
+  "name": "Shinobi",
+  "era": "15th–16th century",
+  "origin": "Iga Province, Japan",
+  "continent": "asia",
+  "year": 1570,
+  "blurb": "A spy and raider first and a swordsman second. If it comes to a fair fight, something has already gone wrong.",
+  "stats": {
+    "strength": 62,
+    "speed": 90,
+    "endurance": 78,
+    "training": 84,
+    "armor": 8,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Shuriken",
+      "range": "long",
+      "damage": 30,
+      "accuracy": 70,
+      "speed": 82,
+      "armorPiercing": 16,
+      "notes": "Iron stars thrown to spoil an attack or win a moment to run. They rarely killed."
+    },
+    {
+      "name": "Shinobi short sword",
+      "range": "short",
+      "damage": 64,
+      "accuracy": 76,
+      "speed": 82,
+      "armorPiercing": 34,
+      "notes": "A plain short sword, handy in a corridor. The straight 'ninjato' of the films has no known period example, so this one curves."
+    },
+    {
+      "name": "Kunai",
+      "range": "short",
+      "damage": 44,
+      "accuracy": 70,
+      "speed": 88,
+      "armorPiercing": 26,
+      "notes": "A digging and prying tool with a point. It stabs well enough."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Unseen until he strikes",
+      "effect": "attack",
+      "value": 7
+    },
+    {
+      "name": "Dirty tricks",
+      "effect": "defense",
+      "value": 6
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://www.thecollector.com/real-ninja-weapons-feudal-japan/",
+    "https://www.mlit.go.jp/tagengo-db/en/R1-01583.html",
+    "https://ndl.go.jp/kaleido/e/entry/33/3.html"
+  ],
+  "notes": "Real shinobi mostly dressed as farmers, monks or traders. The dark indigo work clothes and head wrap are the nearest honest version of the famous outfit; black suits come from the theatre. He is fast and well trained but has next to no armour, and an open duel is the worst place for him. All numbers are guesses set beside the samurai.",
+  "addedBy": "claude",
+  "look": {
+    "people": "eastasian",
+    "age": 0.25,
+    "build": "lean",
+    "skin": "#cda27a",
+    "hair": "#0e0d0f",
+    "hairStyle": "none",
+    "beardStyle": "none",
+    "cloth": "#1c2438",
+    "legCloth": "#1c2438",
+    "wrapColor": "#161c2c",
+    "trim": "#10141f",
+    "metal": "#5b5f66",
+    "clothes": "tunic",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "wrapfront",
+    "arms": "wraps",
+    "legs": "wraps",
+    "feet": "tabi",
+    "helmet": "hood",
+    "crest": null,
+    "cape": null,
+    "shield": "none",
+    "armor": "none",
+    "style": "agile"
+  }
+}

@@ -3,6 +3,8 @@
   "name": "Continental Soldier",
   "era": "American Revolution, 1775 to 1783",
   "origin": "United States",
+  "continent": "north-america",
+  "year": 1778,
   "blurb": "A farmer or apprentice who learned his trade the hard way, then learned it properly from von Steuben at Valley Forge.",
   "stats": {
     "strength": 68,
