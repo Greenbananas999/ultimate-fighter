@@ -136,9 +136,11 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look; fa
   });
 
   // ── Feet (ten men make a patter, so each is a little softer) ──
+  // Men who set off together run exactly in step, and three feet at once make a bang. So each man is heard a touch early or late, with his own tread.
   const crowd = men.length > 2 ? 0.75 : 1;
   men.forEach((_, i) => {
-    for (const f of script.steps(i)?.footfalls() ?? []) if (f.at < down[i]) add(f.at, `step-${footing(place, Math.hypot(f.x, f.z))}`, i, f.hard * crowd, { spot: { x: f.x, z: f.z } });
+    const own = men.length > 2 ? ((i * 0.382) % 1) - 0.5 : 0;
+    for (const f of script.steps(i)?.footfalls() ?? []) if (f.at < down[i]) add(f.at + own * 0.12, `step-${footing(place, Math.hypot(f.x, f.z))}`, i, f.hard * crowd, { spot: { x: f.x, z: f.z }, rate: 1 + own * 0.2 });
   });
 
   // ── Men going down, and what falls out of their hands ──

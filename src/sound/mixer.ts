@@ -1,5 +1,5 @@
 /** Plays the sounds. Everything goes: sound, distance, left or right, (echo,) volume, and a limiter so that it never crackles. */
-import { DULL, EASE_IN, EASE_OUT, fading, LOUD_ENOUGH, loudness, MEEK, MEEK_FOR, MEEK_SHARE, NEAR, VARY, VARY_LOUD, VOICES, WIDE, type Echo } from "./levels";
+import { DULL, EASE_IN, EASE_OUT, fading, LOUD_ENOUGH, loudness, MEEK, MEEK_ECHO, MEEK_FOR, MEEK_SHARE, NEAR, VARY, VARY_LOUD, VOICES, WIDE, type Echo } from "./levels";
 
 const files = import.meta.glob("./assets/*.ogg", { eager: true, query: "?url&no-inline", import: "default" }) as Record<string, string>;
 /** The recordings of each sound: "gun-ak" has gun-ak-1, gun-ak-2 and so on. */
@@ -243,7 +243,11 @@ export class Mixer {
       this.meek.gain.setTargetAtTime(MEEK_SHARE, at, 0.015);
       this.meek.gain.setTargetAtTime(1, at + MEEK_FOR, 0.2);
     }
-    if (this.echo) pan.connect(this.echo);
+    if (this.echo) {
+      const send = ctx.createGain();
+      send.gain.value = MEEK.includes(kind) ? MEEK_ECHO : 1;
+      pan.connect(send).connect(this.echo);
+    }
     this.voices.add(voice);
     node.onended = () => {
       this.voices.delete(voice);

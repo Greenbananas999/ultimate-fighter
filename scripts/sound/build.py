@@ -271,21 +271,20 @@ def soft(x, secs=0.04):
 # ── Feet, and men going down ──
 F, C = "Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-", "corsica_s*/Corsica*/Corsica_S-Walking_on_snow_covered_gravel_"
 leaves = [level(load(f"kdd_DifferentSteps_0/leaves0{i}.ogg")) for i in (1, 2)]
-def tread(file, low, high):
-    """A step out of doors: it sinks in, so it has no sharp edge."""
-    return level(soft(struck(band(load(f"{C}{file}.flac"), low, high), 9), 0.012))
-earth = ("and_ice_19", "and_ice_11", "and_ice_04", "and_ice_02", "and_ice_09", "05")
+# Only the crunch is taken from the snow recordings: they were made in the wind, and its rumble made every step sound like a far-off shot.
+crunch = [level(struck(band(load(f"{C}{file}.flac"), 600, 6000), 9))[: int(0.4 * SR)] for file in ("04", "05", "02", "and_ice_19", "and_ice_11", "10")]
+heels = [level(onset(load(f"{KENNEY}footstep0{i}.ogg"))) for i in (0, 1, 2, 3, 5, 8)]
 for i, side in enumerate(("L1", "L2", "L3", "R1", "R2", "R3")):
     sand, stone = level(onset(load(f"{F}Sand{side}.flac"))), level(onset(load(f"{F}Stone{side}.flac")))
-    # The heel carries the man's weight. The ground crunches a little around it.
-    heel = level(onset(load(f"{KENNEY}footstep0{(0, 1, 2, 3, 5, 8)[i]}.ogg")))
-    give, rustle = level(soft(band(heel, None, 1200), 0.012)), soft(band(leaves[i % 2], 300, 5000), 0.02)
-    save("step-dirt", fade(mix((tread(earth[i], 110, 2800)[: int(0.4 * SR)], 0.9), (give, 0.5), (soft(band(sand, None, 3500), 0.012), 0.2)), 0.25), 2)
-    save("step-stone", fade(mix((soft(heel, 0.004), 0.9), (soft(band(stone, None, 5000), 0.004), 0.45)), 0.14), 2)
-    save("step-grass", fade(mix((tread(earth[(i + 2) % 6], 110, 2600)[: int(0.4 * SR)], 0.9), (give, 0.4), (rustle, 0.12, 0.02)), 0.25), 2)
-    save("step-leaves", fade(mix((tread(earth[(i + 4) % 6], 110, 2400)[: int(0.45 * SR)], 0.7), (give, 0.3), (rustle, 0.4, 0.02), (soft(speed(rustle, 0.85), 0.03), 0.2, 0.07)), 0.25), 2)
-for file in ("04", "05", "02", "and_ice_19", "and_ice_11", "10"): save("step-snow", fade(tread(file, 130, 6000), 0.25), 2)
-for i in (1, 2, 3): save("step-mud", fade(mix((soft(band(level(onset(load(f"{MISC}footstep_wet_0{i}.ogg"))), None, 3000), 0.015), 0.7), (tread(earth[i], 110, 1200)[: int(0.35 * SR)], 0.6)), 0.15), 2)
+    # The heel carries the man's weight, duller the softer the ground. What lies on the ground rustles or crunches a little on top.
+    heel = lambda high, secs: soft(band(heels[i], 110, high), secs)
+    dry = [soft(band(leaves[(i + k) % 2], 400, 6000), 0.03) for k in (0, 1)]
+    save("step-dirt", fade(mix((heel(2200, 0.015), 0.9), (soft(crunch[i], 0.02), 0.15, 0.01), (soft(band(sand, 300, 4500), 0.015), 0.15)), 0.2), 2)
+    save("step-stone", fade(mix((heel(3800, 0.006), 0.9), (soft(band(stone, 200, 4000), 0.006), 0.35)), 0.14), 2)
+    save("step-grass", fade(mix((heel(1500, 0.02), 0.8), (soft(band(sand, 500, 5000), 0.03), 0.15, 0.01), (dry[0], 0.08, 0.03)), 0.2), 2)
+    save("step-leaves", fade(mix((heel(2200, 0.02), 0.8), (soft(crunch[i], 0.03), 0.15), (soft(band(dry[0], 700), 0.05), 0.2, 0.03)), 0.25), 2)
+    save("step-snow", fade(mix((heel(1500, 0.02), 0.5), (soft(crunch[i], 0.03), 0.8)), 0.25), 2)
+for i in (1, 2, 3): save("step-mud", fade(mix((soft(band(level(onset(load(f"{MISC}footstep_wet_0{i}.ogg"))), None, 3000), 0.015), 0.6), (soft(band(heels[i], 110, 1200), 0.02), 0.6)), 0.15), 2)
 for i, f in enumerate(("hit_02", "hit_07", "hit_06")): save("body-fall", fade(mix((level(onset(load(f"{FALLS}{f}.ogg"))), 0.8), (speed(punch[i + 1], 0.8), 0.8), (band(leaves[i % 2], 300), 0.12, 0.03)), 0.2))
 for f in ("metal_falling_01", "metal_falling_02"): save("drop-metal", fade(level(onset(load(f"{WOODMETAL}{f}.ogg"))), 0.2))
 save("drop-metal", fade(level(onset(load(f"{FALLS}metal_falling_02.ogg"))), 0.2))
