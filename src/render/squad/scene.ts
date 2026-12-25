@@ -109,7 +109,7 @@ export class SquadScene {
     this.cam.controls.maxDistance = 17 * this.arena.scale;
     this.effects.shake = (amount) => this.cam.addShake(amount * 0.8);
     ch.stances(0); // (works out the footsteps)
-    this.sound = new FightSound(planCues(ch, this.fighters, fight.events.map((e) => ({ ...e, at: e.t })), this.arena.place, fight.cover, fight.seed, { salutes: this.fighters.map((_, i) => this.saluteAt(i)), end: this.endTime }), this.arena.place, this.endTime);
+    this.sound = new FightSound(planCues(ch, this.fighters, fight.events.map((e) => ({ ...e, at: e.t })), this.arena.place, fight.cover, fight.seed, { cards: [0, 1].map((team) => ({ at: -INTRO_SECONDS + (team * INTRO_SECONDS) / 2, men: this.fighters.map((_, i) => i).filter((i) => ch.team(i) === team) })), salutes: this.fighters.map((_, i) => this.saluteAt(i)), end: this.endTime }), this.arena.place, this.endTime);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();

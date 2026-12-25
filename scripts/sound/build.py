@@ -122,9 +122,22 @@ def save(name, x, quality=3, loud=0.0):
 for old in glob.glob(os.path.join(OUT, "*.ogg")): os.remove(old)
 
 W1, W2 = "medieval_sfx_weapon_on_weapon_*/", "medieval_sfx_textures_*/"
-MISC, FALLS, WOODMETAL, MORE = "sfx_100_v2/sfx100v2_", "sfx_breaking_and_falling/bfh1_", "100-CC0-wood-metal-SFX/", "weapons-apparel/sfx/"
+MISC, FALLS, WOODMETAL = "sfx_100_v2/sfx100v2_", "sfx_breaking_and_falling/bfh1_", "100-CC0-wood-metal-SFX/"
+KENNEY, PACK = "RPGsounds_Kenney/OGG/", "rpg_sound_pack/RPG Sound Pack/"
+
+def struck(x, drop=5):
+    """The sound from its loudest blow on (a soft beginning is cut away)."""
+    e = envelope(x)
+    return x[max(0, int(np.argmax(e > e.max() - drop)) * H - 60):]
+
 
 # ── Weapon against weapon ──
+# The weapons were recorded held tight in the hand: a good crack, but thin, and gone in a quarter of a second. So each blow
+# gets the two things it lacks: weight below (wood, played slowly) and steel that rings on above.
+body = [band(speed(level(onset(load(f"{WOODMETAL}wood_hit_0{i}.ogg"))), 0.6), 90, 900) for i in (1, 2, 3, 4, 8)]
+rings = [band(level(struck(load(f"sword_clash_-_starninjas_0/sword_clash.{i}.ogg"))), 700) for i in (1, 2, 5, 9, 3, 6)]
+#             how loud the ring is, how high it is played, how loud the weight is
+METTLE = {"clash-blade": (0.5, 0.8, 0.45), "clash-heavy": (0.5, 0.62, 0.7), "clash-light": (0.4, 0.95, 0.3), "clash-mace": (0.4, 0.55, 0.8), "clash-haft": (0.08, 0.7, 0.8), "clash-wood": (0, 1, 0.8)}
 for name, files in {
     "clash-blade": [("Norse Sword Katana Blade on Blade", 3), ("Sabre Norse Sword Blade on Blade", 3), ("Sabre Katana Blade on Blade", 2)],
     "clash-heavy": [("Axe Norse Sword Blade on Blade", 2), ("Axe Sabre Blade on Blade", 3), ("Spear Norse Sword Blade on Blade", 2)],
@@ -133,25 +146,30 @@ for name, files in {
     "clash-haft": [("Seax Spear Blade on Haft", 2), ("Axe Spear Blade on haft", 2), ("Spear Spear Blade on Haft", 2)],
     "clash-wood": [("Spear Spear Haft on Haft", 3), ("Axe Spear Haft on Haft", 2), ("Spear Norse Sword Haft on Blade", 2)],
 }.items():
+    ring, high, weight = METTLE[name]
+    k = 0
     for file, n in files:
-        for x in hits(f"{W1}{file}.wav", n): save(name, x, 4)
+        for x in hits(f"{W1}{file}.wav", n):
+            save(name, fade(mix((x, 1), (level(speed(rings[k % 6], high * (1 + 0.03 * (k % 3)))), ring), (level(body[k % 5]), weight)), 0.3), 4)
+            k += 1
 
 # ── Swings (the loudest moment is always 0.12 seconds in) ──
 def swing(name, file, peaks, low, rate=1.0):
     x = load(f"{W2}{file}.wav")
     for p in peaks:
-        y = band(x[int((p - 0.2) * SR) : int((p + 0.3) * SR)], low)
+        y = band(x[int((p - 0.2) * SR) : int((p + 0.35) * SR)], low, 6000)
         y = speed(y, rate)
         mid = int(0.2 * SR / rate)
-        y = y[mid - int(0.12 * SR) : mid + int(0.2 * SR)]
-        y[: int(0.05 * SR)] *= np.linspace(0, 1, int(0.05 * SR))
-        save(name, fade(y, 0.1))
-swing("swing-blade", "Katana Swing", [0.38, 2.32, 4.58, 5.8, 7.03], 260)
-swing("swing-blade", "Sabre Swing", [8.42, 13.35], 260)
-swing("swing-light", "Dagger Swing", [0.54, 1.05, 1.59, 2.21], 300)
-swing("swing-light", "Seax Swing", [2.48, 3.34], 300)
-swing("swing-heavy", "Axe Swing", [0.78, 1.63, 3.5, 4.25, 5.23], 140, 0.85)
-swing("swing-spear", "Spear Swing", [0.89, 1.57, 2.37, 3.21, 4.14], 180)
+        y = y[mid - int(0.12 * SR) : mid + int(0.3 * SR)]
+        # The air swells and dies away smoothly: no edge at either end.
+        y[: int(0.1 * SR)] *= np.sin(np.linspace(0, np.pi / 2, int(0.1 * SR))) ** 2
+        save(name, fade(y, 0.24))
+swing("swing-blade", "Katana Swing", [0.38, 2.32, 4.58, 5.8, 7.03], 220, 0.78)
+swing("swing-blade", "Sabre Swing", [8.42, 13.35], 220, 0.78)
+swing("swing-light", "Dagger Swing", [0.54, 1.05, 1.59, 2.21], 260, 0.9)
+swing("swing-light", "Seax Swing", [2.48, 3.34], 260, 0.9)
+swing("swing-heavy", "Axe Swing", [0.78, 1.63, 3.5, 4.25, 5.23], 330, 0.68)
+swing("swing-spear", "Spear Swing", [0.89, 1.57, 2.37, 3.21, 4.14], 160, 0.8)
 
 # ── Blows that land ──
 punch = [level(load(f"qubodupPunch/qubodupPunch/qubodupPunch0{i}.flac")) for i in (1, 2, 3, 4, 5)]
@@ -178,7 +196,9 @@ bits("nock", f"{W2}English Longbow Nock Arrow.wav", [0.046, 0.74, 1.423], 0.25)
 bits("arrow-pass", f"{W2}Scythian Recurve Arrow Passby.wav", [0.755, 1.269, 1.862, 2.351], 0.34, 300)
 bits("bullet-pass", f"{W2}Crossbow Bolt Pass.wav", [0.56, 1.423, 2.341], 0.12, 500)
 for i in range(4): save("arrow-stick", fade(mix((speed(knock[i], 1.1), 0.8), (speed(haft[i], 1.15)[: int(0.2 * SR)], 0.6)), 0.1))
-bits("draw-blade", f"{W2}Sabre Draw Fast.wav", [2.62, 5.03, 9.5], 0.42, 300)
+for i, s in enumerate((2.62, 5.03, 9.5)):
+    steel = level(load(f"{PACK}battle/sword-unsheathe{('', '3', '5')[i]}.wav"))
+    save("draw-blade", fade(mix((level(band(load(f"{W2}Sabre Draw Fast.wav")[int((s - 0.01) * SR) : int((s + 0.42) * SR)], 300)), 0.7), (steel, 0.7, 0.12)), 0.25))
 bits("draw-knife", f"{W2}Dagger Draw Fast.wav", [0.5, 1.87, 3.49], 0.2, 300)
 
 # ── Guns, recorded near the shooter ──
@@ -240,46 +260,73 @@ for i in ("01", "03", "04"): save("strike-wood", fade(mix((level(onset(load(f"{F
 for i in ("04", "05", "06"): save("strike-stone", fade(mix((level(onset(load(f"{FALLS}rock_falling_{i}.ogg"))), 0.8), (level(onset(load(f"{FALLS}rock_hit_01.ogg"))), 0.7)), 0.1))
 for i in (0, 1, 2): save("strike-dirt", fade(mix((speed(punch[i + 2], 1.2)[: int(0.2 * SR)], 0.8), (band(level(onset(load(f"{FALLS}rock_falling_0{i + 7}.ogg"))), 300, 3500), 0.5, 0.02)), 0.12))
 
+def soft(x, secs=0.04):
+    """Without the knock at its beginning: cloth has no edge."""
+    x = x.copy()
+    k = int(secs * SR)
+    x[:k] *= np.sin(np.linspace(0, np.pi / 2, k)) ** 2
+    return x
+
+
 # ── Feet, and men going down ──
-F = "Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-"
+F, C = "Fantozzi-footsteps/Fantozzi-footsteps/flac/Fantozzi-", "corsica_s*/Corsica*/Corsica_S-Walking_on_snow_covered_gravel_"
 leaves = [level(load(f"kdd_DifferentSteps_0/leaves0{i}.ogg")) for i in (1, 2)]
-for i, s in enumerate(("L1", "L2", "L3", "R1", "R2", "R3")):
-    sand, stone = level(onset(load(f"{F}Sand{s}.flac"))), level(onset(load(f"{F}Stone{s}.flac")))
-    save("step-dirt", fade(sand, 0.1), 2)
-    save("step-stone", fade(stone, 0.1), 2)
-    save("step-grass", fade(mix((band(sand, None, 2600), 0.8), (band(leaves[i % 2], 500), 0.35)), 0.12), 2)
-    save("step-leaves", fade(mix((band(sand, None, 3000), 0.5), (leaves[i % 2], 0.9), (speed(leaves[1 - i % 2], 0.9), 0.4, 0.03)), 0.12), 2)
-for i in (2, 4, 5, 8, 10, 13): save("step-snow", fade(level(load(f"corsica_s*/Corsica*/Corsica_S-Walking_on_snow_covered_gravel_{i:02d}.flac")), 0.15), 2)
-for i in (1, 2, 3): save("step-mud", fade(level(onset(load(f"{MISC}footstep_wet_0{i}.ogg"))), 0.1), 2)
+def tread(file, low, high):
+    """A step out of doors: it sinks in, so it has no sharp edge."""
+    return level(soft(struck(band(load(f"{C}{file}.flac"), low, high), 9), 0.012))
+earth = ("and_ice_19", "and_ice_11", "and_ice_04", "and_ice_02", "and_ice_09", "05")
+for i, side in enumerate(("L1", "L2", "L3", "R1", "R2", "R3")):
+    sand, stone = level(onset(load(f"{F}Sand{side}.flac"))), level(onset(load(f"{F}Stone{side}.flac")))
+    # The heel carries the man's weight. The ground crunches a little around it.
+    heel = level(onset(load(f"{KENNEY}footstep0{(0, 1, 2, 3, 5, 8)[i]}.ogg")))
+    give, rustle = level(soft(band(heel, None, 1200), 0.012)), soft(band(leaves[i % 2], 300, 5000), 0.02)
+    save("step-dirt", fade(mix((tread(earth[i], 110, 2800)[: int(0.4 * SR)], 0.9), (give, 0.5), (soft(band(sand, None, 3500), 0.012), 0.2)), 0.25), 2)
+    save("step-stone", fade(mix((soft(heel, 0.004), 0.9), (soft(band(stone, None, 5000), 0.004), 0.45)), 0.14), 2)
+    save("step-grass", fade(mix((tread(earth[(i + 2) % 6], 110, 2600)[: int(0.4 * SR)], 0.9), (give, 0.4), (rustle, 0.12, 0.02)), 0.25), 2)
+    save("step-leaves", fade(mix((tread(earth[(i + 4) % 6], 110, 2400)[: int(0.45 * SR)], 0.7), (give, 0.3), (rustle, 0.4, 0.02), (soft(speed(rustle, 0.85), 0.03), 0.2, 0.07)), 0.25), 2)
+for file in ("04", "05", "02", "and_ice_19", "and_ice_11", "10"): save("step-snow", fade(tread(file, 130, 6000), 0.25), 2)
+for i in (1, 2, 3): save("step-mud", fade(mix((soft(band(level(onset(load(f"{MISC}footstep_wet_0{i}.ogg"))), None, 3000), 0.015), 0.7), (tread(earth[i], 110, 1200)[: int(0.35 * SR)], 0.6)), 0.15), 2)
 for i, f in enumerate(("hit_02", "hit_07", "hit_06")): save("body-fall", fade(mix((level(onset(load(f"{FALLS}{f}.ogg"))), 0.8), (speed(punch[i + 1], 0.8), 0.8), (band(leaves[i % 2], 300), 0.12, 0.03)), 0.2))
 for f in ("metal_falling_01", "metal_falling_02"): save("drop-metal", fade(level(onset(load(f"{WOODMETAL}{f}.ogg"))), 0.2))
 save("drop-metal", fade(level(onset(load(f"{FALLS}metal_falling_02.ogg"))), 0.2))
 for i in ("01", "02", "05"): save("drop-wood", fade(level(onset(load(f"{WOODMETAL}wood_falling_{i}.ogg"))), 0.15))
 
-# ── Voices: four men. Efforts, hurt, dying, shouting ──
+# ── Voices: four men (two actors, each also as a deeper-voiced man). Efforts, hurt, dying, shouting ──
 Y = "yelling_sounds/yelling sounds/"
+deep = {"c": 0.88, "d": 0.9}
 for man, kinds in {
-    "a": {"effort": "1yell1 1yell15 1yell9 1yell7", "hurt": "1yell10 1yell8 1yell14 1yell16", "die": "1yell3 1yell5 1yell11", "shout": "1yell4 1yell12"},
-    "b": {"effort": "2yell1 2yell9", "hurt": "2yell7 2yell2 2yell10", "die": "2yell8 2yell5 2yell4", "shout": "2yell3 2yell11"},
-    "c": {"effort": "3grunt1 3grunt3 3grunt4 3grunt5", "hurt": "3yell8 3yell12 3yell7 3yell5", "die": "3yell1 3yell10 3yell11", "shout": "3yell14 3yell2"},
-    "d": {"effort": "yell13 yell12 yell7", "hurt": "yell3 yell8", "die": "yell2 yell5 yell4", "shout": "yell1 yell11"},
+    "a": {"effort": "3grunt1 3grunt4 3grunt5", "hurt": "3yell8 3yell12 3yell5", "die": "3yell1 3yell11 3yell6", "shout": "3yell2 3yell14"},
+    "b": {"effort": "yell13 yell12 yell7", "hurt": "yell3 yell6 yell8", "die": "yell2 yell5 yell4", "shout": "yell11 yell10"},
+    "c": {"effort": "3grunt5 3grunt1 3grunt4", "hurt": "3yell7 3yell5 3yell15", "die": "3yell10 3yell9 3yell11", "shout": "3yell16 3yell14"},
+    "d": {"effort": "yell7 yell13 yell12", "hurt": "yell8 yell3 yell6", "die": "yell4 yell2 yell5", "shout": "yell10 yell11"},
 }.items():
     for kind, files in kinds.items():
         for f in files.split():
-            x = onset(band(load(f"{Y}{f}.wav"), 90), 24)
+            x = speed(onset(band(load(f"{Y}{f}.wav"), 90), 24), deep.get(man, 1))[: int(1.9 * SR)]
             e = envelope(x)
             last = int(np.nonzero(e > e.max() - 34)[0][-1] + 8) * H
-            save(f"{kind}-{man}", fade(x[:last], 0.08))
+            save(f"{kind}-{man}", fade(x[:last], 0.3 if last > SR else 0.08))
 
-# ── Before and after the fight: armour and leather that shift as a man moves, and his breath ──
-steps = "footsteps/footsteps/step_"
-for i, f in enumerate(("metal", "metal (2)", "metal (3)", "metal (4)")):
-    save("gear-metal", fade(mix((band(level(onset(load(f"{steps}{f}.ogg"))), 250), 0.9), (level(onset(load(f"{MORE}belt-buckle-0{i + 1}.wav"))), 0.35, 0.07)), 0.15), 2)
-for i, f in enumerate(("lth1", "lth2", "lth33", "lth4")):
-    save("gear-cloth", fade(mix((band(level(onset(load(f"{steps}{f}.ogg"))), 200), 0.7), (level(onset(load(f"{MORE}quiver-leather-squeeze-0{i * 2 + 1}.wav"))), 0.5, 0.05)), 0.15), 2)
+# ── Before and after the fight: cloth, leather and mail as a man moves, and his breath ──
+cloth = [level(soft(load(f))) for f in (f"{KENNEY}cloth1.ogg", f"{KENNEY}cloth3.ogg", f"{PACK}inventory/cloth.wav", f"{PACK}inventory/cloth-heavy.wav")]
+mail = [level(soft(band(load(f"{PACK}inventory/{f}.wav"), 200, 7000))) for f in ("chainmail1", "chainmail2", "armor-light")]
+for i in range(4): save("gear-cloth", fade(mix((cloth[i], 0.8), (cloth[(i + 2) % 4], 0.5, 0.16)), 0.2), 2)
+for i in range(4): save("gear-metal", fade(mix((cloth[i], 0.7), (mail[i % 3], 0.55, 0.05), (speed(mail[(i + 1) % 3], 0.9), 0.3, 0.24)), 0.2), 2)
 for start, long in ((0.02, 0.5), (1.2, 0.5), (2.42, 0.58)):
     x = band(load("breathing.wav", start, long), 250, 5000)
     swell = np.interp(np.arange(len(x)), [0, 0.12 * SR, len(x) - 0.25 * SR, len(x)], [0, 1, 0.8, 0]) ** 2 # (the hiss of the recording goes with it)
     save("breath", x * swell, 2)
+
+# ── A war drum for the moment a fighter is shown, and the weight under a killing blow ──
+def skin(deep, long, secs, over=1.0, stick=1.0, air=0.0, push=1.3):
+    """A big drum, worked out: a skin that drops in pitch as it settles, its overtones, the click of the stick and the air it moves."""
+    t = np.arange(int(secs * SR)) / SR
+    out = np.sin(2 * np.pi * np.cumsum(deep * (1 + 0.18 * np.exp(-t / 0.05))) / SR) * np.exp(-t / long)
+    for part, loud, fades in ((1.59, 0.45, 0.5), (2.14, 0.3, 0.38), (2.3, 0.28, 0.36), (2.65, 0.18, 0.3), (2.92, 0.2, 0.28), (3.5, 0.14, 0.22), (4.06, 0.1, 0.2), (4.6, 0.08, 0.16)):
+        out += over * loud * np.sin(2 * np.pi * np.cumsum(deep * part * (1 + 0.18 * np.exp(-t / 0.05))) / SR + part * 7) * np.exp(-t / (long * fades))
+    click, puff = (level(band(rng.standard_normal(len(t)), *b)) for b in ((150, 1800), (80, 500)))
+    return np.tanh((out + stick * click * np.exp(-t / 0.012) + air * puff * np.exp(-t / 0.12)) * push)
+for deep in (82, 77, 86): save("drum", fade(skin(deep, 0.32, 1.9, 2, 3, 1, 2), 0.9))
+for deep in (56, 60): save("weight", fade(skin(deep, 0.16, 0.6, 1, 0.2, 0.4), 0.25), 2)
 
 print(sum(made.values()), "sounds,", sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, "*.ogg"))) // 1024, "KB")

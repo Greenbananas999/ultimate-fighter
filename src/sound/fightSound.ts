@@ -58,10 +58,12 @@ export class FightSound {
     if (time > this.end - EASE_OUT) mixer.dieAway();
     const film = Math.min(1, pace) ** SLOW_PITCH, run = time > last && time - last <= JUMP ? (time - last) / Math.max(0.001, dt) : 1;
     mixer.setFilm(film);
-    while (this.next < this.cues.length && soonest(this.cues[this.next]) <= time) this.close.push(this.cues[this.next++]);
+    // Everything is played a little early, by as long as the loudspeakers take.
+    const { delay } = mixer;
+    while (this.next < this.cues.length && soonest(this.cues[this.next]) <= time + delay * 2) this.close.push(this.cues[this.next++]);
     this.close = this.close.filter((c) => {
       // In slow motion the picture slows down more than the sound does, so a swing has to start later.
-      const wait = (c.at - time) / run - c.lead / film;
+      const wait = (c.at - time) / run - c.lead / film - delay;
       if (wait > 0) return true;
       // (Shots that fall between two pictures keep their rhythm.)
       mixer.play(c.sound, this.from(c.spot ?? men[c.who], camera), c.loud, c.rate, Math.max(0, wait + dt));

@@ -1,5 +1,5 @@
 /** Plays the sounds. Everything goes: sound, distance, left or right, (echo,) volume, and a limiter so that it never crackles. */
-import { DULL, EASE_IN, EASE_OUT, fading, loudness, NEAR, VARY, VOICES, WIDE, type Echo } from "./levels";
+import { DULL, EASE_IN, EASE_OUT, fading, LOUD_ENOUGH, loudness, MEEK, MEEK_FOR, MEEK_SHARE, NEAR, VARY, VARY_LOUD, VOICES, WIDE, type Echo } from "./levels";
 
 const files = import.meta.glob("./assets/*.ogg", { eager: true, query: "?url&no-inline", import: "default" }) as Record<string, string>;
 /** The recordings of each sound: "gun-ak" has gun-ak-1, gun-ak-2 and so on. */
@@ -29,7 +29,7 @@ export function setVolume(v: Partial<Volume>) {
 /** (The ear hears half the power as only a little quieter, so the slider is bent.) */
 const heard = () => (volume.on ? volume.loud ** 1.6 : 0);
 /** Everything is turned up this much before the limiter, which then holds the loudest moments down. */
-const DRIVE = 2.2;
+const DRIVE = 1.6;
 
 // ── The mixing desk: one for the whole app ──
 interface Desk { ctx: AudioContext; into: GainNode; out: GainNode }
@@ -41,7 +41,7 @@ function open(): Desk | null {
   if (desk) return desk;
   try {
     const ctx = new AudioContext(), out = ctx.createGain(), soft = ctx.createGain(), limit = ctx.createDynamicsCompressor();
-    soft.gain.value = 0.55;
+    soft.gain.value = 0.72;
     limit.threshold.value = -10;
     limit.ratio.value = 12;
     limit.attack.value = 0.002;
@@ -148,6 +148,9 @@ export class Mixer {
   private desk: Desk | null = null;
   private bus: GainNode | null = null;
   private echo: ConvolverNode | null = null;
+  /** The quiet sounds (feet, cloth, breath), which make room for the loud ones; and the drum, which is there from the first moment to after the last. */
+  private meek: GainNode | null = null;
+  private drum: GainNode | null = null;
   private voices = new Set<Voice>();
   private last = new Map<string, number>();
   private count = 0;
@@ -175,6 +178,10 @@ export class Mixer {
     this.bus.gain.setValueAtTime(0, ctx.currentTime);
     this.bus.gain.linearRampToValueAtTime(1, ctx.currentTime + EASE_IN);
     this.leaving = false;
+    this.meek = ctx.createGain();
+    this.meek.connect(this.bus);
+    this.drum = ctx.createGain();
+    this.drum.connect(into);
     if (this.room?.sampleRate !== ctx.sampleRate) this.room = ring(ctx, secs);
     this.echo = ctx.createConvolver();
     this.echo.buffer = this.room;
@@ -194,6 +201,11 @@ export class Mixer {
     if (!this.desk || Math.abs(rate - this.film) < 0.005) return;
     this.film = rate;
     for (const v of this.voices) v.node.playbackRate.setTargetAtTime(v.rate * rate, this.desk.ctx.currentTime, 0.02);
+  }
+  /** Seconds between playing a sound and hearing it. Wireless headphones can take a quarter of a second. */
+  get delay() {
+    const ctx = this.desk?.ctx;
+    return Math.min(0.3, (ctx?.baseLatency || 0) + (ctx?.outputLatency || 0));
   }
   get filmRate() {
     return this.film;
@@ -215,7 +227,7 @@ export class Mixer {
     const voice: Voice = { node, rate: rate * (1 + VARY * ((((n * 37) % 21) - 10) / 10)) };
     node.buffer = b;
     node.playbackRate.value = voice.rate * this.film;
-    level.gain.value = gain;
+    level.gain.value = gain * 10 ** ((VARY_LOUD * ((((n * 53) % 21) - 10) / 10)) / 20);
     pan.pan.value = Math.max(-1, Math.min(1, from.side)) * WIDE;
     let end: AudioNode = node;
     if (from.far > NEAR * 2) {
@@ -224,14 +236,20 @@ export class Mixer {
       dull.frequency.value = 18000 * Math.exp(-from.far / DULL);
       end = node.connect(dull);
     }
-    end.connect(level).connect(pan).connect(this.bus);
+    const kind = sound.split("-")[0], at = ctx.currentTime + Math.max(0, late);
+    end.connect(level).connect(pan).connect((kind === "drum" ? this.drum : MEEK.includes(kind) ? this.meek : null) ?? this.bus);
+    if (gain > LOUD_ENOUGH && kind !== "drum" && this.meek) {
+      this.meek.gain.cancelScheduledValues(at);
+      this.meek.gain.setTargetAtTime(MEEK_SHARE, at, 0.015);
+      this.meek.gain.setTargetAtTime(1, at + MEEK_FOR, 0.2);
+    }
     if (this.echo) pan.connect(this.echo);
     this.voices.add(voice);
     node.onended = () => {
       this.voices.delete(voice);
       pan.disconnect();
     };
-    node.start(ctx.currentTime + Math.max(0, late));
+    node.start(at);
   }
 
   /** Resolves once sound is really coming out (or after a moment, if the browser holds it back). */
@@ -252,12 +270,13 @@ export class Mixer {
     this.bus?.gain.setTargetAtTime(0, this.desk.ctx.currentTime, EASE_OUT / 3);
   }
   private leave(softly: number) {
-    const { bus } = this;
-    if (!bus || !this.desk) return;
+    if (!this.desk) return;
     const now = this.desk.ctx.currentTime;
-    bus.gain.cancelScheduledValues(now);
-    bus.gain.setTargetAtTime(0, now, softly);
-    setTimeout(() => bus.disconnect(), softly * 7000);
+    for (const out of [this.bus, this.drum]) {
+      out?.gain.cancelScheduledValues(now);
+      out?.gain.setTargetAtTime(0, now, softly);
+      setTimeout(() => out?.disconnect(), softly * 7000);
+    }
   }
 
   dispose() {
@@ -274,21 +293,26 @@ export class Mixer {
   }
 }
 
-/** The echo of a place: a hiss that dies away over `secs`, with a few plain reflections at the start. */
+/**
+ * The echo of a place. First some thirty faint, dull reflections close together (few and clear ones would rattle after
+ * every footstep), then a hiss that dies away over `secs` and gets duller as it does.
+ */
 function ring(ctx: AudioContext, secs: number): AudioBuffer {
-  const n = Math.ceil(secs * ctx.sampleRate), b = ctx.createBuffer(2, n, ctx.sampleRate);
+  const rate = ctx.sampleRate, n = Math.ceil(secs * rate), b = ctx.createBuffer(2, n, rate);
+  let seed = 12345;
+  const chance = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
   for (let c = 0; c < 2; c++) {
     const d = b.getChannelData(c);
-    let soft = 0, seed = 12345 + c * 999;
-    for (let i = 0; i < n; i++) {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      const t = i / n, dull = 0.55 - 0.45 * t; // (the longer it rings, the duller it gets)
-      soft += (seed / 2147483648 - 1 - soft) * dull;
-      d[i] = i < ctx.sampleRate * 0.012 ? 0 : soft * (1 - t) ** 3;
+    for (let k = 0; k < 30; k++) {
+      const at = 0.007 + 0.085 * ((k + chance()) / 30), how = (chance() < 0.5 ? -0.5 : 0.5) * Math.exp(-at / 0.045) * (0.5 + chance());
+      for (let j = 0, wide = Math.round(rate * 0.0008), i = Math.floor(at * rate); j < wide && i + j < n; j++) d[i + j] += how * Math.sin((Math.PI * j) / wide) ** 2;
     }
-    for (const [at, how] of [[0.035, 0.9], [0.061, 0.6], [0.097, 0.45]]) {
-      const i = Math.floor((at + c * 0.004) * ctx.sampleRate);
-      if (i < n) d[i] += how;
+    let soft = 0, softer = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / n, dull = 0.4 - 0.33 * Math.sqrt(t);
+      soft += ((chance() * 2 - 1) - soft) * dull;
+      softer += (soft - softer) * dull;
+      d[i] += softer * 0.5 * Math.min(1, i / rate / 0.03) * Math.exp(-6.9 * t) * (1 - t);
     }
   }
   return b;
