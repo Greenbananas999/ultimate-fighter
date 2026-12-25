@@ -122,4 +122,5 @@ export const PLAN_WORDS: Record<NonNullable<Habits["plan"]>, string> = {
   "turn-flank": "Holds in front with part of the army and marches the rest round the flank.",
   defend: "Takes a strong position and strikes back when the enemy wavers.",
   sledgehammer: "Sends stacked brigades through one spot.",
+  "horse-wing": "Stands still with the foot and rides round one flank with nearly all the cavalry.",
 };

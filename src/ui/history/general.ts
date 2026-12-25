@@ -35,7 +35,7 @@ export function renderGeneralPage(root: HTMLElement, g: General, all: Historical
 
   /** His plan with the habits on screen, against the enemy's real orders. */
   const hisPlans = (c: Case): Plans => {
-    const mine: GeneralPlan = { plan: builtInPlan(withGeneral(c.battle, c.side, { habits }).armies[c.side], c.side, c.battle.field), from: "standing" };
+    const mine: GeneralPlan = { plan: builtInPlan(withGeneral(c.battle, c.side, { habits }).armies[c.side], c.side, c.battle.field, c.battle.armies[c.side ? 0 : 1]), from: "standing" };
     return c.side ? [realPlans(c.battle)[0], mine] : [mine, realPlans(c.battle)[1]];
   };
   const drawTable = () => {

@@ -19,6 +19,7 @@ import { Fallen, moraleCeiling, Rhythm, rush, tire, vigour, type Passage } from 
 import { between, makeRng, type Rng } from "./rng";
 import { Sight } from "./sight";
 import { Staff } from "./staff";
+import { cutOff, elbowRoom } from "./surround";
 import { ammoLeft, saving, Supply } from "./supply";
 import { conditions, nightfall } from "./weather";
 
@@ -178,6 +179,8 @@ export interface Reg {
   rallies: number;
   /** While rallying: when the ranks are formed again. */
   formedAt: number;
+  /** Runaways it has cut down so far. */
+  cutDown: number;
   /** Chasing or plundering on its own account. */
   wild: Wild | null;
   /** When the ammunition it sent for arrives, or -1. */
@@ -201,6 +204,9 @@ const isGun = (r: Reg) => r.data.type === "artillery" && !!r.data.ranged?.weapon
 const isFormedFoot = isFoot;
 /** A line that is busy shooting and not (yet) in square is fair game for cavalry. */
 const isOpenLine = (r: Reg, t: number) => r.data.type === "line" && !isSquare(r, t) && (r.state === "shooting" || r.state === "square");
+
+/** Foot with its back or side to these horsemen, and not turning on them, is as good a target as foot busy fighting. */
+const unguarded = (r: Reg, foe: Reg) => attackAngle(r, foe) !== "front" && !(foe.target === r.i && (foe.state === "moving" || foe.state === "charging"));
 
 /** Lay out one army: light troops in front, foot in the centre, horse on the wings. */
 function deploy(army: Army, side: Side, startIndex: number): Reg[] {
@@ -263,6 +269,7 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
       brokeZ: 0,
       rallies: 0,
       formedAt: 0,
+      cutDown: 0,
       wild: null,
       wagonAt: -1,
       flashUntil: 0,
@@ -341,6 +348,7 @@ export function targetCost(me: Reg, foe: Reg): number {
     if (foe.data.type === "cavalry") d *= 2; // can't catch horsemen
   }
   if (foe.state === "routing") d *= 1.5;
+  if (me.data.type === "cavalry" && me.target === foe.i) d *= B.MIND_MADE_UP;
   // The general may have picked out whom to go for.
   if (me.order?.target === foe.i) d *= B.PREFERRED_REGIMENT;
   else if (me.order?.prefer.includes(foe.data.type)) d *= B.PREFERRED_TYPE;
@@ -551,6 +559,11 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
           r.breakOff = touching[0].i;
           continue;
         }
+        // Light troops caught by the main line don't stand toe to toe with it: they slip back through the gaps in their own.
+        if ((r.data.type === "skirmisher" || r.data.type === "archer") && t - r.engagedAt > B.LIGHT_SLIP_SECONDS && touching.every((f) => active(f) && isFormedFoot(f) && attackAngle(f, r) === "front") && regs.some((f) => f.info.side === r.info.side && active(f) && isFormedFoot(f))) {
+          r.breakOff = touching[0].i;
+          continue;
+        }
         // Square up to a single opponent. With enemies on two sides there is no turning to face them all.
         if (touching.length === 1 && r.squareAt < 0) {
           const foe = touching[0], p = nearestFront(r, foe);
@@ -625,7 +638,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       const evades =
         (isRanged(r) && !isGun(r) && !isRanged(nearest)) ||
         // Horsemen ride clear of an approaching infantry block rather than meet it head-on.
-        (r.data.type === "cavalry" && !alone && nearestFoot && nearest.state !== "engaged");
+        (r.data.type === "cavalry" && !alone && nearestFoot && nearest.state !== "engaged" && !unguarded(r, nearest));
       if (r.data.type === "line") {
         actLine(r, foes, regs, { t, dt, rng, log, holding, ranks, shoot: (target) => fireGuns(r, target) });
         continue;
@@ -695,7 +708,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         const met = r.target >= 0 && !isRanged(r) ? regs[r.target] : null;
         if (met?.info.side !== r.info.side && met && isSquare(met, t)) r.shy = { of: met.i, until: t + B.SQUARE_SHY };
         if (t < r.shy.until && live.length > 1) live = live.filter((f) => f.i !== r.shy.of || f.state === "engaged");
-        const work = live.filter((f) => !isFormedFoot(f) || f.state === "engaged" || isOpenLine(f, t));
+        const work = live.filter((f) => !isFormedFoot(f) || f.state === "engaged" || isOpenLine(f, t) || unguarded(r, f));
         if (work.length) live = work;
       }
       const cost = (f: Reg) => targetCost(r, f) * (r.data.type === "cavalry" && blocked(r, f, live) ? 4 : 1);
@@ -705,7 +718,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       // then hits them in the flank or rear (the classic "hammer and anvil").
       // A musket line caught shooting is the exception: go for it before it can form square.
       const isFoot = isFormedFoot(target) && !isOpenLine(target, t);
-      if (r.data.type === "cavalry" && !alone && isFoot && target.state !== "engaged" && target.state !== "routing" && dist(r, target) > 40) {
+      if (r.data.type === "cavalry" && !alone && isFoot && target.state !== "engaged" && target.state !== "routing" && !unguarded(r, target) && dist(r, target) > 40) {
         r.state = "idle";
         continue;
       }
@@ -717,6 +730,8 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         // Swing round to hit the target in the back, riding round its end rather than through it.
         goal = { x: target.x - Math.sin(target.facing) * (target.info.depth / 2 + 15), z: target.z - Math.cos(target.facing) * (target.info.depth / 2 + 15) };
         inTheWay.push(target);
+        // Standing in front of the line? Then first out past the end of it. Riding straight in would only meet the shields.
+        if (isFormedFoot(target) && !isOpenLine(target, t) && attackAngle(r, target) === "front") goal = ranks.roundTheEnd(r) ?? goal;
       } else if (isFormedFoot(r)) goal = ranks.steer(r, nearestFront(r, target));
       const d = Math.hypot(goal.x - r.x, goal.z - r.z) || 1;
       const next = wayPast(r, goal.x, goal.z, inTheWay, friends);
@@ -745,10 +760,11 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
       const touching = contacts.get(r)!.filter(onField);
       if (!touching.length) continue;
       const fighters = Math.min(r.alive, r.info.frontage) / touching.length;
-      const routing = r.state === "routing";
+      const routing = r.state === "routing", room = elbowRoom(r, touching);
+      if (cutOff(r, regs)) r.morale -= B.CUT_OFF_MORALE * B.shakenBy(r.combat.grit) * dt;
       for (const foe of touching) {
         const angle = attackAngle(r, foe);
-        let power = r.data.attack * r.today * vigour(r) * rush(r) * (1 - B.DISORDER_COST * r.disorder) * B.MATCHUP[r.data.type][foe.data.type] * B.tacticsBonus(armies[r.info.side].general.tactics);
+        let power = r.data.attack * room * r.today * vigour(r) * rush(r) * (1 - B.DISORDER_COST * r.disorder) * B.MATCHUP[r.data.type][foe.data.type] * B.tacticsBonus(armies[r.info.side].general.tactics);
         if (r.chargeTimer > 0) power *= 1 + (r.data.charge / 100) * B.CHARGE_POWER * now.charge * (r.chargeTimer / B.CHARGE_BONUS_SECONDS);
         if (angle === "flank") power *= B.FLANK_DAMAGE;
         if (angle === "rear") power *= B.REAR_DAMAGE;
@@ -757,7 +773,8 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         power *= meleeGround(field, r, foe);
         const defence = foe.data.defense * foe.today * vigour(foe) * (1 - B.DISORDER_COST * foe.disorder) * (foe.state === "routing" ? B.ROUTING_DEFENSE : 1);
         const heat = rhythm.heat(r, foe);
-        const killed = fighters * B.KILL_RATE * heat * (foe.state === "routing" ? B.PURSUIT_KILLING : 1) * dt * (power / (power + defence)) * between(rng, 0.8, 1.2);
+        let killed = fighters * B.KILL_RATE * heat * (foe.state === "routing" ? (r.data.type === "line" ? B.PURSUIT_KILLING_LINE : B.PURSUIT_KILLING) : r.data.type === "line" ? B.BAYONET_KILLING : 1) * dt * (power / (power + defence)) * between(rng, 0.8, 1.2);
+        if (foe.state === "routing") r.cutDown += killed *= Math.max(0, 1 - r.cutDown / (r.info.start * B.RUNAWAYS_EACH)); // arms tire, horses are blown
         losses.set(foe, (losses.get(foe) ?? 0) + killed);
         dealt.set(r, (dealt.get(r) ?? 0) + killed);
         rhythm.score(r, foe, killed);

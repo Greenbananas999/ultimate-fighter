@@ -453,7 +453,7 @@ export function reloadSeconds(weapon: Firearm, drill: number): number {
 const FIRE_BY_DISTANCE: Record<Firearm, [number, number][]> = {
   musket: [[0, 1.5], [40, 1.1], [80, 0.6], [120, 0.25], [200, 0.05]],
   rifle: [[0, 1.4], [60, 1.05], [120, 0.7], [200, 0.4], [350, 0.15]],
-  cannon: [[0, 9], [100, 6], [180, 2.5], [350, 1.6], [700, 0.8]],
+  cannon: [[0, 9], [100, 7], [180, 4], [350, 2], [700, 0.8]],
 };
 export function fireEffect(weapon: Firearm, distance: number): number {
   const table = FIRE_BY_DISTANCE[weapon];
@@ -466,6 +466,8 @@ export function fireEffect(weapon: Firearm, distance: number): number {
 
 /** Men hit per volley = men firing × damage/100 × GUN_KILL_RATE × the distance effect above. Shields and armour don't stop bullets. */
 export const GUN_KILL_RATE = 0.015;
+/** Troops marching upright across open ground are this much easier to hit than troops who have taken up a position, where men kneel, lie down and use every fold in the ground. */
+export const IN_THE_OPEN = 1.6;
 /** The first volley is carefully loaded and fired together, so it does this much more. */
 export const FIRST_VOLLEY = 1.35;
 /** Firing along the length of a line (enfilade) instead of at its front hits far more men. */
@@ -1017,6 +1019,15 @@ export const PAST_FRONT_FOOT = 40;
 export const PAST_FRONT_HORSE = 45;
 /** ...or this far when they are out on the wings, fighting the enemy's horse with no foot near. */
 export const PAST_FRONT_WING = 150;
+/** ...or this far once they have driven the enemy's horse away and the foot is locked in its fight: right round behind the line, to strike it in the back as Hasdrubal did at Cannae... */
+export const PAST_FRONT_REAR = 130;
+/** ...which takes having no enemy horse still fighting within this many metres. */
+export const WING_WON = 260;
+/** Nor may fresh enemy foot be standing within this many metres (that is what Caesar's hidden line at Pharsalus was for), and the riders must have at least this much morale left. */
+export const FLANK_GUARD = 90;
+export const RIDE_ROUND_MORALE = 40;
+/** Horse riding round the end of a line of foot keeps this many metres clear of it. */
+export const RIDE_ROUND_ROOM = 20;
 /** Archers and skirmishers go ahead to open the battle, but once the lines have met they stay this close to their own front. */
 export const PAST_FRONT_LIGHT = 10;
 /** Men who lose their heads and chase a beaten enemy get this much further before they turn back. */
@@ -1031,6 +1042,12 @@ export const FRONT_NEAR = 170;
 export const NEW_FRONT = 0.7;
 
 // ═══════════════════════════════════════════════════════════════════════
+// SIZING UP (see situation.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** Before a battle a general counts one side as clearly stronger, in men or in cavalry, when it has this many times as much as the other. */
+export const CLEARLY_MORE = 1.25;
+
+// ═══════════════════════════════════════════════════════════════════════
 // GENERALS' ORDERS (see command.ts)
 // ═══════════════════════════════════════════════════════════════════════
 /** Armies must form up at least this far from the centre line, and no further back than DEPLOY_BACK. */
@@ -1039,9 +1056,11 @@ export const DEPLOY_BACK = 400;
 /** A regiment told to hold still springs forward to meet an enemy this close, so it isn't hit standing still. */
 export const COUNTER_CHARGE = 40;
 export const COUNTER_CHARGE_HORSE = 90;
+/** Horse riding at one enemy doesn't wheel off after another unless he is much handier: the one it has picked looks this much closer than he is. */
+export const MIND_MADE_UP = 0.5;
 /** An enemy type (or regiment) the general picked out looks this much closer than it is. */
-export const PREFERRED_TYPE = 0.45;
-export const PREFERRED_REGIMENT = 0.25;
+export const PREFERRED_TYPE = 0.25;
+export const PREFERRED_REGIMENT = 0.15;
 /** "The lines are locked" = this share of the army's foot soldiers' regiments is in hand-to-hand fighting or a firefight. */
 export const LOCKED_SHARE = 0.4;
 /** A line holding under fire it can't answer goes forward, all of it together, once any of its regiments has lost this share of its men. */
@@ -1146,12 +1165,20 @@ export const RESTED = 0.12;
 
 /** Horsemen who can't break a line of foot at the first shock pull out after this many seconds... */
 export const BREAK_OFF_SECONDS = 20;
-/** ...ride back this far, and take this long to rally before they come again. */
+/** Archers and skirmishers caught by formed foot get away from it after this many seconds, as long as their own foot is there to take over. */
+export const LIGHT_SLIP_SECONDS = 12;
+/** Both then go back this far, and horsemen take this long to rally before they come again. */
 export const BREAK_OFF_DISTANCE = 110;
 export const RALLY_SECONDS = 25;
 
 /** Running men are cut down this many times faster than men who stand and fight. This is where most of the dying happened. */
-export const PURSUIT_KILLING = 3.5;
+export const PURSUIT_KILLING = 6;
+/** But a man only has so much of it in him: however long the chase, a regiment never cuts down more runaways than this many for each of its men, and slows down as it gets near. */
+export const RUNAWAYS_EACH = 1.2;
+/** Not by musket troops, though: they stopped to reload and dress their ranks and let the enemy run, so beaten armies of the 1700s and 1800s lost far fewer men. */
+export const PURSUIT_KILLING_LINE = 0.8;
+/** Bayonets frightened far more men than they stabbed: under 1 in 100 wounds treated in the American Civil War came from one. Musket troops kill at this share of the usual rate hand to hand. */
+export const BAYONET_KILLING = 0.4;
 /** How many of the men put out of action are dead or dying rather than wounded. Fox counts 1 in 3.5 for Civil War gunfire. */
 export const DEAD_SHARE = { melee: 0.33, missile: 0.25, gun: 0.28, pursuit: 0.85, heat: 0.35 };
 
@@ -1166,7 +1193,7 @@ export const COLLAPSE_SHARE = 0.4;
 /** ...clearly more = this many times the share. */
 export const COLLAPSE_EDGE = 1.3;
 /** The winners chase the beaten army for this many seconds before the battle is called. */
-export const CHASE_SECONDS = 90;
+export const CHASE_SECONDS = 180;
 
 // ═══════════════════════════════════════════════════════════════════════
 // WEATHER AND DAYLIGHT (see weather.ts)
@@ -1259,6 +1286,15 @@ export const SHAKY = 28;
 export const GAP_NEWS_SECONDS = 90;
 
 // ═══════════════════════════════════════════════════════════════════════
+// SURROUNDED (see surround.ts)
+// ═══════════════════════════════════════════════════════════════════════
+/** Foot attacked from two directions at once is packed too tightly to use its weapons: it hits with only this share of its strength. */
+export const HEMMED_IN = 0.7;
+/** Foot in the fight that hears an enemy charging or fighting behind it, within this many metres, loses this much morale a second even before he reaches it. */
+export const HEARD_BEHIND = 110;
+export const CUT_OFF_MORALE = 0.12;
+
+// ═══════════════════════════════════════════════════════════════════════
 // BREAKING OFF (see retreat.ts)
 // ═══════════════════════════════════════════════════════════════════════
 /** Each general weighs up the battle this often, in seconds, and must feel the same way this many times running before he quits. */
@@ -1266,10 +1302,14 @@ export const WEIGH_EVERY = 15;
 export const DOUBTS = 3;
 /** When a general gives up: he has lost more than this share of his men, and thinks he holds less than this share of the strength left on the field. */
 export const STAND = { careful: { losses: 0.07, odds: 0.43 }, normal: { losses: 0.12, odds: 0.34 }, stubborn: { losses: 0.22, odds: 0.26 } };
+/** The more men he has lost, the less it takes to send him home: for every 10% of his army lost beyond the share above, he wants this much more than that share of the strength left (0.6 = 6 points in 100). */
+export const LOSSES_WEIGH = 0.6;
+/** Nobody calls it a stalemate if an enemy regiment has broken in the last this many seconds. */
+export const GETTING_SOMEWHERE = 300;
 /** He misjudges the enemy's strength by up to about this share (a good tactician much less). */
 export const MISJUDGE = 0.4;
 /** Worn out and getting nowhere: after this many seconds of fighting, with the men this tired, and his share of the strength no better than this, he calls it off. */
-export const STALEMATE_SECONDS = 420;
+export const STALEMATE_SECONDS = 720;
 export const SPENT = 0.33;
 export const STUCK_ODDS = 0.54;
 /** He stays put while his share of losses is below this much of the enemy's. */

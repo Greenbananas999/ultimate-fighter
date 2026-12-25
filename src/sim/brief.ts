@@ -6,8 +6,9 @@ import type { Army } from "../data/schemas";
 import * as B from "./balance";
 import { heightAt, riverPoint, riverSpan, type Field, type River } from "./field";
 import { formationFor } from "./formation";
-import { describeHabits } from "./habits";
+import { describeHabits, PLAN_WORDS } from "./habits";
 import { toField, toOwn } from "./plan";
+import { SITUATION_WORDS } from "./situation";
 import { clockTime, nightfall, type FieldWeather } from "./weather";
 
 const n = (v: number) => Math.round(v);
@@ -90,9 +91,10 @@ function sky(field: Field): string {
   return `${WEATHER[field.sky.weather]} It is ${clockTime(field.sky.start)}. Night ends the battle after about ${n(nightfall(field.sky))} seconds.`;
 }
 
+const STANDS = { careful: "When a battle turns against him he saves his army early.", stubborn: "He fights on long after others would have left." };
 function man(army: Army) {
   const { style: s, habits } = army.general;
-  const known = s ? `${s.character}${list("Known methods", s.tactics)}` : "Nothing on file. Use what history records about him.";
+  const known = s ? `${s.character}${s.stand ? ` ${STANDS[s.stand]}` : ""}${list("Known methods", s.tactics)}${list("When he dropped his usual plan", s.adapts?.map((a) => `When ${a.when.map((w) => SITUATION_WORDS[w]).join(" and ")}: ${PLAN_WORDS[a.plan]} ${a.because}`))}` : "Nothing on file. Use what history records about him.";
   return known + list("Habits seen in his real battles", describeHabits(habits));
 }
 

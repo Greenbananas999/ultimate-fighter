@@ -10,7 +10,8 @@
       "Masses nearly all the cavalry, archers and slingers on one wing to ride round the enemy flank (Pharsalus).",
       "Rests the other flank on a river (Pharsalus)."
     ],
-    "signature": "envelop",
+    "signature": "horse-wing",
+    "stand": "careful",
     "musings": [ "Let them tire themselves running.", "Seven horsemen to his one.", "The senators want it today." ],
     "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Pharsalus" ]
   }

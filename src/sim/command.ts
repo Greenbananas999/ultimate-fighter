@@ -155,7 +155,7 @@ export class Command {
       // The lines have met. Nobody stands and watches for the rest of the day.
       if (now?.do === "hold" && !p.walled && this.dueIn(r, t)) p.free = true;
       // Being shot to pieces while standing still: go and get them. A line does that together or not at all.
-      if (now?.do === "hold" && r.state !== "engaged" && r.state !== "shooting" && !isRanged(r) && this.shotUp(r)) p.free = true;
+      if (now?.do === "hold" && !p.walled && r.state !== "engaged" && r.state !== "shooting" && !isRanged(r) && this.shotUp(r)) p.free = true;
     }
   }
 

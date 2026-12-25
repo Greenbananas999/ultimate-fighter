@@ -21,11 +21,15 @@ export class Resolve {
   readonly since: [number, number] = [Infinity, Infinity];
   private doubts: [number, number] = [0, 0];
   private next = B.WEIGH_EVERY;
+  /** Each army's strength when it formed up. A general who chose to fight two to one doesn't lose heart because it is still two to one. */
+  private full: [number, number] = [1, 1];
   private joined = -1;
   /** Since when the retreating army has been out of reach, or -1. */
   private clearSince = -1;
 
-  constructor(private armies: Army[], private plans: (BattlePlan | undefined)[], private regs: Reg[], private rng: Rng, private log: Log) {}
+  constructor(private armies: Army[], private plans: (BattlePlan | undefined)[], private regs: Reg[], private rng: Rng, private log: Log) {
+    this.full = [0, 1].map((s) => power(regs.filter((r) => r.info.side === s))) as [number, number];
+  }
 
   update(t: number) {
     if (this.joined < 0 && this.regs.some((r) => r.alive < r.info.start * 0.98)) this.joined = t;
@@ -39,12 +43,15 @@ export class Resolve {
       const lost = gone(own), trading = lost < gone(foes) * B.TRADING_WELL;
       const up = own.filter(active), fog = B.MISJUDGE * (1.2 - this.armies[s].general.tactics / 100);
       const mine = power(up), theirs = power(foes.filter(active)) * between(this.rng, 1 - fog, 1 + fog);
-      const odds = mine / Math.max(1, mine + theirs);
-      const stand = B.STAND[this.plans[s]?.stand ?? "normal"];
+      // He weighs up two things and trusts the better one: who is stronger now, and who has lost more of what he came with.
+      const left = mine / this.full[s], leftHim = theirs / this.full[s ? 0 : 1];
+      const odds = Math.max(mine / Math.max(1, mine + theirs), left / Math.max(0.01, left + leftHim));
+      const stand = B.STAND[this.plans[s]?.stand ?? this.armies[s].general.style?.stand ?? "normal"];
       const men = up.reduce((n, r) => n + r.alive, 0), spent = up.reduce((n, r) => n + r.tired * r.alive, 0) / Math.max(1, men);
-      const losing = lost > stand.losses && odds < stand.odds;
+      const losing = lost > stand.losses && odds < stand.odds + (lost - stand.losses) * B.LOSSES_WEIGH;
       // Nobody walks away from a fight in which the enemy is bleeding far faster.
-      const stuck = !trading && t - this.joined > B.STALEMATE_SECONDS && lost > stand.losses * 0.75 && spent > B.SPENT && odds < B.STUCK_ODDS && !this.leaving[s ? 0 : 1];
+      const breaking = foes.some((f) => f.brokeAt >= 0 && t - f.brokeAt < B.GETTING_SOMEWHERE && f.data.type !== "archer" && f.data.type !== "skirmisher");
+      const stuck = !trading && !breaking && t - this.joined > B.STALEMATE_SECONDS && lost > stand.losses * 0.75 && spent > B.SPENT && odds < B.STUCK_ODDS && !this.leaving[s ? 0 : 1];
       this.doubts[s] = losing || stuck ? this.doubts[s] + 1 : 0;
       if (this.doubts[s] < B.DOUBTS) continue;
       this.leaving[s] = true;
