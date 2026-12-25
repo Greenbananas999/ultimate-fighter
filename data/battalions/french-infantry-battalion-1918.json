@@ -1,0 +1,612 @@
+{
+  "id": "french-infantry-battalion-1918",
+  "name": "French Infantry Battalion",
+  "nation": "France",
+  "branch": "Infantry",
+  "war": "World War I",
+  "era": "The Hundred Days, 1918",
+  "grounds": [
+    "farmland",
+    "hills",
+    "town"
+  ],
+  "blurb": "Three thin rifle companies built around Chauchats and rifle grenades, a machine gun company of Hotchkiss guns, 37 mm infantry guns, trench mortars and a swarm of little Renault tanks.",
+  "commander": {
+    "name": "Cdt. L\u00e9on Bastien",
+    "leadership": 72,
+    "tactics": 75,
+    "character": "Four years in and down to half strength. Spends shells instead of men: the 75s and the mortars go first, the Renaults go with the infantry, and nobody stands up until the machine guns have been found and killed.",
+    "signature": "over-the-top",
+    "musings": [
+      "The artillery conquers, the infantry occupies.",
+      "Find the machine gun. Kill it with the 37. Then walk.",
+      "The tanks go with the men, not ahead of them.",
+      "Rifle grenades on that nest. Twenty of them.",
+      "I will not lose a section to save ten minutes.",
+      "Half-sections forward one at a time, covering each other.",
+      "Where is the liaison with the 75s?",
+      "Hold what we take. They always come back at dusk."
+    ]
+  },
+  "stats": {
+    "training": 69,
+    "nerve": 66,
+    "fieldcraft": 71
+  },
+  "trenches": {
+    "wire": 3,
+    "support": true,
+    "cutters": 18
+  },
+  "companies": [
+    {
+      "company": "french-infantry-1918",
+      "letter": "1st",
+      "captain": {
+        "name": "Cne. Marcel Dufour",
+        "leadership": 70,
+        "tactics": 73,
+        "character": "Learned at Verdun that men live in shell holes, not in lines, and fights his company that way whatever the orders say.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "gun",
+        "sniper"
+      ]
+    },
+    {
+      "company": "french-infantry-1918",
+      "letter": "2nd",
+      "captain": {
+        "name": "Cne. Paul Rivi\u00e8re",
+        "leadership": 67,
+        "tactics": 69,
+        "character": "Puts his Chauchats and rifle grenades out in front and lets them do the work before anyone stands up.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "gun",
+        "sniper"
+      ]
+    },
+    {
+      "company": "french-infantry-1918",
+      "letter": "3rd",
+      "captain": {
+        "name": "Lt. Henri Castel",
+        "leadership": 62,
+        "tactics": 65,
+        "character": "Came back to the regiment after the mutinies of last year and is careful never to spend a man for nothing.",
+        "signature": "over-the-top",
+        "musings": []
+      },
+      "without": [
+        "tank",
+        "mortar",
+        "mg",
+        "gun",
+        "sniper"
+      ]
+    }
+  ],
+  "guns": {
+    "lebel": {
+      "name": "Lebel rifle",
+      "kind": "rifle",
+      "range": 450,
+      "perMinute": 6,
+      "burst": 1,
+      "accuracy": 54,
+      "pinning": 19,
+      "ammo": 100
+    },
+    "berthier": {
+      "name": "Berthier carbine",
+      "kind": "carbine",
+      "range": 400,
+      "perMinute": 7,
+      "burst": 1,
+      "accuracy": 52,
+      "pinning": 18,
+      "ammo": 100
+    },
+    "chauchat": {
+      "name": "Chauchat automatic rifle",
+      "kind": "auto",
+      "range": 500,
+      "perMinute": 9,
+      "burst": 7,
+      "accuracy": 44,
+      "pinning": 70,
+      "ammo": 400
+    },
+    "hotchkiss": {
+      "name": "Hotchkiss M1914 machine gun",
+      "kind": "mg",
+      "range": 2000,
+      "perMinute": 14,
+      "burst": 10,
+      "accuracy": 62,
+      "pinning": 98,
+      "ammo": 2400
+    },
+    "ruby": {
+      "name": "Ruby pistol",
+      "kind": "pistol",
+      "range": 30,
+      "perMinute": 8,
+      "burst": 1,
+      "accuracy": 17,
+      "pinning": 5,
+      "ammo": 21
+    },
+    "lebel-scoped": {
+      "name": "Lebel with scope",
+      "kind": "scoped",
+      "range": 700,
+      "perMinute": 3,
+      "burst": 1,
+      "accuracy": 80,
+      "pinning": 40,
+      "ammo": 60
+    },
+    "tank-mg": {
+      "name": "Hotchkiss in a tank mount",
+      "kind": "mg",
+      "range": 900,
+      "perMinute": 12,
+      "burst": 8,
+      "accuracy": 46,
+      "pinning": 80,
+      "ammo": 500
+    }
+  },
+  "mortars": {
+    "brandt": {
+      "name": "58 mm trench mortar",
+      "range": 600,
+      "minRange": 90,
+      "perMinute": 4,
+      "rounds": 30,
+      "smoke": 5,
+      "blast": 14
+    }
+  },
+  "fieldGuns": {
+    "37mm": {
+      "name": "37 mm infantry gun model 1916",
+      "model": "light-at",
+      "cannon": {
+        "name": "37 mm gun",
+        "penetration": 25,
+        "perMinute": 9,
+        "shells": 40,
+        "piercing": 12,
+        "blast": 6
+      }
+    }
+  },
+  "vehicles": {
+    "ft-gun": {
+      "name": "Renault FT (37 mm)",
+      "model": "renault-ft",
+      "turret": true,
+      "armour": {
+        "front": 22,
+        "side": 16
+      },
+      "speed": 1.9,
+      "crosses": 1.8,
+      "breach": 50,
+      "cannon": {
+        "name": "37 mm Puteaux gun",
+        "penetration": 25,
+        "perMinute": 5,
+        "shells": 190,
+        "piercing": 48,
+        "blast": 6
+      }
+    },
+    "ft-mg": {
+      "name": "Renault FT (machine gun)",
+      "model": "renault-ft",
+      "turret": true,
+      "armour": {
+        "front": 22,
+        "side": 16
+      },
+      "speed": 1.9,
+      "crosses": 1.8,
+      "breach": 50,
+      "cannon": {
+        "name": "8 mm Hotchkiss turret gun",
+        "penetration": 6,
+        "perMinute": 14,
+        "shells": 240,
+        "piercing": 0,
+        "blast": 2
+      }
+    }
+  },
+  "squads": {
+    "battalion-hq": [
+      {
+        "role": "Battalion commander",
+        "gun": "ruby",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Adjutant",
+        "gun": "ruby",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Artillery liaison officer",
+        "gun": "ruby",
+        "team": 0,
+        "grenades": 0,
+        "count": 2
+      },
+      {
+        "role": "Signaller",
+        "gun": "berthier",
+        "team": 1,
+        "grenades": 0,
+        "count": 3
+      },
+      {
+        "role": "Runner",
+        "gun": "berthier",
+        "team": 1,
+        "grenades": 0,
+        "count": 4
+      },
+      {
+        "role": "Stretcher bearer",
+        "gun": "ruby",
+        "team": 1,
+        "grenades": 0,
+        "count": 2
+      }
+    ],
+    "hotchkiss-team": [
+      {
+        "role": "Gun leader",
+        "gun": "ruby",
+        "team": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "hotchkiss",
+        "team": 0
+      },
+      {
+        "role": "Strip feeder",
+        "gun": "ruby",
+        "team": 0
+      },
+      {
+        "role": "Ammunition carrier",
+        "gun": "berthier",
+        "team": 1,
+        "count": 3
+      }
+    ],
+    "mortar-team": [
+      {
+        "role": "Mortar leader",
+        "gun": "ruby",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "ruby",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Bomb carrier",
+        "gun": "berthier",
+        "team": 1,
+        "grenades": 0,
+        "count": 3
+      }
+    ],
+    "gun-37": [
+      {
+        "role": "Gun leader",
+        "gun": "ruby",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Gunner",
+        "gun": "ruby",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Loader",
+        "gun": "berthier",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Shell carrier",
+        "gun": "berthier",
+        "team": 1,
+        "grenades": 0,
+        "count": 2
+      }
+    ],
+    "snipers": [
+      {
+        "role": "Sniper",
+        "gun": "lebel-scoped",
+        "team": 0,
+        "grenades": 1,
+        "leader": true
+      },
+      {
+        "role": "Observer",
+        "gun": "lebel",
+        "team": 0,
+        "grenades": 1
+      }
+    ],
+    "sappers": [
+      {
+        "role": "Squad leader",
+        "gun": "lebel",
+        "team": 1,
+        "grenades": 4,
+        "leader": true
+      },
+      {
+        "role": "Automatic rifleman",
+        "gun": "chauchat",
+        "team": 0,
+        "grenades": 0
+      },
+      {
+        "role": "Wire cutter",
+        "gun": "lebel",
+        "team": 1,
+        "grenades": 2,
+        "count": 4
+      },
+      {
+        "role": "Sapper",
+        "gun": "lebel",
+        "team": 0,
+        "grenades": 4,
+        "count": 4
+      }
+    ],
+    "tank-crew": [
+      {
+        "role": "Tank commander",
+        "gun": "ruby",
+        "team": 0,
+        "grenades": 0,
+        "leader": true
+      },
+      {
+        "role": "Driver",
+        "gun": "ruby",
+        "team": 0,
+        "grenades": 0
+      }
+    ]
+  },
+  "units": [
+    {
+      "name": "Battalion HQ",
+      "kind": "hq",
+      "platoon": 0,
+      "squad": "battalion-hq"
+    },
+    {
+      "name": "1st Hotchkiss Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "hotchkiss-team"
+    },
+    {
+      "name": "2nd Hotchkiss Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "hotchkiss-team"
+    },
+    {
+      "name": "3rd Hotchkiss Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "hotchkiss-team"
+    },
+    {
+      "name": "4th Hotchkiss Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "hotchkiss-team"
+    },
+    {
+      "name": "5th Hotchkiss Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "hotchkiss-team"
+    },
+    {
+      "name": "6th Hotchkiss Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "hotchkiss-team"
+    },
+    {
+      "name": "7th Hotchkiss Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "hotchkiss-team"
+    },
+    {
+      "name": "8th Hotchkiss Gun",
+      "kind": "mg",
+      "platoon": 0,
+      "squad": "hotchkiss-team"
+    },
+    {
+      "name": "1st 58 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-team",
+      "weapon": "brandt"
+    },
+    {
+      "name": "2nd 58 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-team",
+      "weapon": "brandt"
+    },
+    {
+      "name": "3rd 58 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-team",
+      "weapon": "brandt"
+    },
+    {
+      "name": "4th 58 mm Mortar",
+      "kind": "mortar",
+      "platoon": 0,
+      "squad": "mortar-team",
+      "weapon": "brandt"
+    },
+    {
+      "name": "1st 37 mm Gun",
+      "kind": "gun",
+      "platoon": 0,
+      "squad": "gun-37",
+      "weapon": "37mm"
+    },
+    {
+      "name": "2nd 37 mm Gun",
+      "kind": "gun",
+      "platoon": 0,
+      "squad": "gun-37",
+      "weapon": "37mm"
+    },
+    {
+      "name": "3rd 37 mm Gun",
+      "kind": "gun",
+      "platoon": 0,
+      "squad": "gun-37",
+      "weapon": "37mm"
+    },
+    {
+      "name": "1st Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "2nd Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "3rd Sniper Team",
+      "kind": "sniper",
+      "platoon": 0,
+      "squad": "snipers"
+    },
+    {
+      "name": "1st Sapper Squad",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "sappers",
+      "charges": 5
+    },
+    {
+      "name": "2nd Sapper Squad",
+      "kind": "engineer",
+      "platoon": 0,
+      "squad": "sappers",
+      "charges": 5
+    },
+    {
+      "name": "Renault 'Jeanne'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "ft-gun"
+    },
+    {
+      "name": "Renault 'Lorraine'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "ft-mg"
+    },
+    {
+      "name": "Renault 'Verdun'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "ft-gun"
+    },
+    {
+      "name": "Renault 'Marne'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "ft-mg"
+    },
+    {
+      "name": "Renault 'Alsace'",
+      "kind": "tank",
+      "platoon": 0,
+      "squad": "tank-crew",
+      "weapon": "ft-gun"
+    }
+  ],
+  "artillery": {
+    "name": "75 mm guns and 155 mm howitzers",
+    "guns": 18,
+    "salvos": 24,
+    "delay": 45,
+    "every": 8,
+    "blast": 16,
+    "creeping": true,
+    "gas": {
+      "name": "Gas shell",
+      "strength": 1
+    }
+  },
+  "paperStrength": 830,
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/French_Army_in_World_War_I",
+    "https://en.wikipedia.org/wiki/Chauchat",
+    "https://en.wikipedia.org/wiki/Hotchkiss_M1914_machine_gun",
+    "https://en.wikipedia.org/wiki/Renault_FT",
+    "https://en.wikipedia.org/wiki/Hundred_Days_Offensive"
+  ],
+  "notes": "Three rifle companies and a machine gun company. France was out of men by 1918 and cut its battalions rather than break up divisions, so this is the smallest of the four, about 830 on the rolls against the British 1,007. The weight that makes up for it is in machines: eight Hotchkiss guns, four 58 mm mortars, three 37 mm infantry guns for shooting machine gun nests at close range, and five Renault FTs, which France built by the thousand and used in packets with the infantry rather than in big tank attacks. The 75 is the fastest-firing field gun of the four and is given the most salvos and the shortest delay. The two-man Renault crew is right. Officers are invented. Rates of fire, ammunition, accuracy, pinning, blast sizes, armour, crossing widths and the three scores are judgement, not sourced figures."
+}

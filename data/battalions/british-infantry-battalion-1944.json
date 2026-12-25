@@ -1,0 +1,180 @@
+{
+  "id": "british-infantry-battalion-1944",
+  "name": "British Infantry Battalion",
+  "nation": "Britain",
+  "branch": "Infantry",
+  "war": "World War II",
+  "era": "Normandy, 1944",
+  "grounds": ["bocage", "farmland", "town"],
+  "blurb": "Four rifle companies with 3-inch mortars, 6-pounder guns, pioneers and Shermans, moving behind a wall of shells.",
+  "commander": {
+    "name": "Lt. Col. Hugh Ainsley",
+    "leadership": 69,
+    "tactics": 71,
+    "character": "Methodical. Two companies up, two back, and nobody moves until the guns are ready.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Two up, two back.",
+      "Ask the gunners for five more minutes.",
+      "Get the six-pounders forward at once.",
+      "They'll counter-attack. They always do.",
+      "Consolidate, then breakfast.",
+      "Mind the gap with the Canadians.",
+      "Smoke on the ridge, if you please.",
+      "A Company's gone quiet. Find out why."
+    ]
+  },
+  "stats": { "training": 63, "nerve": 66, "fieldcraft": 55 },
+  "companies": [
+    {
+      "company": "british-rifle-1944",
+      "letter": "A",
+      "captain": {
+        "name": "Maj. Arthur Pembroke",
+        "leadership": 68,
+        "tactics": 68,
+        "character": "Keeps to the timetable of the guns. Won't waste men on a rush when another ten minutes of shelling will do.",
+        "signature": "fix-and-flank",
+        "musings": ["Lean on the barrage, chaps.", "Bren on the corner of that hedge.", "Slit trenches first, tea second.", "Left flanking, usual thing.", "Who's seen the wireless set?", "PIAT to the bend in the lane.", "Don't bunch.", "Let the gunners earn their pay."]
+      },
+      "without": ["tank", "sniper"]
+    },
+    {
+      "company": "british-rifle-1944",
+      "letter": "B",
+      "captain": {
+        "name": "Maj. Colin Rutherford",
+        "leadership": 70,
+        "tactics": 66,
+        "character": "Dogged. Doesn't come back down a hill.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "sniper"]
+    },
+    {
+      "company": "british-rifle-1944",
+      "letter": "C",
+      "captain": {
+        "name": "Capt. David Llewellyn",
+        "leadership": 68,
+        "tactics": 70,
+        "character": "Quick eye for ground.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "sniper"]
+    },
+    {
+      "company": "british-rifle-1944",
+      "letter": "D",
+      "captain": {
+        "name": "Maj. Neville Harcourt",
+        "leadership": 64,
+        "tactics": 67,
+        "character": "By the book.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "sniper"]
+    }
+  ],
+  "guns": {
+    "no4": { "name": "Lee-Enfield No. 4 rifle", "kind": "rifle", "range": 500, "perMinute": 8, "burst": 1, "accuracy": 53, "pinning": 20, "ammo": 60 },
+    "sten": { "name": "Sten submachine gun", "kind": "smg", "range": 100, "perMinute": 9, "burst": 4, "accuracy": 25, "pinning": 24, "ammo": 160 },
+    "scoped": { "name": "No. 4 (T) sniper rifle", "kind": "scoped", "range": 750, "perMinute": 4, "burst": 1, "accuracy": 85, "pinning": 45, "ammo": 60 },
+    "webley": { "name": "Webley revolver", "kind": "pistol", "range": 40, "perMinute": 6, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 18 },
+    "tank-mg": { "name": "Browning tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 }
+  },
+  "mortars": {
+    "m3in": { "name": "3-inch mortar", "range": 2500, "minRange": 100, "perMinute": 4, "rounds": 50, "smoke": 10, "blast": 12 }
+  },
+  "vehicles": {
+    "sherman": {
+      "name": "Sherman",
+      "model": "sherman",
+      "turret": true,
+      "armour": { "front": 90, "side": 40 },
+      "speed": 6,
+      "breach": 35,
+      "cannon": { "name": "75 mm gun", "penetration": 78, "perMinute": 6, "shells": 55, "piercing": 15, "blast": 11 }
+    }
+  },
+  "fieldGuns": {
+    "6pdr": {
+      "name": "6-pounder gun",
+      "model": "m1-57",
+      "cannon": { "name": "6-pounder", "penetration": 100, "perMinute": 9, "shells": 40, "piercing": 30, "blast": 6 }
+    }
+  },
+  "squads": {
+    "mortar-3in": [
+      { "role": "Mortar leader", "gun": "no4", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "no4", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "no4", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "at-gun": [
+      { "role": "Gun leader", "gun": "no4", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "no4", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "no4", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "no4", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "sten", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "sten", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "sten", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "no4", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "no4", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "webley", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Bow gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "webley", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "webley", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "sten", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "no4", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "no4", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "sten", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "no4", "count": 3, "team": 1 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "scoped", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "no4", "team": 0, "grenades": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st 3-inch Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-3in", "weapon": "m3in" },
+    { "name": "2nd 3-inch Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-3in", "weapon": "m3in" },
+    { "name": "3rd 3-inch Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-3in", "weapon": "m3in" },
+    { "name": "4th 3-inch Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-3in", "weapon": "m3in" },
+    { "name": "1st Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "2nd Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "3rd Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "4th Sherman", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "sherman" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Pioneer Section", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "2nd Pioneer Section", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 4 },
+    { "name": "1st Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Section", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "3rd Sniper Pair", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "1st 6-pounder Gun", "kind": "gun", "platoon": 0, "squad": "at-gun", "weapon": "6pdr" },
+    { "name": "2nd 6-pounder Gun", "kind": "gun", "platoon": 0, "squad": "at-gun", "weapon": "6pdr" },
+    { "name": "3rd 6-pounder Gun", "kind": "gun", "platoon": 0, "squad": "at-gun", "weapon": "6pdr" }
+  ],
+  "artillery": { "name": "25-pounder guns", "guns": 16, "salvos": 26, "delay": 65, "every": 9, "blast": 17 },
+  "paperStrength": 845,
+  "confidence": "medium",
+  "sources": [
+    "https://battleorder.org/uk-rifle-co-1944",
+    "https://en.wikipedia.org/wiki/PIAT",
+    "https://en.wikipedia.org/wiki/Bren_light_machine_gun"
+  ],
+  "notes": "Four companies as in the company file, with part of the support company. Paper strength is a commonly quoted figure that could not be checked here. The machine gun platoon belonged to a separate battalion and the Bren carriers are left out. Tanks are lent. Officers are invented."
+}

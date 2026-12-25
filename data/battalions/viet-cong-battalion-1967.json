@@ -1,0 +1,121 @@
+{
+  "id": "viet-cong-battalion-1967",
+  "name": "Viet Cong Main Force Battalion",
+  "nation": "Viet Cong",
+  "branch": "Main Force",
+  "war": "Vietnam War",
+  "era": "South Vietnam, 1967",
+  "grounds": ["jungle", "farmland"],
+  "blurb": "About 340 guerrillas with a few mortars and heavy machine guns. Lives by surprise and by getting away.",
+  "commander": {
+    "name": "Ba Thien",
+    "leadership": 75,
+    "tactics": 76,
+    "character": "Quiet, hard, and trusted by everyone. Counts every bullet and every way out.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "Where is our way out?",
+      "We choose the hour.",
+      "One company to be seen, two to be felt.",
+      "Let the point squad pass.",
+      "The river people will hide the boats.",
+      "Hit the radio man first.",
+      "If the guns start, get closer.",
+      "Tonight the village feeds us."
+    ]
+  },
+  "stats": { "training": 52, "nerve": 68, "fieldcraft": 82 },
+  "companies": [
+    {
+      "company": "viet-cong-1967",
+      "letter": "1st",
+      "captain": {
+        "name": "Sau Hoang",
+        "leadership": 74,
+        "tactics": 73,
+        "character": "A farmer's son who has fought since the French war. Never fights where he is expected and never stays long.",
+        "signature": "ambush-and-counterattack",
+        "musings": ["My uncle's paddies are over there.", "They walk like buffalo.", "Mines on the path, us beside it.", "Ten minutes, then we are gone.", "Save the rockets for the bunkers.", "Nobody fires before me.", "The tunnel is our back door.", "They own the day. We don't need it."]
+      },
+      "without": []
+    },
+    {
+      "company": "viet-cong-1967",
+      "letter": "2nd",
+      "captain": {
+        "name": "Tu Phong",
+        "leadership": 70,
+        "tactics": 70,
+        "character": "Reckless, and lucky so far.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": []
+    },
+    {
+      "company": "viet-cong-1967",
+      "letter": "3rd",
+      "captain": {
+        "name": "Nam Kiet",
+        "leadership": 72,
+        "tactics": 72,
+        "character": "Runs the ambushes on the river.",
+        "signature": "ambush-and-counterattack",
+        "musings": []
+      },
+      "without": []
+    }
+  ],
+  "guns": {
+    "ak": { "name": "AK-47 (Type 56) rifle", "kind": "rifle", "range": 350, "perMinute": 10, "burst": 2, "accuracy": 41, "pinning": 28, "ammo": 150 },
+    "sks": { "name": "SKS rifle", "kind": "rifle", "range": 400, "perMinute": 8, "burst": 1, "accuracy": 45, "pinning": 20, "ammo": 100 },
+    "carbine": { "name": "Captured M1 carbine", "kind": "carbine", "range": 250, "perMinute": 8, "burst": 1, "accuracy": 40, "pinning": 14, "ammo": 75 },
+    "pistol": { "name": "K-54 pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 16 },
+    "dshk": { "name": "DShK 12.7 mm machine gun", "kind": "mg", "range": 1500, "perMinute": 9, "burst": 5, "accuracy": 50, "pinning": 100, "ammo": 600 }
+  },
+  "mortars": {
+    "t82": { "name": "82 mm Type 53 mortar", "range": 3000, "minRange": 90, "perMinute": 5, "rounds": 36, "blast": 12 }
+  },
+  "squads": {
+    "mortar-82": [
+      { "role": "Mortar leader", "gun": "ak", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "pistol", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "sks", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "ak", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "ak", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "ak", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "carbine", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "carbine", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "ak", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "carbine", "count": 3, "team": 1 }
+    ],
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "ak", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "dshk", "team": 0 },
+      { "role": "Assistant gunner", "gun": "pistol", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "sks", "count": 3, "team": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "t82" },
+    { "name": "2nd 82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-82", "weapon": "t82" },
+    { "name": "12.7 mm Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Scout Cell", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Cell", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "3rd Scout Cell", "kind": "scout", "platoon": 0, "squad": "scouts" }
+  ],
+  "paperStrength": 450,
+  "confidence": "low",
+  "sources": [
+    "https://www.fireandfury.com/orbats/modvnob_vcmainforce.pdf",
+    "https://en.wikipedia.org/wiki/NLF_and_PAVN_strategy,_organization_and_structure",
+    "https://ia802801.us.archive.org/25/items/VietCongAndNVATunnelsAndFortificationsOfTheVietnamWar/Viet%20Cong%20and%20NVA%20Tunnels%20and%20Fortifications%20of%20the%20Vietnam%20War.pdf",
+    "https://en.wikipedia.org/wiki/RPG-2"
+  ],
+  "notes": "Three companies as in the company file with the 82 mm mortars and a heavy machine gun of the fire support company. The lower end of the 400 to 600 men in the sources is used, less those who didn't fight. Leaders are invented."
+}

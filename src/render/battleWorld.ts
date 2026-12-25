@@ -21,11 +21,11 @@ function canvas(w: number, h: number) {
 }
 
 /** A big dome painted from horizon haze up to blue, so the far edge of the field melts into the sky. */
-export function buildSky(): THREE.Mesh {
+export function buildSky(horizon = HORIZON, above = "#5f8fc4"): THREE.Mesh {
   const geo = new THREE.SphereGeometry(4200, 24, 16);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const low = new THREE.Color(HORIZON), high = new THREE.Color("#5f8fc4"), c = new THREE.Color();
+  const low = new THREE.Color(horizon), high = new THREE.Color(above), c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const up = Math.max(0, pos.getY(i) / 4200);
     c.copy(low).lerp(high, Math.min(1, up * 2.2) ** 0.7);
@@ -95,7 +95,10 @@ export function buildRivers(field: Field): THREE.Mesh[] {
   });
 }
 
-export function buildGround(field: Field): THREE.Mesh {
+/** Other ground than a meadow: its colours, and a last touch of paint for each spot. */
+export interface GroundLook { grass: string; high: string; paint?: (c: THREE.Color, x: number, z: number) => void }
+export function buildGround(field: Field, look?: GroundLook): THREE.Mesh {
+  const grass = look?.grass ?? "#7fa650", hilltop = look ? new THREE.Color(look.high) : HILLTOP;
   const w = FIELD_HALF_WIDTH * 2 + 1800, d = FIELD_HALF_DEPTH * 2 + 1800;
   const geo = new THREE.PlaneGeometry(w, d, 260, 210).rotateX(-Math.PI / 2);
   const pos = geo.attributes.position as THREE.BufferAttribute;
@@ -110,8 +113,8 @@ export function buildGround(field: Field): THREE.Mesh {
     pos.setY(i, h);
     // Patchy meadow: big soft blotches of drier and greener grass.
     const patch = Math.sin(x * 0.011 + 1.3) * Math.cos(z * 0.014) + Math.sin(x * 0.031 + z * 0.027) * 0.5;
-    c.set("#7fa650").offsetHSL(patch * 0.012, -0.05 + patch * 0.05, h * 0.005 + patch * 0.035);
-    c.lerp(HILLTOP, Math.min(0.55, heightAt(field, x, z) * 0.028)); // drier grass higher up, so hills read from far away
+    c.set(grass).offsetHSL(patch * 0.012, -0.05 + patch * 0.05, h * 0.005 + patch * 0.035);
+    c.lerp(hilltop, Math.min(0.55, heightAt(field, x, z) * 0.028)); // drier grass higher up, so hills read from far away
     for (const f of field.features) {
       if (f.kind === "wood") c.lerp(FOREST_FLOOR, 0.6 * Math.max(0, Math.min(1, (f.r + 12 - Math.hypot(x - f.x, z - f.z)) / 24)));
       if (f.kind === "marsh") c.lerp(Math.sin(x * 0.19) * Math.cos(z * 0.23) > 0.35 ? POOL : BOG, 0.75 * Math.max(0, Math.min(1, (f.r + 10 - Math.hypot(x - f.x, z - f.z)) / 30)));
@@ -121,6 +124,7 @@ export function buildGround(field: Field): THREE.Mesh {
       c.lerp(r.ford || r.bridge ? FORD_SAND : BANK, Math.max(0, Math.min(1, (f.width / 2 + (r.ford ? 16 : 9) - r.off) / 9)));
     }
     for (const road of field.roads ?? []) c.lerp(DIRT, 0.75 * Math.max(0, Math.min(1, (10 - toPath(road.points, x, z)) / 7)));
+    look?.paint?.(c, x, z);
     colors.set([c.r, c.g, c.b], i * 3);
   }
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -131,9 +135,10 @@ export function buildGround(field: Field): THREE.Mesh {
 }
 
 /** Trees outside the fighting area, so the field has edges and a sense of scale, plus the woods the armies fight in. */
-export function buildTrees(field: Field): THREE.InstancedMesh {
+export interface TreeLook { shape: "fir" | "round"; leaves: string; /** How many stand in the distance. */ far: number; size?: number }
+export function buildTrees(field: Field, look: TreeLook = { shape: "fir", leaves: "#3d5f33", far: 520 }): THREE.InstancedMesh {
   const trunk = new THREE.CylinderGeometry(0.5, 0.7, 5, 5).translate(0, 2.5, 0);
-  const crown = new THREE.ConeGeometry(4.2, 13, 6).translate(0, 10.5, 0);
+  const crown = look.shape === "fir" ? new THREE.ConeGeometry(4.2, 13, 6).translate(0, 10.5, 0) : new THREE.IcosahedronGeometry(4.4, 1).scale(1, 0.85, 1).translate(0, 8, 0).deleteAttribute("uv");
   const paint = (g: THREE.BufferGeometry, hex: string) => {
     const col = new THREE.Color(hex);
     const a = new Float32Array(g.attributes.position.count * 3);
@@ -141,16 +146,17 @@ export function buildTrees(field: Field): THREE.InstancedMesh {
     g.setAttribute("color", new THREE.BufferAttribute(a, 3));
     return g;
   };
-  const geo = mergeGeometries([paint(trunk, "#4a3524"), paint(crown, "#3d5f33")])!;
+  const geo = mergeGeometries([paint(look.shape === "fir" ? trunk : trunk.toNonIndexed().deleteAttribute("uv"), "#4a3524"), paint(crown, look.leaves)])!;
   const woods = field.features.filter((f) => f.kind === "wood");
-  const far = 520, each = (r: number) => Math.round((r * r) / 95);
+  const far = look.far, each = (r: number) => Math.round((r * r) / 95);
   const count = far + woods.reduce((s, w) => s + each(w.r), 0);
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }), count);
   const rand = seeded(4242);
   const o = new THREE.Object3D();
   const tint = new THREE.Color();
   let n = 0;
-  const plant = (x: number, z: number, size: number) => {
+  const plant = (x: number, z: number, scale: number) => {
+    const size = scale * (look.size ?? 1);
     o.position.set(x, groundHeight(x, z), z);
     o.rotation.y = rand() * 6.28;
     o.scale.setScalar(size);

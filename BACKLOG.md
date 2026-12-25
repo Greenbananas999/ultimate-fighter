@@ -53,7 +53,9 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] AI colonels and captains have only been tried with a stand-in answer, not a real one from Claude.
 - [ ] Battalion medics, supply and the other two battalions of the regiment are not on the field.
 - [ ] Then modern Iraq: houses, body armour, night sights.
-- [ ] More companies: British, Soviet, paratroopers. Only Normandy-style ground so far.
+- [x] More armies: Soviet, British, French, Italian and Japanese (WWII), Korea, Vietnam, Afghanistan and Iraq, on seven kinds of ground.
+- [ ] Not in the newer wars yet: helicopters and jets, mines, booby traps and roadside bombs, night fighting. They mattered a great deal, so the side that had them is a little too weak.
+- [ ] In the jungle the big Japanese sections beat an equal US company more often than they should. Paratroopers and airmobile troops are not in.
 
 ## Real battlefields
 - [ ] Walls, fences and weather are stored in each map file (`walls`, `sky`) but not used yet: the battle engine has to learn them first.

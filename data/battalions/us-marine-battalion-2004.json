@@ -1,0 +1,162 @@
+{
+  "id": "us-marine-battalion-2004",
+  "name": "US Marine Infantry Battalion",
+  "nation": "United States",
+  "branch": "Marines",
+  "war": "Iraq War",
+  "era": "Fallujah, November 2004",
+  "grounds": ["town", "desert"],
+  "blurb": "Three rifle companies on parallel streets with heavy machine guns, 81 mm mortars, snipers, engineers and Abrams tanks.",
+  "commander": {
+    "name": "Lt. Col. Mark Devlin",
+    "leadership": 73,
+    "tactics": 74,
+    "character": "Keeps the companies level with each other so nobody can slip in behind.",
+    "signature": "fix-and-flank",
+    "musings": [
+      "Stay on line with each other.",
+      "Nobody gets out north.",
+      "Snipers on the tall building.",
+      "Get the bulldozers up.",
+      "That mosque is off limits unless they fire.",
+      "Slow down, Charlie Company.",
+      "Give me eyes on that square.",
+      "Casualties out in ten minutes."
+    ]
+  },
+  "stats": { "training": 80, "nerve": 79, "fieldcraft": 68 },
+  "companies": [
+    {
+      "company": "us-marine-rifle-2004",
+      "letter": "A",
+      "captain": {
+        "name": "Capt. Ryan Castellano",
+        "leadership": 72,
+        "tactics": 72,
+        "character": "Clears block by block and never leaves a building unchecked behind him. Would rather lose a house to a tank round than a Marine to a stairwell.",
+        "signature": "fix-and-flank",
+        "musings": ["Never go in the front door.", "Tank, put one in the second floor.", "Stack up. Wait for the charge.", "Watch the rooftops.", "Every house is a new fight.", "Phase line in ten.", "Drink water.", "Where's third squad?"]
+      },
+      "without": ["tank", "sniper"]
+    },
+    {
+      "company": "us-marine-rifle-2004",
+      "letter": "B",
+      "captain": {
+        "name": "Capt. Jason Reyes",
+        "leadership": 74,
+        "tactics": 71,
+        "character": "Aggressive, always a block ahead.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "sniper"]
+    },
+    {
+      "company": "us-marine-rifle-2004",
+      "letter": "C",
+      "captain": {
+        "name": "Capt. Will Sutter",
+        "leadership": 71,
+        "tactics": 72,
+        "character": "Unhurried and thorough.",
+        "signature": "fix-and-flank",
+        "musings": []
+      },
+      "without": ["tank", "sniper"]
+    }
+  ],
+  "guns": {
+    "m16": { "name": "M16A4 rifle with scope", "kind": "rifle", "range": 550, "perMinute": 12, "burst": 1, "accuracy": 62, "pinning": 24, "ammo": 210 },
+    "m40": { "name": "M40A3 sniper rifle", "kind": "scoped", "range": 900, "perMinute": 4, "burst": 1, "accuracy": 90, "pinning": 45, "ammo": 80 },
+    "m9": { "name": "M9 pistol", "kind": "pistol", "range": 50, "perMinute": 9, "burst": 1, "accuracy": 24, "pinning": 6, "ammo": 45 },
+    "tank-mg": { "name": "Tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 },
+    "m2": { "name": "M2 heavy machine gun", "kind": "mg", "range": 1500, "perMinute": 10, "burst": 5, "accuracy": 54, "pinning": 100, "ammo": 900 }
+  },
+  "mortars": {
+    "m252": { "name": "81 mm M252 mortar", "range": 5600, "minRange": 100, "perMinute": 5, "rounds": 60, "smoke": 8, "blast": 14 }
+  },
+  "vehicles": {
+    "abrams": {
+      "name": "M1A1 Abrams",
+      "model": "abrams",
+      "turret": true,
+      "armour": { "front": 800, "side": 350 },
+      "speed": 8,
+      "breach": 15,
+      "cannon": { "name": "120 mm gun", "penetration": 600, "perMinute": 5, "shells": 38, "piercing": 8, "blast": 14 }
+    }
+  },
+  "squads": {
+    "heavy-mg": [
+      { "role": "Gun leader", "gun": "m16", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "m2", "team": 0 },
+      { "role": "Assistant gunner", "gun": "m16", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "m16", "count": 2, "team": 1 }
+    ],
+    "mortar-81": [
+      { "role": "Mortar leader", "gun": "m16", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "m16", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "m16", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "battalion-hq": [
+      { "role": "Battalion commander", "gun": "m16", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Staff officer", "gun": "m16", "team": 0, "grenades": 0 },
+      { "role": "Artillery observer", "gun": "m16", "team": 0, "grenades": 0 },
+      { "role": "Signaller", "gun": "m16", "count": 2, "team": 1, "grenades": 0 },
+      { "role": "Messenger", "gun": "m16", "count": 3, "team": 1, "grenades": 0 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "m9", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "m9", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "m9", "team": 0, "grenades": 0 }
+    ],
+    "engineers": [
+      { "role": "Squad leader", "gun": "m16", "team": 1, "leader": true, "grenades": 4 },
+      { "role": "Engineer", "gun": "m16", "count": 6, "team": 1, "grenades": 3 },
+      { "role": "Engineer", "gun": "m16", "count": 2, "team": 0, "grenades": 3 }
+    ],
+    "scouts": [
+      { "role": "Patrol leader", "gun": "m16", "team": 1, "leader": true },
+      { "role": "Scout", "gun": "m16", "count": 3, "team": 1 }
+    ],
+    "snipers": [
+      { "role": "Sniper", "gun": "m40", "team": 0, "leader": true, "grenades": 1 },
+      { "role": "Observer", "gun": "m16", "team": 0, "grenades": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "2nd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "3rd Heavy Machine Gun", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "1st 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m252" },
+    { "name": "2nd 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m252" },
+    { "name": "3rd 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m252" },
+    { "name": "4th 81 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar-81", "weapon": "m252" },
+    { "name": "1st M1A1 Abrams", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "abrams" },
+    { "name": "2nd M1A1 Abrams", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "abrams" },
+    { "name": "3rd M1A1 Abrams", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "abrams" },
+    { "name": "4th M1A1 Abrams", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "abrams" },
+    { "name": "Battalion HQ", "kind": "hq", "platoon": 0, "squad": "battalion-hq" },
+    { "name": "1st Combat Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 6 },
+    { "name": "2nd Combat Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 6 },
+    { "name": "3rd Combat Engineer Squad", "kind": "engineer", "platoon": 0, "squad": "engineers", "charges": 6 },
+    { "name": "1st Scout Team", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "2nd Scout Team", "kind": "scout", "platoon": 0, "squad": "scouts" },
+    { "name": "1st Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "2nd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "3rd Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" },
+    { "name": "4th Sniper Team", "kind": "sniper", "platoon": 0, "squad": "snipers" }
+  ],
+  "artillery": { "name": "155 mm howitzers", "guns": 6, "salvos": 18, "delay": 80, "every": 15, "blast": 26 },
+  "paperStrength": 970,
+  "confidence": "medium",
+  "sources": [
+    "https://www.mca-marines.org/wp-content/uploads/TDG-Weapons-Guide.pdf",
+    "https://mwi.westpoint.edu/urban-warfare-case-study-7-second-battle-of-fallujah/",
+    "https://www.usmcu.edu/portals/218/fallujah.pdf",
+    "https://www.csmonitor.com/2006/0829/p03s02-usmi.html"
+  ],
+  "notes": "Three companies with part of the weapons company and attached tanks and engineers. Paper strength is approximate. Bulldozers, amphibious vehicles, aircraft and the Iraqi battalions that fought alongside are left out. Officers are invented."
+}

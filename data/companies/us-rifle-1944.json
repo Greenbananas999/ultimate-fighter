@@ -3,7 +3,9 @@
   "name": "US Rifle Company",
   "nation": "United States",
   "branch": "Infantry",
+  "war": "World War II",
   "era": "Normandy, 1944",
+  "grounds": ["bocage", "farmland", "jungle", "hills"],
   "blurb": "Big 12-man squads where almost everyone has a semi-automatic M1 rifle, with one BAR for automatic fire.",
   "captain": {
     "name": "Capt. Walter Hayes",

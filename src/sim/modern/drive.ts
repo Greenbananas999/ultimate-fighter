@@ -1,6 +1,6 @@
 /** Driving: anything with an engine follows the gates, keeps its distance and, if it is a tank, breaks through where it must. */
-import { FIRE } from "../balance";
-import { barrier, breakThrough, clearOfHedges, sizeOf, type Spot } from "./ground";
+import { FIRE, TRENCH } from "../balance";
+import { barrier, breakThrough, clearOfHedges, hides, sizeOf, type Spot } from "./ground";
 import { gap, rolling, within, type Hull, type Squad } from "./men";
 import { findRoute } from "./route";
 import { newsOf, type Battle } from "./squad";
@@ -30,7 +30,11 @@ export function drive(b: Battle, s: Driven) {
     h.goal = clearOfHedges(b.field, ownSpace(b, s, h.goal), s.kind === "carrier");
     if (gap(h, h.goal) < 1.5) return stay(b, s);
     // A driver would rather go this many metres round than spend the time breaking through.
-    const detour = breach ? breach * FIRE.TANK_WITH_MEN : Infinity, way = findRoute(b.field, h, h.goal, detour, breach ? detour / 5 : Infinity);
+    const detour = breach ? breach * FIRE.TANK_WITH_MEN : Infinity;
+    // Wire goes down under the tracks of anything armoured; a trench stops all but a tank long enough to span it.
+    const crush = h.type.bulletproof > 0.5 ? TRENCH.WIRE_CRUSH * FIRE.TANK_WITH_MEN : Infinity;
+    const span = h.type.crosses >= TRENCH.WIDE ? TRENCH.CROSS_SECONDS * FIRE.TANK_WITH_MEN : Infinity;
+    const way = findRoute(b.field, h, h.goal, detour, breach ? detour / 5 : Infinity, crush, span);
     if (!way) {
       h.goal = null;
       return stay(b, s);
@@ -48,7 +52,7 @@ export function drive(b: Battle, s: Driven) {
   const reach = Math.min(d, 3.4), next = { x: h.x + Math.sin(want) * reach, z: h.z + Math.cos(want) * reach }, wall = barrier(b.field, h.x, h.z, next.x, next.z);
   if (wall && wall !== "ditch") {
     if (!breach) return void (h.path = []); // somebody else's idea of a gap: look for the way again
-    if (h.breachAt < 0) h.breachAt = b.t + (wall === "hedge" ? breach : breach / 5);
+    if (h.breachAt < 0) h.breachAt = b.t + (hides(wall) && wall !== "bamboo" ? breach : breach / 5);
     if (b.t < h.breachAt) return;
     const gapAt = breakThrough(b.field, h, next, FIRE.TANK_GAP);
     if (gapAt) b.onGap(gapAt);

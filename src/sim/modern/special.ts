@@ -1,8 +1,9 @@
 /** Specialists: engineers with explosives, and gun crews with a cannon on wheels. */
 import { FIRE } from "../balance";
-import { barrier, breakThrough } from "./ground";
+import { barrier, breakThrough, hides } from "./ground";
 import { burst } from "./heavy";
 import { gap, type Squad } from "./men";
+import { localWords } from "./places";
 import { shootCannon } from "./tank";
 import { ahead, known, type Battle } from "./squad";
 
@@ -17,7 +18,7 @@ export function useCharges(b: Battle, s: Squad) {
   }
   if (!s.arrived || s.rush || !b.attacking[s.side]) return void (s.fuseAt = -1);
   const by = s.ok.reduce((p, m) => (Math.abs(m.x - s.x) < Math.abs(p.x - s.x) ? m : p)), beyond = { x: by.x, z: by.z + ahead(s.side) * 7 }, wall = barrier(b.field, by.x, by.z, beyond.x, beyond.z);
-  if (wall !== "hedge") return void (s.fuseAt = -1);
+  if (!wall || !hides(wall)) return void (s.fuseAt = -1);
   if (s.fuseAt < 0) return void (s.fuseAt = b.t + FIRE.CHARGE_SECONDS);
   if (b.t < s.fuseAt) return;
   const hole = breakThrough(b.field, by, beyond, FIRE.TANK_GAP + 1);
@@ -26,7 +27,7 @@ export function useCharges(b: Battle, s: Squad) {
   if (!hole) return;
   b.onGap(hole);
   b.onShot({ t: b.t, from: by.i, x: hole.x, z: hole.z, rounds: 0, hit: false, what: "charge" });
-  b.log(s.side, "charge", `${s.name} blow a hole in the hedge.`, s.i);
+  b.log(s.side, "charge", `${s.name} blow a hole in the ${localWords("hedge", b.field)}.`, s.i);
 }
 
 /** A towed gun: the crew push it up to the hedge, then serve it like a tank's cannon. */

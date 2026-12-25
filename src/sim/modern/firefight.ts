@@ -2,21 +2,23 @@
  * Company against company, man by man. Pure and deterministic: same companies, field, plans and seed = same fight.
  * The 3D view only replays the snapshots; it never decides anything.
  */
-import { strength, type Company, type FieldGun, type UnitKind, type Vehicle } from "../../data/companies";
-import { FIRE } from "../balance";
+import { strength, type Company, type FieldGun, type GroundKind, type UnitKind, type Vehicle } from "../../data/companies";
+import { FIRE, TRENCH } from "../balance";
 import { between, makeRng } from "../rng";
 import { builtInFirePlan } from "./captain";
 import { battalionPlan } from "./battalion";
-import { callArtillery, startGuns } from "./artillery";
+import { callArtillery, ownShells, startGuns } from "./artillery";
 import { colonelsLook, haltTheSpent } from "./colonel";
-import { makeBocage, sizeOf, takeCover, type FireField } from "./ground";
+import { sizeOf, takeCover, underCover, type FireField } from "./ground";
+import { driftGas } from "./gas";
 import { inFight, inside, LAG, muster, onFoot, passTheGun, passTheRockets, refresh, rolling, standing, type Life, type Man, type Pose, type Side, type Squad, type SquadState, within } from "./men";
 import { compileFirePlan, stanceOf, type FirePlan, type Holder } from "./orders";
 import { lookAround, pickTarget, shoot, throwGrenade, type Shot } from "./shooting";
 import { board, commandCarrier } from "./carrier";
-import { huntTanks, landBombs, pierced, workMortar } from "./heavy";
+import { huntTanks, landBombs, launch, pierced, workMortar } from "./heavy";
 import { serveGun, useCharges } from "./special";
 import { commandTank } from "./tank";
+import { groundFor, localWords } from "./places";
 import { bossOf, breakAway, command, enter, gaveWay, moveMen, newsOf, withCompany, type Battle } from "./squad";
 
 export interface FireSetup { field: FireField; holder: Holder; plans: [FirePlan, FirePlan]; /** This side has no idea an attack is coming. */ surprised?: Side }
@@ -90,8 +92,9 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
     onPlate: (s, by) => rolling(s) && pierced(fight, s, by),
     onHit: (m) => {
       if (m.life !== "ok") return;
-      const s = m.squad;
-      m.life = rng() < FIRE.KILLED_SHARE ? "dead" : "wounded";
+      const s = m.squad, guard = companies[m.side].protection;
+      if (guard && rng() < guard.stops) return void (m.pin = Math.min(1, m.pin + 0.3)); // knocked down, but the vest held
+      m.life = rng() < (guard?.killed ?? FIRE.KILLED_SHARE) ? "dead" : "wounded";
       lastHit = fight.t;
       refresh(s);
       s.nerve -= FIRE.NERVE_LOSSES / s.start + (m.leader ? FIRE.NERVE_LEADER : 0);
@@ -104,7 +107,10 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
 
   deploy(fight, setup.surprised);
   startGuns(fight);
-  const edge = sizeOf(ground).depth + 40, limit = ground.half ? FIRE.BIG_MAX_SECONDS : FIRE.MAX_SECONDS;
+  // Trench fighting took all day: both the time limit and the quiet it takes to call it off are longer.
+  const trenchWar = !!(a.trenches || b.trenches), edge = sizeOf(ground).depth + 40;
+  const limit = ground.half ? (trenchWar ? TRENCH.BIG_MAX_SECONDS : FIRE.BIG_MAX_SECONDS) : trenchWar ? TRENCH.MAX_SECONDS : FIRE.MAX_SECONDS;
+  const quiet = trenchWar ? TRENCH.QUIET_SECONDS : FIRE.QUIET_SECONDS;
   const snap = () => {
     if (!record) return;
     const ms = new Float32Array(men.length * MAN_FIELDS), ss = new Float32Array(squads.length * SQUAD_FIELDS);
@@ -157,15 +163,18 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
       }
       if (m.squad.heldFire || m.squad.aboard || fight.t < m.squad.alertAt || m.squad.state === "fallingBack") continue;
       throwGrenade(fight, m);
+      if (m.launcher) launch(fight, m);
       shoot(fight, m);
     }
     callArtillery(fight);
+    ownShells(fight);
     landBombs(fight);
+    driftGas(fight);
     haltTheSpent(fight);
     colonelsLook(fight);
     squads.forEach(refresh);
     handsUp(fight);
-    [winner, ending] = verdict(fight, setup.holder, starting, lastHit);
+    [winner, ending] = verdict(fight, setup.holder, starting, lastHit, quiet);
     snap();
   }
   if (!ending) [winner, ending] = settled(fight, setup.holder, "Time runs out");
@@ -196,6 +205,7 @@ function deploy(f: Battle, surprised?: Side) {
     const { spots, covered } = takeCover(f.field, at, { x: at.x, z: at.z + dir * 60 }, s.men.length, 20);
     s.men.forEach((m, k) => ([m.x, m.z, m.to, m.pose] = [spots[k].x, spots[k].z, spots[k], "kneel"]));
     s.covered = covered;
+    s.sunken = underCover(f.field, spots[0].x, spots[0].z);
     s.dugIn = !f.attacking[s.side] && s.side !== surprised;
     if (s.side === surprised) s.alertAt = Infinity;
     s.goal = at;
@@ -220,6 +230,7 @@ function steady(f: Battle, s: Squad) {
 
 /** Men who are pinned with the enemy on top of them and no odds left give up. */
 function handsUp(f: Battle) {
+  if (f.companies.some((c) => c.noQuarter)) return;
   for (const s of f.squads) {
     if (!s.ok.length || s.hull || s.aboard || s.state === "out" || s.pin < 0.45) continue;
     const close = f.squads.reduce((n, e) => (e.side === s.side || !inFight(e) || !within(e, s, FIRE.SURRENDER_RANGE + e.spread + LAG) ? n : n + e.ok.filter((m) => m.pin < 0.6 && within(m, s, FIRE.SURRENDER_RANGE)).length), 0);
@@ -231,7 +242,7 @@ function handsUp(f: Battle) {
   }
 }
 
-function verdict(f: Battle, holder: Holder, starting: [number, number], lastHit: number): [Side | null, string] {
+function verdict(f: Battle, holder: Holder, starting: [number, number], lastHit: number, quiet: number): [Side | null, string] {
   const left = ([0, 1] as const).map((side) => f.squads.reduce((n, s) => n + (s.side === side && inFight(s) ? s.ok.length : 0), 0) / starting[side]);
   for (const side of [0, 1] as const) {
     const foe = side ? 0 : 1;
@@ -242,7 +253,7 @@ function verdict(f: Battle, holder: Holder, starting: [number, number], lastHit:
     const limit = (hopes ? FIRE.BATTALION_LIMIT : big ? FIRE.BATTALION_CALLED_OFF : FIRE.ATTACK_CALLED_OFF) + (f.companies[side].stats.nerve - 60) * FIRE.ATTACK_NERVE;
     if (holder === foe && 1 - left[side] > limit && !crumbling(f, foe)) return [foe, `${f.companies[side].captain.name} calls off the attack.`];
   }
-  return f.t - lastHit > FIRE.QUIET_SECONDS ? settled(f, holder, "The firing dies away") : [null, ""];
+  return f.t - lastHit > quiet ? settled(f, holder, "The firing dies away") : [null, ""];
 }
 /** Nobody calls off an attack while most of the enemy's squads are running or gone. */
 const crumbling = (f: Battle, side: Side) => {
@@ -250,7 +261,7 @@ const crumbling = (f: Battle, side: Side) => {
   return line.filter((s) => !standing(s)).length > line.length * 0.5;
 };
 function settled(f: Battle, holder: Holder, how: string): [Side | null, string] {
-  return holder === "nobody" ? [null, `${how}. Neither side can shift the other.`] : [holder, `${how}, and ${f.companies[holder].captain.name} still holds the hedgerow.`];
+  return holder === "nobody" ? [null, `${how}. Neither side can shift the other.`] : [holder, `${how}, and ${f.companies[holder].captain.name} still holds the ${localWords("hedgerow", f.field)}.`];
 }
 
 /** Shooting puts a company on the alert. In a battalion only those within earshot: the others carry on as they were. */
@@ -263,15 +274,16 @@ function hear(f: Battle, shot: Shot) {
 }
 
 /** What a captain or colonel does when nobody else is planning for him. */
-export const standardPlan = (c: Company, side: Side, holder: Holder, field: FireField): FirePlan => (c.parts ? battalionPlan(c, side, stanceOf(side, holder), field) : builtInFirePlan(c, side, stanceOf(side, holder), field));
+export const standardPlan = (c: Company, side: Side, holder: Holder, field: FireField): FirePlan => inLocalWords(c.parts ? battalionPlan(c, side, stanceOf(side, holder), field) : builtInFirePlan(c, side, stanceOf(side, holder), field), field);
+const inLocalWords = (p: FirePlan, f: FireField): FirePlan => ({ name: localWords(p.name, f), idea: localWords(p.idea, f), orders: p.orders.map((o) => ({ ...o, why: o.why && localWords(o.why, f), steps: o.steps.map((t) => (t.note ? { ...t, note: localWords(t.note, f) } : t)) })) });
 
 // ── Many fights at once, for the odds ───────────────────────────────────
 export interface FireOdds { runs: number; wins: [number, number]; draws: number; minutes: number; lost: [number, number]; killed: [number, number] }
 
-export function runFirefights(a: Company, b: Company, holder: Holder, runs: number, seed: number, onProgress?: (done: number) => void): FireOdds {
+export function runFirefights(a: Company, b: Company, holder: Holder, runs: number, seed: number, kind: GroundKind | "auto", onProgress?: (done: number) => void): FireOdds {
   const o: FireOdds = { runs, wins: [0, 0], draws: 0, minutes: 0, lost: [0, 0], killed: [0, 0] };
   for (let i = 0; i < runs; i++) {
-    const field = makeBocage((seed + i * 7919) >>> 0, !!(a.parts || b.parts));
+    const field = groundFor(a, b, (seed + i * 7919) >>> 0, kind, holder);
     const plans: [FirePlan, FirePlan] = [standardPlan(a, 0, holder, field), standardPlan(b, 1, holder, field)];
     const r = simulateFirefight(a, b, (seed + i * 104729) >>> 0, { field, holder, plans }, false);
     if (r.winner === null) o.draws++;
