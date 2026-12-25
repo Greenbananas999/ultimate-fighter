@@ -1,6 +1,8 @@
 import type { Warrior } from "../../data/schemas";
 import type { DuelEvent, DuelResult } from "../../sim/duel";
+import { loadArena } from "../../render/arena/load";
 import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
+import { loadHuman } from "../../render/human/data";
 import { el } from "../dom";
 
 function line(e: DuelEvent, names: [string, string]): string | null {
@@ -10,6 +12,9 @@ function line(e: DuelEvent, names: [string, string]): string | null {
     case "hit": return `${who} hits ${foe} with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
     case "miss": return `${who}'s ${e.weapon} misses.`;
     case "kill": return `☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()}!`;
+    case "reload": return `${who} starts reloading the ${e.weapon}.`;
+    case "reloaded": return `${who} has the ${e.weapon} loaded again.`;
+    case "misfire": return `Click! ${who}'s ${e.weapon} misfires.`;
     case "retreat": return `${who} backs off to keep the spear point out front.`;
     default: return null;
   }
@@ -58,10 +63,11 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   // Director camera (film-style shots) and slow motion on the big blows. Dragging the view turns the director off.
   const directorBtn = el("button", { class: "on" }, "🎬 DIRECTOR");
   directorBtn.title = "The camera picks film-style shots by itself. Drag the view to take over.";
-  directorBtn.addEventListener("click", () => scene.cam.setAuto(!scene.cam.auto));
+  directorBtn.addEventListener("click", () => scene?.cam.setAuto(!scene.cam.auto));
   const slowBtn = el("button", { class: "on" }, "◷ SLOW-MO");
   slowBtn.title = "Slow motion on heavy hits and the killing blow.";
   slowBtn.addEventListener("click", () => {
+    if (!scene) return;
     scene.slowMotion = !scene.slowMotion;
     slowBtn.classList.toggle("on", scene.slowMotion);
   });
@@ -87,8 +93,32 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       endBox),
   );
 
-  const scene = new DuelScene(stage, fight, a, b);
-  scene.cam.onAutoChange = (on) => directorBtn.classList.toggle("on", on);
+  // The fighters' bodies and clothes take a moment to load and be put together; the fight starts when they are ready.
+  const loading = el("div", { class: "duel-loading" }, "THE FIGHTERS ARE ARMING…");
+  stage.append(loading);
+  let scene: DuelScene | null = null, closed = false;
+  const start = async () => {
+    try {
+      await Promise.all([loadHuman(), loadArena(fight.seed)]);
+      await new Promise((done) => setTimeout(done, 50)); // let the message appear first
+      if (closed) return;
+      const ready = new DuelScene(stage, fight, a, b);
+      scene = ready;
+      ready.cam.onAutoChange = (on) => directorBtn.classList.toggle("on", on);
+      ready.onPopup = (pos, text, crit) => {
+        const p = ready.project(pos);
+        const n = el("div", { class: `popup ${crit ? "crit" : ""}`, style: `left:${p.x}px;top:${p.y}px` }, text);
+        popups.append(n);
+        setTimeout(() => n.remove(), 1200);
+      };
+      loading.remove();
+      last = performance.now();
+      frameId = requestAnimationFrame((now) => frame(now, ready));
+    } catch (e) {
+      console.error(e);
+      loading.textContent = `The 3D replay could not be shown: ${e instanceof Error ? e.message : String(e)} The result of the fight is not affected. Press RESULTS to go back.`;
+    }
+  };
   let resumeSpeed = 1;
   const onKey = (e: KeyboardEvent) => {
     if (e.code !== "Space") return;
@@ -97,15 +127,9 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
     speedBtns[[0, 0.5, 1, 2].indexOf(speed > 0 ? 0 : resumeSpeed)].click();
   };
   window.addEventListener("keydown", onKey);
-  scene.onPopup = (pos, text, crit) => {
-    const p = scene.project(pos);
-    const n = el("div", { class: `popup ${crit ? "crit" : ""}`, style: `left:${p.x}px;top:${p.y}px` }, text);
-    popups.append(n);
-    setTimeout(() => n.remove(), 1200);
-  };
 
   let last = performance.now(), frameId = 0, shownEvents = -1;
-  const frame = (now: number) => {
+  const frame = (now: number, scene: DuelScene) => {
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
     const end = scene.endTime;
@@ -147,9 +171,9 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       );
       endBox.hidden = false;
     }
-    frameId = requestAnimationFrame(frame);
+    frameId = requestAnimationFrame((next) => frame(next, scene));
   };
-  frameId = requestAnimationFrame(frame);
+  void start();
 
   function btnEl(label: string, fn: () => void) {
     const x = el("button", { class: "back" }, label);
@@ -157,9 +181,10 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
     return x;
   }
   function close() {
+    closed = true;
     cancelAnimationFrame(frameId);
     window.removeEventListener("keydown", onKey);
-    scene.dispose();
+    scene?.dispose();
     document.body.classList.remove("battle-mode");
     onBack();
   }

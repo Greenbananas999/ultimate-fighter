@@ -12,7 +12,7 @@ import * as THREE from "three";
 import type { Beat, Choreo } from "./duelChoreo";
 import type { Fighter } from "./duelFighter";
 import { isStopped } from "./duelPose";
-import { SHIELD_SIZE } from "./duelWeapons";
+import { SHIELD_SIZE } from "./duelShields";
 
 /** Seconds before the blow that the weapon starts homing in on its target. */
 const HOME_IN = 0.16;

@@ -142,6 +142,41 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The director never changes shot more often than about once a second, and during the fighting the camera lets the pair circle in front of it instead of swinging round with every step.
 - Still replay-only: who hits, for how much and who wins come straight from the sim (`src/render/duel*.ts`).
 
+**Guns in 1v1 duels**
+
+![The seven gun fighters, and a musket duel](docs/duel-guns.jpg)
+
+- Seven new fighters: British Redcoat, Continental Soldier, Union Infantryman, Confederate Infantryman, Caribbean Pirate, American Rifleman (1944) and German Rifleman (1944). They can fight each other or any older warrior.
+- A gun hits hard and nearly ignores shields and armor, but a musket gives one shot and then about 16 to 20 seconds of reloading, so most men fix on the bayonet and charge if the first shot misses. The rules are in `src/sim/duelGuns.ts`, the numbers in the "Guns in duels" part of `src/sim/balance.ts`.
+- Flintlocks sometimes misfire, and far more often in rain. Percussion caps mind the wet much less, and modern cartridges hardly at all.
+- Musket men come out roughly even with each other and win between about 25% and 70% of their duels against older warriors, most often 40 to 50%. The 1944 riflemen win about 85 to 100% against everyone older. Fights between men without guns come out exactly as before.
+- In the replay they level the gun, fire with flash and smoke, and go through the real drill: tear the cartridge, prime, pour, ram. The camera moves in while they load. Muskets, rifles, pistols, bayonets, coats, hats and helmets are all modelled for this.
+- New guns are one `firearm` block in a warrior file. `/add-warrior` and the AI scout both know it. In the fighter workshop add `&aim=1` or `&load=0.5` to see a man aiming or loading.
+
+**Realistic duel fighters**
+
+![The eight fighters before and after](docs/duel-fighters.jpg)
+
+- The two men in a duel replay are now modelled on a real human body (free MakeHuman data, see `src/render/human/CREDITS.md`) with real faces, eyes, skin and hands that close round what they hold. Every warrior gets his own face, age and build.
+- Clothes and armour are cut to fit that body and bend with it: tunics with pleats and folds, segmented and laced armour in separate plates, mail, scales, fur, full plate, laced sandals, boots. Helmets, shields and weapons are built in detail after real examples. Long hair, braids and beards are made of separate locks.
+- Two-handed weapons are held in both hands, and archers nock an arrow and draw the bow before they shoot.
+- New warriors dress themselves from their origin, armour and weapons, as before. An optional `look` block in the warrior file changes any part of it (people, age, build, hair, beard, clothes, armour, helmet, colours, shield).
+- **12 more warriors, 20 in all**: Murmillo Gladiator, Persian Immortal, Egyptian Khopesh Warrior, Gallic Warrior, Knight Templar, Mamluk, Rajput, Shaolin Monk, Han Halberdier, Gallowglass, Māori Toa and Lakota Warrior. Each has his own weapons, armour, sources and notes on what was guessed. Shields hang on the back while a man shoots his bow.
+
+![The twelve new fighters](docs/duel-fighters-new.jpg)
+
+- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the four places.
+- Replay-only: who wins and why has not changed. The first replay takes a few seconds to dress the fighters.
+
+**Four places to fight a duel**
+
+![The four duelling grounds](docs/duel-places.jpg)
+
+- Duels now happen in real surroundings instead of on a bare field: **sea cliffs at sunset** with an old stone circle, a **mountain lake by moonlight** among pine trees, **misty autumn woods** with leaves coming down, and a **snowy pass** below a ruined castle. The light, camera and staging are as before.
+- The ground is made from photographs of real grass, leaves, earth and snow, worn down in the middle. Boulders, standing stones, ruined walls, fallen trunks, grass that moves in the wind, banners, and iron torches with living flames stand around it. Armour reflects the place it is in.
+- The fight's seed picks the place, so the same replay always looks the same. Fights that start far apart get a bigger clearing. It is scenery only: it never changes who wins.
+- The places are described in `src/render/arena/places.ts`; where the pictures come from is in `src/render/arena/CREDITS.md`, and how to draw another place is in `scripts/arena/README.md`.
+
 **Twelve more armies**
 - 20 armies to choose from. The new ones, each with a researched general: Pausanias (Greeks at Plataea), Vercingetorix, Attila, Khalid ibn al-Walid, Harold Godwinson, William the Conqueror, Saladin, Richard the Lionheart, Henry V, Oda Nobunaga, Napoleon and Shaka.
 - They come at their historical size, or a share of it where the real army was too big for the field (Vercingetorix, Napoleon). So Hastings (7,500 a side) and Agincourt (8,500 English) are small, and those armies lose to ones four or five times as large. Each file's `notes` says what is known and what is a guess.

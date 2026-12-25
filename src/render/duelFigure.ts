@@ -1,21 +1,14 @@
 /**
- * A jointed fighter built from simple shapes: hips, spine, chest, head, two-part arms and legs.
- * The figure faces +Z; its right hand is on the -X side. Poses are plain numbers (see Pose).
- * Appearance comes from a Look (armour, helmet, shield, colours); nothing here knows about the sim.
+ * The fighter's skeleton: hips, spine, chest, neck, head, arms and legs, with a real body, clothes and
+ * armour hung on it (see src/render/human). The figure faces +Z; its right hand is on the -X side.
+ * Poses are plain numbers (see Pose). Appearance comes from a Look; nothing here knows about the sim.
  */
 import * as THREE from "three";
 import type { Look } from "./duelLook";
-import { buildShield } from "./duelWeapons";
+import { SHIELD_HOLD } from "./duelShields";
+import { SIDES, type Body, type Side } from "./human/body";
+import { dress, type Outfit } from "./human/outfit";
 
-export const THIGH = 0.46;
-export const SHIN = 0.45;
-const UPPER_ARM = 0.3;
-const FOREARM = 0.27;
-/** How high the ankle joint sits above the sole. */
-export const ANKLE = 0.07;
-const HIP_WIDTH = 0.1;
-const CAPE_LENGTH = 0.95;
-const CAPE_ROWS = 5;
 const EULER = new THREE.Euler();
 
 /** Every number that describes a body position. Angles are radians. */
@@ -53,213 +46,129 @@ export interface Pose {
 export const POSE_KEYS: (keyof Pose)[] = ["hipsY", "hipsZ", "hipsX", "lean", "bend", "twist", "headPitch", "headYaw", "rRaise", "rSweep", "rOut", "rElbow", "lRaise", "lSweep", "lOut", "lElbow", "blade", "bladeRoll", "shieldTilt", "shieldTurn"];
 
 interface Limb {
-  upper: THREE.Group;
-  lower: THREE.Group;
-  end: THREE.Group;
+  side: Side;
+  upper: THREE.Object3D;
+  lower: THREE.Object3D;
+  end: THREE.Object3D;
+  /** Lengths of the two bones. */
+  a: number;
+  b: number;
 }
 
-function mesh(parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) {
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  parent.add(m);
-  return m;
-}
-const group = (parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
+const bone = (parent: THREE.Object3D, name: string, p: THREE.Vector3) => {
+  const g = new THREE.Bone();
+  g.name = name;
+  g.position.copy(p);
   parent.add(g);
   return g;
 };
-/** A limb segment hanging down from its joint. */
-const segment = (len: number, r1: number, r2: number) => new THREE.CylinderGeometry(r1, r2, len, 8).translate(0, -len / 2, 0);
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export class Figure {
   readonly root = new THREE.Group();
   /** Tilts the whole body (used when a fighter falls). */
-  readonly body: THREE.Group;
-  readonly hips: THREE.Group;
-  readonly spine: THREE.Group;
-  readonly chest: THREE.Group;
-  readonly head: THREE.Group;
+  readonly body = new THREE.Group();
+  readonly hips: THREE.Object3D;
+  readonly spine: THREE.Object3D;
+  readonly chest: THREE.Object3D;
+  readonly neck: THREE.Object3D;
+  readonly head: THREE.Object3D;
   readonly armR: Limb;
   readonly armL: Limb;
   readonly legR: Limb;
   readonly legL: Limb;
   /** Weapons are attached here. */
-  readonly gripR: THREE.Group;
-  readonly gripL: THREE.Group;
-  readonly cape: THREE.Group | null = null;
-  private capeMesh: THREE.Mesh | null = null;
+  readonly gripR = new THREE.Group();
+  readonly gripL = new THREE.Group();
+  /** How high the ankle joint sits above the sole. */
+  readonly ankle: number;
+  readonly outfit: Outfit;
+  private readonly human: Body;
+  private bones = new Map<string, THREE.Bone>();
   private shield: THREE.Group | null = null;
+  /** Which way round each fist holds its handle: 0 = thumb towards the point, PI = little finger towards it. */
+  private roll = { R: 0, L: 0 };
   private q1 = new THREE.Quaternion();
   private q2 = new THREE.Quaternion();
-  private skinMats: THREE.MeshLambertMaterial[] = [];
   private tmp = new THREE.Vector3();
+  private tmp2 = new THREE.Vector3();
+  private m1 = new THREE.Matrix4();
+  private m2 = new THREE.Matrix4();
 
-  constructor(readonly look: Look, sideColor: string, strength: number) {
-    const cloth = new THREE.MeshLambertMaterial({ color: look.cloth });
-    const trim = new THREE.MeshLambertMaterial({ color: look.trim });
-    const skin = new THREE.MeshLambertMaterial({ color: look.skin });
-    const hair = new THREE.MeshLambertMaterial({ color: look.hair });
-    const metal = new THREE.MeshPhongMaterial({ color: look.metal, specular: "#ffffff", shininess: 70 });
-    const side = new THREE.MeshLambertMaterial({ color: sideColor, emissive: sideColor, emissiveIntensity: 0.25 });
-    this.skinMats = [skin];
-    const heavy = look.armor === "heavy", medium = look.armor === "medium", bare = look.armor === "none";
-    const bulk = 0.94 + strength * 0.0012; // stronger warriors are a little broader
-
-    this.body = group(this.root);
-    this.hips = group(this.body, 0, 0.9, 0);
-    // Pelvis, belt in the side's colour (so you can tell the two apart), and a skirt or tassets.
-    mesh(this.hips, new THREE.CylinderGeometry(0.15 * bulk, 0.14 * bulk, 0.16, 10).scale(1, 1, 0.72), heavy ? metal : cloth, 0, 0.02, 0);
-    mesh(this.hips, new THREE.TorusGeometry(0.155 * bulk, 0.022, 6, 16).rotateX(Math.PI / 2).scale(1, 1, 0.74), side, 0, 0.09, 0);
-    mesh(this.hips, new THREE.CylinderGeometry(0.155 * bulk, heavy ? 0.2 : 0.23, heavy ? 0.2 : 0.3, 12, 1, true).scale(1, 1, 0.8), heavy || !medium ? cloth : trim, 0, heavy ? -0.08 : -0.13, 0).material.side = THREE.DoubleSide;
-
-    this.spine = group(this.hips, 0, 0.1, 0);
-    mesh(this.spine, new THREE.CylinderGeometry(0.16 * bulk, 0.145 * bulk, 0.24, 10).scale(1, 1, 0.7), heavy ? metal : bare ? skin : cloth, 0, 0.12, 0);
-    this.chest = group(this.spine, 0, 0.24, 0);
-    const chestMat = heavy || medium ? metal : bare ? skin : cloth;
-    mesh(this.chest, new THREE.CylinderGeometry(0.2 * bulk, 0.165 * bulk, 0.32, 10).scale(1, 1, 0.72), chestMat, 0, 0.16, 0);
-    mesh(this.chest, new THREE.SphereGeometry(0.2 * bulk, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.35, 0.72), chestMat, 0, 0.32, 0);
-    if (medium) for (const y of [0.06, 0.15, 0.24]) mesh(this.chest, new THREE.TorusGeometry(0.19 * bulk, 0.012, 4, 16).rotateX(Math.PI / 2).scale(1, 1, 0.74), trim, 0, y, 0); // banded armour
-    if (look.armor === "light") mesh(this.chest, new THREE.BoxGeometry(0.07, 0.42, 0.3 * bulk).rotateZ(0.6), trim, 0, 0.12, 0); // a strap across the chest
-    if (heavy) {
-      // A cloth surcoat over the plate, so a knight reads as a knight and not a tin man.
-      mesh(this.chest, new THREE.BoxGeometry(0.27 * bulk, 0.4, 0.31 * bulk), cloth, 0, 0.13, 0);
-      mesh(this.chest, new THREE.BoxGeometry(0.05, 0.3, 0.32 * bulk), trim, 0, 0.14, 0);
-      mesh(this.chest, new THREE.BoxGeometry(0.2 * bulk, 0.05, 0.32 * bulk), trim, 0, 0.2, 0);
-      mesh(this.spine, new THREE.BoxGeometry(0.25 * bulk, 0.26, 0.26 * bulk), cloth, 0, 0.11, 0);
-    }
-    mesh(this.chest, new THREE.CylinderGeometry(0.05, 0.06, 0.1, 8), heavy ? metal : skin, 0, 0.4, 0);
-
-    // Head and whatever is worn on it.
-    this.head = group(this.chest, 0, 0.44, 0);
-    mesh(this.head, new THREE.SphereGeometry(0.115, 14, 12).scale(0.92, 1.12, 1), skin, 0, 0.1, 0);
-    mesh(this.head, new THREE.BoxGeometry(0.03, 0.04, 0.03), skin, 0, 0.09, 0.115); // nose, so you can read where he looks
-    const eye = new THREE.MeshBasicMaterial({ color: "#15100c" });
-    for (const s of [-1, 1]) mesh(this.head, new THREE.BoxGeometry(0.028, 0.012, 0.01), eye, s * 0.042, 0.125, 0.1);
-    this.buildHeadgear(look, metal, hair, trim);
-
-    // Arms.
-    const shoulderX = 0.21 * bulk;
-    const upperMat = heavy ? metal : bare || look.armor === "light" ? skin : cloth;
-    const foreMat = heavy || medium ? metal : skin;
-    const arm = (sign: number): Limb => {
-      const upper = group(this.chest, sign * shoulderX, 0.3, 0);
-      mesh(upper, new THREE.SphereGeometry(heavy ? 0.11 : 0.085, 10, 8), heavy || medium ? metal : upperMat);
-      if (look.helmet === "kabuto") mesh(upper, new THREE.BoxGeometry(0.05, 0.24, 0.24), cloth, sign * 0.07, -0.08, 0).rotation.z = sign * 0.25; // samurai shoulder plates
-      mesh(upper, segment(UPPER_ARM, 0.068, 0.055), upperMat);
-      const lower = group(upper, 0, -UPPER_ARM, 0);
-      mesh(lower, new THREE.SphereGeometry(0.05, 8, 6), upperMat);
-      mesh(lower, segment(FOREARM, 0.056, 0.042), foreMat);
-      const end = group(lower, 0, -FOREARM, 0);
-      mesh(end, new THREE.SphereGeometry(0.05, 8, 6).scale(0.8, 1.1, 1), heavy ? metal : skin, 0, -0.03, 0);
-      return { upper, lower, end };
+  /** `seed` gives each warrior his own face; `bothHands` closes the left hand round something too. */
+  constructor(readonly look: Look, sideColor: string, strength: number, seed: string, bothHands: boolean) {
+    this.outfit = dress(look, sideColor, strength, seed, bothHands);
+    const h = (this.human = this.outfit.body), at = (n: string) => h.at(n).clone();
+    this.root.add(this.body);
+    // The skeleton, with the same joints as the body that was just shaped.
+    const hipsAt = new THREE.Vector3().setFromMatrixPosition(h.frames.get("hips")!);
+    const add = (parent: THREE.Object3D, name: string, p: THREE.Vector3) => {
+      const b = bone(parent, name, p);
+      this.bones.set(name, b);
+      return b;
     };
-    this.armR = arm(-1);
-    this.armL = arm(1);
-    this.gripR = group(this.armR.end, 0, -0.04, 0);
-    this.gripL = group(this.armL.end, 0, -0.04, 0);
-    if (look.shield !== "none") {
-      // Strapped to the left forearm, face outwards.
-      this.shield = buildShield(look.shield, look.shieldColor, look.trim);
-      if (look.shield === "round" && look.helmet !== "crested") this.shield.scale.setScalar(0.78); // only the hoplite carries the big one
-      this.shield.position.set(0.07, -0.16, 0);
+    this.hips = add(this.body, "hips", hipsAt);
+    this.spine = add(this.hips, "spine", at("spine").sub(hipsAt));
+    this.chest = add(this.spine, "chest", at("chest").sub(at("spine")));
+    this.neck = add(this.chest, "neck", at("neck").sub(at("chest")));
+    this.head = add(this.neck, "head", at("head").sub(at("neck")));
+    const down = (len: number) => new THREE.Vector3(0, -len, 0);
+    const limb = (s: Side, parent: THREE.Object3D, from: THREE.Vector3, names: [string, string, string]): Limb => {
+      const [u, l, e] = names.map((n) => `${n}.${s}`), a = h.length(u, l), b = h.length(l, e);
+      const upper = add(parent, u, at(u).sub(from)), lower = add(upper, l, down(a));
+      if (names[2] === "foot") return { side: s, upper, lower, end: add(lower, e, down(b)), a, b };
+      const end = new THREE.Group();
+      end.position.copy(down(b));
+      lower.add(end);
+      add(end, e, new THREE.Vector3());
+      add(lower, `twist.${s}`, new THREE.Vector3());
+      add(parent, `shoulder.${s}`, at(u).sub(from));
+      return { side: s, upper, lower, end, a, b };
+    };
+    this.armR = limb("R", this.chest, at("chest"), ["upper", "fore", "hand"]);
+    this.armL = limb("L", this.chest, at("chest"), ["upper", "fore", "hand"]);
+    this.legR = limb("R", this.hips, hipsAt, ["thigh", "shin", "foot"]);
+    this.legL = limb("L", this.hips, hipsAt, ["thigh", "shin", "foot"]);
+    for (const s of SIDES) for (const f of ["skirtF", "skirtB"]) add(this.hips, `${f}.${s}`, at(`thigh.${s}`).sub(hipsAt));
+    this.ankle = h.at("foot.L").y;
+    this.armR.end.add(this.gripR);
+    this.armL.end.add(this.gripL);
+
+    // Hang everything that bends on the skeleton.
+    const names = h.data.bones, bones = names.map((n) => this.bones.get(n) ?? this.bones.get("hips")!);
+    const rest = names.map((n) => {
+      const frame = h.frames.get(n) ?? h.frames.get(n.replace(/skirt[FB]/, "thigh"));
+      const m = frame ? frame.clone() : new THREE.Matrix4();
+      if (n.startsWith("skirt")) m.makeTranslation(h.at(n.replace(/skirt[FB]/, "thigh")));
+      return m.invert();
+    });
+    const skeleton = new THREE.Skeleton(bones, rest);
+    for (const piece of this.outfit.pieces) {
+      const m = new THREE.SkinnedMesh(piece.geometry, piece.material);
+      m.name = piece.name;
+      m.castShadow = piece.shadow !== false;
+      m.receiveShadow = true;
+      m.frustumCulled = false;
+      this.root.add(m);
+      m.bind(skeleton, new THREE.Matrix4());
+    }
+    // Hard things that ride on one bone: helmets, buckles, quivers. They are modelled around the resting body.
+    for (const { bone: name, object } of this.outfit.fixed) {
+      const holder = new THREE.Group();
+      holder.applyMatrix4(h.frames.get(name)!.clone().invert());
+      holder.add(object);
+      this.bones.get(name)!.add(holder);
+    }
+    if (this.outfit.shield) {
+      this.shield = this.outfit.shield;
       this.armL.lower.add(this.shield);
     }
-
-    // Legs.
-    const thighMat = heavy ? metal : look.trousers ? cloth : skin;
-    const shinMat = heavy || medium ? metal : look.trousers ? cloth : skin;
-    const leg = (sign: number): Limb => {
-      const upper = group(this.hips, sign * HIP_WIDTH, 0, 0);
-      mesh(upper, segment(THIGH, 0.098, 0.07), thighMat);
-      const lower = group(upper, 0, -THIGH, 0);
-      mesh(lower, new THREE.SphereGeometry(0.07, 8, 6), heavy ? metal : thighMat);
-      mesh(lower, segment(SHIN, 0.068, 0.048), shinMat);
-      const end = group(lower, 0, -SHIN, 0);
-      mesh(end, new THREE.BoxGeometry(0.09, 0.07, 0.25), heavy ? metal : new THREE.MeshLambertMaterial({ color: "#2e221a" }), 0, -0.035, 0.06);
-      return { upper, lower, end };
-    };
-    this.legR = leg(-1);
-    this.legL = leg(1);
-
-    if (look.cape) {
-      this.cape = group(this.chest, 0, 0.36, -0.13);
-      this.capeMesh = mesh(this.cape, new THREE.PlaneGeometry(0.52 * bulk, CAPE_LENGTH, 2, CAPE_ROWS), new THREE.MeshLambertMaterial({ color: look.cape, side: THREE.DoubleSide }));
-      this.setCape(0.1);
-    }
-  }
-
-  private buildHeadgear(look: Look, metal: THREE.Material, hair: THREE.Material, trim: THREE.Material) {
-    const h = this.head;
-    const crest = look.crest ? new THREE.MeshLambertMaterial({ color: look.crest, side: THREE.DoubleSide }) : trim;
-    const bowl = (r = 0.128, cover = 0.55) => new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI * cover).scale(0.95, 1.1, 1.04);
-    switch (look.helmet) {
-      case "none":
-        mesh(h, bowl(0.122, 0.46), hair, 0, 0.115, -0.025).rotation.x = -0.45;
-        mesh(h, new THREE.BoxGeometry(0.16, 0.2, 0.06), hair, 0, 0.02, -0.1); // long hair down the neck
-        break;
-      case "headband":
-        mesh(h, bowl(0.12, 0.42), hair, 0, 0.115, -0.02).rotation.x = -0.4;
-        mesh(h, new THREE.TorusGeometry(0.112, 0.016, 5, 16).rotateX(Math.PI / 2), trim, 0, 0.15, 0);
-        for (const a of [-0.5, 0, 0.5]) mesh(h, new THREE.ConeGeometry(0.02, 0.22, 4), crest, Math.sin(a) * 0.1, 0.3, -0.06).rotation.z = -a * 0.5;
-        break;
-      case "cap":
-        mesh(h, bowl(), metal, 0, 0.11, 0);
-        break;
-      case "nasal":
-        mesh(h, bowl(), metal, 0, 0.11, 0);
-        mesh(h, new THREE.BoxGeometry(0.025, 0.12, 0.02), metal, 0, 0.11, 0.125);
-        break;
-      case "crested":
-        mesh(h, bowl(0.13, 0.62), metal, 0, 0.11, 0);
-        for (const s of [-1, 1]) mesh(h, new THREE.BoxGeometry(0.02, 0.13, 0.1), metal, s * 0.108, 0.04, 0.05); // cheek guards
-        mesh(h, new THREE.CylinderGeometry(0.2, 0.2, 0.035, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-0.25), crest, 0, 0.19, -0.02);
-        break;
-      case "kabuto":
-        mesh(h, bowl(0.13, 0.5), metal, 0, 0.12, 0);
-        mesh(h, new THREE.CylinderGeometry(0.135, 0.24, 0.14, 12, 1, true, Math.PI * 0.75, Math.PI * 1.5), metal, 0, 0.07, -0.02).material.side = THREE.DoubleSide; // neck guard
-        mesh(h, new THREE.TorusGeometry(0.13, 0.012, 4, 14, Math.PI).rotateZ(Math.PI), crest, 0, 0.34, 0.1); // crescent
-        break;
-      case "greathelm":
-        mesh(h, new THREE.CylinderGeometry(0.118, 0.135, 0.27, 12), metal, 0, 0.1, 0.005);
-        mesh(h, new THREE.SphereGeometry(0.118, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.3, 1), metal, 0, 0.235, 0.005);
-        mesh(h, new THREE.BoxGeometry(0.19, 0.014, 0.02), new THREE.MeshBasicMaterial({ color: "#050505" }), 0, 0.14, 0.125); // eye slit
-        mesh(h, new THREE.BoxGeometry(0.016, 0.2, 0.02), trim, 0, 0.1, 0.13); // the cross-shaped brace down the face
-        mesh(h, new THREE.ConeGeometry(0.035, 0.3, 5), crest, 0, 0.38, -0.05).rotation.x = -0.4; // plume
-        break;
-      case "furcap":
-        mesh(h, new THREE.ConeGeometry(0.13, 0.2, 12), metal, 0, 0.26, 0);
-        mesh(h, new THREE.TorusGeometry(0.118, 0.035, 6, 16).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: "#4a3626" }), 0, 0.17, 0);
-        mesh(h, new THREE.BoxGeometry(0.2, 0.16, 0.05), new THREE.MeshLambertMaterial({ color: "#4a3626" }), 0, 0.06, -0.1);
-        break;
-      case "headdress": {
-        // An animal-head hood with ears and a fan of feathers.
-        const pelt = new THREE.MeshLambertMaterial({ color: look.cloth });
-        mesh(h, bowl(0.14, 0.58), pelt, 0, 0.12, -0.01);
-        mesh(h, new THREE.BoxGeometry(0.13, 0.05, 0.1), pelt, 0, 0.2, 0.1); // muzzle above the brow
-        for (const s of [-1, 1]) mesh(h, new THREE.ConeGeometry(0.035, 0.08, 4), pelt, s * 0.08, 0.27, 0);
-        for (const a of [-0.8, -0.4, 0, 0.4, 0.8]) mesh(h, new THREE.BoxGeometry(0.035, 0.3, 0.006), crest, Math.sin(a) * 0.16, 0.22 + Math.cos(a) * 0.16, -0.12).rotation.z = -a;
-        break;
+    this.root.traverse((o) => {
+      if (o instanceof THREE.Mesh && !(o instanceof THREE.SkinnedMesh)) {
+        o.castShadow = true;
+        o.receiveShadow = true;
       }
-    }
-    if (look.beard) mesh(h, new THREE.ConeGeometry(0.075, 0.15, 6).rotateX(Math.PI), hair, 0, -0.02, 0.065);
-  }
-
-  /** Hang the cape: 0 = straight down the back, 1 = streaming out behind. It curves more towards the hem. */
-  setCape(swing: number) {
-    if (!this.capeMesh) return;
-    const pos = this.capeMesh.geometry.attributes.position;
-    let y = 0, z = 0;
-    for (let r = 0; r <= CAPE_ROWS; r++) {
-      for (let c = 0; c < 3; c++) pos.setXYZ(r * 3 + c, pos.getX(r * 3 + c), y, z - (c === 1 ? 0 : 0.03));
-      const a = swing * (0.35 + (0.9 * r) / CAPE_ROWS);
-      y -= (CAPE_LENGTH / CAPE_ROWS) * Math.cos(a);
-      z -= (CAPE_LENGTH / CAPE_ROWS) * Math.sin(a);
-    }
-    pos.needsUpdate = true;
-    this.capeMesh.geometry.computeVertexNormals();
+    });
   }
 
   /** Put the body in a pose. Legs are placed separately with placeFoot. */
@@ -267,36 +176,61 @@ export class Figure {
     this.hips.position.set(p.hipsX, p.hipsY, p.hipsZ);
     this.spine.rotation.set(p.lean * 0.5, p.twist * 0.35, p.bend * 0.5);
     this.chest.rotation.set(p.lean * 0.5, p.twist * 0.65, p.bend * 0.5);
-    this.head.rotation.set(p.headPitch - p.lean * 0.6, p.headYaw - p.twist * 0.8, -p.bend * 0.6);
+    const nod = p.headPitch - p.lean * 0.6, turn = p.headYaw - p.twist * 0.8, tilt = -p.bend * 0.6;
+    this.neck.rotation.set(nod * 0.45, turn * 0.45, tilt * 0.45);
+    this.head.rotation.set(nod * 0.55, turn * 0.55, tilt * 0.55);
     this.armR.upper.rotation.set(-p.rRaise, p.rSweep, -p.rOut);
     this.armR.lower.rotation.set(-p.rElbow, 0, 0);
     this.armL.upper.rotation.set(-p.lRaise, -p.lSweep, p.lOut);
     this.armL.lower.rotation.set(-p.lElbow, 0, 0);
+    // Shoulders lift as the arm goes up past level.
+    for (const [arm, raise, out] of [[this.armR, p.rRaise, p.rOut], [this.armL, p.lRaise, p.lOut]] as const) {
+      const up = THREE.MathUtils.smoothstep(Math.max(raise, out), 0.9, 2.6), rest = this.human.at(`upper.${arm.side}`), c = this.human.at("chest");
+      arm.upper.position.set((rest.x - c.x) * (1 - up * 0.12), rest.y - c.y + up * 0.055, rest.z - c.z + THREE.MathUtils.smoothstep(raise, 0.4, 1.5) * 0.02);
+      this.bones.get(`shoulder.${arm.side}`)!.position.copy(arm.upper.position);
+    }
     // Turn the wrist so the weapon points where the pose asks, whatever the arm is doing.
+    this.gripR.position.set(0, -0.085, 0);
+    this.gripL.position.set(0, -0.085, 0);
     this.gripR.rotation.set(p.blade + p.rRaise + p.rElbow - p.lean, 0, p.bladeRoll);
+    this.gripL.rotation.set(0, 0, 0);
+    this.shield?.position.set(0.07, -0.16, 0);
   }
 
   /**
    * Bend one leg so its ankle lands on a point given in the fighter's own frame
    * (x sideways, y up, z forward, measured from the spot on the ground under him).
+   * `turnOut` points the toes, and the knee with them, away from straight ahead.
    */
-  placeFoot(leg: Limb, x: number, y: number, z: number, toePitch: number) {
-    const hip = leg.upper.position;
-    const dx = x - (hip.x + this.hips.position.x), dy = y - this.hips.position.y, dz = z - this.hips.position.z;
-    const d = Math.max(0.2, Math.min(THIGH + SHIN - 0.002, Math.hypot(dx, dy, dz)));
-    const forward = Math.atan2(dz, -dy);
-    const inner = Math.acos((THIGH * THIGH + d * d - SHIN * SHIN) / (2 * THIGH * d));
-    const knee = Math.PI - Math.acos((THIGH * THIGH + SHIN * SHIN - d * d) / (2 * THIGH * SHIN));
-    leg.upper.rotation.set(-(forward + inner), 0, Math.asin(Math.max(-1, Math.min(1, dx / d))));
+  placeFoot(leg: Limb, x: number, y: number, z: number, toePitch: number, turnOut = 0) {
+    const to = this.tmp.set(x, y, z).sub(this.hips.position).sub(leg.upper.position);
+    const d = clamp(to.length(), 0.2, leg.a + leg.b - 0.002), dir = to.normalize();
+    const pole = new THREE.Vector3(Math.sin(turnOut * 0.7), 0, Math.cos(turnOut * 0.7));
+    const side = new THREE.Vector3().crossVectors(dir, pole).negate().normalize();
+    const inner = Math.acos(clamp((leg.a * leg.a + d * d - leg.b * leg.b) / (2 * leg.a * d), -1, 1));
+    const knee = Math.PI - Math.acos(clamp((leg.a * leg.a + leg.b * leg.b - d * d) / (2 * leg.a * leg.b), -1, 1));
+    const yAxis = dir.clone().negate();
+    this.q1.setFromRotationMatrix(this.m1.makeBasis(side, yAxis, new THREE.Vector3().crossVectors(side, yAxis)));
+    leg.upper.quaternion.copy(this.q1).multiply(this.q2.setFromEuler(EULER.set(-inner, 0, 0)));
     leg.lower.rotation.set(knee, 0, 0);
-    leg.end.rotation.set(forward + inner - knee + toePitch, 0, 0);
+    // The sole stays flat on the ground (or tips onto the toes), whatever the leg is doing.
+    this.q1.copy(leg.upper.quaternion).multiply(leg.lower.quaternion).invert();
+    leg.end.quaternion.copy(this.q1.multiply(this.q2.setFromEuler(EULER.set(toePitch, turnOut, 0, "YXZ"))));
+    EULER.order = "XYZ";
   }
 
   /** Let a leg go limp at given angles (used once a fighter is down). */
   limpLeg(leg: Limb, thigh: number, knee: number, blend: number) {
-    leg.upper.rotation.x += (-thigh - leg.upper.rotation.x) * blend;
-    leg.upper.rotation.z *= 1 - blend;
+    this.q1.setFromEuler(EULER.set(-thigh, 0, 0));
+    leg.upper.quaternion.slerp(this.q1, blend);
     leg.lower.rotation.x += (knee - leg.lower.rotation.x) * blend;
+    this.q1.setFromEuler(EULER.set(0.5, 0, 0));
+    leg.end.quaternion.slerp(this.q1, blend);
+  }
+
+  /** How far out of reach a point in the world is for the fist of this arm (0 or less = he can hold it). */
+  shortOf(arm: Limb, world: THREE.Vector3) {
+    return arm.upper.getWorldPosition(this.tmp2).distanceTo(world) - (arm.a + arm.b + 0.035);
   }
 
   /** Bring the left hand onto a point in the world (the shaft of a two-handed weapon). */
@@ -307,11 +241,11 @@ export class Figure {
   /** Bend an arm so its hand lands on a point in the world (or as near as the arm can stretch). */
   reach(arm: Limb, world: THREE.Vector3) {
     const p = this.chest.worldToLocal(this.tmp.copy(world)).sub(arm.upper.position);
-    const d = Math.max(0.12, Math.min(UPPER_ARM + FOREARM - 0.002, p.length()));
+    const d = clamp(p.length(), 0.12, arm.a + arm.b - 0.002);
     const forward = Math.atan2(p.z, -p.y);
-    const inner = Math.acos((UPPER_ARM * UPPER_ARM + d * d - FOREARM * FOREARM) / (2 * UPPER_ARM * d));
-    const elbow = Math.PI - Math.acos((UPPER_ARM * UPPER_ARM + FOREARM * FOREARM - d * d) / (2 * UPPER_ARM * FOREARM));
-    arm.upper.rotation.set(-(forward - inner), 0, Math.asin(Math.max(-1, Math.min(1, p.x / d))));
+    const inner = Math.acos(clamp((arm.a * arm.a + d * d - arm.b * arm.b) / (2 * arm.a * d), -1, 1));
+    const elbow = Math.PI - Math.acos(clamp((arm.a * arm.a + arm.b * arm.b - d * d) / (2 * arm.a * arm.b), -1, 1));
+    arm.upper.rotation.set(-(forward - inner), 0, Math.asin(clamp(p.x / d, -1, 1)));
     arm.lower.rotation.set(-elbow, 0, 0);
   }
 
@@ -329,11 +263,157 @@ export class Figure {
     if (!this.shield) return;
     this.armL.lower.getWorldQuaternion(this.q1).invert();
     this.q2.setFromEuler(EULER.set(0.08 - tilt, yaw + 0.3 + turn, 0, "YXZ"));
+    EULER.order = "XYZ";
     this.shield.quaternion.slerp(this.q1.multiply(this.q2), 1 - slack);
+  }
+
+  /** While he shoots, his shield hangs on his back. */
+  slingShield(slung: boolean) {
+    if (!this.shield) return;
+    this.shieldRest ??= this.shield.position.clone();
+    if (!slung) return void this.shield.position.copy(this.shieldRest);
+    const back = new THREE.Matrix4().compose(new THREE.Vector3(0, 0.0, -0.26), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, Math.PI, 0.25)), new THREE.Vector3(1, 1, 1));
+    this.m1.copy(this.shield.parent!.matrixWorld).invert().multiply(this.chest.matrixWorld).multiply(back).decompose(this.shield.position, this.shield.quaternion, this.shield.scale);
+  }
+  private shieldRest: THREE.Vector3 | null = null;
+
+  // ── Finishing touches ──
+  /**
+   * Once weapons and shields are where the fight wants them, close the hands round them: turn each wrist
+   * to the handle, bend the arm to suit, and let shoulders and skirts follow. Weapons and shields don't move.
+   * `right`: the weapon is in the right hand. `left`: what the left hand holds. `along` is the spot on the
+   * weapon (metres from the right hand) that the left hand grips; `nock` is where the right hand holds a bowstring.
+   * `handle` is the way the grip runs through the fist if it isn't straight along the weapon (guns), and `right` is
+   * somewhere else entirely for the right hand to be while the left holds the weapon (loading). `cradle`: a levelled gun lies across the left palm, with the forearm underneath it.
+   */
+  finish(o: { dt: number; weapon: THREE.Object3D; kind: "normal" | "spear" | "bow"; left: "weapon" | "shield" | "bow" | "free"; along: number; speed: number; nock?: THREE.Vector3 | null; handle?: THREE.Vector3; right?: { at: THREE.Vector3; axis: THREE.Vector3 } | null; cradle?: boolean }) {
+    this.root.updateMatrixWorld(true);
+    const ease = o.dt > 0 ? 1 - Math.exp(-o.dt * 14) : 1;
+    const axis = new THREE.Vector3(), point = new THREE.Vector3();
+    const shieldAt = this.shield ? this.shield.matrixWorld.clone() : null;
+    const keepR = this.gripR.matrixWorld.clone(), keepL = this.gripL.matrixWorld.clone();
+    // Where the left hand belongs, noted before the right hand moves anything.
+    const shaft = o.weapon.localToWorld(new THREE.Vector3(0, o.along, 0)), along = new THREE.Vector3(0, 1, 0).transformDirection(o.weapon.matrixWorld);
+    if (o.right) this.hold(this.armR, o.right.at, o.right.axis, false, 1);
+    else if (o.kind !== "bow") {
+      axis.copy(o.handle ?? this.tmp.set(0, 1, 0)).transformDirection(o.weapon.matrixWorld);
+      this.hold(this.armR, this.gripR.getWorldPosition(point), axis, o.kind === "spear", ease);
+    } else if (o.nock) {
+      // Drawing a bow: fingers hooked round the string, elbow high and behind.
+      axis.set(-1, 0, 0).transformDirection(o.weapon.matrixWorld);
+      const back = new THREE.Vector3(0, 1, 0).transformDirection(o.weapon.matrixWorld);
+      this.hold(this.armR, o.nock, axis, false, 1, o.nock.clone().addScaledVector(back, 0.3).add(this.tmp.set(0, 0.06, 0)));
+    } else this.relax(this.armR);
+    if (o.left === "weapon") {
+      // Reaching across: the elbow swings out in front, so the arm goes round the chest and not through it.
+      const elbow = this.armL.lower.getWorldPosition(new THREE.Vector3()).add(this.tmp.set(0.12, -0.05, 0.4).transformDirection(this.chest.matrixWorld).multiplyScalar(0.4));
+      let fingers: THREE.Vector3 | undefined;
+      const under = o.cradle ? 1 - THREE.MathUtils.smoothstep(Math.abs(along.y), 0.5, 0.78) : 0;
+      if (under > 0) {
+        const across = new THREE.Vector3(-1, 0, 0).transformDirection(o.weapon.matrixWorld), top = new THREE.Vector3(0, 0, -1).transformDirection(o.weapon.matrixWorld);
+        elbow.lerp(shaft.clone().addScaledVector(along, -0.16).addScaledVector(top, -0.26).addScaledVector(across, -0.07), under);
+        fingers = shaft.clone().sub(elbow).normalize().lerp(across.multiplyScalar(0.62).addScaledVector(along, 0.78), under).normalize();
+      }
+      this.hold(this.armL, shaft, along, o.kind === "spear", ease, elbow, fingers);
+    } else if (o.left === "bow") {
+      axis.set(0, 0, 1).transformDirection(this.gripL.matrixWorld);
+      this.hold(this.armL, this.gripL.getWorldPosition(point), axis, false, ease);
+    } else if (o.left === "shield" && shieldAt && this.look.shield !== "none") {
+      const h = SHIELD_HOLD[this.look.shield];
+      const elbow = new THREE.Vector3(...h.elbow).applyMatrix4(shieldAt);
+      const fingers = new THREE.Vector3(...h.fingers).transformDirection(shieldAt);
+      this.hold(this.armL, point.set(...h.fist).applyMatrix4(shieldAt), axis.set(...h.axis).transformDirection(shieldAt), false, 1, elbow, fingers);
+    } else this.relax(this.armL);
+    // Put weapons and shield back exactly where they were.
+    const restore = (g: THREE.Object3D, world: THREE.Matrix4) => {
+      this.m1.copy(g.parent!.matrixWorld).invert().multiply(world).decompose(g.position, g.quaternion, g.scale);
+      g.updateMatrixWorld(true);
+    };
+    restore(this.gripR, keepR);
+    restore(this.gripL, keepL);
+    if (shieldAt) restore(this.shield!, shieldAt);
+    // The caps of the shoulders turn half as far as the arms.
+    for (const s of SIDES) this.bones.get(`shoulder.${s}`)!.quaternion.identity().slerp(this.bones.get(`upper.${s}`)!.quaternion, 0.5);
+    // Skirts: the front is pushed by whichever part of the leg is furthest forward, the back by the furthest back.
+    for (const leg of [this.legR, this.legL]) {
+      const knee = this.tmp.set(0, -leg.a, 0).applyQuaternion(leg.upper.quaternion), kneeAngle = Math.atan2(knee.z, -knee.y), out = Math.atan2(knee.x, -knee.y);
+      const foot = new THREE.Vector3(0, -leg.b, 0).applyQuaternion(leg.lower.quaternion).applyQuaternion(leg.upper.quaternion).add(knee), footAngle = Math.atan2(foot.z, -foot.y);
+      const drift = clamp(o.speed * 0.035, 0, 0.16);
+      this.bones.get(`skirtF.${leg.side}`)!.rotation.set(-Math.max(0, kneeAngle * 0.92, footAngle * 0.6) + drift * 0.3, 0, out * 0.8);
+      this.bones.get(`skirtB.${leg.side}`)!.rotation.set(-Math.min(0.05, kneeAngle * 0.92, footAngle * 0.8) + drift, 0, out * 0.8);
+    }
+  }
+
+  /** Close a hand round a handle at `at` running along `axis`, and bend the arm to reach it. */
+  private hold(arm: Limb, at: THREE.Vector3, axis: THREE.Vector3, eitherWay: boolean, ease: number, elbowNear?: THREE.Vector3, fingers?: THREE.Vector3) {
+    const shoulder = arm.upper.getWorldPosition(new THREE.Vector3()), elbow = elbowNear ?? arm.lower.getWorldPosition(new THREE.Vector3());
+    const fore = fingers ?? at.clone().sub(elbow).normalize();
+    // Knuckles point on from the forearm, square to the handle. If the two nearly line up, borrow the elbow's plane.
+    const slant = fore.dot(axis);
+    const knuckles = fore.clone().addScaledVector(axis, -slant);
+    const spare = new THREE.Vector3(0, 0, 1).transformDirection(arm.lower.matrixWorld).multiplyScalar(-Math.sign(slant) * 0.35 * THREE.MathUtils.smoothstep(Math.abs(slant), 0.75, 1));
+    knuckles.add(spare.addScaledVector(axis, -spare.dot(axis))).normalize();
+    // A wrist only bends so far; past that the handle slants across the palm instead.
+    const y = knuckles.clone().negate(), x = new THREE.Vector3().crossVectors(y, axis).normalize();
+    const over = Math.asin(clamp(Math.abs(slant), 0, 1)) - 0.8;
+    const turn = new THREE.Quaternion().setFromRotationMatrix(this.m1.makeBasis(x, y, axis));
+    if (over > 0) turn.premultiply(this.q1.setFromAxisAngle(x, -Math.sign(slant) * over * 0.75));
+    // A spear may be held either way round; use whichever twists the forearm less, and re-grip smoothly.
+    const twistOf = (q: THREE.Quaternion) => {
+      const local = arm.lower.getWorldQuaternion(this.q1).invert().multiply(q);
+      return 2 * Math.atan2(local.y, local.w);
+    };
+    const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+    let want = 0;
+    if (eitherWay) {
+      const now = Math.abs(wrap(twistOf(turn)));
+      want = now > Math.PI / 2 + (this.roll[arm.side] > 1.5 ? -0.4 : 0.4) ? Math.PI : 0;
+    }
+    this.roll[arm.side] += (want - this.roll[arm.side]) * ease;
+    if (this.roll[arm.side] > 0.001) turn.multiply(this.q1.setFromAxisAngle(this.tmp.set(0, 1, 0), this.roll[arm.side]));
+    const wrist = at.clone().sub(this.human.fist[arm.side].clone().applyQuaternion(turn));
+    this.bend(arm, shoulder, wrist, elbow);
+    // Hand, and the twist it puts into the forearm.
+    const hand = this.bones.get(`hand.${arm.side}`)!;
+    arm.lower.getWorldQuaternion(this.q1).invert().multiply(turn);
+    hand.quaternion.copy(this.q1);
+    this.bones.get(`twist.${arm.side}`)!.rotation.set(0, wrap(2 * Math.atan2(this.q1.y, this.q1.w)), 0);
+  }
+
+  /** Bend an arm so the wrist is at a point, with the elbow as near as possible to where it is wanted. */
+  private bend(arm: Limb, shoulder: THREE.Vector3, wrist: THREE.Vector3, elbowNear: THREE.Vector3) {
+    const line = wrist.clone().sub(shoulder), d = clamp(line.length(), 0.1, arm.a + arm.b - 0.002);
+    line.normalize();
+    const along = (arm.a * arm.a + d * d - arm.b * arm.b) / (2 * d), off = Math.sqrt(Math.max(0, arm.a * arm.a - along * along));
+    const out = elbowNear.clone().sub(shoulder);
+    out.addScaledVector(line, -out.dot(line));
+    if (out.lengthSq() < 1e-6) out.set(0, -1, 0).addScaledVector(line, line.y);
+    out.normalize();
+    const elbow = shoulder.clone().addScaledVector(line, along).addScaledVector(out, off), end = shoulder.clone().addScaledVector(line, d);
+    const hinge = new THREE.Vector3().crossVectors(line, out).normalize(); // so the forearm folds away from the elbow's side
+    const frame = (o: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3) => {
+      const y = a.clone().sub(b).normalize();
+      this.q2.setFromRotationMatrix(this.m2.makeBasis(hinge, y, new THREE.Vector3().crossVectors(hinge, y)));
+      o.parent!.getWorldQuaternion(o.quaternion).invert().multiply(this.q2);
+      o.updateMatrixWorld(true);
+    };
+    frame(arm.upper, shoulder, elbow);
+    frame(arm.lower, elbow, end);
+  }
+
+  /** An empty hand hangs in line with the forearm. */
+  private relax(arm: Limb) {
+    this.bones.get(`hand.${arm.side}`)!.rotation.set(0.12, 0, 0);
+    this.bones.get(`twist.${arm.side}`)!.rotation.set(0, 0, 0);
   }
 
   /** Flash the skin red for an instant when wounded. */
   setFlush(amount: number) {
-    for (const m of this.skinMats) m.emissive.setRGB(amount * 0.07, 0, 0);
+    for (const m of this.outfit.skin) m.emissive.setRGB(amount * 0.022, 0, 0);
+  }
+
+  /** Cloaks stream behind: 0 = straight down the back, 1 = flying. */
+  setCape(swing: number, time: number) {
+    this.outfit.cape?.(swing, time);
   }
 }

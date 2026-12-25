@@ -172,6 +172,52 @@ export const RETREAT_SPEED_FACTOR = 0.3;
  */
 export const PUSH_PAST_SPEAR_SPEED = 0.3;
 
+// ── Guns in duels ──────────────────────────────────────────────────────
+/** A bullet that hits does this share of the weapon's damage number (a sword does about a third). Strength doesn't matter. */
+export const GUN_DAMAGE_SCALE = 0.72;
+/** Chance that a bullet that hits strikes the head, heart or lungs. That multiplies the damage and usually ends the fight. */
+export const GUN_VITAL_CHANCE = 0.34;
+export const GUN_VITAL_MULTIPLIER = 2.2;
+/**
+ * You can't block or dodge a bullet, only be a hard target. A quick, trained man counts for
+ * this share of his usual defense; the rest is up to the shooter.
+ */
+export const GUN_DODGE_SHARE = 0.45;
+/** At the end of its reach a gun hits this much less often than at arm's length (0.5 = half as often). */
+export const GUN_FAR_LOSS = 0.5;
+/** Shooting at a man who is running straight at you is easier to aim but harder on the nerves: accuracy times this. */
+export const GUN_CHARGED_ACCURACY = 0.9;
+/** Being shot at spoils anyone's aim. While the enemy has a loaded gun that can reach him, accuracy is multiplied by this. */
+export const GUN_UNDER_FIRE_ACCURACY = 0.6;
+/** A long gun is useless in a clinch, so inside sword range he can only use the bayonet or the butt. Pistols still fire. */
+
+/** Seconds to take aim, from quickest to slowest. A fully trained man is always near the quick end. */
+export const GUN_AIM_SECONDS: [number, number] = [1.2, 3.4];
+/**
+ * With one shot and a man with a blade charging, a trained soldier holds his fire until this close (metres):
+ * "the whites of their eyes". A raw recruit shoots up to twice as far away.
+ */
+export const GUN_HOLD_FIRE = 11;
+/** If the enemy can shoot back, a gunman stops this share of his gun's reach away and shoots it out. */
+export const GUN_STAND_SHARE = 0.5;
+
+/** Chance in 100 that the gun fails to go off, and in the rain. A flash in the pan costs seconds, not the bullet. */
+export const GUN_MISFIRE: Record<NonNullable<Weapon["firearm"]>["lock"], { dry: number; rain: number }> = {
+  matchlock: { dry: 18, rain: 70 },
+  flintlock: { dry: 12, rain: 45 },
+  percussion: { dry: 2, rain: 6 },
+  cartridge: { dry: 0, rain: 0 },
+};
+/** Seconds to clear a misfire and prime again. */
+export const GUN_REPRIME_SECONDS = 4;
+
+/** A man only stops to reload if the enemy is at least this far off (metres)... */
+export const GUN_RELOAD_ROOM = 6;
+/** ...and needs at least this many times as long to reach him as the reload will take. */
+export const GUN_RELOAD_MARGIN = 1.1;
+/** When both guns are empty, the chance that he fixes on the enemy and charges with cold steel instead of reloading. */
+export const GUN_CHARGE_CHANCE = 0.35;
+
 // ═══════════════════════════════════════════════════════════════════════
 // BATTLE MODE (army vs army)
 // Distances are in "field units" (roughly metres). Time is in seconds.

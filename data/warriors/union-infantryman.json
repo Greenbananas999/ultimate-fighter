@@ -1,0 +1,89 @@
+{
+  "id": "union-infantryman",
+  "name": "Union Infantryman",
+  "era": "American Civil War, 1861 to 1865",
+  "origin": "United States (Union)",
+  "blurb": "A volunteer in Federal blue with the most-made rifle of the war. Little target practice, plenty of battles.",
+  "stats": {
+    "strength": 66,
+    "speed": 60,
+    "endurance": 74,
+    "training": 66,
+    "armor": 6,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Springfield rifle musket",
+      "range": "long",
+      "damage": 90,
+      "accuracy": 64,
+      "speed": 30,
+      "armorPiercing": 88,
+      "notes": "Model 1861, .58 calibre, rifled and fired by a percussion cap, so it rarely misfires.",
+      "firearm": {
+        "lock": "percussion",
+        "shots": 1,
+        "reload": 20,
+        "reloads": 20,
+        "reach": 250
+      }
+    },
+    {
+      "name": "Springfield bayonet",
+      "range": "mid",
+      "damage": 53,
+      "accuracy": 60,
+      "speed": 60,
+      "armorPiercing": 40,
+      "notes": "Triangular socket bayonet. Much carried and seldom used."
+    },
+    {
+      "name": "Musket butt",
+      "range": "short",
+      "damage": 42,
+      "accuracy": 62,
+      "speed": 50,
+      "armorPiercing": 20,
+      "notes": "Several pounds of walnut with a brass or iron plate on the end. What you use when he is too close for the bayonet."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Steady under fire",
+      "effect": "morale",
+      "value": 8
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Springfield_Model_1861",
+    "https://en.wikipedia.org/wiki/Rifles_in_the_American_Civil_War"
+  ],
+  "addedBy": "claude",
+  "notes": "Reload is 20 seconds, from the two to three rounds a minute given for the Model 1861. The rifle reaches 250 metres, the lower part of the quoted 200 to 400 yard effective range. Accuracy is only 64 because target practice was almost unknown on either side, however good the rifle was. Training 66 for a volunteer with a couple of campaigns behind him.",
+  "look": {
+    "people": "northern",
+    "cloth": "#1d2740",
+    "trim": "#2a3654",
+    "metal": "#c9a24a",
+    "legCloth": "#6f8aa6",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "sackcoat",
+    "arms": "bare",
+    "legs": "trousers",
+    "feet": "shoes",
+    "helmet": "kepi",
+    "crest": null,
+    "cape": null,
+    "shield": "none",
+    "hair": "#4a3018",
+    "hairStyle": "short",
+    "beardStyle": "full",
+    "kit": "cartridge",
+    "armor": "none",
+    "style": "disciplined"
+  }
+}

@@ -7,7 +7,10 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - [ ] Steadier camera: no jumps when the gap between fighters changes.
 - [ ] Real wind-up and follow-through on swings, thrusts and throws.
 - [ ] Line up hit flashes, damage numbers and play-by-play lines with the moment of impact (they currently fire at the attack time).
-- [ ] Stop weapons clipping through bodies.
+- [x] Stop weapons clipping through bodies.
+- [ ] Crossbow for the Han Halberdier: the duel has no crossbow drawing or reload yet.
+- [ ] The AI warrior scout (`server/ai.ts`) only knows the older look words; tell it about the new helmets, shields and armour.
+- [ ] More hairstyles and faces for the duel fighters (women fighters need a second body shape in `scripts/human/bake.py`).
 
 ## Duel balance
 - [ ] Spears, bows and javelins soften opponents but almost never land the kill; most fights are decided at sword range.
@@ -66,7 +69,9 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 ## Line infantry
 - [ ] The gunpowder armies (about 12,500 men) lose to the full-size ancient armies (26,000 to 47,000). At equal numbers they beat Alexander, Hannibal and usually the Mongols, but Caesar's legions still have the edge.
 - [x] Stone walls, fences and trenches.
-- [ ] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
+- [x] No 1v1 duel warriors with muskets yet: the duel sim and the duel animations have no firearms.
+- [ ] Guns in duels: no cover, no lying down and no grenades, so a duel between 1944 riflemen is two men standing up and shooting.
+- [ ] Guns in duels: more gunmen would need no new code (samurai matchlocks, a cowboy's revolver, a Napoleonic rifleman). Submachine guns need a model of their own.
 
 ## AI generals
 - [ ] In mid-battle, generals react by built-in rules (gaps, flanks, holes, retreat). The AI itself only plans beforehand.

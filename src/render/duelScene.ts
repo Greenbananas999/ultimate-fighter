@@ -16,8 +16,11 @@ import { BLOW_DELAY, Choreo, type Beat } from "./duelChoreo";
 import { Contacts } from "./duelContact";
 import { Fighter } from "./duelFighter";
 import { Trail } from "./duelFx";
+import { buildBullet } from "./duelGuns";
+import { surroundings } from "./duelLight";
 import { lookFor } from "./duelLook";
 import { isStopped } from "./duelPose";
+import { GunSmoke } from "./duelSmoke";
 import { buildMissile } from "./duelWeapons";
 
 export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
@@ -33,6 +36,8 @@ const SLOW_CRIT = 0.3;
 const SLOW_KILL = 0.16;
 /** A blocked or parried blow gets a short, gentle slow-down so the deflection can be seen. */
 const SLOW_BLOCK = 0.6;
+/** Below this many pictures a second, the replay is drawn a little coarser so it keeps moving smoothly. */
+const SMOOTH_FPS = 32;
 
 export class DuelScene {
   readonly renderer: THREE.WebGLRenderer;
@@ -47,10 +52,14 @@ export class DuelScene {
   private contacts: Contacts;
   private trails: [Trail, Trail];
   private particles = new Particles();
+  private smoke: GunSmoke;
   private missiles = new Map<Beat, THREE.Group>();
   private rand = seeded(77); // decoration only: which way a spark flies
   private lastTime = -INTRO_SECONDS;
   private lastReal = performance.now();
+  /** Average real seconds per picture lately, and how many were drawn since the sharpness last changed. */
+  private pictureTime = 1 / 60;
+  private drawn = 0;
   private chests: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
   private v1 = new THREE.Vector3();
   private v2 = new THREE.Vector3();
@@ -63,13 +72,15 @@ export class DuelScene {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     container.append(this.renderer.domElement);
     this.cam = new DuelCamera(this.camera, this.renderer.domElement);
 
     const looks = [lookFor(a), lookFor(b)] as [ReturnType<typeof lookFor>, ReturnType<typeof lookFor>];
     this.choreo = new Choreo(fight, [a, b], looks);
-    this.arena = buildArena(this.scene, fight.seed, this.choreo.startReach);
+    this.arena = buildArena(this.renderer, this.scene, fight.seed, this.choreo.startReach);
+    this.cam.controls.maxDistance = 17 * this.arena.scale; // stay inside the ring of trees
+    surroundings(this.renderer, this.scene, this.arena.place);
     this.fighters = [new Fighter(0, a, FIGHTER_COLORS[0], this.choreo, looks[0]), new Fighter(1, b, FIGHTER_COLORS[1], this.choreo, looks[1])];
     this.contacts = new Contacts(this.fighters, this.choreo);
     this.contacts.rehearse();
@@ -77,9 +88,12 @@ export class DuelScene {
     for (const f of this.fighters) this.scene.add(f.figure.root);
     for (const t of this.trails) this.scene.add(t.mesh);
     this.scene.add(this.particles.points);
+    this.smoke = new GunSmoke(this.particles, this.arena.mood, this.rand);
+    // (Without guns there is no light to add, and the other fights are drawn exactly as before.)
+    if (this.choreo.guns) this.scene.add(this.smoke.object);
     for (const beat of this.choreo.beats) {
       if (!beat.ranged) continue;
-      const m = buildMissile(beat.kind);
+      const m = beat.shot ? buildBullet() : buildMissile(beat.kind, this.choreo.weaponAt(beat.actor, beat.release));
       m.visible = false;
       this.scene.add(m);
       this.missiles.set(beat, m);
@@ -96,6 +110,19 @@ export class DuelScene {
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
     this.particles.setScale(h * this.renderer.getPixelRatio(), this.camera.fov);
+  }
+
+  /** Slower computers get a coarser picture instead of a jerky one. */
+  private keepUp(realDt: number) {
+    this.drawn++;
+    if (this.drawn < 20) return; // the first few are always slow
+    this.pictureTime += (realDt - this.pictureTime) * 0.04;
+    const sharp = this.renderer.getPixelRatio();
+    if (this.drawn < 70 || this.pictureTime < 1 / SMOOTH_FPS || sharp <= 0.6) return;
+    this.renderer.setPixelRatio(Math.max(0.6, sharp * 0.8));
+    this.resize();
+    this.pictureTime = 1 / 60;
+    this.drawn = 0;
   }
 
   /** When the replay should stop: after the winner has had his moment. */
@@ -152,6 +179,7 @@ export class DuelScene {
     const nowReal = performance.now();
     const realDt = Math.min(0.1, (nowReal - this.lastReal) / 1000);
     this.lastReal = nowReal;
+    this.keepUp(realDt);
     if (time < this.lastTime || time - this.lastTime > 2) this.reset();
     const dt = Math.max(0, time - this.lastTime);
     const ch = this.choreo;
@@ -166,6 +194,7 @@ export class DuelScene {
     });
     // Solid objects: steer blows onto shields, blades and bodies, and keep weapons from passing through them.
     if (time > 0) this.contacts.apply(time);
+    for (const f of this.fighters) f.finish(dt);
     this.fighters.forEach((f, i) => {
       if (f.swinging) {
         f.edge(this.v1, this.v2);
@@ -182,14 +211,32 @@ export class DuelScene {
       if (b.kill && b.impact + 2.25 > this.lastTime && b.impact + 2.25 <= time) this.puffAt(stances[b.actor === 0 ? 1 : 0], 14); // the body hits the ground
       this.flyMissile(b, time);
     }
+    for (const g of ch.guns?.events ?? []) {
+      if (g.at <= this.lastTime || g.at > time) continue;
+      const from = this.fighters[g.actor].muzzle();
+      if (!from) continue;
+      if (g.what === "misfire") {
+        this.smoke.panFlash(time, from.pan ?? from.at);
+        this.onPopup?.(from.at.clone().setY(from.at.y + 0.5), "MISFIRE", false);
+      } else {
+        this.smoke.shot(time, from.at, from.dir, from.smoke, from.pan);
+        this.cam.addShake(this.fighters[g.actor].weapon.gun!.butt ? 0.5 : 0.35);
+      }
+    }
+    this.smoke.update(time);
     this.particles.update(dt);
 
     // Who shoots next while they are still far apart? The camera sits behind him.
     const next = ch.beats.find((b) => b.release > time - 0.4);
     const shooter = next ? next.actor : 0;
-    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, killTime: ch.killTime, loser: ch.loser, punch, shooter, seed: this.fight.seed });
+    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, guns: !!ch.guns, loading: [!!ch.guns?.loading(0, time), !!ch.guns?.loading(1, time)], killTime: ch.killTime, loser: ch.loser, punch, shooter, seed: this.fight.seed });
     this.focus.set((stances[0].x + stances[1].x) / 2, 0, (stances[0].z + stances[1].z) / 2);
-    this.arena.update(time, this.focus);
+    // Far apart, only one of them can be in close view: that is where the sharp shadows go.
+    if (Math.hypot(stances[0].x - stances[1].x, stances[0].z - stances[1].z) > 10) {
+      const near = stances.reduce((p, q) => (Math.hypot(p.x - this.camera.position.x, p.z - this.camera.position.z) < Math.hypot(q.x - this.camera.position.x, q.z - this.camera.position.z) ? p : q));
+      this.focus.set(near.x, 0, near.z);
+    }
+    this.arena.update(time, this.focus, this.camera.position, stances);
     this.lastTime = time;
     this.renderer.render(this.scene, this.camera);
   }
@@ -225,7 +272,7 @@ export class DuelScene {
   }
 
   private puffAt(s: { x: number; z: number; yaw: number }, n: number) {
-    for (let i = 0; i < n; i++) this.particles.dust(s.x + (this.rand() - 0.5) * 0.8, 0, s.z + (this.rand() - 0.5) * 0.8, 0.14, this.rand);
+    for (let i = 0; i < n; i++) this.particles.dust(s.x + (this.rand() - 0.5) * 0.8, 0, s.z + (this.rand() - 0.5) * 0.8, 0.14, this.rand, this.arena.place.dust);
   }
 
   /** Arrows and javelins: fly in an arc from the hand; a miss carries on and sticks in the ground. */
@@ -241,7 +288,7 @@ export class DuelScene {
     const from = m.userData.from as THREE.Vector3 | undefined;
     if (!from || time - b.release < 0.05) {
       // Remember where it left the hand and where it is going.
-      m.userData.from = this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25);
+      m.userData.from = (b.shot && this.fighters[b.actor].muzzle()?.at) || this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25);
       const to = this.chests[foe].clone();
       if (!b.hit) {
         const side = b.pick % 2 ? 1 : -1;
@@ -255,11 +302,12 @@ export class DuelScene {
     const caught = !b.hit && isStopped(b.reaction) && this.fighters[foe].shieldPoint(to);
     const full = b.hit || caught ? flight : flight * (a.distanceTo(to) / Math.max(1, a.distanceTo(this.chests[foe])));
     const u = Math.min(1, (time - b.release) / full);
-    m.visible = !((b.hit || caught) && u >= 1);
-    const arc = a.distanceTo(to) * 0.07;
+    m.visible = !((b.hit || caught || b.shot) && u >= 1);
+    if (b.shot && !b.hit && time >= b.release + full && this.lastTime < b.release + full) this.smoke.dirt(to);
+    const arc = b.shot ? 0 : a.distanceTo(to) * 0.07;
     const point = (uu: number, out: THREE.Vector3) => out.copy(a).lerp(to, uu).setY(a.y + (to.y - a.y) * uu + Math.sin(uu * Math.PI) * arc);
     point(u, m.position);
-    m.lookAt(point(Math.min(1.02, u + 0.02), this.v2));
+    m.lookAt(point(u + 0.02, this.v2));
   }
 
   /** Screen position (px) of a world point, for HTML popups. */
@@ -272,6 +320,7 @@ export class DuelScene {
     this.resizeObs.disconnect();
     this.cam.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // hand the graphics memory back now, not whenever the browser gets round to it
     this.renderer.domElement.remove();
   }
 }

@@ -1,0 +1,93 @@
+{
+  "id": "mamluk",
+  "name": "Mamluk",
+  "era": "13th–16th century",
+  "origin": "Mamluk Sultanate, Egypt and Syria",
+  "blurb": "Bought as a boy on the steppe, trained for years with bow, lance and sabre, then freed to fight for the Sultan. His kind stopped the Mongols at Ain Jalut.",
+  "stats": {
+    "strength": 70,
+    "speed": 66,
+    "endurance": 80,
+    "training": 90,
+    "armor": 66,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Mamluk composite bow",
+      "range": "long",
+      "damage": 58,
+      "accuracy": 80,
+      "speed": 72,
+      "armorPiercing": 52,
+      "notes": "Archery was one of the core skills of his training."
+    },
+    {
+      "name": "Rumh (lance)",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 72,
+      "speed": 60,
+      "armorPiercing": 50,
+      "notes": "Drilled in set exercises, on horse and on foot."
+    },
+    {
+      "name": "Saif (curved sabre)",
+      "range": "short",
+      "damage": 66,
+      "accuracy": 75,
+      "speed": 75,
+      "armorPiercing": 30,
+      "notes": "Sword work was a branch of training of its own."
+    },
+    {
+      "name": "Steel mace",
+      "range": "short",
+      "damage": 64,
+      "accuracy": 68,
+      "speed": 62,
+      "armorPiercing": 66,
+      "notes": "For armoured opponents."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Furusiyya: raised for war",
+      "effect": "accuracy",
+      "value": 7
+    },
+    {
+      "name": "Cool under pressure",
+      "effect": "defense",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.wikiwand.com/en/articles/Furusiyya",
+    "https://metmuseum.org/art/online-features/metcollects/shirt-of-mail-and-plate-of-al-ashraf-sayf-ad",
+    "https://en.wikipedia.org/wiki/Military_of_the_Mamluk_Sultanate"
+  ],
+  "notes": "Training 90 matches the other lifelong professionals because Mamluks did little else from boyhood. Armour 66 is a mail shirt with rows of steel plates, like the one made for Sultan Qaitbay in the Metropolitan Museum, plus helmet and a small shield. That shirt belonged to a sultan, so an ordinary Mamluk's would be plainer. He was a horseman first and foremost; here he fights on foot.",
+  "addedBy": "claude",
+  "look": {
+    "torso": "mailplates",
+    "clothes": "robe",
+    "cloth": "#27514a",
+    "legCloth": "#c9bd9d",
+    "trim": "#d4af37",
+    "metal": "#a9afb5",
+    "arms": "metal",
+    "legs": "trousers",
+    "feet": "boots",
+    "bootColor": "#6a2a1c",
+    "helmet": "turbanhelm",
+    "crest": "#ddd5c2",
+    "hairStyle": "none",
+    "beardStyle": "full",
+    "skin": "#c08d65",
+    "shield": "dhal",
+    "shieldColor": "#6b1f1c",
+    "emblem": "none"
+  }
+}

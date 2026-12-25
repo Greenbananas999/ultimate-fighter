@@ -7,6 +7,24 @@ const slug = z.string().regex(/^[a-z0-9-]+$/, "id must be lowercase-with-dashes"
 /** The built-in ways of fighting (see src/sim/doctrine.ts). */
 export const SIGNATURES = ["hammer", "reserves", "envelop", "feint", "turn-flank", "defend", "sledgehammer"] as const;
 
+/** What a gun needs on top of the usual weapon numbers. Here the weapon's `speed` is how fast it fires again while still loaded. */
+export const DuelFirearmSchema = z.object({
+  /** Flintlocks and matchlocks hate rain; percussion caps mind it a little; cartridge guns don't care. */
+  lock: z.enum(["matchlock", "flintlock", "percussion", "cartridge"]),
+  /** Shots before it must be reloaded (a brace of three pistols = 3). */
+  shots: z.number().int().min(1).max(100),
+  /** Seconds to reload under pressure. */
+  reload: z.number().min(1).max(120),
+  /** How many times it can be reloaded in one duel. 0 = no time or no ammunition. */
+  reloads: z.number().int().min(0).max(100),
+  /** Distance in metres at which a good shot still hits a man-sized target. */
+  reach: z.number().min(3).max(1000),
+  /** Fired in one hand, and still usable in a clinch. */
+  pistol: z.boolean().default(false),
+});
+/** Names that are clearly guns, so a gun can't slip in without its firearm block and be thrown like a javelin. */
+const GUN_WORD = /musket|rifle|pistol|revolver|carbine|arquebus|blunderbuss|shotgun|flintlock|submachine|\bsmg\b|\bgun\b/i;
+
 export const WeaponSchema = z.object({
   name: z.string().min(1),
   range: z.enum(["short", "mid", "long", "special"]),
@@ -15,6 +33,10 @@ export const WeaponSchema = z.object({
   speed: stat,
   armorPiercing: stat,
   notes: z.string().optional(),
+  firearm: DuelFirearmSchema.optional(),
+}).superRefine((w, ctx) => {
+  if (w.firearm && w.range !== "long") ctx.addIssue({ code: "custom", path: ["range"], message: 'a weapon with a firearm block must have range "long" (list the bayonet or the butt as its own weapon)' });
+  if (!w.firearm && w.range === "long" && GUN_WORD.test(w.name)) ctx.addIssue({ code: "custom", path: ["firearm"], message: "this looks like a gun: add a firearm block (lock, shots, reload, reloads, reach)" });
 });
 
 export const XFactorSchema = z.object({
@@ -29,18 +51,38 @@ export const XFactorSchema = z.object({
  */
 export const LookSchema = z
   .object({
+    people: z.enum(["northern", "mediterranean", "neareastern", "african", "eastasian", "steppe", "american"]),
+    age: z.number().min(0).max(1),
+    build: z.enum(["lean", "average", "strong", "heavy"]),
+    skin: z.string(),
+    hair: z.string(),
+    hairStyle: z.enum(["none", "shaved", "cropped", "short", "long", "tied", "topknot", "braids", "sidebraids", "curly"]),
+    beardStyle: z.enum(["none", "stubble", "short", "full", "long", "moustache", "goatee"]),
+    beard: z.boolean(),
+    paint: z.enum(["none", "woad", "red", "black", "moko"]),
     cloth: z.string(),
     trim: z.string(),
     metal: z.string(),
-    skin: z.string(),
-    hair: z.string(),
-    helmet: z.enum(["none", "cap", "crested", "kabuto", "greathelm", "nasal", "furcap", "headdress", "headband"]),
-    crest: z.string().nullable(),
-    shield: z.enum(["none", "round", "tower", "kite", "oval"]),
-    shieldColor: z.string(),
-    cape: z.string().nullable(),
-    beard: z.boolean(),
+    legCloth: z.string(),
+    wrapColor: z.string(),
+    bootColor: z.string(),
+    clothes: z.enum(["none", "tunic", "robe", "loincloth", "kilt", "linenkilt", "flax"]),
+    weave: z.enum(["plain", "check"]),
+    sleeves: z.enum(["none", "short", "long"]),
     trousers: z.boolean(),
+    torso: z.enum(["none", "muscle", "linen", "banded", "laced", "lacquered", "mail", "scale", "padded", "plate", "pelt", "beast", "surcoat", "mailplates", "mirrors", "coat", "sackcoat", "fieldjacket", "shirt"]),
+    arms: z.enum(["bare", "bracers", "metal", "splints", "plate", "wraps", "rings", "tufts", "manica"]),
+    legs: z.enum(["bare", "trousers", "wraps", "greaves", "splints", "plate", "tufts", "mail", "gladiator", "leggings", "breeches", "gaiters"]),
+    feet: z.enum(["bare", "sandals", "shoes", "boots", "tabi"]),
+    helmet: z.enum(["none", "cap", "softcap", "crested", "imperial", "kabuto", "greathelm", "bascinet", "nasal", "furcap", "headdress", "headband", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet", "feathers", "tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm"]),
+    crest: z.string().nullable(),
+    cape: z.string().nullable(),
+    necklace: z.string().nullable(),
+    neckwear: z.enum(["teeth", "beads", "torc", "collar", "pendant", "hairpipe"]),
+    shield: z.enum(["none", "round", "roundwood", "tower", "kite", "oval", "feathered", "wicker", "arched", "thureos", "dhal", "lacquer", "hide"]),
+    shieldColor: z.string(),
+    emblem: z.enum(["none", "cross", "lambda", "wings", "spiral", "steps", "sun"]),
+    kit: z.enum(["none", "crossbelts", "cartridge", "webbing", "baldric"]),
     armor: z.enum(["none", "light", "medium", "heavy"]),
     style: z.enum(["disciplined", "wild", "agile"]),
   })
@@ -192,6 +234,7 @@ export const ArmyFileSchema = z.object({
 export type Weapon = z.infer<typeof WeaponSchema>;
 export type Warrior = z.infer<typeof WarriorSchema>;
 export type Firearm = z.infer<typeof FirearmSchema>;
+export type DuelFirearm = z.infer<typeof DuelFirearmSchema>;
 export type Regiment = z.infer<typeof RegimentSchema>;
 export type FormationStats = NonNullable<Regiment["formation"]>;
 export type CombatStats = Pick<NonNullable<Regiment["combat"]>, "stamina" | "aggression" | "relief" | "grit">;

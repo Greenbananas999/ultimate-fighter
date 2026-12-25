@@ -24,19 +24,25 @@ export function hash(n: number): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
+/** A quiet spell longer than this (fight seconds), with nobody moving, is shortened: both men reloading, say. */
+export const LONG_WAIT = 4;
+/** What is left of it: this many seconds, plus this share of the spell. */
+const WAIT_BASE = 2.6;
+const WAIT_SHARE = 0.28;
+
 interface Stretch {
   /** The slice of fight time that is slowed down. */
   from: number;
   to: number;
-  /** Seconds added to it. */
+  /** Seconds added to it (or, below zero, taken away). */
   add: number;
 }
 
 export class Tempo {
   private stretches: Stretch[] = [];
 
-  /** `blows` are the fight-second times of every hand-to-hand attack, in order. */
-  constructor(blows: number[], seed: number) {
+  /** `blows` are the fight-second times of every hand-to-hand attack, in order; `waits` the spells when nothing happens. */
+  constructor(blows: number[], seed: number, waits: [from: number, to: number][] = []) {
     let inRow = 0;
     let want = EXCHANGE_MIN + (hash(seed) % (EXCHANGE_MAX - EXCHANGE_MIN + 1));
     for (let i = 0; i < blows.length - 1; i++) {
@@ -49,6 +55,11 @@ export class Tempo {
       inRow = 0;
       want = EXCHANGE_MIN + ((pick >>> 8) % (EXCHANGE_MAX - EXCHANGE_MIN + 1));
     }
+    for (const [from, to] of waits) {
+      if (to - from < LONG_WAIT || this.stretches.some((s) => s.from < to && s.to > from)) continue;
+      this.stretches.push({ from, to, add: WAIT_BASE + WAIT_SHARE * (to - from) - (to - from) });
+    }
+    this.stretches.sort((a, b) => a.from - b.from);
   }
 
   /** Fight seconds → stage seconds. */

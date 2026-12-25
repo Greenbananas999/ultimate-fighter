@@ -1,0 +1,94 @@
+{
+  "id": "egyptian-khopesh-warrior",
+  "name": "Egyptian Khopesh Warrior",
+  "era": "New Kingdom, 16th–11th century BC",
+  "origin": "Egypt under the Ramessides",
+  "blurb": "Pharaoh's close-order infantry: a cowhide shield, a sheaf of javelins and the khopesh, the sickle sword that hooks a shield aside and hacks behind it.",
+  "stats": {
+    "strength": 70,
+    "speed": 76,
+    "endurance": 82,
+    "training": 78,
+    "armor": 30,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Bronze javelin",
+      "range": "long",
+      "damage": 50,
+      "accuracy": 66,
+      "speed": 64,
+      "armorPiercing": 38,
+      "notes": "About a metre long, carried in a quiver, thrown or used as a short spear."
+    },
+    {
+      "name": "Bronze-tipped spear",
+      "range": "mid",
+      "damage": 62,
+      "accuracy": 72,
+      "speed": 64,
+      "armorPiercing": 38,
+      "notes": "The standard weapon of the line."
+    },
+    {
+      "name": "Khopesh (sickle sword)",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 74,
+      "speed": 70,
+      "armorPiercing": 30,
+      "notes": "Sharp on the outside of the curve. Bronze, so it struggles with iron armour."
+    },
+    {
+      "name": "Bronze battle-axe",
+      "range": "short",
+      "damage": 66,
+      "accuracy": 66,
+      "speed": 64,
+      "armorPiercing": 46,
+      "notes": "The narrow New Kingdom blade, made to punch through armour."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Hooks the shield aside",
+      "effect": "attack",
+      "value": 6
+    },
+    {
+      "name": "Used to desert heat",
+      "effect": "stamina",
+      "value": 8
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.history.com/articles/ancient-egyptian-weapons",
+    "https://www.worldhistory.org/article/1035/weapons-in-ancient-egypt"
+  ],
+  "notes": "Armour 30: the shield is good, but foot soldiers had little on the body beyond stiffened linen. Bronze weapons get lower armour piercing than the iron and steel ones in the roster. Training 78 sits below the lifelong professionals because the army mixed regulars with levies. That the khopesh was used to hook shields is a common modern reading of its shape, not something the ancient texts state.",
+  "addedBy": "claude",
+  "look": {
+    "clothes": "linenkilt",
+    "cloth": "#e9e1cc",
+    "trim": "#2f5f86",
+    "metal": "#b98445",
+    "sleeves": "none",
+    "trousers": false,
+    "torso": "none",
+    "arms": "rings",
+    "legs": "bare",
+    "feet": "bare",
+    "build": "average",
+    "helmet": "headcloth",
+    "crest": null,
+    "skin": "#8e5b38",
+    "beardStyle": "none",
+    "necklace": "#1f7f78",
+    "neckwear": "collar",
+    "shield": "arched",
+    "shieldColor": "#d9c6a0",
+    "emblem": "none"
+  }
+}

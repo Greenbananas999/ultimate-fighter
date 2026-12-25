@@ -15,6 +15,7 @@ Follow these steps in order.
    - `health`: 100 for a normal adult fighter. Only change it with a strong reason.
    - Weapon `range`: `long` = thrown/shot, `mid` = spears and polearms, `short` = swords, axes, clubs, shields, `special` = odd stuff (fire, nets, poison).
    - Weapon `armorPiercing`: high for heavy points, picks and bows at close range; low for slashing edges and blunt bashes.
+   - Guns need a `firearm` block on every gun: `lock` (`matchlock | flintlock | percussion | cartridge`), `shots` before reloading, `reload` seconds, `reloads` per duel (0 = never), `reach` in metres where a good shot still hits a man, and `"pistol": true` for one-handed guns. The gun is `range: "long"`; list its bayonet (`mid`) and butt or sidearm (`short`) as separate weapons. See `data/warriors/british-redcoat.json`.
    - `xFactors`: 1–3 items, `effect` one of `morale | attack | defense | speed | stamina | accuracy`, `value` between -25 and 25 (usually 5–12).
 4. **Write the file** `data/warriors/<id>.json` exactly matching the schema in `src/data/schemas.ts` (see `data/warriors/spartan-hoplite.json` for a full example). Required:
    - `confidence`: `high` if well documented, `medium` for normal best guesses, `low` if sources are thin or legendary.
@@ -24,4 +25,5 @@ Follow these steps in order.
 5. **Validate:** `npm run validate data/warriors/<id>.json`. Fix every problem it reports and re-run until it passes.
 6. **Balance check.** Compare the new warrior's stats with the 2 most similar existing warriors (same era or same role). If any stat is more than ~20 points off from what those comparisons suggest, either fix it or explain why in `notes`.
 7. **Test duel** (once the duel engine exists, i.e. `scripts/duel.ts` is present): run `npx tsx scripts/duel.ts <id> <existing-id> 1000` against one or two existing warriors. A 100/0 or 0/100 result is a red flag unless it's truly lopsided (e.g. unarmored vs full plate). Adjust and re-run if absurd.
-8. **Report** in a short summary: the stat line, weapons, confidence, the balance comparison and any test duel results.
+8. **Check how he looks.** With `npm run dev` running, open `/dev/fighters.html?ids=<id>` (the fighter workshop) and look at him from the front, back, face and legs with every weapon. The look is guessed from his origin, armour and weapons; if anything is wrong for his time and place, add a `look` block to his file (every choice is listed in `LookSchema` in `src/data/schemas.ts`). For a garment, helmet, weapon or shield that doesn't exist yet, use the `make-duel-fighter` skill.
+9. **Report** in a short summary: the stat line, weapons, confidence, the balance comparison and any test duel results.
