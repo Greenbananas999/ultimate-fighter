@@ -24,6 +24,7 @@ import { FIGHTER_COLORS } from "../duelScene";
 import { GunSmoke } from "../duelSmoke";
 import { SquadCamera } from "./camera";
 import { SquadChoreo } from "./choreo";
+import { Lighter } from "./lighter";
 import { Film } from "./shots";
 
 /** Seconds of build-up: the camera goes past each team in turn. */
@@ -31,8 +32,10 @@ export const INTRO_SECONDS = 6;
 const OUTRO_SECONDS = 6;
 /** At least this long (seconds) between two slow-downs. */
 const SLOW_APART = 6;
-/** Below this many pictures a second the replay is drawn a little coarser, so it keeps moving smoothly. */
-const SMOOTH_FPS = 30;
+/** Below this many pictures a second the replay is drawn a little coarser, down to one dot for every dot of the screen... */
+const SMOOTH_FPS = 50;
+/** ...and below this many, coarser still. */
+const JERKY_FPS = 30;
 
 export class SquadScene {
   readonly renderer: THREE.WebGLRenderer;
@@ -45,6 +48,7 @@ export class SquadScene {
   private arena: Arena;
   private fighters: Fighter[];
   private contacts: Contacts;
+  private lighter: Lighter[];
   private trails: Trail[];
   private tags: THREE.Sprite[];
   private particles = new Particles();
@@ -56,6 +60,7 @@ export class SquadScene {
   private lastReal = performance.now();
   private pictureTime = 1 / 60;
   private drawn = 0;
+  private warm = false;
   private v1 = new THREE.Vector3();
   private v2 = new THREE.Vector3();
   private resizeObs: ResizeObserver;
@@ -80,6 +85,7 @@ export class SquadScene {
     this.contacts = new Contacts(this.fighters, ch);
     this.contacts.rehearse();
     this.rehearseDeaths();
+    this.lighter = this.fighters.map((f) => new Lighter(f));
     this.chests = men.map(() => new THREE.Vector3());
     this.trails = men.map(() => new Trail("#ffffff"));
     this.tags = men.map((_, i) => tag(ch.team(i)));
@@ -139,8 +145,9 @@ export class SquadScene {
     if (++this.drawn < 20) return;
     this.pictureTime += (realDt - this.pictureTime) * 0.04;
     const sharp = this.renderer.getPixelRatio();
-    if (this.drawn < 70 || this.pictureTime < 1 / SMOOTH_FPS || sharp <= 0.6) return;
-    this.renderer.setPixelRatio(Math.max(0.6, sharp * 0.8));
+    const least = this.pictureTime > 1 / JERKY_FPS ? 0.6 : 1;
+    if (this.drawn < 70 || this.pictureTime < 1 / SMOOTH_FPS || sharp <= least) return;
+    this.renderer.setPixelRatio(Math.max(least, sharp * 0.8));
     this.resize();
     this.pictureTime = 1 / 60;
     this.drawn = 0;
@@ -201,9 +208,29 @@ export class SquadScene {
     this.smoke.update(time);
     this.particles.update(dt);
     this.cam.update(realDt, time);
+    this.lighter.forEach((l, i) => this.fighters[i].figure.root.visible && l.update(this.camera));
     this.arena.update(time, this.cam.look, this.camera.position, stances);
     this.lastTime = time;
+    if (!this.warm) this.warmUp();
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Send every man and every weapon to the graphics card once, before the curtain goes up, so nothing has to be fetched in the middle of the fight. */
+  private warmUp() {
+    this.warm = true;
+    const spare = this.fighters.flatMap((f) => f.arms.map((w) => w.object).filter((o) => !o.parent)), hidden: THREE.Object3D[] = [], culled: THREE.Object3D[] = [];
+    this.scene.add(...spare);
+    this.scene.traverse((o) => {
+      if (o instanceof THREE.Light) return;
+      if (!o.visible) hidden.push(o);
+      if (o.frustumCulled) culled.push(o);
+      o.visible = true;
+      o.frustumCulled = false;
+    });
+    this.renderer.render(this.scene, this.camera);
+    for (const o of hidden) o.visible = false;
+    for (const o of culled) o.frustumCulled = true;
+    this.scene.remove(...spare);
   }
 
   /** Screen position (px) of a world point, for HTML popups. */

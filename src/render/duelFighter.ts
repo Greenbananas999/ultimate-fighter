@@ -163,6 +163,11 @@ export class Fighter {
     this.current = "";
   }
 
+  /** Every weapon he carries. */
+  get arms(): WeaponModel[] {
+    return [...this.models.values()];
+  }
+
   reset() {
     this.snap = true;
     this.fallen?.pickUp();
