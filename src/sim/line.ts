@@ -47,6 +47,7 @@ export function gunLoss(r: Reg, target: Reg, t: number, rng: Rng): number {
   if (attackAngle(r, target) !== "front") hit *= B.ENFILADE;
   if (r.squareAt >= 0) hit *= B.SQUARE_FIRE;
   if (isSquare(target, t)) hit *= B.SQUARE_TARGET;
+  if (!target.posted) hit *= B.IN_THE_OPEN;
   return hit * (1 - r.smoke * B.SMOKE_BLINDS) * between(rng, 0.7, 1.3);
 }
 
@@ -152,7 +153,7 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
   // ── Time for the bayonet? ──
   const shaky = target.morale < B.bayonetTrigger(r.data.charge) && r.morale > target.morale + B.BAYONET_CONFIDENCE;
   const catchable = target.data.type !== "cavalry" && target.data.type !== "skirmisher";
-  const helpFriend = target.state === "engaged"; // can't shoot into the scrum, so pile in
+  const helpFriend = target.state === "engaged" && !(turn.holding && r.lined); // can't shoot into the scrum, so pile in (but nobody told to hold a wall climbs over it)
   if (catchable && d <= stand && r.morale > B.BAYONET_FALTER && ((shaky && !turn.holding) || helpFriend || (r.ammo === 0 && !(turn.holding && r.wagonAt >= 0)))) {
     r.bayonet = target.i;
     r.state = "charging";

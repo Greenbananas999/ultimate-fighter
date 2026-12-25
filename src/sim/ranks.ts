@@ -83,6 +83,11 @@ export class Ranks {
     const near = [...this.places.keys()].filter((f) => f.info.side !== r.info.side && Math.abs(this.across(r, f.x, f.z)) < B.FRONT_NEAR + f.info.width / 2);
     return near.length ? Math.min(...near.map((f) => this.ahead(r, f.x, f.z))) : null;
   }
+  /** The same for the enemy's whole army, for horse out on the wings. */
+  private foremost(r: Reg): number | null {
+    const line = [...this.places.keys()].filter((f) => f.info.side !== r.info.side);
+    return line.length ? Math.min(...line.map((f) => this.ahead(r, f.x, f.z))) : null;
+  }
   /** The furthest forward this regiment may go. Nobody is sent deep behind the enemy's front line on his own. */
   private limit(r: Reg): number {
     let at = this.limits.get(r);
@@ -92,19 +97,44 @@ export class Ranks {
   private workOutLimit(r: Reg): number {
     const own = this.ownFront(r);
     if (own === null) return Infinity; // an army without foot has no front to keep to
+    if (!isFoot(r) && !this.regs.some((f) => f.info.side !== r.info.side && active(f))) return Infinity; // the battle is won: ride them down
     const joined = [...this.places].some(([f, p]) => f.info.side === r.info.side && p.joined);
     const foe = this.enemyFront(r);
     if (isFoot(r)) return this.isColumn(r) ? Math.max(own, foe ?? own) + B.PAST_FRONT_HORSE : joined ? Math.max(own + B.PAST_FRONT_FOOT, foe ?? -Infinity) : Infinity;
-    if (r.data.type === "cavalry" && !isRanged(r)) return foe === null ? own + B.PAST_FRONT_WING : Math.max(own, foe) + B.PAST_FRONT_HORSE;
+    if (r.data.type === "cavalry" && !isRanged(r) && this.wingWon(r)) {
+      // Nothing left to fear from their horse: ride round behind the line that is busy with our foot.
+      const busy = [...this.places.keys()].filter((f) => f.info.side !== r.info.side && f.state === "engaged").map((f) => this.ahead(r, f.x, f.z));
+      if (busy.length) return Math.max(own, ...busy) + B.PAST_FRONT_REAR;
+    }
+    if (r.data.type === "cavalry" && !isRanged(r)) return foe === null ? Math.max(own + B.PAST_FRONT_WING, (this.foremost(r) ?? own) + B.PAST_FRONT_HORSE) : Math.max(own, foe) + B.PAST_FRONT_HORSE;
     return joined ? own + B.PAST_FRONT_LIGHT : (foe ?? Infinity);
+  }
+  /** Is this horse in good heart, with no enemy horse left to deal with and no fresh foot standing guard over the flank? */
+  private wingWon(r: Reg): boolean {
+    return r.morale > B.RIDE_ROUND_MORALE && !this.regs.some((f) => f.info.side !== r.info.side && active(f) && !f.away && dist(r, f) - f.info.width / 2 < (f.data.type === "cavalry" ? B.WING_WON : isFoot(f) && !fighting(f) ? B.FLANK_GUARD : 0));
+  }
+  /** For horse in front of a line it wants to strike from behind: the way out past the end of that line. Null once it is clear of it. */
+  roundTheEnd(r: Reg): { x: number; z: number } | null {
+    const line = [...this.places.keys()].filter((f) => f.info.side !== r.info.side && this.ahead(r, f.x, f.z) > this.ahead(r, r.x, r.z)).map((f) => ({ at: this.across(r, f.x, f.z), w: f.info.width / 2 }));
+    if (!line.length) return null;
+    const right = line.reduce((s, f) => s + f.at, 0) < 0, room = r.info.width / 2 + B.RIDE_ROUND_ROOM; // it goes round the end it is nearer to
+    const off = right ? Math.max(...line.map((f) => f.at + f.w)) + room : Math.min(...line.map((f) => f.at - f.w)) - room;
+    if (right ? off < 10 : off > -10) return null;
+    const h = this.heading[r.info.side];
+    return { x: r.x - Math.cos(h) * off, z: r.z + Math.sin(h) * off };
   }
   /** Would going for that enemy take it too far past the front? One who is almost on top of us is always fair game. */
   tooFar(r: Reg, foe: Reg): boolean {
-    return -overlap(r, foe).depth > B.THREAT && this.ahead(r, foe.x, foe.z) - foe.info.depth / 2 > this.limit(r);
+    return -overlap(r, foe).depth > B.THREAT && this.ahead(r, foe.x, foe.z) - foe.info.depth / 2 > this.limit(r) + this.forHorse(r, foe);
   }
   /** Is it already too far out, past what its general would allow? `extra` is for men chasing a beaten enemy. */
   tooDeep(r: Reg, extra = 0): boolean {
-    return this.ahead(r, r.x, r.z) > this.limit(r) + B.TOO_DEEP + extra;
+    return this.ahead(r, r.x, r.z) > this.limit(r) + B.TOO_DEEP + extra + this.forHorse(r, r.target >= 0 ? this.regs[r.target] : null);
+  }
+  /** Horse may ride on further to fight the enemy's horse, which often stands a little back from its own front, and always to help friends already fighting it. */
+  private forHorse(r: Reg, foe: Reg | null) {
+    if (!foe || !active(foe) || foe.info.side === r.info.side || foe.data.type !== "cavalry" || r.data.type !== "cavalry" || isRanged(r)) return 0;
+    return foe.state === "engaged" ? Infinity : B.PAST_FRONT_WING - B.PAST_FRONT_HORSE;
   }
   /** Come back to the line. */
   comeBack(r: Reg, friends: Reg[], dt: number) {

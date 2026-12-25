@@ -25,5 +25,18 @@
       "https://www.historynet.com/james-longstreet-robert-e-lees-most-valuable-soldier/",
       "https://en.wikipedia.org/wiki/James_Longstreet"
     ]
+  },
+  "habits": {
+    "reach": 10
+  },
+  "training": {
+    "battles": [
+      "second-manassas",
+      "picketts-charge"
+    ],
+    "before": 62,
+    "after": 64,
+    "unseenBefore": 62,
+    "unseenAfter": 64
   }
 }

@@ -44,6 +44,6 @@ export function planned(a: Army, b: Army, choice: FieldChoice | Field, seed: num
   return (run) => {
     const at = (seed + run * 7919) >>> 0, ground = typeof choice === "string" ? makeField(choice, at) : choice;
     const field = sky ? { ...ground, sky: makeSky(sky, at, ground.sky) } : ground;
-    return { field, plans: [builtInPlan(a, 0, field), builtInPlan(b, 1, field)] };
+    return { field, plans: [builtInPlan(a, 0, field, b), builtInPlan(b, 1, field, a)] };
   };
 }

@@ -15,6 +15,10 @@
       "Protects a weak cavalry arm by keeping it close to the infantry."
     ],
     "signature": "reserves",
+    "adapts": [
+      {"when": ["outnumbered", "high-ground"], "plan": "defend", "because": "Facing more men with a slope behind him, he let them climb to his veterans and then charged down (Bibracte)."}
+    ],
+    "stand": "stubborn",
     "musings": [
       "The Tenth takes the right.",
       "Keep a line in hand. Always.",

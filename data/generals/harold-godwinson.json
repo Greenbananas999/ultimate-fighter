@@ -13,6 +13,7 @@
       "Sends everyone to fight on foot, so nobody can ride away (Hastings)."
     ],
     "signature": "defend",
+    "stand": "stubborn",
     "musings": [
       "The hill is ours. Let them climb it.",
       "Nobody leaves the wall. Nobody.",

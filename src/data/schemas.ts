@@ -5,7 +5,9 @@ const stat = z.number().min(0).max(100);
 const confidence = z.enum(["low", "medium", "high"]);
 const slug = z.string().regex(/^[a-z0-9-]+$/, "id must be lowercase-with-dashes");
 /** The built-in ways of fighting (see src/sim/doctrine.ts). */
-export const SIGNATURES = ["hammer", "reserves", "envelop", "feint", "turn-flank", "defend", "sledgehammer"] as const;
+export const SIGNATURES = ["hammer", "reserves", "envelop", "feint", "turn-flank", "defend", "sledgehammer", "horse-wing"] as const;
+/** Things a general can see before a battle that make him change his usual plan (see src/sim/situation.ts). */
+export const SITUATIONS = ["outnumbered", "outnumbering", "stronger-horse", "weaker-horse", "open-ground", "high-ground", "river"] as const;
 /** Where a people came from. The selection screens group by it. */
 export const CONTINENTS = ["africa", "asia", "europe", "north-america", "south-america", "oceania"] as const;
 export const placeInTime = { continent: z.enum(CONTINENTS).optional(), year: z.number().int().optional() }; // year = their peak; negative for BC
@@ -185,6 +187,10 @@ export const StyleSchema = z.object({
   tactics: z.array(z.string().min(1)).min(1),
   /** The built-in plan closest to his way of fighting (see src/sim/doctrine.ts). */
   signature: z.enum(SIGNATURES),
+  /** When he really fought another way: if all of `when` is true he uses `plan` instead. The first one that fits counts. */
+  adapts: z.array(z.object({ when: z.array(z.enum(SITUATIONS)).min(1), plan: z.enum(SIGNATURES), because: z.string().min(1).max(200) })).optional(),
+  /** How long he fights on when it goes badly, judged by how his real battles ended. Left out = normal. */
+  stand: z.enum(["careful", "stubborn"]).optional(),
   /** Short thoughts in his voice for the war council screen. */
   musings: z.array(z.string().min(1).max(90)).default([]),
   sources: z.array(z.string()).min(1),

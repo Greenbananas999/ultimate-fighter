@@ -15,6 +15,7 @@
       "Crosses a defended river straight away rather than wait (Granicus, Issus)."
     ],
     "signature": "hammer",
+    "stand": "stubborn",
     "musings": [
       "I will not steal a victory.",
       "The Companions ride with me.",

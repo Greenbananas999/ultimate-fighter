@@ -152,7 +152,7 @@ class Tent {
   }
 
   result(): GeneralPlan {
-    return this.made ? { plan: this.made, from: "ai" } : { plan: builtInPlan(this.army, this.side, this.field), from: "standing" };
+    return this.made ? { plan: this.made, from: "ai" } : { plan: builtInPlan(this.army, this.side, this.field, this.armies[this.side ? 0 : 1]), from: "standing" };
   }
   seal() {
     const { plan, from } = this.result();

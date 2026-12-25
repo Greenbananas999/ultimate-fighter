@@ -14,6 +14,7 @@
       "Keeps militia out of the hardest spot, or uses them to screen."
     ],
     "signature": "defend",
+    "stand": "careful",
     "musings": [
       "The army must not be lost today.",
       "Knox wants the high ground. He shall have it.",
@@ -25,5 +26,20 @@
       "https://www.battlefields.org/learn/articles/monmouth",
       "https://en.wikipedia.org/wiki/Battle_of_Monmouth"
     ]
+  },
+  "habits": {
+    "strike": "left",
+    "reserve": 70
+  },
+  "training": {
+    "battles": [
+      "long-island",
+      "brandywine",
+      "monmouth"
+    ],
+    "before": 56,
+    "after": 60,
+    "unseenBefore": 54,
+    "unseenAfter": 58
   }
 }

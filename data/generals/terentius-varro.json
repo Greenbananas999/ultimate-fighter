@@ -10,6 +10,7 @@
       "Cavalry on the wings only has to hold on until the infantry wins (Cannae)."
     ],
     "signature": "reserves",
+    "stand": "stubborn",
     "musings": [ "Eighty thousand men. Eighty!", "Straight through the middle.", "The horse need only hold." ],
     "sources": [ "https://en.wikipedia.org/wiki/Battle_of_Cannae" ]
   }
