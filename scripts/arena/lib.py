@@ -193,8 +193,7 @@ def mesh(name, verts, faces, uv=None, mats=(), smooth=True, matidx=None, normals
         me.polygons.foreach_set("material_index", np.asarray(matidx, np.int32))
     me.update(calc_edges=True)
     me.validate()
-    if smooth:
-        me.polygons.foreach_set("use_smooth", np.ones(len(f), bool))
+    me.polygons.foreach_set("use_smooth", np.full(len(f), bool(smooth)))
     return me
 
 

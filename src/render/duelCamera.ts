@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Piece } from "../sim/cover/ground";
 import type { Stance } from "./duelChoreo";
+import type { Shot } from "./town/shots";
 
 export interface ShotInfo {
   /** Fight seconds (negative during the intro). */
@@ -110,7 +111,8 @@ export class DuelCamera {
   private clock = 0;
   private mid = new THREE.Vector3();
   private lastMid = new THREE.Vector3();
-
+  /** Among houses the shots are planned beforehand (see town/shots.ts). */
+  plan: Shot[] | null = null;
   /** The lens the shot asks for. */
   private wantLens = LENS;
 
@@ -134,7 +136,9 @@ export class DuelCamera {
   setAuto(on: boolean) {
     if (this.auto === on) return;
     this.auto = on;
-    if (!on) this.controls.target.copy(this.look);
+    if (!on) {
+      this.controls.target.copy(this.look);
+    }
     else this.shot = ""; // cut straight back to the director's shot
     this.onAutoChange(on);
   }
@@ -205,6 +209,8 @@ export class DuelCamera {
     }
     this.lastMid.copy(this.mid);
 
+    if (this.plan) return this.follow(this.plan, realDt, s);
+
     // Pick the shot, but never chop between shots faster than the eye can follow.
     let shot = this.choose(s, gap);
     if (shot !== this.shot && !this.allowed(shot, s)) shot = this.shot;
@@ -227,6 +233,11 @@ export class DuelCamera {
       this.zoom(this.wantLens, k);
     }
     this.shot = shot;
+    this.aim(realDt);
+  }
+
+  /** Put the real camera where the shot wants it, shaking after a heavy blow. */
+  private aim(realDt: number) {
     this.camera.position.copy(this.pos);
     this.clock += realDt;
     this.shake *= Math.exp(-realDt * 7);
@@ -249,6 +260,34 @@ export class DuelCamera {
   private lineSide(s: ShotInfo): 1 | -1 {
     const [a, b] = s.stances;
     return (this.pos.x - this.mid.x) * (a.z - b.z) + (this.pos.z - this.mid.z) * (b.x - a.x) > 0 ? -1 : 1;
+  }
+
+  /** A planned shot: the camera's place is known, and it turns to keep the man (or both) in the picture. */
+  private follow(plan: Shot[], realDt: number, s: ShotInfo) {
+    let k = plan.findIndex((p) => s.time < p.to);
+    if (k < 0) k = plan.length - 1;
+    const p = plan[k], u = Math.max(0, Math.min(1, (s.time - p.from) / Math.max(0.1, Math.min(p.to, p.from + 6) - p.from))), cut = this.shot !== `${p.kind}${k}`, [a, b] = s.stances;
+    this.held = cut ? 0 : this.held + realDt;
+    this.shot = `${p.kind}${k}`;
+    const me = p.on === null ? null : s.chests[p.on], foe = p.on === null ? null : s.chests[1 - p.on];
+    this.pos.set(...p.at);
+    this.pos.x += p.drift[0] * u;
+    this.pos.y += p.drift[1] * u;
+    this.pos.z += p.drift[2] * u;
+    if (p.rides && p.on !== null) {
+      this.pos.x += s.stances[p.on].x - p.origin[0];
+      this.pos.z += s.stances[p.on].z - p.origin[2];
+    }
+    if (me && foe) {
+      // He stands to one side of the picture, with room in the direction he looks or runs.
+      const to = Math.atan2(me.x - this.pos.x, me.z - this.pos.z), f = s.stances[p.on!], lead = p.kind === "run" ? wrap(f.yaw - to) : wrap(Math.atan2(foe.x - this.pos.x, foe.z - this.pos.z) - to), far = Math.hypot(me.x - this.pos.x, me.z - this.pos.z);
+      const turn = to + Math.sign(lead) * Math.min(p.kind === "shoulder" ? 0.24 : 0.1, Math.abs(Math.sin(lead)) * 0.5);
+      this.wantLook.set(this.pos.x + Math.sin(turn) * far, me.y + (p.kind === "hero" ? 0.12 : p.kind === "aftermath" ? -0.25 : 0), this.pos.z + Math.cos(turn) * far);
+    } else this.wantLook.set((a.x + b.x) / 2, p.kind === "wide" ? 0.8 : (s.chests[0].y + s.chests[1].y) / 2 - 0.1, (a.z + b.z) / 2);
+    if (cut) this.look.copy(this.wantLook);
+    else this.look.lerp(this.wantLook, 1 - Math.exp(-realDt * (p.on !== null && s.stances[p.on].running ? 9 : 5)));
+    this.zoom(p.lens, 1);
+    this.aim(realDt);
   }
 
   /** Work out where a shot puts the camera (wantPos) and what it looks at (wantLook). */

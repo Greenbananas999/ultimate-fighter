@@ -66,6 +66,12 @@ export class FilmEdit {
     for (const b of landed) if (!b.crit && free(b, APART)) add(b, HIT);
   }
 
+  /** The camera cuts to the man who is killed just as he is hit (a camera planned beforehand decides that for itself). */
+  cutsToKill() {
+    const kill = this.slows.find((s) => s.at === this.choreo.killTime);
+    if (kill) kill.slow = { ...KILL, before: CUT_IN };
+  }
+
   /** Playback speed at this moment. */
   pace(time: number): number {
     let pace = 1;

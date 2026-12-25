@@ -1,7 +1,8 @@
 import type { DuelFirearm, Warrior } from "../../data/schemas";
-import type { DuelSliders, Terrain, Weather } from "../../sim/sliders";
+import { PLACES } from "../../render/arena/places";
+import type { DuelSliders, Weather } from "../../sim/sliders";
 import { el } from "../dom";
-import type { DuelState } from "./state";
+import { setTerrain, type DuelState } from "./state";
 
 const STATS: [keyof Warrior["stats"], string][] = [
   ["strength", "STRENGTH"],
@@ -59,12 +60,22 @@ function arsenal(w: Warrior) {
   );
 }
 
-function select(options: [string, string][], value: string, onChange: (v: string) => void) {
+type Option = [value: string, label: string];
+/** `groups` come after the plain options, each under its own heading. */
+function select(options: Option[], value: string, onChange: (v: string) => void, groups: [heading: string, options: Option[]][] = []) {
   const s = el("select", {});
-  for (const [v, label] of options) {
-    const o = el("option", { value: v }, label);
-    if (v === value) o.selected = true;
-    s.append(o);
+  const add = (to: HTMLElement, list: Option[]) => {
+    for (const [v, label] of list) {
+      const o = el("option", { value: v }, label);
+      if (v === value) o.selected = true;
+      to.append(o);
+    }
+  };
+  add(s, options);
+  for (const [heading, list] of groups) {
+    const group = el("optgroup", { label: heading });
+    add(group, list);
+    s.append(group);
   }
   s.addEventListener("change", () => onChange(s.value));
   return s;
@@ -81,6 +92,16 @@ function range(min: number, max: number, step: number, value: number, fmt: (v: n
 const field = (label: string, control: HTMLElement, hint: string) =>
   el("label", { class: "field", title: hint }, el("span", {}, label), control, el("small", {}, hint));
 
+/** Which map to fight on. Left alone, the duels are dealt one at random. */
+function terrain(state: DuelState) {
+  const maps = (towns: boolean) => PLACES.filter((p) => !!p.town === towns).map((p): Option => [p.id, p.title]);
+  return select([["open", "Random map"]], state.place?.id ?? state.sliders.terrain, (v) => setTerrain(state, v), [
+    ["TOWNS, HOUSE TO HOUSE", maps(true)],
+    ["OPEN GROUND", maps(false)],
+    ["RANDOM MAP, ROUGH GROUND", [["forest", "Forest"], ["hills", "Hills"], ["mud", "Mud"]]],
+  ]);
+}
+
 function sliders(state: DuelState) {
   const s: DuelSliders = state.sliders;
   return el(
@@ -90,7 +111,7 @@ function sliders(state: DuelState) {
     el(
       "div",
       { class: "sliders" },
-      field("TERRAIN", select([["open", "Open field"], ["forest", "Forest"], ["hills", "Hills"], ["mud", "Mud"]], s.terrain, (v) => (s.terrain = v as Terrain)), "Forest blocks arrows; mud slows everyone."),
+      field("TERRAIN", terrain(state), "Pick a map, or leave it random. In the towns, gunmen fight house to house. Woods block shots; rough ground slows everyone."),
       field("WEATHER", select([["clear", "Clear"], ["rain", "Rain"], ["fog", "Fog"], ["heat", "Heat"]], s.weather, (v) => (s.weather = v as Weather)), "Rain and fog hurt ranged weapons, and wet powder misfires; heat drains stamina."),
       field("START DISTANCE", range(5, 45, 1, s.distance, (v) => `${v} m`, (v) => (s.distance = v)), "Further apart = more time for guns, bows and javelins."),
       field("RANDOMNESS", range(0, 100, 5, s.randomness, String, (v) => (s.randomness = v)), "Higher = more upsets."),

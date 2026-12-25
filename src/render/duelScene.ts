@@ -8,8 +8,10 @@ import * as THREE from "three";
 import type { Warrior } from "../data/schemas";
 import { TICK_SECONDS } from "../sim/balance";
 import type { DuelEvent, DuelResult } from "../sim/duel";
+import { layTown } from "../sim/town/lay";
 import { Particles } from "./battleFx";
 import { seeded } from "./battleWorld";
+import type { Place } from "./arena/places";
 import { buildArena, type Arena } from "./duelArena";
 import { bulkOf, surface } from "./coverShapes";
 import { DuelCamera, LENS } from "./duelCamera";
@@ -25,6 +27,7 @@ import { lookFor } from "./duelLook";
 import { isStopped } from "./duelPose";
 import { GunSmoke } from "./duelSmoke";
 import { buildMissile } from "./duelWeapons";
+import { planShots } from "./town/shots";
 
 export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
 
@@ -53,8 +56,8 @@ export class DuelScene {
   private trails: [Trail, Trail];
   private particles = new Particles();
   private smoke: GunSmoke;
-  /** Where bullets strike the cover. */
-  private struck = new Map<Beat, THREE.Vector3>();
+  /** Where bullets strike the cover or a wall, and whether it is wood. */
+  private struck = new Map<Beat, { at: THREE.Vector3; wood: boolean }>();
   private missiles = new Map<Beat, THREE.Group>();
   private followUps: Beat[] = [];
   private rand = seeded(77); // decoration only: which way a spark flies
@@ -71,7 +74,7 @@ export class DuelScene {
   /** Called when a damage number should pop up: world position + text. */
   onPopup?: (pos: THREE.Vector3, text: string, crit: boolean) => void;
 
-  constructor(private container: HTMLElement, private fight: DuelResult, a: Warrior, b: Warrior) {
+  constructor(private container: HTMLElement, private fight: DuelResult, a: Warrior, b: Warrior, place: Place) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -80,14 +83,19 @@ export class DuelScene {
     this.cam = new DuelCamera(this.camera, this.renderer.domElement);
 
     const looks = [lookFor(a), lookFor(b)] as [ReturnType<typeof lookFor>, ReturnType<typeof lookFor>];
-    this.choreo = new Choreo(fight, [a, b], looks);
-    this.arena = buildArena(this.renderer, this.scene, fight.seed, this.choreo.startReach, fight.cover);
+    this.choreo = new Choreo(fight, [a, b], looks, place.id);
+    // (Without guns they fight on an open green between the houses.)
+    this.arena = buildArena(this.renderer, this.scene, place, fight.seed, this.choreo.startReach, fight.cover, place.town ? layTown(place.town, fight.seed, !fight.town) : null);
     this.cam.controls.maxDistance = 17 * this.arena.scale; // stay inside the ring of trees
     surroundings(this.renderer, this.scene, this.arena.place);
     this.fighters = [new Fighter(0, a, FIGHTER_COLORS[0], this.choreo, looks[0]), new Fighter(1, b, FIGHTER_COLORS[1], this.choreo, looks[1])];
     this.contacts = new Contacts(this.fighters, this.choreo);
     this.contacts.rehearse();
     this.edit = new FilmEdit(this.choreo);
+    if (fight.town) {
+      this.cam.plan = planShots(this.choreo, this.edit, this.arena.solid!, INTRO_SECONDS, this.endTime, fight.seed);
+      if (this.cam.plan.some((s) => s.kind === "fallen")) this.edit.cutsToKill();
+    }
     this.trails = [new Trail("#ffffff"), new Trail("#ffffff")];
     for (const f of this.fighters) this.scene.add(f.figure.root);
     for (const t of this.trails) this.scene.add(t.mesh);
@@ -294,23 +302,29 @@ export class DuelScene {
     const flight = b.impact - b.release;
     const from = m.userData.from as THREE.Vector3 | undefined;
     if (!from && b.piece !== undefined && b.shot) {
-      const p = this.onCover(b, this.fighters[b.actor].muzzle()?.at ?? this.chests[b.actor]);
-      if (p) this.struck.set(b, p);
+      const muzzle = this.fighters[b.actor].muzzle()?.at ?? this.chests[b.actor], p = this.arena.solid ? this.onWall(b, muzzle) : this.onCover(b, muzzle);
+      if (p) this.struck.set(b, { at: p, wood: this.fight.cover![b.piece].stuff === "wood" });
     }
-    const struck = this.struck.get(b);
     if (!from || time - b.release < 0.05) {
       // Remember where it left the hand and where it is going.
       m.userData.from = (b.shot && this.fighters[b.actor].muzzle()?.at) || this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25);
       const to = this.chests[foe].clone();
-      if (struck && !b.hit) to.copy(struck);
+      const hits = this.struck.get(b)?.at;
+      if (hits && !b.hit) to.copy(hits);
       else if (!b.hit) {
         const side = b.pick % 2 ? 1 : -1;
         const dir = to.clone().sub(m.userData.from).setY(0).normalize();
         to.addScaledVector(dir, 3.5 + (b.pick % 5)).add(new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(side * (0.5 + (b.pick % 3) * 0.3))).setY(0.02);
+        // (Among houses it doesn't get further than the first wall.)
+        const wall = this.arena.solid?.between(m.userData.from, to, true) ?? 1;
+        if (wall < 1) {
+          to.lerpVectors(m.userData.from, to, wall);
+          if (b.shot) this.struck.set(b, { at: to, wood: this.arena.place.town === "medieval" });
+        }
       }
       m.userData.to = to;
     }
-    const a = m.userData.from as THREE.Vector3, to = m.userData.to as THREE.Vector3;
+    const struck = this.struck.get(b), a = m.userData.from as THREE.Vector3, to = m.userData.to as THREE.Vector3;
     // A missile caught on a shield homes on the shield as it comes up, and stops there.
     const caught = !b.hit && isStopped(b.reaction) && this.fighters[foe].shieldPoint(to);
     const full = b.hit || caught ? flight : flight * (a.distanceTo(to) / Math.max(1, a.distanceTo(this.chests[foe])));
@@ -318,7 +332,7 @@ export class DuelScene {
     m.visible = !((b.hit || caught || b.shot) && u >= 1);
     if (b.shot && time >= b.release + full && this.lastTime < b.release + full) {
       // (A bullet that went through the wood into him throws splinters as well.)
-      if (struck) this.smoke.chips(struck, this.v2.copy(a).sub(struck).setY(0).normalize(), this.fight.cover![b.piece!].stuff === "wood", b.rounds > 1 ? 0.7 : 1);
+      if (struck) this.smoke.chips(struck.at, this.v2.copy(a).sub(struck.at).setY(0).normalize(), struck.wood, b.rounds > 1 ? 0.7 : 1);
       else if (!b.hit) this.smoke.dirt(to);
     }
     const arc = b.shot ? 0 : a.distanceTo(to) * 0.07;
@@ -336,6 +350,19 @@ export class DuelScene {
     const wide = Math.max(-1, Math.min(1, ((foe.x - p.x) * -dz + (foe.z - p.z) * dx) / d / surface(bulk, -dz, dx))) * 0.5 + ((b.pick % 7) - 3) * 0.1, w = wide * surface(bulk, -dz, dx) * 0.8;
     const high = p.tall ? 1.05 + (b.pick % 5) * 0.16 : bulk.high * (0.5 + (b.pick % 5) * 0.11);
     return new THREE.Vector3(p.x + (dx / d) * near * (1 - 0.3 * wide * wide) - (dz / d) * w, high, p.z + (dz / d) * near * (1 - 0.3 * wide * wide) + (dx / d) * w);
+  }
+
+  /** The same in a town: the wall next to the window, doorway or corner that he fires at (null if he shoots clean through the opening). */
+  private onWall(b: Beat, from: THREE.Vector3): THREE.Vector3 | null {
+    const p = this.fight.cover![b.piece!], foe = this.chests[b.actor === 0 ? 1 : 0], to = new THREE.Vector3(), d = Math.hypot(p.x - from.x, p.z - from.z) || 1;
+    for (let i = 0; i < 6; i++) {
+      // A little to the side, or low, and more so each time, until there is something in the way close to him.
+      const side = ((b.pick + i) % 2 ? 1 : -1) * (0.25 + i * 0.16), high = p.tall ? 1.1 + ((b.pick + i) % 5) * 0.16 : 0.45 + ((b.pick + i) % 5) * 0.11;
+      to.set(foe.x + ((p.z - from.z) / d) * side, high, foe.z - ((p.x - from.x) / d) * side);
+      const u = this.arena.solid!.between(from, to, true);
+      if (u < 1 && (1 - u) * d < 3) return to.lerpVectors(from, to, u);
+    }
+    return null;
   }
 
   /** Screen position (px) of a world point, for HTML popups. */
