@@ -6,6 +6,7 @@ import { strength, type Company } from "../../data/companies";
 import { SIDE_COLORS } from "../../render/battleScene";
 import { readPlan, readThoughts } from "../../sim/brief";
 import { battalionPlan, parseBattalionPlan } from "../../sim/modern/battalion";
+import { localWords } from "../../sim/modern/places";
 import { captainThoughts } from "../../sim/modern/captain";
 import { standardPlan } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
@@ -17,7 +18,7 @@ import { fieldOnMap, fireMap } from "./map";
 import { showFirePlans, type FirePlans } from "./plans";
 
 const SHOW_MS = 9_000, SKIP_AFTER_MS = 4_000, THOUGHT_MS = 2_400, KEEP = 5;
-const HEADLINES = ["PATROLS CRAWL OUT", "MAP SPREAD ON THE GROUND", "CHECKING AMMUNITION", "COUNTING HEDGES", "WHISTLES AT THE READY"];
+const HEADLINES = ["PATROLS CRAWL OUT", "MAP SPREAD ON THE GROUND", "CHECKING AMMUNITION", "WALKING THE GROUND", "WHISTLES AT THE READY"];
 
 export function briefCaptains(root: HTMLElement, companies: [Company, Company], field: FireField, holder: Holder, go: { back: () => void; ready: (plans: FirePlans) => void }) {
   const stop = new AbortController(), start = performance.now();
@@ -77,7 +78,7 @@ class Post {
 
   constructor(private companies: [Company, Company], private side: 0 | 1, private field: FireField, private holder: Holder) {
     this.me = companies[side];
-    this.idle = captainThoughts(this.me, stanceOf(side, holder));
+    this.idle = captainThoughts(this.me, stanceOf(side, holder)).map((t) => localWords(t, field));
     this.box = el("div", { class: "tent", style: `--side:${SIDE_COLORS[side]}` }, el("h2", {}, this.me.captain.name), el("p", { class: "meta" }, `${this.me.name} · ${strength(this.me)} men`), this.list, this.status);
   }
   get done() {

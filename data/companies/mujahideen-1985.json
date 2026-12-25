@@ -1,0 +1,107 @@
+{
+  "id": "mujahideen-1985",
+  "name": "Mujahideen",
+  "nation": "Mujahideen",
+  "branch": "Fighters",
+  "war": "Soviet-Afghan War",
+  "era": "Afghanistan, 1985",
+  "grounds": ["mountains", "desert"],
+  "blurb": "Bands from three valleys under one commander. Old rifles that reach a long way, captured machine guns, RPGs, and every path known since childhood.",
+  "captain": {
+    "name": "Commander Rahmatullah",
+    "leadership": 74,
+    "tactics": 73,
+    "character": "Was a schoolteacher. Chooses the gorge, stops the first and last vehicle, and is over the ridge before the helicopters come.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "First truck and last truck.",
+      "The old rifles go to the high rocks.",
+      "They look at the road. Good.",
+      "Heavy gun under the overhang.",
+      "Leave before the helicopters.",
+      "God is patient. So are we.",
+      "My brother holds the far ridge.",
+      "Collect the rifles, quickly."
+    ]
+  },
+  "stats": { "training": 42, "nerve": 76, "fieldcraft": 80 },
+  "guns": {
+    "enfield": { "name": "Lee-Enfield rifle", "kind": "rifle", "range": 600, "perMinute": 6, "burst": 1, "accuracy": 55, "pinning": 19, "ammo": 80 },
+    "ak": { "name": "AK-47 (Type 56) rifle", "kind": "rifle", "range": 350, "perMinute": 10, "burst": 2, "accuracy": 37, "pinning": 27, "ammo": 180 },
+    "rpk": { "name": "RPD machine gun", "kind": "auto", "range": 700, "perMinute": 10, "burst": 5, "accuracy": 44, "pinning": 60, "ammo": 450 },
+    "pkm": { "name": "PK machine gun", "kind": "mg", "range": 1000, "perMinute": 12, "burst": 7, "accuracy": 49, "pinning": 86, "ammo": 800 },
+    "dshk": { "name": "DShK 12.7 mm machine gun", "kind": "mg", "range": 1500, "perMinute": 9, "burst": 5, "accuracy": 48, "pinning": 100, "ammo": 500 }
+  },
+  "mortars": {
+    "m82": { "name": "82 mm mortar", "range": 3000, "minRange": 90, "perMinute": 4, "rounds": 24, "blast": 12 }
+  },
+  "rockets": {
+    "rpg7": { "name": "RPG-7", "range": 250, "penetration": 280, "reload": 10, "blast": 4.5 }
+  },
+  "fieldGuns": {
+    "b10": {
+      "name": "82 mm B-10 recoilless rifle",
+      "model": "recoilless",
+      "cannon": { "name": "82 mm B-10", "penetration": 240, "perMinute": 4, "shells": 16, "piercing": 8, "blast": 11 }
+    }
+  },
+  "squads": {
+    "band": [
+      { "role": "Band leader", "gun": "ak", "team": 1, "leader": true },
+      { "role": "Machine gunner", "gun": "rpk", "team": 0, "grenades": 1 },
+      { "role": "RPG gunner", "gun": "ak", "team": 0, "grenades": 0 },
+      { "role": "Rifleman", "gun": "enfield", "count": 2, "team": 0, "grenades": 1 },
+      { "role": "Fighter", "gun": "ak", "count": 4, "team": 1 }
+    ],
+    "machine-gun": [
+      { "role": "Gunner", "gun": "pkm", "team": 0, "leader": true },
+      { "role": "Helper", "gun": "ak", "count": 2, "team": 0 }
+    ],
+    "heavy-mg": [
+      { "role": "Gunner", "gun": "dshk", "team": 0, "leader": true },
+      { "role": "Helper", "gun": "ak", "count": 3, "team": 0 }
+    ],
+    "recoilless": [
+      { "role": "Gun leader", "gun": "ak", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "ak", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "ak", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "enfield", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "ak", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "ak", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "enfield", "count": 2, "team": 1, "grenades": 0 }
+    ],
+    "leaders": [
+      { "role": "Commander", "gun": "ak", "team": 1, "leader": true },
+      { "role": "Mullah", "gun": "enfield", "team": 0 },
+      { "role": "Messenger", "gun": "ak", "count": 2, "team": 1 }
+    ]
+  },
+  "units": [
+    { "name": "1st Band, Upper Village Group", "kind": "rifle", "platoon": 1, "squad": "band", "rockets": { "type": "rpg7", "men": 1, "each": 5 } },
+    { "name": "2nd Band, Upper Village Group", "kind": "rifle", "platoon": 1, "squad": "band", "rockets": { "type": "rpg7", "men": 1, "each": 5 } },
+    { "name": "3rd Band, Upper Village Group", "kind": "rifle", "platoon": 1, "squad": "band", "rockets": { "type": "rpg7", "men": 1, "each": 5 } },
+    { "name": "1st Band, Valley Group", "kind": "rifle", "platoon": 2, "squad": "band", "rockets": { "type": "rpg7", "men": 1, "each": 5 } },
+    { "name": "2nd Band, Valley Group", "kind": "rifle", "platoon": 2, "squad": "band", "rockets": { "type": "rpg7", "men": 1, "each": 5 } },
+    { "name": "3rd Band, Valley Group", "kind": "rifle", "platoon": 2, "squad": "band", "rockets": { "type": "rpg7", "men": 1, "each": 5 } },
+    { "name": "1st Band, Gorge Group", "kind": "rifle", "platoon": 3, "squad": "band", "rockets": { "type": "rpg7", "men": 1, "each": 5 } },
+    { "name": "2nd Band, Gorge Group", "kind": "rifle", "platoon": 3, "squad": "band", "rockets": { "type": "rpg7", "men": 1, "each": 5 } },
+    { "name": "3rd Band, Gorge Group", "kind": "rifle", "platoon": 3, "squad": "band", "rockets": { "type": "rpg7", "men": 1, "each": 5 } },
+    { "name": "1st PK Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd PK Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "DShK Team", "kind": "mg", "platoon": 0, "squad": "heavy-mg" },
+    { "name": "Commander", "kind": "hq", "platoon": 0, "squad": "leaders" },
+    { "name": "82 mm Recoilless Rifle", "kind": "gun", "platoon": 0, "squad": "recoilless", "weapon": "b10" },
+    { "name": "82 mm Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "m82" }
+  ],
+  "noQuarter": true,
+  "look": { "cloth": "#8d8069", "trousers": "#a89c84", "helmet": "#7d6a4c", "gear": "#5d4630", "hat": "pakol", "stock": "#5a3d25" },
+  "confidence": "low",
+  "sources": [
+    "http://www.oocities.org/Pentagon/6453/afghan5.html",
+    "https://en.wikipedia.org/wiki/List_of_military_equipment_used_by_Mujahideen_during_Soviet%E2%80%93Afghan_War",
+    "https://en.wikipedia.org/wiki/RPG-7"
+  ],
+  "notes": "There was no standard unit: a commander gathered whoever came. The ambushes described in the first source used from a few dozen to about a hundred men with RPGs, a recoilless rifle, a mortar and one or two heavy machine guns, and this force is a typical mix of 104, at the large end. Mines, which did much of the damage, and anti-aircraft missiles are left out. Few on either side were willing to be taken prisoner, so nobody gives up in a fight with them. The commander is invented."
+}

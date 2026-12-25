@@ -3,7 +3,9 @@
   "name": "German Panzergrenadier Battalion",
   "nation": "Germany",
   "branch": "Panzergrenadiers",
+  "war": "World War II",
   "era": "France, 1944",
+  "grounds": ["bocage", "farmland", "desert", "hills"],
   "blurb": "Small squads with two machine guns each, in half-tracks, with four Panzer IVs. Hits hard and can't afford to keep losing men.",
   "commander": {
     "name": "Hptm. Rolf Steiger",

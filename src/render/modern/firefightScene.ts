@@ -1,7 +1,7 @@
 /** 3D firefight. Replays a FireResult man by man and never changes the outcome. */
 import * as THREE from "three";
 import type { Company, UnitKind } from "../../data/companies";
-import { FIRE } from "../../sim/balance";
+import { FIRE, GAS } from "../../sim/balance";
 import { LOOKS, MAN_FIELDS, SQUAD_FIELDS, SQUAD_STATES, type FireResult, type TankInfo } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
 import type { SquadState } from "../../sim/modern/men";
@@ -9,10 +9,11 @@ import type { Shot } from "../../sim/modern/shooting";
 import { CameraRig } from "../battleCamera";
 import { Particles } from "../battleFx";
 import { SIDE_COLORS } from "../battleScene";
-import { aimSun, buildGround, buildLights, buildSky, buildTrees, HORIZON, seeded } from "../battleWorld";
+import { aimSun, buildLights, seeded } from "../battleWorld";
 import { groundHeight, setGround } from "../terrain";
 import { buildBocage, type Bocage } from "./bocage";
 import { figure, FIGURES, type Figure } from "./figures";
+import { buildLandscape, landscapeOf, type Scenery } from "./landscape";
 import { Tanks } from "./tanks";
 import { Grenades, THROW_SECONDS, Tracers } from "./tracers";
 
@@ -25,7 +26,7 @@ const TAGS_SPLIT = 300, TAGS_RIDES = 90;
 
 /** Short labels for the kinds of squad that have no number. */
 const TAGS: Partial<Record<UnitKind, string>> = { tank: "TANK", car: "CAR", mortar: "MORT", mg: "MG", gun: "AT", engineer: "ENG", scout: "SCOUT", sniper: "SNIPE" };
-const RIDES: Partial<Record<TankInfo["model"], string>> = { m3: "HT", sdkfz251: "HT", "sdkfz251-9": "HT 75", gmc: "TRUCK", opel: "TRUCK", jeep: "JEEP", kubelwagen: "CAR" };
+const RIDES: Partial<Record<TankInfo["model"], string>> = { m3: "HT", sdkfz251: "HT", "sdkfz251-9": "HT 75", gmc: "TRUCK", opel: "TRUCK", jeep: "JEEP", kubelwagen: "CAR", bmp2: "BMP" };
 
 export interface SquadFrame { ok: number; nerve: number; state: SquadState; pin: number; x: number; z: number }
 
@@ -46,6 +47,7 @@ export class FirefightScene {
   private tracers = new Tracers();
   private grenades = new Grenades();
   private bocage: Bocage;
+  private scenery: Scenery;
   private tanks: Tanks;
   /** Bazookas on shoulders, and mortar tubes on the ground. */
   private launchers: THREE.InstancedMesh;
@@ -62,6 +64,9 @@ export class FirefightScene {
   private bearers = new Set<number>();
   /** Every smoke bomb of the fight, in order. */
   private clouds: Shot[];
+  /** Every gas shell of the fight, in order, with the wind that carries its cloud away. */
+  private gasShells: Shot[] = [];
+  private wind = { x: 0, z: 0 };
   private nextShot = 0;
   private nextThrow = 0;
   private nextPass = 0;
@@ -80,7 +85,7 @@ export class FirefightScene {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     box.append(this.renderer.domElement);
-    this.scene.fog = new THREE.Fog(HORIZON, 380, 1700);
+    this.scene.fog = new THREE.Fog(landscapeOf(field).horizon, 380, 1700);
     this.rig = new CameraRig(this.camera, this.renderer.domElement, groundHeight);
     this.rig.controls.minDistance = 7;
     this.big = !!field.half;
@@ -93,13 +98,14 @@ export class FirefightScene {
     this.mortars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, 1.1, 8).translate(0, 0.55, 0).rotateX(0.42), steel, Math.max(1, result.squads.filter((s) => s.kind === "mortar").length));
     this.launchers.frustumCulled = this.mortars.frustumCulled = false;
     this.launchers.castShadow = this.mortars.castShadow = true;
-    this.scene.add(buildSky(), buildGround(field.base), buildTrees(field.base), this.bocage.group, this.tanks.group, this.launchers, this.mortars);
+    this.scenery = buildLandscape(field);
+    this.scene.add(...this.scenery.parts, this.bocage.group, this.tanks.group, this.launchers, this.mortars);
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const side of [0, 1] as const)
       for (const f of FIGURES)
         for (const big of [false, true]) {
-          const m = new THREE.InstancedMesh(figure(f, companies[side].look, companies[side].id.startsWith("german"), big), mat, big ? Math.max(40, result.squads.filter((s) => s.side === side).length * 2) : result.starting[side]);
+          const m = new THREE.InstancedMesh(figure(f, companies[side].look, big), mat, big ? Math.max(40, result.squads.filter((s) => s.side === side).length * 2) : result.starting[side]);
           m.castShadow = true;
           m.frustumCulled = false;
           m.count = 0;
@@ -128,6 +134,8 @@ export class FirefightScene {
     this.fell = new Float32Array(result.men.length).fill(-1);
     this.bigGun = this.firstGunners();
     this.clouds = result.shots.filter((s) => s.what === "smoke");
+    this.gasShells = result.shots.filter((s) => s.what === "gas");
+    this.wind = field.wind ?? { x: 0, z: 0 };
     this.rig.place(new THREE.Vector3(0, 0, this.big ? -60 : -40), this.big ? 430 : 230, this.big ? 0.92 : 1.02, -2.75);
     // From the middle of a battalion field both sides are out of sight, so start above one of the companies.
     if (this.big) this.watchCompany(0, 2);
@@ -196,6 +204,7 @@ export class FirefightScene {
     this.bearers.clear();
     for (const p of this.result.rocketPassed) if (p.t <= time) this.bearers.add(p.man);
     this.smoke(time, dt);
+    this.gas(time, dt);
 
     for (const m of this.meshes.values()) m.count = 0;
     this.launchers.count = this.mortars.count = 0;
@@ -274,6 +283,7 @@ export class FirefightScene {
     this.placeCompanyTags();
     this.rig.update(real, this.lookAt(sums));
     aimSun(this.sun, this.rig.controls.target, Math.min(420, this.rig.distance));
+    this.scenery.lookThrough(this.rig.distance < 100 ? this.rig.distance * 0.93 : 0);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -291,7 +301,7 @@ export class FirefightScene {
     // Grenades leave the hand a little before the sim says they go off.
     for (; this.nextThrow < shots.length && shots[this.nextThrow].t - THROW_SECONDS <= time; this.nextThrow++) {
       const s = shots[this.nextThrow];
-      if (s.rounds || (s.what && s.what !== "grenade")) continue;
+      if (s.rounds || (s.what && s.what !== "grenade" && s.what !== "launched")) continue;
       const o = s.from * MAN_FIELDS, x = snap[o], z = snap[o + 1];
       this.grenades.toss({ ax: x, ay: groundHeight(x, z) + 1.6, az: z, bx: s.x, by: groundHeight(s.x, s.z), bz: s.z, lands: s.t });
     }
@@ -320,7 +330,7 @@ export class FirefightScene {
 
   /** Earth and smoke, bigger for bigger things. Shells and rockets also flash at the gun and leave a streak. */
   private explode(s: Shot, snap: Float32Array, y: number) {
-    const fx = this.particles, size = s.what === "mortar" ? 1.7 : s.what === "howitzer" ? 2.6 : s.what === "shell" ? 2 : s.what === "charge" ? 3 : s.what === "piercing" || s.what === "rocket" ? 0.8 : 1;
+    const fx = this.particles, size = s.what === "mortar" ? 1.7 : s.what === "howitzer" ? 2.6 : s.what === "shell" ? 2 : s.what === "charge" ? 3 : s.what === "piercing" || s.what === "rocket" || s.what === "launched" ? 0.8 : 1;
     if (s.what === "flame") return this.flame(s, snap, y);
     if (s.what === "smoke") return; // see smoke()
     if (s.what === "shell" || s.what === "piercing" || s.what === "rocket") {
@@ -341,6 +351,17 @@ export class FirefightScene {
       if (age > FIRE.SMOKE_SECONDS || this.rand() > dt * 7) continue;
       const a = this.rand() * Math.PI * 2, d = Math.min(1, 0.25 + age / 12) * FIRE.SMOKE_RADIUS * Math.sqrt(this.rand()), x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d;
       this.particles.spawn(x, groundHeight(x, z) + 1.5, z, (this.rand() - 0.5) * 0.8, 0.35 + this.rand() * 0.4, (this.rand() - 0.5) * 0.8, 7 + this.rand() * 4, 4, 9, 0.9, 0.9, 0.88, 0.5);
+    }
+  }
+  /** Gas lies low where the shell burst, drifts downwind, spreads and thins out until there is nothing left of it. */
+  private gas(time: number, dt: number) {
+    for (const s of this.gasShells) {
+      if (s.t > time) return;
+      const age = time - s.t, thick = 1 - age * GAS.FADES;
+      if (thick < 0.08 || this.rand() > dt * 9) continue;
+      const r = Math.min(GAS.RADIUS[1], GAS.RADIUS[0] + age * 0.35), a = this.rand() * Math.PI * 2, d = r * Math.sqrt(this.rand());
+      const x = s.x + this.wind.x * age + Math.sin(a) * d, z = s.z + this.wind.z * age + Math.cos(a) * d;
+      this.particles.spawn(x, groundHeight(x, z) + 0.5, z, this.wind.x * 0.6, 0.1 + this.rand() * 0.25, this.wind.z * 0.6, 9 + this.rand() * 5, 3.5, 8, 0.78, 0.82, 0.44, 0.34 * thick);
     }
   }
   /** A jet of burning fuel from the man to the target, then black smoke. */

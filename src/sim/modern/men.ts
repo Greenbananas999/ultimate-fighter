@@ -1,5 +1,5 @@
 /** Who is on the field: every man, and the squads they belong to. */
-import { onWheels, type Cannon, type Company, type FieldGun, type Gun, type Mortar, type Rocket, type UnitKind, type Vehicle } from "../../data/companies";
+import { onWheels, type Cannon, type Company, type FieldGun, type Gun, type Launcher, type Mortar, type Rocket, type UnitKind, type Vehicle } from "../../data/companies";
 import { FIRE } from "../balance";
 import type { Spot } from "./ground";
 import type { SquadOrders } from "./orders";
@@ -74,8 +74,17 @@ export interface Man {
   rocket: Rocket | null;
   rockets: number;
   rocketIn: number;
+  /** A grenade launcher besides his gun, and grenades for it. */
+  launcher: Launcher | null;
+  launches: number;
+  launchIn: number;
   /** Creeping up on a tank: where he will fire from. */
   hunt: Spot | null;
+  /** Gas: when his mask goes on (-1 = no alarm yet), and whether it is on now. */
+  maskAt: number;
+  masked: boolean;
+  /** Seconds he has spent in gas, masked or not. */
+  gassed: number;
 }
 
 export interface Squad {
@@ -110,6 +119,8 @@ export interface Squad {
   covered: boolean;
   /** In foxholes dug before the fight. Lost as soon as they leave. */
   dugIn: boolean;
+  /** Standing in a trench or a shell hole, which shelters them wherever they are and however they got there. */
+  sunken: boolean;
   /** The enemy squad it is shooting at, or -1. */
   target: number;
   retarget: number;
@@ -150,14 +161,14 @@ export function muster(c: Company, side: Side, orders: (SquadOrders | null)[], f
     const o = orders[k];
     const squad = {
       i: firstSquad + k, side, name: u.name, kind: u.kind, platoon: u.platoon, company: u.company ?? 0, men: [], start: 0, hull: null, tube: null, piece: null, charges: u.charges ?? 0, fuseAt: -1, aboard: null, load: null, state: "holding", nerve: 0, nerveCap: 0, orders: o,
-      step: 0, stepAt: 0, arrived: false, goal: { x: o?.x ?? 0, z: o?.z ?? 0 }, placed: "", covered: false, dugIn: false, target: -1, retarget: 0, bound: 0, boundAt: 0, pinnedNow: false, underFire: -99,
+      step: 0, stepAt: 0, arrived: false, goal: { x: o?.x ?? 0, z: o?.z ?? 0 }, placed: "", covered: false, dugIn: false, sunken: false, target: -1, retarget: 0, bound: 0, boundAt: 0, pinnedNow: false, underFire: -99,
       waiting: -1, rush: false, leg: null, heldFire: false, alertAt: 0, rallyAt: 0, breaks: 0, gunnerDownAt: -1, day, seenAt: -999, seenX: 0, seenZ: 0, ok: [], x: 0, z: 0, pin: 0, spread: 0,
     } as Squad;
     for (const m of c.squads[u.squad])
       for (let n = 0; n < m.count; n++)
         squad.men.push({
           i: id++, side, squad, role: m.role, gun: c.guns[m.gun], leader: m.leader, team: m.team, x: 0, z: 0, facing: side ? Math.PI : 0, to: { x: 0, z: 0 },
-          life: "ok", pose: "stand", pin: 0, ammo: c.guns[m.gun].ammo, grenades: m.grenades, reload: 1 + (n % 3), throwIn: 0, climb: 0, still: 0, lastShot: -99, spotted: -1, rocket: null, rockets: 0, rocketIn: 0, hunt: null,
+          life: "ok", pose: "stand", pin: 0, maskAt: -1, masked: false, gassed: 0, ammo: c.guns[m.gun].ammo, grenades: m.grenades, reload: 1 + (n % 3), throwIn: 0, climb: 0, still: 0, lastShot: -99, spotted: -1, rocket: null, rockets: 0, rocketIn: 0, launcher: m.launcher ? c.launchers[m.launcher] : null, launches: m.launcher ? c.launchers[m.launcher].rounds : 0, launchIn: 4, hunt: null,
         });
     squad.start = squad.men.length;
     squad.nerve = squad.nerveCap = Math.min(100, c.stats.nerve * day);

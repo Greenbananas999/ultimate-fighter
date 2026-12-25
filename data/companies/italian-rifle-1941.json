@@ -1,0 +1,111 @@
+{
+  "id": "italian-rifle-1941",
+  "name": "Italian Rifle Company",
+  "nation": "Italy",
+  "branch": "Infantry",
+  "war": "World War II",
+  "era": "North Africa, 1941",
+  "grounds": ["desert", "hills", "farmland"],
+  "blurb": "Two very large squads in each platoon and a light machine gun that jams on desert dust. Brave gunners, thin equipment, wide open ground.",
+  "captain": {
+    "name": "Capt. Carlo Benedetti",
+    "leadership": 62,
+    "tactics": 62,
+    "character": "Shares his water with his men and is loved for it. Digs in well, and knows exactly how little he can ask of the Bredas.",
+    "signature": "ambush-and-counterattack",
+    "musings": [
+      "Clean the Bredas again.",
+      "Sand in everything.",
+      "Stay low, there's no cover for miles.",
+      "The mortars, short and quick.",
+      "Whose tanks are those?",
+      "Hold until the gunners are ready.",
+      "Water at sunset, not before.",
+      "We'll do it properly or not at all."
+    ]
+  },
+  "stats": { "training": 50, "nerve": 54, "fieldcraft": 48 },
+  "guns": {
+    "carcano": { "name": "Carcano rifle", "kind": "rifle", "range": 450, "perMinute": 6, "burst": 1, "accuracy": 47, "pinning": 16, "ammo": 120 },
+    "breda30": { "name": "Breda 30 light machine gun", "kind": "auto", "range": 550, "perMinute": 7, "burst": 4, "accuracy": 45, "pinning": 48, "ammo": 600 },
+    "breda37": { "name": "Breda 37 machine gun", "kind": "mg", "range": 1100, "perMinute": 11, "burst": 6, "accuracy": 53, "pinning": 82, "ammo": 1500 },
+    "beretta": { "name": "Beretta pistol", "kind": "pistol", "range": 40, "perMinute": 8, "burst": 1, "accuracy": 20, "pinning": 6, "ammo": 21 },
+    "tank-mg": { "name": "Breda tank machine gun", "kind": "mg", "range": 900, "perMinute": 11, "burst": 6, "accuracy": 48, "pinning": 82, "ammo": 2500 }
+  },
+  "mortars": {
+    "brixia": { "name": "45 mm Brixia mortar", "range": 530, "minRange": 60, "perMinute": 12, "rounds": 80, "blast": 4.5 }
+  },
+  "vehicles": {
+    "m13": {
+      "name": "M13/40",
+      "model": "m13",
+      "turret": true,
+      "armour": { "front": 38, "side": 25 },
+      "speed": 4,
+      "breach": 40,
+      "cannon": { "name": "47 mm gun", "penetration": 48, "perMinute": 6, "shells": 60, "piercing": 30, "blast": 6.5 }
+    }
+  },
+  "squads": {
+    "rifle": [
+      { "role": "Squad leader", "gun": "carcano", "team": 1, "leader": true },
+      { "role": "Machine gun group leader", "gun": "carcano", "team": 0 },
+      { "role": "Machine gunner", "gun": "breda30", "count": 2, "team": 0, "grenades": 1 },
+      { "role": "Assistant gunner", "gun": "carcano", "count": 4, "team": 0 },
+      { "role": "Rifleman", "gun": "carcano", "count": 10, "team": 1, "grenades": 3 }
+    ],
+    "platoon-hq": [
+      { "role": "Platoon leader", "gun": "beretta", "team": 1, "leader": true },
+      { "role": "Messenger", "gun": "carcano", "count": 2, "team": 1 }
+    ],
+    "company-hq": [
+      { "role": "Company commander", "gun": "beretta", "team": 1, "leader": true },
+      { "role": "Deputy", "gun": "beretta", "team": 0 },
+      { "role": "Messenger", "gun": "carcano", "count": 4, "team": 1 }
+    ],
+    "mortar": [
+      { "role": "Mortar leader", "gun": "carcano", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "beretta", "team": 0, "grenades": 0 },
+      { "role": "Ammunition bearer", "gun": "carcano", "team": 1, "grenades": 0 }
+    ],
+    "machine-gun": [
+      { "role": "Gun leader", "gun": "carcano", "team": 0, "leader": true },
+      { "role": "Gunner", "gun": "breda37", "team": 0 },
+      { "role": "Assistant gunner", "gun": "beretta", "team": 0 },
+      { "role": "Ammunition bearer", "gun": "carcano", "count": 3, "team": 1 }
+    ],
+    "tank-crew": [
+      { "role": "Tank commander", "gun": "beretta", "team": 0, "leader": true, "grenades": 0 },
+      { "role": "Gunner", "gun": "tank-mg", "team": 0, "grenades": 0 },
+      { "role": "Loader", "gun": "beretta", "team": 0, "grenades": 0 },
+      { "role": "Driver", "gun": "beretta", "team": 0, "grenades": 0 }
+    ]
+  },
+  "units": [
+    { "name": "1st Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "2nd Squad, 1st Platoon", "kind": "rifle", "platoon": 1, "squad": "rifle" },
+    { "name": "1st Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "2nd Squad, 2nd Platoon", "kind": "rifle", "platoon": 2, "squad": "rifle" },
+    { "name": "1st Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "2nd Squad, 3rd Platoon", "kind": "rifle", "platoon": 3, "squad": "rifle" },
+    { "name": "1st Platoon HQ", "kind": "hq", "platoon": 1, "squad": "platoon-hq" },
+    { "name": "2nd Platoon HQ", "kind": "hq", "platoon": 2, "squad": "platoon-hq" },
+    { "name": "3rd Platoon HQ", "kind": "hq", "platoon": 3, "squad": "platoon-hq" },
+    { "name": "Company HQ", "kind": "hq", "platoon": 0, "squad": "company-hq" },
+    { "name": "1st Breda 37 Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "2nd Breda 37 Team", "kind": "mg", "platoon": 0, "squad": "machine-gun" },
+    { "name": "1st 45 mm Brixia Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "brixia" },
+    { "name": "2nd 45 mm Brixia Mortar", "kind": "mortar", "platoon": 0, "squad": "mortar", "weapon": "brixia" },
+    { "name": "1st M13/40", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "m13" },
+    { "name": "2nd M13/40", "kind": "tank", "platoon": 0, "squad": "tank-crew", "weapon": "m13" }
+  ],
+  "look": { "cloth": "#b0a071", "trousers": "#b0a071", "helmet": "#9c8f65", "gear": "#7b7a52", "hat": "round" },
+  "confidence": "medium",
+  "sources": [
+    "http://ejuhola.kapsi.fi/dl/Italian-Platoon-Africa_1940-1941.pdf",
+    "https://en.wikipedia.org/wiki/Breda_30",
+    "https://en.wikipedia.org/wiki/Brixia_Model_35",
+    "https://en.wikipedia.org/wiki/Fiat_M13/40"
+  ],
+  "notes": "The platoon table used shows two squads of about 20, each split into a rifle group and a machine gun group with two Breda 30s, which jammed easily and loaded slowly, so its rate of fire is set low. Brixia mortars and Breda 37s came from the battalion and tanks from separate battalions. A company had about 150 men on paper. Later parachute and Bersaglieri units were better armed. Scores are judgement. Captain Benedetti is invented."
+}

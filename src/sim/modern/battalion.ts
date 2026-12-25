@@ -31,6 +31,11 @@ export function colonelsPlan(c: Company, stance: Stance): BattalionPlan {
       name: "Two up, one back", idea: "Two companies hold the front hedge side by side. The third waits behind them to throw out anyone who gets in.", tanks: forward, guns: forward,
       companies: [...forward.map((k, i) => task(k, "hold", place(i, forward.length), "This is our stretch of hedge, and nobody gets across the field in front of it.")), ...back.map((k) => task(k, "reserve", 0, "From the middle it can reach either company in a few minutes."))],
     };
+  if (c.trenches && stance === "attack")
+    return {
+      name: "Two companies over, one to hold it", idea: "Two companies go over the top side by side on a narrow front. The third stays in our own trench and comes up to hold the ground against the counterattack, which is where most attacks were lost.", tanks: forward, guns: all,
+      companies: [...forward.map((k, i) => task(k, "assault", place(i, forward.length) * 0.6, "Over the top here, behind the barrage, on the gap in their wire.")), ...back.map((k) => task(k, "reserve", 0, "It goes up the communication trench once the far trench is ours, and holds it."))],
+    };
   if (c.captain.signature === "frontal")
     return { name: "Everyone in line", idea: "All companies go forward together so the enemy can't shift men from one place to another.", tanks: all, guns: all, companies: all.map((k, i) => task(k, "assault", place(i, n), "Straight at the hedge in front of us.")) };
   if (c.captain.signature === "ambush-and-counterattack")
@@ -71,7 +76,7 @@ export function battalionPlan(c: Company, side: 0 | 1, stance: Stance, field: Fi
     const to = (kind: UnitKind) => (kind === "tank" || kind === "engineer" || kind === "car" ? tanksTo : kind === "mg" ? gunsTo : front);
     const hand = handOf(platoons, (kind) => [...mine(kind), ...(kind === "mortar" ? [] : deal(own(kind), to(kind), k))]);
     const captain = c.parts![k - 1].captain, wide = FIRE.BIG_HALF_WIDTH - 190, right = Math.max(-wide, Math.min(wide, t.right));
-    const made = t.job === "reserve" ? inHand(hand, stance, right) : t.job === "fix" ? pinThem(hand, right) : companyPlan(hand, side, t.job === "hold" ? "defend" : stance, field, captain.signature, right).orders;
+    const made = t.job === "reserve" ? inHand(hand, stance, right) : t.job === "fix" ? pinThem(hand, right) : companyPlan(hand, side, t.job === "hold" ? "defend" : stance, field, captain.signature, right, c).orders;
     // Let the howitzers have their say before anyone leaves cover.
     const late = c.artillery && stance === "attack" && t.job !== "reserve";
     return made.map((o, i) => ({ ...o, steps: late && o.steps[0].do !== "hold" && ![...hand.mortars, ...hand.scouts, ...hand.snipers].includes(o.units[0]) ? [{ when: "start", do: "hold" }, { ...o.steps[0], when: "time", value: FIRE.WAIT_FOR_GUNS }, ...o.steps.slice(1)] : o.steps, company: k, reserve: t.job === "reserve", why: i === 0 && t.why ? t.why : o.why }));

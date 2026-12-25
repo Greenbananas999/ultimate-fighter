@@ -3,7 +3,9 @@
   "name": "US Armored Infantry Battalion",
   "nation": "United States",
   "branch": "Armored Infantry",
+  "war": "World War II",
   "era": "France, 1944",
+  "grounds": ["bocage", "farmland", "jungle", "hills"],
   "blurb": "Three half-track companies with Shermans and armored cars. Drives up, jumps out and has a machine gun on every vehicle.",
   "commander": {
     "name": "Lt. Col. Harold Dunn",
