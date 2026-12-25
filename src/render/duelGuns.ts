@@ -126,6 +126,24 @@ function lockwork(g: THREE.Object3D, at: number, z: number, x: number, flintlock
   return cock;
 }
 
+/** Matchlock: a brass-pinned S-shaped arm that dips a smouldering cord into the pan. Returns the arm. */
+function matchwork(g: THREE.Object3D, at: number, z: number, x: number, mat: THREE.Material) {
+  add(g, plate([[-0.01, -0.1], [0.008, -0.095], [0.011, 0.05], [0.004, 0.07], [-0.01, 0.065]], 0.005), mat, -x, at, z);
+  add(g, box(0.017, 0.03, 0.009), mat, -x - 0.008, at + 0.034, z - 0.012);
+  const arm = new THREE.Group(), cord = shared("matchcord", () => M.plain("#b9a47c", 0.95));
+  arm.position.set(-x - 0.006, at + 0.085, z);
+  g.add(arm);
+  const S = new THREE.CatmullRomCurve3([V(0, 0.012, 0.006), V(0, 0.004, -0.012), V(0, -0.012, -0.024), V(0, -0.022, -0.042), V(0, -0.04, -0.047)]);
+  add(arm, new THREE.TubeGeometry(S, 24, 0.0034, 8), mat);
+  add(arm, new THREE.CylinderGeometry(0.0062, 0.0062, 0.008, 14).rotateZ(PI / 2), brass());
+  add(arm, box(0.011, 0.012, 0.01), mat, 0, -0.04, -0.047);
+  // The cord: a glowing end held by the arm, the rest looped round the stock.
+  add(arm, tube(-0.066, -0.028, 0.0036), cord, 0, 0, -0.047);
+  add(arm, new THREE.SphereGeometry(0.0042, 10, 8), shared("ember", () => new THREE.MeshStandardMaterial({ color: "#ff6a1c", emissive: "#ff4a08", emissiveIntensity: 2.2 })), 0, -0.067, -0.047);
+  for (let i = 0; i < 4; i++) add(g, new THREE.TorusGeometry(0.0255, 0.0034, 7, 30).rotateX(PI / 2 + 0.18), cord, 0, at + 0.13 + i * 0.0085, z);
+  return arm;
+}
+
 /** The three-cornered spike of the 1700s and 1800s: a socket over the muzzle, an elbow, and a long blade beside the barrel. */
 function socketBayonet(g: THREE.Object3D, muzzle: number, z: number, tip: number) {
   add(g, tube(muzzle - 0.07, muzzle - 0.004, 0.0152, 0.0145), bright(), 0, 0, z);
@@ -150,8 +168,8 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 /** A muzzle-loading musket. Flintlocks are smooth-bores of the 1700s, caplocks the rifle muskets of the 1860s. */
 function musket(n: string): WeaponModel {
-  const g = new THREE.Group(), caplock = /springfield|enfield|minie|percussion|rifle/.test(n), bess = !caplock && !/charleville|french/.test(n), enfield = /enfield/.test(n);
-  const metal = enfield ? blued() : bright(), fittings = bess || enfield ? brass() : bright(), z = -0.034, muzzle = caplock ? 1.09 : 1.14, tip = muzzle + 0.43;
+  const g = new THREE.Group(), caplock = /springfield|enfield|minie|percussion|rifle/.test(n), plain = /trade|matchlock/.test(n), match = /matchlock/.test(n), bess = !caplock && !/charleville|french/.test(n), enfield = /enfield/.test(n);
+  const metal = enfield ? blued() : bright(), fittings = bess || enfield ? brass() : bright(), z = -0.034, muzzle = caplock ? 1.09 : 1.14, tip = plain ? muzzle : muzzle + 0.43;
   add(g, loft([[-0.365, 0.058, 0.06, 0.0235], [-0.3, 0.052, 0.056, 0.0255], [-0.17, 0.026, 0.038, 0.0225], [-0.05, 0.003, 0.0235, 0.0185], [0.04, -0.004, 0.0235, 0.02], [0.12, -0.01, 0.028, 0.0235], [0.24, -0.013, 0.025, 0.021], [0.46, -0.018, 0.0195, 0.0185], [muzzle - 0.1, -0.022, 0.0165, 0.0165]]), walnut());
   add(g, loft([[-0.373, 0.058, 0.061, 0.0245], [-0.362, 0.058, 0.061, 0.0245]]), fittings);
   add(g, tube(0.09, muzzle, 0.0145, 0.0105), metal, 0, 0, z);
@@ -164,11 +182,11 @@ function musket(n: string): WeaponModel {
   const stowed = add(g, tube(0.4, muzzle - 0.03, 0.0036, 0.0036, 8), bright(), 0, 0, 0.001);
   add(stowed, tube(muzzle - 0.05, muzzle - 0.03, 0.0062, 0.0062, 10), bright());
   guard(g, fittings, 0.035, 0.018);
-  const cock = lockwork(g, 0.115, -0.012, 0.0225, !caplock, metal);
-  socketBayonet(g, muzzle, z, tip);
+  const cock = match ? matchwork(g, 0.115, -0.012, 0.0225, metal) : lockwork(g, 0.115, -0.012, 0.0225, !caplock, metal);
+  if (!plain) socketBayonet(g, muzzle, z, tip);
   const rod = add(g, tube(-1.02, 0, 0.0036, 0.0036, 8), bright(), 0, 0, z);
   rod.visible = false;
-  return { object: g, edge: [muzzle + 0.06, tip], offhand: 0.42, handle: V(0, 0.86, -0.5), gun: { muzzle: V(0, muzzle, z), lock: V(-0.035, 0.15, -0.03), butt: V(0, -0.368, 0.045), load: "ram", pan: !caplock, smoke: 1, rod, stowed, cock } };
+  return { object: g, edge: [plain ? muzzle - 0.2 : muzzle + 0.06, tip], offhand: 0.42, handle: V(0, 0.86, -0.5), gun: { muzzle: V(0, muzzle, z), lock: V(-0.035, 0.15, -0.03), butt: V(0, -0.368, 0.045), load: "ram", pan: !caplock, smoke: 1, rod, stowed, cock } };
 }
 
 /** The American M1: fat walnut stock, gas cylinder under the muzzle, big peep sight. */
@@ -224,9 +242,9 @@ function mauser(): WeaponModel {
   return { object: g, edge: [muzzle + 0.04, tip], offhand: 0.34, handle: V(0, 0.82, -0.57), gun: { muzzle: V(0, muzzle, z), lock: V(-0.012, 0.13, z - 0.018), butt: V(0, -0.332, 0.046), load: "clip", pan: false, smoke: 0, bolt } };
 }
 
-/** A sea-service flintlock pistol. Also hung on a pirate's sling, so it is exported by itself. */
-export function flintlockPistol(): WeaponModel {
-  const g = new THREE.Group(), z = -0.05, muzzle = 0.29;
+/** A sea-service flintlock pistol, or the all-steel kind made in the Highlands. Also hung on a pirate's sling, so it is exported by itself. */
+export function flintlockPistol(steel = false): WeaponModel {
+  const g = new THREE.Group(), z = -0.05, muzzle = 0.29, stock = steel ? bright() : walnut(), fittings = steel ? bright() : brass();
   // The butt curves down from the lock to a brass cap; the hand sits round it.
   const spine = new THREE.CatmullRomCurve3([V(0, -0.055, 0.055), V(0, -0.03, 0.018), V(0, 0.012, -0.022), V(0, 0.06, -0.037), V(0, 0.15, -0.04), V(0, 0.255, -0.042)]);
   const tubeGeo = new THREE.TubeGeometry(spine, 48, 0.0165, 14), p = tubeGeo.attributes.position;
@@ -235,14 +253,18 @@ export function flintlockPistol(): WeaponModel {
     p.setXYZ(i, p.getX(i) * k * 0.92, c.y + (p.getY(i) - c.y) * k * 1.2, c.z + (p.getZ(i) - c.z) * k * 1.12);
   }
   tubeGeo.computeVertexNormals();
-  add(g, tubeGeo, walnut());
-  add(g, new THREE.SphereGeometry(0.021, 18, 12).scale(1, 0.95, 0.8), brass(), 0, -0.056, 0.058).rotation.x = -0.7;
+  add(g, tubeGeo, stock);
+  if (steel) {
+    // Butt split into two ram's horns, with a round pricker between them.
+    for (const s of [-1, 1]) add(g, new THREE.TorusGeometry(0.0125, 0.0055, 9, 26, PI * 1.6).rotateZ(s > 0 ? -0.6 : PI - PI * 1.6 + 0.6), stock, s * 0.0125, -0.062, 0.061).rotation.x = -0.7;
+    add(g, new THREE.SphereGeometry(0.0055, 12, 8), stock, 0, -0.066, 0.066);
+  } else add(g, new THREE.SphereGeometry(0.021, 18, 12).scale(1, 0.95, 0.8), brass(), 0, -0.056, 0.058).rotation.x = -0.7;
   add(g, tube(0.055, muzzle, 0.0128, 0.0098), bright(), 0, 0, z - 0.004);
-  add(g, tube(muzzle - 0.014, muzzle, 0.0118), brass(), 0, 0, z - 0.004);
+  add(g, tube(muzzle - 0.014, muzzle, 0.0118), fittings, 0, 0, z - 0.004);
   add(g, new THREE.CylinderGeometry(0.0075, 0.0075, 0.003, 14), shared("bore", () => M.plain("#060606", 0.9)), 0, muzzle, z - 0.004);
-  add(g, loft([[0.2, -0.045, 0.0185, 0.0165], [0.212, -0.045, 0.0185, 0.0165]]), brass());
+  add(g, loft([[0.2, -0.045, 0.0185, 0.0165], [0.212, -0.045, 0.0185, 0.0165]]), fittings);
   add(g, tube(0.13, 0.28, 0.0032), ashRod(), 0, 0, -0.026);
-  guard(g, brass(), 0.055, -0.02, 0.032);
+  guard(g, fittings, 0.055, -0.02, 0.032);
   const cock = lockwork(g, 0.075, -0.042, 0.0175, true, bright(), 0.72);
   return { object: g, edge: [0.2, muzzle], offhand: 0, handle: V(0, 0.45, -0.89), gun: { muzzle: V(0, muzzle, z - 0.004), lock: V(-0.026, 0.1, -0.055), butt: null, load: "none", pan: true, smoke: 0.7, cock } };
 }
@@ -251,7 +273,7 @@ const ashRod = () => shared("rodwood", () => M.wood("#8a6236"));
 /** Any gun by name, held to shoot, to stab with its bayonet, or to swing by the barrel end of the grip. */
 export function buildGun(kind: WeaponKind, name: string): WeaponModel {
   const n = name.toLowerCase();
-  const model = kind === "pistol" ? flintlockPistol() : /garand|\bm1\b/.test(n) ? garand() : /98|mauser|bolt|lee|mosin|arisaka/.test(n) ? mauser() : musket(n);
+  const model = kind === "pistol" ? flintlockPistol(/steel/.test(n)) : /garand|\bm1\b/.test(n) ? garand() : /98|mauser|bolt|lee|mosin|arisaka/.test(n) ? mauser() : musket(n);
   return holdAs(kind, model);
 }
 /** The same gun used another way: only the end that does the hurting changes. */

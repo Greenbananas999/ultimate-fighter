@@ -1,0 +1,94 @@
+{
+  "id": "ethiopian-warrior",
+  "name": "Ethiopian Warrior",
+  "era": "16th–19th century",
+  "origin": "Ethiopian Empire, Highlands of Abyssinia",
+  "continent": "africa",
+  "year": 1540,
+  "blurb": "A highland swordsman whose sickle-shaped blade reaches round a shield to find the man behind it.",
+  "stats": {
+    "strength": 72,
+    "speed": 78,
+    "endurance": 80,
+    "training": 72,
+    "armor": 24,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Abyssinian throwing spear",
+      "range": "long",
+      "damage": 56,
+      "accuracy": 64,
+      "speed": 50,
+      "armorPiercing": 40,
+      "notes": "Carried in pairs: one to throw, one to keep."
+    },
+    {
+      "name": "Abyssinian war spear",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 70,
+      "speed": 62,
+      "armorPiercing": 46,
+      "notes": "Long, broad iron head on a light shaft."
+    },
+    {
+      "name": "Shotel",
+      "range": "short",
+      "damage": 68,
+      "accuracy": 70,
+      "speed": 66,
+      "armorPiercing": 42,
+      "notes": "Curved almost into a half circle. The point hooks over or round a shield into the ribs."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Hooks round shields",
+      "effect": "accuracy",
+      "value": 6
+    },
+    {
+      "name": "Mountain legs",
+      "effect": "stamina",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Shotel",
+    "https://www.blackgate.com/?p=90699",
+    "https://artsandculture.google.com/story/ZAWBb6QeUuhmLA"
+  ],
+  "notes": "The dress is that of a proven warrior: white cotton, lion-mane headdress and an embossed buffalo-hide shield. Most surviving examples are from the 1800s, so using them for the 1540s wars against Adal is an assumption. Armour 24 is nearly all shield. The accuracy factor stands in for the shotel's trick of reaching round a shield.",
+  "addedBy": "claude",
+  "look": {
+    "people": "african",
+    "age": 0.32,
+    "build": "lean",
+    "skin": "#6a432c",
+    "hair": "#0f0c0a",
+    "hairStyle": "curly",
+    "beardStyle": "short",
+    "cloth": "#e9e2d0",
+    "trim": "#a3271f",
+    "metal": "#c7ccd0",
+    "legCloth": "#e4dcc8",
+    "clothes": "tunic",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "none",
+    "arms": "bare",
+    "legs": "trousers",
+    "feet": "bare",
+    "helmet": "lionmane",
+    "crest": "#8a5a2a",
+    "cape": null,
+    "shield": "gasha",
+    "shieldColor": "#2c1c14",
+    "emblem": "none",
+    "armor": "light",
+    "style": "agile"
+  }
+}

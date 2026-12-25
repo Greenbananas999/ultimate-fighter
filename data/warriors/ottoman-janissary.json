@@ -1,0 +1,100 @@
+{
+  "id": "ottoman-janissary",
+  "name": "Ottoman Janissary",
+  "era": "16th–17th century",
+  "origin": "Ottoman Empire, Istanbul",
+  "continent": "asia",
+  "year": 1600,
+  "blurb": "Taken as a boy and raised to be the sultan's soldier: the best-drilled musketeer of his age, with a yatagan in his sash.",
+  "stats": {
+    "strength": 72,
+    "speed": 64,
+    "endurance": 74,
+    "training": 86,
+    "armor": 14,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Janissary matchlock musket",
+      "range": "long",
+      "damage": 82,
+      "accuracy": 58,
+      "speed": 28,
+      "armorPiercing": 80,
+      "notes": "Long, heavy and well made. The smouldering cord hates rain.",
+      "firearm": {
+        "lock": "matchlock",
+        "shots": 1,
+        "reload": 28,
+        "reloads": 12,
+        "reach": 75
+      }
+    },
+    {
+      "name": "Kilij sabre",
+      "range": "short",
+      "damage": 68,
+      "accuracy": 72,
+      "speed": 68,
+      "armorPiercing": 40,
+      "notes": "Curved sabre that widens near the tip for a heavier cut."
+    },
+    {
+      "name": "Yatagan",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 74,
+      "speed": 76,
+      "armorPiercing": 34,
+      "notes": "Forward-curving blade without a guard, light enough to live in a sash."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Raised in the barracks",
+      "effect": "defense",
+      "value": 5
+    },
+    {
+      "name": "Mehter war band",
+      "effect": "morale",
+      "value": 7
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ottoman_weapons",
+    "https://warfarehistorynetwork.com/article/17th-century-ottoman-janissary-musketeer/",
+    "https://sevenswords.uk/janissaries-history/"
+  ],
+  "notes": "Armour 14: by 1600 most janissaries fought in a wool coat. The musket is a little weaker and much slower than the flintlocks of the 1770s, as a matchlock should be. Training 86 reflects a lifetime in barracks. The yatagan first appears in the second half of the 1500s, which is why this man is dated to about 1600. Counted under Asia because the empire's own people came from there, though its capital sat on both shores and many janissaries were born in the Balkans.",
+  "addedBy": "claude",
+  "look": {
+    "people": "mediterranean",
+    "age": 0.35,
+    "skin": "#c08f68",
+    "hair": "#1d130d",
+    "hairStyle": "shaved",
+    "beardStyle": "moustache",
+    "cloth": "#9b231d",
+    "trim": "#d6a83c",
+    "metal": "#d6a83c",
+    "legCloth": "#2f4f7a",
+    "clothes": "robe",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "none",
+    "arms": "bare",
+    "legs": "trousers",
+    "feet": "boots",
+    "bootColor": "#c39a3a",
+    "helmet": "bork",
+    "crest": "#efe9dc",
+    "cape": null,
+    "shield": "none",
+    "kit": "none",
+    "armor": "none",
+    "style": "disciplined"
+  }
+}

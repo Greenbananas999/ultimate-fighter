@@ -3,6 +3,8 @@
   "name": "Samurai",
   "era": "16th century (Sengoku period)",
   "origin": "Japan",
+  "continent": "asia",
+  "year": 1575,
   "blurb": "A hereditary warrior of Japan's century of civil war, trained from boyhood in bow, spear and sword and clad in laced, lacquered iron plates.",
   "stats": {
     "strength": 70,

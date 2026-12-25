@@ -11,7 +11,7 @@ const smooth = THREE.MathUtils.smoothstep;
 const PI = Math.PI;
 
 /** How far forward the chest or belly reaches at a spot, so things can lie on it. */
-function frontAt(k: Kit): (x: number, h: number) => number {
+export function frontAt(k: Kit): (x: number, h: number) => number {
   const p = k.t.smoothed(14), pts: [number, number, number][] = [], y = k.t.y;
   for (let i = 0; i < k.t.n; i++) if (k.t.arm.R[i] + k.t.arm.L[i] < 0.5 && p[i * 3 + 1] > y.belt - 0.1 && p[i * 3 + 1] < y.neck + 0.06 && p[i * 3 + 2] > k.body.at("chest").z) pts.push([p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]);
   return (x, h) => {
@@ -26,7 +26,7 @@ function frontAt(k: Kit): (x: number, h: number) => number {
 }
 
 /** A flat strap lying on the front of the chest between two spots [x, height]. */
-function strapOver(k: Kit, front: (x: number, h: number) => number, stuff: M.Stuff, wide: number, off: number, a: [number, number], b: [number, number]) {
+export function strapOver(k: Kit, front: (x: number, h: number) => number, stuff: M.Stuff, wide: number, off: number, a: [number, number], b: [number, number]) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len, flip = nx > 0 ? 1 : -1;
   stuff.mat.side = THREE.DoubleSide;
   k.add("strap", k.sheet(2, 20, (u, v) => {
@@ -36,7 +36,7 @@ function strapOver(k: Kit, front: (x: number, h: number) => number, stuff: M.Stu
 }
 
 /** Many small hard things on one bone, joined into one object so the graphics card has less to do. */
-function cluster(k: Kit, bone: string, material: THREE.Material | M.Stuff) {
+export function cluster(k: Kit, bone: string, material: THREE.Material | M.Stuff) {
   const all: THREE.BufferGeometry[] = [], m = new THREE.Matrix4(), q = new THREE.Quaternion();
   return {
     put(geo: THREE.BufferGeometry, x: number, y: number, z: number, turn: [number, number, number] = [0, 0, 0]) {
@@ -207,7 +207,7 @@ export function leggings(k: Kit, color: string, strip: string) {
 }
 
 /** Things worn at the neck. `color` is the main colour. */
-export function neckwear(k: Kit, kind: "beads" | "torc" | "collar" | "pendant" | "hairpipe", color: string, trim: string, over: number) {
+export function neckwear(k: Kit, kind: "beads" | "torc" | "collar" | "pendant" | "hairpipe" | "gorget", color: string, trim: string, over: number) {
   const y = k.t.y, o = k.body.at("neck"), front = frontAt(k);
   if (kind === "torc") {
     // Twisted gold ring, open at the front, with a knob at each end.

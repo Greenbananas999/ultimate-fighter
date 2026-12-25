@@ -3,6 +3,8 @@
   "name": "Union Infantryman",
   "era": "American Civil War, 1861 to 1865",
   "origin": "United States (Union)",
+  "continent": "north-america",
+  "year": 1863,
   "blurb": "A volunteer in Federal blue with the most-made rifle of the war. Little target practice, plenty of battles.",
   "stats": {
     "strength": 66,

@@ -3,6 +3,8 @@
   "name": "Knight Templar",
   "era": "12th–13th century",
   "origin": "Kingdom of Jerusalem",
+  "continent": "europe",
+  "year": 1187,
   "blurb": "A monk in mail. The white coat and red cross mean he has given up everything he owned, and his Rule forbids him to leave the field while the banner still flies.",
   "stats": {
     "strength": 76,

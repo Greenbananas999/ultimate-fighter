@@ -3,6 +3,8 @@
   "name": "Caribbean Pirate",
   "era": "Golden Age of Piracy, about 1690 to 1725",
   "origin": "Caribbean",
+  "continent": "north-america",
+  "year": 1717,
   "blurb": "A sailor gone bad, slung with loaded pistols because there is never time to reload on a crowded deck.",
   "stats": {
     "strength": 70,

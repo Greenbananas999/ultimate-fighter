@@ -8,7 +8,7 @@ import { add, ash, axeHead, ball, blade, bone, brass, cord, darkwood, hide, iron
 import * as M from "./human/materials";
 
 const PI = Math.PI;
-const bronze = () => shared("bronze", () => M.metal("#b98445", 0.82));
+export const bronze = () => shared("bronze", () => M.metal("#b98445", 0.82));
 const gold = () => shared("gold", () => M.metal("#d6a83c", 0.95));
 const greenstone = () => shared("greenstone", () => new THREE.MeshPhysicalMaterial({ color: "#2c5b43", roughness: 0.16, clearcoat: 0.8, clearcoatRoughness: 0.15 }));
 const polished = () => shared("maire", () => {
@@ -23,12 +23,12 @@ const feather = (color: string) => shared(`feather-${color}`, () => M.fur(color,
 const disc = (r: number, thick: number, sides = 30) => new THREE.CylinderGeometry(r, r, thick, sides);
 
 /** A flat board with rounded edges, drawn as an outline in [z, y] and centred on x. */
-function plank(outline: [number, number][], thick: number, round = 0.004) {
+export function plank(outline: [number, number][], thick: number, round = 0.004) {
   const s = new THREE.Shape(outline.map(([z, y]) => new THREE.Vector2(z, y)));
   return new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: true, bevelSize: round, bevelThickness: round, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, -thick / 2).rotateY(-PI / 2);
 }
 /** Feathers tied on by the quill, hanging down from one spot. */
-function hanging(g: THREE.Object3D, y: number, z: number, count: number, long: number, colors: string[]) {
+export function hanging(g: THREE.Object3D, y: number, z: number, count: number, long: number, colors: string[]) {
   for (let i = 0; i < count; i++) {
     const geo = new THREE.PlaneGeometry(0.03, long, 2, 6).translate(0, -long / 2, 0), p = geo.attributes.position;
     for (let v = 0; v < p.count; v++) {
@@ -42,10 +42,10 @@ function hanging(g: THREE.Object3D, y: number, z: number, count: number, long: n
   }
 }
 /** Straight cross-guard along Z. */
-function guard(g: THREE.Object3D, mat: THREE.Material, half: number, y: number, r = 0.008) {
+export function guard(g: THREE.Object3D, mat: THREE.Material, half: number, y: number, r = 0.008) {
   add(g, new THREE.CapsuleGeometry(r, half * 2, 6, 12).rotateX(PI / 2), mat, 0, y, 0);
 }
-function grip(g: THREE.Object3D, from: number, to: number, r = 0.0125, mat = hide()) {
+export function grip(g: THREE.Object3D, from: number, to: number, r = 0.0125, mat = hide()) {
   add(g, rod(from, to, r, r * 1.05).scale(0.85, 1, 1.12), mat);
   wound(g, from + 0.004, to - 0.004, r + 0.001, mat, Math.max(6, Math.round((to - from) * 80)));
 }

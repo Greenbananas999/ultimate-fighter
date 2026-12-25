@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import type { Look, Shield } from "./duelLook";
 import { worldShield } from "./duelShieldsWorld";
+import { worldShield2 } from "./duelShieldsWorld2";
 import * as M from "./human/materials";
 
 type Kind = Exclude<Shield, "none">;
@@ -26,6 +27,12 @@ export const SHIELD_SIZE: Record<Kind, { hw: number; hh: number; front: number; 
   dhal: { hw: 0.23, hh: 0.23, front: 0.08, round: true },
   lacquer: { hw: 0.24, hh: 0.42, front: 0.06, round: false },
   hide: { hw: 0.25, hh: 0.25, front: 0.05, round: true },
+  // And these five in duelShieldsWorld2.ts.
+  cone: { hw: 0.4, hh: 0.4, front: 0.12, round: true },
+  screen: { hw: 0.27, hh: 0.5, front: 0.05, round: false },
+  square: { hw: 0.24, hh: 0.24, front: 0.04, round: false },
+  gasha: { hw: 0.29, hh: 0.29, front: 0.12, round: true },
+  targe: { hw: 0.25, hh: 0.25, front: 0.06, round: true },
 };
 
 /**
@@ -48,6 +55,11 @@ export const SHIELD_HOLD: Record<Kind, { fist: V3; axis: V3; fingers: V3; elbow:
   dhal: GRIPPED,
   lacquer: GRIPPED,
   hide: { ...STRAPPED, fist: [-0.16, 0, -0.035] },
+  cone: GRIPPED,
+  screen: GRIPPED,
+  square: GRIPPED,
+  gasha: GRIPPED,
+  targe: { ...STRAPPED, fist: [-0.16, 0, -0.035] },
 };
 
 const PI = Math.PI;
@@ -108,7 +120,7 @@ export function planks(g: CanvasRenderingContext2D, w: number, h: number, color:
 export function buildShield(kind: Shield, color: string, trim: string, emblem: Look["emblem"] = "none"): THREE.Group {
   const g = new THREE.Group();
   if (kind === "none") return g;
-  const special = worldShield(kind, color, trim, emblem);
+  const special = worldShield(kind, color, trim, emblem) ?? worldShield2(kind, color, trim);
   if (special) return special;
   const size = SHIELD_SIZE[kind], wood = M.wood("#6b4a2d"), strap = M.leather("#3a2415");
   const back = () => M.wood("#7a5836").mat;

@@ -1,0 +1,92 @@
+{
+  "id": "hawaiian-koa",
+  "name": "Hawaiian Koa",
+  "era": "18th century",
+  "origin": "Hawaiʻi",
+  "continent": "oceania",
+  "year": 1790,
+  "blurb": "A warrior of Kamehameha's wars, crowned in feathers, with shark teeth lashed along the edge of his club.",
+  "stats": {
+    "strength": 84,
+    "speed": 74,
+    "endurance": 80,
+    "training": 78,
+    "armor": 12,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Ihe javelin",
+      "range": "long",
+      "damage": 58,
+      "accuracy": 68,
+      "speed": 54,
+      "armorPiercing": 38,
+      "notes": "Barbed hardwood javelin. Chiefs trained by having several thrown at them at once."
+    },
+    {
+      "name": "Pololū long spear",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 68,
+      "speed": 52,
+      "armorPiercing": 42,
+      "notes": "Hardwood pike, up to five metres in battle lines; this one is cut to a length one man can fence with."
+    },
+    {
+      "name": "Leiomano",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 68,
+      "speed": 68,
+      "armorPiercing": 24,
+      "notes": "Koa-wood paddle edged with tiger-shark teeth. It tears bare skin open and skids off metal."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Trained in lua",
+      "effect": "defense",
+      "value": 6
+    },
+    {
+      "name": "Mana of the war god Kū",
+      "effect": "morale",
+      "value": 7
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.hawaiialive.org/resource/war",
+    "https://coffeetimes.com/blogs/history-culture/weapons-of-war",
+    "https://www.penn.museum/sites/journal/1102"
+  ],
+  "notes": "The feather helmet and short cape mark him as a man of rank. Hawaiians used no shields and parried or dodged instead, so armour is 12 and the defence comes from lua, their fighting art. The leiomano is as nasty as the Aztec's obsidian against skin and just as poor against armour. No metal weapons, although iron daggers were already being traded by 1790.",
+  "addedBy": "claude",
+  "look": {
+    "people": "american",
+    "age": 0.28,
+    "build": "heavy",
+    "skin": "#8a5a3a",
+    "hair": "#120e0c",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "cloth": "#a3231b",
+    "trim": "#e0b23a",
+    "metal": "#d6a83c",
+    "clothes": "loincloth",
+    "trousers": false,
+    "torso": "none",
+    "arms": "bare",
+    "legs": "bare",
+    "feet": "bare",
+    "helmet": "mahiole",
+    "crest": "#e0b23a",
+    "cape": "#a3231b",
+    "necklace": "#e9e2d2",
+    "neckwear": "teeth",
+    "paint": "none",
+    "shield": "none",
+    "armor": "none"
+  }
+}

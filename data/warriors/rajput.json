@@ -3,6 +3,8 @@
   "name": "Rajput Warrior",
   "era": "16th–17th century",
   "origin": "Rajputana, India",
+  "continent": "asia",
+  "year": 1576,
   "blurb": "A warrior by birth who would sooner die than be taken. Four polished plates over his mail, a broad khanda in his fist and a punch dagger in his sash.",
   "stats": {
     "strength": 76,

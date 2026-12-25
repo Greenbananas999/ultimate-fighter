@@ -3,6 +3,8 @@
   "name": "Viking Berserker",
   "era": "9th–11th century AD",
   "origin": "Scandinavia",
+  "continent": "europe",
+  "year": 950,
   "blurb": "A 'bear-shirt' warrior who threw off his mail and charged in a frenzy, biting his shield and ignoring wounds that would drop an ordinary man.",
   "stats": {
     "strength": 85,

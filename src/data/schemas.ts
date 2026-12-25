@@ -6,6 +6,9 @@ const confidence = z.enum(["low", "medium", "high"]);
 const slug = z.string().regex(/^[a-z0-9-]+$/, "id must be lowercase-with-dashes");
 /** The built-in ways of fighting (see src/sim/doctrine.ts). */
 export const SIGNATURES = ["hammer", "reserves", "envelop", "feint", "turn-flank", "defend", "sledgehammer"] as const;
+/** Where a people came from. The selection screens group by it. */
+export const CONTINENTS = ["africa", "asia", "europe", "north-america", "south-america", "oceania"] as const;
+export const placeInTime = { continent: z.enum(CONTINENTS).optional(), year: z.number().int().optional() }; // year = their peak; negative for BC
 
 /** What a gun needs on top of the usual weapon numbers. Here the weapon's `speed` is how fast it fires again while still loaded. */
 export const DuelFirearmSchema = z.object({
@@ -66,20 +69,20 @@ export const LookSchema = z
     legCloth: z.string(),
     wrapColor: z.string(),
     bootColor: z.string(),
-    clothes: z.enum(["none", "tunic", "robe", "loincloth", "kilt", "linenkilt", "flax"]),
-    weave: z.enum(["plain", "check"]),
+    clothes: z.enum(["none", "tunic", "robe", "loincloth", "kilt", "linenkilt", "flax", "wrapper", "plaid"]),
+    weave: z.enum(["plain", "check", "chess"]),
     sleeves: z.enum(["none", "short", "long"]),
     trousers: z.boolean(),
-    torso: z.enum(["none", "muscle", "linen", "banded", "laced", "lacquered", "mail", "scale", "padded", "plate", "pelt", "beast", "surcoat", "mailplates", "mirrors", "coat", "sackcoat", "fieldjacket", "shirt"]),
+    torso: z.enum(["none", "muscle", "linen", "banded", "laced", "lacquered", "mail", "scale", "padded", "plate", "pelt", "beast", "surcoat", "mailplates", "mirrors", "coat", "sackcoat", "fieldjacket", "shirt", "leopard", "yoke", "slashed", "wrapfront", "hussar"]),
     arms: z.enum(["bare", "bracers", "metal", "splints", "plate", "wraps", "rings", "tufts", "manica"]),
-    legs: z.enum(["bare", "trousers", "wraps", "greaves", "splints", "plate", "tufts", "mail", "gladiator", "leggings", "breeches", "gaiters"]),
+    legs: z.enum(["bare", "trousers", "wraps", "greaves", "splints", "plate", "tufts", "mail", "gladiator", "leggings", "breeches", "gaiters", "fringes", "hose", "stockings"]),
     feet: z.enum(["bare", "sandals", "shoes", "boots", "tabi"]),
-    helmet: z.enum(["none", "cap", "softcap", "crested", "imperial", "kabuto", "greathelm", "bascinet", "nasal", "furcap", "headdress", "headband", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet", "feathers", "tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm"]),
+    helmet: z.enum(["none", "cap", "softcap", "crested", "imperial", "kabuto", "greathelm", "bascinet", "nasal", "furcap", "headdress", "headband", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet", "feathers", "tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm", "conical", "pileus", "coral", "cane", "plumedhat", "bork", "lionmane", "hood", "szyszak", "roach", "bonnet", "mahiole"]),
     crest: z.string().nullable(),
     cape: z.string().nullable(),
     necklace: z.string().nullable(),
-    neckwear: z.enum(["teeth", "beads", "torc", "collar", "pendant", "hairpipe"]),
-    shield: z.enum(["none", "round", "roundwood", "tower", "kite", "oval", "feathered", "wicker", "arched", "thureos", "dhal", "lacquer", "hide"]),
+    neckwear: z.enum(["teeth", "beads", "torc", "collar", "pendant", "hairpipe", "gorget"]),
+    shield: z.enum(["none", "round", "roundwood", "tower", "kite", "oval", "feathered", "wicker", "arched", "thureos", "dhal", "lacquer", "hide", "cone", "screen", "square", "gasha", "targe"]),
     shieldColor: z.string(),
     emblem: z.enum(["none", "cross", "lambda", "wings", "spiral", "steps", "sun"]),
     kit: z.enum(["none", "crossbelts", "cartridge", "webbing", "baldric"]),
@@ -93,6 +96,7 @@ export const WarriorSchema = z.object({
   name: z.string().min(1),
   era: z.string().min(1),
   origin: z.string().min(1),
+  ...placeInTime,
   blurb: z.string().min(1),
   stats: z.object({
     strength: stat,

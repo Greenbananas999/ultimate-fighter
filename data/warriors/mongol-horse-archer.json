@@ -3,6 +3,8 @@
   "name": "Mongol Horse Archer",
   "era": "13th century",
   "origin": "Mongolian steppe",
+  "continent": "asia",
+  "year": 1220,
   "blurb": "A steppe nomad who learned to ride before he could walk and could put an arrow through a man at full gallop. Here he fights on foot, still bow-first.",
   "stats": {
     "strength": 65,

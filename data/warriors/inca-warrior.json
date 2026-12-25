@@ -1,0 +1,92 @@
+{
+  "id": "inca-warrior",
+  "name": "Inca Warrior",
+  "era": "15th–16th century",
+  "origin": "Tawantinsuyu, Cusco, Peru",
+  "continent": "south-america",
+  "year": 1480,
+  "blurb": "A soldier of the largest empire in the Americas, with a sling that could break a sword and a bronze star on a stick.",
+  "stats": {
+    "strength": 72,
+    "speed": 72,
+    "endurance": 84,
+    "training": 72,
+    "armor": 30,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Huaraca sling",
+      "range": "long",
+      "damage": 50,
+      "accuracy": 60,
+      "speed": 52,
+      "armorPiercing": 46,
+      "notes": "Woven wool sling and an egg-sized stone. Spaniards wrote that it could kill a horse or break a sword in two."
+    },
+    {
+      "name": "Inca bronze-tipped spear",
+      "range": "mid",
+      "damage": 62,
+      "accuracy": 71,
+      "speed": 60,
+      "armorPiercing": 44,
+      "notes": "Hardwood shaft with a bronze point."
+    },
+    {
+      "name": "Star-headed mace",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 69,
+      "speed": 58,
+      "armorPiercing": 58,
+      "notes": "A six-pointed bronze or stone star on a wooden handle: the weapon that settled Inca battles."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Raised in thin air",
+      "effect": "stamina",
+      "value": 7
+    },
+    {
+      "name": "Fighting for the Son of the Sun",
+      "effect": "morale",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.worldhistory.org/Inca_Warfare/",
+    "https://www.thecollector.com/inca-aztec-maya-weaponry/",
+    "https://www.lacma.org/andean-uncu"
+  ],
+  "notes": "He wears the black-and-white checkerboard tunic with the red yoke that eyewitnesses saw on the Inca's own guard. Armour 30: quilted cotton under the tunic, a cane helmet and a small shield. Endurance is high for a man who marched the Andes at 3,500 metres. Damage figures sit beside the Aztec's; the mace is better against armour because it crushes instead of cutting.",
+  "addedBy": "claude",
+  "look": {
+    "people": "american",
+    "age": 0.28,
+    "skin": "#9c633d",
+    "hair": "#0f0d0c",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "cloth": "#ece4d2",
+    "trim": "#1b1716",
+    "metal": "#c9a24a",
+    "clothes": "tunic",
+    "weave": "chess",
+    "sleeves": "short",
+    "trousers": false,
+    "torso": "yoke",
+    "arms": "metal",
+    "legs": "fringes",
+    "feet": "sandals",
+    "helmet": "cane",
+    "crest": "#b3271e",
+    "cape": null,
+    "shield": "square",
+    "shieldColor": "#a8261d",
+    "emblem": "steps",
+    "paint": "none"
+  }
+}

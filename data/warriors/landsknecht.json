@@ -1,0 +1,91 @@
+{
+  "id": "landsknecht",
+  "name": "Landsknecht",
+  "era": "Early 16th century",
+  "origin": "Holy Roman Empire, southern Germany",
+  "continent": "europe",
+  "year": 1525,
+  "blurb": "A German mercenary on double pay, dressed as loudly as he fought, with a sword nearly as tall as himself.",
+  "stats": {
+    "strength": 82,
+    "speed": 56,
+    "endurance": 70,
+    "training": 82,
+    "armor": 55,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Landsknecht halberd",
+      "range": "mid",
+      "damage": 78,
+      "accuracy": 66,
+      "speed": 48,
+      "armorPiercing": 74,
+      "notes": "Axe, hook and spike on a two-metre pole."
+    },
+    {
+      "name": "Zweihänder great sword",
+      "range": "mid",
+      "damage": 84,
+      "accuracy": 68,
+      "speed": 50,
+      "armorPiercing": 60,
+      "notes": "A two-handed sword about 1.5 metres long with a second guard above the first, so the blade itself can be gripped."
+    },
+    {
+      "name": "Katzbalger",
+      "range": "short",
+      "damage": 64,
+      "accuracy": 72,
+      "speed": 66,
+      "armorPiercing": 38,
+      "notes": "Short broad sword with an S-shaped guard, for when the ranks press together."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Double pay",
+      "effect": "attack",
+      "value": 5
+    },
+    {
+      "name": "Fights for money",
+      "effect": "morale",
+      "value": -4
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Zweih%C3%A4nder",
+    "https://en.wikipedia.org/wiki/Katzbalger",
+    "https://www.thecollector.com/who-were-landsknechts/"
+  ],
+  "notes": "Armour 55: a steel breastplate with bare face and cloth-covered arms and legs, well under the English knight's 90. No bow or gun: he is a front-rank man. The great sword is quick for its size because a real one weighed two to three kilograms, not the ten of legend. Cutting pike heads off with it is probably a tale, so it gives no bonus.",
+  "addedBy": "claude",
+  "look": {
+    "people": "northern",
+    "age": 0.35,
+    "build": "strong",
+    "skin": "#dcae8a",
+    "hair": "#8a5a2c",
+    "hairStyle": "cropped",
+    "beardStyle": "full",
+    "cloth": "#a3271f",
+    "trim": "#e0b03a",
+    "metal": "#b4babf",
+    "legCloth": "#a3271f",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": false,
+    "torso": "slashed",
+    "arms": "bare",
+    "legs": "hose",
+    "feet": "shoes",
+    "helmet": "plumedhat",
+    "crest": "#efe7d4",
+    "cape": null,
+    "shield": "none",
+    "armor": "medium"
+  }
+}

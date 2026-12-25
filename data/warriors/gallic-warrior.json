@@ -3,6 +3,8 @@
   "name": "Gallic Warrior",
   "era": "3rd–1st century BC",
   "origin": "Gaul",
+  "continent": "europe",
+  "year": -52,
   "blurb": "A chieftain's champion in mail and gold, hair stiff with lime, who walks out in front of the line to boast of his ancestors and then swings a long sword to prove it.",
   "stats": {
     "strength": 82,

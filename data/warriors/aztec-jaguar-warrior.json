@@ -3,6 +3,8 @@
   "name": "Aztec Jaguar Warrior",
   "era": "15th–16th century",
   "origin": "Tenochtitlan, Mexico",
+  "continent": "north-america",
+  "year": 1500,
   "blurb": "An elite of the Aztec army who earned the jaguar skin by taking captives in battle. Fast, fierce and armed with obsidian-edged weapons.",
   "stats": {
     "strength": 70,
