@@ -17,7 +17,7 @@
       "speed": 48,
       "morale": 86,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 66, "aggression": 72, "relief": 65, "grit": 80, "basis": "unit", "record": "Ney's right hand. Cleared Sortlack Wood and pushed the Russians towards the river." }
     },
@@ -31,7 +31,7 @@
       "speed": 48,
       "morale": 86,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 66, "aggression": 72, "relief": 65, "grit": 80, "basis": "unit", "record": "Ney's right hand. Cleared Sortlack Wood and pushed the Russians towards the river." }
     },
@@ -45,7 +45,7 @@
       "speed": 48,
       "morale": 84,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 66, "aggression": 72, "relief": 65, "grit": 80, "basis": "unit", "record": "Attacked beside Marchand under Ney, was thrown back, and came on again." }
     },
@@ -59,7 +59,7 @@
       "speed": 48,
       "morale": 84,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 66, "aggression": 72, "relief": 65, "grit": 80, "basis": "unit", "record": "Attacked beside Marchand under Ney, was thrown back, and came on again." }
     },
@@ -73,7 +73,7 @@
       "speed": 54,
       "morale": 90,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 82,
+      "drill": 82, "square": true,
       "formation": { "turning": 82, "flexibility": 86, "cohesion": 82 },
       "combat": { "stamina": 72, "aggression": 76, "relief": 65, "grit": 82, "basis": "unit", "record": "Marched to the sound of trouble without waiting for orders and struck the flank of the Russian centre." }
     },
@@ -87,7 +87,7 @@
       "speed": 54,
       "morale": 90,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 82,
+      "drill": 82, "square": true,
       "formation": { "turning": 82, "flexibility": 86, "cohesion": 82 },
       "combat": { "stamina": 72, "aggression": 76, "relief": 65, "grit": 82, "basis": "unit", "record": "Marched to the sound of trouble without waiting for orders and struck the flank of the Russian centre." }
     },
@@ -101,7 +101,7 @@
       "speed": 48,
       "morale": 82,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 64, "aggression": 72, "relief": 65, "grit": 74, "basis": "army", "record": "Part of Victor's corps, in reserve behind Posthenen." }
     },
@@ -115,7 +115,7 @@
       "speed": 48,
       "morale": 82,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 64, "aggression": 72, "relief": 65, "grit": 74, "basis": "army", "record": "Part of Victor's corps, in reserve behind Posthenen." }
     },
@@ -129,7 +129,7 @@
       "speed": 48,
       "morale": 82,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 64, "aggression": 72, "relief": 65, "grit": 74, "basis": "army", "record": "Part of Victor's corps, in reserve behind Posthenen." }
     },
@@ -143,7 +143,7 @@
       "speed": 48,
       "morale": 82,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 64, "aggression": 72, "relief": 65, "grit": 74, "basis": "army", "record": "Part of Victor's corps, in reserve behind Posthenen." }
     },
@@ -157,7 +157,7 @@
       "speed": 54,
       "morale": 90,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 82,
+      "drill": 82, "square": true,
       "formation": { "turning": 82, "flexibility": 86, "cohesion": 82 },
       "combat": { "stamina": 72, "aggression": 76, "relief": 65, "grit": 82, "basis": "unit", "record": "Picked companies under Lannes, who held off a much bigger army for nine hours until Napoleon came." }
     },
@@ -171,7 +171,7 @@
       "speed": 54,
       "morale": 90,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 82,
+      "drill": 82, "square": true,
       "formation": { "turning": 82, "flexibility": 86, "cohesion": 82 },
       "combat": { "stamina": 72, "aggression": 76, "relief": 65, "grit": 82, "basis": "unit", "record": "Picked companies under Lannes, who held off a much bigger army for nine hours until Napoleon came." }
     },
@@ -185,7 +185,7 @@
       "speed": 48,
       "morale": 83,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 64, "aggression": 70, "relief": 65, "grit": 74, "basis": "unit", "record": "Held the centre with Lannes through the morning." }
     },
@@ -199,7 +199,7 @@
       "speed": 48,
       "morale": 83,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 80,
+      "drill": 80, "square": true,
       "formation": { "turning": 80, "flexibility": 84, "cohesion": 80 },
       "combat": { "stamina": 64, "aggression": 70, "relief": 65, "grit": 74, "basis": "unit", "record": "Held the centre with Lannes through the morning." }
     },
@@ -213,7 +213,7 @@
       "speed": 48,
       "morale": 80,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 79,
+      "drill": 79, "square": true,
       "formation": { "turning": 79, "flexibility": 83, "cohesion": 79 },
       "combat": { "stamina": 64, "aggression": 70, "relief": 65, "grit": 64, "basis": "unit", "record": "Mortier's Frenchmen, who took over the left wing at Heinrichsdorf." }
     },
@@ -227,7 +227,7 @@
       "speed": 48,
       "morale": 80,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 79,
+      "drill": 79, "square": true,
       "formation": { "turning": 79, "flexibility": 83, "cohesion": 79 },
       "combat": { "stamina": 64, "aggression": 70, "relief": 65, "grit": 64, "basis": "unit", "record": "Mortier's Frenchmen, who took over the left wing at Heinrichsdorf." }
     },
@@ -241,7 +241,7 @@
       "speed": 48,
       "morale": 80,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 68,
+      "drill": 68, "square": true,
       "formation": { "turning": 79, "flexibility": 83, "cohesion": 79 },
       "combat": { "stamina": 64, "aggression": 70, "relief": 65, "grit": 64, "basis": "unit", "record": "Polish volunteers in Mortier's corps, hoping to win back a country." }
     },
@@ -255,7 +255,7 @@
       "speed": 47,
       "morale": 97,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 92,
+      "drill": 92, "square": true,
       "formation": { "turning": 92, "flexibility": 96, "cohesion": 92 },
       "combat": { "stamina": 70, "aggression": 66, "relief": 70, "grit": 95, "basis": "army", "record": "Picked veterans, kept back until the moment that mattered. At Austerlitz they were hardly needed." }
     },
@@ -269,7 +269,7 @@
       "speed": 49,
       "morale": 96,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 91,
+      "drill": 91, "square": true,
       "formation": { "turning": 91, "flexibility": 95, "cohesion": 91 },
       "combat": { "stamina": 72, "aggression": 68, "relief": 70, "grit": 94, "basis": "army", "record": "Picked veterans, kept back until the moment that mattered. At Austerlitz they were hardly needed." }
     },

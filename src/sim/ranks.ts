@@ -5,8 +5,9 @@
  * under KEEPING TOGETHER.
  */
 import * as B from "./balance";
-import { active, dist, type Reg, type Side } from "./battle";
+import { active, dist, isRanged, type Reg, type Side } from "./battle";
 import type { Command } from "./command";
+import { fitLine } from "./plan";
 import { angleDiff, isFoot, marchTo, overlap, shuffleTo, turnTo, wayPast } from "./march";
 
 /** Where a regiment stands in its army's line, worked out afresh every tick. */
@@ -32,8 +33,12 @@ export class Ranks {
   private stagger = new Map<Reg, number>();
   /** Seconds each regiment has stood unused while others fight. */
   private spare = new Map<Reg, number>();
+  /** How far forward each regiment may go, worked out at most once a tick. */
+  private limits = new Map<Reg, number>();
 
-  constructor(private regs: Reg[], private command: Command) {}
+  constructor(private regs: Reg[], private command: Command) {
+    command.inSecondLine = (r) => !!this.places.get(r)?.front;
+  }
 
   /** Regiments that have been in a fight, so a flanking column's errand is done. */
   private fought = new Set<Reg>();
@@ -41,17 +46,104 @@ export class Ranks {
   /** Call once per tick, before anyone moves. */
   update(dt: number) {
     this.places.clear();
+    this.limits.clear();
     for (const s of [0, 1] as Side[]) {
       const own = this.regs.filter((r) => r.info.side === s && active(r) && !r.away && isFoot(r));
       const foes = this.regs.filter((r) => r.info.side !== s && active(r) && !r.away);
       const joined = own.some(fighting);
       this.faceTheEnemy(s, own, foes, joined);
       for (const r of own) {
-        if (!this.stagger.has(r)) this.stagger.set(r, this.ahead(r, r.x, r.z));
         this.places.set(r, this.placeOf(r, own, joined));
+      }
+      if (own.some((r) => !this.stagger.has(r))) this.formLine(own);
+      for (const r of own) {
         if (fighting(r)) this.fought.add(r);
         this.spare.set(r, joined && !fighting(r) && !r.marched ? (this.spare.get(r) ?? 0) + dt : fighting(r) ? 0 : this.spare.get(r) ?? 0);
       }
+    }
+  }
+
+  /** At the start: how far forward each regiment of the first line belongs, on one straight line (level or at a slant). */
+  private formLine(own: Reg[]) {
+    const first = own.filter((r) => !this.places.get(r)!.front), zero = own[0];
+    const at = fitLine(first.map((r) => ({ right: this.across(zero, r.x, r.z), forward: this.ahead(r, r.x, r.z), w: r.info.width })));
+    for (const r of own) this.stagger.set(r, at ? at(this.across(zero, r.x, r.z)) : 0);
+  }
+
+  // ── How far forward anyone may go ──
+  /** How far forward the front of its own army is near this regiment: the foremost of the two nearest regiments of the first line. */
+  private ownFront(r: Reg): number | null {
+    const line = [...this.places].filter(([f, p]) => f !== r && f.info.side === r.info.side && !p.front && !this.isColumn(f)).map(([f]) => f);
+    if (!line.length) return null;
+    const near = line.sort((a, b) => Math.abs(this.across(r, a.x, a.z)) - Math.abs(this.across(r, b.x, b.z))).slice(0, 2);
+    return Math.max(...near.map((f) => this.ahead(r, f.x, f.z)));
+  }
+  /** How far forward the enemy's front line is, near this regiment. Null when it has no enemy foot near it. */
+  private enemyFront(r: Reg): number | null {
+    const near = [...this.places.keys()].filter((f) => f.info.side !== r.info.side && Math.abs(this.across(r, f.x, f.z)) < B.FRONT_NEAR + f.info.width / 2);
+    return near.length ? Math.min(...near.map((f) => this.ahead(r, f.x, f.z))) : null;
+  }
+  /** The furthest forward this regiment may go. Nobody is sent deep behind the enemy's front line on his own. */
+  private limit(r: Reg): number {
+    let at = this.limits.get(r);
+    if (at === undefined) this.limits.set(r, (at = this.workOutLimit(r)));
+    return at;
+  }
+  private workOutLimit(r: Reg): number {
+    const own = this.ownFront(r);
+    if (own === null) return Infinity; // an army without foot has no front to keep to
+    const joined = [...this.places].some(([f, p]) => f.info.side === r.info.side && p.joined);
+    const foe = this.enemyFront(r);
+    if (isFoot(r)) return this.isColumn(r) ? Math.max(own, foe ?? own) + B.PAST_FRONT_HORSE : joined ? Math.max(own + B.PAST_FRONT_FOOT, foe ?? -Infinity) : Infinity;
+    if (r.data.type === "cavalry" && !isRanged(r)) return foe === null ? own + B.PAST_FRONT_WING : Math.max(own, foe) + B.PAST_FRONT_HORSE;
+    return joined ? own + B.PAST_FRONT_LIGHT : (foe ?? Infinity);
+  }
+  /** Would going for that enemy take it too far past the front? One who is almost on top of us is always fair game. */
+  tooFar(r: Reg, foe: Reg): boolean {
+    return -overlap(r, foe).depth > B.THREAT && this.ahead(r, foe.x, foe.z) - foe.info.depth / 2 > this.limit(r);
+  }
+  /** Is it already too far out, past what its general would allow? `extra` is for men chasing a beaten enemy. */
+  tooDeep(r: Reg, extra = 0): boolean {
+    return this.ahead(r, r.x, r.z) > this.limit(r) + B.TOO_DEEP + extra;
+  }
+  /** Come back to the line. */
+  comeBack(r: Reg, friends: Reg[], dt: number) {
+    const back = this.ownFront(r)! - this.ahead(r, r.x, r.z) - (isFoot(r) ? 0 : B.TOO_DEEP), h = this.heading[r.info.side];
+    const x = r.x + Math.sin(h) * back, z = r.z + Math.cos(h) * back;
+    const blocks = [...friends, ...this.regs.filter((f) => f.info.side !== r.info.side && active(f))].filter((f) => f.still > B.STANDING_SECONDS);
+    const next = wayPast(r, x, z, blocks, friends) ?? { x, z };
+    r.target = -1;
+    r.state = "moving";
+    marchTo(r, next.x, next.z, dt);
+  }
+
+  /** How far this regiment stands ahead of (or behind, below 0) the friends fighting beside it. */
+  private outBy(r: Reg): number {
+    const p = this.places.get(r);
+    if (!p || p.front || this.isColumn(r) || r.lined || r.squareAt >= 0) return 0;
+    const mates = [p.left, p.right].filter((f): f is Reg => !!f && fighting(f) && f.squareAt < 0 && Math.cos(f.facing - p.heading) > 0.7);
+    return mates.length ? this.ahead(r, r.x, r.z) - mates.reduce((n, f) => n + this.ahead(r, f.x, f.z), 0) / mates.length : 0;
+  }
+  /** May a regiment that is winning push its enemy further back, or would that leave its neighbours behind? */
+  mayPush(r: Reg): boolean {
+    return this.outBy(r) < B.PUSH_AHEAD;
+  }
+  /** Men look to their neighbours as they fight, so a bent line slowly pulls itself straight. */
+  straighten(dt: number) {
+    const moves: [Reg, number][] = [];
+    for (const [r, p] of this.places) {
+      if (!fighting(r) || r.state === "charging" || Math.cos(r.facing - p.heading) < 0.7) continue;
+      const out = this.outBy(r);
+      if (Math.abs(out) < B.LEVEL) continue;
+      const step = -Math.sign(out) * Math.min(Math.abs(out) - B.LEVEL, B.STRAIGHTEN * dt);
+      moves.push([r, step]);
+      const foe = r.state === "engaged" && r.target >= 0 ? this.regs[r.target] : null;
+      if (foe && foe.state === "engaged" && foe.target === r.i) moves.push([foe, -step]) /* he faces the other way */;
+    }
+    for (const [r, step] of moves) {
+      const h = this.heading[r.info.side];
+      r.x += Math.sin(h) * step;
+      r.z += Math.cos(h) * step;
     }
   }
 
@@ -84,7 +176,9 @@ export class Ranks {
   /** May this regiment go for that enemy, or would it have to leave the line to do it? */
   private reaches(r: Reg, foe: Reg): boolean {
     const p = this.places.get(r);
-    if (!p || this.isColumn(r)) return true;
+    if (!p) return true;
+    if (this.tooFar(r, foe)) return false;
+    if (this.isColumn(r)) return true;
     if (r.order?.target === foe.i) return true; // the general sent it there himself
     const gap = -overlap(r, foe).depth;
     if (gap < B.THREAT) return true;
@@ -130,6 +224,8 @@ export class Ranks {
     const h = this.heading[r.info.side];
     r.state = "moving";
     marchTo(r, r.x + Math.sin(h) * on, r.z + Math.cos(h) * on, dt);
+    const post = this.command.post(r);
+    if (post) Object.assign(post, { x: r.x, z: r.z }); // this is where he waits from now on
     return true;
   }
 
@@ -160,10 +256,12 @@ export class Ranks {
     const p = this.places.get(r);
     if (!p || d < B.LAST_RUSH || this.isColumn(r)) return 1;
     let lead = 0;
-    for (const f of [p.left, p.right]) {
-      if (!f || f.state !== "moving") continue; // fighting, halted or told to wait: don't hang about for them
-      const slant = clamp(this.stagger.get(r)! - this.stagger.get(f)!, -60, 60);
-      lead = Math.max(lead, this.ahead(r, r.x, r.z) - this.ahead(r, f.x, f.z) - slant);
+    for (const [f, q] of this.places) {
+      // Fighting, halted or told to wait: don't hang about for them. The same goes for the second line and columns.
+      if (f === r || f.info.side !== r.info.side || f.state !== "moving" || q.front || p.front || this.isColumn(f)) continue;
+      const apart = Math.abs(this.across(r, f.x, f.z)) - (r.info.width + f.info.width) / 2;
+      const slant = this.stagger.get(r)! - this.stagger.get(f)!, on = this.ahead(r, r.x, r.z) - this.ahead(r, f.x, f.z) - slant;
+      if (apart < B.LINE_REACH && on < B.LINE_BAND * 1.5) lead = Math.max(lead, on);
     }
     return clamp(1 - (lead - B.LEVEL) / (B.HALT_AHEAD - B.LEVEL), 0, 1);
   }
@@ -181,7 +279,7 @@ export class Ranks {
     if (p.front) {
       // The second line follows the first, far enough back not to be mixed up in its fight.
       on = this.ahead(r, p.front.x, p.front.z) - B.SECOND_LINE - (r.info.depth + p.front.info.depth) / 2 - this.ahead(r, r.x, r.z);
-      if (Math.abs(on) < B.SECOND_LINE / 3) on = 0;
+      if (Math.abs(on) < B.SECOND_LINE / 3 || (on < 0 && !fighting(p.front))) on = 0;
     } else if (!mates.length) {
       // Cut off: fall back on the nearest friends.
       const home = friends.filter((f) => f !== r && isFoot(f)).sort((a, b) => dist(a, r) - dist(b, r))[0];
@@ -217,7 +315,8 @@ export class Ranks {
     if (!p || this.isColumn(r) || (p.joined && this.alone(r))) return way;
     const off = angleDiff(way, p.heading);
     if (Math.abs(off) > B.FLANK_THREAT && -overlap(r, foe).depth < B.THREAT) return way; // he really is on our flank
-    return this.sideways(r, foe) > 0 && foe.state === "engaged" ? way : p.heading + clamp(off, -B.FRONT_BEND, B.FRONT_BEND);
+    const bend = r.data.type === "line" ? B.FRONT_BEND / 2 : B.FRONT_BEND;
+    return this.sideways(r, foe) > 0 && r.data.type !== "line" && foe.state === "engaged" ? way : p.heading + clamp(off, -bend, bend);
   }
 
   // ── The army's own compass ──
@@ -257,6 +356,9 @@ export class Ranks {
     const targets = foes.some(isFoot) ? foes.filter(isFoot) : foes;
     const way = Math.atan2(mid(targets, "x") - mid(own, "x"), mid(targets, "z") - mid(own, "z"));
     if (Math.abs(angleDiff(way, this.heading[s])) < B.NEW_FRONT) return;
+    // Still in front of some part of the line? Then the line already faces him; being off to one side is no reason to swing the whole army round.
+    const span = (rs: Reg[]) => rs.map((r) => this.across(own[0], r.x, r.z)), a = span(own), b = span(targets);
+    if (Math.min(...b) < Math.max(...a) && Math.max(...b) > Math.min(...a) && mid(targets, "x") * Math.sin(this.heading[s]) + mid(targets, "z") * Math.cos(this.heading[s]) > mid(own, "x") * Math.sin(this.heading[s]) + mid(own, "z") * Math.cos(this.heading[s])) return;
     this.heading[s] = way;
     for (const r of own) this.stagger.set(r, 0); // the old slant means nothing on a new front
   }

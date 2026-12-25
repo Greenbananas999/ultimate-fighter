@@ -6,6 +6,7 @@
 import * as B from "./balance";
 import { active, dist, isRanged, type BattleEvent, type Reg, type Side } from "./battle";
 import { advanceTo, isFoot, isStanding, marchTo, shuffleTo, wayPast } from "./march";
+import { threatens } from "./line";
 import { compilePlan, type BattlePlan, type RegStep } from "./plan";
 import type { Army } from "../data/schemas";
 import { behindWall, type Field } from "./field";
@@ -23,6 +24,10 @@ export class Command {
   private freed: [boolean, boolean] = [false, false];
   readonly rides: Ride[] = [];
   private leaderless: [boolean, boolean] = [false, false];
+  /** Since when each army's main line has been in the fight, or -1. */
+  private joined: [number, number] = [-1, -1];
+  /** Is this regiment standing behind another one? Set once the ranks are known (see ranks.ts). */
+  inSecondLine: (r: Reg) => boolean = () => false;
 
   constructor(private armies: Army[], private plans: (BattlePlan | undefined)[], private regs: Reg[], private field: Field, private sight: Sight, private log: Log) {
     for (const side of [0, 1] as Side[]) {
@@ -104,6 +109,7 @@ export class Command {
     if (!this.posts.size) return;
     const news = [0, 1].map((s) => this.situation(s as Side));
     this.watchTheClock(t, news);
+    for (const s of [0, 1]) if (this.joined[s] < 0 && news[s].fighting > 0) this.joined[s] = t;
     for (const [r, p] of this.posts) {
       if (!active(r) || r.away) continue;
       if (p.fresh) {
@@ -146,9 +152,18 @@ export class Command {
       const now = p.steps[p.at];
       // The moment it was waiting for never came, and an attacker can't sit out the whole battle.
       if (now?.do === "hold" && t - p.since > B.WAIT_LIMIT_SECONDS && this.plans[r.info.side]!.posture === "attack" && own.fighting) p.free = true;
+      // The lines have met. Nobody stands and watches for the rest of the day.
+      if (now?.do === "hold" && !p.walled && this.dueIn(r, t)) p.free = true;
       // Being shot to pieces while standing still: go and get them. A line does that together or not at all.
       if (now?.do === "hold" && r.state !== "engaged" && r.state !== "shooting" && !isRanged(r) && this.shotUp(r)) p.free = true;
     }
+  }
+
+  /** Has the battle gone on long enough for this waiting regiment to be sent in? */
+  private dueIn(r: Reg, t: number): boolean {
+    const s = r.info.side, since = this.joined[s];
+    if (since < 0 || r.data.type === "artillery") return false;
+    return t - since > (isFoot(r) && this.inSecondLine(r) ? B.COMMIT_RESERVE_SECONDS : B.COMMIT_SECONDS) * (this.plans[s]!.posture === "defend" ? B.COMMIT_DEFENDER : 1);
   }
 
   /** Has this regiment, or for foot any regiment of its waiting line, lost too many men to go on standing there? */
@@ -234,7 +249,7 @@ export function obey(r: Reg, order: RegStep, post: { x: number; z: number }, foe
     if (away < B.ARRIVED + 1) return false;
     // Trouble on the way: deal with it first.
     const line = r.data.type === "line";
-    if (line && foes.some((f) => f.data.type === "cavalry" && f.target === r.i && dist(r, f) < B.SQUARE_ALARM)) return false;
+    if (line && foes.some((f) => f.data.type === "cavalry" && threatens(f, r))) return false;
     const alarm = line ? B.openFireDistance(r.data.ranged!.weapon!, r.drill) : horse || isRanged(r) ? 0 : B.COUNTER_CHARGE;
     if (near < alarm) return false;
   }

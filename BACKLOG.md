@@ -25,7 +25,7 @@ Known fixes and ideas, roughly in priority order. Tick them off as they land.
 - Note: the 3D battle scene itself is being improved separately; keep balance changes to `src/sim/balance.ts`, `src/sim/battle.ts` and army data.
 
 - [x] Foot can chase archers round the field for minutes at the end of a battle without catching them.
-- [ ] Keeping together (`docs/how-armies-move.md`) moved some odds: Caesar now beats Alexander about 7 times in 8 (was about 5 in 8), and Wellington beats Napoleon 1 time in 3 (was 1 in 12).
+- [ ] Keeping together (`docs/how-armies-move.md`) moved some odds: Caesar now beats Alexander about 4 times in 5, Wellington beats Napoleon 3 times in 8, and Longstreet beats Hancock 2 times in 3. In the History Lab Trebia slipped (6 of 12) while Issus and Pharsalus got better.
 - [ ] Late in a battle, when regiments have broken, the lines still come apart more than they should.
 
 ## Battle realism, next steps

@@ -22,6 +22,10 @@ interface Turn {
   ranks: Ranks;
 }
 
+/** Squares belong to armies that really used them in battle, and take drill. */
+export const formsSquare = (r: Reg) => !!r.data.square && r.drill >= B.SQUARE_MIN_DRILL;
+/** Is that cavalry riding at this regiment right now? Horsemen just standing about on the wing are no reason to form square. */
+export const threatens = (f: Reg, r: Reg) => f.target === r.i && (f.state === "charging" || f.state === "moving") && dist(r, f) < B.SQUARE_ALARM;
 /** In a finished square (still forming doesn't count). */
 export const isSquare = (r: Reg, t: number) => r.squareAt >= 0 && t >= r.squareAt;
 
@@ -76,17 +80,24 @@ export function actLine(r: Reg, foes: Reg[], regs: Reg[], turn: Turn) {
 
   // ── Square: the answer to cavalry that means to charge (horse archers hang back, so just shoot them) ──
   const horse = live
-    .filter((f) => f.data.type === "cavalry" && !isRanged(f) && f.state !== "engaged" && dist(r, f) < B.SQUARE_ALARM && (f.target === r.i || r.squareAt >= 0))
+    .filter((f) => f.data.type === "cavalry" && !isRanged(f) && threatens(f, r))
     .sort((p, q) => dist(r, p) - dist(r, q))[0];
-  if (horse && r.drill >= B.SQUARE_MIN_DRILL) {
+  const footNear = live.some((f) => f.data.type !== "cavalry" && gap(r, f) < B.SQUARE_BREAKS_UP);
+  if (horse && formsSquare(r) && !footNear) {
     if (r.squareAt < 0) {
       r.squareAt = t + B.squareSeconds(r.drill);
       r.bayonet = -1;
       log(t, r.info.side, "square", `${r.info.name} FORM SQUARE against ${horse.info.name}!`);
     }
+    r.squareUntil = t + B.SQUARE_LINGER;
     r.state = "square";
     r.target = horse.i;
     if (isSquare(r, t) && r.ammo > 0 && r.volleyCooldown === 0) turn.shoot(horse);
+    return;
+  }
+  // The horsemen have sheered off: wait and see if they come again, unless enemy foot is close enough to shoot a square to pieces.
+  if (r.squareAt >= 0 && t < r.squareUntil && !footNear) {
+    r.state = "square";
     return;
   }
   r.squareAt = -1;

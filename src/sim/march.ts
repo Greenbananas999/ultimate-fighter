@@ -243,11 +243,12 @@ export function keepApart(regs: Reg[], dt: number) {
 }
 
 /** The shoving match: the side that is winning steps forward and the other gives ground. */
-export function pushAndGive(r: Reg, foe: Reg, dealt: number, taken: number, dt: number) {
+export function pushAndGive(r: Reg, foe: Reg, dealt: number, taken: number, dt: number, line: { mayPush(r: Reg): boolean }) {
   if (!active(r) || !active(foe)) return;
   const total = dealt + taken;
   if (total <= 0) return;
   const edge = (dealt - taken) / total + (r.morale - foe.morale) / 100; // above 0 = we are winning
+  if (!line.mayPush(edge > 0 ? r : foe)) return; // his neighbours haven't kept up
   const step = clamp(edge, -1, 1) * B.PUSH_SPEED * dt;
   const d = Math.hypot(foe.x - r.x, foe.z - r.z) || 1;
   const dx = ((foe.x - r.x) / d) * step, dz = ((foe.z - r.z) / d) * step;

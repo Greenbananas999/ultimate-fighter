@@ -162,6 +162,10 @@ export interface Reg {
   underFireUntil: number;
   /** Battle time at which the square is complete, or -1 when not in (or forming) square. */
   squareAt: number;
+  /** Stay in square until this time, even if the horsemen turn away. */
+  squareUntil: number;
+  /** Horsemen: the square that turned them away, and until when they leave it alone. */
+  shy: { of: number; until: number };
   /** Index of the enemy being charged with the bayonet, or -1. */
   bayonet: number;
   // ── Leaving, running and coming back (see retreat.ts, rally.ts, pursuit.ts) ──
@@ -249,6 +253,8 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
       smoke: 0,
       underFireUntil: 0,
       squareAt: -1,
+      squareUntil: 0,
+      shy: { of: -1, until: 0 },
       bayonet: -1,
       order: null,
       away: false,
@@ -559,7 +565,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         resolve.march(r, dt);
         continue;
       }
-      if (r.wild && pursuit.run(r, t, dt)) continue;
+      if (r.wild && pursuit.run(r, t, dt, ranks.tooDeep(r, isFormedFoot(r) ? B.CHASE_EXTRA_FOOT : B.CHASE_EXTRA_HORSE))) continue;
       if (r.state === "rallying") {
         if (t < r.formedAt) continue;
         r.state = "idle";
@@ -578,6 +584,8 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         // Nobody in sight. Carry on with the plan, or go and look where they were last seen.
         r.pressed = false;
         if (r.order && obey(r, r.order, command.post(r), [], regs, dt)) continue;
+        // Waiting for a signal, but not left behind when the line moves on out of sight.
+        if (r.order?.do === "hold" && r.order.x === null && !isRanged(r) && ranks.follow(r, dt)) continue;
         const spot = r.order && r.order.do !== "attack" ? null : sight.lastPlace(r, all.filter((f) => !f.away));
         r.state = "idle";
         if (!spot && isFormedFoot(r) && !(r.order && r.order.do !== "attack")) {
@@ -600,6 +608,12 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         continue;
       }
       if (r.data.type === "line" && r.state === "shooting" && rhythm.wantsRelief(r) && rhythm.relieve(r, t, null)) continue;
+
+      // Too far out in front: come back before getting cut off.
+      if (closest > B.COUNTER_CHARGE && ranks.tooDeep(r)) {
+        ranks.comeBack(r, regs.filter((f) => f !== r && f.info.side === r.info.side && active(f)), dt);
+        continue;
+      }
 
       if (r.order && obey(r, r.order, command.post(r), foes.filter(active), regs, dt)) continue;
       const holding = r.order !== null && r.order.do !== "attack";
@@ -667,10 +681,22 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
 
       // Pick a target and march / charge.
       // Foot soldiers keep to the line: they fight what is in front of it, not whatever they can see.
-      const live = isFormedFoot(r) ? ranks.choose(r, foes.filter(active)) : foes.filter(active);
+      let live = isFormedFoot(r) ? ranks.choose(r, foes.filter(active)) : foes.filter((f) => active(f) && !ranks.tooFar(r, f));
+      if (!live.length && !isFormedFoot(r) && foes.some(active)) {
+        if (!ranks.follow(r, dt)) r.state = "idle"; // everyone left is deep behind the enemy's front: stay with the army
+        continue;
+      }
       if (!live.length && isFormedFoot(r) && foes.some(active)) {
         ranks.keepPlace(r, regs.filter((f) => f.info.side === r.info.side && active(f)), dt);
         continue;
+      }
+      // Horsemen look for work they can do: fresh, formed foot only if there is nothing else.
+      if (r.data.type === "cavalry") {
+        const met = r.target >= 0 && !isRanged(r) ? regs[r.target] : null;
+        if (met?.info.side !== r.info.side && met && isSquare(met, t)) r.shy = { of: met.i, until: t + B.SQUARE_SHY };
+        if (t < r.shy.until && live.length > 1) live = live.filter((f) => f.i !== r.shy.of || f.state === "engaged");
+        const work = live.filter((f) => !isFormedFoot(f) || f.state === "engaged" || isOpenLine(f, t));
+        if (work.length) live = work;
       }
       const cost = (f: Reg) => targetCost(r, f) * (r.data.type === "cavalry" && blocked(r, f, live) ? 4 : 1);
       const target = live.sort((p, q) => cost(p) - cost(q))[0] ?? nearest;
@@ -752,8 +778,9 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
     for (const r of regs) {
       const foe = r.target >= 0 ? regs[r.target] : null;
       if (r.state !== "engaged" || !foe || foe.state !== "engaged" || (foe.target === r.i && foe.i < r.i) || rhythm.heat(r, foe) < 1) continue;
-      if ((t + r.i * 1.7) % B.PUSH_EVERY < B.PUSH_SECONDS) pushAndGive(r, foe, dealt.get(r) ?? 0, losses.get(r) ?? 0, dt);
+      if ((t + r.i * 1.7) % B.PUSH_EVERY < B.PUSH_SECONDS) pushAndGive(r, foe, dealt.get(r) ?? 0, losses.get(r) ?? 0, dt, ranks);
     }
+    ranks.straighten(dt);
     keepApart(regs, dt);
 
     // ── 4. Generals ──

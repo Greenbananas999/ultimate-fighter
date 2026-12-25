@@ -108,8 +108,35 @@ export function compilePlan(plan: BattlePlan, army: Army, side: 0 | 1): RegOrder
     });
   }
   spreadOut(places);
+  // The foot of the first line forms one straight front, and marches to its first position as one too.
+  const inLine = firstLine(places, army), first = (i: number) => out[i].steps[0];
+  straighten(inLine.map((i) => places[i]));
+  const going = inLine.filter((i) => first(i).z !== null && first(i).do !== "attack").map((i) => ({ step: first(i), w: places[i].w, ...toOwn(side, first(i).x!, first(i).z!) }));
+  straighten(going);
+  for (const g of going) Object.assign(g.step, toField(side, g.right, g.forward));
   places.forEach((p, i) => Object.assign(out[i], toField(side, p.right, p.forward)));
   return out;
+}
+
+/** Which regiments are foot with nobody of their own foot in front of them? */
+function firstLine(ps: { right: number; forward: number; w: number }[], army: Army): number[] {
+  const foot = ps.map((_, i) => i).filter((i) => ["infantry", "spear", "line"].includes(army.regiments[i].type));
+  return foot.filter((i) => !foot.some((j) => ps[j].forward > ps[i].forward + 15 && Math.abs(ps[j].right - ps[i].right) < (ps[i].w + ps[j].w) * 0.3));
+}
+
+/** The straight line, level or at a slant, that best fits these regiments: gives the "forward" for any "right". Null if there is no line to speak of. */
+export function fitLine(ps: { right: number; forward: number; w: number }[]): ((right: number) => number) | null {
+  if (ps.length < 2) return null;
+  const men = ps.reduce((s, p) => s + p.w, 0), mid = (k: "right" | "forward") => ps.reduce((s, p) => s + p[k] * p.w, 0) / men;
+  const r = mid("right"), f = mid("forward");
+  const slope = ps.reduce((s, p) => s + p.w * (p.right - r) * (p.forward - f), 0) / Math.max(1, ps.reduce((s, p) => s + p.w * (p.right - r) ** 2, 0));
+  return (right) => f + clamp(slope, -B.LINE_SLANT, B.LINE_SLANT) * (right - r);
+}
+/** Bring regiments that are meant to stand in one line onto it. Any placed well in front or behind are left where the general wants them. */
+function straighten(ps: { right: number; forward: number; w: number }[]) {
+  const mid = [...ps].sort((a, b) => a.forward - b.forward)[Math.floor(ps.length / 2)]?.forward;
+  const line = ps.filter((p) => Math.abs(p.forward - mid) < B.LINE_BAND), at = fitLine(line);
+  if (at) for (const p of line) p.forward = at(p.right);
 }
 
 /** Nudge overlapping regiments apart and keep everyone inside the army's own deployment zone. */

@@ -17,7 +17,7 @@
       "speed": 46,
       "morale": 94,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 88,
+      "drill": 88, "square": true,
       "formation": { "turning": 88, "flexibility": 90, "cohesion": 88 },
       "combat": { "stamina": 68, "aggression": 62, "relief": 66, "grit": 92, "basis": "unit", "record": "Lay behind the ridge at Waterloo, stood up at point-blank range and threw back Napoleon's Guard." }
     },
@@ -31,7 +31,7 @@
       "speed": 46,
       "morale": 94,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 88,
+      "drill": 88, "square": true,
       "formation": { "turning": 88, "flexibility": 90, "cohesion": 88 },
       "combat": { "stamina": 74, "aggression": 60, "relief": 64, "grit": 94, "basis": "unit", "record": "Held the farm of Hougoumont all day, with the buildings on fire around them." }
     },
@@ -45,7 +45,7 @@
       "speed": 49,
       "morale": 87,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 85,
+      "drill": 85, "square": true,
       "formation": { "turning": 85, "flexibility": 87, "cohesion": 85 },
       "combat": { "stamina": 66, "aggression": 64, "relief": 65, "grit": 84, "basis": "unit", "record": "Met d'Erlon's columns at the hedge with one volley and a charge. Picton was killed leading them." }
     },
@@ -59,7 +59,7 @@
       "speed": 47,
       "morale": 87,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 82,
+      "drill": 82, "square": true,
       "formation": { "turning": 82, "flexibility": 84, "cohesion": 82 },
       "combat": { "stamina": 62, "aggression": 76, "relief": 62, "grit": 84, "basis": "unit", "record": "Already cut up at Quatre Bras two days before, and still charged at the ridge road." }
     },
@@ -73,7 +73,7 @@
       "speed": 52,
       "morale": 90,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 87,
+      "drill": 87, "square": true,
       "formation": { "turning": 87, "flexibility": 89, "cohesion": 87 },
       "combat": { "stamina": 68, "aggression": 74, "relief": 66, "grit": 82, "basis": "unit", "record": "The 52nd wheeled out onto the flank of Napoleon's Guard and broke it." }
     },
@@ -87,7 +87,7 @@
       "speed": 46,
       "morale": 78,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 78,
+      "drill": 78, "square": true,
       "formation": { "turning": 78, "flexibility": 80, "cohesion": 78 },
       "combat": { "stamina": 60, "aggression": 52, "relief": 62, "grit": 70, "basis": "unit", "record": "Stood in squares for hours under cannon fire and cavalry charges, and wavered near the end but held." }
     },
@@ -101,7 +101,7 @@
       "speed": 47,
       "morale": 89,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 85,
+      "drill": 85, "square": true,
       "formation": { "turning": 85, "flexibility": 87, "cohesion": 85 },
       "combat": { "stamina": 70, "aggression": 60, "relief": 64, "grit": 88, "basis": "unit", "record": "Its light infantry held La Haye Sainte until they had no bullets left." }
     },
@@ -115,7 +115,7 @@
       "speed": 46,
       "morale": 72,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 68,
+      "drill": 68, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "army", "record": "Newly raised battalions, steady in square but short of experience." }
     },
@@ -129,7 +129,7 @@
       "speed": 47,
       "morale": 89,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 85,
+      "drill": 85, "square": true,
       "formation": { "turning": 85, "flexibility": 87, "cohesion": 85 },
       "combat": { "stamina": 70, "aggression": 60, "relief": 64, "grit": 88, "basis": "unit", "record": "Sent down to the orchard at Hougoumont in the afternoon, where Du Plat was killed." }
     },
@@ -143,7 +143,7 @@
       "speed": 46,
       "morale": 86,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 82,
+      "drill": 82, "square": true,
       "formation": { "turning": 78, "flexibility": 80, "cohesion": 78 },
       "combat": { "stamina": 60, "aggression": 52, "relief": 62, "grit": 92, "basis": "unit", "record": "Veterans just back from America. The 27th stood in square at the crossroads until two in three were down." }
     },
@@ -157,7 +157,7 @@
       "speed": 46,
       "morale": 78,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 78,
+      "drill": 78, "square": true,
       "formation": { "turning": 78, "flexibility": 80, "cohesion": 78 },
       "combat": { "stamina": 60, "aggression": 52, "relief": 62, "grit": 70, "basis": "army", "record": "Kept watch on the far right, behind Hougoumont." }
     },
@@ -171,7 +171,7 @@
       "speed": 46,
       "morale": 68,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 68,
+      "drill": 68, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "unit", "record": "Militia battalions. Halkett took General Cambronne prisoner near the end." }
     },
@@ -185,7 +185,7 @@
       "speed": 46,
       "morale": 66,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 68,
+      "drill": 68, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "army", "record": "Militia battalions raised the year before." }
     },
@@ -199,7 +199,7 @@
       "speed": 46,
       "morale": 64,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 68,
+      "drill": 68, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "army", "record": "Militia battalions raised the year before." }
     },
@@ -213,7 +213,7 @@
       "speed": 46,
       "morale": 62,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 66,
+      "drill": 66, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "unit", "record": "Stood in front of the ridge road when d'Erlon's columns came on, and gave way. They had been cut up at Quatre Bras." }
     },
@@ -227,7 +227,7 @@
       "speed": 46,
       "morale": 74,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 66,
+      "drill": 66, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "unit", "record": "Held the farms on the far left all day until the Prussians came." }
     },
@@ -241,7 +241,7 @@
       "speed": 46,
       "morale": 72,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 66,
+      "drill": 66, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "unit", "record": "Went in with the bayonet beside the British Guards when Napoleon's Guard fell back." }
     },
@@ -255,7 +255,7 @@
       "speed": 46,
       "morale": 64,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 66,
+      "drill": 66, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "army", "record": "Called up late from Braine-l'Alleud to fill the gaps in the centre." }
     },
@@ -269,7 +269,7 @@
       "speed": 46,
       "morale": 72,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 66,
+      "drill": 66, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "unit", "record": "Young men in black who had lost their Duke two days before. They wavered, and came back." }
     },
@@ -283,7 +283,7 @@
       "speed": 46,
       "morale": 72,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 66,
+      "drill": 66, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "unit", "record": "Young men in black who had lost their Duke two days before. They wavered, and came back." }
     },
@@ -297,7 +297,7 @@
       "speed": 46,
       "morale": 64,
       "ranged": { "range": 200, "damage": 60, "ammo": 45, "weapon": "musket" },
-      "drill": 66,
+      "drill": 66, "square": true,
       "formation": { "turning": 68, "flexibility": 70, "cohesion": 68 },
       "combat": { "stamina": 58, "aggression": 48, "relief": 55, "grit": 60, "basis": "unit", "record": "Raw recruits in the hottest part of the centre. The Prince of Orange was shot leading them." }
     },

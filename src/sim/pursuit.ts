@@ -26,8 +26,8 @@ export class Pursuit {
     this.log(t, r.info.side, "chase", `${r.info.name} break ranks to chase ${broken.info.name}!`);
   }
 
-  /** One step of chasing or looting. False once they have come to their senses. */
-  run(r: Reg, t: number, dt: number): boolean {
+  /** One step of chasing or looting. `tooDeep`: well past the front line, where wiser heads call them back. False once they have come to their senses. */
+  run(r: Reg, t: number, dt: number, tooDeep: boolean): boolean {
     const w = r.wild!, foeSide: Side = r.info.side ? 0 : 1, camp = this.supply.camp(foeSide);
     const toCamp = Math.hypot(camp.x - r.x, camp.z - r.z);
     // Real danger brings men to their senses.
@@ -57,7 +57,7 @@ export class Pursuit {
       r.wild = { kind: "loot", until: t + 60, prey: w.prey };
       return true;
     }
-    if (t > w.until || prey.state !== "routing") return this.stop(r);
+    if (t > w.until || tooDeep || prey.state !== "routing") return this.stop(r);
     r.state = "charging";
     r.target = prey.i;
     marchTo(r, prey.x, prey.z, dt, B.CHARGE_SPEED);
