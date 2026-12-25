@@ -123,7 +123,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 export class Figure {
   readonly root = new THREE.Group();
-  /** Tilts the whole body (used when a fighter falls). */
+  /** Holds the skeleton. */
   readonly body = new THREE.Group();
   readonly hips: THREE.Object3D;
   readonly spine: THREE.Object3D;
@@ -274,15 +274,6 @@ export class Figure {
     EULER.order = "XYZ";
   }
 
-  /** Let a leg go limp at given angles (used once a fighter is down). */
-  limpLeg(leg: Limb, thigh: number, knee: number, blend: number) {
-    this.q1.setFromEuler(EULER.set(-thigh, 0, 0));
-    leg.upper.quaternion.slerp(this.q1, blend);
-    leg.lower.rotation.x += (knee - leg.lower.rotation.x) * blend;
-    this.q1.setFromEuler(EULER.set(0.5, 0, 0));
-    leg.end.quaternion.slerp(this.q1, blend);
-  }
-
   /**
    * How far his head, hair and headgear stick out to his right between two heights (metres, measured from the
    * joint at the top of his neck). An archer draws the string back beside this, not through it.
@@ -334,7 +325,7 @@ export class Figure {
 
   /**
    * Keep the shield upright and facing the enemy however the arm holding it is bent
-   * (`yaw` is the way the fighter faces; `slack` lets it hang with the arm once he is down;
+   * (`yaw` is the way the fighter faces; `slack` lets it hang with the arm of a dying man;
    * `tilt` and `turn` angle it to catch a high blow or sweep one aside).
    */
   faceShield(yaw: number, slack: number, tilt = 0, turn = 0) {
@@ -515,6 +506,14 @@ export class Figure {
   /** An empty hand hangs in line with the forearm. */
   private relax(arm: Limb) {
     this.setHand(arm, this.q1.setFromEuler(EULER.set(0.12, 0, 0)));
+  }
+
+  /** Both hands go from however they are to hanging limp (`amount` 0 to 1). */
+  openHands(amount: number) {
+    for (const arm of [this.armR, this.armL]) {
+      const hand = this.bones.get(`hand.${arm.side}`)!, limp = this.q2.setFromEuler(EULER.set(0.25, 0, 0));
+      this.setHand(arm, this.q1.copy(hand.quaternion).slerp(limp, amount));
+    }
   }
 
   /** A hand bone's place in the world right now. */

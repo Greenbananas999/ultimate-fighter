@@ -20,6 +20,8 @@ export interface ShotInfo {
   /** When the killing blow lands, and who dies (null if nobody). */
   killTime: number | null;
   loser: 0 | 1 | null;
+  /** When his body has come to the ground (null if nobody dies). */
+  down: number | null;
   /** 0..1 "punch" from a recent heavy hit. */
   punch: number;
   /** Which of them is in the middle of reloading a gun (worth a closer look). */
@@ -51,8 +53,10 @@ const KILL_NEAR = 1.4;
 const ANGLE_HOLD = 9;
 /** ...going this far round (radians, about 26 degrees) to look past one of them at the other. */
 const ANGLE_TURN = 0.45;
-/** The fight shot stays until the body is down (seconds after the kill), then turns to the winner. */
-const BODY_DOWN = 2.5;
+/** The fight shot stays until this long after the body is down (seconds), and so long after the kill at least; then it turns to the winner. */
+const AFTER_DOWN = 0.55;
+const BODY_DOWN = 2.2;
+const downAt = (s: ShotInfo) => Math.max(s.killTime! + BODY_DOWN, (s.down ?? 0) + AFTER_DOWN);
 /** The usual lens (degrees from top to bottom of the picture). A smaller number magnifies, like a telephoto lens. */
 export const LENS = 38;
 /** The lens over the shoulder when they are far apart, so the enemy is more than a dot; and the distances (metres) between which it changes. */
@@ -150,8 +154,8 @@ export class DuelCamera {
   /** Which shot the director would like right now. */
   private choose(s: ShotInfo, gap: number): string {
     if (s.time < -0.05) return s.time < -s.intro / 2 ? "hero0" : "hero1";
-    if (s.guns && s.killTime !== null && s.loser !== null && gap > (s.cover.length ? COVER_FAR : FIGHT_FAR) && s.time > s.killTime - 0.02 && s.time < s.killTime + FALLEN_HOLD) return "fallen";
-    if (s.killTime !== null && s.loser !== null && s.time > s.killTime + BODY_DOWN) return "aftermath";
+    if (s.guns && s.killTime !== null && s.loser !== null && gap > (s.cover.length ? COVER_FAR : FIGHT_FAR) && s.time > s.killTime - 0.02 && s.time < Math.max(s.killTime + FALLEN_HOLD, downAt(s))) return "fallen";
+    if (s.killTime !== null && s.loser !== null && s.time > downAt(s)) return "aftermath";
     const [closeBy, farOff] = s.cover.length ? [COVER_NEAR, COVER_FAR] : [FIGHT_NEAR, FIGHT_FAR], far = this.close ? gap > farOff : gap > closeBy;
     if (!far) {
       // One long fight from one angle gets dull: now and then a breather brings a new one.
@@ -327,8 +331,8 @@ export class DuelCamera {
       // Aftermath: the winner seen from beyond the fallen, slowly pulling back.
       const w = s.stances[s.loser === 0 ? 1 : 0], chest = s.chests[s.loser === 0 ? 1 : 0], fallen = s.stances[s.loser];
       if (entering) this.side = this.lineSide(s);
-      const apart = s.guns && gap > (s.cover.length ? COVER_NEAR : FIGHT_FAR), towards = apart ? 0 : 0.35; // too far off to get both men in
-      const dist = (apart ? 4.6 : Math.max(4.6, gap + 2.4)) + Math.min(2.5, (s.time - s.killTime - BODY_DOWN) * 0.5);
+      const apart = s.guns && gap > (s.cover.length ? COVER_NEAR : FIGHT_FAR), towards = apart ? 0 : 0.45; // too far off to get both men in
+      const dist = (apart ? 4.6 : Math.max(4.6, gap + 2.4)) + Math.min(2.5, (s.time - downAt(s)) * 0.5);
       const ang = w.yaw + 0.5 * this.side * (s.loser ? 1 : -1);
       this.wantPos.set(chest.x + Math.sin(ang) * dist, 0.6, chest.z + Math.cos(ang) * dist);
       this.wantLook.set(chest.x + (fallen.x - chest.x) * towards, chest.y - 0.3, chest.z + (fallen.z - chest.z) * towards);
@@ -364,7 +368,7 @@ export class DuelCamera {
       let dist = Math.max(4.3, gap * 0.8 + 3.1) * (near ? 0.92 : 1);
       if (killing) dist = Math.min(dist, s.cover.length ? Math.max(4.5, gap * 0.9 + 1.2) : 4.5);
       // As the dying man goes down the two are further apart: ease back so both stay in the picture.
-      const down = s.killTime !== null && s.loser !== null ? Math.max(0, Math.min(1, (s.time - s.killTime) / 1.6)) : 0;
+      const down = s.killTime !== null && s.loser !== null ? Math.max(0, Math.min(1, (s.time - s.killTime) / 1.1)) : 0;
       dist += Math.max(0, gap + 2.9 - dist) * down;
       dist *= 1 - 0.14 * s.punch;
       const height = killing ? 0.8 : 0.95 + dist * 0.07;
@@ -373,7 +377,7 @@ export class DuelCamera {
       // Follow the dying man down.
       if (down > 0) {
         const f = s.stances[s.loser!];
-        this.wantLook.set(this.mid.x + (f.x - this.mid.x) * 0.25 * down, this.mid.y - 0.35 * down, this.mid.z + (f.z - this.mid.z) * 0.25 * down);
+        this.wantLook.set(this.mid.x + (f.x - this.mid.x) * 0.4 * down, this.mid.y - 0.35 * down, this.mid.z + (f.z - this.mid.z) * 0.4 * down);
       }
     }
     if (s.cover.length && !shot.startsWith("hero")) this.stepClear(s, shot);

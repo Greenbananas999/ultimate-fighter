@@ -1,6 +1,7 @@
 /**
  * One fighter on stage: his figure, his weapons, and the acting that turns the fight plan
- * into movement (stance, strikes, reactions, footwork, death or victory).
+ * into movement (stance, strikes, reactions, footwork, death or victory). Once a dying man's legs give way his body
+ * falls by itself (see duelRagdoll).
  */
 import * as THREE from "three";
 import type { Warrior } from "../data/schemas";
@@ -10,7 +11,10 @@ import { between, boltStroke, drill, lettingGo, pointing, quickStroke, ready, re
 import { seatOf, type Pin } from "./duelGrip";
 import { holdAs } from "./duelGuns";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
-import { AIMING, attackMoves, DEATH, FALL, FEINTS, FLINCH, FLOURISH, guardPose, holdOf, isStopped, LOADING, mix, playClip, reactionMoves, STAND, standPose, VICTORY } from "./duelPose";
+import { AIMING, attackMoves, FEINTS, FLINCH, FLOURISH, guardPose, holdOf, isStopped, LOADING, mix, playClip, reactionMoves, STAND, standPose, VICTORY } from "./duelPose";
+import { FallenMan } from "./duelFallen";
+import { drop, outline, type Dropped } from "./duelDropped";
+import { jointsOf, Ragdoll, type Obstacles } from "./duelRagdoll";
 import { runPose } from "./duelRun";
 import { SHIELD_SIZE } from "./duelShields";
 import { BALL } from "./duelSteps";
@@ -18,15 +22,20 @@ import { buildWeapon, type WeaponModel } from "./duelWeapons";
 
 const smooth = (v: number) => THREE.MathUtils.smoothstep(v, 0, 1);
 
+/** Where a weapon starts and ends, measured along itself. */
+function boxOf(object: THREE.Object3D): THREE.Box3 {
+  const box = new THREE.Box3();
+  object.updateWorldMatrix(true, true);
+  const inverse = object.matrixWorld.clone().invert();
+  object.traverse((m) => {
+    if (m instanceof THREE.Mesh) box.union(new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position as THREE.BufferAttribute).applyMatrix4(inverse.clone().multiply(m.matrixWorld)));
+  });
+  return box;
+}
+
 /** How the hands go on each kind of weapon. Knuckles line up with a blade's edge; a round shaft can be held any way. */
 function gripStyle(kind: WeaponKind, model: WeaponModel): GripStyle {
-  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), box = new THREE.Box3();
-  // Where the weapon starts and ends, measured along itself.
-  model.object.updateWorldMatrix(true, true);
-  const inverse = model.object.matrixWorld.clone().invert();
-  model.object.traverse((m) => {
-    if (m instanceof THREE.Mesh) box.union(new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position as THREE.BufferAttribute).applyMatrix4(m.matrixWorld).applyMatrix4(inverse));
-  });
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), box = boxOf(model.object);
   const gun = !!model.gun, bow = kind === "bow", shaft = kind === "spear" || kind === "polearm" || kind === "javelin" || kind === "shortspear";
   const handle = model.handle ?? V(0, 1, 0);
   // A long gun is carried with the right hand coming to it from above. To aim, the elbow drops and the hand comes from
@@ -134,6 +143,8 @@ export class Fighter {
   private levelled = 0;
   /** The same for the way his hand sits on it, which changes no faster than a hand can. */
   private seated = 0;
+  /** How he falls, once it has been worked out (only for the man who dies). */
+  fallen: FallenMan | null = null;
 
   constructor(readonly who: 0 | 1, readonly warrior: Warrior, sideColor: string, private choreo: Choreo, look?: Look) {
     this.look = look ?? lookFor(warrior);
@@ -153,6 +164,7 @@ export class Fighter {
 
   reset() {
     this.snap = true;
+    this.fallen?.pickUp();
     this.figure.forget();
   }
 
@@ -223,7 +235,7 @@ export class Fighter {
   }
   /** True when the weapon is in the right hand and can be steered (a bow sits in the left). */
   get steerable() {
-    return this.kind !== "bow" && !this.thrown && !this.gunPlaced;
+    return this.kind !== "bow" && !this.thrown && !this.gunPlaced && !this.fallen?.lying;
   }
   /** A point on the face of his shield (x, y measured across the face from its centre). False if he has none. */
   shieldPoint(out: THREE.Vector3, x = 0, y = 0): boolean {
@@ -267,6 +279,20 @@ export class Fighter {
    */
   update(time: number, dt: number, stance: Stance, hp: number, stamina: number, introFlourish: number) {
     const fig = this.figure, ch = this.choreo, style = this.look.style;
+    // His legs have gone: from here on the fall takes its course.
+    if (this.fallen && time >= this.fallen.from) {
+      this.thrown = this.gunPlaced = this.pushed = this.swinging = false;
+      this.arm(this.fallen.weapon);
+      (this.weapon.missile ?? this.weapon.object).visible = !this.fallen.unarmed;
+      this.weapon.draw?.(null);
+      this.fallen.show(time);
+      fig.setFlush(Math.max(0, 1 - (time - ch.killTime!) / 0.4));
+      this.capeSwing += (-0.3 - this.capeSwing) * Math.min(1, dt * 4);
+      fig.setCape(this.capeSwing, this.fallen.from);
+      this.speed = 0;
+      this.snap = false;
+      return;
+    }
     const shield = this.look.shield !== "none";
     // He changes weapon in good time for the next blow, but not in the middle of this one.
     const blow = ch.beats.find((b) => b.actor === this.who && time > b.release - 0.5 && time < b.release + 0.3);
@@ -353,7 +379,7 @@ export class Fighter {
     this.swinging = false;
     this.aim = this.pull = this.loosed = 0;
     this.nocked = false;
-    let dead = false, done = -1, fall = 0, hidden = false, flush = 0;
+    let dead = false, done = -1, hidden = false, flush = 0;
     const base = this.a, out = this.b;
     for (const beat of ch.beats) {
       if (beat.actor === this.who) {
@@ -384,8 +410,7 @@ export class Fighter {
           dead = true;
           done = at;
           Object.assign(base, pose);
-          playClip(DEATH, at, base, pose);
-          fall = Math.max(0, Math.min(1, (at - FALL[0]) / (FALL[1] - FALL[0])));
+          playClip(ch.death!.clip, at, base, pose);
           flush = Math.max(flush, 1 - at / 0.4);
         } else if (at > -0.4 && at < 0.8) {
           Object.assign(base, pose);
@@ -429,20 +454,13 @@ export class Fighter {
     this.thrown = hidden;
     (this.weapon.missile ?? this.weapon.object).visible = !hidden;
     const facing = (fig.root.rotation.y = stance.yaw - pose.turn);
-    const feet = this.stand(time, dt, stance, facing, pose, dead);
+    const feet = this.stand(time, dt, stance, facing, pose);
     fig.setPose(pose);
-
-    // ── Going down: tip the whole body over once the knees have given way ──
-    const tip = fall * fall * (3 - 2 * fall);
-    const backwards = (this.choreo.beats.find((b) => b.kill)?.pick ?? 0) % 2 === 0;
-    fig.body.rotation.x = (backwards ? -1 : 1) * tip * 1.42;
-    fig.body.position.y = tip * 0.06;
 
     // ── Legs ──
     [fig.legL, fig.legR].forEach((leg, i) => {
       const f = feet[i];
       fig.placeFoot(leg, f.x, f.y, f.z, f.toe, f.turn);
-      if (tip > 0) fig.limpLeg(leg, i ? 0.15 : 0.5, i ? 0.3 : 0.9, tip);
     });
 
     // ── Guns: level at the enemy, or go through the loading drill ──
@@ -452,6 +470,12 @@ export class Fighter {
     // (When it is over he doesn't let go at once, not even if he was hit while he aimed or loaded: his gun sinks with him.)
     const holding = done >= 0 ? 1 - smooth(done / 0.4) : showing ? 0 : time < 0 ? Math.max(0, 1 + time / 0.5) : 1;
     if (this.weapon.gun && (holding > 0 || !(dead || showing))) this.placeGun(gunner && done >= 0 ? lettingGo(gunner, holding) : gunner, stance.yaw, holding);
+
+    if (dead && done > 0.12 && ch.death!.clutch && !shield && this.kind !== "bow") {
+      // His free hand goes to the wound.
+      fig.root.updateMatrixWorld(true);
+      this.loadLeft = { at: this.wound(new THREE.Vector3()), axis: new THREE.Vector3(1, 0.35, 0).normalize().transformDirection(fig.chest.matrixWorld) };
+    }
 
     if (this.weapon.gun) this.steadyGun(dt);
     this.seated = this.snap || dt <= 0 ? this.levelled : this.seated + THREE.MathUtils.clamp(this.levelled - this.seated, -dt * 5, dt * 5);
@@ -463,18 +487,54 @@ export class Fighter {
     if (!this.gunPlaced) this.leftAt = this.weapon.offhand;
     fig.root.updateMatrixWorld(true);
     fig.slingShield(this.kind === "bow");
-    if (this.kind !== "bow") fig.faceShield(stance.yaw, tip, pose.shieldTilt, pose.shieldTurn);
+    if (this.kind !== "bow") fig.faceShield(stance.yaw, dead ? 0.35 * smooth(done / 0.5) : 0, pose.shieldTilt, pose.shieldTurn);
     {
       const target = 0.08 + Math.min(0.85, this.speed * 0.17) + Math.sin(time * 2.2 + this.who) * 0.03 - pose.lean * 0.5;
       this.capeSwing += (target - this.capeSwing) * Math.min(1, dt * 6 + (this.snap ? 1 : 0));
       fig.setCape(this.capeSwing, time);
     }
-    if (this.kind !== "bow" && !this.gunPlaced) this.offGround(tip);
+    if (this.kind !== "bow" && !this.gunPlaced) this.offGround();
     this.lastDt = dt;
     this.pin = null;
     this.settle(dt, this.kind === "bow" ? this.drawBow() : null, false);
     fig.root.updateMatrixWorld(true);
     this.snap = false;
+  }
+
+  /** Where a wounded man puts his hand: the front of his ribs, low down. */
+  private wound(out: THREE.Vector3) {
+    return this.figure.chest.localToWorld(out.set(0.03, 0, 0.15));
+  }
+
+  /**
+   * Work out beforehand how he goes down. `act` plays him at a moment (as the replay will), `from` is where the
+   * killing blow comes from, and `obstacles` keeps him out of walls and cover.
+   */
+  rehearseFall(act: (time: number, dt: number) => void, from: { x: number; z: number }, obstacles?: Obstacles) {
+    const ch = this.choreo, { gives, fall } = ch.death!, begins = ch.killTime! + gives, dt = 1 / 60, fig = this.figure;
+    this.fallen = null;
+    this.reset();
+    let before: THREE.Vector3[] = [], weaponWas = new THREE.Matrix4(), shieldWas = new THREE.Matrix4();
+    const weapon = () => this.weapon.object.matrixWorld, shield = this.look.shield !== "none" ? fig.shieldObject : null;
+    for (let k = -90; k <= 0; k++) {
+      act(begins + k * dt - 1e-4, k === -90 ? 0 : dt);
+      if (k !== -1) continue;
+      before = jointsOf(fig);
+      weaponWas = weapon().clone();
+      if (shield) shieldWas = shield.matrixWorld.clone();
+    }
+    const root = { at: fig.root.position.clone(), turn: fig.root.rotation.y }, away = new THREE.Vector3(root.at.x - from.x, 0, root.at.z - from.z).normalize();
+    const body = new Ragdoll(fig, before, dt, fall, away, this.wound(new THREE.Vector3()), obstacles), dropped: Dropped[] = [], left = new THREE.Vector3(away.z, 0, -away.x);
+    if (!this.thrown) {
+      const box = boxOf(this.weapon.object);
+      dropped.push(drop(this.weapon.object, outline(box, false), weapon().clone(), weaponWas, dt, body.balls, left.clone().multiplyScalar(-1.5).setY(fall.spin * 0.4), obstacles));
+    }
+    if (shield && this.look.shield !== "none") {
+      const size = SHIELD_SIZE[this.look.shield], box = new THREE.Box3(new THREE.Vector3(-size.hw, -size.hh, -0.03), new THREE.Vector3(size.hw, size.hh, size.front));
+      dropped.push(drop(shield, outline(box, size.round), shield.matrixWorld.clone(), shieldWas, dt, body.balls, left.clone().multiplyScalar(-1).setY(1.5), obstacles));
+    }
+    this.fallen = new FallenMan(fig, begins, root, body, dropped, this.current, this.thrown);
+    this.reset();
   }
 
   /** What he is doing with his gun. If he goes over to the bayonet while it is still at his shoulder, he brings it down first. */
@@ -541,13 +601,13 @@ export class Fighter {
     this.turnWeapon(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn * aim * sure));
   }
 
-  /** A long weapon in the hand of a man on his knees rests on the ground instead of going into it. As he falls (`down` 0 to 1) it drops flat. */
-  private offGround(down: number) {
+  /** A long weapon in the hand of a man on his knees rests on the ground instead of going into it. */
+  private offGround() {
     const o = this.weapon.object, hand = this.hand(new THREE.Vector3()), axis = new THREE.Vector3(0, 1, 0).transformDirection(o.matrixWorld);
     const most = Math.max(0, hand.y - FLOOR), [butt, point] = this.grip.ends;
     // How steeply it can point up or down before an end goes into the ground.
     const lowest = -Math.min(1, most / Math.max(0.01, point)), highest = Math.min(1, most / Math.max(0.01, -butt));
-    const rise = THREE.MathUtils.clamp(axis.y, lowest, highest) * (1 - down) + lowest * down;
+    const rise = THREE.MathUtils.clamp(axis.y, lowest, highest);
     if (Math.abs(rise - axis.y) < 1e-4) return;
     // Tip it about the hand, keeping its heading.
     const along = Math.sqrt(Math.max(0, 1 - rise * rise)) / Math.max(1e-3, Math.hypot(axis.x, axis.z));
@@ -681,7 +741,7 @@ export class Fighter {
    * come over the foot that carries him, a heel comes up when he leaves it behind, and if that is not enough he sinks.
    * Returns where each ankle goes, in his own frame.
    */
-  private stand(time: number, dt: number, stance: Stance, facing: number, pose: Pose, dead: boolean) {
+  private stand(time: number, dt: number, stance: Stance, facing: number, pose: Pose) {
     const fig = this.figure, steps = this.choreo.steps(this.who), cos = Math.cos(facing), sin = Math.sin(facing);
     const spots = (at: number) => {
       const body = at === time || !steps ? stance : steps.body(at);
@@ -697,7 +757,7 @@ export class Fighter {
     this.legsApart = feet[0].z - feet[1].z;
     // His weight goes over the foot he stands on.
     const down = feet.filter((f) => f.down), over = this.over, soon = this.snap || dt <= 0 ? 1 : Math.min(1, dt * 9);
-    const lean = (way: "x" | "z") => (down.length && !dead ? THREE.MathUtils.clamp((down.reduce((sum, f) => sum + f[way], 0) / down.length) * SHIFT, -SHIFT_MOST, SHIFT_MOST) : 0);
+    const lean = (way: "x" | "z") => (down.length ? THREE.MathUtils.clamp((down.reduce((sum, f) => sum + f[way], 0) / down.length) * SHIFT, -SHIFT_MOST, SHIFT_MOST) : 0);
     over.x += (lean("x") - over.x) * soon;
     over.z += (lean("z") * 0.6 - over.z) * soon;
     pose.hipsX += over.x;
@@ -727,9 +787,9 @@ export class Fighter {
     };
     // He bends his knees for a long step before the foot is down, so his hips dip and rise and never drop.
     let sink = 0;
-    if (!dead && steps && dt > 0) for (const soon of SOON) sink = Math.max(sink, reach(spots(time + soon)));
+    if (steps && dt > 0) for (const soon of SOON) sink = Math.max(sink, reach(spots(time + soon)));
     sink = Math.min(Math.max(sink, reach(feet)), SINK_MOST);
-    if (dead || !steps) over.sink = over.sinking = 0;
+    if (!steps) over.sink = over.sinking = 0;
     else if (this.snap || dt <= 0) (over.sink = sink), (over.sinking = 0);
     else {
       // (A spring without any bounce.)

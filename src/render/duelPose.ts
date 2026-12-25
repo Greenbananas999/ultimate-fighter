@@ -1,5 +1,5 @@
 /**
- * The move library: stances, strikes, blocks, dodges, wounds, death and victory.
+ * The move library: stances, strikes, blocks, dodges, wounds and victory (deaths are in duelDeath).
  * Each move is a short list of key poses with times measured from the moment of impact
  * (negative = wind-up, positive = follow-through). Only the body parts a move changes are
  * listed; everything else stays in the fighter's guard. Pure numbers, no 3D objects.
@@ -351,18 +351,6 @@ export const FLINCH: Record<"shield" | "blade" | "pole", Clip> = {
   blade: [[-0.14, {}], [0.1, { rRaise: 0.75, rOut: 0.35, rElbow: 1.3, blade: 0.35, bladeRoll: -0.3, lean: -0.14, hipsY: 0.84, hipsZ: -0.12 }], [0.3, { rRaise: 0.6, rElbow: 1.35, blade: 0.45, lean: -0.08, hipsZ: -0.06 }], [0.65, {}]],
   pole: [[-0.14, {}], [0.1, { rRaise: 0, rElbow: 1.45, blade: 1.05, bladeRoll: -0.25, lean: -0.12, hipsY: 0.84, hipsZ: -0.12 }], [0.3, { rRaise: -0.15, rElbow: 1.45, blade: 1.2, lean: -0.06, hipsZ: -0.06 }], [0.65, {}]],
 };
-
-/** After the killing blow: stagger, sink to the knees, then go down. Times are from the blow. */
-export const DEATH: Clip = [
-  [0, {}],
-  [0.1, { lean: -0.4, headPitch: -0.45, twist: 0.4, hipsY: 0.86, hipsZ: -0.15, rOut: 0.8, lOut: 0.8, rElbow: 0.6, lElbow: 0.6 }],
-  [0.55, { lean: 0.25, headPitch: 0.3, hipsY: 0.74, rRaise: 0.2, rElbow: 0.4, lRaise: 0.4, lElbow: 1.2, lOut: -0.2 }],
-  [1.15, { lean: 0.3, headPitch: 0.55, hipsY: 0.46, hipsZ: -0.05, rRaise: 0.05, rOut: 0.2, rElbow: 0.2, lRaise: 0.1, lOut: 0.2, lElbow: 0.3, blade: 2.3, aim: 0, twist: 0.1 }],
-  [1.5, { lean: 0.35, headPitch: 0.6, hipsY: 0.44, rRaise: 0.05, rOut: 0.2, rElbow: 0.15, lRaise: 0.05, lOut: 0.2, lElbow: 0.2, blade: 2.35, aim: 0 }],
-  [2.3, { lean: 0.05, headPitch: 0.2, hipsY: 0.2, rRaise: 0.3, rOut: 0.6, rElbow: 0.3, lRaise: 0.2, lOut: 0.7, lElbow: 0.4, blade: 2.1, aim: 0 }],
-];
-/** When the fall itself starts and ends (seconds after the blow). */
-export const FALL: [number, number] = [1.5, 2.3];
 
 /** How the winner carries the moment, by temperament. Times are from the killing blow. */
 export const VICTORY: Record<FightStyle, Clip> = {
