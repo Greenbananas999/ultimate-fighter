@@ -19,6 +19,14 @@ const HOME_IN = 0.16;
 /** Seconds after the blow that it stays pressed there, and by when it has let go completely. */
 const HOLD = 0.1;
 const LET_GO = 0.32;
+/**
+ * A spear in one hand is different: his whole body drives it forward in the last instant, and rocks back straight after.
+ * It is only pulled onto its target along with the body, or his arm would be dragged across his face and out again.
+ * These match the moves in duelPose: when the drive begins, and how long he stays pressed and by when he has let go
+ * (for a stab over the shoulder that is stopped, any other blow that is stopped, and one that lands).
+ */
+const DRIVE = 0.13;
+const OVER_STOPPED = [0.06, 0.2], SPEAR_STOPPED = [0.02, 0.13], SPEAR_LANDED = [0.1, 0.24];
 /** How thick a body is for collisions (radius in metres), and how deep a cut or a thrust bites into it. */
 const BODY = 0.17;
 const BITE_CUT = 0.03;
@@ -121,18 +129,21 @@ export class Contacts {
       const stopped = !beat.hit && isStopped(beat.reaction);
       if (!beat.hit && !stopped) continue;
       const attacker = this.fighters[beat.actor], defender = this.fighters[beat.target];
-      const pull = smoothstep(-HOME_IN, -0.02, at) * (1 - smoothstep(HOLD, LET_GO, at)); // 0 = leave the swing alone, 1 = on the target
+      const spear = attacker.oneHandSpear, over = spear === "over", [hold, letGo] = !spear ? [HOLD, LET_GO] : !stopped ? SPEAR_LANDED : over ? OVER_STOPPED : SPEAR_STOPPED;
+      const pull = smoothstep(-HOME_IN, -0.02, at) * (1 - smoothstep(hold, letGo, at)); // 0 = leave the swing alone, 1 = on the target
+      const reach = spear && at < 0 ? Math.max(0, 1 + at / DRIVE) ** 3 : pull; // the same, for moving the weapon rather than turning it
+      const aim = spear === "one" ? reach : pull * (attacker.kind === "butt" ? BUTT_TURN : 1);
       if (pull <= 0 || !attacker.steerable || !this.target(beat, attacker, defender, this.goal)) continue;
       const along = this.along(beat);
       // Aim: turn the weapon in the hand towards the target...
       attacker.hand(this.hand);
       const from = attacker.strikePoint(this.v1, along).sub(this.hand).normalize(), to = this.v2.copy(this.goal).sub(this.hand).normalize();
       // (Only part of the way for the butt of a gun: the rest of the gun is over his shoulder and has to stay there.)
-      attacker.turnWeapon(this.turn.setFromUnitVectors(from, to).slerp(IDENTITY, 1 - pull * (attacker.kind === "butt" ? BUTT_TURN : 1)));
+      attacker.turnWeapon(this.turn.setFromUnitVectors(from, to).slerp(IDENTITY, 1 - aim));
       // ...then reach: bend or straighten the arm to take up whatever distance is left.
-      this.want.copy(attacker.strikePoint(this.v1, along)).lerp(this.goal, pull);
+      this.want.copy(attacker.strikePoint(this.v1, along)).lerp(this.goal, reach);
       for (let i = 0; i < 2; i++) attacker.moveWeapon(this.v2.copy(this.want).sub(attacker.strikePoint(this.v1, along)));
-      attacker.hold(attacker.strikePoint(this.v1, along), pull);
+      attacker.hold(attacker.strikePoint(this.v1, along), reach);
       if (beat.hit) buried[beat.actor] = true;
       if (at >= 0 && at < 0.06) this.points.set(beat, (this.points.get(beat) ?? new THREE.Vector3()).copy(attacker.strikePoint(this.v1, along)));
     }
