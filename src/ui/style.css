@@ -497,6 +497,17 @@ body.battle-mode::before { display: none; }
 .squad-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .squad-kills { color: var(--red); letter-spacing: 1px; }
 .squad-bar.right .squad-row { direction: rtl; } .squad-bar.right .squad-name, .squad-bar.right .squad-kills { direction: ltr; text-align: right; unicode-bidi: isolate; }
+/* Who is in the picture. */
+.watch-card { position: absolute; left: 16px; bottom: 34px; display: flex; gap: 6px; max-width: calc(100vw - 32px); pointer-events: none; font-size: 11px; color: #dfeee4; } .watch-card[hidden] { display: none; }
+.watch-man { box-sizing: border-box; width: min(236px, 46vw); background: rgba(6,14,9,.82); border-left: 3px solid; padding: 5px 9px 6px; }
+.watch-team { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+.watch-name { font-size: 14px; font-weight: bold; }
+.watch-team, .watch-name, .watch-doing { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.watch-health { display: flex; align-items: center; gap: 7px; margin: 3px 0; } .watch-health .bar { flex: 1; } .watch-hp { font-variant-numeric: tabular-nums; }
+.watch-doing { color: #a9c4b3; min-height: 1.2em; }
+.watch-more { color: #a9c4b3; font-weight: normal; }
+.watch-man.out .watch-doing { color: var(--red); }
+.watch-field { display: flex; flex-wrap: wrap; gap: 2px 18px; background: rgba(6,14,9,.7); padding: 4px 10px; } .watch-field strong { text-transform: uppercase; }
 .squad-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; margin: 12px 0; }
 .squad-table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: left; align-self: start; }
 .squad-table th { font-size: 11px; font-weight: normal; letter-spacing: .1em; color: var(--dim); }
