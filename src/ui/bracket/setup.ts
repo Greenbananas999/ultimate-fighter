@@ -5,6 +5,7 @@ import { SIZES } from "../../sim/bracket/tree";
 import { sliders } from "../duel/tape";
 import { el } from "../dom";
 import { groupedCards, WARRIOR_GROUPINGS } from "../grouping";
+import { teamWithDoubles } from "../random";
 import { rollUp } from "../rollUp";
 import { SIMULATIONS, teamLine } from "../squad/state";
 import { bottomBar } from "./bar";
@@ -49,6 +50,7 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
     { label: "NO GUNS", hint: "Ready-made teams with blades, spears and bows only: closer fights", deal: ready((w) => !hasGun(w)) },
     { label: "GUNS", hint: "Ready-made teams with guns", deal: ready(hasGun, true) },
     { label: "FIVE OF A KIND", hint: "Every team is five of one warrior, all different", deal: () => shuffled(warriors).map((w) => ({ name: "", men: Array<Warrior>(FULL).fill(w) })) },
+    { label: "MORE DUPLICATES", hint: "Random warriors, but every team has two or more of the same, and most have more than that", deal: each(() => teamWithDoubles(warriors)) },
     { label: "ANYONE", hint: "Five random warriors in every team", deal: each(() => Array.from({ length: FULL }, () => oneOf(warriors))) },
   ];
 
