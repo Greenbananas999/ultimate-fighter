@@ -42,6 +42,8 @@ const DRAW_BACK = 0.4;
 /** How fast it goes back, and forward again once there is room (metres a second). */
 const BACK = 7;
 const FORWARD = 1.4;
+/** How fast a weapon is pushed aside by something in its way (radians a second). */
+const ASIDE = 15;
 /** A weapon rests this far off a shield's face. */
 const SKIN = 0.02;
 
@@ -66,10 +68,13 @@ export class Contacts {
   /** How far each man is holding his bayonet back, and the seconds since the last picture. */
   private held: number[];
   private before = 0;
+  /** How far each man's weapon is being turned aside, to keep it out of the other man. */
+  private aside: THREE.Quaternion[];
   private passed = 0;
 
   constructor(private fighters: Fighter[], private choreo: Script) {
     this.held = fighters.map(() => 0);
+    this.aside = fighters.map(() => new THREE.Quaternion());
   }
 
   /**
@@ -163,7 +168,14 @@ export class Contacts {
     // 2. Nothing passes through anything.
     this.fighters.forEach((f, i) => {
       const rival = this.choreo.rival(i, time);
-      if (f.steerable && rival !== null) this.keepOut(f, this.fighters[rival], buried[i]);
+      if (!f.steerable || rival === null) return void this.aside[i].identity();
+      const o = f.weapon.object, was = o.getWorldQuaternion(new THREE.Quaternion());
+      this.keepOut(f, this.fighters[rival], buried[i]);
+      // It is pushed aside quickly but never all at once: the other man's shield may have come in from the side,
+      // half-way along the shaft, and then it is a long way round to the front of it. It swings back the same way.
+      const need = o.getWorldQuaternion(new THREE.Quaternion()).multiply(was.invert()), shown = this.aside[i];
+      shown.rotateTowards(need, ASIDE * this.passed);
+      if (shown.angleTo(need) > 1e-3) f.turnWeapon(need.invert().premultiply(shown));
     });
   }
 
