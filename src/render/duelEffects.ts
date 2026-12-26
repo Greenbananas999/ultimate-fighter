@@ -126,7 +126,9 @@ export class Effects {
     }
     if (!from || time - b.release < 0.05) {
       // Remember where it left the hand and where it is going.
-      m.userData.from = (b.shot && this.fighters[b.actor].muzzle()?.at) || this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25);
+      // (A thrown weapon goes on from the very place his hand let go of it. Just after that the hand is somewhere else.)
+      const thrown = b.clip === "throw" && time - b.release < 0.05 ? (from ?? this.fighters[b.actor].hand(new THREE.Vector3())) : null;
+      m.userData.from = thrown ?? ((b.shot && this.fighters[b.actor].muzzle()?.at) || this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25));
       const to = this.chests[foe].clone();
       const hits = this.struck.get(b)?.at;
       if (hits && !b.hit) to.copy(hits);
