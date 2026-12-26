@@ -50,7 +50,7 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
     { label: "NO GUNS", hint: "Ready-made teams with blades, spears and bows only: closer fights", deal: ready((w) => !hasGun(w)) },
     { label: "GUNS", hint: "Ready-made teams with guns", deal: ready(hasGun, true) },
     { label: "FIVE OF A KIND", hint: "Every team is five of one warrior, all different", deal: () => shuffled(warriors).map((w) => ({ name: "", men: Array<Warrior>(FULL).fill(w) })) },
-    { label: "MORE DUPLICATES", hint: "Random warriors, but most teams have two, three or more of the same", deal: each(() => teamWithDoubles(warriors)) },
+    { label: "MORE DUPLICATES", hint: "Random warriors, but every team has two or more of the same, and most have more than that", deal: each(() => teamWithDoubles(warriors)) },
     { label: "ANYONE", hint: "Five random warriors in every team", deal: each(() => Array.from({ length: FULL }, () => oneOf(warriors))) },
   ];
 
