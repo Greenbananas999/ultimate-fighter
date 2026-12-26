@@ -155,7 +155,12 @@ export class Contacts {
       const along = this.along(beat);
       // Aim: turn the weapon in the hand towards the target...
       attacker.hand(this.hand);
-      const from = attacker.strikePoint(this.v1, along).sub(this.hand).normalize(), to = this.v2.copy(this.goal).sub(this.hand).normalize();
+      const from = attacker.strikePoint(this.v1, along).sub(this.hand), length = from.length();
+      // (With his fist right by the target, or past it, "from his hand to the target" could be any way at all. Then it
+      // points the way his shoulder does, and the hand is drawn back until the blade fits.)
+      const sure = smoothstep(0.05 * length, 0.4 * length, this.hand.distanceTo(this.goal));
+      const to = attacker.figure.armR.upper.getWorldPosition(this.v2).lerp(this.hand, sure).sub(this.goal).negate().normalize();
+      from.normalize();
       // (Only part of the way for the butt of a gun: the rest of the gun is over his shoulder and has to stay there.)
       attacker.turnWeapon(this.turn.setFromUnitVectors(from, to).slerp(IDENTITY, 1 - aim));
       // ...then reach: bend or straighten the arm to take up whatever distance is left.

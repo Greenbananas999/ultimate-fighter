@@ -459,9 +459,10 @@ export class Fighter {
             }
             if (beat.hit && beat.crit) mix(pose, out, 1.35, out);
             // Struck in the middle of his own blow, his weapon arm finishes what it was doing: only his body gives.
+              // (If he was still parrying as he began it, the arm goes over from one to the other as he winds up.)
             const busy = beats.find((o) => o.actor === this.who && !o.ranged && time > o.release - 0.4 && time < o.release + 0.45);
             if (busy) {
-              const keeps = 1 - THREE.MathUtils.smoothstep(time - busy.release, 0.2, 0.45);
+              const since = time - busy.release, keeps = THREE.MathUtils.smoothstep(since, -0.4, -0.25) * (1 - THREE.MathUtils.smoothstep(since, 0.2, 0.45));
               for (const k of WEAPON_ARM) out[k] += (pose[k] - out[k]) * keeps;
               // (His arm hangs from his chest, so when the blow rocks him back the arm lifts by as much to stay on its line.)
               out.rRaise += (out.lean - pose.lean) * keeps;
