@@ -3,7 +3,7 @@ import { simulateSquads } from "./fight";
 import { teamOf, type SquadResult, type SquadSetup, type Team } from "./types";
 
 /** How one man did on average, over all the fights. */
-export interface ManStats { kills: number; damage: number; survived: number; ran: number }
+export interface ManStats { kills: number; damage: number; survived: number }
 export interface SquadSummary {
   runs: number;
   wins: [number, number];
@@ -19,7 +19,7 @@ export interface SquadSummary {
 
 export function runSquadBatch(setup: SquadSetup, runs: number, baseSeed: number, onProgress?: (done: number) => void): SquadSummary {
   const start = performance.now(), wins: [number, number] = [0, 0], standing: [number, number] = [0, 0], n = setup.teams[0].length + setup.teams[1].length;
-  const men: ManStats[] = Array.from({ length: n }, () => ({ kills: 0, damage: 0, survived: 0, ran: 0 })), seen: { seed: number; winner: Team | null; duration: number; left: number }[] = [];
+  const men: ManStats[] = Array.from({ length: n }, () => ({ kills: 0, damage: 0, survived: 0 })), seen: { seed: number; winner: Team | null; duration: number; left: number }[] = [];
   let draws = 0, total = 0;
   for (let i = 0; i < runs; i++) {
     const seed = (baseSeed + i * 7919) >>> 0, r = simulateSquads(setup, seed, false), left = r.tally.filter((t, k) => t.state === "fighting" && teamOf(k, setup.teams) === r.winner).length;
@@ -34,7 +34,6 @@ export function runSquadBatch(setup: SquadSetup, runs: number, baseSeed: number,
       men[k].kills += t.kills / runs;
       men[k].damage += t.damage / runs;
       if (t.state === "fighting") men[k].survived += 1 / runs;
-      if (t.state === "away") men[k].ran += 1 / runs;
     });
     if (onProgress && (i + 1) % 10 === 0) onProgress(i + 1);
   }

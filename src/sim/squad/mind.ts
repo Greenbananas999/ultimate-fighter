@@ -16,12 +16,10 @@ export function chooseFoe(f: Fight, me: Man): Man | null {
   const mine = friends(f, me), archer = shoots(me);
   let best: Man | null = null, least = Infinity;
   for (const m of f.men) {
-    if (m.team === me.team || m.state === "down" || m.state === "away") continue;
+    if (m.team === me.team || !standing(m)) continue;
     const d = gap(me, m);
-    if (m.state === "running" && d > S.CHASE_FAR) continue;
     let cost = d;
     if (m === me.foe) cost -= S.STICK;
-    if (m.state === "running") cost += S.RUNNING;
     if (archer) {
       if (blocked(f, me, m)) cost += 9;
       cost += (1 - showing(me, m, f.pieces).share) * 10 + mine.filter((x) => shoots(x) && x.foe === m).length;
@@ -77,11 +75,13 @@ export function fightByHand(f: Fight, me: Man, dt: number) {
     if (arm && !arm.spec && me.cooldown === 0 && d < arm.reach * 0.8 && !blocked(f, me, foe)) return shoot(f, me, foe, arm);
     if (guns && f.pieces.length && !f.holds[me.team] && !me.charging) return stealUp(f, me, foe, dt);
     if (guns && !f.holds[me.team]) return rush(f, me, foe, dt);
-    return goTo(f, me, placeInLine(f, me), pace, dt);
+    // (Once the line has gone past that enemy there is no line to keep: straight for him.)
+    const past = (foe.x - f.line[me.team]) * (me.team ? -1 : 1) < 0;
+    return goTo(f, me, past ? foe : placeInLine(f, me), pace, dt);
   }
   me.behind = null;
   me.to = null;
-  if (d > S.SPEAR_REACH + 3.5 && foe.state === "fighting") {
+  if (d > S.SPEAR_REACH + 3.5) {
     const arm = ready(me, d);
     if (arm && me.cooldown === 0 && (!arm.spec || arm.spec.pistol) && !blocked(f, me, foe) && f.rng() < 0.5) return shoot(f, me, foe, arm);
     if (d > S.CONTACT + 3) return rush(f, me, foe, dt);
@@ -92,7 +92,7 @@ export function fightByHand(f: Fight, me: Man, dt: number) {
 
   // ── Where to stand. A step out of reach between blows, in again to strike.
   const long = longReach(me), stance = long ? S.SPEAR_STANCE : S.BLADE_STANCE, waits = me.cooldown > 0.7 || f.t < me.rest;
-  const want = foe.state === "running" ? 1 : stance + (waits ? S.STEP_BACK * (f.t < me.rest ? 2.2 : 1) : 0);
+  const want = stance + (waits ? S.STEP_BACK * (f.t < me.rest ? 2.2 : 1) : 0);
   // Round him, if friends are on him too: each takes his own side, and whoever he isn't watching goes for his back.
   let turn = Math.atan2(me.x - foe.x, me.z - foe.z);
   const others = heldBy(f, foe, me);
@@ -101,8 +101,7 @@ export function fightByHand(f: Fight, me: Man, dt: number) {
     if (Math.abs(off) < 2) turn += (off >= 0 ? 1 : -1) * 0.55 * (2 - Math.abs(off)) / Math.max(1, d / 3);
   }
   let goal: Spot = { x: foe.x + Math.sin(turn) * want, z: foe.z + Math.cos(turn) * want }, speed = pace;
-  if (foe.state === "running") speed *= S.CHASE;
-  else if (d < want) speed *= 0.55; // backwards
+  if (d < want) speed *= 0.55; // backwards
   else if (d < S.SPEAR_REACH && !long && foe.foe === me && longReach(foe) && aside(foe, me) < S.SIDE) speed *= B.PUSH_PAST_SPEAR_SPEED;
 
   // ── Alone against several: keep moving so that they get in each other's way.

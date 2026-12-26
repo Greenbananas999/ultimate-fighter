@@ -98,7 +98,7 @@ export class Gunplay {
         }
         if (e.action === "reload" || e.action === "misfire") {
           const lasts = e.action === "reload" ? gun.reload : GUN_REPRIME_SECONDS;
-          const next = mine.slice(i + 1).find((x) => x.action === "reloaded" || x.action === "attack" || x.action === "switchWeapon" || x.action === "advance" || x.action === "dash" || x.action === "charge" || x.action === "flee");
+          const next = mine.slice(i + 1).find((x) => x.action === "reloaded" || x.action === "attack" || x.action === "switchWeapon" || x.action === "advance" || x.action === "dash" || x.action === "charge");
           const until = Math.min(e.t + lasts, next?.t ?? fight.duration);
           this.busy[who].push({ from: at + (e.action === "reload" ? 0.35 : STAY), to: toStage(until), t0: e.t, lasts, finished: next?.action === "reloaded" || (next?.action === "attack" && next.weapon === e.weapon), what: e.action === "reload" ? "load" : "prime" });
         }
@@ -118,7 +118,7 @@ export class Gunplay {
 
   /** With cover, the gun only comes up once he has stopped running or risen from hiding, stays up while he watches, and drops as he ducks. */
   private behindCover(who: number, mine: Log["events"], toStage: (t: number) => number) {
-    const moves = mine.filter((e) => ["dash", "rush", "charge", "arrive", "duck", "up", "reload", "flee"].includes(e.action)), at = moves.map((e) => toStage(e.t));
+    const moves = mine.filter((e) => ["dash", "rush", "charge", "arrive", "duck", "up", "reload"].includes(e.action)), at = moves.map((e) => toStage(e.t));
     for (const a of this.aims[who]) {
       const shot = this.shotsIn(who, a), before = at.filter((t) => t <= shot + 0.01).pop(), after = at.find((t) => t > shot + 0.01);
       if (before !== undefined) a.from = Math.max(a.from, Math.min(before + 0.05, shot - EASE));

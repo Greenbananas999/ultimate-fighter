@@ -203,17 +203,14 @@ export class SquadScene {
     const dt = Math.max(0, time - this.lastTime), stances = ch.stances(time), v = this.vitals(time);
 
     this.fighters.forEach((f, i) => {
-      const seen = ch.seen(i, time), won = ch.wonAt(i);
-      f.figure.root.visible = seen;
-      this.tags[i].visible = seen && time > 0 && !ch.fallen(i, time) && (won === null || time < won);
-      if (!seen) return;
+      const won = ch.wonAt(i);
+      this.tags[i].visible = time > 0 && !ch.fallen(i, time) && (won === null || time < won);
       const flourish = time < 0 ? time - this.saluteAt(i) : -1;
       f.update(time, dt, stances[i], v[i].hp / f.warrior.stats.health, v[i].stamina / 100, flourish);
       f.chest(this.chests[i]);
     });
     if (time > 0) this.contacts.apply(time);
     this.fighters.forEach((f, i) => {
-      if (!f.figure.root.visible) return this.trails[i].clear();
       f.finish();
       if (f.swinging) {
         f.edge(this.v1, this.v2);
@@ -229,7 +226,7 @@ export class SquadScene {
       this.lens = this.camera.fov;
       this.particles.setScale(this.container.clientHeight * this.renderer.getPixelRatio(), this.lens);
     }
-    this.lighter.forEach((l, i) => this.fighters[i].figure.root.visible && l.update(this.camera));
+    this.lighter.forEach((l) => l.update(this.camera));
     this.arena.update(time, this.cam.look, this.camera.position, stances);
     this.camera.updateMatrixWorld();
     this.sound.update(time, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
