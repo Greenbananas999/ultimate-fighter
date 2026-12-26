@@ -16,7 +16,6 @@ and as a thank-you. All were downloaded from [OpenGameArt](https://opengameart.o
 | Footsteps | [Grass, sand and stone](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) by Fantozzi, [Different steps](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud), [Snow](https://opengameart.org/content/42-snow-and-gravel-footsteps) by Corsica_S |
 | Steel that rings on after a clash | [Sword attacks and clashes](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes) by StarNinjas |
 | Cloth, mail, heels, a blade leaving its sheath | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) by Kenney, [RPG sound pack](https://opengameart.org/content/rpg-sound-pack) by artisticdude |
-| Breath | [Breathing tired](https://opengameart.org/content/breathing-tired) |
 | The drum, and the weight under a killing blow | Worked out by `scripts/sound/build.py`, not recorded |
 
 Nobody seems to have recorded black powder for free, so muskets, rifle muskets and flintlock pistols are modern shots played slower and

@@ -148,7 +148,7 @@ export class Mixer {
   private desk: Desk | null = null;
   private bus: GainNode | null = null;
   private echo: ConvolverNode | null = null;
-  /** The quiet sounds (feet, cloth, breath), which make room for the loud ones; and the drum, which is there from the first moment to after the last. */
+  /** The quiet sounds (feet, cloth), which make room for the loud ones; and the drum, which is there from the first moment to after the last. */
   private meek: GainNode | null = null;
   private drum: GainNode | null = null;
   private voices = new Set<Voice>();

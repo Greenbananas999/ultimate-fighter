@@ -290,14 +290,14 @@ for f in ("metal_falling_01", "metal_falling_02"): save("drop-metal", fade(level
 save("drop-metal", fade(level(onset(load(f"{FALLS}metal_falling_02.ogg"))), 0.2))
 for i in ("01", "02", "05"): save("drop-wood", fade(level(onset(load(f"{WOODMETAL}wood_falling_{i}.ogg"))), 0.15))
 
-# ── Voices: four men (two actors, each also as a deeper-voiced man). Efforts, hurt, dying, shouting ──
+# ── Voices: four men (two actors, each also as a deeper-voiced man). Efforts, hurt, dying ──
 Y = "yelling_sounds/yelling sounds/"
 deep = {"c": 0.88, "d": 0.9}
 for man, kinds in {
-    "a": {"effort": "3grunt1 3grunt4 3grunt5", "hurt": "3yell8 3yell12 3yell5", "die": "3yell1 3yell11 3yell6", "shout": "3yell2 3yell14"},
-    "b": {"effort": "yell13 yell12 yell7", "hurt": "yell3 yell6 yell8", "die": "yell2 yell5 yell4", "shout": "yell11 yell10"},
-    "c": {"effort": "3grunt5 3grunt1 3grunt4", "hurt": "3yell7 3yell5 3yell15", "die": "3yell10 3yell9 3yell11", "shout": "3yell16 3yell14"},
-    "d": {"effort": "yell7 yell13 yell12", "hurt": "yell8 yell3 yell6", "die": "yell4 yell2 yell5", "shout": "yell10 yell11"},
+    "a": {"effort": "3grunt1 3grunt4 3grunt5", "hurt": "3yell8 3yell12 3yell5", "die": "3yell1 3yell11 3yell6"},
+    "b": {"effort": "yell13 yell7", "hurt": "yell3 yell6 yell8", "die": "yell2 yell5 yell4"},
+    "c": {"effort": "3grunt5 3grunt1 3grunt4", "hurt": "3yell7 3yell5 3yell15", "die": "3yell10 3yell9 3yell11"},
+    "d": {"effort": "yell7 yell13", "hurt": "yell8 yell3 yell6", "die": "yell4 yell2 yell5"},
 }.items():
     for kind, files in kinds.items():
         for f in files.split():
@@ -306,15 +306,11 @@ for man, kinds in {
             last = int(np.nonzero(e > e.max() - 34)[0][-1] + 8) * H
             save(f"{kind}-{man}", fade(x[:last], 0.3 if last > SR else 0.08))
 
-# ── Before and after the fight: cloth, leather and mail as a man moves, and his breath ──
+# ── Before and after the fight: cloth, leather and mail as a man moves ──
 cloth = [level(soft(load(f))) for f in (f"{KENNEY}cloth1.ogg", f"{KENNEY}cloth3.ogg", f"{PACK}inventory/cloth.wav", f"{PACK}inventory/cloth-heavy.wav")]
 mail = [level(soft(band(load(f"{PACK}inventory/{f}.wav"), 200, 7000))) for f in ("chainmail1", "chainmail2", "armor-light")]
 for i in range(4): save("gear-cloth", fade(mix((cloth[i], 0.8), (cloth[(i + 2) % 4], 0.5, 0.16)), 0.2), 2)
 for i in range(4): save("gear-metal", fade(mix((cloth[i], 0.7), (mail[i % 3], 0.55, 0.05), (speed(mail[(i + 1) % 3], 0.9), 0.3, 0.24)), 0.2), 2)
-for start, long in ((0.02, 0.5), (1.2, 0.5), (2.42, 0.58)):
-    x = band(load("breathing.wav", start, long), 250, 5000)
-    swell = np.interp(np.arange(len(x)), [0, 0.12 * SR, len(x) - 0.25 * SR, len(x)], [0, 1, 0.8, 0]) ** 2 # (the hiss of the recording goes with it)
-    save("breath", x * swell, 2)
 
 # ── A war drum for the moment a fighter is shown, and the weight under a killing blow ──
 def skin(deep, long, secs, over=1.0, stick=1.0, air=0.0, push=1.3):

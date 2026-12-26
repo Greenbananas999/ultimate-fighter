@@ -39,7 +39,7 @@ const SWING_EARLY = 0.05, SWING_PEAK = 0.12;
 /** A rustle of cloth or mail is at its loudest this far into its recording. */
 const GEAR_PEAK = 0.13;
 /** Out of ten: how many swings a man grunts at, and how many wounds make him cry out (bad ones always do). */
-const GRUNTS = 3, CRIES = 6;
+const GRUNTS = 2, CRIES = 6;
 /** Not again this soon after his last sound (seconds). */
 const BREATH = 1.4;
 const VOICES = ["a", "b", "c", "d"];
@@ -54,9 +54,9 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look; fa
   const lastKill = Math.max(...script.beats.filter((b) => b.kill).map((b) => b.impact));
   for (const b of script.beats) if (b.kill || (b.crit && b.hit)) add(b.impact, "weight", b.target, !b.kill ? 0.4 : b.impact === lastKill ? 1 : 0.65);
 
-  // ── Voices: each man has his own, a little higher or lower than the next with the same ──
+  // ── Voices. Men only cry out when they are hit; otherwise a short grunt at most. Each man has his own, a little higher or lower than the next with the same ──
   const spoke = men.map(() => -9), first = hash(seed) % VOICES.length;
-  const cry = (at: number, who: number, what: "effort" | "hurt" | "die" | "shout", loud = 1) => {
+  const cry = (at: number, who: number, what: "effort" | "hurt" | "die", loud = 1) => {
     if (what === "effort" ? at - spoke[who] < BREATH : at > down[who] + 0.5) return;
     spoke[who] = at;
     add(at, `${what}-${VOICES[(first + who) % VOICES.length]}`, who, loud, { rate: 0.9 + (hash(seed + who * 31) % 17) / 100 });
@@ -154,7 +154,7 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look; fa
 
   // ── Drawing a blade, charging, and winning ──
   for (const h of happened) {
-    if (h.action === "charge") cry(h.at + 0.1, h.actor, "shout");
+    if (h.action === "charge") cry(h.at + 0.1, h.actor, "effort");
     if (h.action !== "switchWeapon" || h.at < 0.05) continue;
     const kind = kindOf(h.actor, h.weapon ?? "");
     if (kind === "sword" || kind === "saber") add(h.at, "draw-blade", h.actor);
@@ -165,8 +165,8 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look; fa
   const gear = (at: number, who: number, loud: number) => add(at, inMetal(men[who].look) ? "gear-metal" : "gear-cloth", who, loud, { lead: GEAR_PEAK });
   for (const { at, men: shown } of frame.cards) {
     add(at + 0.06, "drum", shown[0], 1);
-    // (In a squad the first three speak for all of them, and only one of them roars.)
-    const wild = shown.find((i) => men[i].look.style === "wild"), few = shown.length > 1 ? 0.8 : 1;
+    // (In a squad the first three speak for all of them.)
+    const few = shown.length > 1 ? 0.8 : 1;
     for (const i of shown.slice(0, 3)) {
       const t = frame.salutes[i], { style } = men[i].look, name = script.weaponAt(i, 0);
       gear(t + 0.3, i, few);
@@ -179,23 +179,15 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look; fa
       // At the last moment they drop into their guard.
       gear(-0.25 + 0.04 * (i % 3), i, 0.8 * few);
     }
-    if (wild !== undefined) cry(frame.salutes[wild] + 0.5, wild, "shout", 0.8);
   }
 
-  // ── The end: he straightens up, raises his weapon and gets his breath back. The drum closes the last picture ──
+  // ── The end: he straightens up, and raises his weapon, without a word. The drum closes the last picture ──
   const won = men.map((_, i) => ({ i, at: script.wonAt(i) })).filter((w): w is { i: number; at: number } => w.at !== null).sort((a, b) => a.at - b.at);
   const left = won.length ? won : men.flatMap((_, i) => (down[i] === Infinity ? [{ i, at: frame.end - 5 }] : []));
   left.slice(0, 5).forEach(({ i, at }, n) => {
     const late = n * 0.23, few = left.length > 2 ? 0.8 : 1;
-    // The proud ones only bow their heads. The others shout as their arms go up.
-    const shouts = won.length > 0 && men[i].look.style !== "disciplined";
     gear(at + 1 + late, i, few);
     gear(at + 1.95 + late, i, 0.8 * few);
-    if (shouts) cry(at + 2.05 + late, i, "shout", 0.9);
-    // Fast at first, then ever slower and softer.
-    if (n < 2) for (let t = at + 1.25 + late, gap = 1.05, loud = 1; t < frame.end - 0.9; t += gap, gap *= 1.17, loud *= 0.85) if (!shouts || t < at + 1.6 + late || t > at + 3.3 + late) add(t, "breath", i, loud, { rate: 1.06 - 0.05 * gap + 0.04 * n });
-    // A squad cheers as the camera rises over the field: every man of a wild one, one or two of a proud one.
-    if (won.length > 1 && (shouts || n < 2) && frame.end - at > 6) cry(frame.end - 2.9 + late, i, "shout", 0.75);
   });
   if (left.length) add(frame.end - 0.04, "drum", left[0].i, 0.8, { rate: 0.94 });
 

@@ -12,9 +12,9 @@ const LOUD: Record<string, number> = {
   bow: 0.4, nock: 0.12, "arrow-pass": 0.22, "arrow-stick": 0.35, "bullet-pass": 0.25, strike: 0.3,
   draw: 0.25, mag: 0.2, slide: 0.2, pump: 0.28, bolt: 0.22, cock: 0.2, shell: 0.15, ramrod: 0.14, butt: 0.14,
   step: 0.2, "body-fall": 0.5, drop: 0.22,
-  gear: 0.2, breath: 0.16,
+  gear: 0.2,
   drum: 0.42, weight: 0.6,
-  effort: 0.28, hurt: 0.3, die: 0.42, shout: 0.32,
+  effort: 0.2, hurt: 0.3, die: 0.42,
 };
 export function loudness(sound: string): number {
   return LOUD[sound] ?? LOUD[sound.split("-")[0]] ?? 0.3;
@@ -22,7 +22,7 @@ export function loudness(sound: string): number {
 
 /** A sound this far from the camera (metres) is as loud as it gets. Beyond that it fades: 1 = as fast as in real life, 0 = not at all. */
 export const NEAR = 6;
-const FADES: Record<string, number> = { gun: 0.35, step: 1, gear: 0.9, breath: 1.2, drum: 0, weight: 0.2, effort: 0.6, cock: 1, ramrod: 1, shell: 1, nock: 1 };
+const FADES: Record<string, number> = { gun: 0.35, step: 1, gear: 0.9, drum: 0, weight: 0.2, effort: 0.6, cock: 1, ramrod: 1, shell: 1, nock: 1 };
 export const fading = (sound: string) => FADES[sound.split("-")[0]] ?? 0.6;
 /** Far sounds are duller as well: by this many metres the brightest third is gone. */
 export const DULL = 60;
@@ -37,7 +37,7 @@ export const VARY_LOUD = 1.5;
 /** Seconds in which the sound swells up when a fight begins (or is wound back), and dies away before the last picture. */
 export const EASE_IN = 0.5, EASE_OUT = 1.3;
 /** These step back for a moment when something loud happens, so that a blow stands alone: down to this share, for so many seconds. */
-export const MEEK = ["step", "gear", "breath", "shell", "nock"], MEEK_SHARE = 0.4, MEEK_FOR = 0.2;
+export const MEEK = ["step", "gear", "shell", "nock"], MEEK_SHARE = 0.4, MEEK_FOR = 0.2;
 /** ... and only this share of them reaches the echo: nobody hears a footstep come back from the hills. */
 export const MEEK_ECHO = 0.3;
 /** What counts as loud. */
