@@ -24,6 +24,7 @@ function falls(f: Fight, m: Man) {
 }
 
 function wound(f: Fight, me: Man, foe: Man, weapon: Weapon, amount: number, more: Partial<SquadEvent>) {
+  if (f.luck) amount *= f.luck.team === me.team ? f.luck.by : 1 / f.luck.by;
   const damage = Math.max(0.5, Math.round(amount * 10) / 10), real = Math.min(foe.hp, damage);
   foe.hp = Math.max(0, foe.hp - damage);
   me.damage += real;

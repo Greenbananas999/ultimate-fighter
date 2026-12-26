@@ -6,6 +6,7 @@ import { el } from "./dom";
 const MODES = [
   { label: "Duel", sub: "1v1 · 1,000-run simulation", ready: true },
   { label: "Squad Duel", sub: "up to 5 a side · they fight as a team", ready: true },
+  { label: "Bracket", sub: "8 or 16 squads · knockout tournament", ready: true },
   { label: "Battle", sub: "army vs army · 3D field", ready: true },
   { label: "History Lab", sub: "16 real battles · train the generals", ready: true },
   { label: "Firefight", sub: "Small units, the Great War to Iraq", ready: true },
@@ -83,12 +84,13 @@ export function renderMenu(root: HTMLElement, roster: Roster) {
 }
 
 // Wire up the one live menu button.
-export function bindMenu(root: HTMLElement, go: { duel: () => void; squad: () => void; battle: () => void; firefight: () => void; front: () => void; history: () => void }) {
+export function bindMenu(root: HTMLElement, go: { duel: () => void; squad: () => void; bracket: () => void; battle: () => void; firefight: () => void; front: () => void; history: () => void }) {
   root.querySelector('[data-mode="Battle"]')?.addEventListener("click", go.battle);
   root.querySelector('[data-mode="History Lab"]')?.addEventListener("click", go.history);
   root.querySelector('[data-mode="Firefight"]')?.addEventListener("click", go.firefight);
   root.querySelector('[data-mode="Front"]')?.addEventListener("click", go.front);
   root.querySelector('[data-mode="Squad Duel"]')?.addEventListener("click", go.squad);
+  root.querySelector('[data-mode="Bracket"]')?.addEventListener("click", go.bracket);
   root.querySelector('[data-mode="Duel"]')?.addEventListener("click", go.duel);
   const btn = root.querySelector<HTMLButtonElement>('[data-mode="Add a Warrior"]');
   const panel = root.querySelector<HTMLElement>(".howto");

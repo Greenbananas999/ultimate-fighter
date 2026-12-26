@@ -4,7 +4,7 @@ import { parsePlan } from "../sim/plan";
 import { BattleFileSchema, type BattleFile, type HistoricalBattle } from "./history";
 import { BattlefieldSchema, fieldOf, type Battlefield } from "./mapSchema";
 import { checkIdMatchesFile, parseDataFile, type LoadError } from "./parse";
-import { ArmyFileSchema, GeneralSchema, RegimentSchema, TroopsSchema, WarriorSchema, type Army, type General, type Regiment, type Warrior } from "./schemas";
+import { ArmyFileSchema, GeneralSchema, RegimentSchema, SquadsSchema, TroopsSchema, WarriorSchema, type Army, type General, type Regiment, type Warrior } from "./schemas";
 
 export interface Roster {
   warriors: Warrior[];
@@ -12,10 +12,13 @@ export interface Roster {
   armies: Army[];
   battles: HistoricalBattle[];
   maps: Battlefield[];
+  /** Ready-made squads for the bracket. */
+  squads: Squad[];
   errors: LoadError[];
 }
+export interface Squad { name: string; men: Warrior[] }
 /** File path to raw text, for each folder of data. */
-export type RawFiles = Record<"warriors" | "generals" | "armies" | "battles" | "maps" | "troops", Record<string, string>>;
+export type RawFiles = Record<"warriors" | "generals" | "armies" | "battles" | "maps" | "troops" | "squads", Record<string, string>>;
 
 export function buildRoster(raw: RawFiles): Roster {
   const errors: LoadError[] = [];
@@ -53,7 +56,22 @@ export function buildRoster(raw: RawFiles): Roster {
   }
   for (const a of armies) for (const r of a.regiments) troops[`${a.id}/${r.name}`] = r;
   const battles = assemble(read<BattleFile>(raw.battles, BattleFileSchema as z.ZodType<BattleFile>), (b) => setUp(b, generals, troops, maps)).sort((a, b) => a.year - b.year);
-  return { warriors, generals, armies, battles, maps, errors };
+  const squads: Squad[] = [];
+  for (const [file, text] of Object.entries(raw.squads)) {
+    const r = parseDataFile(file, text, SquadsSchema);
+    if (!r.ok) {
+      errors.push(r.error);
+      continue;
+    }
+    const problems: string[] = [];
+    for (const { name, men } of r.value) {
+      const ids = Object.keys(men), missing = ids.filter((id) => !warriors.some((w) => w.id === id));
+      if (missing.length) problems.push(`"${name}": no usable warrior ${missing.join(", ")}`);
+      else squads.push({ name, men: ids.flatMap((id) => Array<Warrior>(men[id]).fill(warriors.find((w) => w.id === id)!)) });
+    }
+    if (problems.length) errors.push({ file, problems });
+  }
+  return { warriors, generals, armies, battles, maps, squads, errors };
 }
 
 /** A general who fought differently with this army plans that way, whatever the usual habit. The general's own file is left as it is. */

@@ -1,0 +1,39 @@
+import { roundName } from "../../sim/bracket/tree";
+import type { Loading } from "../duel/loading";
+import { el } from "../dom";
+import { pairOf, type Tournament } from "./state";
+import { teamCard } from "./teamCard";
+import { drawTree, fitTree, treeFor } from "./treeView";
+
+/** Milliseconds before the winner of the last fight moves on, and how long the bracket and the two teams stay up at the very least. The tree may shrink further here than elsewhere (SMALLEST), to leave room for the teams. */
+const MOVE_AFTER = 700, LOOK = 4000, SMALLEST = 0.45;
+
+export interface Curtain extends Loading {
+  /** Resolves when there has been time to see the bracket change. The heavy work waits for it, so that the movement is smooth. */
+  seen: Promise<void>;
+}
+
+/** Between two fights: the bracket, with the last winner moving on, and who meets next, while that fight loads. It lies over the page. */
+export function bracketCurtain(t: Tournament, m: number, justPlayed: number | null): Curtain {
+  const pair = pairOf(t, m)!, tree = treeFor(t), fill = el("div", { class: "fill" });
+  const bar = el("div", { class: "loading-line", role: "progressbar", "aria-label": "The fight is loading" }, fill);
+  const screen = el("div", { class: "duel-loading-screen bracket-curtain" }, el("div", { class: "curtain-page" },
+    el("p", { class: "meta" }, `UP NEXT · ${roundName(t.matches[m].round, t.matches)}`),
+    el("div", { class: "team-cards" }, teamCard(t, pair[0], 0), el("span", { class: "vs" }, "VS"), teamCard(t, pair[1], 1)),
+    tree),
+    bar);
+  // First as it was before the last fight, then as it is now.
+  const before: Tournament = justPlayed === null ? t : { ...t, played: t.played.map((p, i) => (i === justPlayed ? { ...p, roll: null } : p)) };
+  drawTree(tree, before);
+  document.body.append(screen);
+  fitTree(tree, bar, SMALLEST);
+  const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+  if (justPlayed !== null) void wait(MOVE_AFTER).then(() => drawTree(tree, t, { fresh: justPlayed }));
+  return {
+    seen: wait(LOOK),
+    step: (share) => void (fill.style.width = `${share * 100}%`),
+    count: () => undefined,
+    onSkip: () => undefined, // the next fight starts by itself
+    close: () => screen.remove(),
+  };
+}

@@ -14,6 +14,7 @@ const folder = (name: string) => {
 };
 const raw: RawFiles = {
   warriors: folder("warriors"), generals: folder("generals"), armies: folder("armies"), battles: folder("battles"), maps: folder("maps"),
+  squads: { "data/squads.json": readFileSync(join(root, "squads.json"), "utf8") },
   troops: { "data/troops.json": readFileSync(join(root, "troops.json"), "utf8") },
 };
 // Modern firefights have their own loader in the app.
