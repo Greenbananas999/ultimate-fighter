@@ -5,7 +5,7 @@
  * and a fresh copy of the project doesn't lose it.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
@@ -37,7 +37,8 @@ export async function openLog(file = logFile()): Promise<DatabaseSync> {
   const sqlite = await quietly(() => import("node:sqlite")).catch(() => {
     throw new Error(`The battle log needs Node 22.13 or newer (this is ${process.version}). Everything else works without it.`);
   });
-  mkdirSync(dirname(file), { recursive: true });
+  // (Only this one folder: asked to make several, Node can hang for ever on a place that doesn't exist.)
+  if (!existsSync(dirname(file))) mkdirSync(dirname(file));
   const db = new sqlite.DatabaseSync(file);
   // WAL: a fight is written in one quick go, and the report can read meanwhile.
   db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 2000;");
