@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { Look, Shield } from "./duelLook";
 import { worldShield } from "./duelShieldsWorld";
 import { worldShield2 } from "./duelShieldsWorld2";
+import { worldShield3 } from "./duelShieldsWorld3";
 import * as M from "./human/materials";
 
 type Kind = Exclude<Shield, "none">;
@@ -33,6 +34,12 @@ export const SHIELD_SIZE: Record<Kind, { hw: number; hh: number; front: number; 
   square: { hw: 0.24, hh: 0.24, front: 0.04, round: false },
   gasha: { hw: 0.29, hh: 0.29, front: 0.12, round: true },
   targe: { hw: 0.25, hh: 0.25, front: 0.06, round: true },
+  // And these in duelShieldsWorld3.ts.
+  spined: { hw: 0.3, hh: 0.4, front: 0.05, round: false },
+  pelta: { hw: 0.34, hh: 0.34, front: 0.08, round: true },
+  linden: { hw: 0.42, hh: 0.42, front: 0.05, round: true },
+  mat: { hw: 0.22, hh: 0.36, front: 0.06, round: false },
+  trashlid: { hw: 0.25, hh: 0.25, front: 0.07, round: true },
 };
 
 /**
@@ -60,6 +67,11 @@ export const SHIELD_HOLD: Record<Kind, { fist: V3; axis: V3; fingers: V3; elbow:
   square: GRIPPED,
   gasha: GRIPPED,
   targe: { ...STRAPPED, fist: [-0.16, 0, -0.035] },
+  spined: GRIPPED,
+  pelta: { ...STRAPPED, fist: [-0.2, 0, -0.035] },
+  linden: GRIPPED,
+  mat: GRIPPED,
+  trashlid: GRIPPED,
 };
 
 const PI = Math.PI;
@@ -120,7 +132,7 @@ export function planks(g: CanvasRenderingContext2D, w: number, h: number, color:
 export function buildShield(kind: Shield, color: string, trim: string, emblem: Look["emblem"] = "none"): THREE.Group {
   const g = new THREE.Group();
   if (kind === "none") return g;
-  const special = worldShield(kind, color, trim, emblem) ?? worldShield2(kind, color, trim);
+  const special = worldShield(kind, color, trim, emblem) ?? worldShield2(kind, color, trim) ?? worldShield3(kind, color, trim);
   if (special) return special;
   const size = SHIELD_SIZE[kind], wood = M.wood("#6b4a2d"), strap = M.leather("#3a2415");
   const back = () => M.wood("#7a5836").mat;
@@ -453,6 +465,26 @@ export function drawEmblem(c: CanvasRenderingContext2D, emblem: Look["emblem"], 
       c.lineTo(x0 + Math.cos(t + 0.12) * w * 0.16, y0 + Math.sin(t + 0.12) * w * 0.16);
       c.fill();
     }
+  } else if (emblem === "dragon") {
+    // Two-legged winged beast, as painted on shields in the Bayeux Tapestry.
+    const p = (x: number, y: number): [number, number] => [x0 + x * w, h * 0.36 + y * w], line = (width: number, ...pts: [number, number][]) => {
+      c.lineWidth = w * width;
+      c.beginPath();
+      c.moveTo(...p(...pts[0]));
+      for (let i = 1; i + 2 < pts.length + 1; i += 3) c.bezierCurveTo(...p(...pts[i]), ...p(...pts[i + 1]), ...p(...pts[i + 2]));
+      c.stroke();
+    };
+    line(0.075, [0.16, -0.24], [0.02, -0.3], [-0.02, -0.12], [0.06, 0]);
+    line(0.09, [0.06, 0], [0.14, 0.14], [-0.06, 0.24], [-0.14, 0.14]);
+    line(0.045, [-0.14, 0.14], [-0.24, 0], [-0.3, 0.26], [-0.12, 0.36], [0.02, 0.44], [0.1, 0.34], [0.02, 0.3]);
+    line(0.035, [0.15, -0.25], [0.22, -0.27], [0.25, -0.24], [0.29, -0.2]);
+    line(0.03, [0.15, -0.21], [0.2, -0.2], [0.22, -0.18], [0.24, -0.14]);
+    line(0.03, [0.13, -0.27], [0.1, -0.32], [0.08, -0.34], [0.04, -0.35]);
+    line(0.038, [0.08, 0.08], [0.16, 0.14], [0.2, 0.2], [0.16, 0.27]);
+    line(0.038, [-0.02, 0.16], [0.02, 0.22], [0.04, 0.26], [0, 0.31]);
+    c.strokeStyle = b;
+    for (let i = 0; i < 4; i++) line(0.034, [0.02, -0.02 + i * 0.02], [-0.08, -0.06 - i * 0.01], [-0.2, -0.24 + i * 0.07], [-0.3 + i * 0.02, -0.26 + i * 0.09]);
+    c.strokeStyle = a;
   } else if (emblem === "lambda") {
     c.lineWidth = w * 0.09;
     c.beginPath();

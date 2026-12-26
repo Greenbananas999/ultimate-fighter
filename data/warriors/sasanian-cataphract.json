@@ -1,0 +1,101 @@
+{
+  "id": "sasanian-cataphract",
+  "name": "Sasanian Cataphract",
+  "era": "Sasanian Persia, about AD 260",
+  "origin": "Ctesiphon, Persia",
+  "continent": "asia",
+  "year": 260,
+  "blurb": "The iron man of Persia. He helped capture a Roman emperor alive, and the Romans said his army looked like statues that moved.",
+  "stats": {
+    "strength": 76,
+    "speed": 44,
+    "endurance": 70,
+    "training": 86,
+    "armor": 82,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Sasanian bow",
+      "range": "long",
+      "damage": 58,
+      "accuracy": 76,
+      "speed": 62,
+      "armorPiercing": 50,
+      "notes": "A composite bow; Persian horsemen were trained on it from childhood."
+    },
+    {
+      "name": "Kontos lance",
+      "range": "mid",
+      "damage": 74,
+      "accuracy": 68,
+      "speed": 46,
+      "armorPiercing": 60,
+      "notes": "A heavy lance of about 3.7 m with a sword-like head, held in both hands."
+    },
+    {
+      "name": "Sasanian long sword",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 74,
+      "speed": 66,
+      "armorPiercing": 34,
+      "notes": "A long straight cavalry sword worn on a sliding hanger."
+    },
+    {
+      "name": "Sasanian iron mace",
+      "range": "short",
+      "damage": 66,
+      "accuracy": 68,
+      "speed": 58,
+      "armorPiercing": 66,
+      "notes": "For enemies dressed like himself."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Iron from head to foot",
+      "effect": "defense",
+      "value": 7
+    },
+    {
+      "name": "Noble horseman",
+      "effect": "accuracy",
+      "value": 4
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Aswaran",
+    "https://en.wikipedia.org/wiki/Military_of_the_Sasanian_Empire",
+    "https://journals.ur.edu.pl/anabasis/article/download/10230/9319/19554"
+  ],
+  "notes": "On foot here, as duels are, so speed is low. Armour 82: long mail, a corselet of small plates, laminated iron on arms and legs, and mail over the face. That matches Roman descriptions and armour found at Dura-Europos, where the Persians took the city in the 250s. The face mail is better proven for later centuries than for AD 260. He sits below the English knight in armour because mail and hoops leave more gaps than fitted plate.",
+  "addedBy": "claude",
+  "look": {
+    "people": "neareastern",
+    "age": 0.35,
+    "build": "strong",
+    "skin": "#b5835a",
+    "hair": "#15100c",
+    "hairStyle": "curly",
+    "beardStyle": "full",
+    "cloth": "#7d2136",
+    "trim": "#d0a047",
+    "metal": "#a4abb1",
+    "legCloth": "#6a1d30",
+    "clothes": "tunic",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "clibanarius",
+    "arms": "laminae",
+    "legs": "laminae",
+    "feet": "shoes",
+    "helmet": "sasanian",
+    "crest": "#7d2136",
+    "cape": null,
+    "shield": "none",
+    "armor": "heavy",
+    "style": "disciplined"
+  }
+}

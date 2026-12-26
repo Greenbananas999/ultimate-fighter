@@ -8,6 +8,7 @@ import type { WeaponKind } from "./duelLook";
 import { modernWeapon } from "./duelWeaponsModern";
 import { worldWeapon } from "./duelWeaponsWorld";
 import { worldWeapon2 } from "./duelWeaponsWorld2";
+import { bowShape, worldWeapon3 } from "./duelWeaponsWorld3";
 import * as M from "./human/materials";
 
 const PI = Math.PI;
@@ -139,7 +140,7 @@ export function axeHead(outline: [number, number][], thickAt: (z: number) => num
 }
 
 export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
-  const special = (kind === "longgun" || kind === "pistol" || kind === "bayonet" || kind === "butt" ? null : modernWeapon(name)) ?? worldWeapon2(name) ?? worldWeapon(kind, name);
+  const special = (kind === "longgun" || kind === "pistol" || kind === "bayonet" || kind === "butt" ? null : modernWeapon(name)) ?? worldWeapon3(name) ?? worldWeapon2(name) ?? worldWeapon(kind, name);
   if (special) return special;
   const g = new THREE.Group();
   const n = name.toLowerCase();
@@ -360,28 +361,36 @@ export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
     }
     case "bow": {
       // Built for the LEFT hand: limbs run along X; +Y is towards the archer. -X ends up on top.
-      const yumi = /yumi|longbow|long bow/.test(n) && !/composite/.test(n), top = yumi ? 1.3 : 0.62, low = yumi ? 0.74 : 0.62;
-      const limb = (len: number, s: number) => yumi
+      const own = bowShape(name), yumi = !own && /yumi|longbow|long bow/.test(n) && !/composite/.test(n), top = own?.top ?? (yumi ? 1.3 : 0.62), low = own?.low ?? (yumi ? 0.74 : 0.62);
+      // A bow cut from one piece of wood is round and plain; one of horn and sinew is flat and bound.
+      const plain = yumi || (own !== null && !own.laths);
+      const limb = (len: number, s: number) => own
+        ? own.limb.map(([x, y]) => new THREE.Vector3(s * x * len, y, 0))
+        : yumi
         ? [[0, 0], [len * 0.25, -0.02], [len * 0.55, 0.015], [len * 0.82, 0.1], [len * 0.97, 0.13], [len, 0.115]].map(([x, y]) => new THREE.Vector3(s * x, y, 0))
         : [[0, 0], [len * 0.2, -0.045], [len * 0.45, -0.055], [len * 0.72, 0.045], [len * 0.88, 0.125], [len, 0.11]].map(([x, y]) => new THREE.Vector3(s * x, y, 0));
       const tips: THREE.Vector3[] = [];
-      const horn = yumi ? lacquer() : shared("bowhorn", () => M.leather("#7a4b26"));
+      const horn = own ? own.mat : yumi ? lacquer() : shared("bowhorn", () => M.leather("#7a4b26"));
       for (const [len, s] of [[top, -1], [low, 1]] as const) {
         const path = new THREE.CatmullRomCurve3(limb(len, s)), tube = new THREE.TubeGeometry(path, 40, 0.0125, 10), p = tube.attributes.position;
         // Flatten the limbs and taper them towards the tips.
         for (let i = 0; i < p.count; i++) {
           const v = Math.floor(i / 11) / 40, c = path.getPoint(v), t = yumi ? 1 - 0.45 * v : 1 - 0.4 * v;
-          p.setXYZ(i, c.x + (p.getX(i) - c.x) * 0.75 * t, c.y + (p.getY(i) - c.y) * 0.75 * t, (p.getZ(i) - c.z) * (yumi ? 0.95 : 1.55) * t);
+          p.setXYZ(i, c.x + (p.getX(i) - c.x) * 0.75 * t, c.y + (p.getY(i) - c.y) * 0.75 * t, (p.getZ(i) - c.z) * (plain ? 0.95 : 1.55) * t);
         }
         tube.computeVertexNormals();
         add(g, tube, horn);
         tips.push(path.getPoint(0.985));
         // Bindings of rattan or sinew.
-        for (const v of yumi ? [0.12, 0.2, 0.3, 0.45, 0.6, 0.75, 0.9] : [0.16, 0.55, 0.9]) {
-          const c = path.getPoint(v), d = path.getTangent(v), ring = add(g, new THREE.CylinderGeometry(0.0125, 0.0125, yumi ? 0.022 : 0.03, 12).scale(1 - 0.35 * v, 1, yumi ? 1 : 1.35 - 0.4 * v), yumi ? cord() : redlacquer(), c.x, c.y, c.z);
+        for (const v of own && plain ? [0.95] : yumi ? [0.12, 0.2, 0.3, 0.45, 0.6, 0.75, 0.9] : [0.16, 0.55, 0.9]) {
+          const c = path.getPoint(v), d = path.getTangent(v), ring = add(g, new THREE.CylinderGeometry(0.0125, 0.0125, plain ? 0.022 : 0.03, 12).scale(1 - 0.35 * v, 1, plain ? 1 : 1.35 - 0.4 * v), plain ? cord() : redlacquer(), c.x, c.y, c.z);
           ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
         }
-        if (!yumi) add(g, ball(0.0105, 1.5, 1, 1), bone(), tips[tips.length - 1].x, tips[tips.length - 1].y, 0);
+        if (!plain) add(g, ball(0.0105, 1.5, 1, 1), bone(), tips[tips.length - 1].x, tips[tips.length - 1].y, 0);
+        // Hunnic bows are stiffened with laths of bone at the ends.
+        if (own?.laths) for (const z of [-1, 1]) add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0.78, 0.86, 0.93, 0.99].map((v) => path.getPoint(v).setZ(z * 0.0085))), 12, 0.0045, 6), bone());
+        // Kerma's archers tied ostrich plumes to the tips.
+        if (own?.plume) for (let i = 0; i < 5; i++) add(g, new THREE.ConeGeometry(0.014, 0.1, 6).scale(1, 1, 0.35).translate(0, 0.05, 0), shared("ostrich", () => M.fur("#f0eadc", "none", true)), tips[tips.length - 1].x, tips[tips.length - 1].y, 0).rotation.set(0.3 * Math.sin(i * 2.4), 0, s < 0 ? PI / 2 + (i - 2) * 0.22 : -PI / 2 + (i - 2) * 0.22);
       }
       const wrap = new THREE.Group();
       wound(wrap, -0.06, 0.06, 0.014, hide(), 11);

@@ -375,6 +375,37 @@ export const striped = (color: string, other: string, both = false) => coloured(
 export const checked = (color: string, other: string, both = false) => coloured("check", color, other, both);
 export const chequered = (color: string, other: string, both = false) => coloured("chess", color, other, both);
 
+/** Hides cut into long strips and sewn side by side, light against dark, hair outside. */
+export function hideStrips(color: string, other: string, both = false): Stuff {
+  const a = new THREE.Color(color).convertLinearToSRGB(), b = new THREE.Color(other).convertLinearToSRGB(), n = 8;
+  const t = makeTile(`strips-${color}-${other}`, 512, 3, (u, v, s) => {
+    const strip = Math.floor(u * n), x = frac(u * n), dark = strip % 2 ? 0.85 + 0.15 * hash(strip, 3) : 0.18 * hash(strip, 5), strand = noise(u + (noise(u, v, 6, 4) - 0.5) * 0.03, v, 160, 7, 19), wear = cloud(u, v, 5, 3);
+    const seam = x < 0.05 || x > 0.95 ? 1 : 0, stitch = (x < 0.1 || x > 0.9) && frac(v * 28) < 0.3 ? 1 : 0, shade = (0.66 + strand * 0.26 + wear * 0.2) * (1 - seam * 0.45);
+    s.h = strand * 1.4 + wear * 1.5 - seam * 2 + stitch;
+    s.r = (a.r + (b.r - a.r) * dark) * shade + stitch * 0.12;
+    s.g = (a.g + (b.g - a.g) * dark) * shade + stitch * 0.1;
+    s.b = (a.b + (b.b - a.b) * dark) * shade + stitch * 0.07;
+    s.rough = 0.9;
+    s.metal = 0;
+  });
+  return stuff(0.44, t, "#ffffff", { both });
+}
+
+/** Thick felt or hide set all over with metal discs. */
+export function studded(color: string, metalColor: string, both = false): Stuff {
+  const a = new THREE.Color(color).convertLinearToSRGB(), b = new THREE.Color(metalColor).convertLinearToSRGB();
+  const t = makeTile(`studs-${color}-${metalColor}`, 512, 3, (u, v, s) => {
+    const row = Math.floor(v * 4), x = frac(u * 4 + (row % 2) * 0.5) - 0.5, y = frac(v * 4) - 0.5, d = Math.hypot(x, y), disc = 1 - step(d, 0.2, 0.22), wear = cloud(u, v, 6, 3), shade = 0.72 + wear * 0.36;
+    s.h = disc * (2.5 - d * 6) + wear * 2;
+    s.r = (disc ? b.r : a.r) * shade;
+    s.g = (disc ? b.g : a.g) * shade;
+    s.b = (disc ? b.b : a.b) * shade;
+    s.rough = disc ? 0.38 + wear * 0.2 : 0.92;
+    s.metal = disc ? 0.85 : 0;
+  });
+  return stuff(0.36, t, "#ffffff", { both });
+}
+
 /** Printed camouflage: `color` with soft patches of `other` and a few small dark and pale shapes. */
 export function camo(color: string, other: string, both = false): Stuff {
   const screen = (c: THREE.Color) => c.convertLinearToSRGB(), a = screen(new THREE.Color(color)), b = screen(new THREE.Color(other)), dark = screen(new THREE.Color(other).multiplyScalar(0.42)), pale = screen(new THREE.Color(color).multiplyScalar(1.55));

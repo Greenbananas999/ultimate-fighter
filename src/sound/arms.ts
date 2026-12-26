@@ -48,10 +48,10 @@ export function clash(kind: WeaponKind, name: string, foe: WeaponKind, foeName: 
 }
 export const isBlunt = (kind: WeaponKind, name: string) => ["mace", "wood"].includes(edge(kind, name));
 
-const METAL_SHIELDS: Shield[] = ["round", "dhal"], SOFT_SHIELDS: Shield[] = ["oval", "hide", "feathered", "wicker", "cone", "screen"];
+const METAL_SHIELDS: Shield[] = ["round", "dhal", "pelta", "trashlid"], SOFT_SHIELDS: Shield[] = ["oval", "hide", "feathered", "wicker", "cone", "screen", "spined", "mat"];
 export const shieldSound = (s: Shield) => (METAL_SHIELDS.includes(s) ? "shield-metal" : SOFT_SHIELDS.includes(s) ? "shield-hide" : "shield-wood");
 
-const METAL_COATS: Look["torso"][] = ["muscle", "banded", "lacquered", "mail", "scale", "plate", "surcoat", "mailplates", "mirrors", "hussar", "kelly"];
+const METAL_COATS: Look["torso"][] = ["muscle", "banded", "lacquered", "mail", "scale", "plate", "surcoat", "mailplates", "mirrors", "hussar", "kelly", "dendra", "clibanarius", "mingguang", "hauberk"];
 export const inMetal = (look: Look) => METAL_COATS.includes(look.torso);
 
 export const swingSound: Record<WeaponKind, string> = {

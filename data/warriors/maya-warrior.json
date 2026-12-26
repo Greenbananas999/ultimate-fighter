@@ -1,0 +1,95 @@
+{
+  "id": "maya-warrior",
+  "name": "Maya Warrior",
+  "era": "Classic Maya, about AD 750",
+  "origin": "Bonampak and Yaxchilan, Chiapas, Mexico",
+  "continent": "north-america",
+  "year": 750,
+  "blurb": "Straight from the painted walls of Bonampak: jaguar skin, quetzal plumes and a flint spear, out to take his enemy alive.",
+  "stats": {
+    "strength": 72,
+    "speed": 76,
+    "endurance": 80,
+    "training": 78,
+    "armor": 30,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Maya throwing spear",
+      "range": "long",
+      "damage": 52,
+      "accuracy": 66,
+      "speed": 56,
+      "armorPiercing": 34,
+      "notes": "A light spear with a flint point."
+    },
+    {
+      "name": "Maya flint spear",
+      "range": "mid",
+      "damage": 68,
+      "accuracy": 74,
+      "speed": 62,
+      "armorPiercing": 38,
+      "notes": "The main weapon in the murals: a stout thrusting spear with a broad, razor-sharp flint blade."
+    },
+    {
+      "name": "Maya stone axe",
+      "range": "short",
+      "damage": 68,
+      "accuracy": 68,
+      "speed": 64,
+      "armorPiercing": 36,
+      "notes": "A polished stone or flint blade set through a wooden handle."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Fear of the jaguar",
+      "effect": "morale",
+      "value": 8
+    },
+    {
+      "name": "Captive-taker",
+      "effect": "attack",
+      "value": -3
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Bonampak",
+    "https://umaine.edu/hudsonmuseum/collections/william-p-palmer-iii/maya/warfare",
+    "https://cambridge.org/core/journals/ancient-mesoamerica/article/maya-battle-7861519/FD903D48A8AA90113164057E6CFCAAAE"
+  ],
+  "notes": "Seven centuries older than the Aztec already in the game, and armed differently: spears instead of the obsidian-edged club. He wears a jaguar-skin jerkin over quilted cotton, as the victors do in the battle mural of about AD 790. Armour 30 is for cotton and a small flexible shield. Spear-throwers were rare among the Classic Maya, so he throws by hand. Like the Aztec he loses a little attack because taking prisoners mattered more than killing.",
+  "addedBy": "claude",
+  "look": {
+    "people": "american",
+    "age": 0.25,
+    "build": "average",
+    "skin": "#9a6138",
+    "hair": "#0f0d0c",
+    "hairStyle": "topknot",
+    "beardStyle": "none",
+    "cloth": "#e6dcc2",
+    "trim": "#1f7f78",
+    "metal": "#3f9a80",
+    "clothes": "loincloth",
+    "sleeves": "none",
+    "trousers": false,
+    "torso": "jaguarvest",
+    "arms": "jade",
+    "legs": "jade",
+    "feet": "sandals",
+    "helmet": "quetzal",
+    "crest": "#1d7a4e",
+    "cape": null,
+    "necklace": "#3f9a80",
+    "neckwear": "teeth",
+    "paint": "red",
+    "shield": "mat",
+    "shieldColor": "#c9a764",
+    "armor": "light",
+    "style": "agile"
+  }
+}
