@@ -412,7 +412,9 @@ export class Figure {
       if (grip.flips) {
         // A spear pointing away behind the crook of his elbow is held thumb-backwards.
         const crook = this.tmp.set(0, 0, 1).applyQuaternion(this.armR.lower.quaternion).applyQuaternion(this.armR.upper.quaternion).dot(new THREE.Vector3(0, 1, 0).applyQuaternion(task.turn));
-        const want = !o.both && crook < (this.flip > 0.5 ? 0.15 : -0.25) ? 1 : 0;
+        // Once turned over it stays so while his hand is up: he doesn't keep changing his grip in the middle of a throw.
+        const raised = this.flip > 0 && task.at.y > this.armR.upper.position.y + 0.1;
+        const want = !o.both && (raised || crook < (this.flip > 0.5 ? 0.15 : -0.25)) ? 1 : 0;
         this.flip = this.flip < 0 || o.dt <= 0 ? want : this.flip + clamp(want - this.flip, -o.dt * 6, o.dt * 6);
       } else this.flip = 0;
       task.hands.push(lean(job(this.armR, grip.seat.clone().slerp(grip.seatAiming, o.aiming), grip.turn, 0, [0, 0], this.flip), task.at));
