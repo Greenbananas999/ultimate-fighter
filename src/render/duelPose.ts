@@ -218,6 +218,8 @@ function stoppedVersion(clip: Clip): Clip {
       : (hit.aim ?? 0) > 0.85
         ? { ...rocked, rRaise: hit.rRaise - 0.5, rOut: 0.5, rElbow: 0.9, blade: 0.9, bladeRoll: -0.4, aim: 0.3 }
         : { ...rocked, rRaise: hit.rRaise + 0.12, rOut: (hit.rOut ?? 0) + 0.4, rElbow: elbow + 0.6, blade: (hit.blade ?? 1.6) - 0.95, aim: 0 }; // the edge skips up off the guard
+  // (Overarm his whole weight is behind the point: he stays on it for an instant, and only then rocks back.)
+  if (clip === OVERARM) return [...upToImpact, [0.06, hit], [0.2, bounce], [0.32, { ...bounce, lean: 0.02, hipsZ: -0.06, hipsY: 0.86 }], [0.66, {}]];
   return [...upToImpact, [0.11, bounce], [0.26, { ...bounce, lean: 0.02, hipsZ: -0.06, hipsY: 0.86 }], [0.62, {}]];
 }
 const STOPPED = new Map([...Object.values(ATTACKS), ...Object.values(TWO), ...Object.values(POLE)].map((clip) => [clip, stoppedVersion(clip)]));

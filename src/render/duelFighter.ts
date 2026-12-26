@@ -51,7 +51,7 @@ function gripStyle(kind: WeaponKind, model: WeaponModel): GripStyle {
     turnLeft: gun ? 0.8 : shaft ? 9 : 0.45,
     slide: model.gun?.foregrip ? [0, 0] : gun && model.gun!.load === "mag" ? [-0.05, 0.05] : gun ? [-0.18, 0.08] : model.offhand > 0 ? [-0.3, 0.15] : model.offhand < -0.2 ? [-0.05, 0.22] : [-0.03, 0.03],
     cock: gun && !model.gun!.foregrip ? 0.7 : 0,
-    flips: kind === "spear" || kind === "javelin" || kind === "shortspear",
+    flips: kind === "spear" || kind === "javelin", // (never a short stabbing spear)
     ends: [box.min.y, box.max.y],
     close: gun || bow,
   };
@@ -62,6 +62,11 @@ function gripStyle(kind: WeaponKind, model: WeaponModel): GripStyle {
  * and `hand` metres (half a fist and a finger's breadth) outside whatever is on his head at that height.
  */
 const DRAW = { height: -0.115, ahead: 0, hand: 0.06 };
+/**
+ * How far from the shoulder a weapon can be pushed, compared with the length of the arm (metres). The fist adds a little,
+ * but not over the shoulder, where the hand is bent up square to the arm: asked for more, the arm would twist to find it.
+ */
+const REACH = { over: -0.03, one: 0.03, other: 0.07 };
 /** The lowest the middle of a weapon's shaft goes (metres off the ground). */
 const FLOOR = 0.03;
 /** How far his hips move over towards the foot that carries him (a share of the way, and at most so many metres). */
@@ -243,6 +248,11 @@ export class Fighter {
   get steerable() {
     return this.kind !== "bow" && !this.thrown && !this.gunPlaced && !this.fallen?.lying;
   }
+  /** How he holds a spear in one hand: up over his shoulder, or low like a sword (a short one). Null for anything else. */
+  get oneHandSpear(): "over" | "one" | null {
+    if (this.kind === "shortspear") return this.twoHanded ? null : "one";
+    return holdOf(this.kind, this.twoHanded) === "over" ? "over" : null;
+  }
   /** A point on the face of his shield (x, y measured across the face from its centre). False if he has none. */
   shieldPoint(out: THREE.Vector3, x = 0, y = 0): boolean {
     const sh = this.figure.shieldObject;
@@ -255,7 +265,7 @@ export class Fighter {
   moveWeapon(delta: THREE.Vector3) {
     const fig = this.figure, grip = fig.gripR, arm = fig.armR;
     // Not further than the arm can stretch.
-    const at = grip.getWorldPosition(this.tmp).add(delta), shoulder = arm.upper.getWorldPosition(new THREE.Vector3()), far = at.distanceTo(shoulder), most = arm.a + arm.b + 0.07;
+    const at = grip.getWorldPosition(this.tmp).add(delta), shoulder = arm.upper.getWorldPosition(new THREE.Vector3()), far = at.distanceTo(shoulder), most = arm.a + arm.b + REACH[this.oneHandSpear ?? "other"];
     if (far > most) at.sub(shoulder).multiplyScalar(most / far).add(shoulder);
     grip.position.copy(grip.parent!.worldToLocal(at));
     grip.updateMatrixWorld(true);
