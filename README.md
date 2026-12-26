@@ -233,6 +233,17 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Against warriors without guns they win about 84 to 100% of duels. Against other gunmen, the men with bolt-action or single-loading rifles win about 49 to 55%, the Provisional IRA Volunteer 56%, and the men with automatic guns 70 to 78%.
 - Not in yet: grenades are only drawn on the belt, the early M16's jamming is left out, and the Finn's snow camouflage helps him in every place, not only in snow.
 
+**14 more fighters from missing eras, 85 in all**
+
+![The fourteen new fighters: lined up, up close and in duels](docs/duel-fighters-gaps.jpg)
+
+- Twelve fill gaps in time. Before 1300 BC, where there was nobody at all: Copper Age Hunter (about 3250 BC, the time of Ötzi), Sumerian Spearman (2500 BC), Kerma Archer (Nubia, 1700 BC) and Mycenaean Warrior (1400 BC). Then Shang Warrior (1200 BC) and Macedonian Hypaspist (330 BC). Between the Romans and the Vikings, and up to 1066: Sasanian Cataphract (260), Hun Warrior (450), Anglo-Saxon Warrior (Sutton Hoo, 625), Maya Warrior (750), Tang Guardsman (755) and Norman Knight (1066).
+- Two the owner asked for: a Caveman (a Neanderthal with a stone-tipped spear and a club) and Florida Man (Melee), who left his guns at home and fights with a nine iron, a fishing gaff, a machete, a lawn flamingo and a trash can lid.
+- Against the other warriors without guns, the Sasanian, the Macedonian and the Tang Guardsman win about 70% of duels, the Norman and the Anglo-Saxon 64%, the Mycenaean 58%, the Hun and the Kerma Archer 47%, the Shang and Maya warriors about 35%, the Caveman 27%, and the Sumerian, Florida Man and the Copper Age Hunter 17 to 20%. Older fighters fight each other exactly as before.
+- Their pieces are in `worldwear3.ts` and `helmetsWorld3.ts` in `src/render/human/`, and `duelWeaponsWorld3.ts` and `duelShieldsWorld3.ts` in `src/render/`. Bows can now have their own shape (`bowShape`).
+- The time period menu has a new first group, "Stone Age and Bronze Age".
+- Guesses: how the Caveman fought and dressed, the bronze face on the Shang breastplate and the training of the three oldest. Nobody rides, so the Persian, the Hun and the Norman fight on foot.
+
 **Taking cover in gun duels**
 
 ![Men with guns shooting, loading and running between logs, boulders and trees](docs/duel-cover.jpg)
@@ -242,7 +253,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - When they move (`src/sim/cover/mind.ts`): a man settles in for a few seconds first, and leaves good cover only for a clearly better place, one that is closer or looks round the side of the enemy's cover, or to catch an enemy who is loading. He never goes back to cover he has left, never takes the enemy's, and never runs past him.
 - Only the parts that show can be hit. A hit in the arm spoils his aim, one in the leg slows him. Stone stops everything, and a rifle can shoot through thin wood.
 - Musket men win about 30 to 65% against warriors without guns, and modern automatic weapons nearly always win. Two 1944 riflemen now fight for about 20 seconds instead of 4.
-- Everyone runs upright from cover to cover (`src/render/duelRun.ts`), with guns across the chest, swords and fists pumping, and spears level at the side. Five spy types creep there low instead: the Shinobi, CIA Agent, IRA Volunteer, Viet Cong Guerrilla and Mohawk Warrior. While they creep, four in ten hits miss them (`"sneaks": true` in the warrior file, `CREEPING` in `src/sim/balance.ts`).
+- Everyone runs upright from cover to cover (`src/render/duelRun.ts`), with guns across the chest, swords and fists pumping, and spears level at the side. Six stealthy types creep there low instead: the Shinobi, CIA Agent, IRA Volunteer, Viet Cong Guerrilla, Mohawk Warrior and Copper Age Hunter. While they creep, four in ten hits miss them (`"sneaks": true` in the warrior file, `CREEPING` in `src/sim/balance.ts`).
 - In the replay (`coverStage.ts` and `coverShapes.ts` in `src/render/`) they crouch, lean round trees and load on one knee, splinters and stone chips fly, and the camera runs along beside a man who breaks cover. The numbers are under `DUEL_COVER` in `src/sim/balance.ts`.
 - `npx tsx scripts/coverduel.ts <id> <id> [runs]` compares a pair with and without cover, and `npx tsx scripts/coverpicture.ts <out.html> <id>:<id>:<seed>` draws a fight from above.
 

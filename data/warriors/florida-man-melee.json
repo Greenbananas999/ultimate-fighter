@@ -1,0 +1,111 @@
+{
+  "id": "florida-man-melee",
+  "name": "Florida Man (Melee)",
+  "era": "Present day",
+  "origin": "Florida, United States",
+  "continent": "north-america",
+  "year": 2013,
+  "blurb": "Left the guns in the truck, somehow made it worse. Wears the alligator he argued with, and fights with whatever was on the lawn.",
+  "stats": {
+    "strength": 80,
+    "speed": 74,
+    "endurance": 72,
+    "training": 40,
+    "armor": 16,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Lawn flamingo",
+      "range": "long",
+      "damage": 38,
+      "accuracy": 40,
+      "speed": 56,
+      "armorPiercing": 10,
+      "notes": "Pink plastic on two steel legs. Thrown legs first."
+    },
+    {
+      "name": "Fishing gaff",
+      "range": "mid",
+      "damage": 74,
+      "accuracy": 66,
+      "speed": 62,
+      "armorPiercing": 38,
+      "notes": "A steel hook on a long pole, meant for tarpon."
+    },
+    {
+      "name": "Nine iron club",
+      "range": "short",
+      "damage": 76,
+      "accuracy": 68,
+      "speed": 68,
+      "armorPiercing": 44,
+      "notes": "Golf club. Borrowed from the mini-golf course and not going back."
+    },
+    {
+      "name": "Machete",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 66,
+      "speed": 68,
+      "armorPiercing": 36,
+      "notes": "For the yard. Mostly."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Feels no pain",
+      "effect": "stamina",
+      "value": 12
+    },
+    {
+      "name": "No fear, no plan",
+      "effect": "morale",
+      "value": 14
+    },
+    {
+      "name": "What is he doing?",
+      "effect": "defense",
+      "value": 16
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Florida_Man",
+    "https://www.dailydot.com/irl/florida-man-meme/",
+    "https://www.tampabay.com/news/bizarre/2021/07/15/florida-man-stole-gator-from-mini-golf-course-and-repeatedly-beat-it-police-say/"
+  ],
+  "addedBy": "claude",
+  "notes": "A joke fighter: the hand-to-hand version of Florida Man, built on the internet meme and not on any real person. No guns. His strength, speed, training and X-factors are set higher than the armed version's, purely for fun: with the same numbers he lost 98 fights in 100. The trash can lid is counted in his armour of 16.",
+  "look": {
+    "people": "northern",
+    "age": 0.45,
+    "build": "heavy",
+    "cloth": "#e0567a",
+    "trim": "#e8b23a",
+    "metal": "#8a8d92",
+    "legCloth": "#d8602f",
+    "skin": "#cf7f5c",
+    "hair": "#a8803f",
+    "hairStyle": "tied",
+    "beardStyle": "full",
+    "paint": "none",
+    "clothes": "none",
+    "sleeves": "none",
+    "trousers": false,
+    "torso": "none",
+    "arms": "bare",
+    "legs": "shorts",
+    "feet": "flipflops",
+    "helmet": "gatorhat",
+    "crest": "#5a6638",
+    "cape": null,
+    "necklace": "#ece4cc",
+    "neckwear": "teeth",
+    "shield": "trashlid",
+    "shieldColor": "#a3abb0",
+    "armor": "none",
+    "kit": "none",
+    "style": "wild"
+  }
+}

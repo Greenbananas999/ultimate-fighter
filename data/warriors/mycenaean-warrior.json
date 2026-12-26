@@ -1,0 +1,91 @@
+{
+  "id": "mycenaean-warrior",
+  "name": "Mycenaean Warrior",
+  "era": "Mycenaean Greece, about 1400 BC",
+  "origin": "Dendra, near Mycenae, Greece",
+  "continent": "europe",
+  "year": -1400,
+  "blurb": "A lord of the age behind the Trojan War, shut inside fifteen plates of bronze with a helmet sewn from the tusks of wild boar.",
+  "stats": {
+    "strength": 80,
+    "speed": 46,
+    "endurance": 72,
+    "training": 82,
+    "armor": 78,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Mycenaean long spear",
+      "range": "mid",
+      "damage": 72,
+      "accuracy": 72,
+      "speed": 50,
+      "armorPiercing": 54,
+      "notes": "Two-handed and about three metres long, with a socketed bronze head."
+    },
+    {
+      "name": "Horned bronze sword",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 74,
+      "speed": 66,
+      "armorPiercing": 40,
+      "notes": "A straight stabbing sword whose hilt curls up into two horns to guard the hand."
+    },
+    {
+      "name": "Bronze dagger",
+      "range": "short",
+      "damage": 56,
+      "accuracy": 70,
+      "speed": 74,
+      "armorPiercing": 30,
+      "notes": "A broad two-edged blade; the rich ones were inlaid with gold and silver hunting scenes."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Shell of bronze",
+      "effect": "defense",
+      "value": 7
+    },
+    {
+      "name": "Hero of the songs",
+      "effect": "morale",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Military_of_Mycenaean_Greece",
+    "https://www.birmingham.ac.uk/news/2024/3500-year-old-mycenaean-armour-was-suitable-for-extended-battle-study",
+    "https://ancientworldmagazine.com/articles/encased-bronze-panoply-mycenaean-tomb-dendra"
+  ],
+  "notes": "He wears the Dendra armour, found in a grave of about 1400 BC. In a 2024 study, volunteers from Greece's special forces fought in a copy for eleven hours, so it is treated as real battle gear and his endurance is only a little below average. Armour 78 is above the Spartan's body armour because it covers neck, shoulders and thighs too, but he has no shield. Speed is low for the same reason. A boar's tusk helmet took the tusks of dozens of boars.",
+  "addedBy": "claude",
+  "look": {
+    "people": "mediterranean",
+    "age": 0.35,
+    "build": "strong",
+    "skin": "#b98660",
+    "hair": "#1a120d",
+    "hairStyle": "long",
+    "beardStyle": "full",
+    "cloth": "#7a2b22",
+    "trim": "#d8a85a",
+    "metal": "#b8813f",
+    "clothes": "tunic",
+    "sleeves": "short",
+    "trousers": false,
+    "torso": "dendra",
+    "arms": "bracers",
+    "legs": "greaves",
+    "feet": "sandals",
+    "helmet": "tusk",
+    "crest": "#2a1a14",
+    "cape": null,
+    "shield": "none",
+    "armor": "heavy",
+    "style": "disciplined"
+  }
+}

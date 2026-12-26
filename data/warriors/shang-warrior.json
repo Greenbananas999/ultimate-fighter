@@ -1,0 +1,95 @@
+{
+  "id": "shang-warrior",
+  "name": "Shang Warrior",
+  "era": "Shang dynasty, about 1200 BC",
+  "origin": "Anyang, China",
+  "continent": "asia",
+  "year": -1200,
+  "blurb": "A warrior of China's first great bronze-casting kings, with a monster's face on his helmet and a dagger-axe that hooks, chops and drags.",
+  "stats": {
+    "strength": 72,
+    "speed": 64,
+    "endurance": 74,
+    "training": 72,
+    "armor": 44,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Shang bow",
+      "range": "long",
+      "damage": 54,
+      "accuracy": 72,
+      "speed": 60,
+      "armorPiercing": 40,
+      "notes": "A short, strongly curved bow with bronze-tipped arrows."
+    },
+    {
+      "name": "Ge dagger-axe",
+      "range": "mid",
+      "damage": 72,
+      "accuracy": 70,
+      "speed": 56,
+      "armorPiercing": 54,
+      "notes": "A bronze blade set crosswise on a shaft, the weapon of early China. It pecks down over a shield and cuts on the pull."
+    },
+    {
+      "name": "Yue bronze axe",
+      "range": "short",
+      "damage": 76,
+      "accuracy": 64,
+      "speed": 50,
+      "armorPiercing": 48,
+      "notes": "A broad bronze axe, and also a badge of command. Queen Fu Hao was buried with four of them."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Monster mask",
+      "effect": "morale",
+      "value": 6
+    },
+    {
+      "name": "Hook and pull",
+      "effect": "attack",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Chinese_armour",
+    "https://dragonsarmory.blogspot.com/2025/11/shang-dynasty-warrior.html",
+    "https://asia-archive.si.edu/object/FSC-B-134/",
+    "https://smarthistory.org/?p=59817"
+  ],
+  "notes": "Bronze helmets with monster faces survive from the royal tombs at Anyang. Armour 44: helmet, a one-piece breastplate of painted hide, and a hide-covered shield; only nobles had this much. The bronze face on his chest is a guess based on traces of painted armour. The dagger-axe gets good armour-piercing because all the force lands on a narrow point, and it is a little slower than a spear.",
+  "addedBy": "claude",
+  "look": {
+    "people": "eastasian",
+    "age": 0.3,
+    "build": "average",
+    "skin": "#c99a70",
+    "hair": "#0e0d0f",
+    "hairStyle": "topknot",
+    "beardStyle": "goatee",
+    "cloth": "#5a231c",
+    "trim": "#1f1714",
+    "metal": "#a67c40",
+    "legCloth": "#3b2c22",
+    "wrapColor": "#8a7350",
+    "clothes": "tunic",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "rawhide",
+    "arms": "bracers",
+    "legs": "wraps",
+    "feet": "shoes",
+    "helmet": "taotie",
+    "crest": "#8a1f1a",
+    "cape": null,
+    "shield": "spined",
+    "shieldColor": "#7a241c",
+    "armor": "medium",
+    "style": "disciplined"
+  }
+}
