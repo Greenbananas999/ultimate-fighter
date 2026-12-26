@@ -50,7 +50,7 @@ export function goTo(f: Fight, m: Man, to: Spot, speed: number, dt: number, near
 
 /** Everybody takes his step. Then men who are too close to each other, to cover or to the edge of the ground are moved apart. */
 export function settle(f: Fight, dt: number) {
-  const about = f.men.filter((m) => m.state === "fighting" || m.state === "running");
+  const about = f.men.filter((m) => m.state === "fighting");
   for (const m of about) {
     m.x += m.vx * dt;
     m.z += m.vz * dt;

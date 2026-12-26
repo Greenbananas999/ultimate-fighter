@@ -1,4 +1,4 @@
-/** Striking, shooting, wounds and nerve in a squad duel. The chances and the damage are those of an ordinary duel; what is new is who else is standing about. */
+/** Striking, shooting and wounds in a squad duel. The chances and the damage are those of an ordinary duel; what is new is who else is standing about. */
 import type { Weapon } from "../../data/schemas";
 import * as B from "../balance";
 import { DUEL_COVER as C, SQUAD as S } from "../balance";
@@ -16,40 +16,31 @@ export function take(f: Fight, m: Man, weapon: Weapon) {
   f.log({ actor: m.i, action: "switchWeapon", weapon: weapon.name });
 }
 
-/** Everyone sees a man go down or run: his friends lose heart and his enemies take it. */
-export function outOfIt(f: Fight, m: Man, fell: boolean) {
-  f.lost[m.team]++;
-  const left = f.men.filter((x) => x.team === m.team && standing(x)).length;
-  for (const x of f.men) {
-    if (!standing(x)) continue;
-    if (x.team !== m.team) x.nerve = Math.min(100, x.nerve + S.FOE_FALLS);
-    else x.nerve -= fell ? S.FRIEND_FALLS + S.NERVE_LONELY / Math.max(1, left) : S.FRIEND_RUNS;
-    if (x.foe === m) x.rethink = 0;
-  }
-  if (!left) f.decided ??= f.t;
+/** A man is dead: whoever was fighting him looks for somebody else, and the fight is over if he was the last of his team. */
+function falls(f: Fight, m: Man) {
+  m.state = "down";
+  for (const x of f.men) if (x.foe === m) x.rethink = 0;
+  if (!f.men.some((x) => x.team === m.team && standing(x))) f.decided ??= f.t;
 }
 
 function wound(f: Fight, me: Man, foe: Man, weapon: Weapon, amount: number, more: Partial<SquadEvent>) {
   const damage = Math.max(0.5, Math.round(amount * 10) / 10), real = Math.min(foe.hp, damage);
   foe.hp = Math.max(0, foe.hp - damage);
   me.damage += real;
-  foe.nerve -= (real / foe.w.stats.health) * S.NERVE_WOUNDS;
   foe.cooldown = Math.max(foe.cooldown, more.crit ? S.STAGGER_CRIT : S.STAGGER);
   f.log({ actor: me.i, target: foe.i, action: "hit", weapon: weapon.name, damage, ...more });
   // Struck by somebody he wasn't watching: he turns on him.
   if (foe.foe !== me && gap(me, foe) < B.MID_RANGE_MAX && f.rng() < 0.5) foe.foe = me;
   if (foe.hp > 0) return;
-  const was = foe.state;
-  foe.state = "down";
   me.kills++;
   f.log({ actor: me.i, target: foe.i, action: "kill", weapon: weapon.name });
-  if (was === "fighting") outOfIt(f, foe, true);
+  falls(f, foe);
 }
 
 /** Can his defence do anything about a blow from there? He guards the way he faces, and only one enemy at a time. */
 function guard(f: Fight, foe: Man, me: Man): { share: number; from?: "side" | "behind" } {
   const round = aside(foe, me), others = foes(f, foe).filter((m) => m !== me && gap(m, foe) < S.SPEAR_REACH).length;
-  const share = S.DISTRACTED ** others * (foe.state === "running" ? S.FROM_BEHIND : 1);
+  const share = S.DISTRACTED ** others;
   return round > S.BEHIND ? { share: share * S.FROM_BEHIND, from: "behind" } : round > S.SIDE ? { share: share * S.FROM_SIDE, from: "side" } : { share };
 }
 
@@ -124,7 +115,7 @@ export function shoot(f: Fight, me: Man, mark: Man, arm: Arm) {
   if (me.wounds.arms) steady *= C.ARM_WOUND;
   // (Under fire himself, he aims worse.)
   if (foes(f, me).some((m) => armed(m) && m.foe === me && m.arms.some((a) => a.loaded > 0 && a.spec))) steady *= C.SHOT_AT;
-  if (foe.shield && aside(foe, me) < S.SIDE && foe.state === "fighting") steady *= spec ? S.SHIELD_BULLETS : S.SHIELD_ARROWS;
+  if (foe.shield && aside(foe, me) < S.SIDE) steady *= spec ? S.SHIELD_BULLETS : S.SHIELD_ARROWS;
   steady *= 1 - C.PIN_AIM * me.pin;
 
   const spread = B.damageSpread(s.randomness), pierces = view.by?.stuff === "wood" && spec?.lock === "cartridge" && weapon.armorPiercing >= C.THROUGH_WOOD_PIERCING;
