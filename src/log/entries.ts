@@ -6,6 +6,7 @@ import type { Army, Warrior } from "../data/schemas";
 import type { BatchSummary } from "../sim/batch";
 import type { BattleResult } from "../sim/battle";
 import { inALine as battleLine, type BattleOdds } from "../sim/battleBatch";
+import type { DuelResult } from "../sim/duel";
 import type { PairScore } from "../sim/bracket/seeding";
 import type { Field } from "../sim/field";
 import type { Verdict } from "../sim/front/result";
@@ -107,12 +108,16 @@ export function seedingEntry(teams: Warrior[][], names: string[], sliders: DuelS
 }
 
 /** The bracket match people saw. The dice chose the winner, so it says nothing about who is stronger. */
-export function diceEntry(teams: Teams, sliders: DuelSliders, r: SquadResult, dice: { chance: number; roll: number; match: number; size: number }, place: string, names: Pair<string>): Entry {
+export function diceEntry(teams: Teams, sliders: DuelSliders, r: SquadResult | DuelResult, dice: { chance: number; roll: number; match: number; size: number }, place: string, names: Pair<string>): Entry {
   const n = new Numbers(), at = conditions(sliders, place);
+  const did = (side: Side, i: number) => {
+    if ("tally" in r) return r.tally[i];
+    return { state: r.hpLeft[side] > 0 ? "fighting" : "down", kills: Number(r.winner === side), damage: Object.values(r.arms[side]).reduce((x, u) => x + u.damage, 0), hp: r.hpLeft[side] };
+  };
   return { fights: [{
     mode: "bracket", kind: "dice", fair: false, ...at, more: { ...at.more, ...dice }, seed: r.seed, ...winsOf(r.winner), seconds: r.duration, sides: teamSides(teams, names),
     fighters: roll(teams).map(({ side, slot, w }, i): Fighter => {
-      const t = r.tally[i], fell = Number(t.state === "down");
+      const t = did(side, i), fell = Number(t.state === "down");
       return { side, slot, unit: w.id, name: w.name, numbers: n.add(w.id, w), men: 1, lost: fell, dead: fell, kills: t.kills, damage: t.damage, hpLeft: t.hp };
     }),
     weapons: roll(teams).flatMap(({ side, slot }, i) => weaponsOf(r.arms[i], side, slot)),

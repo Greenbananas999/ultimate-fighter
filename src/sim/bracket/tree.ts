@@ -1,5 +1,5 @@
-/** The shape of a knockout bracket: who meets whom. */
-export const SIZES = [8, 16] as const;
+/** The shape of a knockout bracket: who meets whom. With two teams it is a single fight. */
+export const SIZES = [2, 4, 8, 16] as const;
 export type Size = (typeof SIZES)[number];
 
 /** One side of a match: a team by its number in the draw (0 = first seed), or the winner of an earlier match. */

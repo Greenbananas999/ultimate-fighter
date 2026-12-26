@@ -1,9 +1,9 @@
 import type { DuelFirearm, Warrior } from "../../data/schemas";
 import { PLACES, startGap, type Place } from "../../render/arena/places";
-import { START_DISTANCE } from "../../sim/balance";
+import { BRACKET, START_DISTANCE } from "../../sim/balance";
 import type { DuelSliders, Weather } from "../../sim/sliders";
 import { el } from "../dom";
-import { setTerrain, type Conditions, type DuelState } from "./state";
+import { setTerrain, type Conditions } from "./state";
 
 const STATS: [keyof Warrior["stats"], string][] = [
   ["strength", "STRENGTH"],
@@ -105,8 +105,11 @@ function terrain(state: Conditions, towns: string, picked: () => void) {
   ]);
 }
 
-/** The panel with the map, the weather and so on. `simulations` are the numbers of fights on offer; a squad fights in the open middle of a town. */
-export function sliders(state: Conditions, simulations = [100, 1000, 5000, 10000], squad = false) {
+/** How many simulated fights are on offer. */
+const SIMULATIONS = [100, 300, 1000, 5000];
+
+/** The panel with the map, the weather and so on. */
+export function sliders(state: Conditions) {
   const s: DuelSliders = state.sliders, start = el("output", { class: "fixed" }), showStart = () => void (start.textContent = state.place ? `${startGap(state.place)} m` : "Set by the map");
   showStart();
   return el(
@@ -116,41 +119,28 @@ export function sliders(state: Conditions, simulations = [100, 1000, 5000, 10000
     el(
       "div",
       { class: "sliders" },
-      field("TERRAIN", terrain(state, squad ? "TOWNS" : "TOWNS, HOUSE TO HOUSE", showStart), `Pick a map, or leave it random. ${squad ? "In the towns they fight in the open square." : "In the towns, gunmen fight house to house."} Woods block shots; rough ground slows everyone.`),
+      field("TERRAIN", terrain(state, "TOWNS", showStart), `Pick a map, or leave it random. In the towns, gunmen fight house to house when it is 1 on 1, and squads fight in the open square. Woods block shots; rough ground slows everyone.`),
       field("WEATHER", select([["clear", "Clear"], ["rain", "Rain"], ["fog", "Fog"], ["heat", "Heat"]], s.weather, (v) => (s.weather = v as Weather)), "Rain and fog hurt ranged weapons, and wet powder misfires; heat drains stamina."),
       field("START DISTANCE", start, `Every map has its own: ${[1, 1.5, 2].map((n) => START_DISTANCE * n).join(", ").replace(/, (\d+)$/, " or $1")} m. Further apart = more time for guns, bows and javelins.`),
       field("RANDOMNESS", range(0, 100, 5, s.randomness, String, (v) => (s.randomness = v)), "Higher = more upsets."),
       field("X-FACTOR WEIGHT", range(0, 2, 0.1, s.xFactorWeight, (v) => `×${v.toFixed(1)}`, (v) => (s.xFactorWeight = v)), "How much special traits count."),
-      field("SIMULATIONS", select(simulations.map((n): Option => [String(n), n.toLocaleString("en-US")]), String(state.runs), (v) => (state.runs = Number(v))), "More runs = steadier odds."),
+      field("SIMULATIONS", select(SIMULATIONS.map((n): Option => [String(n), n.toLocaleString("en-US")]), String(state.runs), (v) => (state.runs = Number(v))), `More runs = steadier odds. 1 on 1 fights always get at least ${BRACKET.DUEL_FIGHTS.toLocaleString("en-US")}.`),
     ),
   );
 }
 
-export function renderTape(root: HTMLElement, state: DuelState, go: { back: () => void; run: () => void }) {
-  const a = state.a!;
-  const b = state.b!;
-  const back = el("button", { class: "back" }, "◀ CHANGE FIGHTERS");
-  back.addEventListener("click", go.back);
-  const run = el("button", { class: "mode run big" }, el("strong", {}, "⚔ FIGHT"));
-  run.addEventListener("click", go.run);
-
-  root.replaceChildren(
-    el("header", { class: "title" }, el("h1", {}, "TALE OF THE TAPE"), el("p", {}, "// SUBJECT COMPARISON")),
-    back,
+/** Tale of the tape: two warriors side by side, with their stats, weapons and special traits. */
+export const tape = (a: Warrior, b: Warrior): HTMLElement =>
+  el(
+    "section",
+    { class: "tape" },
     el(
-      "section",
-      { class: "tape" },
-      el(
-        "div",
-        { class: "tape-head" },
-        el("div", { class: "tape-name side-a" }, el("strong", {}, a.name), el("span", {}, `${a.era} · ${a.origin}`)),
-        el("span", { class: "vs" }, "VS"),
-        el("div", { class: "tape-name side-b" }, el("strong", {}, b.name), el("span", {}, `${b.era} · ${b.origin}`)),
-      ),
-      ...STATS.map(([k, label]) => tapeRow(label, a.stats[k], b.stats[k])),
-      el("div", { class: "tape-arsenals" }, arsenal(a), arsenal(b)),
+      "div",
+      { class: "tape-head" },
+      el("div", { class: "tape-name side-a" }, el("strong", {}, a.name), el("span", {}, `${a.era} · ${a.origin}`)),
+      el("span", { class: "vs" }, "VS"),
+      el("div", { class: "tape-name side-b" }, el("strong", {}, b.name), el("span", {}, `${b.era} · ${b.origin}`)),
     ),
-    sliders(state),
-    run,
+    ...STATS.map(([k, label]) => tapeRow(label, a.stats[k], b.stats[k])),
+    el("div", { class: "tape-arsenals" }, arsenal(a), arsenal(b)),
   );
-}

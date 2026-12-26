@@ -2,6 +2,7 @@ import type { Warrior } from "../../data/schemas";
 import type { BatchSummary } from "../../sim/batch";
 import type { DuelEvent } from "../../sim/duel";
 import { aiEnabled, getCommentary, showLoading } from "../ai";
+import { exitButtons, type Exit } from "../bracket/exits";
 import { el } from "../dom";
 
 const pct = (n: number, runs: number) => `${((n / runs) * 100).toFixed(1)}%`;
@@ -87,7 +88,7 @@ function aiSummary(s: BatchSummary, a: Warrior, b: Warrior, log: string[]): stri
     `${s.runs} simulated duels. Draws ${pct(s.draws, s.runs)}. Average fight ${s.avgDuration.toFixed(1)} s.`,
     side(a, 0),
     side(b, 1),
-    `Representative fight log:`,
+    `Log of the fight that was shown:`,
     ...log,
   ].join("\n");
 }
@@ -121,22 +122,15 @@ export function renderResults(
   s: BatchSummary,
   a: Warrior,
   b: Warrior,
-  go: { rematch: () => void; settings: () => void; newMatch: () => void; menu: () => void; watch: () => void },
+  names: [string, string],
+  exits: Exit[],
   /** Why the 3D fight could not be shown, if it couldn't. */
   problem?: string,
 ) {
-  const names: [string, string] = [a.name, b.name];
   const winner = s.wins[0] === s.wins[1] ? null : s.wins[0] > s.wins[1] ? 0 : 1;
   const winPct = winner === null ? "" : pct(s.wins[winner], s.runs);
   const rep = s.representative;
   const log = rep.events.map((e) => describe(e, names)).filter((x): x is string => !!x);
-
-  const btn = (label: string, fn: () => void, cls = "back") => {
-    const x = el("button", { class: cls }, label);
-    x.addEventListener("click", fn);
-    return x;
-  };
-  const watch = btn("▶ WATCH THE FIGHT AGAIN", go.watch, "back watch");
 
   root.replaceChildren(
     el("header", { class: "title" }, el("h1", {}, "FINAL STATS"), el("p", {}, `// ${s.runs.toLocaleString()} SIMULATIONS COMPLETE · ${s.ms.toFixed(0)} MS COMPUTE`)),
@@ -158,9 +152,9 @@ export function renderResults(
     el(
       "div",
       { class: "split-labels" },
-      el("span", { class: "side-a-text" }, `${a.name} ${pct(s.wins[0], s.runs)}`),
+      el("span", { class: "side-a-text" }, `${names[0]} ${pct(s.wins[0], s.runs)}`),
       el("span", {}, s.draws ? `draws ${pct(s.draws, s.runs)}` : ""),
-      el("span", { class: "side-b-text" }, `${pct(s.wins[1], s.runs)} ${b.name}`),
+      el("span", { class: "side-b-text" }, `${pct(s.wins[1], s.runs)} ${names[1]}`),
     ),
     el("div", { class: "kill-grid" }, killChart(a, s.killsByWeapon[0], s.runs, 0), killChart(b, s.killsByWeapon[1], s.runs, 1)),
     el(
@@ -169,10 +163,9 @@ export function renderResults(
       el("h2", {}, `FIGHT LENGTH · AVERAGE ${s.avgDuration.toFixed(1)} S`),
       lengthChart(s.durationBuckets),
     ),
-    el("div", { class: "actions" }, watch, btn("↻ REMATCH", go.rematch), btn("⚙ CHANGE CONDITIONS", go.settings), btn("⇄ NEW MATCHUP", go.newMatch), btn("◀ MAIN MENU", go.menu)),
+    el("div", { class: "actions" }, ...exitButtons(exits)),
     commentaryPanel(s, a, b, log),
-    el("h2", {}, `REPRESENTATIVE FIGHT · SEED ${rep.seed} · ${rep.duration.toFixed(1)} S`),
-    el("p", { class: "hint" }, `A typical win for ${winner === null ? "the leading side" : names[winner]}, using their most common killing weapon.`),
+    el("h2", {}, `THE FIGHT YOU WATCHED · SEED ${rep.seed} · ${rep.duration.toFixed(1)} S`),
     el("pre", { class: "log" }, log.join("\n")),
   );
 }

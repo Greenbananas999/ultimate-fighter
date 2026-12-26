@@ -1897,12 +1897,14 @@ export const FRONT = {
   WATCHED_PUSH: 0.7, WATCHED_NERVE: 6,
 };
 
-/** Brackets: squads in a knockout tournament (see src/sim/bracket). A match is fought many times over for the odds, and then one roll of a hundred-sided die decides it. */
+/** Duels and brackets: two teams in a single fight, or up to 16 in a knockout tournament (see src/sim/bracket). A match is fought many times over for the odds, and then one roll of a hundred-sided die decides it. */
 export const BRACKET = {
-  /** Nobody is ever a hopeless case: the weaker team wins at least this many times in a hundred, whatever the simulated fights say. */
+  /** Nobody is ever a hopeless case: the weaker team wins at least this many times in a hundred, whatever the simulated fights say. (Not in a single fight between two teams: that goes by the plain odds.) */
   LONGEST_SHOT: 10,
   /** A win counts as an upset when the winner had at most this many chances in a hundred. */
   UPSET: 35,
+  /** One man against one man is quick to work out, so it is fought at least this many times for the odds. */
+  DUEL_FIGHTS: 1000,
   /** To seed the teams, every team fights every other team this many times. */
   SEEDING_FIGHTS: 10,
   /** When the dice pick a team that never won a simulated fight, look for one it does win: this many tries, then its blows count this much more (and the enemy's less), and again. */
