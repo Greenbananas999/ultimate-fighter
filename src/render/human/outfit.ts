@@ -16,6 +16,7 @@ import * as HM from "./hatsModern";
 import * as HS from "./hatsSoldiers";
 import * as HW from "./helmetsWorld";
 import * as HW2 from "./helmetsWorld2";
+import * as HW3 from "./helmetsWorld3";
 import { Kit, type Piece } from "./kit";
 import * as MK from "./modernkit";
 import * as MW from "./modernwear";
@@ -27,6 +28,7 @@ import { eachSide } from "./tailor";
 import * as U from "./uniforms";
 import * as W from "./worldwear";
 import * as W2 from "./worldwear2";
+import * as W3 from "./worldwear3";
 
 export interface Outfit {
   body: Body;
@@ -39,6 +41,7 @@ export interface Outfit {
 
 /** What people from each part of the world tend to look like: ancestry mix, skin picture, and a few typical features. */
 const PEOPLES: Record<People, { mix: BodySpec["ancestry"]; skin: "caucasian" | "weathered" | "african" | "asian"; face: Record<string, number>; eyes: "brown" | "blue" }> = {
+  neanderthal: { mix: { caucasian: 1 }, skin: "weathered", face: { brow: 3, "low-brows": 1.4, "big-nose": 1.2, "long-nose": 0.6, jaw: 0.3, longchin: -0.8, "thick-neck": 0.9 }, eyes: "brown" },
   northern: { mix: { caucasian: 1 }, skin: "weathered", face: { square: 0.5, brow: 0.5, jaw: 0.7, "long-nose": 0.2 }, eyes: "blue" },
   mediterranean: { mix: { caucasian: 0.88, african: 0.12 }, skin: "weathered", face: { greek: 0.6, "narrow-nose": 0.3, jaw: 0.5, cheekbones: 0.3 }, eyes: "brown" },
   neareastern: { mix: { caucasian: 0.8, african: 0.2 }, skin: "weathered", face: { hump: 0.6, hooked: 0.4, cheekbones: 0.4 }, eyes: "brown" },
@@ -77,16 +80,16 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   const suiting = (color: string) => (look.weave === "chips" ? M.chips(color, look.trim, true) : look.weave === "camo" ? M.camo(color, look.trim, true) : look.weave === "pinstripe" ? M.pinstripe(color, true) : look.weave === "check" ? M.checked(color, look.trim) : M.cloth(color, "wool", look.torso === "suit"));
   const armoured = !["none", "pelt", "beast"].includes(look.torso);
   // Under a shirt of mail, scales or padding the cloth lies flat, so it can't push out between the rings.
-  const snug = ["mail", "scale", "padded", "plate", "surcoat", "mailplates", "mirrors", "hussar"].includes(look.torso) ? { loose: 0.001, off: 0.005, flare: 0.03, depth: 0.004 } : {};
+  const snug = ["mail", "scale", "padded", "plate", "surcoat", "mailplates", "mirrors", "hussar", "clibanarius", "hauberk", "dendra"].includes(look.torso) ? { loose: 0.001, off: 0.005, flare: 0.03, depth: 0.004 } : {};
   if (look.clothes === "tunic") {
-    const hidden = look.legs === "plate" || look.torso === "plate";
-    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", ...(look.weave !== "check" && look.weave !== "chess" ? {} : { stuff: (look.weave === "check" ? M.checked : M.chequered)(look.cloth, look.trim) }), loose: armoured ? 0.008 : 0.016, flare: look.legs === "splints" ? 0.1 : 0.05, pleats: 15, ...snug });
+    const hidden = look.legs === "plate" || look.torso === "plate" || look.torso === "clibanarius" || look.torso === "hauberk"; // no hem shows below the armour
+    C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: look.sleeves === "none" || look.arms === "plate" ? 0 : look.sleeves === "short" ? 0.17 : L.arm - 0.015, drop: look.trousers ? kneeDrop * 0.75 : kneeDrop * 0.72, top: hidden, under: A.trunkCut(k, look.torso), kind: "wool", ...(look.weave === "strips" ? { stuff: M.hideStrips(look.cloth, look.trim, true) } : look.weave !== "check" && look.weave !== "chess" ? {} : { stuff: (look.weave === "check" ? M.checked : M.chequered)(look.cloth, look.trim) }), loose: armoured ? 0.008 : 0.016, flare: look.legs === "splints" ? 0.1 : 0.05, pleats: 15, ...snug });
   } else if (look.clothes === "robe") {
     // A long coat wrapped across the chest and tied with a sash.
     const stuff = M.cloth(look.cloth, "wool", true), edge = M.cloth(look.trim, "silk");
     C.tunic(k, { color: look.cloth, trim: look.trim, sleeve: L.arm - 0.01, drop: kneeDrop * 1.18, under: A.trunkCut(k, look.torso), stuff, loose: 0.022, pleats: 11, ...snug, ...(snug.flare ? { flare: 0.045 } : {}) });
     const lap = (x: number, h: number) => (h - (y.belt + 0.1)) * 0.52 - (x + 0.105); // the slanting edge of the overlap
-    if (!["scale", "mailplates", "mirrors", "hussar"].includes(look.torso)) k.wear("lapel", { neck: 0.016, bottom: y.belt, armhole: -0.05, also: (_i, x, h, z) => (z < body.at("chest").z ? -1 : 0.019 - Math.abs(lap(-x, h)) * 0.8) }, edge, { off: 0.0225, smooth: 5, hem: 0.004, see: true });
+    if (!["scale", "mailplates", "mirrors", "hussar", "mingguang"].includes(look.torso)) k.wear("lapel", { neck: 0.016, bottom: y.belt, armhole: -0.05, also: (_i, x, h, z) => (z < body.at("chest").z ? -1 : 0.019 - Math.abs(lap(-x, h)) * 0.8) }, edge, { off: 0.0225, smooth: 5, hem: 0.004, see: true });
     waist = 0.026;
   } else if (look.clothes === "loincloth") {
     // Wrapped hips with a hanging flap front and back.
@@ -111,16 +114,20 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   if (look.clothes === "linenkilt") W.linenKilt(k, look.cloth, look.trim);
   if (look.clothes === "flax") W.flaxKilt(k, look.cloth, look.trim);
   if (look.clothes === "wrapper") W2.wrapper(k, look.cloth, look.trim);
+  if (look.clothes === "kaunakes") W3.kaunakes(k, look.cloth);
+  if (look.clothes === "skins") W3.skins(k, look.cloth, look.trim);
+  if (look.clothes === "fleece") W3.fleece(k, look.cloth, look.trim);
   if (look.clothes === "plaid") W2.plaid(k, look.cloth, look.trim, look.metal);
   // The skirt of a padded coat comes later; trousers only need to reach just above its hem.
   const long = { greatcoat: 1.28, parka: 0.6, kameez: 1, huntingshirt: 0.62 }[look.torso as string];
   if (long && look.clothes === "none") k.under = y.belt - kneeDrop * long + 0.001;
+  if (look.torso === "clibanarius" || look.torso === "hauberk") k.under = y.belt - kneeDrop * (look.torso === "hauberk" ? 1.02 : 0.86) + 0.001;
   if (look.torso === "padded" && look.clothes === "none") k.under = y.belt - kneeDrop * 0.7 + 0.001;
   if (look.legs === "trousers" || look.legs === "wraps" || (look.trousers && look.legs === "bare" && look.torso !== "beast")) C.trousers(k, suiting(look.legCloth), look.legs === "wraps" ? { loose: 0.026, gather: L.thigh + 0.045, end: L.thigh + 0.1 } : { loose: snug.loose ? 0.013 : 0.02, ...(look.feet === "boots" ? { gather: L.thigh + 0.12, end: L.leg - 0.225 } : {}) });
   if (look.legs === "breeches" || look.legs === "gaiters") U.lowerLegs(k, look.legCloth, look.legs === "gaiters" ? look.wrapColor : null, !["fieldjacket", "greatcoat", "fatigues", "parka", "capote"].includes(look.torso));
   if (look.legs === "shorts") MW.shorts(k, look.legCloth, look.trim);
   if (look.legs === "splints") C.trousers(k, M.cloth(look.legCloth, "silk"), { loose: 0.05, gather: L.thigh + 0.1, end: L.thigh + 0.14 });
-  if (look.legs === "plate") C.trousers(k, M.cloth("#3a2f28", "wool"), { loose: 0.001, off: 0.004 });
+  if (look.legs === "plate" || look.legs === "laminae") C.trousers(k, M.cloth(look.legs === "plate" ? "#3a2f28" : look.legCloth, "wool"), { loose: 0.001, off: 0.004 });
   if (look.legs === "wraps") C.wraps(k, look.wrapColor, "legs", L.thigh + 0.05, L.leg - 0.012);
 
   // ── Armour ──
@@ -230,6 +237,12 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     case "slashed": W2.slashedDoublet(k, look.cloth, look.trim, look.metal); waist = 0.042; break;
     case "wrapfront": W2.wrapFront(k, look.trim); waist = 0.026; break;
     case "hussar": W2.hussarPlate(k, look.metal, look.trim); waist = 0.042; break;
+    case "dendra": W3.dendra(k, look.metal); waist = -1; break;
+    case "rawhide": W3.rawhide(k, look.cloth, look.trim, look.metal); waist = 0.036; break;
+    case "clibanarius": W3.clibanarius(k, look.metal, look.cloth, look.trim); waist = 0.037; break;
+    case "jaguarvest": W3.jaguarVest(k, look.cloth, "#c88a35", look.metal); waist = 0.034; break;
+    case "mingguang": W3.mingguang(k, look.metal, look.trim, look.crest ?? look.cloth); waist = 0.034; break;
+    case "hauberk": W3.hauberk(k, look.metal, look.trim); waist = 0.026; break;
     case "none":
       break;
   }
@@ -254,6 +267,12 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     });
   }
   if (look.arms === "manica") W.manica(k, "#cfc3a4");
+  if (look.arms === "wristguard") W3.wristGuard(k, look.trim);
+  if (look.arms === "laminae") W3.laminae(k, look.metal, look.legCloth, "arms");
+  if (look.arms === "jade") W3.jadeCuffs(k, look.metal, "arms");
+  if (look.legs === "hides") W3.hideLeggings(k, look.legCloth, look.trim);
+  if (look.legs === "laminae") W3.laminae(k, look.metal, look.legCloth, "legs");
+  if (look.legs === "jade") W3.jadeCuffs(k, look.metal, "legs");
   if (look.legs === "mail") W.mailLegs(k, look.metal);
   if (look.legs === "gladiator") W.gladiatorLegs(k, look.metal, look.trim);
   if (look.legs === "leggings") W.leggings(k, look.legCloth, look.cloth);
@@ -328,7 +347,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   }
 
   // ── Head ──
-  const bronze = look.metal, hidden = ["crested", "imperial", "kabuto", "greathelm", "bascinet", "headdress", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet", "conical", "pileus", "coral", "cane", "plumedhat", "bork", "hood", "szyszak", "bonnet", "mahiole", "turban", "bearskin", "kellyhelm", "balaclava", "gasmask", "snowhood"].includes(look.helmet);
+  const bronze = look.metal, hidden = ["crested", "imperial", "kabuto", "greathelm", "bascinet", "headdress", "gladiator", "gallic", "turbanhelm", "kulah", "lamellar", "headcloth", "openbascinet", "conical", "pileus", "coral", "cane", "plumedhat", "bork", "hood", "szyszak", "bonnet", "mahiole", "turban", "bearskin", "kellyhelm", "balaclava", "gasmask", "snowhood", "bearcap", "sumerian", "tusk", "taotie", "phrygian", "sasanian", "huncap", "suttonhoo", "quetzal", "tang", "norman", "gatorhat"].includes(look.helmet);
   switch (look.helmet) {
     case "crested": H.corinthian(k, bronze, look.crest); break;
     case "imperial": H.imperial(k, bronze, look.trim, look.crest); break;
@@ -391,6 +410,19 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     case "pakol": HS.pakol(k, look.crest ?? "#7a6248"); break;
     case "fieldcap": HS.fieldCap(k, look.crest ?? look.cloth); break;
     case "whitekepi": HS.whiteKepi(k, look.crest ?? "#e9e4d6", look.metal); break;
+    case "bearcap": HW3.bearCap(k, look.crest ?? "#3a271a"); break;
+    case "sumerian": HW3.sumerianHelmet(k, bronze); break;
+    case "ostrich": HW3.ostrich(k, look.trim, look.crest ?? "#f0eadc"); break;
+    case "tusk": HW3.tuskHelmet(k, look.crest ?? "#2a1a14", bronze); break;
+    case "taotie": HW3.taotieHelmet(k, bronze, look.crest ?? "#8a1f1a"); break;
+    case "phrygian": HW3.phrygian(k, bronze, look.metal, look.crest); break;
+    case "sasanian": HW3.sasanianHelmet(k, bronze, look.trim, look.crest ?? look.cloth); break;
+    case "huncap": HW3.hunCap(k, look.cloth, look.crest ?? "#5b432c", look.trim); break;
+    case "suttonhoo": HW3.suttonHoo(k, bronze, look.crest ?? look.trim); break;
+    case "quetzal": HW3.quetzal(k, look.crest ?? "#1d7a4e", look.cloth, look.metal); break;
+    case "tang": HW3.tangHelmet(k, bronze, look.trim, look.crest ?? "#a5281c"); break;
+    case "gatorhat": HW3.gatorHat(k, look.crest ?? "#4d5a34"); break;
+    case "norman": HW3.normanHelmet(k, bronze, look.trim); break;
     case "none": break;
   }
   const head = k.bone("head");
@@ -405,7 +437,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   k.add("brows", fitted(body, `brows/${brow}`, head), new THREE.MeshStandardMaterial({ map: picture(`brows-${brow}`), color: new THREE.Color(look.hair).multiplyScalar(0.8), transparent: true, depthWrite: false, roughness: 0.8 }), false);
   k.add("lashes", fitted(body, "lashes/eyelashes02", head), new THREE.MeshStandardMaterial({ map: picture("lashes"), color: "#1a120c", transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }), false);
 
-  if (look.cape && look.torso !== "pelt") cape = C.cloak(k, look.cape, look.trim, look.helmet === "mahiole" ? { length: 0.62, stuff: M.fur(look.cape, "none", true) } : {});
+  if (look.cape && look.torso !== "pelt") cape = C.cloak(k, look.cape, look.trim, look.torso === "linen" ? { yoke: 0.05 } : look.weave === "studs" ? { stuff: M.studded(look.cape, look.metal, true) } : look.helmet === "mahiole" ? { length: 0.62, stuff: M.fur(look.cape, "none", true) } : {});
 
   k.add("skin", k.t.skin(k.covers, k.shadow), own);
   if (look.paint !== "none") warPaint(own, look);

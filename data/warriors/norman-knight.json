@@ -1,0 +1,104 @@
+{
+  "id": "norman-knight",
+  "name": "Norman Knight",
+  "era": "Norman Conquest, 1066",
+  "origin": "Duchy of Normandy, France",
+  "continent": "europe",
+  "year": 1066,
+  "blurb": "Grandson of Vikings, rider of William the Conqueror: mail to the knee, a kite shield, and a new country waiting across the water.",
+  "stats": {
+    "strength": 76,
+    "speed": 56,
+    "endurance": 80,
+    "training": 86,
+    "armor": 72,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Norman javelin",
+      "range": "long",
+      "damage": 54,
+      "accuracy": 64,
+      "speed": 52,
+      "armorPiercing": 42,
+      "notes": "The Bayeux Tapestry shows many knights throwing their light spears instead of couching them."
+    },
+    {
+      "name": "Norman lance",
+      "range": "mid",
+      "damage": 70,
+      "accuracy": 74,
+      "speed": 56,
+      "armorPiercing": 52,
+      "notes": "A plain ash spear, used overarm or underarm."
+    },
+    {
+      "name": "Norman sword",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 76,
+      "speed": 66,
+      "armorPiercing": 32,
+      "notes": "Broad, straight and two-edged, made to cut."
+    },
+    {
+      "name": "Norman mace",
+      "range": "short",
+      "damage": 64,
+      "accuracy": 68,
+      "speed": 60,
+      "armorPiercing": 60,
+      "notes": "Bishop Odo and Duke William both carry one on the tapestry."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Conqueror",
+      "effect": "morale",
+      "value": 6
+    },
+    {
+      "name": "Kite shield",
+      "effect": "defense",
+      "value": 6
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://www.english-heritage.org.uk/learn/1066-and-the-norman-conquest/the-weaponry-of-1066/",
+    "https://www.metmuseum.org/toah/hd/afas13/hd_afas13.htm",
+    "https://penelope.uchicago.edu/~grout/encyclopaedia_romana/Britannia/anglo-saxon/hastings/hauberk.html"
+  ],
+  "notes": "Everything follows the Bayeux Tapestry: a knee-length split mail coat with a hood, a cone-shaped helmet with a nose guard, and a long kite shield. Armour 72 is below the Templar's, who had mail down to his hands and feet a century later. He fights on foot here, as many Normans did at sieges, so his lance is a spear and he is not especially fast.",
+  "addedBy": "claude",
+  "look": {
+    "people": "northern",
+    "age": 0.3,
+    "build": "strong",
+    "skin": "#d9ac88",
+    "hair": "#6b4526",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "cloth": "#2f4a6b",
+    "trim": "#b8862f",
+    "metal": "#979da3",
+    "legCloth": "#8a3a26",
+    "wrapColor": "#b89a5a",
+    "clothes": "tunic",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "hauberk",
+    "arms": "bare",
+    "legs": "wraps",
+    "feet": "shoes",
+    "helmet": "norman",
+    "crest": null,
+    "cape": null,
+    "shield": "kite",
+    "shieldColor": "#d9c9a0",
+    "emblem": "dragon",
+    "armor": "heavy",
+    "style": "disciplined"
+  }
+}

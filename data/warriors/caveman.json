@@ -1,0 +1,93 @@
+{
+  "id": "caveman",
+  "name": "Caveman",
+  "era": "Old Stone Age, about 50,000 BC",
+  "origin": "Ice Age Europe (Neanderthal)",
+  "continent": "europe",
+  "year": -50000,
+  "blurb": "A Neanderthal hunter who earned dinner by walking up to very large animals and stabbing them. Short, massively built, and long past being scared of anything on two legs.",
+  "stats": {
+    "strength": 94,
+    "speed": 66,
+    "endurance": 84,
+    "training": 58,
+    "armor": 12,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Sharpened wooden spear",
+      "range": "long",
+      "damage": 50,
+      "accuracy": 56,
+      "speed": 48,
+      "armorPiercing": 20,
+      "notes": "A single spruce trunk scraped to a point. Whole ones about 300,000 years old were found at Schöningen in Germany."
+    },
+    {
+      "name": "Stone-tipped thrusting spear",
+      "range": "mid",
+      "damage": 78,
+      "accuracy": 70,
+      "speed": 58,
+      "armorPiercing": 38,
+      "notes": "A flint point set in a heavy shaft with sticky birch tar. Made for stabbing at arm's length, not for throwing far."
+    },
+    {
+      "name": "Knotted wooden club",
+      "range": "short",
+      "damage": 82,
+      "accuracy": 68,
+      "speed": 56,
+      "armorPiercing": 46,
+      "notes": "What everyone expects a caveman to carry. No Neanderthal club has been found, so this one is a fair guess."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Built like an ox",
+      "effect": "attack",
+      "value": 10
+    },
+    {
+      "name": "Hunts mammoth on foot",
+      "effect": "morale",
+      "value": 10
+    }
+  ],
+  "confidence": "low",
+  "sources": [
+    "https://www.nature.com/scitable/knowledge/library/neanderthal-behavior-59267999",
+    "https://theconversation.com/why-the-neanderthals-may-have-been-more-sophisticated-hunters-than-we-thought-new-study-98870",
+    "https://www.nature.com/articles/s41559-018-0596-1.pdf"
+  ],
+  "addedBy": "claude",
+  "notes": "The caveman is shown as a Neanderthal. His spears follow real finds, and his bones show great strength and many injuries. How he fought other people is unknown, so training and weapon numbers are guesses, and so are his clothes, because no Neanderthal hides survive. The club is there because a caveman needs one.",
+  "look": {
+    "people": "neanderthal",
+    "age": 0.45,
+    "build": "strong",
+    "skin": "#b98662",
+    "hair": "#5a3320",
+    "hairStyle": "long",
+    "beardStyle": "full",
+    "cloth": "#7a5a3c",
+    "trim": "#4a2f1e",
+    "metal": "#6a635a",
+    "clothes": "skins",
+    "sleeves": "none",
+    "trousers": false,
+    "torso": "none",
+    "arms": "bare",
+    "legs": "bare",
+    "feet": "bare",
+    "helmet": "none",
+    "crest": null,
+    "cape": null,
+    "necklace": "#e6dcc0",
+    "neckwear": "teeth",
+    "shield": "none",
+    "armor": "none",
+    "style": "wild"
+  }
+}

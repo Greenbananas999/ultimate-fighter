@@ -1,0 +1,95 @@
+{
+  "id": "hun-warrior",
+  "name": "Hun Warrior",
+  "era": "Age of Attila, about AD 450",
+  "origin": "Hungarian plain and the western steppe",
+  "continent": "europe",
+  "year": 450,
+  "blurb": "He came out of the steppe with the best bow in the world and pushed half of Europe into the Roman Empire ahead of him.",
+  "stats": {
+    "strength": 70,
+    "speed": 76,
+    "endurance": 86,
+    "training": 82,
+    "armor": 26,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Hunnic bow",
+      "range": "long",
+      "damage": 62,
+      "accuracy": 80,
+      "speed": 70,
+      "armorPiercing": 56,
+      "notes": "A composite bow stiffened with bone, longer above the grip than below it."
+    },
+    {
+      "name": "Hunnic lance",
+      "range": "mid",
+      "damage": 58,
+      "accuracy": 66,
+      "speed": 60,
+      "armorPiercing": 42,
+      "notes": "A light horseman's lance."
+    },
+    {
+      "name": "Hunnic long sword",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 72,
+      "speed": 70,
+      "armorPiercing": 32,
+      "notes": "A long, narrow, two-edged sword with a guard set with red garnets in gold."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Storm of arrows",
+      "effect": "accuracy",
+      "value": 7
+    },
+    {
+      "name": "The scourge of God",
+      "effect": "morale",
+      "value": 6
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://edspace.american.edu/silkroadjournal/v16_2018_rumschlag/",
+    "https://cts.perseids.org/read/latinLit/stoa0023/stoa001/perseus-eng2/31.2.1-31.2.12",
+    "https://en.wikipedia.org/wiki/Huns"
+  ],
+  "notes": "Fought on foot, like the Mongol, whose numbers he sits close to; his bow is a little slower and his armour lighter. No complete Hun bow survives, only the bone plates. Ammianus Marcellinus, who hated the Huns, describes round caps, goatskin on the legs, bone arrowheads and lassos; the lasso is left out because the game has no way to show one. Armour 26 is for a thick coat and leather. Counted under Europe because that is where Attila ruled.",
+  "addedBy": "claude",
+  "look": {
+    "people": "steppe",
+    "age": 0.35,
+    "build": "strong",
+    "skin": "#b9875c",
+    "hair": "#120e0c",
+    "hairStyle": "sidebraids",
+    "beardStyle": "moustache",
+    "cloth": "#6e3626",
+    "trim": "#c9a24a",
+    "metal": "#8a8f94",
+    "legCloth": "#8a6b48",
+    "bootColor": "#3d2416",
+    "clothes": "robe",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "none",
+    "arms": "bracers",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "huncap",
+    "crest": "#5b432c",
+    "cape": null,
+    "necklace": "#d6a83c",
+    "neckwear": "torc",
+    "shield": "none",
+    "armor": "light",
+    "style": "wild"
+  }
+}

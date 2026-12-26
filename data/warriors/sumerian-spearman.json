@@ -1,0 +1,93 @@
+{
+  "id": "sumerian-spearman",
+  "name": "Sumerian Spearman",
+  "era": "Early Dynastic Sumer, about 2500 BC",
+  "origin": "City of Ur, southern Mesopotamia",
+  "continent": "asia",
+  "year": -2500,
+  "blurb": "One of the first soldiers in history to fight in ranks: copper helmet, studded cloak, woollen skirt and a long spear held in both hands.",
+  "stats": {
+    "strength": 68,
+    "speed": 56,
+    "endurance": 74,
+    "training": 74,
+    "armor": 32,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Sumerian copper spear",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 72,
+      "speed": 58,
+      "armorPiercing": 42,
+      "notes": "A long spear with a leaf-shaped copper head. On the Stele of the Vultures whole ranks of them stick out past the shields."
+    },
+    {
+      "name": "Sumerian socket axe",
+      "range": "short",
+      "damage": 72,
+      "accuracy": 71,
+      "speed": 58,
+      "armorPiercing": 50,
+      "notes": "A narrow copper or bronze head cast with a socket, so it stays on the handle. Made to punch through a copper helmet."
+    },
+    {
+      "name": "Copper dagger",
+      "range": "short",
+      "damage": 54,
+      "accuracy": 70,
+      "speed": 74,
+      "armorPiercing": 22,
+      "notes": "A plain two-edged copper blade for the last arm's length."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Fights in ranks",
+      "effect": "defense",
+      "value": 7
+    },
+    {
+      "name": "City pride",
+      "effect": "morale",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Warfare_in_Sumer",
+    "https://www.worldhistory.org/image/501/the-standard-of-ur/",
+    "https://www.penn.museum/sites/journal/?p=9132"
+  ],
+  "notes": "Drawn from the war side of the Standard of Ur and from real copper helmets of about 2500 BC. Armour 32 stands for the helmet and a cloak that may have been leather or felt set with metal discs; some scholars read the discs as spots on a hide. The big shields on the Stele of the Vultures needed a second man to carry them, so he fights without one. Training is a guess for a city soldier in one of the first drilled formations.",
+  "addedBy": "claude",
+  "look": {
+    "people": "neareastern",
+    "age": 0.35,
+    "build": "average",
+    "skin": "#a8744c",
+    "hair": "#15100c",
+    "hairStyle": "shaved",
+    "beardStyle": "none",
+    "cloth": "#d8cba8",
+    "trim": "#a8683a",
+    "metal": "#b86f3e",
+    "clothes": "kaunakes",
+    "sleeves": "none",
+    "trousers": false,
+    "torso": "none",
+    "arms": "bare",
+    "legs": "bare",
+    "feet": "bare",
+    "helmet": "sumerian",
+    "crest": null,
+    "cape": "#7a5638",
+    "necklace": null,
+    "shield": "none",
+    "armor": "light",
+    "style": "disciplined",
+    "weave": "studs"
+  }
+}

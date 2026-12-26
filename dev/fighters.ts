@@ -61,7 +61,8 @@ async function main() {
   ids.forEach((id, i) => {
     const warrior = WarriorSchema.parse(files[`../data/warriors/${id}.json`]);
     const weapon = warrior.weapons[Math.min(num("weapon", 0), warrior.weapons.length - 1)].name;
-    const still = { weaponAt: () => weapon, closeness: () => 1, rest: () => 0, beats: act((i % 2) as 0 | 1, weapon), feints: [], steps: () => null, guns: q.has("aim") || q.has("load") ? { at: () => ({ aim: q.has("load") ? 0 : num("aim", 1), sinceShot: num("shot", 99), busy: q.has("load") ? { u: num("load", 0.5), weight: 1, what: "load" } : null }) } : null } as unknown as Choreo;
+    const beats = act((i % 2) as 0 | 1, weapon);
+    const still = { weaponAt: () => weapon, closeness: () => 1, rest: () => 0, wonAt: () => null, beats, beatsOf: () => beats, feints: [], steps: () => null, guns: q.has("aim") || q.has("load") ? { at: () => ({ aim: q.has("load") ? 0 : num("aim", 1), sinceShot: num("shot", 99), busy: q.has("load") ? { u: num("load", 0.5), weight: 1, what: "load" } : null }) } : null } as unknown as Choreo;
     const side = (i % 2) as 0 | 1, started = performance.now(), f = new Fighter(side, warrior, FIGHTER_COLORS[side], still);
     let triangles = 0, meshes = 0;
     f.figure.root.traverse((o) => {

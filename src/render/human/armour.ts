@@ -23,7 +23,8 @@ export function trunkCut(k: Kit, torso: Look["torso"]): Cut | undefined {
   if (torso === "muscle") return { neck: -0.018, scoop: 0.03, armhole: -0.022, bottom };
   if (torso === "linen") return { neck: -0.03, scoop: 0.02, armhole: -0.03, bottom };
   if (torso === "banded") return { neck: -0.012, scoop: 0.02, armhole: -0.028, bottom };
-  if (torso === "laced" || torso === "lacquered") return { neck: -0.055, scoop: 0.02, armhole: -0.045, bottom };
+  if (torso === "dendra") return { neck: -0.03, scoop: 0.02, armhole: -0.034, bottom };
+  if (torso === "laced" || torso === "lacquered" || torso === "rawhide" || torso === "mingguang") return { neck: -0.055, scoop: 0.02, armhole: -0.045, bottom };
   return undefined;
 }
 

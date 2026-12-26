@@ -1,0 +1,93 @@
+{
+  "id": "macedonian-hypaspist",
+  "name": "Macedonian Hypaspist",
+  "era": "Alexander the Great, about 330 BC",
+  "origin": "Kingdom of Macedon",
+  "continent": "europe",
+  "year": -330,
+  "blurb": "One of Alexander's Shield-Bearers, the picked men who climbed walls, chased kings and guarded the flank of the pikes from Greece to India.",
+  "stats": {
+    "strength": 74,
+    "speed": 68,
+    "endurance": 88,
+    "training": 92,
+    "armor": 66,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Longche javelin",
+      "range": "long",
+      "damage": 58,
+      "accuracy": 66,
+      "speed": 54,
+      "armorPiercing": 50,
+      "notes": "A light spear thrown before the charge."
+    },
+    {
+      "name": "Macedonian spear",
+      "range": "mid",
+      "damage": 70,
+      "accuracy": 78,
+      "speed": 64,
+      "armorPiercing": 50,
+      "notes": "A hoplite's spear of about 2.4 m. The famous six-metre pike is useless man against man, so he leaves it behind."
+    },
+    {
+      "name": "Kopis",
+      "range": "short",
+      "damage": 76,
+      "accuracy": 74,
+      "speed": 66,
+      "armorPiercing": 44,
+      "notes": "A forward-curving, single-edged chopper. Xenophon preferred it to a straight sword for cutting down."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Alexander's own",
+      "effect": "morale",
+      "value": 7
+    },
+    {
+      "name": "Marched to India",
+      "effect": "stamina",
+      "value": 6
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Hypaspists",
+    "https://en.wikipedia.org/wiki/Sarissa",
+    "https://www.worldhistory.org/Hypaspist/",
+    "https://acoup.blog/2024/01/19/collections-phalanxs-twilight-legions-triumph-part-ia-heirs-of-alexander/"
+  ],
+  "notes": "Chosen over the ordinary pikeman because a pike of five or six metres needs a whole formation around it. Armour 66: bronze helmet and greaves, stiff linen body armour, and a round shield of about 70 cm. A little lighter than the Spartan and faster, with nearly the same training after years of constant war. How the hypaspists were armed is still argued over; this follows the common view that they carried a hoplite's spear.",
+  "addedBy": "claude",
+  "look": {
+    "people": "mediterranean",
+    "age": 0.3,
+    "build": "average",
+    "skin": "#c4926c",
+    "hair": "#3a2417",
+    "hairStyle": "short",
+    "beardStyle": "none",
+    "cloth": "#5b2f6e",
+    "trim": "#8a1f2a",
+    "metal": "#c0934a",
+    "clothes": "tunic",
+    "sleeves": "short",
+    "trousers": false,
+    "torso": "linen",
+    "arms": "bare",
+    "legs": "greaves",
+    "feet": "sandals",
+    "helmet": "phrygian",
+    "crest": "#e8dfca",
+    "cape": "#6a3a7a",
+    "shield": "pelta",
+    "shieldColor": "#c39a50",
+    "armor": "medium",
+    "style": "disciplined"
+  }
+}
