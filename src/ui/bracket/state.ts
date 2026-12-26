@@ -27,17 +27,19 @@ export interface Tournament {
   conditions: Conditions;
   seed: number;
 }
+/** A team being put together. `madeUp` is there if its name was made up for it, and says for which warriors: with others it gets a new one. */
+export interface Place extends Squad { madeUp?: string }
 /** Everything the set-up screen remembers. `teams` always has room for 16; a smaller bracket uses the first ones. */
 export interface BracketState extends Conditions {
   size: Size;
   draw: Draw;
-  teams: Squad[];
+  teams: Place[];
   editing: number;
 }
 export const MOST = Math.max(...SIZES);
 export const newBracketState = (): BracketState => ({ size: 8, draw: "SEEDED", teams: Array.from({ length: MOST }, () => ({ name: "", men: [] })), editing: 0, ...newConditions(300) });
 
-/** A team that was given no name goes by who is in it. */
+/** (Every team has a name by the time the bracket starts; see names.ts.) */
 export const nameOf = (s: Squad): string => s.name.trim() || teamLine(s.men) || "Empty team";
 
 /** Who is in it, for under the name. Nothing if the name already says so. */

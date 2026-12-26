@@ -8,7 +8,8 @@ import { groupedCards, WARRIOR_GROUPINGS } from "../grouping";
 import { rollUp } from "../rollUp";
 import { SIMULATIONS, teamLine } from "../squad/state";
 import { bottomBar } from "./bar";
-import { membersOf, nameOf, type BracketState, type Draw } from "./state";
+import { LONGEST_NAME, makeName } from "./names";
+import { membersOf, nameOf, type BracketState, type Draw, type Place } from "./state";
 
 const FULL = SQUAD.MAX_TEAM;
 const DRAWS: Record<Draw, { label: string; hint: string }> = {
@@ -29,6 +30,7 @@ const button = (label: string, title: string, fn: () => void, cls = "") => {
 export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squad[], state: BracketState, go: { back: () => void; start: () => void; resume: (() => void) | null }) {
   const sizes = el("div", { class: "ground-pick" }), fills = el("div", { class: "ground-pick" }), draws = el("div", { class: "ground-pick" }), list = el("div", { class: "bracket-teams" }), editor = el("div", { class: "slot slot-a squad-slot on bracket-editor" });
   const { bar, main: start } = bottomBar({ label: "START THE BRACKET ▶", go: go.start }, ...(go.resume ? [{ label: "GO ON WITH THE LAST ONE", go: go.resume }] : []));
+  bar.classList.add("at-top");
   const cards = new Map<string, HTMLElement>(), counts = new Map<string, HTMLElement>();
   const teams = () => state.teams.slice(0, state.size), current = () => state.teams[state.editing];
 
@@ -61,29 +63,41 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
     if (current().men.length < FULL) current().men.push(w);
     refresh();
   };
+  const others = (team: Squad) => teams().filter((s) => s !== team).map((s) => s.name), kinds = (men: Warrior[]) => [...new Set(men.map((w) => w.id))].sort().join();
+  const rename = (team: Place) => {
+    team.name = team.men.length ? makeName(team.men, others(team)) : "";
+    team.madeUp = kinds(team.men);
+  };
+  /** Teams without a name get one, and a made-up name changes when other warriors come in. A name that somebody typed stays. */
+  const nameTeams = () => {
+    for (const s of teams()) if (s.madeUp !== undefined ? s.madeUp !== kinds(s.men) : !s.name.trim() && s.men.length) rename(s);
+  };
   const edit = (i: number) => {
     state.editing = i;
     refresh();
   };
   const drawEditor = () => {
-    const team = current(), { men } = team, name = el("input", { maxlength: "28", placeholder: men.length ? teamLine(men).slice(0, 40) : "Team name", "aria-label": "Team name" });
+    const team = current(), { men } = team, name = el("input", { maxlength: String(LONGEST_NAME), placeholder: "Team name", "aria-label": "Team name" });
     name.value = team.name;
     name.addEventListener("input", () => {
       team.name = name.value;
+      team.madeUp = undefined;
       drawList();
     });
     const pick = el("select", { "aria-label": "Ready-made team" }, el("option", { value: "" }, "ready-made team…"), ...squads.map((s, i) => el("option", { value: String(i) }, `${s.name} (${teamLine(s.men)})`)));
     pick.addEventListener("change", () => {
       const s = squads[Number(pick.value)];
       if (pick.value === "" || !s) return;
-      state.teams[state.editing] = { name: s.name, men: [...s.men] };
+      state.teams[state.editing] = { name: others(team).includes(s.name) ? "" : s.name, men: [...s.men] };
       refresh();
     });
+    const another = button("⚄ NEW NAME", "Make up another name", () => { rename(team); refresh(); });
+    another.disabled = !men.length;
     const next = teams().findIndex((s) => !s.men.length);
     editor.replaceChildren(
       el("div", { class: "squad-head" }, el("span", {}, `TEAM ${state.editing + 1} · ${men.length} OF ${FULL} · CLICK WARRIORS BELOW TO ADD THEM`),
         el("div", {}, ...(next >= 0 && next !== state.editing ? [button("NEXT EMPTY TEAM ▶", "Go on with the next team that has nobody in it", () => edit(next))] : []), button("CLEAR", "Empty this team", () => { state.teams[state.editing] = { name: "", men: [] }; refresh(); }))),
-      el("div", { class: "bracket-name" }, name, pick),
+      el("div", { class: "bracket-name" }, name, another, pick),
       el("div", { class: "bracket-men" }, ...Array.from({ length: FULL }, (_, i) => {
         const w = men[i];
         if (!w) return el("div", { class: "squad-man empty" }, "—");
@@ -121,6 +135,7 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
     choices(sizes, "TEAMS:", SIZES.map((n) => ({ value: n, label: String(n), hint: n === 12 ? "Twelve teams: four of them wait for the second round" : `${n} teams` })), state.size, grow);
     fills.replaceChildren(el("span", { class: "meta" }, "FILL WITH:"), ...FILLS.map((f) => button(`⚄ ${f.label}`, f.hint, fill(f.deal))), button("EMPTY ALL", "Start from nothing", fill(() => [])));
     choices(draws, "DRAW:", (Object.keys(DRAWS) as Draw[]).map((d) => ({ value: d, ...DRAWS[d] })), state.draw, (d) => (state.draw = d));
+    nameTeams();
     drawList();
     drawEditor();
     start.disabled = teams().some((s) => !s.men.length);
@@ -133,12 +148,12 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
   }
   if (state.teams.every((s) => !s.men.length)) fill(FILLS[0].deal)();
   root.replaceChildren(
+    bar,
     el("header", { class: "title" }, el("h1", {}, "BRACKET"), el("p", {}, "// SQUADS OF ONE TO FIVE, ONE KNOCKOUT TOURNAMENT. THE ODDS LOAD THE DICE, AND THE DICE DECIDE.")),
     button("◀ MAIN MENU", "", go.back, "back"),
     sizes, fills, draws, list, editor,
     rollUp("BATTLE CONDITIONS", "bracket-conditions", sliders(state, SIMULATIONS, true)),
     groupedCards("bracket", warriors, cards, WARRIOR_GROUPINGS),
-    bar,
   );
   refresh();
 }
