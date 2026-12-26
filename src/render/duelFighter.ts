@@ -326,8 +326,10 @@ export class Fighter {
       return;
     }
     const shield = this.look.shield !== "none";
-    // He changes weapon in good time for the next blow, but not in the middle of this one.
-    const beats = ch.beatsOf(this.who), blow = beats.find((b) => b.actor === this.who && time > b.release - 0.5 && time < b.release + 0.3);
+    // He changes weapon in good time for the next blow, but not in the middle of this one (a gun is quicker done with).
+    const beats = ch.beatsOf(this.who);
+    let blow: Beat | undefined;
+    for (const b of beats) if (b.actor === this.who && time > b.release - 0.5 && time < b.release + (b.shot ? 0.3 : 0.62)) blow = b;
     this.arm(blow?.weapon ?? ch.weaponAt(this.who, time + 0.5));
 
     // How fast is he actually moving over the ground?
