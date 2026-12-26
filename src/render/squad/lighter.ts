@@ -24,6 +24,8 @@ type Rigid = THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
 type Bending = THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Material>;
 /** Used for the shadow of everything that bends. (Sharing one with the hard things makes the graphics library look up a different program at every change.) */
 const BENDING = new THREE.MeshDepthMaterial();
+/** What the shapes that are only there for their shadow are made of. */
+const OUTLINE = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 
 export class Lighter {
   /** Hair, fur and feathers: cut out of pictures, so their shadows need the pictures too. */
@@ -41,9 +43,9 @@ export class Lighter {
       const moving = new Set<unknown>(Object.values(w.gun ?? {}));
       const parts: THREE.Object3D[] = [];
       w.object.traverse((o) => void parts.push(o));
-      for (const p of parts) join(p, p.children.filter((c) => isRigid(c) && !c.children.length && !moving.has(c)) as Rigid[]);
+      for (const p of parts) oneShadow(p, join(p, p.children.filter((c) => isRigid(c) && !c.children.length && !moving.has(c)) as Rigid[]));
     }
-    if (fig.shieldObject) join(fig.shieldObject, rigidIn(fig.shieldObject));
+    if (fig.shieldObject) oneShadow(fig.shieldObject, join(fig.shieldObject, rigidIn(fig.shieldObject)));
 
     const bending: Bending[] = [], solid: THREE.BufferGeometry[] = [];
     fig.root.traverse((o) => {
@@ -75,7 +77,7 @@ export class Lighter {
         solid.push(plain(m.geometry, m.matrixWorld.clone().premultiply(into), k));
       }
     }
-    const shadow = new THREE.SkinnedMesh(coarse(solid, COARSE), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    const shadow = new THREE.SkinnedMesh(coarse(solid, COARSE), OUTLINE);
     shadow.layers.set(SHADOW_ONLY);
     shadow.castShadow = true;
     shadow.customDepthMaterial = BENDING;
@@ -150,6 +152,24 @@ export function joinHard<T extends THREE.Object3D>(thing: T): T {
   thing.updateMatrixWorld(true);
   join(thing, rigidIn(thing));
   return thing;
+}
+
+/** For a shadow it doesn't matter what a thing is made of, so all the parts of a weapon throw one shadow between them. */
+function oneShadow(parent: THREE.Object3D, meshes: Rigid[]) {
+  const all = meshes.filter((m) => m.castShadow && m.visible && !m.material.alphaTest);
+  if (all.length < 2) return;
+  const into = parent.matrixWorld.clone().invert();
+  const shapes = all.map((m) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(Float32Array.from({ length: m.geometry.attributes.position.count * 3 }, (_, i) => m.geometry.attributes.position.getComponent(Math.floor(i / 3), i % 3)), 3));
+    g.setIndex(m.geometry.index ? m.geometry.index.clone() : null);
+    return indexed(g).applyMatrix4(m.matrixWorld.clone().premultiply(into));
+  });
+  const shadow = new THREE.Mesh(mergeGeometries(shapes), OUTLINE);
+  shadow.layers.set(SHADOW_ONLY);
+  shadow.castShadow = true;
+  for (const m of all) m.castShadow = false;
+  parent.add(shadow);
 }
 
 /** Join `meshes` that are made of the same stuff into one each, hung on `parent`. Returns what there is now. */
