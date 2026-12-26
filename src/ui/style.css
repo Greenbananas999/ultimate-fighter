@@ -513,10 +513,9 @@ body.battle-mode::before { display: none; }
 .bracket-editor { cursor: default; margin-bottom: 16px; } .bracket-editor .squad-head div { display: flex; gap: 6px; }
 .bracket-name { display: flex; flex-wrap: wrap; gap: 8px; } .bracket-name input, .bracket-name select { font: inherit; font-size: 14px; background: #050b07; color: var(--green); border: 1px solid var(--line); padding: 6px 8px; flex: 1 1 240px; min-width: 0; }
 .bracket-men { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0 20px; }
-.bracket-now { background: var(--panel); border: 1px solid var(--line); padding: 10px 18px 16px; margin-bottom: 22px; }
-.bracket-now > .meta { text-align: center; } .bracket-now .tape-name.out { opacity: .4; } .bracket-now .actions { justify-content: center; margin: 14px 0 0; }
+.bracket-now { background: var(--panel); border: 1px solid var(--line); padding: 10px 18px 16px; margin-bottom: 22px; } .bracket-now > .meta { text-align: center; } .bracket-now .actions { justify-content: center; margin: 14px 0 0; }
 .bracket-odds { position: relative; margin-top: 12px; } .bracket-mark { position: absolute; top: -7px; bottom: -7px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 10px #fff; }
-.bracket-die { text-align: center; font-size: 46px; font-weight: bold; color: #fff; line-height: 1.1; } .bracket-die.side-a-text { color: var(--green); } .bracket-die.side-b-text { color: var(--amber); } .bracket-won { text-align: center; color: #fff; letter-spacing: .08em; margin: 4px 0 0; }
+.bracket-won { text-align: center; color: #fff; letter-spacing: .08em; margin: 4px 0 0; }
 .bracket-tree { display: grid; grid-template-columns: repeat(var(--rounds), minmax(200px, 1fr)); column-gap: 28px; overflow-x: auto; padding: 0 2px 8px; margin-bottom: 18px; } .bracket-tree h2 { margin: 0 0 8px; }
 .bracket-crown:not(:empty) { margin-bottom: 26px; }
 .bracket-cell { position: relative; display: flex; align-items: center; min-height: 34px; padding: 4px 0; }
@@ -526,3 +525,12 @@ body.battle-mode::before { display: none; }
 .bracket-cell.down::after { content: ""; left: 100%; top: 50%; bottom: 0; border-width: 1px 1px 0 0; } .bracket-cell.up::after { content: ""; left: 100%; top: 0; bottom: 50%; border-width: 0 1px 1px 0; } .bracket-cell.straight::after { content: ""; left: 100%; top: 50%; border-top-width: 1px; }
 .bracket-side { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px; padding: 5px 8px; font-size: 13px; } .bracket-side + .bracket-side { border-top: 1px solid var(--line); }
 .bracket-team { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .bracket-seed, .bracket-chance { color: var(--dim); font-size: 12px; } .bracket-side.won { background: #123322; font-weight: bold; } .bracket-side.lost { opacity: .5; text-decoration: line-through; } .bracket-side.open { color: var(--dim); }
+.bracket-match.next { border-color: var(--green); box-shadow: 0 0 10px rgba(77,255,138,.35); } .bracket-outcome { margin: 0 0 6px; } .bracket-outcome .split-labels { margin-bottom: 4px; } .end-box .bracket-won { font-size: 16px; }
+/* The big way-on button at the bottom of the window. The page and the box above it keep clear of it. */
+.bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: center; align-items: stretch; gap: 12px; padding: 12px 20px 16px; background: linear-gradient(transparent, rgba(4,10,6,.95) 22%); }
+.bottom-bar button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--dim); padding: 8px 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 76px; min-width: 0; }
+.bottom-bar button:hover:enabled { color: #fff; border-color: #fff; } .bottom-bar .bar-main { flex: 0 1 620px; background: var(--green); color: #04130a; border-color: var(--green); box-shadow: 0 0 22px rgba(77,255,138,.45); }
+.bottom-bar .bar-main strong { font-size: 26px; letter-spacing: .08em; } .bottom-bar .bar-main span { font-size: 13px; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .bottom-bar .bar-main:hover:enabled { background: #8bffb3; color: #04130a; } .bottom-bar .bar-main:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
+#app:has(> .bottom-bar) { padding-bottom: 130px; } .battle-wrap:has(> .bottom-bar) .end-box { top: calc(50% - 52px); max-height: calc(100vh - 124px); }
+.squad-title { display: block; font-size: 15px; letter-spacing: .06em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .squad-bar.right .squad-title { text-align: right; }
+@media (max-width: 760px) { .bottom-bar { padding: 8px 10px 10px; gap: 8px; } .bottom-bar .bar-main strong { font-size: 18px; } .bottom-bar .bar-other { flex: 0 1 110px; padding: 6px; font-size: 11px; } }

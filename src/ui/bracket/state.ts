@@ -63,6 +63,12 @@ export function setupOf(t: Tournament, m: number): SquadSetup {
   const [a, b] = pairOf(t, m)!;
   return { teams: [t.teams[a].men, t.teams[b].men], sliders: t.conditions.sliders };
 }
+/** The next match to watch, or null when all are played. */
+export const nextMatch = (t: Tournament): number | null => {
+  const m = t.played.findIndex((p) => p.roll === null);
+  return m < 0 ? null : m;
+};
+export const versus = (t: Tournament, m: number): string => (pairOf(t, m) ?? []).map((n) => nameOf(t.teams[n])).join(" VS ");
 export const champion = (t: Tournament): number | null => {
   const last = t.matches.length - 1, w = winnerSide(t.played[last]);
   return w === null ? null : teamAt(t, t.matches[last].sides[w]);

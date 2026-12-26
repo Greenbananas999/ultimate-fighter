@@ -7,6 +7,7 @@ import { el } from "../dom";
 import { groupedCards, WARRIOR_GROUPINGS } from "../grouping";
 import { rollUp } from "../rollUp";
 import { SIMULATIONS, teamLine } from "../squad/state";
+import { bottomBar } from "./bar";
 import { membersOf, nameOf, type BracketState, type Draw } from "./state";
 
 const FULL = SQUAD.MAX_TEAM;
@@ -26,8 +27,9 @@ const button = (label: string, title: string, fn: () => void, cls = "") => {
 
 /** Who takes part: 8, 12 or 16 teams of one to five, ready-made or put together from the cards. */
 export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squad[], state: BracketState, go: { back: () => void; start: () => void; resume: (() => void) | null }) {
-  const sizes = el("div", { class: "ground-pick" }), fills = el("div", { class: "ground-pick" }), draws = el("div", { class: "ground-pick random-pick" }), list = el("div", { class: "bracket-teams" }), editor = el("div", { class: "slot slot-a squad-slot on bracket-editor" });
-  const start = el("button", { class: "start" }, "START THE BRACKET ▶"), bottom = el("button", { class: "mode run" }, el("strong", {}, "START THE BRACKET ▶")), cards = new Map<string, HTMLElement>(), counts = new Map<string, HTMLElement>();
+  const sizes = el("div", { class: "ground-pick" }), fills = el("div", { class: "ground-pick" }), draws = el("div", { class: "ground-pick" }), list = el("div", { class: "bracket-teams" }), editor = el("div", { class: "slot slot-a squad-slot on bracket-editor" });
+  const { bar, main: start } = bottomBar({ label: "START THE BRACKET ▶", go: go.start }, ...(go.resume ? [{ label: "GO ON WITH THE LAST ONE", go: go.resume }] : []));
+  const cards = new Map<string, HTMLElement>(), counts = new Map<string, HTMLElement>();
   const teams = () => state.teams.slice(0, state.size), current = () => state.teams[state.editing];
 
   const fill = (deal: () => Squad[]) => () => {
@@ -47,6 +49,13 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
     { label: "FIVE OF A KIND", hint: "Every team is five of one warrior, all different", deal: () => shuffled(warriors).map((w) => ({ name: "", men: Array<Warrior>(FULL).fill(w) })) },
     { label: "ANYONE", hint: "Five random warriors in every team", deal: each(() => Array.from({ length: FULL }, () => oneOf(warriors))) },
   ];
+
+  /** A bigger bracket: the new places start with ready-made teams that aren't in it yet, so that it can begin at once. */
+  const grow = (size: BracketState["size"]) => {
+    const spare = shuffled(squads.filter((s) => !teams().some((x) => x.name === s.name)));
+    for (let i = state.size; i < size; i++) if (!state.teams[i].men.length && spare.length) state.teams[i] = { name: spare[0].name, men: [...spare.shift()!.men] };
+    state.size = size;
+  };
 
   const add = (w: Warrior) => {
     if (current().men.length < FULL) current().men.push(w);
@@ -105,16 +114,16 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
     }
     list.replaceChildren(...groups);
   };
-  const choices = <T>(row: HTMLElement, label: string, items: { value: T; label: string; hint: string }[], now: T, set: (v: T) => void, ...rest: Node[]) =>
-    row.replaceChildren(el("span", { class: "meta" }, label), ...items.map((x) => button(x.label, x.hint, () => { set(x.value); refresh(); }, x.value === now ? "on" : "")), ...rest);
+  const choices = <T>(row: HTMLElement, label: string, items: { value: T; label: string; hint: string }[], now: T, set: (v: T) => void) =>
+    row.replaceChildren(el("span", { class: "meta" }, label), ...items.map((x) => button(x.label, x.hint, () => { set(x.value); refresh(); }, x.value === now ? "on" : "")));
   const refresh = () => {
     if (state.editing >= state.size) state.editing = 0;
-    choices(sizes, "TEAMS:", SIZES.map((n) => ({ value: n, label: String(n), hint: n === 12 ? "Twelve teams: four of them wait for the second round" : `${n} teams` })), state.size, (n) => (state.size = n));
+    choices(sizes, "TEAMS:", SIZES.map((n) => ({ value: n, label: String(n), hint: n === 12 ? "Twelve teams: four of them wait for the second round" : `${n} teams` })), state.size, grow);
     fills.replaceChildren(el("span", { class: "meta" }, "FILL WITH:"), ...FILLS.map((f) => button(`⚄ ${f.label}`, f.hint, fill(f.deal))), button("EMPTY ALL", "Start from nothing", fill(() => [])));
-    choices(draws, "DRAW:", (Object.keys(DRAWS) as Draw[]).map((d) => ({ value: d, ...DRAWS[d] })), state.draw, (d) => (state.draw = d), start);
+    choices(draws, "DRAW:", (Object.keys(DRAWS) as Draw[]).map((d) => ({ value: d, ...DRAWS[d] })), state.draw, (d) => (state.draw = d));
     drawList();
     drawEditor();
-    start.disabled = bottom.disabled = teams().some((s) => !s.men.length);
+    start.disabled = teams().some((s) => !s.men.length);
   };
   for (const w of warriors) {
     const count = el("span", { class: "squad-count side-a-text" }), card = el("button", { class: "pick-card" }, el("strong", {}, w.name), el("span", { class: "meta" }, w.era), el("span", { class: "pick-origin" }, w.origin), count);
@@ -122,15 +131,14 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
     cards.set(w.id, card);
     counts.set(w.id, count);
   }
-  for (const b of [start, bottom]) b.addEventListener("click", go.start);
   if (state.teams.every((s) => !s.men.length)) fill(FILLS[0].deal)();
   root.replaceChildren(
     el("header", { class: "title" }, el("h1", {}, "BRACKET"), el("p", {}, "// SQUADS OF ONE TO FIVE, ONE KNOCKOUT TOURNAMENT. THE ODDS LOAD THE DICE, AND THE DICE DECIDE.")),
-    button("◀ MAIN MENU", "", go.back, "back"), " ", ...(go.resume ? [button("▶ GO ON WITH THE LAST BRACKET", "", go.resume, "back watch")] : []),
+    button("◀ MAIN MENU", "", go.back, "back"),
     sizes, fills, draws, list, editor,
     rollUp("BATTLE CONDITIONS", "bracket-conditions", sliders(state, SIMULATIONS, true)),
     groupedCards("bracket", warriors, cards, WARRIOR_GROUPINGS),
-    bottom,
+    bar,
   );
   refresh();
 }

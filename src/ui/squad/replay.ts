@@ -22,9 +22,17 @@ function line(e: SquadEvent, names: string[]): string | null {
   }
 }
 
+/** A match in a bracket: the teams have names, the fight begins without the introduction, and at the end there is a result to show and a bar with the way on. */
+export interface BracketMatch {
+  labels: string[];
+  onStart: () => void;
+  ending: (close: () => void) => { result: HTMLElement; bar: HTMLElement; main: HTMLButtonElement };
+}
+
 /** One squad duel in full-screen 3D. It is put together behind the loading screen. `onDone` gets the reason if it couldn't be shown. */
-export function renderReplay(root: HTMLElement, fight: SquadResult, teams: SquadState["teams"], place: Place, loading: Loading, onDone: (problem?: string) => void, labels = TEAMS, doneLabel = "FINAL STATS ▶") {
+export function renderReplay(root: HTMLElement, fight: SquadResult, teams: SquadState["teams"], place: Place, loading: Loading, onDone: (problem?: string) => void, match?: BracketMatch) {
   document.body.classList.add("battle-mode");
+  const labels = match?.labels ?? TEAMS, begin = match ? -0.3 : -INTRO_SECONDS;
   const men = teams.flat(), names = namesOf(teams), stage = el("div", { class: "stage" }), popups = el("div", { class: "popups" }), clock = el("span", { class: "clock" }, "0.0 s"), feed = el("div", { class: "feed-box duel-feed" }), endBox = el("div", { class: "end-box squad-end", hidden: "" });
   const cardName = el("div", { class: "card-name" }), cardSub = el("div", { class: "card-sub" }), card = el("div", { class: "name-card" }, cardName, cardSub);
   // One line for every man: his name, his kills and his health.
@@ -32,14 +40,14 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
     const fill = el("div", { class: "fill", style: `background:${FIGHTER_COLORS[teamOf(i, teams)]}` }), kills = el("span", { class: "squad-kills" });
     return { fill, kills, row: el("div", { class: "squad-row" }, el("span", { class: "squad-name" }, names[i]), kills, el("div", { class: "bar" }, fill)) };
   });
-  const side = (t: Team) => el("div", { class: `fighter-bar squad-bar ${t ? "right" : ""}` }, ...rows.filter((_, i) => teamOf(i, teams) === t).map((r) => r.row));
+  const side = (t: Team) => el("div", { class: `fighter-bar squad-bar ${t ? "right" : ""}` }, match ? el("strong", { class: `squad-title side-${t ? "b" : "a"}-text` }, labels[t]) : "", ...rows.filter((_, i) => teamOf(i, teams) === t).map((r) => r.row));
   const button = (label: string, fn: () => void, title = "", cls = "") => {
     const b = el("button", { title, class: cls }, label);
     b.addEventListener("click", fn);
     return b;
   };
   const SPEEDS = [0, 0.5, 1, 2];
-  let speed = 1, resume = 1, time = -INTRO_SECONDS, scene: SquadScene | null = null, closed = false, frameId = 0, last = 0, shown = -1;
+  let ending: ReturnType<BracketMatch["ending"]> | null = null, speed = 1, resume = 1, time = begin, scene: SquadScene | null = null, closed = false, frameId = 0, last = 0, shown = -1;
   const setSpeed = (v: number) => {
     if (v > 0) resume = v;
     speed = v;
@@ -47,9 +55,15 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   };
   const speedBtns = SPEEDS.map((v) => button(v === 0 ? "❚❚" : `${v}×`, () => setSpeed(v), "", v === 1 ? "on" : ""));
   const again = () => {
-    time = -INTRO_SECONDS;
+    time = begin;
     endBox.hidden = true;
+    ending?.bar.remove();
     popups.replaceChildren();
+  };
+  const toEnd = () => {
+    if (!scene || !endBox.hidden) return;
+    time = scene.endTime;
+    finish();
   };
   const director = button("🎬 DIRECTOR", () => scene?.cam.setAuto(!scene.cam.auto), "The camera picks film-style shots by itself. Drag the view to take over.", "on");
   const slow = button("◷ SLOW-MO", () => scene && slow.classList.toggle("on", (scene.slowMotion = !scene.slowMotion)), "Slow motion on the biggest kills and the last one.", "on");
@@ -57,7 +71,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   root.replaceChildren(
     el("div", { class: "battle-wrap" }, stage, el("div", { class: "vignette" }), popups, card,
       el("div", { class: "hud-top" }, side(0),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button(doneLabel, () => close())), el("div", { class: "speed" }, director, slow, soundButton(), skip)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), ...(match ? [button("TO THE END ▶", toEnd), button("BRACKET", () => close())] : [button("FINAL STATS ▶", () => close())])), el("div", { class: "speed" }, director, slow, soundButton(), skip)),
         side(1)),
       feed, el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"), endBox));
 
@@ -89,6 +103,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
       if (closed) return;
       ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain
       loading.close();
+      match?.onStart();
       last = performance.now();
       frameId = requestAnimationFrame((now) => frame(now, ready));
     } catch (e) {
@@ -137,13 +152,18 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   /** Who won, and what every man did. It stays until a button is pressed, because there is something to read. */
   const finish = () => {
     const w = fight.winner, best = bestOf(fight.tally);
+    if (match) ending ??= match.ending(() => close());
     endBox.replaceChildren(
       el("h2", {}, "FIGHT OVER"),
       el("div", { class: "banner", style: w === null ? "" : `color:${FIGHTER_COLORS[w]}` }, w === null ? "DRAW" : `${labels[w].toUpperCase()} ${labels === TEAMS ? "WINS" : "WIN"}`),
+      ending?.result ?? "",
       el("p", {}, `Best fighter: ${names[best]}, ${fight.tally[best].kills} ${fight.tally[best].kills === 1 ? "kill" : "kills"}`),
       killTable(fight, teams, labels),
-      el("div", { class: "actions" }, button(doneLabel, () => close(), "", "back"), button("↺ WATCH AGAIN", again, "", "back")));
+      el("div", { class: "actions" }, ...(match ? [] : [button("FINAL STATS ▶", () => close(), "", "back")]), button("↺ WATCH AGAIN", again, "", "back")));
     endBox.hidden = false;
+    if (!ending) return;
+    root.querySelector(".battle-wrap")?.append(ending.bar);
+    ending.main.focus({ preventScroll: true }); // Enter goes on, too
   };
   void start();
 

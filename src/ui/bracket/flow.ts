@@ -5,18 +5,21 @@ import { loadHuman } from "../../render/human/data";
 import { fightWonBy, rollDie } from "../../sim/bracket/dice";
 import { seedInWorkers } from "../../sim/bracket/runInWorker";
 import { pairCount } from "../../sim/bracket/seeding";
-import { topToBottom } from "../../sim/bracket/tree";
+import { roundName, topToBottom } from "../../sim/bracket/tree";
 import { showLoading } from "../duel/loading";
 import { nextPlace } from "../duel/rotation";
 import { el } from "../dom";
 import { renderReplay } from "../squad/replay";
+import { bottomBar } from "./bar";
 import { renderBoard } from "./board";
-import { nameOf, newBracketState, newTournament, pairOf, restore, save, setupOf, winnerSide, type Draw, type Tournament } from "./state";
+import { workOut } from "./odds";
+import { outcome } from "./outcome";
+import { nameOf, newBracketState, newTournament, nextMatch, pairOf, restore, save, setupOf, versus, winnerSide, type Draw, type Tournament } from "./state";
 import { renderSetup } from "./setup";
 
 const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
 
-/** Bracket: pick the teams → the draw → match after match, rolled or watched in 3D → a champion. */
+/** Bracket: pick the teams → the draw → fight after fight in 3D → a champion. */
 export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squad[], toMenu: () => void) {
   const state = newBracketState();
 
@@ -49,38 +52,59 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
     }
     const t = newTournament(size, how, order.map((i) => ({ name: teams[i].name, men: [...teams[i].men] })), conditions, newSeed());
     save(t);
-    board(t);
+    void watch(t, 0);
   }
 
   function board(t: Tournament, look: number | null = null, problem?: string) {
     // (Same teams again: a listed bracket keeps its pairs, so put them back in the listed order first.)
     const again = () => void draw(t.draw === "LISTED" ? topToBottom(t.size).map((seed) => t.teams[seed]) : t.teams, t.draw, t.conditions);
-    renderBoard(root, t, look, { watch: (m) => watch(t, m), setup, again, menu: toMenu }, problem);
+    renderBoard(root, t, look, { watch: (m) => void watch(t, m), setup, again, menu: toMenu }, problem);
     window.scrollTo(0, 0);
   }
 
-  /** The dice fall behind the curtain, and the fight shown is one that ends that way. */
-  function watch(t: Tournament, m: number) {
-    const p = t.played[m], names = pairOf(t, m)!.map((n) => nameOf(t.teams[n])), loading = showLoading(names[0], names[1]), place = t.conditions.place ?? nextPlace(), match = setupOf(t, m);
-    loading.count(t.conditions.runs);
-    loading.step(0.05, "ROLLING THE DICE");
+  /**
+   * One match: the odds are worked out behind the curtain and the dice fall in secret. Then the fight begins at once, and it is one that ends
+   * the way the dice fell. The odds come out at the end, with a big button to the next fight. That one's odds are worked out meanwhile.
+   */
+  async function watch(t: Tournament, m: number) {
+    const p = t.played[m], names = pairOf(t, m)!.map((n) => nameOf(t.teams[n])), loading = showLoading(names[0], names[1]), place = t.conditions.place ?? nextPlace(), match = setupOf(t, m), seed = (t.seed + m * 104729) >>> 0;
     void loadHuman().catch(() => undefined);
     void loadArena(place).catch(() => undefined);
-    const seed = (t.seed + m * 104729) >>> 0, roll = p.roll ?? rollDie(seed), winner = winnerSide({ ...p, roll })!;
-    const finish = (problem?: string) => {
-      p.roll = roll;
+    loading.step(0.05, `${roundName(t.matches[m].round, t.matches)} · FIGHTING IT OUT ON PAPER`);
+    const settle = () => {
+      p.roll = rollDie(seed);
       save(t);
-      board(t, m, problem);
     };
-    // (Give the curtain a moment to be drawn: finding a long shot's win can take a second.)
-    setTimeout(() => {
-      try {
-        renderReplay(root, fightWonBy(match, winner, p.typical[winner], seed), match.teams, place, loading, finish, names, "BACK TO THE BRACKET ▶");
-      } catch (err) {
-        loading.close();
-        finish(`The fight could not be shown: ${err instanceof Error ? err.message : String(err)} The dice still count.`);
-      }
-    }, 50);
+    let then = () => board(t);
+    try {
+      await workOut(t, m, loading.count);
+      const roll = rollDie(seed), winner = winnerSide({ ...p, roll })!;
+      // (Give the curtain a moment to be drawn: finding a long shot's win can take a second.)
+      await new Promise((done) => setTimeout(done, 50));
+      const fight = fightWonBy(match, winner, p.typical[winner], seed);
+      const after: Tournament = { ...t, played: t.played.map((x, i) => (i === m ? { ...p, roll } : x)) }, next = nextMatch(after);
+      renderReplay(root, fight, match.teams, place, { ...loading, onSkip: () => undefined }, (problem) => {
+        if (problem) settle();
+        problem ? board(t, m, problem) : then();
+      }, {
+        labels: names,
+        onStart: () => void (next !== null && workOut(t, next, undefined, after).catch(() => undefined)),
+        ending: (close) => {
+          settle();
+          const leave = (to: () => void) => () => {
+            then = to;
+            close();
+          };
+          const { bar, main } = next !== null
+            ? bottomBar({ label: "NEXT FIGHT ▶", sub: versus(t, next), go: leave(() => void watch(t, next)) }, { label: "SEE THE BRACKET", go: leave(() => board(t)) })
+            : bottomBar({ label: "SEE THE CHAMPION ▶", go: leave(() => board(t)) });
+          return { result: outcome(t, m), bar, main };
+        },
+      });
+    } catch (err) {
+      loading.close();
+      board(t, null, `The fight could not be shown: ${err instanceof Error ? err.message : String(err)} Press the button to try again.`);
+    }
   }
   setup();
 }

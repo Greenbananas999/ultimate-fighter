@@ -30,7 +30,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Main menu → Bracket: every team is one to five warriors, the same or mixed, as in a squad duel. Fill all places at once (ready-made teams, no guns, guns, five of a kind, anyone) or put teams together yourself and name them. The ready-made teams are in `data/squads.json`.
 - The draw is seeded (everybody first fights everybody a few times, and the strongest are kept apart), out of a hat, or in your own order. With 12 teams, four wait for the second round.
 - Every match is fought 300 times on paper for the odds, and then a roll of 1 to 100 decides it: with odds of 60 to 40, a roll of 1 to 60 is a win for the first team. The weaker team always has at least a 10% chance. The numbers for that and for what counts as an upset are under BRACKET in `src/sim/balance.ts`.
-- Just roll, roll the whole round, or watch the match in 3D: the dice then fall in secret, and the fight shown is one that ends that way. If the dice pick a team that never won on paper, its blows are made to count for more until it does.
+- It is made for watching one fight after another: each begins as soon as it has loaded, and one big button (or Enter) goes on to the next. The dice fall in secret, the fight shown is one that ends that way, and the odds come out only when it is over. The next match's odds are worked out meanwhile. If the dice pick a team that never won on paper, its blows are made to count for more until it does.
 - The browser remembers the last bracket, so you can go on with it later. The rules are in `src/sim/bracket/`, the screens in `src/ui/bracket/`.
 - `npx tsx scripts/bracket.ts [8|12|16] [brackets] [runs per match] [--old|--guns]` plays brackets without the screen.
 
