@@ -12,21 +12,26 @@ export interface SeedingRequest {
   part: number;
   of: number;
 }
+/** How two teams did against each other. */
+export interface PairScore { a: number; b: number; runs: number; wins: [number, number]; draws: number; seconds: number }
 export const pairCount = (n: number) => (n * (n - 1)) / 2;
 
 /** Points for each team from this part of the pairs. */
-export function scoreTeams({ teams, sliders, seed, part, of }: SeedingRequest, onPair?: () => void): number[] {
+export function scoreTeams({ teams, sliders, seed, part, of }: SeedingRequest, onPair?: (score: PairScore) => void): number[] {
   const points = teams.map(() => 0);
   let k = 0;
   for (let a = 0; a < teams.length; a++)
     for (let b = a + 1; b < teams.length; b++) {
       if (k++ % of !== part) continue;
+      const score: PairScore = { a, b, runs: BRACKET.SEEDING_FIGHTS, wins: [0, 0], draws: 0, seconds: 0 };
       for (let i = 0; i < BRACKET.SEEDING_FIGHTS; i++) {
-        const { winner } = simulateSquads({ teams: [teams[a], teams[b]], sliders }, (seed + k * 104729 + i * 7919) >>> 0, false);
+        const { winner, duration } = simulateSquads({ teams: [teams[a], teams[b]], sliders }, (seed + k * 104729 + i * 7919) >>> 0, false);
+        winner === null ? score.draws++ : score.wins[winner]++;
+        score.seconds += duration / score.runs;
         points[a] += winner === null ? 0.5 : winner === 0 ? 1 : 0;
         points[b] += winner === null ? 0.5 : winner;
       }
-      onPair?.();
+      onPair?.(score);
     }
   return points;
 }

@@ -1,9 +1,11 @@
 /** Firefight set-up, laid out like the army screen, war by war: click a nation, choose its unit in the box beside it, then fight. */
 import { strength, type War } from "../../data/companies";
 import type { Modern } from "../../data/companyLoader";
+import { fireOddsEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { el } from "../dom";
 import { randomRow } from "../random";
-import { branchesOf, holderOf, isBig, muster, nationsOf, newForce, opponents, randomSides, sides as sidesOf, SIZES, sizesOf, warsOf, type FirePick } from "./force";
+import { branchesOf, holderOf, isBig, kindsOf, muster, nationsOf, newForce, opponents, randomSides, sides as sidesOf, SIZES, sizesOf, warsOf, type FirePick } from "./force";
 import { groundRow } from "./groundRow";
 import { fireOdds } from "./odds";
 import { openUnitPopup } from "./unitPopup";
@@ -72,16 +74,17 @@ export function renderFireSelect(root: HTMLElement, m: Modern, pick: FirePick, g
   }
 
   oddsBtn.addEventListener("click", async () => {
-    const [a, b] = sides(pick)!, RUNS = runsFor(pick), { signal } = running;
+    const [a, b] = sides(pick)!, RUNS = runsFor(pick), { signal } = running, holder = holderOf(pick), kinds = kindsOf(pick), ground = pick.ground, seed = (Math.random() * 2 ** 32) >>> 0;
     oddsBtn.disabled = true;
     const bar = el("div", { class: "fill" }), label = el("span", { class: "counter" }, `0 / ${RUNS}`);
     oddsOut.replaceChildren(el("div", { class: "progress" }, el("div", { class: "bar" }, bar), label));
     try {
-      const o = await fireOdds({ a, b, holder: holderOf(pick), ground: pick.ground, runs: RUNS, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
+      const o = await fireOdds({ a, b, holder, ground, runs: RUNS, seed }, (n) => {
         bar.style.width = `${(n / RUNS) * 100}%`;
         label.textContent = `${n} / ${RUNS}`;
       }, signal);
       if (signal.aborted) return;
+      writeDown(() => fireOddsEntry([a, b], kinds, holder, o, ground, seed));
       const pct = (n: number) => Math.round((n / RUNS) * 100);
       oddsOut.replaceChildren(
         el("div", { class: "split" }, el("div", { class: "split-a", style: `width:${pct(o.wins[0])}%` }), el("div", { class: "split-d", style: `width:${pct(o.draws)}%` }), el("div", { class: "split-b", style: `width:${pct(o.wins[1])}%` })),

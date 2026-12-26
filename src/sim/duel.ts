@@ -11,6 +11,7 @@ import type { CoverAction } from "./cover/shots";
 import { gunMove, misfires, newGunner, type Gun, type Gunner } from "./duelGuns";
 import { between, makeRng, type Rng } from "./rng";
 import type { DuelSliders } from "./sliders";
+import { count, type Arms } from "./tally";
 import type { TownId } from "./town/plan";
 
 export type Side = 0 | 1;
@@ -51,6 +52,8 @@ export interface DuelResult {
   /** Weapon that landed the killing blow. */
   killWeapon: string | null;
   hpLeft: [number, number];
+  /** What each man's weapons did. */
+  arms: [Arms, Arms];
   events: DuelEvent[];
   frames: DuelFrame[];
   /** Gun duels only: the cover standing about. When it is there, every frame has `men`. */
@@ -131,7 +134,11 @@ export function simulateOpenDuel(a: Warrior, b: Warrior, sliders: DuelSliders, s
   const f: [Fighter, Fighter] = [makeFighter(a, 0), makeFighter(b, sliders.distance)];
   const events: DuelEvent[] = [];
   const frames: DuelFrame[] = [];
-  const log = (e: DuelEvent) => record && events.push(e);
+  const arms: [Arms, Arms] = [{}, {}];
+  const log = (e: DuelEvent) => {
+    count(arms[e.actor], e);
+    if (record) events.push(e);
+  };
   const terrain = B.TERRAIN[sliders.terrain];
   const weather = B.WEATHER[sliders.weather];
   const spread = B.damageSpread(sliders.randomness);
@@ -290,5 +297,5 @@ export function simulateOpenDuel(a: Warrior, b: Warrior, sliders: DuelSliders, s
     t = Math.round((t + B.TICK_SECONDS) * 100) / 100;
   }
 
-  return { seed, winner, duration: t, killWeapon, hpLeft: [f[0].hp, f[1].hp], events, frames };
+  return { seed, winner, duration: t, killWeapon, hpLeft: [f[0].hp, f[1].hp], arms, events, frames };
 }

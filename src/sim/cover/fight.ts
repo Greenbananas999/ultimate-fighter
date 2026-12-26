@@ -6,6 +6,7 @@ import * as B from "../balance";
 import { DUEL_COVER as C, DUEL_TOWN as T } from "../balance";
 import { between, makeRng } from "../rng";
 import type { DuelSliders } from "../sliders";
+import { count, type Arms } from "../tally";
 import { layTown } from "../town/lay";
 import { townGround } from "../town/ground";
 import type { TownId } from "../town/plan";
@@ -19,7 +20,7 @@ import { saving, shoot, strike, take, type CoverEvent, type Fight } from "./shot
 export interface ManNow { x: number; z: number; pose: Pose; behind: number; look: [number, number]; creep?: true }
 export interface CoverFrame { t: number; pos: [number, number]; hp: [number, number]; stamina: [number, number]; men: [ManNow, ManNow] }
 /** The same shape as any other duel's result (see duel.ts), with the cover and the men's places added. */
-export interface CoverDuel { seed: number; winner: 0 | 1 | null; duration: number; killWeapon: string | null; hpLeft: [number, number]; cover: Piece[]; town?: TownId; events: CoverEvent[]; frames: CoverFrame[] }
+export interface CoverDuel { seed: number; winner: 0 | 1 | null; duration: number; killWeapon: string | null; hpLeft: [number, number]; arms: [Arms, Arms]; cover: Piece[]; town?: TownId; events: CoverEvent[]; frames: CoverFrame[] }
 /** Pictures are kept every quarter of a second, as in other duels. */
 const KEEP_EVERY = B.TICK_SECONDS / C.TICK;
 
@@ -203,7 +204,11 @@ function act(f: Fight, me: Man, foe: Man) {
 export function simulateCoverDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true, where?: TownId, tweak?: (men: [Man, Man]) => void): CoverDuel {
   const rng = makeRng(seed), half = sliders.distance / 2, events: CoverEvent[] = [], frames: CoverFrame[] = [];
   const ground = where ? townGround(layTown(where, seed)) : openGround(sliders.map ? layMap(sliders.map, sliders.distance, rng) : layCover(sliders.distance, rng));
-  const f: Fight = { t: 0, rng, sliders, ground, log: (e) => void (record && events.push(e)), winner: null, killWeapon: null };
+  const arms: [Arms, Arms] = [{}, {}];
+  const f: Fight = { t: 0, rng, sliders, ground, winner: null, killWeapon: null, log: (e) => {
+    count(arms[e.actor], e);
+    if (record) events.push(e);
+  } };
   const men: [Man, Man] = [makeMan(0, a, -half, half, sliders, rng), makeMan(1, b, half, -half, sliders, rng)];
   tweak?.(men);
   for (let tick = 0; f.t < B.MAX_FIGHT_SECONDS && f.winner === null; tick++) {
@@ -222,5 +227,5 @@ export function simulateCoverDuel(a: Warrior, b: Warrior, sliders: DuelSliders, 
       frames.push({ t: f.t, pos: [p.x, q.x], hp: [p.hp, q.hp], stamina: [Math.round(p.stamina), Math.round(q.stamina)], men: [now(p), now(q)] });
     }
   }
-  return { seed, winner: f.winner, duration: f.t, killWeapon: f.killWeapon, hpLeft: [men[0].hp, men[1].hp], cover: ground.pieces, town: where, events, frames };
+  return { seed, winner: f.winner, duration: f.t, killWeapon: f.killWeapon, hpLeft: [men[0].hp, men[1].hp], arms, cover: ground.pieces, town: where, events, frames };
 }

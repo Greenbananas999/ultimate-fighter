@@ -5,6 +5,7 @@
 import { strength, type Company, type FieldGun, type GroundKind, type UnitKind, type Vehicle } from "../../data/companies";
 import { FIRE, TRENCH } from "../balance";
 import { between, makeRng } from "../rng";
+import { addArms, addUnits, useOf, type Arms, type OneFight, type UnitSum } from "../tally";
 import { builtInFirePlan } from "./captain";
 import { battalionPlan } from "./battalion";
 import { callArtillery, ownShells, startGuns } from "./artillery";
@@ -59,6 +60,10 @@ export interface FireResult {
   killed: [number, number];
   wounded: [number, number];
   captured: [number, number];
+  /** What became of each squad, in the order of `squads`. */
+  units: UnitSum[];
+  /** What each side's weapons did. A "kill" is a man killed or wounded. */
+  arms: [Arms, Arms];
 }
 
 const lookOf = (life: Life, pose: Pose) => LOOKS.indexOf(life === "ok" ? pose : life);
@@ -74,6 +79,7 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
   const starting: [number, number] = [strength(a), strength(b)];
   const events: FireEvent[] = [], shots: Shot[] = [], gunPassed: FireResult["gunPassed"] = [], rocketPassed: FireResult["rocketPassed"] = [], manSnaps: Float32Array[] = [], squadSnaps: Float32Array[] = [], tankSnaps: Float32Array[] = [], gaps: FireResult["gaps"] = [];
   const mounts = squads.filter((s) => s.hull || s.piece);
+  const arms: [Arms, Arms] = [{}, {}], kills = squads.map(() => 0);
   let lastHit = 0;
   /** Men each company started with, including anyone lent to it. */
   const began = companies.map((c, side) => Array.from({ length: (c.parts?.length ?? 0) + 1 }, (_, k) => (c.parts ? men.filter((m) => m.side === side && withCompany(m.squad) === k).length || 1 : starting[side])));
@@ -86,16 +92,26 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
     log: (side, kind, text, squad = -1) => record && events.push({ t: fight.t, side, kind, text, squad }),
     onGap: (at) => record && gaps.push({ t: fight.t, ...at }),
     onShot: (s) => {
+      // (A gas cloud opening is nobody's shot.)
+      if (s.what !== "gas") {
+        const by = men[s.from], use = useOf(arms[by.side], s.rounds ? by.gun.name : (s.what ?? "grenade"));
+        use.attacks++;
+        if (s.hit) use.hits++;
+      }
       if (record) shots.push(s);
       hear(fight, s);
     },
     onPlate: (s, by) => rolling(s) && pierced(fight, s, by),
-    onHit: (m) => {
+    onHit: (m, by, what) => {
       if (m.life !== "ok") return;
       const s = m.squad, guard = companies[m.side].protection;
       if (guard && rng() < guard.stops) return void (m.pin = Math.min(1, m.pin + 0.3)); // knocked down, but the vest held
       m.life = rng() < (guard?.killed ?? FIRE.KILLED_SHARE) ? "dead" : "wounded";
       lastHit = fight.t;
+      if (by.side !== m.side) {
+        kills[by.squad.i]++;
+        useOf(arms[by.side], what ?? by.gun.name).kills++;
+      }
       refresh(s);
       s.nerve -= FIRE.NERVE_LOSSES / s.start + (m.leader ? FIRE.NERVE_LEADER : 0);
       s.nerveCap -= 60 / s.start;
@@ -187,6 +203,10 @@ export function simulateFirefight(a: Company, b: Company, seed: number, setup: F
     men: men.map((m) => ({ side: m.side, squad: m.squad.i, role: m.role, gun: companies[m.side].guns[Object.keys(companies[m.side].guns).find((g) => companies[m.side].guns[g] === m.gun)!].name, kind: m.gun.kind, leader: m.leader, rocket: !!m.rocket })),
     squads: squads.map((s) => ({ side: s.side, name: s.name, kind: s.kind, platoon: s.platoon, company: s.company, start: s.start, first: (at += s.start) - s.start })),
     killed: [count(0, "dead"), count(1, "dead")], wounded: [count(0, "wounded"), count(1, "wounded")], captured: [count(0, "captured"), count(1, "captured")],
+    arms, units: squads.map((s, k) => {
+      const fell = (life: Life) => s.men.filter((m) => m.life === life).length, dead = fell("dead");
+      return { lost: dead + fell("wounded") + fell("captured"), dead, kills: kills[k], broke: Number(!standing(s)) };
+    }),
   };
 }
 const ordinal = (n: number) => ["", "1st", "2nd", "3rd"][n] ?? `${n}th`;
@@ -278,14 +298,21 @@ export const standardPlan = (c: Company, side: Side, holder: Holder, field: Fire
 const inLocalWords = (p: FirePlan, f: FireField): FirePlan => ({ name: localWords(p.name, f), idea: localWords(p.idea, f), orders: p.orders.map((o) => ({ ...o, why: o.why && localWords(o.why, f), steps: o.steps.map((t) => (t.note ? { ...t, note: localWords(t.note, f) } : t)) })) });
 
 // ── Many fights at once, for the odds ───────────────────────────────────
-export interface FireOdds { runs: number; wins: [number, number]; draws: number; minutes: number; lost: [number, number]; killed: [number, number] }
+export interface FireOdds { runs: number; wins: [number, number]; draws: number; minutes: number; lost: [number, number]; killed: [number, number]; /** What became of each squad and what each side's weapons did, added up over all the fights. */ units: UnitSum[]; arms: [Arms, Arms]; /** Every fight in a line. */ each: OneFight[] }
+
+/** One firefight in a line, for the battle log. */
+export const inALine = (r: FireResult, field: FireField): OneFight => ({ seed: r.seed, winner: r.winner, seconds: r.duration, ending: r.ending, ground: field.kind ?? "bocage", lost: [0, 1].map((s) => r.killed[s] + r.wounded[s] + r.captured[s]) as [number, number], dead: r.killed })
 
 export function runFirefights(a: Company, b: Company, holder: Holder, runs: number, seed: number, kind: GroundKind | "auto", onProgress?: (done: number) => void): FireOdds {
-  const o: FireOdds = { runs, wins: [0, 0], draws: 0, minutes: 0, lost: [0, 0], killed: [0, 0] };
+  const o: FireOdds = { runs, wins: [0, 0], draws: 0, minutes: 0, lost: [0, 0], killed: [0, 0], units: [], arms: [{}, {}], each: [] };
   for (let i = 0; i < runs; i++) {
     const field = groundFor(a, b, (seed + i * 7919) >>> 0, kind, holder);
     const plans: [FirePlan, FirePlan] = [standardPlan(a, 0, holder, field), standardPlan(b, 1, holder, field)];
     const r = simulateFirefight(a, b, (seed + i * 104729) >>> 0, { field, holder, plans }, false);
+    addUnits(o.units, r.units);
+    addArms(o.arms[0], r.arms[0]);
+    addArms(o.arms[1], r.arms[1]);
+    o.each.push(inALine(r, field));
     if (r.winner === null) o.draws++;
     else o.wins[r.winner]++;
     o.minutes += r.duration / 60 / runs;

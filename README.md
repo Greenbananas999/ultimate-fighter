@@ -9,6 +9,7 @@ npm install
 npm run dev        # open the URL it prints
 npm run validate   # check every data file
 npm run lab        # fight the historical battles and score them against the record
+npm run stats      # what the battle log says about who wins too much
 ```
 
 ## Add content
@@ -16,6 +17,11 @@ npm run lab        # fight the historical battles and score them against the rec
 In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude researches the fighter, writes the JSON into `data/`, validates it and balance-checks it against the existing roster.
 
 ## What works now
+
+**Battle log — data for balancing**
+- Every fight in every mode is written into a small SQL database on your own computer: who fought, who won, what each man, regiment and weapon did, where, and with which stats and rules. Nothing is sent anywhere, and there is nothing to install (it needs Node 22.13 or newer).
+- `npm run stats` shows win rates, kinds of troops and weapons. Bracket matches decided by the dice are kept but left out of the win rates.
+- What is in it and how to ask it questions: `docs/battle-log.md`.
 
 **Sound — 1v1 duels and squad duels**
 - Swords ring, shields thud, bows snap, guns fire and are loaded, men grunt, cry out and fall, and every footstep is heard on the ground it lands on. The recordings are of real weapons (`src/sound/CREDITS.md`).

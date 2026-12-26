@@ -25,7 +25,7 @@ export function burst(b: Battle, by: Man, x: number, z: number, blast: number, w
       // A trench or a shell hole is as good as a foxhole against a shell from above, and better against one from the front.
       const deep = s.dugIn || s.sunken || underCover(b.field, m.x, m.z);
       const chance = FIRE.BLAST_HIT * (1 - d / blast) * FIRE.BLAST_POSE[m.pose] * (deep ? FIRE.BLAST_DUG_IN : bank ? FIRE.BLAST_BANK : 1);
-      if (b.rng() < chance) (hit = true), b.onHit(m, by);
+      if (b.rng() < chance) (hit = true), b.onHit(m, by, what);
     }
     if (near) scare(b, s, x, z, FIRE.BLAST_PIN, blast * FIRE.BLAST_FRIGHT);
   }
@@ -126,11 +126,11 @@ function knockOut(b: Battle, s: Squad & { hull: Hull }, by: Man) {
   const load = s.load?.aboard === s ? s.load : null;
   if (load) {
     letOut(b, s, load);
-    for (const m of [...load.ok]) if (b.rng() < FIRE.CREW_HIT) b.onHit(m, by);
+    for (const m of [...load.ok]) if (b.rng() < FIRE.CREW_HIT) b.onHit(m, by, "wreck");
   }
   // Whoever can still move bails out over the sides.
   s.men.forEach((m, k) => ([m.x, m.z] = [h.x + (k % 2 ? 2.4 : -2.4), h.z + (k - 2) * 1.3]));
-  for (const m of [...s.ok]) if (b.rng() < FIRE.CREW_HIT * (h.burning ? 1.3 : 0.85)) b.onHit(m, by);
+  for (const m of [...s.ok]) if (b.rng() < FIRE.CREW_HIT * (h.burning ? 1.3 : 0.85)) b.onHit(m, by, "wreck");
   giveUp(b, s, `The crew of the ${h.type.name} bail out.`);
   if (s.kind === "tank") gaveWay(b, s);
 }

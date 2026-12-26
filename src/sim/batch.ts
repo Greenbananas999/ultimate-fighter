@@ -2,6 +2,7 @@
 import type { Warrior } from "../data/schemas";
 import { simulateDuel, type DuelResult } from "./duel";
 import type { DuelSliders } from "./sliders";
+import { addArms, type Arms } from "./tally";
 import type { TownId } from "./town/plan";
 
 /** One finished run, sent with progress updates so the running screen can show real results. */
@@ -18,6 +19,10 @@ export interface BatchSummary {
   draws: number;
   /** Kills by weapon name, per side. */
   killsByWeapon: [Record<string, number>, Record<string, number>];
+  /** What each man's weapons did, added up over all the fights. */
+  arms: [Arms, Arms];
+  /** Health each man had left, added up over the fights he won. */
+  hpLeft: [number, number];
   avgDuration: number;
   /** How many fights ended in each 10-second bucket (0–10 s, 10–20 s, …). */
   durationBuckets: number[];
@@ -40,6 +45,7 @@ export function runBatch(
   const start = performance.now();
   const wins: [number, number] = [0, 0];
   const kills: [Record<string, number>, Record<string, number>] = [{}, {}];
+  const arms: [Arms, Arms] = [{}, {}], hpLeft: [number, number] = [0, 0];
   let draws = 0;
   let totalDuration = 0;
   const results: Pick<DuelResult, "seed" | "winner" | "duration" | "killWeapon">[] = [];
@@ -49,9 +55,12 @@ export function runBatch(
     const r = simulateDuel(a, b, sliders, seed, false, where);
     results.push({ seed, winner: r.winner, duration: r.duration, killWeapon: r.killWeapon });
     totalDuration += r.duration;
+    addArms(arms[0], r.arms[0]);
+    addArms(arms[1], r.arms[1]);
     if (r.winner === null) draws++;
     else {
       wins[r.winner]++;
+      hpLeft[r.winner] += r.hpLeft[r.winner];
       const k = kills[r.winner];
       k[r.killWeapon!] = (k[r.killWeapon!] ?? 0) + 1;
     }
@@ -70,5 +79,5 @@ export function runBatch(
   const pick = pool.reduce((best, r) => (Math.abs(r.duration - avgDuration) < Math.abs(best.duration - avgDuration) ? r : best));
   const representative = simulateDuel(a, b, sliders, pick.seed, true, where);
 
-  return { runs, wins, draws, killsByWeapon: kills, avgDuration, durationBuckets, baseSeed, representative, ms: performance.now() - start };
+  return { runs, wins, draws, killsByWeapon: kills, arms, hpLeft, avgDuration, durationBuckets, baseSeed, representative, ms: performance.now() - start };
 }

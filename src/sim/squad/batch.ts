@@ -1,5 +1,6 @@
 /** Fight a squad duel many times over and add it all up for the final stats. */
 import { simulateSquads } from "./fight";
+import { addArms, type Arms } from "../tally";
 import { teamOf, type SquadResult, type SquadSetup, type Team } from "./types";
 
 /** How one man did on average, over all the fights. */
@@ -12,6 +13,8 @@ export interface SquadSummary {
   /** Men still standing at the end, when that team wins. */
   leftStanding: [number, number];
   men: ManStats[];
+  /** What each man's weapons did, added up over all the fights. */
+  arms: Arms[];
   /** For each team, the seed of a typical fight that it won, or null if it never did. */
   typical: [number | null, number | null];
   /** A fight that shows the typical outcome, with everything that happened in it. */
@@ -22,6 +25,7 @@ export interface SquadSummary {
 export function runSquadBatch(setup: SquadSetup, runs: number, baseSeed: number, onProgress?: (done: number) => void): SquadSummary {
   const start = performance.now(), wins: [number, number] = [0, 0], standing: [number, number] = [0, 0], n = setup.teams[0].length + setup.teams[1].length;
   const men: ManStats[] = Array.from({ length: n }, () => ({ kills: 0, damage: 0, survived: 0 })), seen: { seed: number; winner: Team | null; duration: number; left: number }[] = [];
+  const arms: Arms[] = men.map(() => ({}));
   let draws = 0, total = 0;
   for (let i = 0; i < runs; i++) {
     const seed = (baseSeed + i * 7919) >>> 0, r = simulateSquads(setup, seed, false), left = r.tally.filter((t, k) => t.state === "fighting" && teamOf(k, setup.teams) === r.winner).length;
@@ -33,6 +37,7 @@ export function runSquadBatch(setup: SquadSetup, runs: number, baseSeed: number,
       standing[r.winner] += left;
     }
     r.tally.forEach((t, k) => {
+      addArms(arms[k], r.arms[k]);
       men[k].kills += t.kills / runs;
       men[k].damage += t.damage / runs;
       if (t.state === "fighting") men[k].survived += 1 / runs;
@@ -46,5 +51,5 @@ export function runSquadBatch(setup: SquadSetup, runs: number, baseSeed: number,
     return pool.length ? pool.reduce((a, b) => (odd(b) < odd(a) ? b : a)).seed : null;
   };
   const each: SquadSummary["typical"] = [typical(0), typical(1)], usual: Team = wins[0] >= wins[1] ? 0 : 1;
-  return { runs, wins, draws, avgDuration, leftStanding, men, typical: each, representative: simulateSquads(setup, each[usual] ?? typical(null)!, true), ms: performance.now() - start };
+  return { runs, wins, draws, avgDuration, leftStanding, men, arms, typical: each, representative: simulateSquads(setup, each[usual] ?? typical(null)!, true), ms: performance.now() - start };
 }

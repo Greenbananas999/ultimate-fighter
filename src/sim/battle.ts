@@ -21,6 +21,7 @@ import { Sight } from "./sight";
 import { Staff } from "./staff";
 import { cutOff, elbowRoom } from "./surround";
 import { ammoLeft, saving, Supply } from "./supply";
+import type { UnitSum } from "./tally";
 import { conditions, nightfall } from "./weather";
 
 export type Side = 0 | 1;
@@ -98,6 +99,8 @@ export interface BattleResult {
   generalFell: [boolean, boolean];
   /** Seconds each regiment was attacked from the side or behind, as "attacker>victim" by regiment index. */
   turned: Map<string, number>;
+  /** What became of each regiment, in the order of `regiments`. */
+  units: UnitSum[];
 }
 
 export interface Reg {
@@ -179,6 +182,8 @@ export interface Reg {
   rallies: number;
   /** While rallying: when the ranks are formed again. */
   formedAt: number;
+  /** Enemies it has killed or wounded so far. */
+  kills: number;
   /** Runaways it has cut down so far. */
   cutDown: number;
   /** Chasing or plundering on its own account. */
@@ -269,6 +274,7 @@ function deploy(army: Army, side: Side, startIndex: number): Reg[] {
       brokeZ: 0,
       rallies: 0,
       formedAt: 0,
+      kills: 0,
       cutDown: 0,
       wild: null,
       wagonAt: -1,
@@ -776,6 +782,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
         let killed = fighters * B.KILL_RATE * heat * (foe.state === "routing" ? (r.data.type === "line" ? B.PURSUIT_KILLING_LINE : B.PURSUIT_KILLING) : r.data.type === "line" ? B.BAYONET_KILLING : 1) * dt * (power / (power + defence)) * between(rng, 0.8, 1.2);
         if (foe.state === "routing") r.cutDown += killed *= Math.max(0, 1 - r.cutDown / (r.info.start * B.RUNAWAYS_EACH)); // arms tire, horses are blown
         losses.set(foe, (losses.get(foe) ?? 0) + killed);
+        r.kills += killed;
         dealt.set(r, (dealt.get(r) ?? 0) + killed);
         rhythm.score(r, foe, killed);
         if (foe.state !== "routing") {
@@ -914,6 +921,7 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
     routed: routedCount,
     generalFell,
     turned,
+    units: regs.map((r) => ({ lost: r.info.start - r.alive, dead: r.dead, kills: r.kills, broke: Number(r.brokeAt >= 0 || r.state === "destroyed") })),
   };
 
   /** Of this army's regiments, did more march off than run? */
@@ -948,11 +956,14 @@ export function simulateBattle(armyA: Army, armyB: Army, seed: number, record = 
     r.ammo--;
     const falloff = 1 - 0.4 * Math.min(1, dist(r, target) / Math.max(1, r.data.ranged!.range));
     const defence = 1 - target.data.defense / 200;
-    applyLoss(target, Math.min(target.alive, r.alive * (r.data.ranged!.damage / 100) * B.RANGED_KILL_RATE * falloff * defence * missileGround(field, r, target) * conditions(field.sky, t).shoot(undefined) * between(rng, 0.7, 1.3)), "missile");
+    const killed = Math.min(target.alive, r.alive * (r.data.ranged!.damage / 100) * B.RANGED_KILL_RATE * falloff * defence * missileGround(field, r, target) * conditions(field.sky, t).shoot(undefined) * between(rng, 0.7, 1.3));
+    r.kills += killed;
+    applyLoss(target, killed, "missile");
   }
   /** One volley from a gunpowder regiment. */
   function fireGuns(r: Reg, target: Reg) {
     const killed = Math.min(target.alive, gunLoss(r, target, t, rng) * missileGround(field, r, target) * conditions(field.sky, t).shoot(r.data.ranged!.weapon));
+    r.kills += killed;
     r.flashUntil = t + B.FLASH_SECONDS;
     if (r.volleys === 0) log(t, r.info.side, "fire", `${r.info.name} OPEN FIRE on ${target.info.name}.`);
     r.volleyCooldown = reload(r);

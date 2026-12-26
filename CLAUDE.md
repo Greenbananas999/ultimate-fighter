@@ -16,6 +16,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - `npm run history` — many battles set beside the historical record (add `-- 16 1/4` to run one quarter of the work)
 - `npm run lab` — fight the historical battles and mark them against the record; `npm run lab -- <battle-id> [runs]` for one; `npm run lab -- train <general-id|all> [runs] [--save]` tunes generals' habits
 - `npx tsx scripts/map.ts "<battle>"` — AI surveys a real battlefield into `data/maps/`; `--build <file>` builds from a survey you wrote. Add `--map=<id>` to the battle script to fight on one
+- `npm run stats [-- duel|squad|battle|firefight|front] [--now] [--sql="..."]` — what the battle log says: every fight played in the app is kept in a database for balancing (`docs/battle-log.md`, `server/battleLog.ts`)
 - `npm run typecheck` / `npm run build`
 
 ## Rules
@@ -30,4 +31,5 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - The file name must equal the `id` inside it.
 - Bad data files are left out quietly: no error in the UI, never a crash. The reason goes to the browser console and `npm run validate`.
 - Original branding only. Don't use the TV show's name, logos, graphics or audio anywhere in the UI.
+- A new mode, or a new way to fight in an old one, writes its results to the battle log (`src/log/`). Mark results that something besides the fighters decided with `fair: false`.
 - After each milestone: update the README "What works now" section and commit.

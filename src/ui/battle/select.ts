@@ -1,5 +1,7 @@
 import { fieldOf, type Battlefield } from "../../data/mapSchema";
 import type { Army } from "../../data/schemas";
+import { battleOddsEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { mergeOdds, type BattleOdds } from "../../sim/battleBatch";
 import type { OddsMessage, OddsRequest } from "../../sim/battleWorker";
 import { FIELD_CHOICES, type FieldChoice } from "../../sim/field";
@@ -143,15 +145,16 @@ export function renderBattleSelect(root: HTMLElement, armies: Army[], maps: Batt
   ], quickFight);
 
   oddsBtn.addEventListener("click", async () => {
-    const [a, b] = tellApart(pick.a!, pick.b!);
+    const [a, b] = tellApart(pick.a!, pick.b!), seed = (Math.random() * 2 ** 32) >>> 0, place = pick.map?.id ?? pick.ground;
     oddsBtn.disabled = true;
     const bar = el("div", { class: "fill" });
     const label = el("span", { class: "counter" }, "0 / 100");
     oddsOut.replaceChildren(el("div", { class: "progress" }, el("div", { class: "bar" }, bar), label));
-    const odds = await runOdds({ a, b, ground: pick.map ? fieldOf(pick.map) : pick.ground, sky: pick.sky, runs: 100, seed: (Math.random() * 2 ** 32) >>> 0 }, (n) => {
+    const odds = await runOdds({ a, b, ground: pick.map ? fieldOf(pick.map) : pick.ground, sky: pick.sky, runs: 100, seed }, (n) => {
       bar.style.width = `${n}%`;
       label.textContent = `${n} / 100`;
     });
+    writeDown(() => battleOddsEntry([a, b], odds, place, seed));
     oddsBtn.disabled = false;
     oddsOut.replaceChildren(
       el("div", { class: "split" },

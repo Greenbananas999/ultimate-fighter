@@ -5,6 +5,8 @@ import { verdict } from "../../sim/front/result";
 import { UNIT_FIELDS, type Snap } from "../../sim/front/round";
 import { isDay, STATUSES, weatherAt, type Clash } from "../../sim/front/state";
 import { nameSpot, title } from "../../sim/front/world";
+import { frontEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { el } from "../dom";
 import { leaders } from "./bridge";
 import type { Campaign } from "./campaign";
@@ -138,6 +140,8 @@ export function renderWar(root: HTMLElement, c: Campaign, go: { back: () => void
       b.className = "back";
       return b;
     };
+    if (!c.logged) writeDown(() => frontEntry(f, c.round!.to, v, { watched: c.watched.length, ai: c.planned, rounds: c.number + 1 }));
+    c.logged = true;
     const n = (x: number) => x.toLocaleString("en-US");
     end.replaceChildren(el("h2", {}, "THE BATTLE IS OVER"), el("div", { class: "banner", style: v.winner === null ? "" : `color:${f.sides[v.winner].color}` }, v.winner === null ? "NO DECISION" : `${f.sides[v.winner].adjective.toUpperCase()} VICTORY`), el("p", {}, `${v.text} (${v.points} of ${v.of} points, ${f.goal.win} to win)`),
       el("table", { class: "front-table" }, el("tr", {}, el("th", {}, ""), el("th", {}, "HERE"), el("th", {}, "IN HISTORY")),

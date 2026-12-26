@@ -1,6 +1,8 @@
 import type { Warrior } from "../../data/schemas";
 import { loadArena } from "../../render/arena/load";
 import type { Place } from "../../render/arena/places";
+import { squadEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { loadHuman } from "../../render/human/data";
 import type { SquadSummary } from "../../sim/squad/batch";
 import { runSquadsInWorker } from "../../sim/squad/runInWorker";
@@ -12,7 +14,7 @@ import { renderConditions } from "./conditions";
 import { renderReplay } from "./replay";
 import { renderResults } from "./results";
 import { renderSelect } from "./select";
-import { newSquadState, teamLine } from "./state";
+import { newSquadState, teamLine, type SquadState } from "./state";
 
 /** Squad duel: pick two teams → conditions → loading → the fight in 3D → final stats. */
 export function startSquad(root: HTMLElement, warriors: Warrior[], toMenu: () => void) {
@@ -31,7 +33,10 @@ export function startSquad(root: HTMLElement, warriors: Warrior[], toMenu: () =>
     void loadArena(place).catch(() => undefined);
     loading.step(0.05, "FIGHTING IT OUT ON PAPER");
     try {
-      watch(await runSquadsInWorker({ setup: { teams: state.teams, sliders: state.sliders }, runs: state.runs, seed: (Math.random() * 2 ** 32) >>> 0 }, loading.count), loading);
+      const setup = { teams: [[...state.teams[0]], [...state.teams[1]]] as SquadState["teams"], sliders: { ...state.sliders } }, seed = (Math.random() * 2 ** 32) >>> 0, on = place.id;
+      const summary = await runSquadsInWorker({ setup, runs: state.runs, seed }, loading.count);
+      writeDown(() => squadEntry("squad", setup.teams, setup.sliders, summary, seed, on));
+      watch(summary, loading);
     } catch (err) {
       loading.close();
       root.replaceChildren(el("pre", { class: "errors" }, `SIMULATION FAILED\n${String(err)}`));

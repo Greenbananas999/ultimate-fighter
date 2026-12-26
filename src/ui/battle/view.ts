@@ -1,6 +1,8 @@
 import type { HistoricalBattle } from "../../data/history";
 import type { Army } from "../../data/schemas";
 import { simulateBattle, type BattleResult, type RegState } from "../../sim/battle";
+import { battleEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { BattleScene, regimentAt, SIDE_COLORS } from "../../render/battleScene";
 import { AMMO_LOW, BATTLE_TICK } from "../../sim/balance";
 import type { Field } from "../../sim/field";
@@ -23,6 +25,7 @@ const fmtTime = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60
 export function renderBattleView(root: HTMLElement, a: Army, b: Army, setup: { field: Field; plans: Plans; history?: HistoricalBattle }, go: { back: () => void; again: () => void; replan: () => void }) {
   const seed = (Math.random() * 2 ** 32) >>> 0;
   const result: BattleResult = simulateBattle(a, b, seed, true, { field: setup.field, plans: [setup.plans[0].plan, setup.plans[1].plan] });
+  writeDown(() => battleEntry([a, b], result, setup.field, setup.plans, setup.history));
   const armies = [a, b];
   const endTime = (result.snapshots.length - 1) * BATTLE_TICK;
 

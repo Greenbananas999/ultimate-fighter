@@ -1,4 +1,5 @@
 /** Shares the firefights for the odds out over a few processor cores. */
+import { addArms, addUnits, type Arms, type UnitSum } from "../../sim/tally";
 import type { FireOdds } from "../../sim/modern/firefight";
 import type { FireOddsMessage, FireOddsRequest } from "../../sim/modern/oddsWorker";
 
@@ -11,7 +12,13 @@ export async function fireOdds(req: FireOddsRequest, onProgress: (done: number) 
   }, signal)));
   const sum = (get: (o: FireOdds) => number) => parts.reduce((n, o) => n + get(o), 0), mean = (get: (o: FireOdds) => number) => sum((o) => get(o) * o.runs) / req.runs;
   const both = (get: (o: FireOdds, s: 0 | 1) => number, how: typeof sum): [number, number] => [how((o) => get(o, 0)), how((o) => get(o, 1))];
-  return { runs: req.runs, wins: both((o, s) => o.wins[s], sum), draws: sum((o) => o.draws), minutes: mean((o) => o.minutes), lost: both((o, s) => o.lost[s], mean), killed: both((o, s) => o.killed[s], mean) };
+  const units: UnitSum[] = [], arms: [Arms, Arms] = [{}, {}];
+  for (const o of parts) {
+    addUnits(units, o.units);
+    addArms(arms[0], o.arms[0]);
+    addArms(arms[1], o.arms[1]);
+  }
+  return { units, arms, each: parts.flatMap((o) => o.each), runs: req.runs, wins: both((o, s) => o.wins[s], sum), draws: sum((o) => o.draws), minutes: mean((o) => o.minutes), lost: both((o, s) => o.lost[s], mean), killed: both((o, s) => o.killed[s], mean) };
 }
 
 function batch(req: FireOddsRequest, onProgress: (n: number) => void, signal: AbortSignal): Promise<FireOdds> {

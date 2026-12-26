@@ -7,6 +7,7 @@
  *   POST /api/ai/general     { brief }   → one JSON line per update: { add } or { text } while he writes, then { done } or { error }
  *   POST /api/ai/coach       { brief }   → { text }
  *   POST /api/lab/general    { id, habits, lessons, training } → { file }   (saves what a general learned; needs no AI)
+ *   POST /api/log         an entry     → { fights } (the battle log, see battleLog.ts; needs no AI)
  *   POST /api/ai/captain     { brief }   → the same, for a modern firefight
  *   POST /api/ai/colonel     { brief }   → the same, for a battalion
  *   POST /api/ai/front       { brief }   → the same, for one side's orders in Front mode
@@ -15,6 +16,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { loadEnv, type Plugin } from "vite";
 import { AiError, commentary, pickBackend, scoutWarrior } from "./ai";
+import { battleLog } from "./battleLog";
 import { planFirefight } from "./captains";
 import { planBattalion } from "./colonels";
 import { planFront } from "./frontGenerals";
@@ -22,12 +24,12 @@ import { coachGeneral, planBattle } from "./generals";
 import { saveGeneral } from "./lab";
 import { makeMap } from "./maps";
 
-function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+function readBody(req: IncomingMessage, most = 80_000): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     let data = "";
     req.on("data", (c) => {
       data += c;
-      if (data.length > 80_000) reject(new AiError("Request too large."));
+      if (data.length > most) reject(new AiError("Request too large."));
     });
     req.on("end", () => {
       try {
@@ -72,6 +74,20 @@ export function aiApi(): Plugin {
     configureServer(server) {
       const root = server.config.root;
       const env = { ...loadEnv(server.config.mode, root, ""), ...process.env };
+      const log = battleLog(root);
+      let told = false;
+      server.middlewares.use("/api/log", async (req, res) => {
+        try {
+          // (Only our own page sends JSON: a browser won't let another website do it.)
+          if (req.method !== "POST" || !req.headers["content-type"]?.startsWith("application/json")) return send(res, 404, { error: "Not found" });
+          send(res, 200, { fights: await log(await readBody(req, 8_000_000)) });
+        } catch (err) {
+          const error = err instanceof Error ? err.message : String(err);
+          if (!told) server.config.logger.warn(`Battle log: ${error}`);
+          told = true;
+          send(res, 400, { error });
+        }
+      });
       server.middlewares.use("/api/lab/general", async (req, res) => {
         try {
           if (req.method !== "POST") return send(res, 404, { error: "Not found" });

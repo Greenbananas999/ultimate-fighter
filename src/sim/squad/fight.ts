@@ -7,6 +7,7 @@ import { DUEL_COVER as C, SQUAD as S } from "../balance";
 import { layCover, type Piece } from "../cover/ground";
 import { layMap } from "../cover/lay";
 import { between, makeRng, type Rng } from "../rng";
+import { count } from "../tally";
 import { hasGun, makeMan, shoots, standing, type Fight, type Man } from "./man";
 import { chooseFoe, fightByHand, shootFrom, teamPlan } from "./mind";
 import { settle } from "./move";
@@ -46,9 +47,10 @@ export function simulateSquads({ teams, sliders, luck }: SquadSetup, seed: numbe
   const rng = makeRng(seed), half = sliders.distance / 2, all = teams.flat(), guns = all.some((w) => w.weapons.some((x) => x.firearm));
   // (The big maps have cover of their own, which is there whether or not anybody has a gun.)
   const pieces = sliders.map ? layMap(sliders.map, sliders.distance, rng) : guns ? groundFor(sliders.distance, all.length, rng) : [];
-  const result: SquadResult = { seed, winner: null, duration: 0, decided: 0, tally: [], events: [], frames: [], cover: pieces };
+  const result: SquadResult = { seed, winner: null, duration: 0, decided: 0, tally: [], arms: all.map(() => ({})), events: [], frames: [], cover: pieces };
   const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], luck, decided: null, struck: 0, log: (e) => {
     if (e.action === "attack") f.struck = f.t;
+    count(result.arms[e.actor], e);
     if (record) result.events.push({ t: f.t, ...e });
   } };
   for (const team of [0, 1] as const) for (const w of teams[team]) f.men.push(makeMan(f.men.length, team, w, { x: 0, z: 0 }, sliders, rng));

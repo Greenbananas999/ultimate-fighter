@@ -33,6 +33,9 @@ export class Campaign {
   /** News from the rounds before this one. */
   readonly past: FrontEvent[] = [];
   trouble = "";
+  /** Rounds that each AI general planned himself, and whether the battle is in the log. */
+  readonly planned: [number, number] = [0, 0];
+  logged = false;
   private next: Round | null = null;
   private planning = new AbortController();
   private worker = new Worker(new URL("../../sim/front/worker.ts", import.meta.url), { type: "module" });
@@ -64,6 +67,7 @@ export class Campaign {
     if (this.round) this.past.push(...this.round.events);
     this.round = this.next;
     this.desks = this.coming;
+    this.desks.forEach((d, k) => d.ai && this.planned[k]++);
     this.number++;
     this.next = null;
     this.time = this.round.from.hour;

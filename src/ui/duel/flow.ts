@@ -2,6 +2,8 @@ import type { Warrior } from "../../data/schemas";
 import type { BatchSummary } from "../../sim/batch";
 import { loadArena } from "../../render/arena/load";
 import type { Place } from "../../render/arena/places";
+import { duelEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { loadHuman } from "../../render/human/data";
 import { showLoading, simulate } from "./loading";
 import { renderReplay } from "./replay";
@@ -27,7 +29,9 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
     void loadHuman().catch(() => undefined);
     void loadArena(place).catch(() => undefined);
     try {
-      watch(await simulate(state, place.town, loading), loading);
+      const { a, b } = state, sliders = { ...state.sliders }, on = place.id, summary = await simulate(state, place.town, loading);
+      writeDown(() => duelEntry(a!, b!, sliders, summary, on));
+      watch(summary, loading);
     } catch (err) {
       loading.close();
       root.replaceChildren(
