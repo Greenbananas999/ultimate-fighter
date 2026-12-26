@@ -20,13 +20,15 @@ const HOME_IN = 0.16;
 const HOLD = 0.1;
 const LET_GO = 0.32;
 /**
- * A spear in one hand is different: his whole body drives it forward in the last instant, and rocks back straight after.
- * It is only pulled onto its target along with the body, or his arm would be dragged across his face and out again.
- * These match the moves in duelPose: when the drive begins, and how long he stays pressed and by when he has let go
+ * His whole body drives a weapon forward in the last instant. It is only pulled onto its target along with the body, or
+ * his arm would be dragged across his face and out again. This matches the moves in duelPose: when the drive begins.
+ * With a spear in one hand he also rocks back straight after: how long he stays pressed and by when he has let go
  * (for a stab over the shoulder that is stopped, any other blow that is stopped, and one that lands).
  */
 const DRIVE = 0.13;
 const OVER_STOPPED = [0.06, 0.2], SPEAR_STOPPED = [0.02, 0.13], SPEAR_LANDED = [0.1, 0.24];
+/** A man hit within this long of landing his own blow (seconds) lets it go at once. */
+const STRUCK_TOO = 0.25;
 /** How thick a body is for collisions (radius in metres), and how deep a cut or a thrust bites into it. */
 const BODY = 0.17;
 const BITE_CUT = 0.03;
@@ -40,6 +42,8 @@ const DRAW_BACK = 0.4;
 /** How fast it goes back, and forward again once there is room (metres a second). */
 const BACK = 7;
 const FORWARD = 1.4;
+/** How fast a weapon is pushed aside by something in its way (radians a second). */
+const ASIDE = 15;
 /** A weapon rests this far off a shield's face. */
 const SKIN = 0.02;
 
@@ -64,10 +68,13 @@ export class Contacts {
   /** How far each man is holding his bayonet back, and the seconds since the last picture. */
   private held: number[];
   private before = 0;
+  /** How far each man's weapon is being turned aside, to keep it out of the other man. */
+  private aside: THREE.Quaternion[];
   private passed = 0;
 
   constructor(private fighters: Fighter[], private choreo: Script) {
     this.held = fighters.map(() => 0);
+    this.aside = fighters.map(() => new THREE.Quaternion());
   }
 
   /**
@@ -129,15 +136,31 @@ export class Contacts {
       const stopped = !beat.hit && isStopped(beat.reaction);
       if (!beat.hit && !stopped) continue;
       const attacker = this.fighters[beat.actor], defender = this.fighters[beat.target];
-      const spear = attacker.oneHandSpear, over = spear === "over", [hold, letGo] = !spear ? [HOLD, LET_GO] : !stopped ? SPEAR_LANDED : over ? OVER_STOPPED : SPEAR_STOPPED;
+      const spear = attacker.oneHandSpear, over = spear === "over";
+      let [hold, letGo] = !spear ? [HOLD, LET_GO] : !stopped ? SPEAR_LANDED : over ? OVER_STOPPED : SPEAR_STOPPED;
+      // Struck himself at about the same moment, he is knocked away from his own blow: the weapon comes out with him
+      // at once. Kept pressed on its target, it would drag his arm after it.
+      const struck = this.choreo.beats.find((o) => o.target === beat.actor && o.hit && Math.abs(o.impact - beat.impact) < STRUCK_TOO);
+      if (struck) {
+        hold = Math.min(hold, 0.04);
+        letGo = hold + 0.12;
+      }
       const pull = smoothstep(-HOME_IN, -0.02, at) * (1 - smoothstep(hold, letGo, at)); // 0 = leave the swing alone, 1 = on the target
-      const reach = spear && at < 0 ? Math.max(0, 1 + at / DRIVE) ** 3 : pull; // the same, for moving the weapon rather than turning it
-      const aim = spear === "one" ? reach : pull * (attacker.kind === "butt" ? BUTT_TURN : 1);
+      // On the way in it follows the swing: a blade that is still behind his shoulder is hardly turned at all. Turned early,
+      // it would take the short way round, across his own face, and the arm would be flung after it.
+      const reach = at < 0 ? Math.max(0, 1 + at / DRIVE) ** 3 : pull;
+      // (A spear over the shoulder already points at the enemy, so it can be lined up sooner than it is moved.)
+      const aim = over ? pull : reach * (attacker.kind === "butt" ? BUTT_TURN : 1);
       if (pull <= 0 || !attacker.steerable || !this.target(beat, attacker, defender, this.goal)) continue;
       const along = this.along(beat);
       // Aim: turn the weapon in the hand towards the target...
       attacker.hand(this.hand);
-      const from = attacker.strikePoint(this.v1, along).sub(this.hand).normalize(), to = this.v2.copy(this.goal).sub(this.hand).normalize();
+      const from = attacker.strikePoint(this.v1, along).sub(this.hand), length = from.length();
+      // (With his fist right by the target, or past it, "from his hand to the target" could be any way at all. Then it
+      // points the way his shoulder does, and the hand is drawn back until the blade fits.)
+      const sure = smoothstep(0.05 * length, 0.4 * length, this.hand.distanceTo(this.goal));
+      const to = attacker.figure.armR.upper.getWorldPosition(this.v2).lerp(this.hand, sure).sub(this.goal).negate().normalize();
+      from.normalize();
       // (Only part of the way for the butt of a gun: the rest of the gun is over his shoulder and has to stay there.)
       attacker.turnWeapon(this.turn.setFromUnitVectors(from, to).slerp(IDENTITY, 1 - aim));
       // ...then reach: bend or straighten the arm to take up whatever distance is left.
@@ -150,7 +173,14 @@ export class Contacts {
     // 2. Nothing passes through anything.
     this.fighters.forEach((f, i) => {
       const rival = this.choreo.rival(i, time);
-      if (f.steerable && rival !== null) this.keepOut(f, this.fighters[rival], buried[i]);
+      if (!f.steerable || rival === null) return void this.aside[i].identity();
+      const o = f.weapon.object, was = o.getWorldQuaternion(new THREE.Quaternion());
+      this.keepOut(f, this.fighters[rival], buried[i]);
+      // It is pushed aside quickly but never all at once: the other man's shield may have come in from the side,
+      // half-way along the shaft, and then it is a long way round to the front of it. It swings back the same way.
+      const need = o.getWorldQuaternion(new THREE.Quaternion()).multiply(was.invert()), shown = this.aside[i];
+      shown.rotateTowards(need, ASIDE * this.passed);
+      if (shown.angleTo(need) > 1e-3) f.turnWeapon(need.invert().premultiply(shown));
     });
   }
 

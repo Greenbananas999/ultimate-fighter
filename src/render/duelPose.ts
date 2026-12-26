@@ -10,6 +10,10 @@ import type { FightStyle, WeaponKind } from "./duelLook";
 type Part = Partial<Pose>;
 /** [seconds from impact, what changes]. */
 export type Clip = [number, Part][];
+/** Moves that begin with a jolt (he is struck, or his gun kicks): they start at full speed instead of gathering way. */
+const JOLTS = new Set<Clip>();
+/** How suddenly: the speed they start with, compared with the average speed to the first key pose. */
+const JOLT = 0.8;
 
 /*
  * Holding a weapon. A closed hand holds a handle roughly square to the forearm, never in line with it: the smallest
@@ -128,11 +132,17 @@ const HEAVY_POLE: Clip = [
   [0.15, { rRaise: 0.2, rOut: 0.15, rElbow: 1.15, blade: 1.8, aim: 0.6, twist: 0.05, lean: 0.5, hipsY: 0.72, hipsZ: 0.28 }],
   [0.62, {}],
 ];
+/**
+ * A stab from over the shoulder. The fist starts back by his ear and is driven forward past his face, level with the top
+ * of his head, with the elbow coming through underneath it. (It does not go up: the spear is held like an ice pick, so
+ * the forearm stays upright and the whole arm travels forward behind the point.)
+ */
+const OVERARM_HIT: Part = { rRaise: 1.7, rOut: 0.75, rSweep: -0.2, rElbow: 1.55, blade: 1.7, aim: 0.95, twist: 0.6, lean: 0.36, hipsY: 0.79, hipsZ: 0.26 };
 const OVERARM: Clip = [
   [-0.36, {}],
-  [-0.13, { rRaise: 1.6, rOut: 1.0, rElbow: 1.95, blade: 1.75, aim: 0.85, twist: -0.75, lean: -0.05, hipsZ: -0.1 }],
-  [0, { rRaise: 1.75, rOut: 0.3, rElbow: 1.05, blade: 1.9, aim: 0.95, twist: 0.6, lean: 0.36, hipsY: 0.79, hipsZ: 0.26 }],
-  [0.12, { rRaise: 1.7, rOut: 0.3, rElbow: 1.05, blade: 1.9, aim: 0.95, twist: 0.6, lean: 0.36, hipsZ: 0.26 }],
+  [-0.13, { rRaise: 1.6, rOut: 1.0, rSweep: 0, rElbow: 1.95, blade: 1.75, aim: 0.85, twist: -0.75, lean: -0.05, hipsZ: -0.1 }],
+  [0, OVERARM_HIT],
+  [0.12, OVERARM_HIT],
   [0.45, {}],
 ];
 const BASH: Clip = [
@@ -212,7 +222,7 @@ function stoppedVersion(clip: Clip): Clip {
   if (hit.rRaise === undefined) return clip; // a shield bash has no blade to bounce
   const rocked: Part = { ...hit, twist: (hit.twist ?? 0) * 0.3, lean: 0.12, hipsZ: 0.04 }, elbow = hit.rElbow ?? 0.3;
   const bounce: Part = clip === OVERARM
-    ? { ...rocked, rRaise: 1.6, rOut: 0.75, rElbow: 1.5, blade: 1.6 } // the point is knocked up and wide
+    ? { ...rocked, rRaise: 1.6, rOut: 0.75, rSweep: 0, rElbow: 1.5, blade: 1.6 } // the point is knocked up and wide
     : clip === THRUST_POLE
       ? { ...rocked, rRaise: 0.1, rOut: 0.35, rElbow: 1.1, blade: 1.1, bladeRoll: -0.3, aim: 0.5 }
       : (hit.aim ?? 0) > 0.85
@@ -232,6 +242,8 @@ function landedVersion(clip: Clip): Clip {
   const upToImpact = clip.filter(([t]) => t <= 0);
   const hit = upToImpact[upToImpact.length - 1][1];
   if (hit.rRaise === undefined) return clip;
+  // (Overarm the fist comes back the way it went: up beside his head again, not down.)
+  if (clip === OVERARM) return [...upToImpact, [0.1, { ...hit }], [0.24, { ...hit, rRaise: 1.8, rOut: 0.9, rSweep: -0.2, rElbow: 1.9, blade: 1.6, hipsZ: 0.18, lean: 0.24 }], [0.62, {}]];
   return [...upToImpact, [0.1, { ...hit }], [0.24, { ...hit, rRaise: hit.rRaise - 0.4, rElbow: (hit.rElbow ?? 0.2) + 0.6, hipsZ: (hit.hipsZ ?? 0) - 0.08, lean: (hit.lean ?? 0.3) - 0.12 }], [0.62, {}]];
 }
 const LANDED = new Map([...STOPPED.keys()].map((clip) => [clip, landedVersion(clip)]));
@@ -335,6 +347,7 @@ const POLE_REACTIONS: Partial<Record<Reaction, Clip>> = {
     [0.5, {}],
   ],
 };
+for (const clip of [REACTIONS.wound, REACTIONS.gut, REACTIONS.flinch, WOUND_HELD, FIRE]) JOLTS.add(clip);
 export const reactionMoves = (name: Reaction, hold: Hold): Clip => ({ one: null, over: OVER_REACTIONS, two: TWO_REACTIONS, pole: POLE_REACTIONS })[hold]?.[name] ?? REACTIONS[name];
 
 /**
@@ -345,7 +358,7 @@ export const FEINTS: Record<"cut" | "jab" | "pole" | "over", Clip> = {
   cut: [[-0.4, {}], [-0.08, { rRaise: 1.6, rOut: 0.6, rSweep: 0, rElbow: 1.2, blade: -0.35, aim: 0, twist: -0.6, lean: 0.02, hipsY: 0.86 }], [0.06, { rRaise: 1.25, rOut: 0.25, rSweep: 0, rElbow: 0.95, blade: 0.5, aim: 0.3, twist: 0.1, lean: 0.24, hipsY: 0.8, hipsZ: 0.12 }], [0.5, {}]],
   jab: [[-0.36, {}], [-0.12, { rRaise: -0.2, rOut: 0.25, rSweep: 0, rElbow: 1.4, blade: 1.45, aim: 0.9, twist: -0.6, hipsZ: -0.08 }], [0.04, { rRaise: 0.85, rOut: 0.05, rSweep: 0, rElbow: 0.6, blade: 1.5, aim: 0.9, twist: 0.35, lean: 0.3, hipsY: 0.78, hipsZ: 0.18 }], [0.45, {}]],
   pole: [[-0.36, {}], [-0.12, { rRaise: -0.55, rElbow: 1.4, blade: 1.45, twist: -0.7, hipsZ: -0.08 }], [0.04, { rRaise: 0.15, rOut: 0.15, rElbow: 1.05, blade: 1.48, twist: -0.25, lean: 0.3, hipsY: 0.78, hipsZ: 0.2 }], [0.45, {}]],
-  over: [[-0.36, {}], [-0.12, { rRaise: 1.55, rOut: 1.0, rElbow: 1.9, blade: 1.75, twist: -0.65, hipsZ: -0.08 }], [0.04, { rRaise: 1.65, rOut: 0.5, rElbow: 1.35, blade: 1.85, twist: 0.25, lean: 0.3, hipsY: 0.78, hipsZ: 0.18 }], [0.45, {}]],
+  over: [[-0.36, {}], [-0.12, { rRaise: 1.55, rOut: 1.0, rElbow: 1.9, blade: 1.75, twist: -0.65, hipsZ: -0.08 }], [0.04, { rRaise: 1.8, rOut: 0.9, rSweep: -0.2, rElbow: 1.9, blade: 1.6, twist: 0.25, lean: 0.3, hipsY: 0.78, hipsZ: 0.18 }], [0.45, {}]],
 };
 /** How the other man answers a feint: the shield (or the blade) jerks up and he rocks back half a step. */
 export const FLINCH: Record<"shield" | "blade" | "pole", Clip> = {
@@ -373,26 +386,50 @@ export function mix(a: Pose, b: Pose, t: number, out: Pose): Pose {
   return out;
 }
 
-const smooth = (u: number) => u * u * (3 - 2 * u);
+/** The parts of a pose that carry his weight. Arms and weapon are the rest. */
+const BODY = new Set<keyof Pose>(["hipsY", "hipsZ", "hipsX", "turn", "lean", "bend", "twist", "headPitch", "headYaw"]);
 
 /**
  * Play a clip over a base pose. Returns false if the clip isn't running at this time.
- * The stretch that ends at the impact (time 0) accelerates, so blows land with a snap.
+ * He passes through the key poses without stopping at each one: a body has weight, so it only comes to rest where
+ * the move turns back or holds still. Two things are sudden on purpose. The weapon (not the body behind it) speeds
+ * up into the moment of impact (time 0) and stops dead there when it hits something. And a man who is struck is
+ * thrown into his reaction at once.
  */
 export function playClip(clip: Clip, at: number, base: Pose, out: Pose): boolean {
   if (at < clip[0][0]) return false;
-  const last = clip[clip.length - 1];
-  let k = clip.length - 2, u = 1;
-  if (at < last[0]) {
-    k = 0;
-    while (clip[k + 1][0] <= at) k++;
-    u = (at - clip[k][0]) / (clip[k + 1][0] - clip[k][0]);
-    u = clip[k + 1][0] === 0 ? u * u * u : smooth(u);
+  const n = clip.length, jolt = JOLTS.has(clip);
+  if (at >= clip[n - 1][0]) {
+    const end = clip[n - 1][1];
+    for (const key of POSE_KEYS) out[key] = end[key] ?? base[key];
+    return true;
   }
-  const a = clip[k][1], b = clip[k + 1][1];
+  let k = 0;
+  while (clip[k + 1][0] <= at) k++;
+  const t0 = clip[k][0], t1 = clip[k + 1][0], T = t1 - t0, u = (at - t0) / T, u2 = u * u, u3 = u2 * u;
+  // (The usual curve through two points that also sets how fast it leaves the first and arrives at the second.)
+  const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = 3 * u2 - 2 * u3, h11 = u3 - u2;
+  const before = k > 0 ? clip[k - 1] : null, after = k + 2 < n ? clip[k + 2] : null, a = clip[k][1], b = clip[k + 1][1];
   for (const key of POSE_KEYS) {
-    const from = a[key] ?? base[key], to = b[key] ?? base[key];
-    out[key] = from + (to - from) * u;
+    const p0 = a[key] ?? base[key], p1 = b[key] ?? base[key], slope = (p1 - p0) / T, arm = !BODY.has(key);
+    // How fast it is going at each end (0 = it stops there).
+    let v0 = before ? through((p0 - (before[1][key] ?? base[key])) / (t0 - before[0]), slope, t0 - before[0], T) : 0;
+    let v1 = after ? through(slope, ((after[1][key] ?? base[key]) - p1) / (after[0] - t1), T, after[0] - t1) : 0;
+    if (jolt && t0 > -0.03 && t0 < 0.01) v0 = JOLT * slope;
+    if (arm && t1 === 0 && v1 === 0) v1 = 3 * slope; // (the snap of a blow that is stopped, or turns back)
+    // (Never past the next pose and back.)
+    const size = slope ? Math.hypot(v0 / slope, v1 / slope) : 0;
+    if (size > 3) {
+      v0 *= 3 / size;
+      v1 *= 3 / size;
+    }
+    out[key] = slope ? h00 * p0 + h10 * T * v0 + h01 * p1 + h11 * T * v1 : p0;
   }
   return true;
+}
+/** How fast a number passes a key pose, from how fast it changes before and after: 0 if it turns back or rests there. */
+function through(before: number, after: number, took: number, takes: number): number {
+  if (before * after <= 0) return 0;
+  const v = (before * takes + after * took) / (took + takes), most = 3 * Math.min(Math.abs(before), Math.abs(after));
+  return Math.abs(v) > most ? Math.sign(v) * most : v;
 }

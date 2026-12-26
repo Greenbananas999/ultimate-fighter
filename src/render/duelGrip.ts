@@ -109,6 +109,8 @@ export class Grip {
   /** What was really shown in this picture and the last one: it follows the answer, but no faster than an arm can move. */
   private shown = new Float64Array(MOST);
   private before = new Float64Array(MOST);
+  /** The answer found for the last picture. */
+  private last = new Float64Array(MOST);
   /** Which way each elbow stuck out, now and in the last picture (null = not known). */
   private elbows: (THREE.Vector3 | null)[] = [null, null];
   private elbowsBefore: (THREE.Vector3 | null)[] = [null, null];
@@ -145,7 +147,8 @@ export class Grip {
     if (!again) {
       this.before.set(this.shown);
       this.elbowsBefore = [...this.elbows];
-    }
+      this.last.set(this.x);
+    } else if (!first) this.x.set(this.last); // (a second go starts from the last picture's hold too, not from the first go's: two starts can end in two different holds)
     // The elbow is measured from where the move would put it. Start from where it really was.
     this.measure(task, this.x, this.r0, out);
     task.hands.forEach((hand, i) => (this.x[WEAPON + HAND * i + 1] -= this.turned(hand, out[i], this.elbowsBefore[i])));

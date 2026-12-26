@@ -15,6 +15,7 @@ import { BURST_GAP } from "./duelGunplay";
 import { isStopped } from "./duelPose";
 import type { GunSmoke } from "./duelSmoke";
 import { buildMissile } from "./duelWeapons";
+import { joinHard } from "./squad/lighter";
 
 export class Effects {
   /** The camera shakes, and a number pops up. */
@@ -28,15 +29,20 @@ export class Effects {
   private v2 = new THREE.Vector3();
 
   constructor(scene: THREE.Scene, private arena: Arena, private fighters: Fighter[], private chests: THREE.Vector3[], private choreo: Script, private contacts: Contacts, private particles: Particles, private smoke: GunSmoke, private rand: () => number, private cover: Piece[]) {
+    // One of each kind is made, and the rest are copies of it that share its shape.
+    const made = new Map<string, THREE.Group>(), another = (name: string, make: () => THREE.Group) => {
+      if (!made.has(name)) made.set(name, joinHard(make()));
+      return made.get(name)!.clone();
+    };
     for (const beat of choreo.beats) {
       if (!beat.ranged) continue;
-      const m = beat.shot ? buildBullet() : buildMissile(beat.kind, choreo.weaponAt(beat.actor, beat.release));
+      const thrown = choreo.weaponAt(beat.actor, beat.release), m = beat.shot ? another("bullet", buildBullet) : another(`${beat.kind} ${thrown}`, () => buildMissile(beat.kind, thrown));
       m.visible = false;
       scene.add(m);
       this.missiles.set(beat, m);
       // The rest of a burst: each bullet flies by itself, the ones that hit first.
       for (let i = 1; i < beat.rounds; i++) {
-        const late = i * BURST_GAP, next: Beat = { ...beat, release: beat.release + late, impact: beat.impact + late, hit: i < beat.hits, pick: beat.pick + i * 3 }, bullet = buildBullet();
+        const late = i * BURST_GAP, next: Beat = { ...beat, release: beat.release + late, impact: beat.impact + late, hit: i < beat.hits, pick: beat.pick + i * 3 }, bullet = another("bullet", buildBullet);
         bullet.visible = false;
         scene.add(bullet);
         this.missiles.set(next, bullet);
@@ -126,7 +132,9 @@ export class Effects {
     }
     if (!from || time - b.release < 0.05) {
       // Remember where it left the hand and where it is going.
-      m.userData.from = (b.shot && this.fighters[b.actor].muzzle()?.at) || this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25);
+      // (A thrown weapon goes on from the very place his hand let go of it. Just after that the hand is somewhere else.)
+      const thrown = b.clip === "throw" && time - b.release < 0.05 ? (from ?? this.fighters[b.actor].hand(new THREE.Vector3())) : null;
+      m.userData.from = thrown ?? ((b.shot && this.fighters[b.actor].muzzle()?.at) || this.chests[b.actor].clone().setY(this.chests[b.actor].y + 0.25));
       const to = this.chests[foe].clone();
       const hits = this.struck.get(b)?.at;
       if (hits && !b.hit) to.copy(hits);
