@@ -12,6 +12,8 @@ type Part = Partial<Pose>;
 export type Clip = [number, Part][];
 /** Moves that begin with a jolt (he is struck, or his gun kicks): they start at full speed instead of gathering way. */
 const JOLTS = new Set<Clip>();
+/** How suddenly: the speed they start with, compared with the average speed to the first key pose. */
+const JOLT = 0.8;
 
 /*
  * Holding a weapon. A closed hand holds a handle roughly square to the forearm, never in line with it: the smallest
@@ -413,7 +415,7 @@ export function playClip(clip: Clip, at: number, base: Pose, out: Pose): boolean
     // How fast it is going at each end (0 = it stops there).
     let v0 = before ? through((p0 - (before[1][key] ?? base[key])) / (t0 - before[0]), slope, t0 - before[0], T) : 0;
     let v1 = after ? through(slope, ((after[1][key] ?? base[key]) - p1) / (after[0] - t1), T, after[0] - t1) : 0;
-    if (jolt && t0 > -0.03 && t0 < 0.01) v0 = 2 * slope;
+    if (jolt && t0 > -0.03 && t0 < 0.01) v0 = JOLT * slope;
     if (arm && t1 === 0 && v1 === 0) v1 = 3 * slope; // (the snap of a blow that is stopped, or turns back)
     // (Never past the next pose and back.)
     const size = slope ? Math.hypot(v0 / slope, v1 / slope) : 0;

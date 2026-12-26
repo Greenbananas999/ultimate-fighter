@@ -23,6 +23,13 @@ import { buildWeapon, type WeaponModel } from "./duelWeapons";
 const smooth = (v: number) => THREE.MathUtils.smoothstep(v, 0, 1);
 /** A man who is hit as he strikes shows it this long after his own blow has landed (seconds). */
 const STRUCK_LATE = 0.1;
+/**
+ * Struck while his weight is still going forward behind his own blow, he has to be stopped before he can be thrown
+ * back: it takes him this much longer (seconds), and his hips go only this share of the way.
+ */
+const STOPPING = 0.12, STOPPED_SHORT = 0.55;
+/** A reaction whose first key pose (0.08 s after the blow) is reached `longer` seconds late; the rest follows on. */
+const slower = (at: number, longer: number) => (at <= -0.02 ? at : at < 0.08 + longer ? -0.02 + ((at + 0.02) * 0.1) / (0.1 + longer) : at - longer);
 /** The parts of a pose that place the weapon arm. */
 const WEAPON_ARM = ["rRaise", "rSweep", "rOut", "rElbow", "blade", "bladeRoll", "aim"] as const;
 
@@ -432,11 +439,15 @@ export class Fighter {
           Object.assign(base, pose);
           playClip(ch.dies(this.who)!.death.clip, at, base, pose);
           flush = Math.max(flush, 1 - at / 0.4);
-        } else if (at > -0.4 && at < 0.8 + STRUCK_LATE) {
+        } else if (at > -0.4 && at < 0.8 + STRUCK_LATE + STOPPING) {
           Object.assign(base, pose);
           // Hit just as his own blow goes in, he finishes it first: the blow shows on him a moment late.
           const mine = beat.hit ? beats.find((o) => o.actor === this.who && !o.ranged && beat.impact > o.release - 0.15 && beat.impact < o.release + STRUCK_LATE) : undefined;
-          if (playClip(reactionMoves(beat.reaction, hold), mine ? at - (mine.release + STRUCK_LATE - beat.impact) : at, base, out)) {
+          // How far he still is into a blow of his own when it shows (1 = right behind it, 0 = back on guard).
+          const shows = mine ? mine.release + STRUCK_LATE : beat.impact;
+          const forward = beat.hit ? beats.reduce((most, o) => (o.actor === this.who && !o.ranged && shows > o.release ? Math.max(most, 1 - THREE.MathUtils.smoothstep(shows - o.release, 0.15, 0.5)) : most), 0) : 0;
+          if (playClip(reactionMoves(beat.reaction, hold), forward > 0 ? slower(time - shows, STOPPING * forward) : time - shows, base, out)) {
+            out.hipsZ += (pose.hipsZ - out.hipsZ) * (1 - STOPPED_SHORT) * forward;
             // Mirror dodges so he doesn't always lean the same way; hit harder on a critical.
             const side = beat.pick % 2 ? 1 : -1;
             if (beat.reaction === "sidestep" || beat.reaction === "wound") {
