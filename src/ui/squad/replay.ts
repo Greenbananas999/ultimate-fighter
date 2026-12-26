@@ -22,7 +22,7 @@ function line(e: SquadEvent, names: string[]): string | null {
   }
 }
 
-/** A match in a bracket: the teams have names, the fight begins without the introduction, and at the end there is a result to show and a bar with the way on. */
+/** A match in a bracket: the teams have names, and at the end there is a result to show and a bar with the way on. */
 export interface BracketMatch {
   labels: string[];
   onStart: () => void;
@@ -32,7 +32,7 @@ export interface BracketMatch {
 /** One squad duel in full-screen 3D. It is put together behind the loading screen. `onDone` gets the reason if it couldn't be shown. */
 export function renderReplay(root: HTMLElement, fight: SquadResult, teams: SquadState["teams"], place: Place, loading: Loading, onDone: (problem?: string) => void, match?: BracketMatch) {
   document.body.classList.add("battle-mode");
-  const labels = match?.labels ?? TEAMS, begin = match ? -0.3 : -INTRO_SECONDS;
+  const labels = match?.labels ?? TEAMS;
   const men = teams.flat(), names = namesOf(teams), stage = el("div", { class: "stage" }), popups = el("div", { class: "popups" }), clock = el("span", { class: "clock" }, "0.0 s"), feed = el("div", { class: "feed-box duel-feed" }), endBox = el("div", { class: "end-box squad-end", hidden: "" });
   const cardName = el("div", { class: "card-name" }), cardSub = el("div", { class: "card-sub" }), card = el("div", { class: "name-card" }, cardName, cardSub);
   // One line for every man: his name, his kills and his health.
@@ -47,7 +47,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
     return b;
   };
   const SPEEDS = [0, 0.5, 1, 2];
-  let ending: ReturnType<BracketMatch["ending"]> | null = null, speed = 1, resume = 1, time = begin, scene: SquadScene | null = null, closed = false, frameId = 0, last = 0, shown = -1;
+  let ending: ReturnType<BracketMatch["ending"]> | null = null, speed = 1, resume = 1, time = -INTRO_SECONDS, scene: SquadScene | null = null, closed = false, frameId = 0, last = 0, shown = -1;
   const setSpeed = (v: number) => {
     if (v > 0) resume = v;
     speed = v;
@@ -55,7 +55,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   };
   const speedBtns = SPEEDS.map((v) => button(v === 0 ? "❚❚" : `${v}×`, () => setSpeed(v), "", v === 1 ? "on" : ""));
   const again = () => {
-    time = begin;
+    time = -INTRO_SECONDS;
     endBox.hidden = true;
     ending?.bar.remove();
     popups.replaceChildren();

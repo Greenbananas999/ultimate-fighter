@@ -43,5 +43,5 @@ export function renderBoard(root: HTMLElement, t: Tournament, look: number | nul
   root.replaceChildren(el("header", { class: "title" }, el("h1", {}, "BRACKET"), el("p", {}, `// ${t.size} TEAMS. CLICK A FINISHED MATCH TO SEE THE ODDS IT HAD.`)), back, problem ? el("p", { class: "hint" }, problem) : "", crown, top, tree, bar);
   drawTop();
   draw();
-  fitTree(tree);
+  fitTree(tree, bar);
 }

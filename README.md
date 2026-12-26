@@ -25,14 +25,14 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - If the browser's sound stops by itself (new headphones, for example), the app starts it again. How loud each kind of sound is, and how each place echoes, is in `src/sound/levels.ts`. New fighters get their sounds from the names of their weapons (`src/sound/arms.ts`). `scripts/sound/build.py` cuts the sounds from the original recordings.
 - Army battles, firefights and the Front are still silent.
 
-**Bracket — a knockout tournament of 8, 12 or 16 squads**
+**Bracket — a knockout tournament of 8 or 16 squads**
 ![Bracket](docs/bracket.jpg)
 - Main menu → Bracket: every team is one to five warriors, the same or mixed, as in a squad duel. Fill all places at once (ready-made teams, no guns, guns, five of a kind, anyone) or put teams together yourself and name them. The ready-made teams are in `data/squads.json`. Every other team gets a made-up name that hints at who is in it, like "Winged Hussars" or "Bare-Knuckle Whales", and no two in a bracket are alike (`src/ui/bracket/names.ts`; the words are in `nameWords.ts`, where a new warrior can be given his own).
-- The draw is seeded (everybody first fights everybody a few times, and the strongest are kept apart), out of a hat, or in your own order. With 12 teams, four wait for the second round.
+- The draw is seeded (everybody first fights everybody a few times, and the strongest are kept apart), out of a hat, or in your own order.
 - Every match is fought 300 times on paper for the odds, and then a roll of 1 to 100 decides it: with odds of 60 to 40, a roll of 1 to 60 is a win for the first team. The weaker team always has at least a 10% chance. The numbers for that and for what counts as an upset are under BRACKET in `src/sim/balance.ts`.
-- It is made for watching one fight after another: one big button (or Enter) goes on to the next, and while that loads you see the bracket with the last winner moving on. Then the fight begins by itself. The dice fall in secret, the fight shown is one that ends that way, and the odds come out only when it is over. The next match's odds are worked out meanwhile. If the dice pick a team that never won on paper, its blows are made to count for more until it does.
+- It is made for watching one fight after another: one big button (or Enter) goes on to the next, and while that loads you see the bracket with the last winner moving on, and the next two teams at a glance. Then the fight begins by itself, with the introduction of both teams. The dice fall in secret, the fight shown is one that ends that way, and the odds come out only when it is over. The next match's odds are worked out meanwhile. If the dice pick a team that never won on paper, its blows are made to count for more until it does.
 - The browser remembers the last bracket, so you can go on with it later. The rules are in `src/sim/bracket/`, the screens in `src/ui/bracket/`.
-- `npx tsx scripts/bracket.ts [8|12|16] [brackets] [runs per match] [--old|--guns]` plays brackets without the screen.
+- `npx tsx scripts/bracket.ts [8|16] [brackets] [runs per match] [--old|--guns]` plays brackets without the screen.
 
 **Squad duels — up to five fighters a side**
 ![Squad duels](docs/squad-duels.jpg)

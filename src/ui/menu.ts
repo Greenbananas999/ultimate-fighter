@@ -6,7 +6,7 @@ import { el } from "./dom";
 const MODES = [
   { label: "Duel", sub: "1v1 · 1,000-run simulation", ready: true },
   { label: "Squad Duel", sub: "up to 5 a side · they fight as a team", ready: true },
-  { label: "Bracket", sub: "8, 12 or 16 squads · knockout tournament", ready: true },
+  { label: "Bracket", sub: "8 or 16 squads · knockout tournament", ready: true },
   { label: "Battle", sub: "army vs army · 3D field", ready: true },
   { label: "History Lab", sub: "16 real battles · train the generals", ready: true },
   { label: "Firefight", sub: "Small units, the Great War to Iraq", ready: true },

@@ -35,7 +35,7 @@ export const WARRIOR_WORDS: Record<string, string> = {
   "hawaiian-koa": "Volcano,Tidal,Koa | Sharks,Waves,Volcanoes",
   "inca-warrior": "Andean,Condor,Sun | Condors,Llamas,Slingers",
   "ira-volunteer": "Emerald,Flying,Trenchcoat | Columns,Shamrocks,Hedgerows",
-  "iraqi-republican-guard": "Tigris,Desert,Guarded | Guards,Sandstorms,Scorpions",
+  "iraqi-republican-guard": "Tigris,Desert,Palace | Guards,Sandstorms,Scorpions",
   "japanese-soldier-ww2": "Pacific,Bamboo,Island | Typhoons,Palms,Cranes",
   "knight-templar": "Holy,Crusading,Temple | Crusaders,Templars,Grails",
   "lakota-warrior": "Plains,Thunder,Painted | Thunderbirds,Horses,Bison",

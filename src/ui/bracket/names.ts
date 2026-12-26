@@ -32,7 +32,7 @@ export function makeName(men: Warrior[], others: string[]): string {
     for (const b of seconds)
       for (const a of firsts) {
         const name = `${a} ${b}`, words = roots(name);
-        if (name.length > LONGEST_NAME || new Set(words).size < words.length || taken.has(plain(name))) continue;
+        if (name.length > LONGEST_NAME || new Set(words.map((w) => w.slice(0, 5))).size < words.length || taken.has(plain(name))) continue;
         if (!strict || !words.some((w) => heard.has(w))) return name;
       }
   // (More teams than there are names for: can't happen with 16.)

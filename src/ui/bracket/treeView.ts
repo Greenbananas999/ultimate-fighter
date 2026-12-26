@@ -36,16 +36,18 @@ export function drawTree(tree: HTMLElement, t: Tournament, { shown = null, fresh
       const box = el("button", { class: `bracket-match ${m === shown ? "on" : ""} ${m === next ? "next" : ""}`, title: pair ? pair.map((n) => `${name(n)}: ${teamLine(t.teams[n].men)}`).join("\n") : "The teams aren't known yet" }, row(m, 0), row(m, 1));
       box.disabled = !onPick || winnerSide(t.played[m]) === null;
       if (onPick) box.addEventListener("click", () => onPick(m));
-      // The line to the next match: down from the upper of its two feeders and up from the lower one, or straight on if the other team was waiting.
-      const into = t.matches.find((y) => y.sides.some((e) => "match" in e && e.match === m)), waited = into?.sides.some((e) => "seed" in e), first = into && "match" in into.sides[0] && into.sides[0].match === m;
-      const line = `${!into ? "" : waited ? "straight" : first ? "down" : "up"} ${x.sides.some((e) => "match" in e) ? "fed" : ""}`;
+      // The line to the next match: down from the upper of its two feeders and up from the lower one.
+      const into = t.matches.find((y) => y.sides.some((e) => "match" in e && e.match === m)), first = into && "match" in into.sides[0] && into.sides[0].match === m;
+      const line = `${!into ? "" : first ? "down" : "up"} ${x.sides.some((e) => "match" in e) ? "fed" : ""}`;
       return el("div", { class: `bracket-cell ${line}`, style: `grid-column:${x.round + 1};grid-row:${a + 2} / ${b + 3}` }, box);
     }));
 }
 
-/** Shrinks the tree, if need be, so that all of it fits above the bar at the bottom of the window. Call it once the tree is on the page. */
-export function fitTree(tree: HTMLElement) {
+/** Shrinks the tree, if need be, so that all of it fits above the bar at the bottom of the window. Call it once both are on the page. */
+export function fitTree(tree: HTMLElement, bar: HTMLElement, smallest = SMALLEST) {
+  const room = () => bar.getBoundingClientRect().top - tree.getBoundingClientRect().top - window.scrollY, tall = () => tree.getBoundingClientRect().height;
+  let zoom = 1;
   tree.style.setProperty("zoom", "1");
-  const box = tree.getBoundingClientRect(), room = window.innerHeight - (box.top + window.scrollY) - 116;
-  tree.style.setProperty("zoom", String(Math.max(SMALLEST, Math.min(1, room / box.height))));
+  // (A few goes, because not everything in it shrinks by quite the same share.)
+  for (let i = 0; i < 3 && tall() > room() && zoom > smallest; i++) tree.style.setProperty("zoom", String((zoom = Math.max(smallest, (zoom * room()) / tall() - 0.005))));
 }

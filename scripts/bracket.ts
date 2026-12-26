@@ -1,4 +1,4 @@
-// Headless brackets of ready-made squads. Usage: npx tsx scripts/bracket.ts [8|12|16] [brackets] [runs per match] [--old|--guns]
+// Headless brackets of ready-made squads. Usage: npx tsx scripts/bracket.ts [8|16] [brackets] [runs per match] [--old|--guns]
 // Prints the first bracket match by match, then how often the dice went each way against what the odds promised.
 import { BRACKET } from "../src/sim/balance";
 import { chances, fightWonBy, rollDie, winnerOf } from "../src/sim/bracket/dice";
