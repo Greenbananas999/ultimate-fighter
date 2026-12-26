@@ -43,7 +43,7 @@ export const BIG_PLACES: Place[] = [
     ground: ["shingle", "shingle"], tile: [2.4, 2.8], tint: [[0.30, 0.26, 0.25], [0.36, 0.31, 0.29]], sun: [1.2, 0.8], worn: 6,
     greenery: "plants", rocks: [34, 70], banners: 0,
     plants: [{ cell: 7, count: 70, height: [0.4, 1.0], from: 9, color: "#4a413d" }, { cell: 0, count: 90, height: [0.2, 0.45], from: 9, color: "#6d5a4e" }],
-    leaves: 0, falling: 0, snow: 0, mist: [14, 0.16, "#7a5348"], cap: ["#2a2524", 0.5], stone: "#6e6462", dust: [0.36, 0.31, 0.3], fire: "#ff6a26", reflect: 0.55,
+    leaves: 0, falling: 0, snow: 0, mist: [14, 0.16, "#7a5348"], cap: ["#2a2524", 0.5], stone: "#4b4b52", dust: [0.36, 0.31, 0.3], fire: "#ff6a26", reflect: 0.55,
   },
   {
     id: "poppies", title: "Poppy fields", size: 1.5, wall: 0,

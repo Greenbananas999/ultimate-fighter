@@ -87,12 +87,13 @@ def canyon():
 def noman():
     """Between the trenches of the Great War: shell holes full of water, wire, splintered trees and a church in ruins."""
     g = np.random.default_rng(21)
-    holes = [(*spot(g.uniform(-np.pi, np.pi), 62 + 420 * g.random() ** 1.5), g.uniform(3, 9)) for _ in range(620)]
+    holes = [(*spot(g.uniform(-np.pi, np.pi), 95 + 390 * g.random() ** 1.5), g.uniform(3, 9)) for _ in range(620)]
 
+    # (Level as far as the near ring reaches: it slides against the land behind when the camera moves, and a tree on a mound would float.)
     def H(X, Y):
         r = np.hypot(X, Y)
-        z = sm(56, 160, r) * 4 * (fbm(X / 80, Y / 80, 5, 3) - 0.42) + sm(500, 4000, r) * 70 * fbm(X / 1100, Y / 1100, 5, 8)
-        z = z + 0.7 * (fbm(X / 5, Y / 5, 4, 6) - 0.5) * sm(54, 70, r) * (1 - sm(400, 700, r))
+        z = sm(82, 180, r) * 4 * (fbm(X / 80, Y / 80, 5, 3) - 0.42) + sm(500, 4000, r) * 70 * fbm(X / 1100, Y / 1100, 5, 8)
+        z = z + 0.7 * (fbm(X / 5, Y / 5, 4, 6) - 0.5) * sm(82, 100, r) * (1 - sm(400, 700, r))
         for x, y, q in holes:
             k = (np.abs(X - x) < q * 2) & (np.abs(Y - y) < q * 2)
             d = np.hypot(X[k] - x, Y[k] - y) / q

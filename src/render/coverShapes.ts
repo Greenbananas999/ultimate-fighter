@@ -134,7 +134,7 @@ function boulder(rand: Rand, b: Bulk): THREE.BufferGeometry {
   g.setIndex(new THREE.BufferAttribute(rock.index.slice(), 1));
   g.computeBoundingBox();
   const size = g.boundingBox!.getSize(new THREE.Vector3()), mid = g.boundingBox!.getCenter(new THREE.Vector3());
-  g.translate(-mid.x, -g.boundingBox!.min.y, -mid.z).scale((b.thick * 2) / size.x, (b.high + 0.14) / size.y, (b.wide * 2) / size.z).translate(0, -0.14, 0);
+  g.translate(-mid.x, -g.boundingBox!.min.y, -mid.z).scale((b.thick * 2) / size.x, (b.high + 0.32) / size.y, (b.wide * 2) / size.z).translate(0, -0.32, 0); // sunk in, for its rim curls up
   g.computeVertexNormals();
   return g;
 }
