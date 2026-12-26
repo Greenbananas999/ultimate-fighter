@@ -3,6 +3,9 @@ import { PLACES, type Place } from "../../render/arena/places";
 /** (The number goes up when places are added, so that the new ones are dealt straight away.) */
 const KEY = "duel-places-2";
 
+/** The bigger maps are still being tried out: they can be picked, but are not dealt at random. */
+const DEALT = PLACES.filter((p) => !p.size);
+
 /** The places still to come, in order, and the one fought in last. Kept between visits. */
 interface Queue {
   next: string[];
@@ -24,10 +27,10 @@ function remembered(): Queue {
  */
 export function nextPlace(): Place {
   const { next, last } = remembered();
-  // (A place that no longer exists is passed over.)
-  const pack = next.filter((id) => PLACES.some((p) => p.id === id));
+  // (A place that is no longer dealt is passed over.)
+  const pack = next.filter((id) => DEALT.some((p) => p.id === id));
   if (!pack.length) {
-    pack.push(...PLACES.map((p) => p.id));
+    pack.push(...DEALT.map((p) => p.id));
     for (let i = pack.length - 1; i > 0; i--) {
       const k = Math.floor(Math.random() * (i + 1));
       [pack[i], pack[k]] = [pack[k], pack[i]];
@@ -40,5 +43,5 @@ export function nextPlace(): Place {
   } catch {
     // Not remembered: the next duel starts a fresh shuffle.
   }
-  return PLACES.find((p) => p.id === id)!;
+  return DEALT.find((p) => p.id === id)!;
 }
