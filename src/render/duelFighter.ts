@@ -441,7 +441,7 @@ export class Fighter {
           Object.assign(base, pose);
           playClip(ch.dies(this.who)!.death.clip, at, base, pose);
           flush = Math.max(flush, 1 - at / 0.4);
-        } else if (at > -0.4 && at < 0.8 + STRUCK_LATE + STOPPING) {
+        } else if (!beat.kill && at > -0.4 && at < 0.8 + STRUCK_LATE + STOPPING) {
           Object.assign(base, pose);
           // Hit just as his own blow goes in, he finishes it first: the blow shows on him a moment late.
           const mine = beat.hit ? beats.find((o) => o.actor === this.who && !o.ranged && beat.impact > o.release - 0.15 && beat.impact < o.release + STRUCK_LATE) : undefined;
