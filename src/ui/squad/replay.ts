@@ -17,8 +17,6 @@ function line(e: SquadEvent, names: string[]): string | null {
     case "kill": return `☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()}!`;
     case "misfire": return `Click! ${who}'s ${e.weapon} misfires.`;
     case "charge": return `${who} charges!`;
-    case "flee": return `${who} has had enough and runs!`;
-    case "away": return `${who} got away.`;
     default: return null;
   }
 }
@@ -125,10 +123,10 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
     if (events.length !== shown) {
       shown = events.length;
       men.forEach((_, i) => {
-        const kills = events.filter((e) => e.action === "kill" && e.actor === i).length, gone = events.some((e) => e.actor === i && e.action === "flee") && !events.some((e) => e.target === i && e.action === "kill");
-        rows[i].kills.textContent = `${gone ? "RAN " : ""}${"☠".repeat(kills)}`;
+        const kills = events.filter((e) => e.action === "kill" && e.actor === i).length;
+        rows[i].kills.textContent = "☠".repeat(kills);
       });
-      feed.replaceChildren(...events.map((e) => ({ e, text: line(e, names) })).filter((x) => x.text).slice(-5).map(({ e, text }) => el("div", { class: `feed-line ${e.action === "kill" ? "k-rout" : e.crit || e.action === "flee" ? "k-charge" : ""}`, style: `border-color:${FIGHTER_COLORS[teamOf(e.actor, teams)]}` }, `${e.t.toFixed(1).padStart(5)}s  ${text}`)));
+      feed.replaceChildren(...events.map((e) => ({ e, text: line(e, names) })).filter((x) => x.text).slice(-5).map(({ e, text }) => el("div", { class: `feed-line ${e.action === "kill" ? "k-rout" : e.crit ? "k-charge" : ""}`, style: `border-color:${FIGHTER_COLORS[teamOf(e.actor, teams)]}` }, `${e.t.toFixed(1).padStart(5)}s  ${text}`)));
     }
     if (before < end && time >= end) finish();
     frameId = requestAnimationFrame((next) => frame(next, scene));

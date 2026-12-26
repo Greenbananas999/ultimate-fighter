@@ -4,15 +4,15 @@ import type { Part, Piece, Pose } from "../cover/ground";
 import type { DuelSliders } from "../sliders";
 
 export type Team = 0 | 1;
-/** fighting, running for his life, got away, or dead. */
-export type State = "fighting" | "running" | "away" | "down";
+/** Nobody runs away: a squad duel is to the death. */
+export type State = "fighting" | "down";
 
 export interface SquadEvent {
   t: number;
   actor: number;
   /** The man he strikes or shoots at. */
   target?: number;
-  action: "attack" | "hit" | "miss" | "kill" | "misfire" | "reload" | "reloaded" | "switchWeapon" | "dash" | "arrive" | "duck" | "up" | "charge" | "flee" | "away";
+  action: "attack" | "hit" | "miss" | "kill" | "misfire" | "reload" | "reloaded" | "switchWeapon" | "dash" | "arrive" | "duck" | "up" | "charge";
   weapon?: string;
   damage?: number;
   crit?: boolean;
@@ -46,7 +46,7 @@ export interface SquadResult {
   /** The team left on the field, or null if time ran out. */
   winner: Team | null;
   duration: number;
-  /** When the last man of the losing team fell or ran. */
+  /** When the last man of the losing team fell. */
   decided: number;
   tally: Tally[];
   events: SquadEvent[];
