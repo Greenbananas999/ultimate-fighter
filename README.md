@@ -17,11 +17,19 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ## What works now
 
+**Sound — 1v1 duels and squad duels**
+- Swords ring, shields thud, bows snap, guns fire and are loaded, men grunt, cry out and fall, and every footstep is heard on the ground it lands on. The recordings are of real weapons (`src/sound/CREDITS.md`).
+- Each sound is planned from the same choreography as the picture (`src/sound/cues.ts`), so it falls on the moment the blow lands. What is heard depends on both weapons, the shield and the armor. In slow motion the sounds get deeper and longer, and pausing stops them.
+- Sounds come from the left or right and fade with distance from the camera. A war drum opens each side's picture in the introduction and closes the fight. Between them only what is seen to move is heard: cloth and mail, a whirl of the hands, the winner raising his weapon. Men only cry out when they are hit. Feet and cloth step back for a moment when a blow lands, and a killing blow has extra weight. There is no background noise: only the fighters are heard, with a little echo that suits the place.
+- The 🔊 button at the top of the screen turns it off, with a volume slider beside it. The choice is remembered.
+- If the browser's sound stops by itself (new headphones, for example), the app starts it again. How loud each kind of sound is, and how each place echoes, is in `src/sound/levels.ts`. New fighters get their sounds from the names of their weapons (`src/sound/arms.ts`). `scripts/sound/build.py` cuts the sounds from the original recordings.
+- Army battles, firefights and the Front are still silent.
+
 **Squad duels — up to five fighters a side**
 ![Squad duels](docs/squad-duels.jpg)
 - Main menu → Squad Duel: fill two teams of one to five from the same cards as the 1v1 duel. The same man five times, five different ones or a mix, and the sides needn't be even (2v3, 1v5). Buttons copy a man or make a whole team of him, and there are four random match-ups.
 - They fight as a team (`src/sim/squad/`): shields go in front, bows and guns stay behind them, gunmen take turns so somebody always covers the man who moves, and a man goes to help a friend in trouble. Being set upon from the side or from behind is worse than from the front, and men in a crowd get in each other's way.
-- Last team standing wins. A man who is badly hurt or left alone may lose his nerve and run, and that puts him out of the fight.
+- It is a fight to the death: nobody runs, and the last team standing wins.
 - The replay (`src/render/squad/`) uses the same fighters, places and blows as the 1v1 duel. The camera is planned before the fight starts and works like a film crew's: `shots.ts` picks what to show, `direct.ts` decides where to cut, the lens and how the camera moves, and `angles.ts` where it stands. The rules come from how film makers shoot big fights (`docs/how-fights-are-filmed.md`): broad views of the whole field take turns with close shots of men trading blows; left stays left; cuts fall on the start of a swing and never in the middle of a blow; the camera runs beside men who advance and tightens on every killing blow; and it ends on the best fighter, then rises over the field. Nobody is watched close up while he only loads or waits. Slow motion is only for the biggest kills and the last one. The end screen lists every man's kills and damage and names the best fighter.
 - Everybody who dies gets his own death, as in the 1v1 duel. To keep ten detailed men smooth (`src/render/squad/lighter.ts`), men out of the picture are not drawn, small pieces of the same stuff are joined, and each man throws his shadow from one rough copy of himself. If the picture rate still drops below 50 a second, the replay is drawn a little less sharply.
 - Numbers for team fighting are under SQUAD in `src/sim/balance.ts`. In towns, squads fight in the open square and not from house to house.

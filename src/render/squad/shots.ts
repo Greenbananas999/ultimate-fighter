@@ -69,8 +69,8 @@ const TOGETHER = 6;
 const PACE_FIRST = 1.15, PACE_LAST = 0.8;
 /** The man who will do the most gets this much extra worth, so there is somebody to follow through the crowd. */
 const HERO = 0.8;
-/** How much there is to see in a blow that hurts, one that doesn't, a shot, and a man who takes to his heels. */
-const HIT = 2.5, BLOW = 1.4, FIRED = 1, FLED = 1.5;
+/** How much there is to see in a blow that hurts, one that doesn't, and a shot. */
+const HIT = 2.5, BLOW = 1.4, FIRED = 1;
 /** A close shot needs at least this much going on. With less, the camera shows the field: nobody is watched while he only loads or waits. */
 const ENOUGH = 1.4;
 
@@ -211,8 +211,8 @@ export class Film {
   }
   /** Everybody who is still in the fight. */
   private wide(from: number, to: number, key?: number) {
-    const ch = this.choreo, up = this.all.filter((i) => ch.up(i, from)), here = up.filter((i) => !ch.fight.events.some((e) => e.action === "flee" && e.actor === i && e.t < from));
-    this.add("wide", here.length ? here : up.length ? up : this.all, from, to, key);
+    const ch = this.choreo, up = this.all.filter((i) => ch.up(i, from));
+    this.add("wide", up.length ? up : this.all, from, to, key);
   }
   /** A man firing at another far off: over his shoulder, or from beside him if the view is blocked. */
   private fires(who: number, target: number, from: number, to: number) {
@@ -244,13 +244,13 @@ export class Film {
   /** Where the most is going on from now on, if it is enough for a close shot, and until when it is worth watching. */
   private busiest(from: number, limit: number): { men: number[]; target?: number; to: number; key: number } | null {
     const ch = this.choreo, before = this.plans[this.plans.length - 1], most = Math.min(from + CLOSE * this.pace(from), limit);
-    const soon = ch.beats.filter((b) => b.release > from + 0.2 && b.release < most), flights = ch.fight.events.filter((e) => e.action === "flee" && e.t > from && e.t < most);
+    const soon = ch.beats.filter((b) => b.release > from + 0.2 && b.release < most);
     let best: ReturnType<Film["busiest"]> = null, top = ENOUGH;
     for (const b of soon) {
       const far = this.angles.gap(b.actor, b.target, b.release) > TOGETHER, men = far ? [b.actor] : [b.actor, b.target];
       if (!far) for (const o of this.all) if (men.length < 4 && !men.includes(o) && ch.up(o, b.release) && men.slice(0, 2).some((m) => this.angles.gap(m, o, b.release) < 2.4)) men.push(o);
       const own = soon.filter((o) => men.includes(o.actor) && (far || men.includes(o.target))), first = own[0].release, end = Math.max(...own.map((o) => Math.min(o.impact, o.release + 0.6)));
-      let worth = own.reduce((sum, o) => sum + (o.ranged ? FIRED : o.hit ? HIT : BLOW), 0) + (far ? 0 : 1) + flights.filter((e) => men.includes(e.actor)).length * FLED;
+      let worth = own.reduce((sum, o) => sum + (o.ranged ? FIRED : o.hit ? HIT : BLOW), 0) + (far ? 0 : 1);
       // Waiting for it to begin is dull, and so are the same men again.
       worth -= Math.max(0, first - from - 1.2) * 1.2;
       if (men.includes(this.hero)) worth += HERO;

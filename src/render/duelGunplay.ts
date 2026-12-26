@@ -98,7 +98,7 @@ export class Gunplay {
         }
         if (e.action === "reload" || e.action === "misfire") {
           const lasts = e.action === "reload" ? gun.reload : GUN_REPRIME_SECONDS;
-          const next = mine.slice(i + 1).find((x) => x.action === "reloaded" || x.action === "attack" || x.action === "switchWeapon" || x.action === "advance" || x.action === "dash" || x.action === "charge" || x.action === "flee");
+          const next = mine.slice(i + 1).find((x) => x.action === "reloaded" || x.action === "attack" || x.action === "switchWeapon" || x.action === "advance" || x.action === "dash" || x.action === "charge");
           const until = Math.min(e.t + lasts, next?.t ?? fight.duration);
           this.busy[who].push({ from: at + (e.action === "reload" ? 0.35 : STAY), to: toStage(until), t0: e.t, lasts, finished: next?.action === "reloaded" || (next?.action === "attack" && next.weapon === e.weapon), what: e.action === "reload" ? "load" : "prime" });
         }
@@ -118,7 +118,7 @@ export class Gunplay {
 
   /** With cover, the gun only comes up once he has stopped running or risen from hiding, stays up while he watches, and drops as he ducks. */
   private behindCover(who: number, mine: Log["events"], toStage: (t: number) => number) {
-    const moves = mine.filter((e) => ["dash", "rush", "charge", "arrive", "duck", "up", "reload", "flee"].includes(e.action)), at = moves.map((e) => toStage(e.t));
+    const moves = mine.filter((e) => ["dash", "rush", "charge", "arrive", "duck", "up", "reload"].includes(e.action)), at = moves.map((e) => toStage(e.t));
     for (const a of this.aims[who]) {
       const shot = this.shotsIn(who, a), before = at.filter((t) => t <= shot + 0.01).pop(), after = at.find((t) => t > shot + 0.01);
       if (before !== undefined) a.from = Math.max(a.from, Math.min(before + 0.05, shot - EASE));
@@ -142,10 +142,29 @@ export class Gunplay {
     let busy: GunMoment["busy"] = null;
     for (const b of this.busy[who]) {
       if (time < b.from || time > b.to + EASE) continue;
-      const part = (t: number) => (this.toFight(t) - b.t0) / b.lasts, whole = b.finished ? Math.max(0.05, part(b.to)) : 1;
-      busy = { u: Math.max(0, Math.min(1, part(Math.min(time, b.to)) / whole)), weight: Math.min(ease((time - b.from) / EASE), 1 - ease((time - b.to) / EASE)), what: b.what };
+      busy = { u: this.progress(b, time), weight: Math.min(ease((time - b.from) / EASE), 1 - ease((time - b.to) / EASE)), what: b.what };
     }
     return aim > 0 || busy || sinceShot < 3 ? { aim: busy ? aim * (1 - busy.weight) : aim, sinceShot, busy } : null;
+  }
+
+  /** Every noise his hands make while he loads, and when. `gun` tells which gun he holds at a moment. */
+  noises(who: number, gun: (time: number) => GunParts | undefined): { at: number; what: Noise }[] {
+    return this.busy[who].flatMap((b) => {
+      const held = gun(b.from);
+      if (!held) return [];
+      const left = noisesOf(held, b.what), out: { at: number; what: Noise }[] = [];
+      for (let t = b.from; t <= b.to && left.length; t += 1 / 60) {
+        const u = this.progress(b, t);
+        while (left.length && left[0][0] <= u) out.push({ at: t, what: left.shift()![1] });
+      }
+      return out;
+    });
+  }
+
+  /** How far through the drill he is (0 to 1). */
+  private progress(b: Busy, time: number): number {
+    const part = (t: number) => (this.toFight(t) - b.t0) / b.lasts, whole = b.finished ? Math.max(0.05, part(b.to)) : 1;
+    return Math.max(0, Math.min(1, part(Math.min(time, b.to)) / whole));
   }
 
   /** Is he loading for a good while yet? (The camera likes to watch.) */
@@ -180,6 +199,26 @@ const MAG_OUT = 0.15, MAG_NEW = 0.38, MAG_IN = 0.67;
 /** Loose cartridges, pushed in one after another. */
 const SHELLS: Step[] = [...[0, 1, 2, 3].flatMap((i): Step[] => [[0.06 + i * 0.22, "high", "belt"], [0.17 + i * 0.22, "high", "feed"], [0.21 + i * 0.22, "high", "feed"]]), [1, "high", "grip"]];
 const PRIME: Step[] = [[0.2, "hip", "lock"], [0.35, "hip", "pouch"], [0.6, "hip", "lock"], [0.85, "hip", "lock"], [1, "hip", "grip"]];
+
+const stepsOf = (gun: GunParts, what: "load" | "prime") => (what === "prime" ? PRIME : gun.load === "clip" ? CLIP : gun.load === "mag" ? MAGAZINE : gun.load === "shells" ? SHELLS : gun.pan ? FLINT : CAP);
+
+/** Something in the drill that can be heard. The names are those of the sounds (src/sound). */
+export type Noise = "mag-out" | "mag-in" | "slide" | "bolt-open" | "bolt-close" | "shell-in" | "ramrod" | "butt-down" | "cock";
+/** How far through the drill (0 to 1) each noise comes. */
+function noisesOf(gun: GunParts, what: "load" | "prime"): [number, Noise][] {
+  const steps = stepsOf(gun, what);
+  if (steps === MAGAZINE) return [[MAG_OUT, "mag-out"], [MAG_IN, "mag-in"], [0.84, "slide"]];
+  if (steps === CLIP) return [[0.17, "bolt-open"], [0.62, "shell-in"], [0.71, "shell-in"], [0.83, "bolt-close"]];
+  const out: [number, Noise][] = [];
+  steps.forEach(([until, hold, hand], i) => {
+    const [start, was, before] = steps[i - 1] ?? [0, hold, "grip"];
+    if (hold === "ground" && was !== "ground") out.push([until, "butt-down"]);
+    if (hand === "home") out.push([start, "ramrod"]);
+    if (hand === "lock" && before !== "lock") out.push([until, "cock"]);
+    if (hand === "feed" && before === "feed") out.push([start, "shell-in"]);
+  });
+  return out;
+}
 
 /** How far above the muzzle the hand is when the rod is right out, and right down. */
 const ROD_OUT = 0.42;
@@ -240,7 +279,7 @@ export const ready = (root: THREE.Matrix4, gun: GunParts, crouch = 0, tuck = 0, 
 
 /** Work out one instant of the drill. `root` is the fighter's place in the world, `head` and `hips` his. */
 export function drill(gun: GunParts, busy: NonNullable<GunMoment["busy"]>, root: THREE.Matrix4, head: THREE.Vector3, hips: THREE.Vector3, crouch = 0, tuck = 0): GunPlacing {
-  const steps = busy.what === "prime" ? PRIME : gun.load === "clip" ? CLIP : gun.load === "mag" ? MAGAZINE : gun.load === "shells" ? SHELLS : gun.pan ? FLINT : CAP;
+  const steps = stepsOf(gun, busy.what);
   // With a lever or a loading gate on the right side the right hand loads; otherwise the left does.
   const byLeft = steps === MAGAZINE || (steps === SHELLS && !gun.lever);
   let i = 0;

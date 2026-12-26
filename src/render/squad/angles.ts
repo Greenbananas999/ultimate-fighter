@@ -167,7 +167,7 @@ export class Angles {
   /** Can the camera travel straight from one place to another at this moment, without going through anything or anybody? */
   open(a: Spot, b: Spot, t: number): boolean {
     if (this.solid && this.solid.hit(a.x, 1.3, a.z, b.x, 1.3, b.z) < 1) return false;
-    return this.cover.every((p) => near(p, a, b)[0] > p.r + 0.4) && this.all.every((i) => !this.choreo.seen(i, t) || near(this.choreo.at(i, t), a, b)[0] > 0.9);
+    return this.cover.every((p) => near(p, a, b)[0] > p.r + 0.4) && this.all.every((i) => near(this.choreo.at(i, t), a, b)[0] > 0.9);
   }
 
   /** The direction the camera looks from (compass angle), whatever kind of shot it is. */
@@ -218,7 +218,7 @@ export class Angles {
           }
         }
         for (const o of this.all) {
-          if (!ch.seen(o, t) || o === target || ch.fallen(o, t)) continue;
+          if (o === target || ch.fallen(o, t)) continue;
           const m = ch.at(o, t);
           if (o !== who && Math.hypot(m.x - eye.x, m.z - eye.z) < 1.5) worth -= 0.3;
           const [d, u] = near(m, eye, foe);
@@ -236,7 +236,7 @@ export class Angles {
   best({ kind, men, from, to, key = (from + to) / 2 }: Plan, before: Shot | null, style: Style, last?: Shot, within?: (s: Shot) => boolean): { shot: Shot; worth: number } | null {
     const ch = this.choreo, wide = kind === "wide", count = Math.max(3, Math.min(10, Math.ceil((to - from) / 0.6))), times = Array.from({ length: count }, (_, k) => from + ((to - from) * (k + 0.5)) / count);
     times.push(key, key, key);
-    const spots = times.map((t) => ({ along: (t - from) / Math.max(1, to - from), mid: this.centre(kind, men, t), men: this.all.filter((i) => ch.seen(i, t)).map((i) => ({ ...ch.at(i, t), i, down: ch.fallen(i, t) })), fits: wide || kind === "track" || Math.abs(t - key) < FITS }));
+    const spots = times.map((t) => ({ along: (t - from) / Math.max(1, to - from), mid: this.centre(kind, men, t), men: this.all.map((i) => ({ ...ch.at(i, t), i, down: ch.fallen(i, t) })), fits: wide || kind === "track" || Math.abs(t - key) < FITS }));
     const pair = men.length > 1 && !wide && kind !== "track" ? Math.atan2(ch.at(men[1], key).x - ch.at(men[0], key).x, ch.at(men[1], key).z - ch.at(men[0], key).z) : null, facing = kind === "winners" && ch.fight.winner !== null ? (ch.team(men[0]) ? -Math.PI / 2 : Math.PI / 2) : ch.at(men[0], key).yaw;
     let best: Shot | null = null, most = -Infinity;
     for (const lens of style.lenses) for (let a = 0; a < 24; a++) for (const high of style.heights) {

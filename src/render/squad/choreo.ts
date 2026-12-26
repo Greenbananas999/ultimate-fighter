@@ -21,8 +21,6 @@ import { buildWeapon } from "../duelWeapons";
 
 /** How long after the end of the fight they may still move about (seconds). */
 const AFTER = 6;
-/** A man who has run away is gone from the picture this long after he left the field (seconds), still running this fast (metres a second). */
-const GONE = 2.5, RUNS_ON = 4.6;
 /** Nobody's middle comes nearer than this to a friend's, or an enemy's (metres). */
 const FRIENDS_APART = 0.8, FOES_APART = 0.9;
 /** Nor nearer to the surface of a piece of cover than this. */
@@ -45,9 +43,8 @@ export class SquadChoreo implements Script {
   private byMan: Beat[][];
   private placed: Placed[][];
   private switches: { t: number; weapon: string }[][];
-  /** When each man falls, and when each man who runs away is out of sight. */
+  /** When each man falls. */
   private falls: number[];
-  private leaves: number[];
   private deaths: ({ at: number; death: Death } | null)[];
   /** Once his fall has been worked out: when it begins, when he is down, and where his body is. */
   private lying: ({ from: number; down: number; spot(t: number): { x: number; z: number } } | null)[] = [];
@@ -59,7 +56,6 @@ export class SquadChoreo implements Script {
     this.end = fight.duration;
     this.placed = this.men.map((_, i) => carry(this.whereabouts(i), this.team(i) ? -Math.PI / 2 : Math.PI / 2, fight.cover, (p) => bulkOf(p, place)));
     this.falls = this.men.map((_, i) => (fight.events.find((e) => e.action === "kill" && e.target === i)?.t ?? Infinity));
-    this.leaves = this.men.map((_, i) => (fight.events.find((e) => e.action === "away" && e.actor === i)?.t ?? (fight.tally[i].state === "away" ? this.end + 1 : Infinity)) + GONE);
     this.switches = this.men.map((w, i) => [{ t: -9, weapon: (w.weapons.find((x) => x.range === "long") ?? w.weapons[0]).name }, ...fight.events.filter((e) => e.actor === i && e.action === "switchWeapon").map((e) => ({ t: e.t, weapon: e.weapon! }))]);
     this.findBeats(looks);
     this.byMan = this.men.map((_, i) => this.beats.filter((b) => b.actor === i || b.target === i));
@@ -76,15 +72,12 @@ export class SquadChoreo implements Script {
     return teamOf(who, this.teams);
   }
 
-  /** Where the fight has him, tick by tick (at the pace of an ordinary duel's), and where he runs on to if he got away. */
+  /** Where the fight has him, tick by tick (at the pace of an ordinary duel's). */
   private whereabouts(i: number): ManNow[] {
-    const every = Math.round(TICK_SECONDS / SQUAD.TICK), fr = this.fight.frames, out: ManNow[] = [], ticks = Math.ceil((this.fight.duration + AFTER) / TICK_SECONDS) + 2, way = this.team(i) ? 1 : -1;
+    const every = Math.round(TICK_SECONDS / SQUAD.TICK), fr = this.fight.frames, out: ManNow[] = [], ticks = Math.ceil((this.fight.duration + AFTER) / TICK_SECONDS) + 2;
     for (let k = 0; k < ticks; k++) {
-      const f = fr[Math.min(fr.length - 1, k * every)].men[i], before = out[k - 1];
-      if (before && (f.state === "away" || (f.state === "running" && k * every >= fr.length))) {
-        const x = before.x + way * RUNS_ON * TICK_SECONDS;
-        out.push({ x, z: before.z, pose: "run", behind: -1, look: [x + way * 5, before.z] });
-      } else out.push({ x: f.x, z: f.z, pose: f.pose, behind: f.behind, look: [f.x + Math.sin(f.yaw) * 5, f.z + Math.cos(f.yaw) * 5], ...(f.creep ? { creep: f.creep } : {}) });
+      const f = fr[Math.min(fr.length - 1, k * every)].men[i];
+      out.push({ x: f.x, z: f.z, pose: f.pose, behind: f.behind, look: [f.x + Math.sin(f.yaw) * 5, f.z + Math.cos(f.yaw) * 5], ...(f.creep ? { creep: f.creep } : {}) });
     }
     return out;
   }
@@ -102,7 +95,7 @@ export class SquadChoreo implements Script {
       const clip = attackFor(kind, looks[e.actor].shield !== "none", pick), shield = looks[target].shield !== "none";
       const high = clip === "slash" || clip === "heavy" || clip === "overarm" || clip === "throw", block: Reaction = high ? "blockHigh" : "block", parry: Reaction = high ? "parry" : "parrySide";
       // (A man struck at from behind, or running for his life, stops nothing with his shield or sword.)
-      const unaware = !!e.from || this.fight.frames[Math.min(this.fight.frames.length - 1, Math.round(e.t / SQUAD.TICK))].men[target].state === "running";
+      const unaware = !!e.from;
       let reaction: Reaction;
       if (hit) reaction = clip === "thrust" || clip === "bash" ? "gut" : "wound";
       else if (shot) reaction = "flinch";
@@ -154,16 +147,12 @@ export class SquadChoreo implements Script {
   down(who: number): number {
     return this.lying[who]?.down ?? this.falls[who] + 1.5;
   }
-  /** Is he up and in the fight (or running from it)? */
+  /** Is he still up? */
   up(who: number, t: number): boolean {
-    return t < this.falls[who] && t < this.leaves[who];
+    return t < this.falls[who];
   }
   fallen(who: number, t: number): boolean {
     return t >= this.falls[who];
-  }
-  /** False once a man who ran away is out of sight. */
-  seen(who: number, t: number): boolean {
-    return t < this.leaves[who];
   }
   private nearestFoe(who: number, t: number): { who: number | null; far: number } {
     const me = this.at(who, t);
