@@ -313,7 +313,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - **Every map has a fixed starting distance**, the same in every fight: 30 metres on the first fourteen, 45 on the big ones and 60 on the huge ones. The START DISTANCE slider is gone from the battle conditions; the panel shows the distance of the map you picked instead. A random map sets it when it comes up, and the odds are worked out for that distance.
 - The extra room is real. There are more trees, stones and walls to take cover behind, spread wider, and a squad has more width to move in. The longer walk helps guns: a gun beats a blade in about 82% of mixed duels at 45 or 60 metres, against 77% at 30. Fights last a few seconds longer.
 - The camera uses a longer lens while they are far apart, so the enemy is never just a dot.
-- They work in 1v1 duels and squad duels, gun fights included. All twelve are open ground, so nobody fights from house to house there. The volcano and the Great Wall count as hills and no man's land as mud when you pick them, which slows everyone.
+- They work in 1v1 duels, squad duels and brackets, gun fights included. In a bracket the map of each match is dealt before its odds are worked out, so the odds fit the distance. All twelve are open ground, so nobody fights from house to house there. The volcano and the Great Wall count as hills and no man's land as mud when you pick them, which slows everyone.
 - What each one looks like is in `src/render/arena/bigPlaces.ts`, what stands about in `src/render/arena/bigSets.ts`, and the starting distance is `START_DISTANCE` in `src/sim/balance.ts`.
 
 **House to house**
