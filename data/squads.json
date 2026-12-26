@@ -35,5 +35,10 @@
   {"name": "Florida Men", "men": {"florida-man": 5}},
   {"name": "Veldt Marksmen", "men": {"boer-commando": 4, "buffalo-soldier": 1}},
   {"name": "Wild Cards", "men": {"florida-man": 1, "cia-agent": 1, "giuseppe-garibaldi": 1, "ned-kelly": 1, "caribbean-pirate": 1}},
-  {"name": "Time Travellers", "men": {"samurai": 1, "viking-berserker": 1, "roman-legionary": 1, "wild-west-cowboy": 1, "us-navy-seal": 1}}
+  {"name": "Time Travellers", "men": {"samurai": 1, "viking-berserker": 1, "roman-legionary": 1, "wild-west-cowboy": 1, "us-navy-seal": 1}},
+  {"name": "Cave Painters", "men": {"caveman": 4, "copper-age-hunter": 1}},
+  {"name": "Lawn Flamingos", "men": {"florida-man-melee": 5}},
+  {"name": "Conquest Crew", "men": {"norman-knight": 3, "anglo-saxon-warrior": 2}},
+  {"name": "Bronze Dawn", "men": {"mycenaean-warrior": 2, "sumerian-spearman": 2, "shang-warrior": 1}},
+  {"name": "Whistling Rain", "men": {"kerma-archer": 3, "hun-warrior": 2}}
 ]
