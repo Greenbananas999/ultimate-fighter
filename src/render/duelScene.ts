@@ -8,10 +8,13 @@ import * as THREE from "three";
 import type { Warrior } from "../data/schemas";
 import { TICK_SECONDS } from "../sim/balance";
 import type { DuelEvent, DuelResult } from "../sim/duel";
+import type { Piece } from "../sim/cover/ground";
+import { layMap } from "../sim/cover/lay";
+import { makeRng } from "../sim/rng";
 import { layTown } from "../sim/town/lay";
 import { Particles } from "./battleFx";
 import { seeded } from "./battleWorld";
-import type { Place } from "./arena/places";
+import { mapName, startGap, type Place } from "./arena/places";
 import { buildArena, type Arena } from "./duelArena";
 import { DuelCamera, LENS } from "./duelCamera";
 import { BLOW_DELAY, Choreo } from "./duelChoreo";
@@ -37,6 +40,8 @@ export const INTRO_SECONDS = 4.4;
 export const OUTRO_SECONDS = 5.4;
 /** When each man has his moment in the introduction. */
 const saluteAt = (who: number) => -INTRO_SECONDS + (who * INTRO_SECONDS) / 2 + 0.25;
+/** How wide a strip in the middle is kept clear when they fight without guns (metres to either side). */
+const LANE = 4.5;
 const AFTER_FALL = 3.2;
 /** Below this many pictures a second, the replay is drawn a little coarser so it keeps moving smoothly. */
 const SMOOTH_FPS = 32;
@@ -74,6 +79,9 @@ export class DuelScene {
   /** Called when a damage number should pop up: world position + text. */
   onPopup?: (pos: THREE.Vector3, text: string, crit: boolean) => void;
 
+  /** In a fight without guns: scenery for the camera to look past. */
+  private props: Piece[] = [];
+
   constructor(private container: HTMLElement, private fight: DuelResult, a: Warrior, b: Warrior, place: Place) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -84,8 +92,11 @@ export class DuelScene {
 
     const looks = [lookFor(a), lookFor(b)] as [ReturnType<typeof lookFor>, ReturnType<typeof lookFor>];
     this.choreo = new Choreo(fight, [a, b], looks, place.id);
+    // (On the bigger maps the things they would hide behind stand there without guns as well, out of their way.)
+    const map = fight.cover ? undefined : mapName(place);
+    if (map) this.props = layMap(map, startGap(place), makeRng(fight.seed), LANE);
     // (Without guns they fight on an open green between the houses.)
-    this.arena = buildArena(this.renderer, this.scene, place, fight.seed, this.choreo.startReach, fight.cover, place.town ? layTown(place.town, fight.seed, !fight.town) : null);
+    this.arena = buildArena(this.renderer, this.scene, place, fight.seed, this.choreo.startReach, fight.cover ?? this.props, place.town ? layTown(place.town, fight.seed, !fight.town) : null);
     this.cam.controls.maxDistance = 17 * this.arena.scale; // stay inside the ring of trees
     surroundings(this.renderer, this.scene, this.arena.place);
     this.fighters = [new Fighter(0, a, FIGHTER_COLORS[0], this.choreo, looks[0]), new Fighter(1, b, FIGHTER_COLORS[1], this.choreo, looks[1])];
@@ -236,7 +247,7 @@ export class DuelScene {
     // Who shoots next while they are still far apart? The camera sits behind him.
     const next = ch.beats.find((b) => b.release > time - 0.4);
     const shooter = next?.actor ? 1 : 0;
-    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, guns: !!ch.guns, loading: [!!ch.guns?.loading(0, time), !!ch.guns?.loading(1, time)], killTime: ch.killTime, down: fallen?.down ?? null, loser: ch.loser, punch, shooter, runner: this.edit.runner(time, this.cam.following), calm: this.edit.calm(time), seed: this.fight.seed, cover: this.fight.cover ?? [] });
+    this.cam.update(realDt, { time, intro: INTRO_SECONDS, stances, chests: this.chests, guns: !!ch.guns, loading: [!!ch.guns?.loading(0, time), !!ch.guns?.loading(1, time)], killTime: ch.killTime, down: fallen?.down ?? null, loser: ch.loser, punch, shooter, runner: this.edit.runner(time, this.cam.following), calm: this.edit.calm(time), seed: this.fight.seed, cover: this.fight.cover ?? [], props: this.props });
     if (this.camera.fov !== this.lens) {
       this.lens = this.camera.fov;
       this.particles.setScale(this.container.clientHeight * this.renderer.getPixelRatio(), this.lens);

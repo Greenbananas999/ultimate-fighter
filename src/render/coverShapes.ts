@@ -5,9 +5,12 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Piece } from "../sim/cover/ground";
-import { scannedRocks } from "./arena/load";
+import type { Look } from "../sim/cover/things";
+import { picture, scannedRocks } from "./arena/load";
 import { noise3 } from "./arena/noise";
 import type { Place } from "./arena/places";
+import type { Blow } from "./arena/plants";
+import { ashes, buildThingAt, growLeaves, newHeaps } from "./coverThings";
 import type { Obstacles } from "./duelRagdoll";
 import type { Solid } from "./town/solid";
 import { block, ledge, standingStone, stoneMaterial, type Rand } from "./arena/hewn";
@@ -16,17 +19,31 @@ import { block, ledge, standingStone, stoneMaterial, type Rand } from "./arena/h
 export interface Bulk { thick: number; wide: number; high: number }
 
 /** What each kind of piece looks like. The size of a shape is fixed here, so the fighters know how close they can get. */
-type Shape = "logs" | "wall" | "boulder" | "tree" | "stone";
+type Shape = Look;
 const BULK: Record<Shape, Bulk> = {
   logs: { thick: 0.42, wide: 1.05, high: 1.0 },
   wall: { thick: 0.32, wide: 1.05, high: 1.02 },
   boulder: { thick: 0.62, wide: 0.95, high: 1.02 },
   tree: { thick: 0.34, wide: 0.34, high: 6 },
   stone: { thick: 0.32, wide: 0.42, high: 2.5 },
+  leafy: { thick: 0.34, wide: 0.34, high: 6 },
+  palm: { thick: 0.26, wide: 0.26, high: 6 },
+  bamboo: { thick: 0.5, wide: 0.55, high: 6 },
+  barrels: { thick: 0.6, wide: 0.7, high: 0.95 },
+  crates: { thick: 0.42, wide: 0.92, high: 1.0 },
+  hay: { thick: 0.9, wide: 0.9, high: 1.15 },
+  ruin: { thick: 0.24, wide: 1.1, high: 1.1 },
+  chimney: { thick: 0.5, wide: 0.56, high: 3.5 },
+  charred: { thick: 0.34, wide: 0.34, high: 5 },
+  drystone: { thick: 0.34, wide: 1.45, high: 1.05 },
+  breastwork: { thick: 0.44, wide: 1.32, high: 1.0 },
+  stump: { thick: 0.32, wide: 0.32, high: 3 },
+  wire: { thick: 0.55, wide: 1.15, high: 0.9 },
+  house: { thick: 2.6, wide: 2.3, high: 5 },
 };
 /** Places with old walls get walls to hide behind; the rest get boulders. */
 const WALLED = /^(pass|desert|jungle|sands|noman|castle|wall)$/;
-export const shapeOf = (p: Piece, place: string): Shape => (p.stuff === "wood" ? (p.tall ? "tree" : "logs") : p.tall ? "stone" : WALLED.test(place) ? "wall" : "boulder");
+export const shapeOf = (p: Piece, place: string): Shape => p.look ?? (p.stuff === "wood" ? (p.tall ? "tree" : "logs") : p.tall ? "stone" : WALLED.test(place) ? "wall" : "boulder");
 export const bulkOf = (p: Piece, place: string): Bulk => BULK[shapeOf(p, place)];
 
 /** How far from the middle of the piece its surface is, in the direction (dx, dz). */
@@ -139,11 +156,13 @@ function boulder(rand: Rand, b: Bulk): THREE.BufferGeometry {
   return g;
 }
 
-export function buildCover(place: Place, pieces: Piece[], rand: Rand): THREE.Group {
+/** Everything solid, and (without a shadow on the ground) the leaves on the trees and the ash. */
+export function buildCover(place: Place, pieces: Piece[], rand: Rand, blow: Blow): { object: THREE.Group; leaves: THREE.Object3D[] } {
   const all = new THREE.Group(), piles: Record<"stone" | "bark" | "rocks", THREE.BufferGeometry[]> = { stone: [], bark: [], rocks: [] };
-  const snowy = place.snow > 0, snow: THREE.BufferGeometry[] = [], sawnEnds: THREE.BufferGeometry[] = [];
+  const snowy = place.snow > 0, snow: THREE.BufferGeometry[] = [], sawnEnds: THREE.BufferGeometry[] = [], heaps = newHeaps();
   for (const p of pieces) {
-    const shape = shapeOf(p, place.id), b = BULK[shape], turn = (rand() - 0.5) * 0.2, ends: THREE.BufferGeometry[] = [];
+    if (buildThingAt(heaps, p, rand, piles.stone)) continue;
+    const shape = shapeOf(p, place.id), b = BULK[shape], turn = p.turn ?? (rand() - 0.5) * 0.2, ends: THREE.BufferGeometry[] = [];
     const parts = shape === "tree" ? tree(rand, b) : shape === "logs" ? logs(rand, b, ends) : shape === "wall" ? wall(rand, b) : shape === "boulder" ? [boulder(rand, b)] : [standingStone(rand, b.wide * 2.1, b.high + 0.2, b.thick * 2.1).rotateY(Math.PI / 2).translate(0, -0.15, 0)];
     if (snowy && shape === "wall") parts.length && snow.push(ledge(rand, b.thick * 1.9, 0.08, b.wide * 1.9).rotateY(turn).translate(p.x, b.high + 0.02, p.z));
     piles[shape === "tree" || shape === "logs" ? "bark" : shape === "boulder" ? "rocks" : "stone"].push(...parts.map((g) => g.rotateY(turn).translate(p.x, 0, p.z)));
@@ -161,5 +180,26 @@ export function buildCover(place: Place, pieces: Piece[], rand: Rand): THREE.Gro
     all.add(mesh);
   }
   if (snow.length) all.add(new THREE.Mesh(mergeGeometries(snow), new THREE.MeshLambertMaterial({ color: new THREE.Color(...place.tint[0]).multiplyScalar(1.6) })));
-  return all;
+  if (place.ash) for (let i = 0; i < 26; i++) {
+    const a = rand() * 6.3, far = 2 + rand() * 20;
+    heaps.ash.push(ashes(rand, 1.2 + rand() * 2.4, i % 3 ? "#b5aca6" : "#2e2826").translate(Math.cos(a) * far * 1.2, 0.016 + i * 0.0006, Math.sin(a) * far * 0.6));
+  }
+  const leaves = growLeaves(heaps, rand, blow, place.id === "wall"), more: [THREE.BufferGeometry[], THREE.Material][] = [
+    [heaps.plain, new THREE.MeshLambertMaterial({ vertexColors: true })],
+    [heaps.earth, new THREE.MeshLambertMaterial({ map: picture(place.ground[0]), color: new THREE.Color(...place.tint[0]) })],
+    [heaps.embers, new THREE.MeshBasicMaterial({ color: "#ff6a22" })],
+  ];
+  for (const mesh of heaps.piles.meshes()) all.add(mesh);
+  for (const [shapes, material] of more) {
+    if (!shapes.length) continue;
+    const mesh = new THREE.Mesh(mergeGeometries(shapes), material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    all.add(mesh);
+  }
+  if (heaps.ash.length) {
+    const mesh = new THREE.Mesh(mergeGeometries(heaps.ash), new THREE.MeshLambertMaterial({ map: picture(place.ground[0]), vertexColors: true, transparent: true, depthWrite: false }));
+    mesh.receiveShadow = true;
+    leaves.push(mesh);
+  }
+  return { object: all, leaves };
 }

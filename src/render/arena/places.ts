@@ -5,7 +5,8 @@
  * Every place has two big painted pictures (see scripts/arena): the far view with the sky, and a ring
  * of nearer trees and undergrowth. The ground and everything within about 20 metres is real 3D.
  */
-import { START_DISTANCE } from "../../sim/balance";
+import { MAP_COVER, START_DISTANCE } from "../../sim/balance";
+import type { MapName } from "../../sim/cover/things";
 import type { Terrain } from "../../sim/sliders";
 import type { TownId } from "../../sim/town/plan";
 import { BIG_PLACES } from "./bigPlaces";
@@ -72,9 +73,13 @@ export interface Place {
   falling: number;
   /** How many boulders and small stones lie about. */
   rocks: [number, number];
+  /** More pictures, for the cover that belongs to it (see coverThings.ts): "town" stands for all those of a village. */
+  extra?: string[];
   /** How many of the three tall banners stand here. */
   banners: number;
   snow: number;
+  /** How many flakes of ash are coming down (left out = none). It lies about in patches as well. */
+  ash?: number;
   /** Mist banks near the ground: how many, how strong (0-1) and their colour. */
   mist: [number, number, string];
   /** What lies on top of stones: colour and how much (0 = nothing, 1 = thick). */
@@ -96,6 +101,8 @@ export const TOWN_SCALE = 1.45;
 
 /** How far apart the fighters start here, in metres. It belongs to the place and is the same every time. */
 export const startGap = (place: Place): number => START_DISTANCE * (place.size ?? 1);
+/** The name under which its own cover is listed (MAP_COVER in balance.ts), if it is one of the bigger places. */
+export const mapName = (place: Place): MapName | undefined => (place.id in MAP_COVER ? (place.id as MapName) : undefined);
 
 const OCHRE = "#d2b283";
 const LEAVES = "plants" as const;

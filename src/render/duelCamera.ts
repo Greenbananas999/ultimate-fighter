@@ -37,6 +37,8 @@ export interface ShotInfo {
   seed: number;
   /** Trees and walls to keep out of the way of (gun duels only). */
   cover: Piece[];
+  /** The same in a fight without guns: they stand well to the side of it. */
+  props: Piece[];
 }
 
 /** How quickly the camera settles on a moving shot (higher = tighter). */
@@ -383,16 +385,17 @@ export class DuelCamera {
         this.wantLook.set(this.mid.x + (f.x - this.mid.x) * 0.4 * down, this.mid.y - 0.35 * down, this.mid.z + (f.z - this.mid.z) * 0.4 * down);
       }
     }
-    if (s.cover.length && !shot.startsWith("hero")) this.stepClear(s, shot);
+    if (s.cover.length + s.props.length && !shot.startsWith("hero")) this.stepClear(s, shot);
   }
 
   /** Swing round, a little at a time, until nothing stands between the camera and those it is looking at. */
   private stepClear(s: ShotInfo, shot: string) {
     const at = this.wantLook, dx = this.wantPos.x - at.x, dz = this.wantPos.z - at.z, ang = Math.atan2(dx, dz), far = Math.hypot(dx, dz), y = this.wantPos.y;
     const shoulder = shot.startsWith("shoulder"), seen = shot.startsWith("fight") ? s.chests : shoulder ? [s.chests[shot === "shoulder0" ? 0 : 1]] : [at], step = shoulder ? 0.06 : 0.17;
+    const things = [...s.cover, ...s.props];
     const blocked = (a: number) => {
       const cx = at.x + Math.sin(a) * far, cz = at.z + Math.cos(a) * far;
-      return s.cover.some((p) => {
+      return things.some((p) => {
         if (Math.hypot(cx - p.x, cz - p.z) < p.r + 0.5) return true;
         return seen.some((m) => {
           const ex = m.x - cx, ez = m.z - cz, long = Math.hypot(ex, ez), u = ((p.x - cx) * ex + (p.z - cz) * ez) / (long * long);

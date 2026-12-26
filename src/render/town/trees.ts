@@ -9,7 +9,7 @@ const BARK = { pic: "bark", tile: 1, tint: "#a89a88" }, PALM_BARK = { pic: "bark
 type Leaf = { matrix: THREE.Matrix4; cell: number; color: THREE.Color };
 
 /** A bent, tapering length of wood through some points. */
-function limb(piles: Piles, skin: typeof BARK, points: THREE.Vector3[], r0: number, r1: number) {
+export function limb(piles: Piles, skin: typeof BARK, points: THREE.Vector3[], r0: number, r1: number) {
   const curve = new THREE.CatmullRomCurve3(points), n = 5 * (points.length - 1), sides = r0 > 0.1 ? 12 : 7, g = new THREE.TubeGeometry(curve, n, 1, sides), p = g.attributes.position, uv = g.attributes.uv, long = curve.getLength(), mid = new THREE.Vector3();
   for (let i = 0; i <= n; i++) {
     curve.getPointAt(i / n, mid);

@@ -78,7 +78,11 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
     standing.add(built.object);
     for (const l of built.leaves) scene.add(l);
   }
-  if (cover.length && (!built || squad)) standing.add(buildCover(place, cover, seeded(seed * 7 + 3)));
+  if (cover.length && (!built || squad)) {
+    const { object, leaves } = buildCover(place, cover, seeded(seed * 7 + 3), blow);
+    standing.add(object);
+    for (const l of leaves) scene.add(l);
+  }
   scene.add(standing, torches.object);
 
   const shadeSize = 56 * scale, shade = bakeShade(renderer, standing, keyDir, shadeSize);

@@ -40,7 +40,7 @@ function boat(rand: Rand): Shape[] {
   return [dye(craggy(g, rand, 0.004, 1, 1), "#3f5f66"), dye(craggy(inner, rand, 0.004, 1, 1), "#8a6a48"), ...[-1.1, 0, 1.1].map((x) => beam(rand, 0.24, 0.05, 1.4, "#93724e").translate(x, 0.55, 0)), rod(rand, 0.03, 2.6, "#a58460").rotateZ(1.5).translate(0.2, 0.68, 0.25)];
 }
 /** Bamboo canes, jointed, leaning apart. */
-function canes(rand: Rand, count: number): Shape[] {
+export function canes(rand: Rand, count: number): Shape[] {
   return Array.from({ length: count }, () => {
     const h = 5 + rand() * 4, g = new THREE.CylinderGeometry(0.03, 0.055, h, 7, 24).translate(0, h / 2, 0), p = g.attributes.position, a = rand() * 6.3, bow = 0.25 + rand() * 0.6;
     for (let i = 0; i < p.count; i++) {
@@ -61,7 +61,7 @@ function pavilion(rand: Rand, color: string): Shape[] {
   return [...out, rod(rand, 0.04, 1.2).translate(0, 4.8, 0), dye(craggy(new THREE.BoxGeometry(0.9, 0.34, 0.02, 6, 2, 1), rand, 0.02, 2, 1), color).translate(0.48, 5.15, 0)];
 }
 /** A long low wall of sandbags. */
-function sandbags(rand: Rand, long: number, rows: number): Shape[] {
+export function sandbags(rand: Rand, long: number, rows: number): Shape[] {
   const out: Shape[] = [], n = Math.round(long / 0.62);
   for (let y = 0; y < rows; y++) for (let i = 0; i < n - (y % 2); i++) for (const z of y ? [0] : [-0.16, 0.2]) {
     out.push(dye(craggy(new THREE.SphereGeometry(0.5, 10, 7).scale(0.72, 0.26, 0.42), rand, 0.02, 2, 1), ["#8f7f5e", "#7d6f52", "#9a8a68"][Math.floor(rand() * 3)]).rotateY((rand() - 0.5) * 0.3).translate((i - (n - 1) / 2 + (y % 2) * 0.5) * 0.62, 0.11 + y * 0.2, z));

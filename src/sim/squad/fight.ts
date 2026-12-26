@@ -5,6 +5,7 @@
 import * as B from "../balance";
 import { DUEL_COVER as C, SQUAD as S } from "../balance";
 import { layCover, type Piece } from "../cover/ground";
+import { layMap } from "../cover/lay";
 import { between, makeRng, type Rng } from "../rng";
 import { hasGun, makeMan, shoots, standing, type Fight, type Man } from "./man";
 import { chooseFoe, fightByHand, shootFrom, teamPlan } from "./mind";
@@ -43,7 +44,8 @@ function act(f: Fight, me: Man, dt: number) {
 
 export function simulateSquads({ teams, sliders, luck }: SquadSetup, seed: number, record = true): SquadResult {
   const rng = makeRng(seed), half = sliders.distance / 2, all = teams.flat(), guns = all.some((w) => w.weapons.some((x) => x.firearm));
-  const pieces = guns ? groundFor(sliders.distance, all.length, rng) : [];
+  // (The big maps have cover of their own, which is there whether or not anybody has a gun.)
+  const pieces = sliders.map ? layMap(sliders.map, sliders.distance, rng) : guns ? groundFor(sliders.distance, all.length, rng) : [];
   const result: SquadResult = { seed, winner: null, duration: 0, decided: 0, tally: [], events: [], frames: [], cover: pieces };
   const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], luck, decided: null, struck: 0, log: (e) => {
     if (e.action === "attack") f.struck = f.t;

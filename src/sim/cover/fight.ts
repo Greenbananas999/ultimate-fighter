@@ -10,6 +10,7 @@ import { layTown } from "../town/lay";
 import { townGround } from "../town/ground";
 import type { TownId } from "../town/plan";
 import { gap, layCover, openGround, type Piece, type Pose } from "./ground";
+import { layMap } from "./lay";
 import { armed, creeping, makeMan, ready, type Arm, type Man } from "./man";
 import { choose, think } from "./mind";
 import { saving, shoot, strike, take, type CoverEvent, type Fight } from "./shots";
@@ -57,7 +58,7 @@ function look(f: Fight, me: Man, foe: Man) {
     const rough = gap(me, foe) * T.ROUGHLY, x = foe.x + (f.rng() - 0.5) * 2 * rough, z = foe.z + (f.rng() - 0.5) * 2 * rough;
     me.known = { x, z, t: f.t };
   }
-  me.hisCover = f.ground.pieces.find((p) => Math.abs(p.x - me.known.x) < p.r + 0.9 && gap(p, me.known) < p.r + 0.9) ?? me.hisCover;
+  me.hisCover = f.ground.pieces.find((p) => !p.use && Math.abs(p.x - me.known.x) < p.r + 0.9 && gap(p, me.known) < p.r + 0.9) ?? me.hisCover;
 }
 
 /** Hand to hand: spearmen and bayonets try to keep him off, swordsmen try to get inside. Same numbers as a sword duel. */
@@ -201,7 +202,7 @@ function act(f: Fight, me: Man, foe: Man) {
 
 export function simulateCoverDuel(a: Warrior, b: Warrior, sliders: DuelSliders, seed: number, record = true, where?: TownId, tweak?: (men: [Man, Man]) => void): CoverDuel {
   const rng = makeRng(seed), half = sliders.distance / 2, events: CoverEvent[] = [], frames: CoverFrame[] = [];
-  const ground = where ? townGround(layTown(where, seed)) : openGround(layCover(sliders.distance, rng));
+  const ground = where ? townGround(layTown(where, seed)) : openGround(sliders.map ? layMap(sliders.map, sliders.distance, rng) : layCover(sliders.distance, rng));
   const f: Fight = { t: 0, rng, sliders, ground, log: (e) => void (record && events.push(e)), winner: null, killWeapon: null };
   const men: [Man, Man] = [makeMan(0, a, -half, half, sliders, rng), makeMan(1, b, half, -half, sliders, rng)];
   tweak?.(men);

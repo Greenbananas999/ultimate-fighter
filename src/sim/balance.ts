@@ -1607,6 +1607,34 @@ export const DUEL_COVER = {
   STOP_AND_SHOOT: 12,
 };
 
+/**
+ * What stands about on each of the twelve bigger maps, and how much of it. Every number is how many of that thing EACH side
+ * gets: the ground is laid out the same for both, turned half round, so neither has the better end. (The other maps get a
+ * few pieces at random, see layCover.) What each thing is made of is in src/sim/cover/things.ts.
+ * Groups: "burntHouse" is three stumps of wall and a chimney, "trench" four lengths of trench wall in a row, "wireLine" three
+ * trestles of barbed wire, "village" a cottage with a garden wall and barrels at its corners, "fieldWall" the one short stone
+ * wall across the middle (there is only ever one of it, shared by both).
+ */
+export const MAP_COVER = {
+  // Open: nothing to hide behind.
+  ice: {},
+  steppe: {},
+  // Mostly open, with one short stone wall.
+  harvest: { fieldWall: 1 },
+  // Light: about six pieces.
+  heath: { boulder: 2, stone: 1 },
+  beach: { palm: 1, boulder: 1, crates: 1 },
+  canyon: { boulder: 2, tree: 1 },
+  castle: { wall: 2, leafy: 1 },
+  // Medium: ten to twelve.
+  bamboo: { boulder: 2, bamboo: 2, leafy: 1 },
+  wall: { wall: 3, stone: 1, boulder: 1, leafy: 1 },
+  poppies: { village: 1, hay: 1, leafy: 1, logs: 1 },
+  // Heavy: 24 on the volcano, 36 on no man's land, which is bigger.
+  lava: { burntHouse: 2, boulder: 2, charred: 2 },
+  noman: { trench: 1, wireLine: 2, breastwork: 3, crates: 2, stump: 3 },
+} as const;
+
 /** Gun duels in a town, from house to house. Everything in DUEL_COVER counts here too (see src/sim/town). */
 export const DUEL_TOWN = {
   /** Having lost sight of the enemy for this many seconds, he hears where he is... */

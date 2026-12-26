@@ -14,7 +14,7 @@ export const BIG_PLACES: Place[] = [
     leaves: 0, falling: 0, snow: 420, mist: [12, 0.14, "#dbe6f2"], cap: ["#c3ccd8", 1], stone: "#c6cad0", dust: [0.95, 1.05, 1.3], fire: FIRE, reflect: 1,
   },
   {
-    id: "bamboo", title: "Bamboo valley", size: 1.5, wall: 0,
+    id: "bamboo", title: "Bamboo valley", size: 1.5, extra: ["foliage"], wall: 0,
     mood: { name: "valley mist", skyTop: "#7e97a8", horizon: "#cbd3c4", ground: "#59653a", key: "#fff0cb", keyPower: 2.6, keyHeight: 0.45, rim: "#cfeccf", rimPower: 0.9, fill: 1.0, torches: false },
     ground: ["moss", "packed"], tile: [2.6, 2.8], tint: [[0.33, 0.29, 0.21], [0.46, 0.39, 0.29]], sun: [1.15, 0.85], worn: 6,
     greenery: "field", rocks: [16, 30], banners: 0,
@@ -30,7 +30,7 @@ export const BIG_PLACES: Place[] = [
     leaves: 0, falling: 0, snow: 0, mist: [12, 0.14, "#c6c8cc"], cap: ["#5a5a30", 0.75], stone: "#b6b6b4", dust: [0.62, 0.52, 0.44], fire: FIRE, reflect: 0.85,
   },
   {
-    id: "beach", title: "Palm beach", size: 1.5, wall: 0,
+    id: "beach", title: "Palm beach", size: 1.5, extra: ["foliage", "planks"], wall: 0,
     mood: { name: "tropical noon", skyTop: "#3f7cc4", horizon: "#cfe0e6", ground: "#b39a6c", key: "#fff0d2", keyPower: 3.3, keyHeight: 0.62, rim: "#bfe4ff", rimPower: 1.0, fill: 1.15, torches: false },
     ground: ["sand", "sand"], tile: [3.2, 2.7], tint: [[1.0, 0.88, 0.70], [0.92, 0.80, 0.62]], sun: [1.15, 0.85], worn: 6,
     greenery: "lush", rocks: [8, 34], banners: 0,
@@ -38,15 +38,15 @@ export const BIG_PLACES: Place[] = [
     leaves: 0, falling: 0, snow: 0, mist: NO_MIST, cap: ["#d9bd8c", 0.4], stone: "#cfc3b2", pale: 1.2, dust: [1.25, 1.05, 0.78], fire: FIRE, reflect: 1,
   },
   {
-    id: "lava", title: "Volcano", size: 1.5, terrain: "hills", wall: 0,
+    id: "lava", title: "Volcano", size: 1.5, extra: ["plaster", "brick", "planks"], terrain: "hills", wall: 0,
     mood: { name: "ash and fire", skyTop: "#2c252c", horizon: "#6d4a41", ground: "#3a2c28", key: "#ffa468", keyPower: 2.7, keyHeight: 0.26, rim: "#ff6a30", rimPower: 1.6, fill: 0.85, torches: true },
     ground: ["shingle", "shingle"], tile: [2.4, 2.8], tint: [[0.30, 0.26, 0.25], [0.36, 0.31, 0.29]], sun: [1.2, 0.8], worn: 6,
     greenery: "plants", rocks: [34, 70], banners: 0,
     plants: [{ cell: 7, count: 70, height: [0.4, 1.0], from: 9, color: "#4a413d" }, { cell: 0, count: 90, height: [0.2, 0.45], from: 9, color: "#6d5a4e" }],
-    leaves: 0, falling: 0, snow: 0, mist: [14, 0.16, "#7a5348"], cap: ["#2a2524", 0.5], stone: "#4b4b52", dust: [0.36, 0.31, 0.3], fire: "#ff6a26", reflect: 0.55,
+    leaves: 0, falling: 0, snow: 0, ash: 380, mist: [14, 0.16, "#7a5348"], cap: ["#2a2524", 0.5], stone: "#4b4b52", dust: [0.36, 0.31, 0.3], fire: "#ff6a26", reflect: 0.55,
   },
   {
-    id: "poppies", title: "Poppy fields", size: 1.5, wall: 0,
+    id: "poppies", title: "Poppy fields", size: 1.5, extra: ["town", "foliage"], wall: 0,
     mood: { name: "early summer", skyTop: "#4a7cc2", horizon: "#d6dfe4", ground: "#6b7a42", key: "#fff0d0", keyPower: 3.1, keyHeight: 0.55, rim: "#bcd4ff", rimPower: 0.9, fill: 1.1, torches: false },
     ground: ["moss", "thingrass"], tile: [2.6, 2.4], tint: [[0.60, 0.56, 0.32], [0.62, 0.62, 0.40]], sun: [1.15, 0.85], worn: 5.5,
     greenery: "field", rocks: [0, 8], banners: 0,
@@ -72,7 +72,7 @@ export const BIG_PLACES: Place[] = [
     leaves: 0, falling: 0, snow: 0, mist: NO_MIST, cap: ["#b06a3e", 0.5], stone: "#d98a5c", pale: 1.4, dust: [1.25, 0.72, 0.45], fire: FIRE, reflect: 0.95,
   },
   {
-    id: "noman", title: "No man's land", size: 2, terrain: "mud", wall: 0,
+    id: "noman", title: "No man's land", size: 2, extra: ["planks"], terrain: "mud", wall: 0,
     mood: { name: "smoke and drizzle", skyTop: "#63615f", horizon: "#97897a", ground: "#4c4338", key: "#ffe2b8", keyPower: 2.3, keyHeight: 0.36, rim: "#b8c4d4", rimPower: 1.1, fill: 1.15, torches: false },
     ground: ["mud", "mud"], tile: [2.4, 2.9], tint: [[0.60, 0.51, 0.41], [0.50, 0.42, 0.34]], sun: [1.1, 0.9], worn: 6,
     greenery: "plants", rocks: [4, 50], banners: 0,
@@ -88,7 +88,7 @@ export const BIG_PLACES: Place[] = [
     leaves: 0, falling: 0, snow: 0, mist: NO_MIST, cap: ["#7a6a34", 0.3], stone: "#d4c4ac", dust: [1.05, 0.82, 0.52], fire: FIRE, reflect: 0.9,
   },
   {
-    id: "castle", title: "Castle meadow", size: 2, wall: 0,
+    id: "castle", title: "Castle meadow", size: 2, extra: ["foliage"], wall: 0,
     mood: { name: "tournament day", skyTop: "#467ac4", horizon: "#d2dde2", ground: "#5f7a3c", key: "#fff0d2", keyPower: 3.2, keyHeight: 0.52, rim: "#bcd4ff", rimPower: 0.9, fill: 1.1, torches: false },
     ground: ["moss", "thingrass"], tile: [2.6, 2.4], tint: [[0.58, 0.54, 0.29], [0.60, 0.62, 0.38]], sun: [1.15, 0.85], worn: 6.5,
     greenery: "field", rocks: [0, 10], banners: 3,
@@ -96,7 +96,7 @@ export const BIG_PLACES: Place[] = [
     leaves: 0, falling: 0, snow: 0, mist: NO_MIST, cap: ["#5c6a2c", 0.4], stone: "#d0cabe", dust: [0.8, 0.7, 0.5], fire: FIRE, reflect: 0.95,
   },
   {
-    id: "wall", title: "Great Wall", size: 2, terrain: "hills", wall: 0,
+    id: "wall", title: "Great Wall", size: 2, extra: ["foliage"], terrain: "hills", wall: 0,
     mood: { name: "autumn on the border", skyTop: "#4f74ac", horizon: "#d8ccba", ground: "#7a5c3a", key: "#ffe0b2", keyPower: 3.1, keyHeight: 0.4, rim: "#b9ccff", rimPower: 1.0, fill: 1.0, torches: true },
     ground: ["leaves", "packed"], tile: [2.8, 2.8], tint: [[0.62, 0.60, 0.46], [0.66, 0.54, 0.40]], sun: [1.25, 0.8], worn: 6,
     greenery: "plants", rocks: [18, 36], banners: 3,

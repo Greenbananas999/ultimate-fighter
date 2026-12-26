@@ -68,6 +68,8 @@ export function buildAir(place: Place, scale: number, rand: () => number, blow: 
   else object.add(specks(260, [24, 6, 24], rand, blow, middle, { color: "#fff3d6", size: [0.015, 0.04], drift: [0.12, 0.04, 0.08], wander: 0.6, opacity: 0.55, add: true }));
   if (place.snow) object.add(specks(place.snow, [30, 9, 30], rand, blow, middle, { color: "#f1f5fb", size: [0.03, 0.085], drift: [0.9, -1.15, 0.5], wander: 0.35, opacity: 1, add: false }));
 
+  if (place.ash) object.add(specks(place.ash, [30, 9, 30], rand, blow, middle, { color: "#8f8782", size: [0.03, 0.08], drift: [0.35, -0.42, 0.2], wander: 0.6, opacity: 0.85, add: false }));
+
   const [banks, strength, color] = place.mist, sheets: { sprite: THREE.Sprite; turn: number; far: number; speed: number; phase: number }[] = [];
   if (banks) {
     const map = mistPicture();

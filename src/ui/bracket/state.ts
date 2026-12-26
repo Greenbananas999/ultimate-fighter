@@ -1,6 +1,6 @@
 import type { Squad } from "../../data/roster";
 import type { Warrior } from "../../data/schemas";
-import { PLACES, startGap, type Place as Ground } from "../../render/arena/places";
+import { mapName, PLACES, startGap, type Place as Ground } from "../../render/arena/places";
 import { matchesFor, SIZES, type Entry, type Match, type Size } from "../../sim/bracket/tree";
 import type { SquadSetup, Team } from "../../sim/squad/types";
 import { nextPlace } from "../duel/rotation";
@@ -72,7 +72,8 @@ export function placeOf(t: Tournament, m: number): Ground {
 }
 export function setupOf(t: Tournament, m: number): SquadSetup {
   const [a, b] = pairOf(t, m)!;
-  return { teams: [t.teams[a].men, t.teams[b].men], sliders: { ...t.conditions.sliders, distance: startGap(placeOf(t, m)) } };
+  const place = placeOf(t, m);
+  return { teams: [t.teams[a].men, t.teams[b].men], sliders: { ...t.conditions.sliders, distance: startGap(place), map: mapName(place) } };
 }
 /** The next match to watch, or null when all are played. */
 export const nextMatch = (t: Tournament): number | null => {

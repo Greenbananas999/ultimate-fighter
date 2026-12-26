@@ -148,7 +148,7 @@ function chooseCover(f: Fight, me: Man, threat: Spot, why: "hide" | "advance", w
   const now = gap(me, threat), against = foes(f, me);
   let best: Piece | null = null, most = why === "hide" ? -Infinity : C.WORTH_MOVING;
   for (const p of f.pieces) {
-    if (p === me.behind || !spare(f, p, me) || against.some((m) => gap(p, m) < C.TOO_NEAR)) continue;
+    if (p.use || p === me.behind || !spare(f, p, me) || against.some((m) => gap(p, m) < C.TOO_NEAR)) continue;
     const to = behind(p, threat), run = gap(me, to), d = gap(to, threat);
     if (run > C.LONGEST_DASH || against.some((m) => offLine(m, me, to) < C.TOO_NEAR)) continue;
     const closer = Math.max(0, now - wantNear) - Math.max(0, d - wantNear), side = roundTheSide(to, me, threat) * C.SIDE_VIEW;
