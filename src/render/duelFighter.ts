@@ -422,8 +422,8 @@ export class Fighter {
           Object.assign(base, pose);
           // A blow that is blocked or parried bounces off instead of following through.
           const stopped = !beat.hit && !beat.ranged && isStopped(beat.reaction);
-          // One that lands bites and is pulled back. Only a clean miss swings all the way through.
-          if (playClip(attackMoves(beat.clip, hold, stopped ? "stopped" : beat.hit ? "landed" : "missed"), at, base, out)) Object.assign(pose, out);
+          // One that lands bites and is pulled back. Only a clean miss swings all the way through, and so does his arm after a throw.
+          if (playClip(attackMoves(beat.clip, hold, stopped ? "stopped" : beat.hit && !beat.ranged ? "landed" : "missed"), at, base, out)) Object.assign(pose, out);
           if (!beat.ranged && at > -0.1 && at < 0.12) this.swinging = true;
           if (beat.clip === "shoot") {
             this.aim = Math.max(this.aim, smooth((at + 0.72) / 0.24) * (1 - smooth((at - 0.22) / 0.35)));
