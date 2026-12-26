@@ -86,7 +86,6 @@ function split(plans: Plan[], ch: SquadChoreo): Plan[] {
       const shot = ch.beats.find((b) => b.actor === p.men[0] && b.ranged && b.release > p.from + 1.2 && b.release < p.to - SHORTEST), at = shot ? Math.max(p.from + SHORTEST, shot.release + (shot.shot ? FLASH : LOOSE)) : Infinity;
       if (at < p.to - SHORTEST && plans[k - 1]?.kind !== "aim") return [{ ...p, kind: "face" as const, target: undefined, to: at, key: shot!.release }, { ...p, from: at }];
     }
-    // (Whoever ran away is not in the last picture.)
     const field = ch.men.map((_, i) => i).filter((i) => ch.fallen(i, p.to) || ch.wonAt(i) !== null);
     if (p.kind === "winners" && field.length && p.to - p.from > PROUD + 2) return [{ ...p, to: p.from + PROUD }, { kind: "wide" as const, men: field, from: p.from + PROUD, to: p.to }];
     return [p];

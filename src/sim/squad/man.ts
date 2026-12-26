@@ -16,7 +16,6 @@ export interface Man extends Body {
   shield: boolean;
   hp: number;
   stamina: number;
-  nerve: number;
   /** How good a day he is having: times his skill with everything. */
   form: number;
   state: State;
@@ -67,10 +66,10 @@ export interface Fight {
   /** How far forward each team's front rank stands, and whether it is standing there to shoot. */
   line: [number, number];
   holds: [boolean, boolean];
-  /** Friends lost so far. */
-  lost: [number, number];
   luck: SquadSetup["luck"];
   decided: number | null;
+  /** The last time anybody struck or shot at anybody. */
+  struck: number;
   log: (e: Omit<SquadEvent, "t">) => void;
 }
 
@@ -85,7 +84,6 @@ export function makeMan(i: number, team: Team, w: Warrior, at: Spot, s: DuelSlid
     : { weapon: k, spec: null, loaded: BOW.test(k.name) ? S.ARROWS : S.THROWN, reloads: 0, reach: BOW.test(k.name) ? B.LONG_RANGE_MAX : B.LONG_RANGE_MAX * 0.45 }));
   return {
     i, team, w, ...at, arms, far: arms.filter((a) => a.spec || BOW.test(a.weapon.name)), decided: false, shield: carriesShield(w), pose: "stand", behind: null, hp: w.stats.health, stamina: 100, state: "fighting",
-    nerve: S.NERVE_BASE + w.stats.training * S.NERVE_TRAINING + B.xFactor(w, "morale", s) * S.NERVE_SPIRIT,
     form: 1 + (rng() + rng() - 1) * S.FORM,
     yaw: team ? -Math.PI / 2 : Math.PI / 2, vx: 0, vz: 0, cooldown: rng() * 0.6, holding: null, foe: null, rethink: 0, rest: 0, wounds: {}, kills: 0, damage: 0,
     aim: -1, rising: 0, pin: 0, bold: boldness(w, s, rng), loading: null, to: null, left: [], arrived: 0, until: 0, shots: 0, charging: false,

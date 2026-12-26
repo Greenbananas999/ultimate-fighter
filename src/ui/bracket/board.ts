@@ -79,7 +79,7 @@ export function renderBoard(root: HTMLElement, t: Tournament, look: number | nul
       if (rolling) parts.push(el("div", { class: "bracket-die" }, "?"));
       else if (won !== null) {
         const chance = share(p.chance, won), story = chance <= BRACKET.UPSET ? " · UPSET!" : chance < 50 ? " · THE UNDERDOG" : "";
-        parts.push(el("div", { class: `bracket-die ${won ? "side-b-text" : "side-a-text"}` }, String(p.roll)), el("p", { class: "bracket-won" }, `${name(pair[won]).toUpperCase()} GOES THROUGH${story}`));
+        parts.push(el("div", { class: `bracket-die ${won ? "side-b-text" : "side-a-text"}` }, String(p.roll)), el("p", { class: "bracket-won" }, `${name(pair[won]).toUpperCase()} GO THROUGH${story}`));
       }
     }
     const act = el("div", { class: "actions" });

@@ -6,6 +6,7 @@ import { INTRO_SECONDS, SquadScene } from "../../render/squad/scene";
 import { teamOf, type SquadEvent, type SquadResult, type Team } from "../../sim/squad/types";
 import type { Loading } from "../duel/loading";
 import { el } from "../dom";
+import { soundButton } from "../soundButton";
 import { bestOf, namesOf, TEAMS, teamLine, type SquadState } from "./state";
 import { killTable } from "./table";
 
@@ -17,8 +18,6 @@ function line(e: SquadEvent, names: string[]): string | null {
     case "kill": return `☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()}!`;
     case "misfire": return `Click! ${who}'s ${e.weapon} misfires.`;
     case "charge": return `${who} charges!`;
-    case "flee": return `${who} has had enough and runs!`;
-    case "away": return `${who} got away.`;
     default: return null;
   }
 }
@@ -58,7 +57,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   root.replaceChildren(
     el("div", { class: "battle-wrap" }, stage, el("div", { class: "vignette" }), popups, card,
       el("div", { class: "hud-top" }, side(0),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button(doneLabel, () => close())), el("div", { class: "speed" }, director, slow, skip)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button(doneLabel, () => close())), el("div", { class: "speed" }, director, slow, soundButton(), skip)),
         side(1)),
       feed, el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"), endBox));
 
@@ -84,6 +83,8 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
         popups.append(n);
         setTimeout(() => n.remove(), 1200);
       };
+      await step(0.85, "TUNING THE EARS");
+      await ready.sound.load();
       await step(0.9, "TAKING THEIR PLACES");
       if (closed) return;
       ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain
@@ -125,10 +126,10 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
     if (events.length !== shown) {
       shown = events.length;
       men.forEach((_, i) => {
-        const kills = events.filter((e) => e.action === "kill" && e.actor === i).length, gone = events.some((e) => e.actor === i && e.action === "flee") && !events.some((e) => e.target === i && e.action === "kill");
-        rows[i].kills.textContent = `${gone ? "RAN " : ""}${"☠".repeat(kills)}`;
+        const kills = events.filter((e) => e.action === "kill" && e.actor === i).length;
+        rows[i].kills.textContent = "☠".repeat(kills);
       });
-      feed.replaceChildren(...events.map((e) => ({ e, text: line(e, names) })).filter((x) => x.text).slice(-5).map(({ e, text }) => el("div", { class: `feed-line ${e.action === "kill" ? "k-rout" : e.crit || e.action === "flee" ? "k-charge" : ""}`, style: `border-color:${FIGHTER_COLORS[teamOf(e.actor, teams)]}` }, `${e.t.toFixed(1).padStart(5)}s  ${text}`)));
+      feed.replaceChildren(...events.map((e) => ({ e, text: line(e, names) })).filter((x) => x.text).slice(-5).map(({ e, text }) => el("div", { class: `feed-line ${e.action === "kill" ? "k-rout" : e.crit ? "k-charge" : ""}`, style: `border-color:${FIGHTER_COLORS[teamOf(e.actor, teams)]}` }, `${e.t.toFixed(1).padStart(5)}s  ${text}`)));
     }
     if (before < end && time >= end) finish();
     frameId = requestAnimationFrame((next) => frame(next, scene));
@@ -138,7 +139,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
     const w = fight.winner, best = bestOf(fight.tally);
     endBox.replaceChildren(
       el("h2", {}, "FIGHT OVER"),
-      el("div", { class: "banner", style: w === null ? "" : `color:${FIGHTER_COLORS[w]}` }, w === null ? "DRAW" : `${labels[w].toUpperCase()} WINS`),
+      el("div", { class: "banner", style: w === null ? "" : `color:${FIGHTER_COLORS[w]}` }, w === null ? "DRAW" : `${labels[w].toUpperCase()} ${labels === TEAMS ? "WINS" : "WIN"}`),
       el("p", {}, `Best fighter: ${names[best]}, ${fight.tally[best].kills} ${fight.tally[best].kills === 1 ? "kill" : "kills"}`),
       killTable(fight, teams, labels),
       el("div", { class: "actions" }, button(doneLabel, () => close(), "", "back"), button("↺ WATCH AGAIN", again, "", "back")));

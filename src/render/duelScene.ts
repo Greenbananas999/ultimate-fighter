@@ -24,6 +24,8 @@ import { Trail } from "./duelFx";
 import { surroundings } from "./duelLight";
 import { lookFor } from "./duelLook";
 import { GunSmoke } from "./duelSmoke";
+import { planCues } from "../sound/cues";
+import { FightSound } from "../sound/fightSound";
 import { planShots } from "./town/shots";
 
 export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
@@ -33,6 +35,8 @@ export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
 export const INTRO_SECONDS = 4.4;
 /** Seconds the camera lingers after the kill at least, and once the body is down. */
 export const OUTRO_SECONDS = 5.4;
+/** When each man has his moment in the introduction. */
+const saluteAt = (who: number) => -INTRO_SECONDS + (who * INTRO_SECONDS) / 2 + 0.25;
 const AFTER_FALL = 3.2;
 /** Below this many pictures a second, the replay is drawn a little coarser so it keeps moving smoothly. */
 const SMOOTH_FPS = 32;
@@ -41,6 +45,7 @@ export class DuelScene {
   readonly renderer: THREE.WebGLRenderer;
   readonly cam: DuelCamera;
   readonly choreo: Choreo;
+  readonly sound: FightSound;
   /** Which blows get slow motion (the knobs are in duelEdit), and what is worth a shot of its own. */
   private edit: FilmEdit;
   /** Slow motion on the big blows. */
@@ -102,6 +107,9 @@ export class DuelScene {
     this.effects = new Effects(this.scene, this.arena, this.fighters, this.chests, this.choreo, this.contacts, this.particles, this.smoke, this.rand, fight.cover ?? []);
     this.effects.shake = (amount) => this.cam.addShake(amount);
     this.effects.popup = (at, text, crit) => this.onPopup?.(at, text, crit);
+
+    this.choreo.place(0); // (works out the footsteps)
+    this.sound = new FightSound(planCues(this.choreo, this.fighters, fight.events.map((e) => ({ ...e, at: this.choreo.toStage(e.t) })), this.arena.place, fight.cover ?? [], fight.seed, { cards: [0, 1].map((i) => ({ at: -INTRO_SECONDS + (i * INTRO_SECONDS) / 2, men: [i] })), salutes: [0, 1].map(saluteAt), end: this.endTime }), this.arena.place, this.endTime);
 
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
@@ -202,8 +210,7 @@ export class DuelScene {
     const fallen = this.fallen, v = this.vitals(time);
 
     this.fighters.forEach((f, i) => {
-      const half = INTRO_SECONDS / 2;
-      const flourish = time < 0 ? time + INTRO_SECONDS - i * half - 0.25 : -1;
+      const flourish = time < 0 ? time - saluteAt(i) : -1;
       f.update(time, dt, stances[i], v.hp[i] / f.warrior.stats.health, v.stamina[i] / 100, flourish);
       f.chest(this.chests[i]);
     });
@@ -241,6 +248,8 @@ export class DuelScene {
       this.focus.set(near.x, 0, near.z);
     }
     this.arena.update(time, this.focus, this.camera.position, stances);
+    this.camera.updateMatrixWorld();
+    this.sound.update(time, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
     this.lastTime = time;
     this.renderer.render(this.scene, this.camera);
   }
@@ -252,6 +261,7 @@ export class DuelScene {
   }
 
   dispose() {
+    this.sound.dispose();
     this.resizeObs.disconnect();
     this.cam.dispose();
     this.renderer.dispose();

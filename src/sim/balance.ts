@@ -1686,8 +1686,6 @@ export const SQUAD = {
   RESCUE: 4,
   /** That enemy has his back to him. */
   OPENING: 2,
-  /** That enemy is running away. He is left alone while others still fight. */
-  RUNNING: 14,
   /** He sticks with the man he is fighting. */
   STICK: 1.5,
   /** Seconds between two such decisions. */
@@ -1722,30 +1720,8 @@ export const SQUAD = {
   FOLLOW: 0.3,
   /** After the first figure (seconds) men grow tired of waiting and go in, and by the second all of them do. */
   RESTLESS: [25, 50] as [number, number],
-
-  // ── Nerve. It starts between about 60 and 100; when it is gone he may run. ──
-  NERVE_BASE: 50,
-  /** Each point of training adds this much, and each point of a "morale" X-factor adds NERVE_SPIRIT. */
-  NERVE_TRAINING: 0.35,
-  NERVE_SPIRIT: 1,
-  /** A friend falls: this much, plus NERVE_LONELY divided by the friends still standing (counting himself). */
-  FRIEND_FALLS: 8,
-  NERVE_LONELY: 20,
-  FRIEND_RUNS: 9,
-  /** Being hurt: this much for all of his health, and in proportion for less. */
-  NERVE_WOUNDS: 40,
-  /** An enemy falls or runs. */
-  FOE_FALLS: 10,
-  /** Friends lost and now outnumbered two to one: this much a second. Badly hurt and facing a fresher man: the same again. */
-  NERVE_HOPELESS: 1.6,
-  /** With no nerve left, the chance each second that he turns and runs. */
-  BREAKS: 0.4,
-  /** A running man is this much faster than his jog, and a man after him this much. The chase is given up after this many metres. */
-  FLIGHT: 1.35,
-  CHASE: 1.35,
-  CHASE_FAR: 9,
-  /** He has got away once he is this far beyond where he started (metres). */
-  AWAY: 9,
+  /** When nobody has struck or shot for this long (seconds), everybody goes in: a squad duel is to the death. */
+  STANDOFF: 20,
 };
 
 // ── Front: whole divisions on a map ─────────────────────────────────────

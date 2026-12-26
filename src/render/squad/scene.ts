@@ -23,6 +23,8 @@ import { surroundings } from "../duelLight";
 import { lookFor } from "../duelLook";
 import { FIGHTER_COLORS } from "../duelScene";
 import { GunSmoke } from "../duelSmoke";
+import { planCues } from "../../sound/cues";
+import { FightSound } from "../../sound/fightSound";
 import { SquadCamera } from "./camera";
 import { SquadChoreo } from "./choreo";
 import { Lighter } from "./lighter";
@@ -43,6 +45,7 @@ export class SquadScene {
   readonly renderer: THREE.WebGLRenderer;
   readonly cam: SquadCamera;
   readonly choreo: SquadChoreo;
+  readonly sound: FightSound;
   slowMotion = true;
   onPopup?: (pos: THREE.Vector3, text: string, crit: boolean) => void;
   private scene = new THREE.Scene();
@@ -105,6 +108,8 @@ export class SquadScene {
     this.cam = new SquadCamera(this.camera, this.renderer.domElement, new Film(ch, [...fight.cover, ...this.arena.scenery], this.arena.solid, INTRO_SECONDS, this.endTime, this.room(place)), ch);
     this.cam.controls.maxDistance = 17 * this.arena.scale;
     this.effects.shake = (amount) => this.cam.addShake(amount * 0.8);
+    ch.stances(0); // (works out the footsteps)
+    this.sound = new FightSound(planCues(ch, this.fighters, fight.events.map((e) => ({ ...e, at: e.t })), this.arena.place, fight.cover, fight.seed, { cards: [0, 1].map((team) => ({ at: -INTRO_SECONDS + (team * INTRO_SECONDS) / 2, men: this.fighters.map((_, i) => i).filter((i) => ch.team(i) === team) })), salutes: this.fighters.map((_, i) => this.saluteAt(i)), end: this.endTime }), this.arena.place, this.endTime);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();
@@ -161,6 +166,10 @@ export class SquadScene {
     this.drawn = 0;
   }
 
+  /** When each man has his moment in the introduction: one team, then the other, man after man. */
+  private saluteAt(who: number) {
+    return -INTRO_SECONDS + (this.choreo.team(who) * INTRO_SECONDS) / 2 + 0.3 + (who % 5) * 0.25;
+  }
   get endTime() {
     const ch = this.choreo, kills = ch.beats.filter((b) => b.kill).map((b) => Math.max(b.impact, ch.down(b.target) - 2)), cheers = this.choreo.men.map((_, i) => this.choreo.wonAt(i) ?? 0);
     return Math.max(...(this.fight.winner === null ? [this.choreo.end] : cheers), ...kills) + OUTRO_SECONDS;
@@ -194,17 +203,14 @@ export class SquadScene {
     const dt = Math.max(0, time - this.lastTime), stances = ch.stances(time), v = this.vitals(time);
 
     this.fighters.forEach((f, i) => {
-      const seen = ch.seen(i, time), team = ch.team(i), won = ch.wonAt(i);
-      f.figure.root.visible = seen;
-      this.tags[i].visible = seen && time > 0 && !ch.fallen(i, time) && (won === null || time < won);
-      if (!seen) return;
-      const flourish = time < 0 ? time + INTRO_SECONDS - (team * INTRO_SECONDS) / 2 - 0.3 - (i % 5) * 0.25 : -1;
+      const won = ch.wonAt(i);
+      this.tags[i].visible = time > 0 && !ch.fallen(i, time) && (won === null || time < won);
+      const flourish = time < 0 ? time - this.saluteAt(i) : -1;
       f.update(time, dt, stances[i], v[i].hp / f.warrior.stats.health, v[i].stamina / 100, flourish);
       f.chest(this.chests[i]);
     });
     if (time > 0) this.contacts.apply(time);
     this.fighters.forEach((f, i) => {
-      if (!f.figure.root.visible) return this.trails[i].clear();
       f.finish();
       if (f.swinging) {
         f.edge(this.v1, this.v2);
@@ -220,8 +226,10 @@ export class SquadScene {
       this.lens = this.camera.fov;
       this.particles.setScale(this.container.clientHeight * this.renderer.getPixelRatio(), this.lens);
     }
-    this.lighter.forEach((l, i) => this.fighters[i].figure.root.visible && l.update(this.camera));
+    this.lighter.forEach((l) => l.update(this.camera));
     this.arena.update(time, this.cam.look, this.camera.position, stances);
+    this.camera.updateMatrixWorld();
+    this.sound.update(time, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
     this.lastTime = time;
     if (!this.warm) this.warmUp();
     this.renderer.render(this.scene, this.camera);
@@ -252,6 +260,7 @@ export class SquadScene {
   }
 
   dispose() {
+    this.sound.dispose();
     this.resizeObs.disconnect();
     this.cam.dispose();
     this.renderer.dispose();

@@ -26,11 +26,11 @@ export class FallenMan {
   get down() {
     return this.from + this.body.down;
   }
-  /** Everything that strikes the ground: when (replay clock), where, how hard (0 to 1). */
-  get thuds() {
+  /** Everything that strikes the ground: when (replay clock), where, how hard (0 to 1), and what it is. */
+  get thuds(): { at: number; x: number; z: number; hard: number; what: "body" | "weapon" | "shield" }[] {
     return [
-      ...this.body.thuds.map((t) => ({ at: this.from + t.at, x: t.x, z: t.z, hard: Math.min(1, t.speed / 4) })),
-      ...this.dropped.map((d) => ({ at: this.from + d.lands, ...d.spot, hard: 0.15 })),
+      ...this.body.thuds.map((t) => ({ at: this.from + t.at, x: t.x, z: t.z, hard: Math.min(1, t.speed / 4), what: "body" as const })),
+      ...this.dropped.map((d, i) => ({ at: this.from + d.lands, ...d.spot, hard: 0.15, what: i || this.unarmed ? ("shield" as const) : ("weapon" as const) })),
     ];
   }
   /** The middle of his body on the ground. */

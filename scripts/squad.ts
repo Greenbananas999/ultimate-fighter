@@ -24,5 +24,5 @@ const runs = Number(args[2] ?? 300), s = runSquadBatch({ teams, sliders: { ...DE
 console.log(`${args[0]} v ${args[1]} · ${runs} runs · ${s.ms.toFixed(0)} ms`);
 console.log(`  wins ${pct(s.wins[0])} / ${pct(s.wins[1])}, draws ${pct(s.draws)}, ${s.avgDuration.toFixed(1)} s, left standing ${s.leftStanding.map((n) => n.toFixed(1)).join(" / ")}`);
 const men = teams.flat();
-s.men.forEach((m, i) => console.log(`  ${i < teams[0].length ? "A" : "B"} ${men[i].name.padEnd(26)} kills ${m.kills.toFixed(2)}  damage ${m.damage.toFixed(0).padStart(3)}  stood ${(m.survived * 100).toFixed(0).padStart(3)}%  ran ${(m.ran * 100).toFixed(0).padStart(3)}%`));
+s.men.forEach((m, i) => console.log(`  ${i < teams[0].length ? "A" : "B"} ${men[i].name.padEnd(26)} kills ${m.kills.toFixed(2)}  damage ${m.damage.toFixed(0).padStart(3)}  stood ${(m.survived * 100).toFixed(0).padStart(3)}%`));
 if (process.argv.includes("--log")) for (const e of s.representative.events) if (e.action !== "attack") console.log(`  ${e.t.toFixed(2).padStart(6)} ${e.actor} ${e.action} ${e.target ?? ""} ${e.weapon ?? ""} ${e.damage ?? ""} ${e.from ?? ""} ${e.piece ?? ""}`);

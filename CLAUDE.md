@@ -7,6 +7,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - `npm run validate [file ...]` — zod-validate warrior/army/map/company/battalion/front JSON (all files if none given)
 - `npx tsx scripts/duel.ts <id> <id> [runs]` — headless test duel; `npx tsx scripts/matrix.ts` — win rates for every pair
 - `npx tsx scripts/squad.ts <id[,id*N...]> <...> [runs] [--log] [--distance=30]` — duels between teams of one to five, for example `"samurai*3,shinobi" "spartan-hoplite*2"` (rules in `src/sim/squad/`)
+- `npx tsx scripts/bracket.ts [8|12|16] [brackets] [runs per match] [--old|--guns]` — headless brackets of the ready-made squads in `data/squads.json` (rules in `src/sim/bracket/`)
 - `npx tsx scripts/coverduel.ts <id> <id> [runs]` — gun duel with and without cover (rules in `src/sim/cover/`); add `--town=medieval|hamlet|ww2|iraq` to fight it from house to house (`src/sim/town/`)
 - `npx tsx scripts/battle.ts <army> <army> [runs] [--log]` — headless battles with win odds (and a play-by-play with --log)
 - Add `--field=hill|river|woods|walls|mixed`, `--sky=clear|heat|rain|mud|fog,morning|noon|evening` or `--no-plans` to the battle script; `npx tsx scripts/plans.ts [runs] [field]` compares every pair with and without the built-in plans
