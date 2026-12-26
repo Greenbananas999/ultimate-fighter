@@ -6,6 +6,7 @@ import type { SquadSummary } from "../../sim/squad/batch";
 import { runSquadsInWorker } from "../../sim/squad/runInWorker";
 import { showLoading } from "../duel/loading";
 import { nextPlace } from "../duel/rotation";
+import { fightAt } from "../duel/state";
 import { el } from "../dom";
 import { renderConditions } from "./conditions";
 import { renderReplay } from "./replay";
@@ -24,6 +25,7 @@ export function startSquad(root: HTMLElement, warriors: Warrior[], toMenu: () =>
   async function run() {
     const loading = curtain();
     place = state.place ?? nextPlace();
+    fightAt(state, place);
     // Fetch the fighters' bodies and the scenery while the simulations run. (If that fails, the replay says so.)
     void loadHuman().catch(() => undefined);
     void loadArena(place).catch(() => undefined);

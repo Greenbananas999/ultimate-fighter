@@ -1,5 +1,5 @@
 /** Getting about: nobody turns, starts or stops in an instant, and nobody walks through anybody else. */
-import { SQUAD as S } from "../balance";
+import { SQUAD as S, spreadOut } from "../balance";
 import { offLine, type Spot } from "../cover/ground";
 import { gap, type Fight, type Man } from "./man";
 
@@ -73,7 +73,8 @@ export function settle(f: Fight, dt: number) {
       const d = gap(m, p) || 0.01, room = p.r + CLEAR;
       if (d < room) { m.x = p.x + ((m.x - p.x) / d) * room; m.z = p.z + ((m.z - p.z) / d) * room; }
     }
-    m.z = Math.max(-S.HALF_WIDTH, Math.min(S.HALF_WIDTH, m.z));
+    const wide = S.HALF_WIDTH * spreadOut(f.half * 2);
+    m.z = Math.max(-wide, Math.min(wide, m.z));
     const far = f.half + S.BEHIND_START;
     if (m.state === "fighting") m.x = Math.max(-far, Math.min(far, m.x));
   }

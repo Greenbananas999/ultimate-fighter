@@ -63,6 +63,9 @@ export const LENS = 38;
 const LONG_LENS = 19;
 const LENS_FROM = 11;
 const LENS_TO = 34;
+/** On the big maps they start further apart still: from there to this distance (metres) the lens goes on getting longer, so the enemy stays the same size. */
+const FAR_LENS = 11;
+const FAR_TO = 60;
 /** After a man is shot down from a distance, the camera stays with him this long before turning to the winner (seconds). */
 const FALLEN_HOLD = 2.6;
 /** While both men are loading, the camera looks from one to the other this often (real seconds). */
@@ -346,7 +349,7 @@ export class DuelCamera {
       const sideways = s.cover.length ? -0.95 : who ? -0.9 : 0.9;
       // Far apart, step back and use a longer lens: he stays the same size and the enemy grows.
       const long = Math.max(0, Math.min(1, (gap - LENS_FROM) / (LENS_TO - LENS_FROM)));
-      this.wantLens = LENS + (LONG_LENS - LENS) * long;
+      this.wantLens = LENS + (LONG_LENS - LENS) * long + (FAR_LENS - LONG_LENS) * Math.max(0, Math.min(1, (gap - LENS_TO) / (FAR_TO - LENS_TO)));
       const back = (2.6 * Math.tan((LENS * Math.PI) / 360)) / Math.tan((this.wantLens * Math.PI) / 360), ahead = 7 + long * 9;
       this.wantPos.set(chest.x - fx * back + fz * sideways, Math.max(chest.y, s.cover.length ? 1.05 : 0) + 0.5, chest.z - fz * back - fx * sideways);
       this.wantLook.set(chest.x + fx * ahead, 1.1, chest.z + fz * ahead);

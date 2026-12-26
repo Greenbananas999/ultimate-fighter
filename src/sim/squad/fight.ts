@@ -16,7 +16,7 @@ function groundFor(distance: number, men: number, rng: Rng): Piece[] {
   const pieces = layCover(distance, rng);
   if (!pieces.length) return pieces;
   for (let k = 0; k < Math.floor(men / 2); k++) {
-    const like = pieces[Math.floor(rng() * pieces.length)], x = distance * between(rng, 0.1, 0.46), z = between(rng, -S.HALF_WIDTH + 1, S.HALF_WIDTH - 1);
+    const like = pieces[Math.floor(rng() * pieces.length)], x = distance * between(rng, 0.1, 0.46), z = between(rng, -S.HALF_WIDTH + 1, S.HALF_WIDTH - 1) * B.spreadOut(distance);
     // (One for each team, in the same place.)
     for (const end of [-1, 1]) {
       const p = { ...like, x: x * end, z: z * end };

@@ -82,8 +82,8 @@ export class Film {
   private hero: number;
   readonly angles: Angles;
 
-  constructor(private choreo: SquadChoreo, private cover: Piece[], solid: Solid | null, intro: number, private end: number, reach?: number) {
-    this.angles = new Angles(choreo, cover, solid, reach);
+  constructor(private choreo: SquadChoreo, private cover: Piece[], solid: Solid | null, intro: number, private end: number, reach?: number, big = 1) {
+    this.angles = new Angles(choreo, cover, solid, reach, big);
     this.all = choreo.men.map((_, i) => i);
     const { tally } = choreo.fight;
     this.hero = [...this.all].sort((a, b) => tally[b].kills - tally[a].kills || tally[b].damage - tally[a].damage)[0];

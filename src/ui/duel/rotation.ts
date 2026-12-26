@@ -1,6 +1,7 @@
 import { PLACES, type Place } from "../../render/arena/places";
 
-const KEY = "duel-places";
+/** (The number goes up when places are added, so that the new ones are dealt straight away.) */
+const KEY = "duel-places-2";
 
 /** The places still to come, in order, and the one fought in last. Kept between visits. */
 interface Queue {

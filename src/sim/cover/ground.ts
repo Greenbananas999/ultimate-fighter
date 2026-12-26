@@ -1,5 +1,5 @@
 /** Where the cover stands, and how much of a man shows from where the other man is. */
-import { DUEL_COVER as C } from "../balance";
+import { DUEL_COVER as C, spreadOut } from "../balance";
 import { between, type Rng } from "../rng";
 
 export interface Spot { x: number; z: number }
@@ -66,21 +66,21 @@ export const gap = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
  */
 export function layCover(distance: number, rng: Rng): Piece[] {
   if (distance < C.MIN_DISTANCE) return [];
-  const half = distance / 2, pieces: Piece[] = [];
+  const half = distance / 2, wide = spreadOut(distance), pieces: Piece[] = [];
   const kind = () => {
     const tall = rng() < C.TALL_SHARE;
     return { tall, r: tall ? C.TALL_RADIUS : C.LOW_RADIUS, stuff: rng() < C.WOOD_SHARE ? "wood" as const : "stone" as const };
   };
   const add = (p: Piece) => { if (pieces.every((q) => gap(p, q) > p.r + q.r + 1.4)) pieces.push(p); };
-  const rows = distance < 18 ? [0.7] : distance < 36 ? [0.8, 0.45] : [0.85, 0.6, 0.32];
+  const rows = distance < 18 ? [0.7] : distance < 36 ? [0.8, 0.45] : distance < 52 ? [0.85, 0.6, 0.32] : [0.88, 0.68, 0.46, 0.24];
   let hand = rng() < 0.5 ? 1 : -1;
   for (const row of rows) {
-    const k = kind(), out = between(rng, 1.5, 4.5) * hand;
+    const k = kind(), out = between(rng, 1.5, 4.5) * hand * wide;
     for (const end of [-1, 1]) add({ ...k, x: end * half * row + between(rng, -0.8, 0.8), z: out * -end + between(rng, -0.8, 0.8) });
     hand = -hand;
   }
-  add({ ...kind(), x: between(rng, -1.5, 1.5), z: between(rng, 3, 6.5) * hand });
-  if (distance >= 24) add({ ...kind(), x: between(rng, -1.5, 1.5), z: between(rng, 3, 6.5) * -hand });
+  add({ ...kind(), x: between(rng, -1.5, 1.5), z: between(rng, 3, 6.5) * hand * wide });
+  if (distance >= 24) add({ ...kind(), x: between(rng, -1.5, 1.5), z: between(rng, 3, 6.5) * -hand * wide });
   return pieces;
 }
 

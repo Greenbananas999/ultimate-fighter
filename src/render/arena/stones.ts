@@ -8,6 +8,7 @@ import { picture, scannedRocks } from "./load";
 import { noise3 } from "./noise";
 import type { Place } from "./places";
 import type { Blow } from "./plants";
+import { buildBigSet } from "./bigSets";
 import { buildSet } from "./sets";
 
 /** A gateway whose arch has half fallen in. */
@@ -98,7 +99,9 @@ export function buildStones(place: Place, scale: number, rand: Rand, way: (x: nu
     object.add(trunks(place, LOGS.woods, "#a39a8c", scale, rand, spot, way, taken));
   }
   if (place.id === "savanna") object.add(trunks(place, LOGS.savanna, "#f2e6d6", scale, rand, spot, way, taken));
-  buildSet({ place, rand, plain, drift: snow, huge, object, taken, spot, put, way });
+  const kit = { place, rand, plain, drift: snow, huge, object, taken, spot, put, way };
+  buildSet(kit);
+  buildBigSet(kit);
   if (hewn.length) object.add(new THREE.Mesh(mergeGeometries(hewn), stoneMaterial(place, "stone")));
   if (plain.length) object.add(new THREE.Mesh(mergeGeometries(plain), new THREE.MeshLambertMaterial({ vertexColors: true })));
   if (snow.length) object.add(new THREE.Mesh(mergeGeometries(snow), new THREE.MeshLambertMaterial({ map: picture(place.ground[0]), color: new THREE.Color(...place.tint[0]).multiplyScalar(1.05) })));

@@ -168,26 +168,27 @@ def pack(rows, name):
     Image.fromarray(at).save(OUT + name + ".webp", quality=84, method=6, exact=True)
 
 
-pack((row1, row2), "plants")
-pack(
-    (
-        [
-            grass(14, 90, (58, 78, 30), (120, 160, 66), (150, 172, 86), 0.40, 0.95, 0.55, 0, (0.003, 0.0065)),
-            clump("23", 11, 4, (0.95, 1.12, 0.75), 88, (0.45, 0.85)),
-            grass(19, 90, (60, 80, 30), (118, 158, 62), (150, 172, 90), 0.30, 0.92, 0.6, 0, (0.0032, 0.007)),
-            plant("31", (0.72, 0.92, 0.55)),
-        ],
-        [petal(1, (255, 226, 236)), petal(2, (255, 240, 245)), petal(3, (250, 206, 222)), flowering(5)],
-    ),
-    "lush",
-)
+if __name__ == "__main__":
+    pack((row1, row2), "plants")
+    pack(
+        (
+            [
+                grass(14, 90, (58, 78, 30), (120, 160, 66), (150, 172, 86), 0.40, 0.95, 0.55, 0, (0.003, 0.0065)),
+                clump("23", 11, 4, (0.95, 1.12, 0.75), 88, (0.45, 0.85)),
+                grass(19, 90, (60, 80, 30), (118, 158, 62), (150, 172, 90), 0.30, 0.92, 0.6, 0, (0.0032, 0.007)),
+                plant("31", (0.72, 0.92, 0.55)),
+            ],
+            [petal(1, (255, 226, 236)), petal(2, (255, 240, 245)), petal(3, (250, 206, 222)), flowering(5)],
+        ),
+        "lush",
+    )
 
-# Leaves for the trees that stand in the towns. (The lower row is spare.)
-EZ = WORK + "npm/ez/package/src/lib/assets/leaves/"
-pack(
-    (
-        [spray(EZ + "oak_color.png", (0.92, 0.88, 0.80)), spray(EZ + "ash_color.png", (0.92, 0.86, 0.74)), plant("13", (1.4, 1.35, 1.0)), plant("39", (1.25, 1.2, 0.85))],
-        [np.zeros((C, C, 4), np.uint8)] * 4,
-    ),
-    "foliage",
-)
+    # Leaves for the trees that stand in the towns. (The lower row is spare.)
+    EZ = WORK + "npm/ez/package/src/lib/assets/leaves/"
+    pack(
+        (
+            [spray(EZ + "oak_color.png", (0.92, 0.88, 0.80)), spray(EZ + "ash_color.png", (0.92, 0.86, 0.74)), plant("13", (1.4, 1.35, 1.0)), plant("39", (1.25, 1.2, 0.85))],
+            [np.zeros((C, C, 4), np.uint8)] * 4,
+        ),
+        "foliage",
+    )

@@ -8,10 +8,10 @@ import type { Place } from "./places";
 const ARCHING = 3;
 
 /** Colours of fallen and falling leaves. Petals keep their own colour. */
-const LYING = { plants: ["#d9a441", "#b8692c", "#8a4a26", "#c9832f", "#6d4128", "#e0bb55"], lush: ["#ffffff", "#fff4f6", "#f3e2e6"] };
-const FALLING = { plants: ["#e2b04a", "#c97a33", "#a85a2c", "#e6c766"], lush: ["#ffffff", "#fff0f4"] };
+const LYING = { plants: ["#d9a441", "#b8692c", "#8a4a26", "#c9832f", "#6d4128", "#e0bb55"], lush: ["#ffffff", "#fff4f6", "#f3e2e6"], field: ["#d8cf9a", "#c9b98a", "#b7bd80"] };
+const FALLING = { plants: ["#e2b04a", "#c97a33", "#a85a2c", "#e6c766"], lush: ["#ffffff", "#fff0f4"], field: ["#ffffff", "#e8e2b8"] };
 /** Petals are smaller than leaves, and not as bright. */
-const SMALL = { plants: 1, lush: 0.5 }, BRIGHT = { plants: 1.3, lush: 0.85 };
+const SMALL = { plants: 1, lush: 0.5, field: 1.25 }, BRIGHT = { plants: 1.3, lush: 0.85, field: 0.8 };
 
 export interface Blow {
   time: { value: number };
@@ -150,12 +150,14 @@ export function buildFalling({ falling: count, greenery }: Place, rand: () => nu
   const mesh = scatter(tuft(1, false), leafy(greenery, blow, 0), bits.map(() => ({ matrix: new THREE.Matrix4(), cell: 4 + Math.floor(rand() * 3), color: new THREE.Color(tint[Math.floor(rand() * tint.length)]).multiplyScalar(BRIGHT[greenery] * 1.08) })));
   mesh.receiveShadow = false;
   const m = new THREE.Matrix4(), at = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3();
+  // (A bit that drifts out of the box, which goes along with `c`, comes back in on the other side.)
+  const inBox = (v: number, c: number) => ((((v - c + 12) % 24) + 24) % 24) - 12 + c;
   return {
     mesh,
-    update(time: number) {
+    update(time: number, c: THREE.Vector3) {
       bits.forEach((b, i) => {
         const y = 9 - ((((9 - b.y + time * b.fall) % 9) + 9) % 9), sway = Math.sin(time * b.spin + b.phase);
-        at.set(b.x + sway * 0.5 - y * 0.25, y, b.z + Math.cos(time * b.spin * 0.8 + b.phase) * 0.4);
+        at.set(inBox(b.x, c.x) + sway * 0.5 - y * 0.25, y, inBox(b.z, c.z) + Math.cos(time * b.spin * 0.8 + b.phase) * 0.4);
         q.setFromEuler(e.set(sway * 0.9 + b.phase, time * b.spin + b.phase, Math.cos(time * b.spin + b.phase) * 0.8));
         mesh.setMatrixAt(i, m.compose(at, q, s.setScalar(b.size)));
       });

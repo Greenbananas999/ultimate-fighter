@@ -297,7 +297,7 @@ export function shootFrom(f: Fight, me: Man, dt: number) {
       return;
     }
     const side = me.i % 2 ? 1 : -1, ux = (foe.x - me.x) / d, uz = (foe.z - me.z) / d, to = { x: me.x - uz * side * 1.5, z: me.z + ux * side * 1.5 };
-    return arrive(f, me, Math.abs(to.z) > S.HALF_WIDTH - 0.5 ? { x: me.x + ux * 1.2, z: me.z - Math.sign(me.z) } : to, jog(f, me) * 0.7, dt);
+    return arrive(f, me, Math.abs(to.z) > S.HALF_WIDTH * B.spreadOut(f.half * 2) - 0.5 ? { x: me.x + ux * 1.2, z: me.z - Math.sign(me.z) } : to, jog(f, me) * 0.7, dt);
   }
   if (!me.behind) {
     // In the open with the others: in his place behind the line, as long as nobody is near.

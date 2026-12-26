@@ -61,7 +61,7 @@ export async function loadArena({ id, ground, greenery, bare, town }: Place): Pr
   if (!bare) names.add(`${id}-near`);
   if (town) names.add("foliage");
   for (const n of ["rocks", "stone", "bark", ...ground, ...walls]) names.add(`${n}-n`);
-  // Let go of the last place's pictures: they are large, and fourteen places' worth would fill the memory.
+  // Let go of the last place's pictures: they are large, and twenty-six places' worth would fill the memory.
   for (const n of [...waiting.keys(), ...pictures.keys()]) {
     if (names.has(n) || n === "rocks.bin") continue;
     pictures.get(n)?.dispose();

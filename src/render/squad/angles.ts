@@ -14,6 +14,8 @@ const ASPECT = 1.6, LONG = 19;
 export const LENS = 38;
 /** Over a shoulder the lens gets longer between these distances (metres), so that the enemy is more than a dot. */
 const LONG_FROM = 9, LONG_TO = 30;
+/** ...and on the big maps, where they start further apart, longer still up to this distance (metres). */
+const FAR_LENS = 11, FAR_TO = 60;
 /** Men further apart than this (metres) begin to leave a hole in the middle of a close picture. */
 const APART = 3.5;
 /** The camera stays this far from a house, because of its eaves (metres). */
@@ -28,7 +30,7 @@ const TOP = 2.35;
 const EDGE = 0.9;
 /** A close shot is as wide as its men need within this many seconds of the moment that matters. */
 const FITS = 0.9;
-/** Never further away than this (metres, with the usual lens; a longer one may stand further back). */
+/** Never further away than this (metres, with the usual lens; a longer one may stand further back, and so may a broad view on a big map). */
 const FAR = 9, WIDE_FAR = 28;
 /** Over a marksman's shoulder: how far behind him, how far to the side of him (the closer, the more he hides), and how high (metres). */
 const BEHIND = [2.6, 3.4, 4.4], BESIDE = [0.75, 1.1, 1.5], SHOULDER = [1.6, 2.1];
@@ -79,7 +81,7 @@ export function near(p: Spot, a: Spot, b: Spot): [number, number] {
 
 export class Angles {
   private all: number[];
-  constructor(private choreo: SquadChoreo, private cover: Piece[], private solid: Solid | null, private reach = 30) {
+  constructor(private choreo: SquadChoreo, private cover: Piece[], private solid: Solid | null, private reach = 30, private big = 1) {
     this.all = choreo.men.map((_, i) => i);
   }
 
@@ -201,7 +203,8 @@ export class Angles {
 
   /** Over the shoulder of a marksman, with his target further off. Nothing if the target can't be seen well from there. */
   over(who: number, target: number, from: number, to: number, before?: Shot): Shot | null {
-    const lens = LENS + (LONG - LENS) * Math.max(0, Math.min(1, (this.gap(who, target, (from + to) / 2) - LONG_FROM) / (LONG_TO - LONG_FROM))), back = HALF / half(lens);
+    const apart = this.gap(who, target, (from + to) / 2), up = (a: number, b: number) => Math.max(0, Math.min(1, (apart - a) / (b - a)));
+    const lens = LENS + (LONG - LENS) * up(LONG_FROM, LONG_TO) + (FAR_LENS - LONG) * up(LONG_TO, FAR_TO), back = HALF / half(lens);
     const ch = this.choreo, times = [0.15, 0.4, 0.65, 0.9].map((k) => from + (to - from) * k);
     let best: Shot | null = null, most = -Infinity;
     for (const steps of BEHIND) for (const side of BESIDE) for (const way of [-1, 1]) for (const high of SHOULDER) {
@@ -248,7 +251,7 @@ export class Angles {
         const dx = m.x - s.mid.x, dz = m.z - s.mid.z;
         away = Math.max(away, (Math.abs(dx * cos - dz * sin) + 0.8) / (tan * ASPECT) + dx * sin + dz * cos, dx * sin + dz * cos + 3);
       }
-      away = Math.min(away, (wide ? WIDE_FAR : FAR) * longer);
+      away = Math.min(away, (wide ? WIDE_FAR * this.big : FAR) * longer);
       // (As far off as it looks through the usual lens.)
       const looks = away / longer, start = high + Math.max(0, looks - 5) * (wide ? 0.06 : 0.09);
       let seen = 0, bad = 0;
@@ -285,7 +288,7 @@ export class Angles {
           seen += clear / men.length;
         }
       }
-      let worth = (seen / spots.length) * 5 - (bad / spots.length) * 6 + 5 / looks - (wide ? Math.abs(high - 2.4) * 0.15 : high > 3 ? 1.4 : high < 1 ? -style.low : 0) - Math.max(0, looks - (wide ? 18 : 8)) * 0.15;
+      let worth = (seen / spots.length) * 5 - (bad / spots.length) * 6 + 5 / looks - (wide ? Math.abs(high - 2.4) * 0.15 : high > 3 ? 1.4 : high < 1 ? -style.low : 0) - Math.max(0, looks - (wide ? 18 * this.big : 8)) * 0.15;
       // Two men fighting are best seen from the side; a man alone, or a cheering one, from in front.
       if (kind === "track") worth += Math.abs(Math.sin(angle - facing)) * 0.9 + Math.cos(angle - facing) * 0.4;
       else if (pair !== null && kind !== "winners") worth += Math.abs(Math.sin(angle - pair)) * 0.9;

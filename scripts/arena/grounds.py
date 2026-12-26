@@ -132,7 +132,38 @@ def litter():
     both("litter", (old * (1 - k) + green * k).astype(np.float32), 2.6, 80)
 
 
+def ice():
+    """Old lake ice: long cracks that cross, cloudy patches and frozen bubbles."""
+    g = np.random.default_rng(101)
+    v = 0.52 + 0.16 * (noise(102, 80) - 0.5) + 0.14 * (noise(103, 24) - 0.5)
+    deep = np.zeros((N, N), np.float32)
+
+    def crack(x, y, a, L, w, power):
+        for _ in range(int(L / 9)):
+            a += g.normal(0, 0.09)
+            nx, ny = x + np.cos(a) * 9, y + np.sin(a) * 9
+            for ox in (-N, 0, N):
+                for oy in (-N, 0, N):
+                    p, q = (x + ox, y + oy), (nx + ox, ny + oy)
+                    if -40 < p[0] < N + 40 and -40 < p[1] < N + 40:
+                        cv2.line(deep, tuple(int(c * 8) for c in p), tuple(int(c * 8) for c in q), float(power), max(1, int(round(w))), cv2.LINE_AA, 3)
+            x, y = nx % N, ny % N
+            if g.random() < 0.035 and w > 1:
+                crack(x, y, a + g.choice([-1, 1]) * g.uniform(0.5, 1.2), L * 0.4, w * 0.6, power * 0.8)
+
+    for _ in range(11):
+        crack(g.random() * N, g.random() * N, g.random() * 6.28, g.uniform(700, 1500), g.uniform(1.5, 4), g.uniform(0.6, 1))
+    for _ in range(420):
+        cv2.circle(deep, (int(g.random() * N), int(g.random() * N)), int(g.integers(1, 5)), float(g.uniform(0.15, 0.5)), -1, cv2.LINE_AA)
+    white = np.clip(deep + 0.7 * wrap_blur(deep, 7) + 0.4 * wrap_blur(deep, 26), 0, 1.4)
+    frost = np.clip((noise(104, 45) * 0.7 + noise(105, 9) * 0.3 - 0.50) * 5, 0, 1) * 0.5
+    im = (v + grit(106) * 0.012)[..., None] * np.array([0.72, 0.94, 1.10]) + (white * 0.36 + frost * 0.5)[..., None] * np.array([1.0, 1.0, 0.98])
+    wr("ice", im, 82)
+    wr("ice-n", heights(-deep * 1.6 + frost * 1.4 + grit(107, 2) * 0.12, 1.0), 82)
+
+
 PICTURES = {
+    "ice": ice,
     "leaves": lambda: both("leaves", fallen(), 2.6, 80),
     "drygrass": lambda: both("drygrass", patches(nat("IMGP6253"), 1.05, 5), 2.2),
     "thingrass": lambda: both("thingrass", patches(nat("IMGP5999"), 1.2, 6), 2.0),

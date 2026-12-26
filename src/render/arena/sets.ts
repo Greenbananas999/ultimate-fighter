@@ -25,7 +25,7 @@ export interface Kit {
 }
 
 /** Paint a shape: multiplies its own shade by a colour, a little faded here and there. */
-function dye(g: Shape, color: string): Shape {
+export function dye(g: Shape, color: string): Shape {
   const c = new THREE.Color(color), at = g.attributes.color, p = g.attributes.position;
   for (let i = 0; i < at.count; i++) {
     const worn = 1 + noise3(p.getX(i) * 0.4, p.getY(i) * 0.4, p.getZ(i) * 0.4, 1) * 0.3;
@@ -39,7 +39,7 @@ function sooty(g: Shape, cut: number[], amount: number): Shape {
   cut.forEach((d, i) => at.setXYZ(i, at.getX(i) * (1 - d * amount), at.getY(i) * (1 - d * amount), at.getZ(i) * (1 - d * amount)));
   return g;
 }
-const round = (rand: Rand, top: number, foot: number, h: number, sides = 20, rough = 0.012) => craggy(new THREE.CylinderGeometry(top, foot, h, sides, Math.max(1, Math.round(h * 3))), rand, rough, 1.6, 1.4);
+export const round = (rand: Rand, top: number, foot: number, h: number, sides = 20, rough = 0.012) => craggy(new THREE.CylinderGeometry(top, foot, h, sides, Math.max(1, Math.round(h * 3))), rand, rough, 1.6, 1.4);
 
 /** One fluted drum of a column. */
 function drum(rand: Rand, r: number, h: number): Shape {
@@ -86,7 +86,7 @@ function needle(rand: Rand, w: number, h: number): Shape {
 }
 
 /** A tall wooden shrine gate painted red, its top beam curving up at the ends. (It stands on two stones.) */
-function shrineGate(rand: Rand): Shape[] {
+export function shrineGate(rand: Rand): Shape[] {
   const red = "#8c2a16", black = "#1d1918", beam = (w: number, h: number, d: number, y: number, rise: number, color: string) => {
     const g = new THREE.BoxGeometry(w, h, d, 24, 1, 2), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) p.setXY(i, p.getX(i) * (1 + Math.max(0, p.getY(i)) * 0.12), p.getY(i) + (Math.abs(p.getX(i)) / (w / 2)) ** 2.4 * rise + y);
@@ -101,7 +101,7 @@ function shrineGate(rand: Rand): Shape[] {
   return [...legs, beam(5.0, 0.3, 0.2, 3.2, 0, red), beam(5.7, 0.26, 0.34, 4.28, 0.2, red), beam(6.1, 0.17, 0.46, 4.5, 0.23, black), beam(0.34, 0.78, 0.16, 3.72, 0, black)];
 }
 /** A stone garden lantern. */
-function lantern(rand: Rand): Shape[] {
+export function lantern(rand: Rand): Shape[] {
   const six = (top: number, foot: number, h: number, y: number) => craggy(new THREE.CylinderGeometry(top, foot, h, 6, 2), rand, 0.014, 1.8, 1.2).translate(0, y, 0);
   const roof = new THREE.CylinderGeometry(0.1, 0.56, 0.32, 24, 5), p = roof.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -198,7 +198,7 @@ function termites(rand: Rand, h: number): Shape {
 }
 
 /** A rack of spears with two shields leaning on it. */
-function rack(rand: Rand): Shape[] {
+export function rack(rand: Rand): Shape[] {
   const wood = "#5a3f28", rod = (r: number, long: number) => dye(round(rand, r, r * 1.1, long, 8, 0.004), wood);
   const spears = [-0.85, -0.45, -0.05, 0.4, 0.8].flatMap((x) => {
     const lean = 0.2 + rand() * 0.06, tilt = (rand() - 0.5) * 0.1, stand = (g: Shape) => g.rotateZ(tilt).rotateX(-lean).translate(x, 0, 0.32);
@@ -220,8 +220,8 @@ function practicePost(rand: Rand): Shape {
 /** A squared marble altar. */
 const altar = (rand: Rand): Shape[] => [block(rand, 1.05, 0.2, 0.85).translate(0, 0.1, 0), block(rand, 0.82, 0.85, 0.62).translate(0, 0.6, 0), block(rand, 1.02, 0.17, 0.82).translate(0, 1.1, 0)];
 
-/** Put down whatever belongs to this place. Turns are measured the way a compass is; the sun stands at 2.47. */
-export function buildSet({ place, rand, plain, drift, huge, object, taken, spot, put, way }: Kit): void {
+/** Ways of putting things down. Turns are measured the way a compass is; the sun stands at 2.47. */
+export function hands({ rand, drift, taken, spot, put, way }: Kit) {
   const stand = (parts: Shape[], turn: number, r: number, room: number, face = 0, sink = 0.06, pile?: Shape[]) => {
     const at = spot(turn, r);
     if (!way(...at)) return;
@@ -239,7 +239,12 @@ export function buildSet({ place, rand, plain, drift, huge, object, taken, spot,
     if (banks) bank(turn - 0.02, r - 0.5, long * 0.8, 0.5, 2);
     taken.push([...at, long / 2]);
   };
+  return { stand, bank, wall };
+}
 
+/** Put down whatever belongs to this place. */
+export function buildSet(kit: Kit): void {
+  const { place, rand, plain, huge, object, taken, spot, put, way } = kit, { stand, bank, wall } = hands(kit);
   if (place.id === "desert") {
     // What the sand has left of a temple: a row of columns, one of them down, and a fallen needle.
     for (const [turn, r, tall, crown] of [[5.12, 16.4, 4.6, 1], [5.28, 15.7, 2.7, 0], [5.44, 15.4, 5.2, 1], [5.6, 15.7, 1.5, 0], [5.76, 16.4, 3.7, 0], [2.95, 17, 3.2, 0], [3.18, 16.6, 1.2, 0]]) {

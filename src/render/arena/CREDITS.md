@@ -13,10 +13,11 @@ CC0 items need no credit and are listed so that anyone can check; the MIT item a
 | The moon | OpenGameArt, "4K Moon" (a NASA picture) | CC0 |
 | Tree shapes, needles and bark in the painted views, and the leaves of the trees in the towns | npm package `@dgreenheck/ez-tree` 1.1.0, copyright Daniel Greenheck | MIT |
 
-The mountains, sea cliffs, lake, dunes, pine, thorn, cherry, palm and forest trees, castles, temples, pagoda, village, longship,
-churches, mosque and the arena with its crowd were modelled by the scripts in
+The mountains, sea cliffs, lakes, dunes, canyon, volcano, pine, thorn, cherry, palm, bamboo and forest trees, castles, temples, pagoda, village, longship,
+tall ship, windmills, tents, the Great Wall, churches, mosque and the arena with its crowd were modelled by the scripts in
 `scripts/arena/` and drawn with Blender. The clouds and the northern lights are
 worked out by the same scripts. The standing stones, ruined walls, columns, shrine gate, lanterns, carved slabs, rune
-stones, tree trunks, torches, banners, grass, petals and weather are made by the code in this folder, and the houses of the towns with everything in them by
-the code in `src/render/town/`. The devices on the
+stones, huts, boats, fences, sandbags, stooks, tree trunks, torches, banners, grass, petals and weather are made by the code in this folder, and the houses of the towns with everything in them by
+the code in `src/render/town/`. The ice, the wheat, the poppies, the heather
+and the bamboo leaves were drawn by the scripts too. The devices on the
 banners, the runes and the signs on the carved slabs are made up.

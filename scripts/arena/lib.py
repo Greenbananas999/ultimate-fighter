@@ -177,16 +177,17 @@ def mesh(name, verts, faces, uv=None, mats=(), smooth=True, matidx=None, normals
     me = bpy.data.meshes.new(name)
     v = np.asarray(verts, np.float32).reshape(-1, 3)
     f = np.asarray(faces, np.int32)
-    k = f.shape[1]
+    kept = f != np.roll(f, 1, 1)  # a corner named twice makes a triangle
+    corners = f[kept]
     me.vertices.add(len(v))
     me.vertices.foreach_set("co", v.ravel())
-    me.loops.add(f.size)
-    me.loops.foreach_set("vertex_index", f.ravel())
+    me.loops.add(len(corners))
+    me.loops.foreach_set("vertex_index", corners)
     me.polygons.add(len(f))
-    me.polygons.foreach_set("loop_start", np.arange(0, f.size, k, dtype=np.int32))
+    me.polygons.foreach_set("loop_start", np.concatenate([[0], np.cumsum(kept.sum(1))[:-1]]).astype(np.int32))
     if uv is not None:
         l = me.uv_layers.new(name="uv")
-        l.data.foreach_set("uv", np.asarray(uv, np.float32).reshape(-1, 2)[f.ravel()].ravel())
+        l.data.foreach_set("uv", np.asarray(uv, np.float32).reshape(-1, 2)[corners].ravel())
     for m in mats:
         me.materials.append(m)
     if matidx is not None:
