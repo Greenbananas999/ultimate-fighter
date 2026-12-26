@@ -286,7 +286,11 @@ def tall_ship(cl, at, turn, mats, scale=1.0):
     i = np.arange(n - 1)
     deck = np.concatenate([np.stack([t * L / 2, s * half * 0.93, top - 1.0], 1) for s in (-1, 1)])
     p.add(deck, np.stack([i, i + 1, i + 1 + n, i + n], 1), deck[:, :2] * 0.4, 2)
-    slab(p, (-L / 2 - 0.2, -B * 0.29, 0), (-L / 2 + 0.2, B * 0.29, 8.2), 1)
+    slab(p, (-L / 2 - 0.2, -B * 0.29, 0), (-L / 2 + 0.2, B * 0.29, 8.2), 0)
+    for z in (3.6, 5.3, 7.9):  # gilded rails across the stern, with the cabin windows between them
+        slab(p, (-L / 2 - 0.4, -B * 0.30, z), (-L / 2, B * 0.30, z + 0.2), 1)
+    for y in np.linspace(-1.7, 1.7, 5):
+        slab(p, (-L / 2 - 0.3, y - 0.24, 5.8), (-L / 2, y + 0.24, 7.3), 3)
     p.add(*line((L / 2 - 2, 0, 5.5), (L / 2 + 10, 0, 10), 0.35, 0.12), 2)
     for x, h in ((-10.5, 21), (0.5, 29), (10, 25)):
         p.add(*line((x, 0, 2), (x, 0, h), 0.38, 0.12), 2)

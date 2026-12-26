@@ -16,7 +16,7 @@ export const BIG_PLACES: Place[] = [
   {
     id: "bamboo", title: "Bamboo valley", size: 1.5, wall: 0,
     mood: { name: "valley mist", skyTop: "#7e97a8", horizon: "#cbd3c4", ground: "#59653a", key: "#fff0cb", keyPower: 2.6, keyHeight: 0.45, rim: "#cfeccf", rimPower: 0.9, fill: 1.0, torches: false },
-    ground: ["moss", "packed"], tile: [2.6, 2.8], tint: [[0.38, 0.36, 0.22], [0.46, 0.39, 0.29]], sun: [1.15, 0.85], worn: 6,
+    ground: ["moss", "packed"], tile: [2.6, 2.8], tint: [[0.33, 0.29, 0.21], [0.46, 0.39, 0.29]], sun: [1.15, 0.85], worn: 6,
     greenery: "field", rocks: [16, 30], banners: 0,
     plants: [{ cell: 2, count: 1700, height: [0.1, 0.36], from: 5, color: "#a9b483" }, { cell: 3, count: 110, height: [0.4, 0.9], from: 10, color: "#92a478" }],
     leaves: 1300, falling: 60, snow: 0, mist: [16, 0.2, "#dde4d4"], cap: ["#5a6d2a", 0.85], stone: "#c0bfb2", dust: [0.8, 0.74, 0.58], fire: FIRE, reflect: 0.95,

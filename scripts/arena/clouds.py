@@ -67,6 +67,8 @@ def _thick(body, edge, x, y, z, base, top, cover, size, ragged, fine):
     room = min(1.0, room)
     shape = min(1.0, h / 0.07) * max(0.0, 1 - (h / (0.25 + 0.75 * room)) ** 2)
     d = _look(body, x / size, y / size, z / size * 1.15) * 1.25 - (1 - shape * (0.45 + 0.55 * room)) * 0.92
+    # thin out towards the rim of a cloudy patch, or the patch would end in a straight cut
+    d -= 0.9 * max(0.0, 1 - room / 0.4) ** 2
     if d <= 0:
         return 0.0
     if fine:
@@ -95,7 +97,9 @@ def _march(body, edge, W, H, sun, base, top, cover, size, ragged, dens, steps, f
             ph = min(ph, 5.0)
             n = steps
             st = (t1 - t0) / n
-            t = t0 + st * ((r * 7919 + c * 104729) % 101) / 101.0
+            g = 0.06711056 * c + 0.00583715 * r
+            g = 52.9829189 * (g - np.floor(g))
+            t = t0 + st * (g - np.floor(g))  # an uneven start hides the steps
             T, L, A, D, wsum = 1.0, 0.0, 0.0, 0.0, 0.0
             for i in range(n):
                 x, y, z = dx * t + ex, dy * t + ey, dz * t
@@ -129,7 +133,7 @@ def _march(body, edge, W, H, sun, base, top, cover, size, ragged, dens, steps, f
     return out
 
 
-def cumulus(W, height, base=1300, top=2900, cover=0.5, size=2600, ragged=0.55, dens=0.012, steps=72, far=60000, at=(0, 0), work=4096):
+def cumulus(W, height, base=1300, top=2900, cover=0.5, size=2600, ragged=0.55, dens=0.012, steps=150, far=60000, at=(0, 0), work=4096):
     """Heaped clouds with flat bottoms. `height` is the game's key-light height. Returns (sunlit, skylit, solid, distance)."""
     d = np.array([np.cos(KEY), -np.sin(KEY), height])
     d /= np.linalg.norm(d)

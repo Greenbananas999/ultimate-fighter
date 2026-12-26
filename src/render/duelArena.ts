@@ -67,7 +67,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   scene.add(key, key.target, rim, rim.target);
 
   // Nothing solid may stand where they fight, where they walk in from (left and right), or where the camera follows.
-  const way = (x: number, z: number, from = 13.2) => Math.hypot(x, z) > from * scale && !(Math.abs(z) < 5 * size && Math.abs(x) < clear + 7 * size) && cover.every((p) => Math.hypot(x - p.x, z - p.z) > p.r + 2.5);
+  const way = (x: number, z: number, from = 13.2) => Math.hypot(x, z) > from * scale && !(Math.abs(z) < 5 * size && Math.abs(x) < clear + 7 * size) && cover.every((p) => Math.hypot(x - p.x, z - p.z) > p.r + (size > 1 ? 5.2 : 2.5));
   const stones = buildStones(place, scale, rand, way);
   const torches = buildTorches(mood.torches ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => [x * 4.6 * size, z * 4.6 * size]) : [], place.fire, noiseMap, blow, rand);
   const banners = buildBanners(([[-3.2, -9.6], [5.4, -10.2], [1.6, 10.4]] as [number, number][]).slice(0, place.banners), scale, rand, blow);
