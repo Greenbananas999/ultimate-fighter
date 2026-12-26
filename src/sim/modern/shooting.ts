@@ -20,7 +20,8 @@ export interface Fight {
   t: number;
   dt: number;
   onShot: (s: Shot) => void;
-  onHit: (m: Man, by: Man) => void;
+  /** `what` hit him, if it wasn't the gun of the man who did it. */
+  onHit: (m: Man, by: Man, what?: string) => void;
   /** Bullets strike a vehicle. */
   onPlate: (s: Squad, by: Man) => void;
   bombs: Bomb[];
@@ -123,7 +124,7 @@ function flame(f: Fight, m: Man, e: Squad | undefined) {
   m.lastShot = f.t;
   m.facing = Math.atan2(mark.x - m.x, mark.z - m.z);
   let hit = false;
-  for (const x of e.ok.filter((x) => gap(x, mark) < 5)) if (f.rng() < FIRE.FLAME_HIT) (hit = true), f.onHit(x, m);
+  for (const x of e.ok.filter((x) => gap(x, mark) < 5)) if (f.rng() < FIRE.FLAME_HIT) (hit = true), f.onHit(x, m, "flame");
   e.nerve -= FIRE.FLAME_NERVE;
   f.onShot({ t: f.t, from: m.i, x: mark.x, z: mark.z, rounds: 0, hit, what: "flame" });
   scare(f, e, mark.x, mark.z, 0.8, 14);
@@ -157,7 +158,7 @@ export function throwGrenade(f: Fight, m: Man) {
   m.throwIn = FIRE.GRENADE_SECONDS;
   const x = mark.x + (f.rng() - 0.5) * 9, z = mark.z + (f.rng() - 0.5) * 9;
   let hit = false;
-  for (const v of [...e.ok]) if (Math.hypot(v.x - x, v.z - z) < FIRE.GRENADE_BURST && f.rng() < FIRE.GRENADE_HIT) (hit = true), f.onHit(v, m);
+  for (const v of [...e.ok]) if (Math.hypot(v.x - x, v.z - z) < FIRE.GRENADE_BURST && f.rng() < FIRE.GRENADE_HIT) (hit = true), f.onHit(v, m, "grenade");
   f.onShot({ t: f.t, from: m.i, x, z, rounds: 0, hit });
   scare(f, e, x, z, FIRE.GRENADE_PIN, FIRE.GRENADE_BURST * 2);
 }

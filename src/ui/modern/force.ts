@@ -35,6 +35,8 @@ export function muster(m: Modern, f: Force): Company {
 }
 /** Both sides, once both are chosen. */
 export const sides = (m: Modern, p: FirePick): [Company, Company] | null => (p.sides[0] && p.sides[1] ? [muster(m, p.sides[0]), muster(m, p.sides[1])] : null);
+/** Its size and heavy weapons in a few words, for the battle log. */
+export const kindsOf = (p: FirePick) => p.sides.map((f) => `${f!.size}, ${f!.support}`) as [string, string];
 export const holderOf = (p: FirePick): Holder => (p.sides[0]?.dugIn ? 0 : p.sides[1]?.dugIn ? 1 : "nobody");
 /** Is there a battalion in it? Then it needs the big field. */
 export const isBig = (p: FirePick) => p.sides.some((f) => f?.size === "battalion");

@@ -4,6 +4,8 @@ import type { Front } from "../../data/fronts";
 import type { Snap } from "../../sim/front/round";
 import type { Clash } from "../../sim/front/state";
 import type { FireResult } from "../../sim/modern/firefight";
+import { fireEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { el } from "../dom";
 import { briefCaptains } from "../modern/council";
 import { fightItOut } from "../modern/fight";
@@ -64,6 +66,7 @@ export function startFront(root: HTMLElement, fronts: Front[], modern: Modern, t
       return;
     }
     if (stop.signal.aborted) return;
+    writeDown(() => fireEntry("front-firefight", m.sides, ["battalion, worn down", "battalion, worn down"], m.holder, result, m.field, plans));
     page(true);
     // Whoever watches, the battle hears of it: leaving early doesn't undo the fight.
     renderFireView(root, m.sides, result, { field: m.field, holder: m.holder, plans }, { exit: BACK, back: async () => {

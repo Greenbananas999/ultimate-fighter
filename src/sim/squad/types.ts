@@ -2,6 +2,7 @@
 import type { Warrior } from "../../data/schemas";
 import type { Part, Piece, Pose } from "../cover/ground";
 import type { DuelSliders } from "../sliders";
+import type { Arms } from "../tally";
 
 export type Team = 0 | 1;
 /** Nobody runs away: a squad duel is to the death. */
@@ -49,6 +50,8 @@ export interface SquadResult {
   /** When the last man of the losing team fell. */
   decided: number;
   tally: Tally[];
+  /** What each man's weapons did. */
+  arms: Arms[];
   events: SquadEvent[];
   frames: SquadFrame[];
   cover: Piece[];

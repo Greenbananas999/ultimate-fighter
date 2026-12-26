@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lab": "tsx scripts/lab.ts",
     "history": "tsx scripts/history.ts",
+    "stats": "tsx scripts/stats.ts",
     "typecheck": "tsc --noEmit",
     "validate": "tsx scripts/validate.ts"
   },

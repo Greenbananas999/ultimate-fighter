@@ -64,6 +64,8 @@ export const pairOf = (t: Tournament, m: number): [number, number] | null => {
   const [a, b] = t.matches[m].sides.map((e) => teamAt(t, e));
   return a === null || b === null ? null : [a, b];
 };
+/** What the two teams of a match are called. */
+export const labelsOf = (t: Tournament, m: number) => pairOf(t, m)!.map((n) => nameOf(t.teams[n])) as [string, string];
 /** Where a match is fought: on the map that was picked, or on one dealt the first time somebody asks. */
 export function placeOf(t: Tournament, m: number): Ground {
   const p = t.played[m], place = PLACES.find((x) => x.id === p.place) ?? t.conditions.place ?? nextPlace();

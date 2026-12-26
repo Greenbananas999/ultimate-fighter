@@ -1,5 +1,7 @@
 /** One real battle: what happened, and how close the simulator gets to it. */
 import type { HistoricalBattle } from "../../data/history";
+import { historyEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { plansFor } from "../../sim/lab";
 import { runLab } from "../../sim/runLab";
 import type { Plans } from "../battle/council";
@@ -32,6 +34,7 @@ export function renderBattlePage(root: HTMLElement, b: HistoricalBattle, go: { b
     try {
       const onProgress = progressBar(out, "FIGHTING IT AGAIN AND AGAIN…");
       const reports = await runLab("refight", { battle: b, plans: [plansFor(b, "real"), plansFor(b, "own")], runs: RUNS }, onProgress, signal);
+      writeDown(() => historyEntry(b, [{ planner: "history", report: reports[0] }, { planner: "standing", report: reports[1] }]));
       out.replaceChildren(
         compareMany(b, [{ name: "Real orders", report: reports[0] }, { name: "Their own plans", report: reports[1] }]),
         el("p", { class: "hint" }, "“Real orders” tests the simulator: both sides do what they really did. “Their own plans” tests the generals: nobody tells them what happened. For speed this uses their standing orders, not live AI plans. Green is close to history, red is far off."));

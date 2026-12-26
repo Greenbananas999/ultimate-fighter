@@ -3,10 +3,12 @@ import { fightItOut } from "./fight";
 import type { FireResult } from "../../sim/modern/firefight";
 import type { FireField } from "../../sim/modern/ground";
 import { groundFor } from "../../sim/modern/places";
+import { fireEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { el } from "../dom";
 import { briefCaptains } from "./council";
 import type { FirePlans } from "./plans";
-import { firstPick, holderOf, isBig, sides } from "./force";
+import { firstPick, holderOf, isBig, kindsOf, sides } from "./force";
 import { renderFireSelect } from "./select";
 import { renderFireView } from "./view";
 
@@ -47,6 +49,8 @@ export function startFirefight(root: HTMLElement, modern: Modern, toMenu: () => 
       return;
     }
     if (stop.signal.aborted) return;
+    const kinds = kindsOf(pick), holder = holderOf(pick);
+    writeDown(() => fireEntry("firefight", both, kinds, holder, result, field, plans));
     page(true);
     renderFireView(root, both, result, { field, holder: holderOf(pick), plans }, { back: select, again: () => fight(field, plans), replan: () => council(field) });
   };

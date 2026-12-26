@@ -1,11 +1,14 @@
 import type { Squad } from "../../data/roster";
 import type { Warrior } from "../../data/schemas";
 import { loadArena } from "../../render/arena/load";
+import { diceEntry, seedingEntry } from "../../log/entries";
+import { writeDown } from "../../log/send";
 import { loadHuman } from "../../render/human/data";
 import { fightWonBy, rollDie } from "../../sim/bracket/dice";
 import { seedInWorkers } from "../../sim/bracket/runInWorker";
-import { pairCount } from "../../sim/bracket/seeding";
+import { pairCount, type PairScore } from "../../sim/bracket/seeding";
 import { topToBottom } from "../../sim/bracket/tree";
+import type { SquadResult } from "../../sim/squad/types";
 import { el } from "../dom";
 import { fightAt } from "../duel/state";
 import { renderReplay } from "../squad/replay";
@@ -15,7 +18,7 @@ import { bracketCurtain } from "./curtain";
 import { nameAll } from "./names";
 import { workOut } from "./odds";
 import { outcome } from "./outcome";
-import { nameOf, newBracketState, newTournament, nextMatch, pairOf, placeOf, restore, save, setupOf, versus, winnerSide, type Draw, type Tournament } from "./state";
+import { labelsOf, nameOf, newBracketState, newTournament, nextMatch, placeOf, restore, save, setupOf, versus, winnerSide, type Draw, type Tournament } from "./state";
 import { renderSetup } from "./setup";
 
 const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
@@ -43,11 +46,12 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
     if (how === "LISTED") topToBottom(size).forEach((seed, line) => (order[seed] = line));
     if (how === "SEEDED") {
       const pairs = pairCount(size), fill = el("div", { class: "fill" }), box = el("section", { class: "running" }, el("h2", {}, "SEEDING THE TEAMS"), el("p", { class: "flavor" }, "Everybody fights everybody a few times, to see who is strong…"), el("div", { class: "bar huge" }, fill));
-      let done = 0;
+      const scores: PairScore[] = [];
       root.replaceChildren(box);
       window.scrollTo(0, 0);
       try {
-        order = await seedInWorkers({ teams: teams.map((s) => s.men), sliders: conditions.sliders, seed: newSeed() }, () => (fill.style.width = `${(++done / pairs) * 100}%`));
+        order = await seedInWorkers({ teams: teams.map((s) => s.men), sliders: conditions.sliders, seed: newSeed() }, (score) => (fill.style.width = `${(scores.push(score) / pairs) * 100}%`));
+        writeDown(() => seedingEntry(teams.map((s) => s.men), teams.map(nameOf), conditions.sliders, scores));
       } catch (err) {
         root.replaceChildren(el("pre", { class: "errors" }, `SIMULATION FAILED\n${String(err)}`));
         return;
@@ -74,12 +78,16 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
    * by itself; it is one that ends the way the dice fell. The odds come out at the end, with a big button to the next fight. That one's odds are worked out meanwhile.
    */
   async function watch(t: Tournament, m: number, justPlayed: number | null = null) {
-    const p = t.played[m], names = pairOf(t, m)!.map((n) => nameOf(t.teams[n])), loading = bracketCurtain(t, m, justPlayed), place = placeOf(t, m), match = setupOf(t, m), seed = (t.seed + m * 104729) >>> 0;
+    const p = t.played[m], names = labelsOf(t, m), loading = bracketCurtain(t, m, justPlayed), place = placeOf(t, m), match = setupOf(t, m), seed = (t.seed + m * 104729) >>> 0;
     void loadHuman().catch(() => undefined);
     void loadArena(place).catch(() => undefined);
     loading.step(0.05, "FIGHTING IT OUT ON PAPER");
+    let shown: SquadResult | null = null;
     const settle = () => {
+      // (The end can be watched again, but it is one match.)
+      const first = p.roll === null, fight = shown;
       p.roll = rollDie(seed);
+      if (first && fight) writeDown(() => diceEntry(match.teams, match.sliders, fight, { chance: p.chance!, roll: p.roll!, match: m, size: t.size }, place.id, names));
       save(t);
     };
     let then = () => board(t);
@@ -88,7 +96,7 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
       const roll = rollDie(seed), winner = winnerSide({ ...p, roll })!;
       // (Give the curtain a moment to be drawn: finding a long shot's win can take a second.)
       await new Promise((done) => setTimeout(done, 50));
-      const fight = fightWonBy(match, winner, p.typical[winner], seed);
+      const fight = shown = fightWonBy(match, winner, p.typical[winner], seed);
       const after: Tournament = { ...t, played: t.played.map((x, i) => (i === m ? { ...p, roll } : x)) }, next = nextMatch(after);
       renderReplay(root, fight, match.teams, place, loading, (problem) => {
         if (problem) settle();

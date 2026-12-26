@@ -41,6 +41,8 @@ export const FIELD_CHOICES: { id: FieldChoice; label: string }[] = [
   { id: "mixed", label: "HILL, RIVER, WOOD" },
 ];
 export const PLAIN: Field = { name: "Open plain", features: [] };
+/** What is on a field, in a few words, such as "hill+river". */
+export const featuresOf = (f: Field = PLAIN): string => [...new Set(f.features.map((x) => x.kind))].sort().join("+") || "plain";
 
 const HILLS = ["Crow Hill", "Long Hill", "Shepherd's Hill", "Windy Hill", "Barrow Hill"];
 const WOODS = ["Elder Wood", "Wolf Wood", "Black Copse", "Hazel Wood", "Boar Wood"];

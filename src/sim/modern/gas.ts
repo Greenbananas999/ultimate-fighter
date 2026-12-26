@@ -74,7 +74,7 @@ export function driftGas(b: Battle) {
 /** A man the gas has caught. Most are blinded or choking rather than killed. */
 function gasHit(b: Battle, m: Man) {
   if (m.life !== "ok") return;
-  b.onHit(m, m); // nobody aimed this at him in particular, so he counts as his own side's business
+  b.onHit(m, m, "gas"); // nobody aimed this at him in particular, so he counts as his own side's business
   // onHit settles killed or wounded by rifle-fire odds; gas was far less deadly than that, so most are sent back as wounded.
   if ((m.life as string) === "dead" && b.rng() > GAS.KILLED_SHARE / FIRE.KILLED_SHARE) m.life = "wounded";
 }
