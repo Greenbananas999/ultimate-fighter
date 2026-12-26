@@ -6,7 +6,7 @@ You only need this to change one of the painted views or add a new place. The fi
 Each place is two pictures that wrap all the way round: `<place>-far` (land and sky, 10 degrees below the horizon to 80
 above) and `<place>-near` (a ring of trees and undergrowth with see-through gaps, -8 to 42 degrees). The Roman arena
 (`sands`) has only the far one. Both are drawn from
-a point 1.6 m above the middle of the arena, with the sun or moon always on the same side as the game's main light.
+a point 1.6 m (times the size of the place) above the middle of the arena, with the sun or moon always on the same side as the game's main light.
 
 1. Python 3.13 with `bpy` 5 (Blender as a package), `numpy`, `pillow`, `opencv-python`, `scipy`, `numba`, `OpenEXR`, `py7zr`.
 2. Make a work folder and point `ARENA_WORK` at it. Fill it with the free sources listed in
@@ -23,11 +23,15 @@ a point 1.6 m above the middle of the arena, with the sun or moon always on the 
    The four towns (`medieval`, `hamlet`, `ww2`, `iraq`) are different: `node houses.mjs $ARENA_WORK` first writes out the
    game's own houses, so that the painted ones look the same, then `python towns.py ww2 near 8192 14` and the same with
    `far` draws them, and `python finish_towns.py ww2 8192` finishes both.
+   The twelve bigger places (`ice`, `bamboo`, `heath`, `beach`, `lava`, `poppies`; `steppe`, `canyon`, `noman`, `harvest`,
+   `castle`, `wall`) are drawn with `python wide.py steppe far 8192 8`, then the same with `near`, and
+   `python finish_wide.py steppe 8192` finishes both. The first six are in `wide_half.py`, the other six in
+   `wide_double.py`, their tents, windmills, ship and castle in `wide_parts.py`.
 5. `python finish_pines.py 8192` (there is a `finish_` script for every place) adds the sky, distance
    haze, the light on the water and the colours, and writes the game's pictures. The newer places get their clouds and
    northern lights from `clouds.py`. Look at the result in `look_<place>.jpg` in the work folder.
 6. `python grounds.py`, `plants.py` and `rocks.py` make the ground, plant and boulder pictures. `grounds.py sand mud`
-   makes only those two. `walls.py` makes the brick, masonry, plaster, thatch, tile, plank and cobble pictures. Draw `blossom` before `plants.py`: it uses the same sprays of blossom.
+   makes only those two. `field_plants.py` makes the wheat, poppies, heather and bamboo leaves. `walls.py` makes the brick, masonry, plaster, thatch, tile, plank and cobble pictures. Draw `blossom` before `plants.py`: it uses the same sprays of blossom.
 
 Set `ARENA_OUT` to another folder to try things without touching the game.
-What stands where, the light and the weather of each place are set in `src/render/arena/places.ts`.
+What stands where, the light and the weather of each place are set in `src/render/arena/places.ts` and `bigPlaces.ts`.

@@ -107,7 +107,7 @@ export class SquadScene {
     this.effects.popup = (at, text, crit) => this.onPopup?.(at, text, crit);
     this.pickSlows();
 
-    const film = new Film(ch, [...fight.cover, ...this.arena.scenery], this.arena.solid, INTRO_SECONDS, this.endTime, this.room(place));
+    const film = new Film(ch, [...fight.cover, ...this.arena.scenery], this.arena.solid, INTRO_SECONDS, this.endTime, this.room(place), place.size);
     this.cam = new SquadCamera(this.camera, this.renderer.domElement, film, ch);
     this.onCamera = new OnCamera(ch, film, names);
     this.cam.controls.maxDistance = 17 * this.arena.scale;

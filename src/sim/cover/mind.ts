@@ -45,7 +45,7 @@ export function choose(me: Man, ground: Ground, why: "hide" | "advance", rng: Rn
   // Among houses he may not be able to see the enemy from where he is at all. Then anywhere with a view of him is better.
   const runs = ground.runs(me), lost = ground.town && !ground.views({ ...me, pose: "up" }, foe) ? T.BLIND : 0;
   for (const p of ground.pieces) {
-    if (p === me.behind || p === me.hisCover || gap(p, foe) < C.TOO_NEAR) continue;
+    if (p.use || p === me.behind || p === me.hisCover || gap(p, foe) < C.TOO_NEAR) continue;
     const to = ground.behind(p, foe), run = runs(p, to), d = gap(to, foe), round = swing(me, to, foe);
     if (run > C.LONGEST_DASH || round > C.TOO_FAR_ROUND || passes(me, to, foe) < Math.min(now, C.TOO_NEAR) - 0.1) continue;
     const been = me.left.includes(p);
@@ -82,7 +82,10 @@ export function think(me: Man, foe: Man, ground: Ground, t: number, rng: Rng): T
     if (!armed(foe)) return { ...watch, until: t + 3 };
     if (!safe) {
       if (t < 0.5 && me.sees && rng() < C.SHOOT_FIRST * (0.5 + me.bold)) return { do: "shoot", shots: 1, until: t + 4 };
-      return dash("hide") ?? watch;
+      const to = dash("hide");
+      if (to) return to;
+      // The bigger maps may have nothing to hide behind at all. Two men with muskets don't stand there loading for ever: they go in.
+      return t > C.RESTLESS[0] && ground.pieces.every((p) => p.look) ? { do: "charge", allIn: true } : watch;
     }
     // The enemy is running about in the open: that is the moment to shoot, not to move.
     if (me.sees && foe.pose === "run") return watch;

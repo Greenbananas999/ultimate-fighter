@@ -6,8 +6,8 @@ import { fightWonBy, rollDie } from "../../sim/bracket/dice";
 import { seedInWorkers } from "../../sim/bracket/runInWorker";
 import { pairCount } from "../../sim/bracket/seeding";
 import { topToBottom } from "../../sim/bracket/tree";
-import { nextPlace } from "../duel/rotation";
 import { el } from "../dom";
+import { fightAt } from "../duel/state";
 import { renderReplay } from "../squad/replay";
 import { bottomBar } from "./bar";
 import { renderBoard } from "./board";
@@ -15,7 +15,7 @@ import { bracketCurtain } from "./curtain";
 import { nameAll } from "./names";
 import { workOut } from "./odds";
 import { outcome } from "./outcome";
-import { nameOf, newBracketState, newTournament, nextMatch, pairOf, restore, save, setupOf, versus, winnerSide, type Draw, type Tournament } from "./state";
+import { nameOf, newBracketState, newTournament, nextMatch, pairOf, placeOf, restore, save, setupOf, versus, winnerSide, type Draw, type Tournament } from "./state";
 import { renderSetup } from "./setup";
 
 const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
@@ -35,6 +35,8 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
   }
 
   async function draw(teams: Squad[], how: Draw, conditions = { sliders: { ...state.sliders }, place: state.place, runs: state.runs }) {
+    // (The seeding fights start as far apart as on the picked map.)
+    if (conditions.place) fightAt(conditions, conditions.place);
     const size = teams.length as Tournament["size"];
     let order = teams.map((_, i) => i);
     if (how === "RANDOM") order = order.map((i) => ({ i, k: Math.random() })).sort((a, b) => a.k - b.k).map(({ i }) => i);
@@ -72,7 +74,7 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
    * by itself; it is one that ends the way the dice fell. The odds come out at the end, with a big button to the next fight. That one's odds are worked out meanwhile.
    */
   async function watch(t: Tournament, m: number, justPlayed: number | null = null) {
-    const p = t.played[m], names = pairOf(t, m)!.map((n) => nameOf(t.teams[n])), loading = bracketCurtain(t, m, justPlayed), place = t.conditions.place ?? nextPlace(), match = setupOf(t, m), seed = (t.seed + m * 104729) >>> 0;
+    const p = t.played[m], names = pairOf(t, m)!.map((n) => nameOf(t.teams[n])), loading = bracketCurtain(t, m, justPlayed), place = placeOf(t, m), match = setupOf(t, m), seed = (t.seed + m * 104729) >>> 0;
     void loadHuman().catch(() => undefined);
     void loadArena(place).catch(() => undefined);
     loading.step(0.05, "FIGHTING IT OUT ON PAPER");

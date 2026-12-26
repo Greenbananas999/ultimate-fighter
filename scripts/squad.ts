@@ -1,9 +1,10 @@
-// Headless squad duels. Usage: npx tsx scripts/squad.ts <id[,id...]> <id[,id...]> [runs] [--log] [--distance=30]
-// Up to five a side; "samurai*5" means five of the same.
+// Headless squad duels. Usage: npx tsx scripts/squad.ts <id[,id...]> <id[,id...]> [runs] [--log] [--distance=30] [--map=noman]
+// --map: one of the twelve bigger maps, with its own distance and cover (MAP_COVER in src/sim/balance.ts). Up to five a side; "samurai*5" means five of the same.
 import type { Warrior } from "../src/data/schemas";
 import { SQUAD } from "../src/sim/balance";
 import { DEFAULT_SLIDERS } from "../src/sim/sliders";
 import { runSquadBatch } from "../src/sim/squad/batch";
+import { onMap } from "./onMap";
 import { roster } from "./data";
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--")), flag = (name: string) => process.argv.find((a) => a.startsWith(`--${name}`))?.split("=")[1];
@@ -20,7 +21,7 @@ if (teams.some((t) => !t.length || t.length > SQUAD.MAX_TEAM)) {
   console.error(`Usage: npx tsx scripts/squad.ts <id[,id...]> <id[,id...]> [runs] [--log]   (one to ${SQUAD.MAX_TEAM} a side, "samurai*5" for five of the same)`);
   process.exit(1);
 }
-const runs = Number(args[2] ?? 300), s = runSquadBatch({ teams, sliders: { ...DEFAULT_SLIDERS, distance: Number(flag("distance") ?? DEFAULT_SLIDERS.distance) } }, runs, 12345), pct = (n: number) => `${((n / runs) * 100).toFixed(0)}%`;
+const runs = Number(args[2] ?? 300), s = runSquadBatch({ teams, sliders: { ...DEFAULT_SLIDERS, ...onMap(flag("map")), ...(flag("distance") && { distance: Number(flag("distance")) }) } }, runs, 12345), pct = (n: number) => `${((n / runs) * 100).toFixed(0)}%`;
 console.log(`${args[0]} v ${args[1]} · ${runs} runs · ${s.ms.toFixed(0)} ms`);
 console.log(`  wins ${pct(s.wins[0])} / ${pct(s.wins[1])}, draws ${pct(s.draws)}, ${s.avgDuration.toFixed(1)} s, left standing ${s.leftStanding.map((n) => n.toFixed(1)).join(" / ")}`);
 const men = teams.flat();

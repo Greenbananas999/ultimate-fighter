@@ -47,7 +47,7 @@ export const VOICES = 40;
 
 /** What feet sound like on each ground picture. */
 export type Footing = "dirt" | "stone" | "grass" | "leaves" | "snow" | "mud";
-const FOOTING: Record<string, Footing> = { cobbles: "stone", shingle: "stone", gravel: "stone", snow: "snow", dirtysnow: "snow", leaves: "leaves", litter: "leaves", needles: "leaves", mud: "mud", moss: "grass", drygrass: "grass", thingrass: "grass", petals: "grass" };
+const FOOTING: Record<string, Footing> = { cobbles: "stone", shingle: "stone", gravel: "stone", ice: "stone", snow: "snow", dirtysnow: "snow", leaves: "leaves", litter: "leaves", needles: "leaves", mud: "mud", moss: "grass", drygrass: "grass", thingrass: "grass", petals: "grass" };
 /** The ground this far from the middle (metres). */
 export const footing = (place: Place, far: number): Footing => FOOTING[place.ground[far < place.worn ? 1 : 0]] ?? "dirt";
 
@@ -70,4 +70,16 @@ export const ECHO: Record<Place["id"], Echo> = {
   hamlet: { echo: [0.5, 0.13] },
   ww2: { echo: [0.7, 0.22] },
   iraq: { echo: [0.6, 0.2] },
+  ice: { echo: [1.5, 0.1] },
+  bamboo: { echo: [1.1, 0.1] },
+  heath: { echo: [0.9, 0.06] },
+  beach: { echo: [0.4, 0.04] },
+  lava: { echo: [1.2, 0.08] },
+  poppies: { echo: [0.4, 0.03] },
+  steppe: { echo: [0.4, 0.03] },
+  canyon: { echo: [2.4, 0.18] },
+  noman: { echo: [0.5, 0.04] },
+  harvest: { echo: [0.4, 0.04] },
+  castle: { echo: [0.7, 0.05] },
+  wall: { echo: [1.4, 0.1] },
 };

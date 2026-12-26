@@ -22,6 +22,15 @@ export const LONG_RANGE_MAX = 45;
 /** How many shots/throws a long-range weapon gets per fight (javelins run out, arrows are limited). */
 export const LONG_RANGE_AMMO = 4;
 
+/** How far apart duellists start on a map of the usual size (metres). A map twice as big doubles it, so every map has its own fixed distance. */
+export const START_DISTANCE = 30;
+
+/**
+ * On a bigger map the fight also spreads out sideways, but only half as much as they start further apart: twice the distance
+ * gives one and a half times the width. This is how many times wider the ground (and the cover on it) is than on a usual map.
+ */
+export const spreadOut = (distance: number): number => 1 + Math.max(0, distance / START_DISTANCE - 1) / 2;
+
 /** Which range band a distance falls into. */
 export function rangeBand(distance: number): "short" | "mid" | "long" {
   if (distance <= SHORT_RANGE_MAX) return "short";
@@ -1598,6 +1607,34 @@ export const DUEL_COVER = {
   STOP_AND_SHOOT: 12,
 };
 
+/**
+ * What stands about on each of the twelve bigger maps, and how much of it. Every number is how many of that thing EACH side
+ * gets: the ground is laid out the same for both, turned half round, so neither has the better end. (The other maps get a
+ * few pieces at random, see layCover.) What each thing is made of is in src/sim/cover/things.ts.
+ * Groups: "burntHouse" is three stumps of wall and a chimney, "trench" four lengths of trench wall in a row, "wireLine" three
+ * trestles of barbed wire, "village" a cottage with a garden wall and barrels at its corners, "fieldWall" the one short stone
+ * wall across the middle (there is only ever one of it, shared by both).
+ */
+export const MAP_COVER = {
+  // Open: nothing to hide behind.
+  ice: {},
+  steppe: {},
+  // Mostly open, with one short stone wall.
+  harvest: { fieldWall: 1 },
+  // Light: about six pieces.
+  heath: { boulder: 2, stone: 1 },
+  beach: { palm: 1, boulder: 1, crates: 1 },
+  canyon: { boulder: 2, tree: 1 },
+  castle: { wall: 2, leafy: 1 },
+  // Medium: ten to twelve.
+  bamboo: { boulder: 2, bamboo: 2, leafy: 1 },
+  wall: { wall: 3, stone: 1, boulder: 1, leafy: 1 },
+  poppies: { village: 1, hay: 1, leafy: 1, logs: 1 },
+  // Heavy: 24 on the volcano, 36 on no man's land, which is bigger.
+  lava: { burntHouse: 2, boulder: 2, charred: 2 },
+  noman: { trench: 1, wireLine: 2, breastwork: 3, crates: 2, stump: 3 },
+} as const;
+
 /** Gun duels in a town, from house to house. Everything in DUEL_COVER counts here too (see src/sim/town). */
 export const DUEL_TOWN = {
   /** Having lost sight of the enemy for this many seconds, he hears where he is... */
@@ -1642,7 +1679,7 @@ export const SQUAD = {
   ROOM_FOE: 1.25,
   /** ...and they step round the fallen, this far from the middle of a body. */
   ROOM_FALLEN: 0.9,
-  /** The ground they fight on: this far to either side of the middle, and this far beyond where they started. */
+  /** The ground they fight on: this far to either side of the middle (further on a bigger map, see spreadOut), and this far beyond where they started. */
   HALF_WIDTH: 7.5,
   BEHIND_START: 3,
 

@@ -1,5 +1,5 @@
 /** Getting about: nobody turns, starts or stops in an instant, and nobody walks through anybody else. */
-import { SQUAD as S } from "../balance";
+import { SQUAD as S, spreadOut } from "../balance";
 import { offLine, type Spot } from "../cover/ground";
 import { gap, type Fight, type Man } from "./man";
 
@@ -33,11 +33,12 @@ export function goTo(f: Fight, m: Man, to: Spot, speed: number, dt: number, near
     return true;
   }
   let dx = (to.x - m.x) / d, dz = (to.z - m.z) / d;
-  const things = [...f.pieces.map((p) => ({ x: p.x, z: p.z, r: p.r + CLEAR })), ...f.men.filter((o) => o !== m && o.state === "fighting" && gap(o, to) > 0.8).map((o) => ({ x: o.x, z: o.z, r: 0.8 }))];
+  const things = [...f.pieces.map((p) => ({ x: p.x, z: p.z, r: p.r + CLEAR, house: p.use === "house" })), ...f.men.filter((o) => o !== m && o.state === "fighting" && gap(o, to) > 0.8).map((o) => ({ x: o.x, z: o.z, r: 0.8, house: false }))];
   let first: (typeof things)[number] | null = null;
   for (const p of things) if (gap(p, m) < Math.min(d, 6) && offLine(p, m, to) < p.r && (!first || gap(p, m) < gap(first, m))) first = p;
   if (first) {
-    const side = dx * (first.z - m.z) - dz * (first.x - m.x) > 0 ? 1 : -1, cx = first.x + dz * side * (first.r + 0.15) - m.x, cz = first.z - dx * side * (first.r + 0.15) - m.z, n = Math.hypot(cx, cz);
+    // (Round a house he goes on the side towards the middle: the other may be past the edge of the ground.)
+    const side = first.house ? (dx * first.z > 0 ? 1 : -1) : dx * (first.z - m.z) - dz * (first.x - m.x) > 0 ? 1 : -1, cx = first.x + dz * side * (first.r + 0.15) - m.x, cz = first.z - dx * side * (first.r + 0.15) - m.z, n = Math.hypot(cx, cz);
     if (n > 0.05) [dx, dz] = [cx / n, cz / n];
   }
   // (He looks where he runs.)
@@ -73,7 +74,8 @@ export function settle(f: Fight, dt: number) {
       const d = gap(m, p) || 0.01, room = p.r + CLEAR;
       if (d < room) { m.x = p.x + ((m.x - p.x) / d) * room; m.z = p.z + ((m.z - p.z) / d) * room; }
     }
-    m.z = Math.max(-S.HALF_WIDTH, Math.min(S.HALF_WIDTH, m.z));
+    const wide = S.HALF_WIDTH * spreadOut(f.half * 2);
+    m.z = Math.max(-wide, Math.min(wide, m.z));
     const far = f.half + S.BEHIND_START;
     if (m.state === "fighting") m.x = Math.max(-far, Math.min(far, m.x));
   }

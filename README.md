@@ -290,7 +290,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ![The twelve new fighters](docs/duel-fighters-new.jpg)
 
-- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the fourteen places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
+- **Fighter workshop**: with `npm run dev` running, open `/dev/fighters.html` to look at any fighter up close, from any side, with each weapon and in each of the twenty-six places. Add `?ids=samurai&weapon=2&view=hand&move=slash` to watch one move up close and slowly (the options are listed at the top of `dev/fighters.ts`).
 - Replay-only: who wins and why has not changed. The first replay takes a few seconds to dress the fighters.
 
 **Fourteen places to fight a duel**
@@ -302,9 +302,23 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Four towns came last, and those are more than scenery (see below): a **medieval village** after the rain, a **farming hamlet** in high summer, a **WWII town** in ruins with smoke over it, and a **dusty Iraqi town** with palms and a mosque.
 - The ground is made from photographs of real grass, leaves, sand, earth and snow, worn down in the middle. Boulders, standing stones, ruined walls, fallen trunks, grass that moves in the wind, banners, and iron torches with living flames stand around it. Armour reflects the place it is in.
 - **Pick a map** under TERRAIN in the battle conditions, or leave it on "Random map". A map you pick also sets the ground: the autumn woods and the rain forest count as forest (it blocks shots and slows everyone), the snowy pass as hills, the rest as open field. A random map always counts as open field, unless you choose forest, hills or mud for it.
-- **Left alone, the place is random.** The fourteen places are shuffled like a pack of cards and dealt one per duel, so you see all of them before any comes back, and never the same one twice in a row. "Watch the fight again" keeps the place that fight was in. The browser remembers where the pack was, so it carries on next time. (`http://localhost:5173/?place=ww2` starts with a map already picked.)
-- Fights that start far apart get a bigger clearing. Apart from gunfights in the four towns, a random place is scenery only and never changes who wins.
+- **Left alone, the place is random.** All the places except the twelve bigger ones are shuffled like a pack of cards and dealt one per duel, so you see all of them before any comes back, and never the same one twice in a row. "Watch the fight again" keeps the place that fight was in. The browser remembers where the pack was, so it carries on next time. (`http://localhost:5173/?place=ww2` starts with a map already picked.)
+- Every map has its own fixed starting distance (see the bigger maps below). Apart from that and from gunfights in the four towns, a random place is scenery only and never changes who wins.
 - The places are described in `src/render/arena/places.ts`, and the shuffle is in `src/ui/duel/rotation.ts`; where the pictures come from is in `src/render/arena/CREDITS.md`, and how to draw another place is in `scripts/arena/README.md`.
+
+**Twelve bigger maps**
+
+![The twelve bigger maps](docs/duel-big-maps.jpg)
+
+- They are still **experimental**: you pick them yourself under TERRAIN, and "Random map" never deals one.
+- Six maps are **1.5 times as big** as the others: a frozen lake, a bamboo valley, a Highland moor, a palm beach with a tall ship at anchor, a volcano and a field of poppies with windmills. Six are **twice as big**: the great steppe, a red canyon, no man's land, harvest fields, a castle meadow on tournament day and the Great Wall in autumn.
+- **Every map has a fixed starting distance**, the same in every fight: 30 metres on the first fourteen, 45 on the big ones and 60 on the huge ones. The START DISTANCE slider is gone from the battle conditions; the panel shows the distance of the map you picked instead.
+- **Each of them has its own cover**, the same for both sides and laid out afresh for every fight. The frozen lake and the great steppe are open. The harvest fields have one short stone wall. The moor (boulders, standing stones), the beach (palms, crates, rocks), the canyon (boulders, dead trees) and the castle meadow (bits of wall, trees) have a little. The bamboo valley (trees, bamboo, rocks), the Great Wall (walls, stones, trees) and the poppy fields (two cottages with garden walls, barrels, hay and logs) have more. The volcano, a day after an eruption, is full of burnt-out houses, ash, rocks and charred trees, and no man's land of trench walls, barbed wire, crates and blasted trunks.
+- Men with guns hide behind these things, except wire, which only stops men who walk, and cottages, which nobody goes into. In squad duels they are there without guns as well. In a 1v1 without guns they stand to the side as scenery. How many of each is `MAP_COVER` in `src/sim/balance.ts`.
+- Guns beat blades in about 80% of mixed duels here, against 77% at 30 metres. On the open maps a gunfight is over in about 8 seconds, with cover it lasts 20 to 30.
+- The camera uses a longer lens while they are far apart, so the enemy is never just a dot.
+- They work in 1v1 duels, squad duels and brackets, gun fights included. In a bracket the map of each match is dealt before its odds are worked out, so the odds fit the distance. All twelve are open ground, so nobody fights from house to house there. The volcano and the Great Wall count as hills and no man's land as mud when you pick them, which slows everyone.
+- What each one looks like is in `src/render/arena/bigPlaces.ts`, what stands round the edge in `src/render/arena/bigSets.ts`, the cover in `src/sim/cover/things.ts` and `src/render/coverThings.ts`, and the starting distance is `START_DISTANCE` in `src/sim/balance.ts`.
 
 **House to house**
 

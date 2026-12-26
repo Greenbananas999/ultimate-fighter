@@ -37,6 +37,8 @@ export interface ShotInfo {
   seed: number;
   /** Trees and walls to keep out of the way of (gun duels only). */
   cover: Piece[];
+  /** The same in a fight without guns: they stand well to the side of it. */
+  props: Piece[];
 }
 
 /** How quickly the camera settles on a moving shot (higher = tighter). */
@@ -63,6 +65,9 @@ export const LENS = 38;
 const LONG_LENS = 19;
 const LENS_FROM = 11;
 const LENS_TO = 34;
+/** On the big maps they start further apart still: from there to this distance (metres) the lens goes on getting longer, so the enemy stays the same size. */
+const FAR_LENS = 11;
+const FAR_TO = 60;
 /** After a man is shot down from a distance, the camera stays with him this long before turning to the winner (seconds). */
 const FALLEN_HOLD = 2.6;
 /** While both men are loading, the camera looks from one to the other this often (real seconds). */
@@ -346,7 +351,7 @@ export class DuelCamera {
       const sideways = s.cover.length ? -0.95 : who ? -0.9 : 0.9;
       // Far apart, step back and use a longer lens: he stays the same size and the enemy grows.
       const long = Math.max(0, Math.min(1, (gap - LENS_FROM) / (LENS_TO - LENS_FROM)));
-      this.wantLens = LENS + (LONG_LENS - LENS) * long;
+      this.wantLens = LENS + (LONG_LENS - LENS) * long + (FAR_LENS - LONG_LENS) * Math.max(0, Math.min(1, (gap - LENS_TO) / (FAR_TO - LENS_TO)));
       const back = (2.6 * Math.tan((LENS * Math.PI) / 360)) / Math.tan((this.wantLens * Math.PI) / 360), ahead = 7 + long * 9;
       this.wantPos.set(chest.x - fx * back + fz * sideways, Math.max(chest.y, s.cover.length ? 1.05 : 0) + 0.5, chest.z - fz * back - fx * sideways);
       this.wantLook.set(chest.x + fx * ahead, 1.1, chest.z + fz * ahead);
@@ -380,16 +385,17 @@ export class DuelCamera {
         this.wantLook.set(this.mid.x + (f.x - this.mid.x) * 0.4 * down, this.mid.y - 0.35 * down, this.mid.z + (f.z - this.mid.z) * 0.4 * down);
       }
     }
-    if (s.cover.length && !shot.startsWith("hero")) this.stepClear(s, shot);
+    if (s.cover.length + s.props.length && !shot.startsWith("hero")) this.stepClear(s, shot);
   }
 
   /** Swing round, a little at a time, until nothing stands between the camera and those it is looking at. */
   private stepClear(s: ShotInfo, shot: string) {
     const at = this.wantLook, dx = this.wantPos.x - at.x, dz = this.wantPos.z - at.z, ang = Math.atan2(dx, dz), far = Math.hypot(dx, dz), y = this.wantPos.y;
     const shoulder = shot.startsWith("shoulder"), seen = shot.startsWith("fight") ? s.chests : shoulder ? [s.chests[shot === "shoulder0" ? 0 : 1]] : [at], step = shoulder ? 0.06 : 0.17;
+    const things = [...s.cover, ...s.props];
     const blocked = (a: number) => {
       const cx = at.x + Math.sin(a) * far, cz = at.z + Math.cos(a) * far;
-      return s.cover.some((p) => {
+      return things.some((p) => {
         if (Math.hypot(cx - p.x, cz - p.z) < p.r + 0.5) return true;
         return seen.some((m) => {
           const ex = m.x - cx, ez = m.z - cz, long = Math.hypot(ex, ez), u = ((p.x - cx) * ex + (p.z - cz) * ez) / (long * long);

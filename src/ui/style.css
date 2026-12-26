@@ -67,6 +67,7 @@ select { font: inherit; font-size: 14px; background: #050b07; color: var(--green
 .range { display: flex; gap: 8px; align-items: center; }
 .range input { flex: 1; accent-color: var(--green); }
 .range output { color: var(--green); min-width: 44px; text-align: right; }
+.field .fixed { color: var(--green); padding: 6px 0; }
 .run { width: 100%; align-items: center; }
 .run:disabled { opacity: .5; cursor: wait; }
 .progress { margin-top: 14px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }

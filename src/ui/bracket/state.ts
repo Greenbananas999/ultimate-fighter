@@ -1,8 +1,9 @@
 import type { Squad } from "../../data/roster";
 import type { Warrior } from "../../data/schemas";
-import { PLACES } from "../../render/arena/places";
+import { mapName, PLACES, startGap, type Place as Ground } from "../../render/arena/places";
 import { matchesFor, SIZES, type Entry, type Match, type Size } from "../../sim/bracket/tree";
 import type { SquadSetup, Team } from "../../sim/squad/types";
+import { nextPlace } from "../duel/rotation";
 import { newConditions, type Conditions } from "../duel/state";
 import { teamLine } from "../squad/state";
 
@@ -16,6 +17,8 @@ export interface Played {
   /** For each team, the seed of a typical fight that it won. */
   typical: [number | null, number | null];
   roll: number | null;
+  /** The id of the map it is fought on, dealt before the odds are worked out: the map says how far apart they start. */
+  place: string | null;
 }
 export interface Tournament {
   size: Size;
@@ -47,7 +50,7 @@ export const membersOf = (s: Squad): string => (s.name.trim() ? teamLine(s.men) 
 
 export const newTournament = (size: Size, draw: Draw, teams: Squad[], conditions: Conditions, seed: number): Tournament => {
   const matches = matchesFor(size);
-  return { size, draw, teams, matches, played: matches.map(() => ({ chance: null, typical: [null, null], roll: null })), conditions, seed };
+  return { size, draw, teams, matches, played: matches.map(() => ({ chance: null, typical: [null, null], roll: null, place: null })), conditions, seed };
 };
 
 export const winnerSide = (p: Played): Team | null => (p.roll === null || p.chance === null ? null : p.roll <= p.chance ? 0 : 1);
@@ -61,9 +64,16 @@ export const pairOf = (t: Tournament, m: number): [number, number] | null => {
   const [a, b] = t.matches[m].sides.map((e) => teamAt(t, e));
   return a === null || b === null ? null : [a, b];
 };
+/** Where a match is fought: on the map that was picked, or on one dealt the first time somebody asks. */
+export function placeOf(t: Tournament, m: number): Ground {
+  const p = t.played[m], place = PLACES.find((x) => x.id === p.place) ?? t.conditions.place ?? nextPlace();
+  p.place = place.id;
+  return place;
+}
 export function setupOf(t: Tournament, m: number): SquadSetup {
   const [a, b] = pairOf(t, m)!;
-  return { teams: [t.teams[a].men, t.teams[b].men], sliders: t.conditions.sliders };
+  const place = placeOf(t, m);
+  return { teams: [t.teams[a].men, t.teams[b].men], sliders: { ...t.conditions.sliders, distance: startGap(place), map: mapName(place) } };
 }
 /** The next match to watch, or null when all are played. */
 export const nextMatch = (t: Tournament): number | null => {
@@ -94,6 +104,8 @@ export function restore(warriors: Warrior[]): Tournament | null {
     const teams: Squad[] = s.teams.map((x: { name: string; men: string[] }) => ({ name: String(x.name), men: x.men.map((id) => warriors.find((w) => w.id === id)) }));
     const matches = matchesFor(s.size);
     if (teams.length !== s.size || teams.some((x) => !x.men.length || x.men.includes(undefined as never)) || s.played.length !== matches.length) return null;
+    // (Odds without a map are from before the map set the distance: work them out again.)
+    for (const p of s.played as Played[]) if (p.roll === null && !PLACES.some((x) => x.id === p.place)) Object.assign(p, { chance: null, typical: [null, null], place: null });
     return { size: s.size, draw: s.draw, seed: s.seed, played: s.played, teams, matches, conditions: { ...s.conditions, place: PLACES.find((p) => p.id === s.conditions.place) ?? null } };
   } catch {
     return null;

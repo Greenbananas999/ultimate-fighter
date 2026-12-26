@@ -1,10 +1,21 @@
 /** Where the cover stands, and how much of a man shows from where the other man is. */
-import { DUEL_COVER as C } from "../balance";
+import { DUEL_COVER as C, spreadOut } from "../balance";
 import { between, type Rng } from "../rng";
+import type { Look } from "./things";
 
 export interface Spot { x: number; z: number }
 /** One piece of cover. The sim only knows its size and stuff; each duel place decides what it looks like. */
-export interface Piece extends Spot { r: number; tall: boolean; stuff: "wood" | "stone" }
+export interface Piece extends Spot {
+  r: number;
+  tall: boolean;
+  stuff: "wood" | "stone";
+  /** What it is, on the maps with cover of their own (see things.ts). */
+  look?: Look;
+  /** Nobody hides behind it. Barbed wire only stops men who walk; a house stops everything. */
+  use?: "wire" | "house";
+  /** Which way round it stands (radians). Only for things nobody hides behind, and for scenery. */
+  turn?: number;
+}
 export type Part = keyof typeof C.BODY;
 export type Showing = Record<Part, number>;
 /** up = looking and shooting over or round his cover, down = tucked in behind it. In the open: stand or crouch. */
@@ -66,21 +77,21 @@ export const gap = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
  */
 export function layCover(distance: number, rng: Rng): Piece[] {
   if (distance < C.MIN_DISTANCE) return [];
-  const half = distance / 2, pieces: Piece[] = [];
+  const half = distance / 2, wide = spreadOut(distance), pieces: Piece[] = [];
   const kind = () => {
     const tall = rng() < C.TALL_SHARE;
     return { tall, r: tall ? C.TALL_RADIUS : C.LOW_RADIUS, stuff: rng() < C.WOOD_SHARE ? "wood" as const : "stone" as const };
   };
   const add = (p: Piece) => { if (pieces.every((q) => gap(p, q) > p.r + q.r + 1.4)) pieces.push(p); };
-  const rows = distance < 18 ? [0.7] : distance < 36 ? [0.8, 0.45] : [0.85, 0.6, 0.32];
+  const rows = distance < 18 ? [0.7] : distance < 36 ? [0.8, 0.45] : distance < 52 ? [0.85, 0.6, 0.32] : [0.88, 0.68, 0.46, 0.24];
   let hand = rng() < 0.5 ? 1 : -1;
   for (const row of rows) {
-    const k = kind(), out = between(rng, 1.5, 4.5) * hand;
+    const k = kind(), out = between(rng, 1.5, 4.5) * hand * wide;
     for (const end of [-1, 1]) add({ ...k, x: end * half * row + between(rng, -0.8, 0.8), z: out * -end + between(rng, -0.8, 0.8) });
     hand = -hand;
   }
-  add({ ...kind(), x: between(rng, -1.5, 1.5), z: between(rng, 3, 6.5) * hand });
-  if (distance >= 24) add({ ...kind(), x: between(rng, -1.5, 1.5), z: between(rng, 3, 6.5) * -hand });
+  add({ ...kind(), x: between(rng, -1.5, 1.5), z: between(rng, 3, 6.5) * hand * wide });
+  if (distance >= 24) add({ ...kind(), x: between(rng, -1.5, 1.5), z: between(rng, 3, 6.5) * -hand * wide });
   return pieces;
 }
 
@@ -97,7 +108,7 @@ export function showing(from: Body, m: Body, pieces: Piece[]): { parts: Showing;
   let parts: Showing = m.pose === "crouch" || m.pose === "down" ? C.SHOWS.crouched : ALL, by: Piece | null = null;
   for (const p of pieces) {
     if (from.behind === p && from.pose === "up") continue; // he looks over or round his own cover
-    if (offLine(p, from, m) > p.r) continue;
+    if (p.use === "wire" || offLine(p, from, m) > p.r) continue;
     by = p;
     const his = m.behind === p;
     if (his && m.pose === "up") parts = p.tall ? C.SHOWS.roundTall : C.SHOWS.overLow;
@@ -121,7 +132,7 @@ function openSide(me: Spot, target: Spot, most: number, pieces: Piece[]): Spot |
   let best: Spot | null = null, least = most;
   for (const turn of [0.5, 0.75, 1, 1.25, 1.5]) for (const side of [1, -1]) for (const far of [C.SURE_SHOT, C.SURE_SHOT + 3]) {
     const to = { x: target.x + Math.cos(a + turn * side) * far, z: target.z + Math.sin(a + turn * side) * far }, run = gap(me, to);
-    if (run >= least || pieces.some((p) => gap(p, to) < p.r + 0.5 || offLine(p, to, target) < p.r)) continue;
+    if (run >= least || pieces.some((p) => gap(p, to) < p.r + 0.5 || (p.use !== "wire" && offLine(p, to, target) < p.r))) continue;
     [best, least] = [to, run];
   }
   return best;

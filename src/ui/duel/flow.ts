@@ -8,7 +8,7 @@ import { renderReplay } from "./replay";
 import { renderResults } from "./results";
 import { nextPlace } from "./rotation";
 import { renderSelect } from "./select";
-import { newDuelState } from "./state";
+import { fightAt, newDuelState } from "./state";
 import { renderTape } from "./tape";
 
 /** Duel mode: select → tale of the tape + sliders → loading → the fight in 3D → final stats. */
@@ -22,6 +22,7 @@ export function startDuel(root: HTMLElement, warriors: Warrior[], toMenu: () => 
   async function run() {
     const loading = curtain();
     place = state.place ?? nextPlace();
+    fightAt(state, place);
     // Fetch the fighters' bodies and the scenery while the simulations run. (If that fails, the replay says so.)
     void loadHuman().catch(() => undefined);
     void loadArena(place).catch(() => undefined);

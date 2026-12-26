@@ -1,11 +1,15 @@
 /**
- * The fourteen places a duel can happen, each with its own light ("mood"). Scenery only, except for the four towns:
- * there the walls are real, and men with guns fight from house to house (see src/sim/town).
+ * The places a duel can happen, each with its own light ("mood"): fourteen here and twelve bigger ones in bigPlaces.ts.
+ * A place is scenery, but it also sets how far apart the fighters start; and in the four towns the walls are real, and men with
+ * guns fight from house to house (see src/sim/town).
  * Every place has two big painted pictures (see scripts/arena): the far view with the sky, and a ring
  * of nearer trees and undergrowth. The ground and everything within about 20 metres is real 3D.
  */
+import { MAP_COVER, START_DISTANCE } from "../../sim/balance";
+import type { MapName } from "../../sim/cover/things";
 import type { Terrain } from "../../sim/sliders";
 import type { TownId } from "../../sim/town/plan";
+import { BIG_PLACES } from "./bigPlaces";
 
 export interface Mood {
   name: string;
@@ -41,7 +45,10 @@ export interface Place {
   terrain?: Terrain;
   mood: Mood;
   /** Names of its pictures: <id>-far.webp and <id>-near.webp. */
-  id: "cliff" | "pines" | "woods" | "pass" | "savanna" | "desert" | "blossom" | "jungle" | "fjord" | "sands" | TownId;
+  id: "cliff" | "pines" | "woods" | "pass" | "savanna" | "desert" | "blossom" | "jungle" | "fjord" | "sands" | TownId
+    | "ice" | "bamboo" | "heath" | "beach" | "lava" | "poppies" | "steppe" | "canyon" | "noman" | "harvest" | "castle" | "wall";
+  /** How many times as big as the usual places it is (left out = 1). The fighters start that many times as far apart as well. */
+  size?: 1.5 | 2;
   /** The amphitheatre has nothing standing between the fight and its walls, so it has no near picture. */
   bare?: boolean;
   /** A town, where men with guns fight from house to house (its plan is in src/sim/town). */
@@ -58,17 +65,21 @@ export interface Place {
   sun: [number, number];
   /** How wide the trampled middle is, in metres. */
   worn: number;
-  /** Which plant picture it uses: "plants" (cool places) or "lush" (warm and flowering ones, with petals for leaves). */
-  greenery: "plants" | "lush";
+  /** Which plant picture it uses: "plants" (cool places), "lush" (warm and flowering ones, with petals for leaves) or "field" (wheat, poppies, grass, heather, and bamboo leaves). */
+  greenery: "plants" | "lush" | "field";
   plants: Plant[];
   /** Fallen leaves or petals lying about, and how many are coming down. */
   leaves: number;
   falling: number;
   /** How many boulders and small stones lie about. */
   rocks: [number, number];
+  /** More pictures, for the cover that belongs to it (see coverThings.ts): "town" stands for all those of a village. */
+  extra?: string[];
   /** How many of the three tall banners stand here. */
   banners: number;
   snow: number;
+  /** How many flakes of ash are coming down (left out = none). It lies about in patches as well. */
+  ash?: number;
   /** Mist banks near the ground: how many, how strong (0-1) and their colour. */
   mist: [number, number, string];
   /** What lies on top of stones: colour and how much (0 = nothing, 1 = thick). */
@@ -87,6 +98,11 @@ export interface Place {
 
 /** Places with a town are this much bigger than usual. */
 export const TOWN_SCALE = 1.45;
+
+/** How far apart the fighters start here, in metres. It belongs to the place and is the same every time. */
+export const startGap = (place: Place): number => START_DISTANCE * (place.size ?? 1);
+/** The name under which its own cover is listed (MAP_COVER in balance.ts), if it is one of the bigger places. */
+export const mapName = (place: Place): MapName | undefined => (place.id in MAP_COVER ? (place.id as MapName) : undefined);
 
 const OCHRE = "#d2b283";
 const LEAVES = "plants" as const;
@@ -257,4 +273,5 @@ export const PLACES: Place[] = [
     ],
     leaves: 0, falling: 0, snow: 0, mist: [14, 0.14, "#e2caa0"], cap: ["#d6b67c", 0.2], stone: "#e8d2ac", dust: [1.2, 0.98, 0.7], fire: "#ff8a3c", reflect: 0.95,
   },
+  ...BIG_PLACES,
 ];

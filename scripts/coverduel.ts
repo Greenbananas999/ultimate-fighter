@@ -1,4 +1,4 @@
-// Headless gun duels with cover. Usage: npx tsx scripts/coverduel.ts <id> <id> [runs] [--distance=30] [--town=medieval|hamlet|ww2|iraq] [--log=<seed>]
+// Headless gun duels with cover. Usage: npx tsx scripts/coverduel.ts <id> <id> [runs] [--distance=30] [--town=medieval|hamlet|ww2|iraq] [--map=noman] [--log=<seed>]
 //        npx tsx scripts/coverduel.ts all [runs]   every gun fighter against everyone, old rules beside new
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -6,13 +6,14 @@ import { WarriorSchema, type Warrior } from "../src/data/schemas";
 import { simulateCoverDuel } from "../src/sim/cover/fight";
 import { simulateOpenDuel } from "../src/sim/duel";
 import { DEFAULT_SLIDERS } from "../src/sim/sliders";
+import { onMap } from "./onMap";
 import type { TownId } from "../src/sim/town/plan";
 
 const dir = join(import.meta.dirname, "..", "data", "warriors");
 const load = (id: string) => WarriorSchema.parse(JSON.parse(readFileSync(join(dir, `${id}.json`), "utf8")));
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const flag = (n: string) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split("=")[1];
-const sliders = { ...DEFAULT_SLIDERS, distance: Number(flag("distance") ?? DEFAULT_SLIDERS.distance) };
+const sliders = { ...DEFAULT_SLIDERS, ...onMap(flag("map")), ...(flag("distance") && { distance: Number(flag("distance")) }) };
 const town = flag("town") as TownId | undefined;
 const pct = (n: number, of: number) => `${((100 * n) / of).toFixed(0)}%`.padStart(4);
 
@@ -41,7 +42,7 @@ const row = (a: Warrior, b: Warrior, runs: number) => {
 if (args[0] === "all") {
   const all = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => load(f.slice(0, -5))), gunmen = all.filter((w) => w.weapons.some((x) => x.firearm));
   for (const g of gunmen) for (const w of all) if (w !== g) row(g, w, Number(args[1] ?? 100));
-} else if (args.length < 2) console.log("Usage: npx tsx scripts/coverduel.ts <id> <id> [runs] [--distance=30] [--town=medieval|hamlet|ww2|iraq] [--log=<seed>]");
+} else if (args.length < 2) console.log("Usage: npx tsx scripts/coverduel.ts <id> <id> [runs] [--distance=30] [--town=medieval|hamlet|ww2|iraq] [--map=noman] [--log=<seed>]");
 else {
   const [a, b] = [load(args[0]), load(args[1])], seed = flag("log");
   if (!seed) row(a, b, Number(args[2] ?? 500));
