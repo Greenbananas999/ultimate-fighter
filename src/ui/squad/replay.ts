@@ -6,7 +6,7 @@ import { SteadyClock } from "../../render/smoothRun";
 import { INTRO_SECONDS, SquadScene } from "../../render/squad/scene";
 import { teamOf, type SquadResult, type Team } from "../../sim/squad/types";
 import type { Loading } from "../duel/loading";
-import { el } from "../dom";
+import { el, say } from "../dom";
 import { soundButton } from "../soundButton";
 import { bestOf, namesOf, TEAMS, teamLine, type SquadState } from "./state";
 import { killTable } from "./table";
@@ -112,13 +112,13 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
     const dt = steady.next(now), end = scene.endTime, before = time;
     time = Math.min(end, time + dt * speed * scene.pace(time));
     scene.render(time, dt);
-    clock.textContent = `${Math.max(0, Math.min(fight.duration, time)).toFixed(1)} s`;
+    say(clock, `${Math.max(0, Math.min(fight.duration, time)).toFixed(1)} s`);
     const team = scene.presenting(time);
     card.classList.toggle("show", team !== null);
     if (team !== null) {
-      cardName.textContent = labels[team];
+      say(cardName, labels[team]);
       cardName.style.color = FIGHTER_COLORS[team];
-      cardSub.textContent = teamLine(teams[team]);
+      say(cardSub, teamLine(teams[team]));
       card.classList.toggle("right", team === 1);
     }
     skip.hidden = time >= 0;
