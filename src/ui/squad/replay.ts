@@ -2,6 +2,7 @@ import { loadArena } from "../../render/arena/load";
 import type { Place } from "../../render/arena/places";
 import { FIGHTER_COLORS } from "../../render/duelScene";
 import { loadHuman } from "../../render/human/data";
+import { SteadyClock } from "../../render/smoothRun";
 import { INTRO_SECONDS, SquadScene } from "../../render/squad/scene";
 import { teamOf, type SquadResult, type Team } from "../../sim/squad/types";
 import type { Loading } from "../duel/loading";
@@ -36,7 +37,8 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
     return b;
   };
   const SPEEDS = [0, 0.5, 1, 2];
-  let ending: ReturnType<BracketMatch["ending"]> | null = null, speed = 1, resume = 1, time = -INTRO_SECONDS, scene: SquadScene | null = null, closed = false, frameId = 0, last = 0, shown = -1;
+  let ending: ReturnType<BracketMatch["ending"]> | null = null, speed = 1, resume = 1, time = -INTRO_SECONDS, scene: SquadScene | null = null, closed = false, frameId = 0, shown = -1;
+  const steady = new SteadyClock();
   const setSpeed = (v: number) => {
     if (v > 0) resume = v;
     speed = v;
@@ -93,7 +95,6 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
       ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain
       loading.close();
       match?.onStart();
-      last = performance.now();
       frameId = requestAnimationFrame((now) => frame(now, ready));
     } catch (e) {
       console.error(e);
@@ -108,10 +109,9 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   window.addEventListener("keydown", onKey);
 
   const frame = (now: number, scene: SquadScene) => {
-    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)), end = scene.endTime, before = time;
-    last = now;
+    const dt = steady.next(now), end = scene.endTime, before = time;
     time = Math.min(end, time + dt * speed * scene.pace(time));
-    scene.render(time);
+    scene.render(time, dt);
     clock.textContent = `${Math.max(0, Math.min(fight.duration, time)).toFixed(1)} s`;
     const team = scene.presenting(time);
     card.classList.toggle("show", team !== null);

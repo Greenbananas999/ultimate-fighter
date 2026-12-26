@@ -27,9 +27,12 @@ import { Trail } from "./duelFx";
 import { surroundings } from "./duelLight";
 import { lookFor } from "./duelLook";
 import { GunSmoke } from "./duelSmoke";
+import { Sharpness } from "./smoothRun";
+import { Lighter } from "./squad/lighter";
 import { planCues } from "../sound/cues";
 import { FightSound } from "../sound/fightSound";
 import { planShots } from "./town/shots";
+import { warmUp } from "./warmUp";
 
 export const FIGHTER_COLORS = ["#4dff8a", "#ffb547"];
 
@@ -43,8 +46,6 @@ const saluteAt = (who: number) => -INTRO_SECONDS + (who * INTRO_SECONDS) / 2 + 0
 /** How wide a strip in the middle is kept clear when they fight without guns (metres to either side). */
 const LANE = 4.5;
 const AFTER_FALL = 3.2;
-/** Below this many pictures a second, the replay is drawn a little coarser so it keeps moving smoothly. */
-const SMOOTH_FPS = 32;
 
 export class DuelScene {
   readonly renderer: THREE.WebGLRenderer;
@@ -60,6 +61,7 @@ export class DuelScene {
   private lens = LENS;
   private arena: Arena;
   private fighters: [Fighter, Fighter];
+  private lighter: Lighter[];
   private contacts: Contacts;
   private trails: [Trail, Trail];
   private particles = new Particles();
@@ -68,9 +70,8 @@ export class DuelScene {
   private rand = seeded(77); // decoration only: which way a spark flies
   private lastTime = -INTRO_SECONDS;
   private lastReal = performance.now();
-  /** Average real seconds per picture lately, and how many were drawn since the sharpness last changed. */
-  private pictureTime = 1 / 60;
-  private drawn = 0;
+  private sharpness: Sharpness;
+  private warm = false;
   private chests: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
   private v1 = new THREE.Vector3();
   private v2 = new THREE.Vector3();
@@ -108,6 +109,8 @@ export class DuelScene {
       this.cam.plan = planShots(this.choreo, (t) => this.places(t), this.fallen?.down ?? null, this.edit, this.arena.solid!, INTRO_SECONDS, this.endTime, fight.seed);
       if (this.cam.plan.some((s) => s.kind === "fallen")) this.edit.cutsToKill();
     }
+    // (Joined up only now: how the hands and the fall work out is measured on the separate pieces.)
+    this.lighter = this.fighters.map((f) => new Lighter(f, Infinity));
     this.trails = [new Trail("#ffffff"), new Trail("#ffffff")];
     for (const f of this.fighters) this.scene.add(f.figure.root);
     for (const t of this.trails) this.scene.add(t.mesh);
@@ -122,6 +125,7 @@ export class DuelScene {
     this.choreo.place(0); // (works out the footsteps)
     this.sound = new FightSound(planCues(this.choreo, this.fighters, fight.events.map((e) => ({ ...e, at: this.choreo.toStage(e.t) })), this.arena.place, fight.cover ?? [], fight.seed, { cards: [0, 1].map((i) => ({ at: -INTRO_SECONDS + (i * INTRO_SECONDS) / 2, men: [i] })), salutes: [0, 1].map(saluteAt), end: this.endTime }), this.arena.place, this.endTime);
 
+    this.sharpness = new Sharpness(this.renderer, () => this.resize());
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();
@@ -133,19 +137,6 @@ export class DuelScene {
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
     this.particles.setScale(h * this.renderer.getPixelRatio(), this.camera.fov);
-  }
-
-  /** Slower computers get a coarser picture instead of a jerky one. */
-  private keepUp(realDt: number) {
-    this.drawn++;
-    if (this.drawn < 20) return; // the first few are always slow
-    this.pictureTime += (realDt - this.pictureTime) * 0.04;
-    const sharp = this.renderer.getPixelRatio();
-    if (this.drawn < 70 || this.pictureTime < 1 / SMOOTH_FPS || sharp <= 0.6) return;
-    this.renderer.setPixelRatio(Math.max(0.6, sharp * 0.8));
-    this.resize();
-    this.pictureTime = 1 / 60;
-    this.drawn = 0;
   }
 
   /** The man who has died, or is about to. */
@@ -209,11 +200,10 @@ export class DuelScene {
     return time < -INTRO_SECONDS / 2 ? 0 : 1;
   }
 
-  render(time: number) {
-    const nowReal = performance.now();
-    const realDt = Math.min(0.1, (nowReal - this.lastReal) / 1000);
-    this.lastReal = nowReal;
-    this.keepUp(realDt);
+  /** `realDt` is the real seconds since the last picture. The camera has to move by the same clock as the men, or it trembles. */
+  render(time: number, realDt = Math.min(0.1, (performance.now() - this.lastReal) / 1000)) {
+    this.lastReal = performance.now();
+    this.sharpness.keepUp(realDt);
     if (time < this.lastTime || time - this.lastTime > 2) this.reset();
     const dt = Math.max(0, time - this.lastTime);
     const ch = this.choreo;
@@ -258,10 +248,13 @@ export class DuelScene {
       const near = stances.reduce((p, q) => (Math.hypot(p.x - this.camera.position.x, p.z - this.camera.position.z) < Math.hypot(q.x - this.camera.position.x, q.z - this.camera.position.z) ? p : q));
       this.focus.set(near.x, 0, near.z);
     }
+    for (const l of this.lighter) l.update(this.camera);
     this.arena.update(time, this.focus, this.camera.position, stances);
     this.camera.updateMatrixWorld();
     this.sound.update(time, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
     this.lastTime = time;
+    if (!this.warm) warmUp(this.renderer, this.scene, this.camera, this.fighters.flatMap((f) => f.arms.map((w) => w.object).filter((o) => !o.parent)));
+    this.warm = true;
     this.renderer.render(this.scene, this.camera);
   }
 

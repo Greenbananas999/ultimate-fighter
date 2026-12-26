@@ -1,10 +1,10 @@
 /**
- * Makes ten detailed fighters cheap enough to draw at once. A fighter is made of 25 to 120 pieces, and each one used to be
+ * Makes detailed fighters cheap enough to draw. A fighter is made of 25 to 120 pieces, and each one used to be
  * sent to the graphics card twice for every picture: once to be seen and once for the shadow. Here
- *   - the small hard pieces that are made of the same stuff are joined together,
+ *   - the pieces that are made of the same stuff are joined together,
  *   - all his clothes, armour and skin throw one simple shadow between them, from a coarse copy of him,
  *   - and nothing of him is drawn while he is out of the picture (his shadow still is).
- * Only the squad duel uses this. It changes nothing about how he moves.
+ * Both the duel and the squad duel use this. It changes nothing about how he moves.
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -21,6 +21,9 @@ const REACH = 1.7;
 export const SHADOW_ONLY = 1;
 
 type Rigid = THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
+type Bending = THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Material>;
+/** Used for the shadow of everything that bends. (Sharing one with the hard things makes the graphics library look up a different program at every change.) */
+const BENDING = new THREE.MeshDepthMaterial();
 
 export class Lighter {
   /** Hair, fur and feathers: cut out of pictures, so their shadows need the pictures too. */
@@ -28,7 +31,8 @@ export class Lighter {
   private round = new THREE.Sphere(new THREE.Vector3(), REACH);
   private hips = new THREE.Vector3();
 
-  constructor(private fighter: Fighter) {
+  /** `hairNear`: how near (metres) the camera has to be for hair to throw a shadow. */
+  constructor(private fighter: Fighter, private hairNear = HAIR_NEAR) {
     const fig = fighter.figure;
     fig.root.updateMatrixWorld(true);
     // Weapons first: only pieces that hang on the same part of it, and nothing that moves by itself (a bolt, a ramrod, a bowstring).
@@ -41,17 +45,19 @@ export class Lighter {
     }
     if (fig.shieldObject) join(fig.shieldObject, rigidIn(fig.shieldObject));
 
-    const skinned: THREE.SkinnedMesh[] = [], solid: THREE.BufferGeometry[] = [];
+    const bending: Bending[] = [], solid: THREE.BufferGeometry[] = [];
     fig.root.traverse((o) => {
-      if (o instanceof THREE.SkinnedMesh) skinned.push(o);
+      if (o instanceof THREE.SkinnedMesh) bending.push(o);
     });
-    const { skeleton } = skinned[0];
+    const { skeleton } = bending[0], skinned = joinBending(fig.root, bending, new Set<THREE.Material>(fig.outfit.skin));
+    ownStuff(rigidIn(fig.root), new Set(skinned.map((m) => m.material)));
     for (const m of skinned) {
       // Out of the picture when his whole body is.
       m.boundingSphere = this.round;
       m.frustumCulled = true;
+      if (m.name === "cloak") m.customDepthMaterial = BENDING;
       if (!m.castShadow || m.name === "cloak") continue; // (a cloak changes its shape as it flies)
-      if ((m.material as THREE.Material).alphaTest > 0) this.hair.push(m);
+      if (m.material.alphaTest > 0) this.hair.push(m);
       else {
         m.castShadow = false;
         solid.push(plain(m.geometry));
@@ -72,6 +78,7 @@ export class Lighter {
     const shadow = new THREE.SkinnedMesh(coarse(solid, COARSE), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
     shadow.layers.set(SHADOW_ONLY);
     shadow.castShadow = true;
+    shadow.customDepthMaterial = BENDING;
     shadow.frustumCulled = false;
     fig.root.add(shadow);
     shadow.bind(skeleton, new THREE.Matrix4());
@@ -81,9 +88,12 @@ export class Lighter {
   update(camera: THREE.Camera) {
     const { root, hips } = this.fighter.figure;
     hips.getWorldPosition(this.hips);
-    const near = this.hips.distanceTo(camera.position) < HAIR_NEAR;
-    for (const h of this.hair) h.castShadow = near;
+    this.hairShadows(this.hips.distanceTo(camera.position) < this.hairNear);
     this.round.center.copy(root.worldToLocal(this.hips));
+  }
+
+  hairShadows(on: boolean) {
+    for (const h of this.hair) h.castShadow = on;
   }
 }
 
@@ -96,11 +106,57 @@ function rigidIn(o: THREE.Object3D): Rigid[] {
   return out;
 }
 
+/** Everything about a material that can be seen: two with the same answer look the same. */
+function lookOf(m: THREE.Material): string {
+  // (One with changes of its own to the program is only like itself.)
+  if (Object.hasOwn(m, "onBeforeCompile")) return m.uuid;
+  const said = (v: unknown) => (v instanceof THREE.Texture ? v.uuid : v instanceof THREE.Color ? v.toArray().join() : JSON.stringify(v));
+  return Object.entries(m).filter(([k]) => k !== "uuid" && k !== "name" && k !== "version" && k !== "_listeners").map(([k, v]) => `${k}=${said(v)}`).join();
+}
+const sameParts = (g: THREE.BufferGeometry) => Object.keys(g.attributes).sort().map((n) => `${n}${g.attributes[n].itemSize}${g.attributes[n].array.constructor.name}${g.attributes[n].normalized}`).join();
+
+/** Clothes and armour that look alike become one piece. Not his skin (it flushes), the cloak (it flies), or anything see-through (the order matters). */
+function joinBending(root: THREE.Object3D, meshes: Bending[], skin: Set<THREE.Material>): Bending[] {
+  const groups = new Map<string, Bending[]>();
+  for (const m of meshes) {
+    const alone = m.name === "cloak" || skin.has(m.material) || m.material.transparent || !m.geometry.index;
+    const key = alone ? m.uuid : [lookOf(m.material), m.visible, m.castShadow, m.renderOrder, sameParts(m.geometry)].join();
+    groups.set(key, [...(groups.get(key) ?? []), m]);
+  }
+  return [...groups.values()].map((g) => {
+    const joined = g.length < 2 ? null : mergeGeometries(g.map((m) => m.geometry));
+    if (!joined) return g[0];
+    const one: Bending = new THREE.SkinnedMesh(joined, g[0].material);
+    Object.assign(one, { name: g[0].name, castShadow: g[0].castShadow, receiveShadow: g[0].receiveShadow, renderOrder: g[0].renderOrder, visible: g[0].visible });
+    root.add(one);
+    one.bind(g[0].skeleton, g[0].bindMatrix);
+    for (const m of g) m.removeFromParent();
+    return one;
+  });
+}
+
+/** Hard things get a copy of any material that bending things use too: one material drawn in two ways has to be set up again at every change. */
+function ownStuff(hard: Rigid[], used: Set<THREE.Material>) {
+  const own = new Map<THREE.Material, THREE.Material>();
+  for (const m of hard) {
+    if (!used.has(m.material) || Object.hasOwn(m.material, "onBeforeCompile")) continue;
+    if (!own.has(m.material)) own.set(m.material, m.material.clone());
+    m.material = own.get(m.material)!;
+  }
+}
+
+/** The same for one thing by itself (an arrow, a javelin): its pieces joined wherever they are made of the same stuff. */
+export function joinHard<T extends THREE.Object3D>(thing: T): T {
+  thing.updateMatrixWorld(true);
+  join(thing, rigidIn(thing));
+  return thing;
+}
+
 /** Join `meshes` that are made of the same stuff into one each, hung on `parent`. Returns what there is now. */
 function join(parent: THREE.Object3D, meshes: Rigid[]): Rigid[] {
   const groups = new Map<string, Rigid[]>(), out: Rigid[] = [], into = parent.matrixWorld.clone().invert();
   for (const m of meshes) {
-    const a = m.geometry.attributes, key = [m.material.uuid, m.visible, m.castShadow, m.renderOrder, ...Object.keys(a).sort().map((n) => `${n}${a[n].itemSize}${a[n].array.constructor.name}${a[n].normalized}`)].join();
+    const key = [m.material.transparent ? m.material.uuid : lookOf(m.material), m.visible, m.castShadow, m.renderOrder, sameParts(m.geometry)].join();
     // (Mirrored pieces are left alone: turned inside out they would look hollow.)
     if (m.matrixWorld.determinant() < 0 || Object.keys(m.geometry.morphAttributes).length) out.push(m);
     else groups.set(key, [...(groups.get(key) ?? []), m]);

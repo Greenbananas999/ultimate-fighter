@@ -5,6 +5,7 @@ import { isPost } from "../../sim/town/posts";
 import { loadArena } from "../../render/arena/load";
 import type { Place } from "../../render/arena/places";
 import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
+import { SteadyClock } from "../../render/smoothRun";
 import { loadHuman } from "../../render/human/data";
 import { el } from "../dom";
 import { soundButton } from "../soundButton";
@@ -136,7 +137,6 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       if (closed) return;
       ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain
       loading.close();
-      last = performance.now();
       frameId = requestAnimationFrame((now) => frame(now, ready));
     } catch (e) {
       console.error(e);
@@ -152,14 +152,14 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   };
   window.addEventListener("keydown", onKey);
 
-  let last = performance.now(), frameId = 0, shownEvents = -1;
+  const steady = new SteadyClock();
+  let frameId = 0, shownEvents = -1;
   const frame = (now: number, scene: DuelScene) => {
-    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
-    last = now;
+    const dt = steady.next(now);
     const end = scene.endTime;
     const wasEnd = time >= end;
     time = Math.min(end, time + dt * speed * scene.pace(time));
-    scene.render(time);
+    scene.render(time, dt);
     clock.textContent = `${scene.fightClock(time).toFixed(1)} s`;
     // Intro name cards.
     const who = scene.presenting(time);
