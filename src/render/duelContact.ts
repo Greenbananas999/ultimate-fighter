@@ -27,6 +27,8 @@ const LET_GO = 0.32;
  */
 const DRIVE = 0.13;
 const OVER_STOPPED = [0.06, 0.2], SPEAR_STOPPED = [0.02, 0.13], SPEAR_LANDED = [0.1, 0.24];
+/** A man hit within this long of landing his own blow (seconds) lets it go at once. */
+const STRUCK_TOO = 0.25;
 /** How thick a body is for collisions (radius in metres), and how deep a cut or a thrust bites into it. */
 const BODY = 0.17;
 const BITE_CUT = 0.03;
@@ -129,7 +131,15 @@ export class Contacts {
       const stopped = !beat.hit && isStopped(beat.reaction);
       if (!beat.hit && !stopped) continue;
       const attacker = this.fighters[beat.actor], defender = this.fighters[beat.target];
-      const spear = attacker.oneHandSpear, over = spear === "over", [hold, letGo] = !spear ? [HOLD, LET_GO] : !stopped ? SPEAR_LANDED : over ? OVER_STOPPED : SPEAR_STOPPED;
+      const spear = attacker.oneHandSpear, over = spear === "over";
+      let [hold, letGo] = !spear ? [HOLD, LET_GO] : !stopped ? SPEAR_LANDED : over ? OVER_STOPPED : SPEAR_STOPPED;
+      // Struck himself at about the same moment, he is knocked away from his own blow: the weapon comes out with him
+      // at once. Kept pressed on its target, it would drag his arm after it.
+      const struck = this.choreo.beats.find((o) => o.target === beat.actor && o.hit && Math.abs(o.impact - beat.impact) < STRUCK_TOO);
+      if (struck) {
+        hold = Math.min(hold, 0.04);
+        letGo = hold + 0.12;
+      }
       const pull = smoothstep(-HOME_IN, -0.02, at) * (1 - smoothstep(hold, letGo, at)); // 0 = leave the swing alone, 1 = on the target
       const reach = spear && at < 0 ? Math.max(0, 1 + at / DRIVE) ** 3 : pull; // the same, for moving the weapon rather than turning it
       const aim = spear === "one" ? reach : pull * (attacker.kind === "butt" ? BUTT_TURN : 1);

@@ -21,6 +21,10 @@ import { BALL } from "./duelSteps";
 import { buildWeapon, type WeaponModel } from "./duelWeapons";
 
 const smooth = (v: number) => THREE.MathUtils.smoothstep(v, 0, 1);
+/** A man who is hit as he strikes shows it this long after his own blow has landed (seconds). */
+const STRUCK_LATE = 0.1;
+/** The parts of a pose that place the weapon arm. */
+const WEAPON_ARM = ["rRaise", "rSweep", "rOut", "rElbow", "blade", "bladeRoll", "aim"] as const;
 
 /** Where a weapon starts and ends, measured along itself. */
 function boxOf(object: THREE.Object3D): THREE.Box3 {
@@ -428,9 +432,11 @@ export class Fighter {
           Object.assign(base, pose);
           playClip(ch.dies(this.who)!.death.clip, at, base, pose);
           flush = Math.max(flush, 1 - at / 0.4);
-        } else if (at > -0.4 && at < 0.8) {
+        } else if (at > -0.4 && at < 0.8 + STRUCK_LATE) {
           Object.assign(base, pose);
-          if (playClip(reactionMoves(beat.reaction, hold), at, base, out)) {
+          // Hit just as his own blow goes in, he finishes it first: the blow shows on him a moment late.
+          const mine = beat.hit ? beats.find((o) => o.actor === this.who && !o.ranged && beat.impact > o.release - 0.15 && beat.impact < o.release + STRUCK_LATE) : undefined;
+          if (playClip(reactionMoves(beat.reaction, hold), mine ? at - (mine.release + STRUCK_LATE - beat.impact) : at, base, out)) {
             // Mirror dodges so he doesn't always lean the same way; hit harder on a critical.
             const side = beat.pick % 2 ? 1 : -1;
             if (beat.reaction === "sidestep" || beat.reaction === "wound") {
@@ -439,6 +445,14 @@ export class Fighter {
               if (beat.reaction === "wound") out.twist = pose.twist + (out.twist - pose.twist) * side;
             }
             if (beat.hit && beat.crit) mix(pose, out, 1.35, out);
+            // Struck in the middle of his own blow, his weapon arm finishes what it was doing: only his body gives.
+            const busy = beats.find((o) => o.actor === this.who && !o.ranged && time > o.release - 0.4 && time < o.release + 0.45);
+            if (busy) {
+              const keeps = 1 - THREE.MathUtils.smoothstep(time - busy.release, 0.2, 0.45);
+              for (const k of WEAPON_ARM) out[k] += (pose[k] - out[k]) * keeps;
+              // (His arm hangs from his chest, so when the blow rocks him back the arm lifts by as much to stay on its line.)
+              out.rRaise += (out.lean - pose.lean) * keeps;
+            }
             Object.assign(pose, out);
           }
           if (beat.hit && at >= 0) flush = Math.max(flush, 1 - at / 0.35);
