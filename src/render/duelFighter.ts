@@ -23,6 +23,8 @@ import { buildWeapon, type WeaponModel } from "./duelWeapons";
 const smooth = (v: number) => THREE.MathUtils.smoothstep(v, 0, 1);
 /** A man who is hit as he strikes shows it this long after his own blow has landed (seconds). */
 const STRUCK_LATE = 0.1;
+/** Holding a spear or javelin up by his head, how firmly his elbow is kept out to the side (0 = wherever is easiest, 1 = always), and how far below the shoulder it hangs (metres). */
+const ELBOW_OUT = 1, ELBOW_HANGS = 0.08;
 /**
  * Struck while his weight is still going forward behind his own blow, he has to be stopped before he can be thrown
  * back: it takes him this much longer (seconds), and his hips go only this share of the way.
@@ -615,6 +617,11 @@ export class Fighter {
       if (!this.loadHand) elbows.R = { at: shoulder.add(right).setY(shoulder.y - 1.5), pull: this.firm };
       else if (this.levelled > 0.5) elbows.R = { at: shoulder.add(right).setY(shoulder.y - 0.3), pull: 1 };
       if (!this.loadLeft) elbows.L = { at: o.localToWorld(new THREE.Vector3(0, this.leftAt, 0)).setY(shoulder.y - 0.4), pull: this.firm };
+    }
+    else if (this.grip.flips && !this.bothHands && !this.thrown) {
+      // A spear or javelin held up over the shoulder: the elbow stands out to the side, not folded in front of his chest.
+      const up = THREE.MathUtils.smoothstep(this.hand(new THREE.Vector3()).y - shoulder.y, -0.12, 0.03);
+      if (up > 0) elbows.R = { at: shoulder.addScaledVector(right, 0.3).setY(shoulder.y - ELBOW_HANGS), pull: ELBOW_OUT * up };
     }
     this.figure.settle({ dt, elbows, weapon: o, grip: this.grip, kind: bow ? "bow" : "normal", both: this.bothHands && !this.loadLeft, left: this.loadLeft, along: this.leftAt, firm: bow ? this.aim : this.firm, aiming: this.seated, pin: this.pin, right: string ?? this.loadHand }, again);
     this.pushed = false;
