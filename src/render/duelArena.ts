@@ -58,11 +58,17 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   const keyDir = new THREE.Vector3(Math.cos(0.9), mood.keyHeight * 1.6, Math.sin(0.9)).normalize();
   const key = new THREE.DirectionalLight(mood.key, mood.keyPower);
   key.castShadow = true;
-  if (squad) key.shadow.camera.layers.enable(SHADOW_ONLY);
+  key.shadow.camera.layers.enable(SHADOW_ONLY);
   key.shadow.mapSize.setScalar(town || squad ? 4096 : 2048);
   Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: town ? 90 : 60 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
+  // The shadow picture goes along with the fight in steps of exactly one of its dots. Without that the dots fall somewhere else
+  // on the ground in every picture, and the edges of all the shadows crawl.
+  const dot = (2 * reach) / key.shadow.mapSize.x, across = new THREE.Vector3(0, 1, 0).cross(keyDir).normalize(), along = new THREE.Vector3().crossVectors(keyDir, across);
+  const settle = (v: THREE.Vector3) => {
+    for (const way of [across, along]) v.addScaledVector(way, Math.round(v.dot(way) / dot) * dot - v.dot(way));
+  };
   const rim = new THREE.DirectionalLight(mood.rim, mood.rimPower);
   scene.add(key, key.target, rim, rim.target);
 
@@ -102,7 +108,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
       blow.time.value = time + 20; // never below zero, not even in the introduction
       // (A town's shadows don't follow the men: the area covers all of it.)
       if (town) key.target.position.set(0, 0, 0);
-      else key.target.position.copy(focus);
+      else settle(key.target.position.copy(focus));
       key.position.copy(key.target.position).addScaledVector(keyDir, town ? 45 : 30);
       rim.position.copy(focus).addScaledVector(keyDir, -20).setY(focus.y + 9);
       rim.target.position.copy(focus);

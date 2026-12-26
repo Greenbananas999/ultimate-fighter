@@ -5,8 +5,9 @@ import { isPost } from "../../sim/town/posts";
 import { loadArena } from "../../render/arena/load";
 import type { Place } from "../../render/arena/places";
 import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
+import { SteadyClock } from "../../render/smoothRun";
 import { loadHuman } from "../../render/human/data";
-import { el } from "../dom";
+import { el, say } from "../dom";
 import { soundButton } from "../soundButton";
 import type { Loading } from "./loading";
 
@@ -136,7 +137,6 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       if (closed) return;
       ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain
       loading.close();
-      last = performance.now();
       frameId = requestAnimationFrame((now) => frame(now, ready));
     } catch (e) {
       console.error(e);
@@ -152,22 +152,22 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   };
   window.addEventListener("keydown", onKey);
 
-  let last = performance.now(), frameId = 0, shownEvents = -1;
+  const steady = new SteadyClock();
+  let frameId = 0, shownEvents = -1;
   const frame = (now: number, scene: DuelScene) => {
-    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
-    last = now;
+    const dt = steady.next(now);
     const end = scene.endTime;
     const wasEnd = time >= end;
     time = Math.min(end, time + dt * speed * scene.pace(time));
-    scene.render(time);
-    clock.textContent = `${scene.fightClock(time).toFixed(1)} s`;
+    scene.render(time, dt);
+    say(clock, `${scene.fightClock(time).toFixed(1)} s`);
     // Intro name cards.
     const who = scene.presenting(time);
     if (who !== null) {
       const w = who ? b : a;
-      cardName.textContent = w.name;
+      say(cardName, w.name);
       cardName.style.color = FIGHTER_COLORS[who];
-      cardSub.textContent = `${w.origin} · ${w.era}`;
+      say(cardSub, `${w.origin} · ${w.era}`);
     }
     card.classList.toggle("show", who !== null);
     if (who !== null) card.classList.toggle("right", who === 1);
@@ -177,7 +177,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       const max = s ? b.stats.health : a.stats.health;
       hp[s].style.width = `${(v.hp[s] / max) * 100}%`;
       st[s].style.width = `${v.stamina[s]}%`;
-      hpText[s].textContent = `HP ${Math.ceil(v.hp[s])} · STAMINA ${v.stamina[s]}`;
+      say(hpText[s], `HP ${Math.ceil(v.hp[s])} · STAMINA ${v.stamina[s]}`);
     });
     const evs = scene.eventsUntil(time);
     if (evs.length !== shownEvents) {

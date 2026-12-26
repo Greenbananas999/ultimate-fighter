@@ -93,6 +93,11 @@ const TURN_FASTEST = 0.8;
 /** Further than this from side-on (radians) one man starts to hide the other, so it may hurry this many times faster. */
 const HIDING = 0.75;
 const HURRY = 1.3;
+/** How quickly it swings round something that gets in the way (higher = quicker). Any quicker and the picture jolts at every step. */
+const SWING = 5;
+
+/** Once the mouse has it: how closely the camera goes along with the fight (higher = closer). */
+const KEEPS_UP = 6;
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -109,8 +114,9 @@ export class DuelCamera {
   /** Real seconds the current shot has been on screen. */
   private held = 0;
   private lastTime = 0;
-  /** How far it swung round to see past cover. */
+  /** How far it wants to be swung round to see past cover (it picks that in steps), and how far it is by now. */
   private swung = 0;
+  private swing = 0;
   private side = 1;
   /** How far round from side-on the last "fightNear" was; the next one goes the other way. */
   private turned = 0;
@@ -207,11 +213,11 @@ export class DuelCamera {
     const gap = Math.hypot(b.x - a.x, b.z - a.z);
 
     if (!this.auto) {
-      // Free camera: keep the fight centred, leave the rest to the mouse.
-      this.wantLook.copy(this.mid).sub(this.lastMid);
+      // Free camera: keep the fight centred, leave the rest to the mouse. (Gently: the middle leaps a little when one of them falls.)
+      this.wantLook.copy(this.mid).sub(this.lastMid).multiplyScalar(1 - Math.exp(-realDt * KEEPS_UP));
       this.controls.target.add(this.wantLook);
       this.camera.position.add(this.wantLook);
-      this.lastMid.copy(this.mid);
+      this.lastMid.add(this.wantLook);
       this.controls.update();
       this.zoom(LENS, 1 - Math.exp(-realDt * SETTLE));
       return;
@@ -385,11 +391,11 @@ export class DuelCamera {
         this.wantLook.set(this.mid.x + (f.x - this.mid.x) * 0.4 * down, this.mid.y - 0.35 * down, this.mid.z + (f.z - this.mid.z) * 0.4 * down);
       }
     }
-    if (s.cover.length + s.props.length && !shot.startsWith("hero")) this.stepClear(s, shot);
+    if (s.cover.length + s.props.length && !shot.startsWith("hero")) this.stepClear(s, shot, entering ? 1 : 1 - Math.exp(-realDt * SWING));
   }
 
-  /** Swing round, a little at a time, until nothing stands between the camera and those it is looking at. */
-  private stepClear(s: ShotInfo, shot: string) {
+  /** Swing round, a little at a time (`share` of what is left to go), until nothing stands between the camera and those it is looking at. */
+  private stepClear(s: ShotInfo, shot: string, share: number) {
     const at = this.wantLook, dx = this.wantPos.x - at.x, dz = this.wantPos.z - at.z, ang = Math.atan2(dx, dz), far = Math.hypot(dx, dz), y = this.wantPos.y;
     const shoulder = shot.startsWith("shoulder"), seen = shot.startsWith("fight") ? s.chests : shoulder ? [s.chests[shot === "shoulder0" ? 0 : 1]] : [at], step = shoulder ? 0.06 : 0.17;
     const things = [...s.cover, ...s.props];
@@ -408,9 +414,9 @@ export class DuelCamera {
     const tries = Array.from({ length: 17 }, (_, k) => (k - 8) * step).sort((p, q) => Math.abs(p) - Math.abs(q) + (p * this.swung < 0 ? 0.35 : 0) - (q * this.swung < 0 ? 0.35 : 0));
     const free = tries.find((t) => !blocked(ang + t));
     this.swung = free ?? 0;
-    if (!free) return;
-    this.wantPos.x = at.x + Math.sin(ang + free) * far;
-    this.wantPos.z = at.z + Math.cos(ang + free) * far;
+    this.swing += (this.swung - this.swing) * share;
+    this.wantPos.x = at.x + Math.sin(ang + this.swing) * far;
+    this.wantPos.z = at.z + Math.cos(ang + this.swing) * far;
   }
 
   dispose() {

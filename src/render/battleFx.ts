@@ -16,6 +16,9 @@ export class Particles {
   private grow = new Float32Array(MAX);
   private alpha = new Float32Array(MAX);
   private next = 0;
+  /** The first and the last place in the pool that is in use. Only that part is sent to the graphics card and drawn. */
+  private low = MAX;
+  private high = -1;
   private material: THREE.ShaderMaterial;
 
   constructor() {
@@ -46,6 +49,19 @@ export class Particles {
     });
     this.points = new THREE.Points(geo, this.material);
     this.points.frustumCulled = false;
+    this.send();
+  }
+
+  private send() {
+    const geo = this.points.geometry, from = Math.min(this.low, MAX), count = Math.max(0, this.high - from + 1);
+    geo.setDrawRange(count ? from : 0, count);
+    if (!count) return;
+    for (const name of ["position", "tint", "size"]) {
+      const a = geo.attributes[name] as THREE.BufferAttribute;
+      a.clearUpdateRanges();
+      a.addUpdateRange(from * a.itemSize, count * a.itemSize);
+      a.needsUpdate = true;
+    }
   }
 
   /** Call when the canvas size or camera lens changes so puffs keep their real-world size. */
@@ -56,9 +72,19 @@ export class Particles {
   spawn(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, size: number, grow: number, r: number, g: number, b: number, a: number) {
     const i = this.next;
     this.next = (i + 1) % MAX;
-    this.pos.set([x, y, z], i * 3);
-    this.vel.set([vx, vy, vz], i * 3);
-    this.col.set([r, g, b, 0], i * 4);
+    this.low = Math.min(this.low, i);
+    this.high = Math.max(this.high, i);
+    const o = i * 3, c = i * 4;
+    this.pos[o] = x;
+    this.pos[o + 1] = y;
+    this.pos[o + 2] = z;
+    this.vel[o] = vx;
+    this.vel[o + 1] = vy;
+    this.vel[o + 2] = vz;
+    this.col[c] = r;
+    this.col[c + 1] = g;
+    this.col[c + 2] = b;
+    this.col[c + 3] = 0;
     this.life[i] = this.span[i] = life;
     this.size0[i] = this.size[i] = size;
     this.grow[i] = grow;
@@ -85,8 +111,10 @@ export class Particles {
 
   update(dt: number) {
     if (dt <= 0) return;
-    const drag = Math.exp(-dt * 0.9);
-    for (let i = 0; i < MAX; i++) {
+    const drag = Math.exp(-dt * 0.9), from = this.low, to = this.high;
+    this.low = MAX;
+    this.high = -1;
+    for (let i = from; i <= to; i++) {
       if (this.life[i] <= 0) continue;
       this.life[i] -= dt;
       if (this.life[i] <= 0) {
@@ -94,6 +122,8 @@ export class Particles {
         this.size[i] = 0;
         continue;
       }
+      this.low = Math.min(this.low, i);
+      this.high = i;
       const o = i * 3;
       this.pos[o] += this.vel[o] * dt;
       this.pos[o + 1] += this.vel[o + 1] * dt;
@@ -105,16 +135,17 @@ export class Particles {
       this.size[i] = this.size0[i] + this.grow[i] * u;
       this.col[i * 4 + 3] = this.alpha[i] * Math.min(1, u * 8) * (1 - u);
     }
-    const a = this.points.geometry.attributes;
-    a.position.needsUpdate = a.tint.needsUpdate = a.size.needsUpdate = true;
+    this.send();
   }
 
   clear() {
     this.life.fill(0);
     this.size.fill(0);
     for (let i = 3; i < this.col.length; i += 4) this.col[i] = 0;
-    const a = this.points.geometry.attributes;
-    a.tint.needsUpdate = a.size.needsUpdate = true;
+    this.low = MAX;
+    this.high = -1;
+    this.next = 0;
+    this.send();
   }
 }
 

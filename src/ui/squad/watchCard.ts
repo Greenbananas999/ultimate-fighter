@@ -2,7 +2,7 @@
 import { FIGHTER_COLORS } from "../../render/duelScene";
 import type { SquadScene } from "../../render/squad/scene";
 import { teamOf, type Team } from "../../sim/squad/types";
-import { el } from "../dom";
+import { el, say } from "../dom";
 import { namesOf, type SquadState } from "./state";
 
 /** What a man is said to be doing stays at least this long (seconds of the fight), so that it can be read. */
@@ -35,17 +35,17 @@ export function watchCard(teams: SquadState["teams"], labels: string[]) {
         box.replaceChildren(...(!on ? [field] : watched!.crowd ? crowd(on) : on.map((i) => lines[i].row)));
       }
       if (!on) {
-        left.forEach((n, t) => (n.textContent = ` ${vitals.filter((m, i) => teamOf(i, teams) === t && m.state === "fighting").length} of ${teams[t].length} standing`));
+        left.forEach((n, t) => say(n, ` ${vitals.filter((m, i) => teamOf(i, teams) === t && m.state === "fighting").length} of ${teams[t].length} standing`));
         return;
       }
       // Two men at blows: what counts is what each has in his hands. Otherwise: what he is doing.
       for (const i of on) {
         const l = lines[i], health = Math.max(0, Math.round(vitals[i].hp)), down = scene.choreo.fallen(i, time), armed = on.length > 1 && !down, text = armed ? scene.weapon(i) : scene.doing(i, time);
         l.fill.style.width = l.thin.style.width = `${(health / men[i].stats.health) * 100}%`;
-        l.left.textContent = `${health}`;
+        say(l.left, `${health}`);
         l.small.classList.toggle("out", down);
-        l.hp.textContent = `${health} / ${men[i].stats.health}`;
-        l.more.textContent = watched!.more ? ` +${watched!.more}` : "";
+        say(l.hp, `${health} / ${men[i].stats.health}`);
+        say(l.more, watched!.more ? ` +${watched!.more}` : "");
         l.row.classList.toggle("out", down);
         if (text !== l.doing.textContent && (fresh || down || armed || Math.abs(time - l.since) > READ)) {
           l.doing.textContent = text;
