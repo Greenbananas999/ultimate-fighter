@@ -7,7 +7,7 @@ import type { Body, Part, Piece, Spot } from "../cover/ground";
 import { boldness, type Arm } from "../cover/man";
 import type { Rng } from "../rng";
 import type { DuelSliders } from "../sliders";
-import type { SquadEvent, State, Team } from "./types";
+import type { SquadEvent, SquadSetup, State, Team } from "./types";
 
 export interface Man extends Body {
   i: number;
@@ -69,6 +69,7 @@ export interface Fight {
   holds: [boolean, boolean];
   /** Friends lost so far. */
   lost: [number, number];
+  luck: SquadSetup["luck"];
   decided: number | null;
   log: (e: Omit<SquadEvent, "t">) => void;
 }

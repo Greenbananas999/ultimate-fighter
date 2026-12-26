@@ -53,6 +53,11 @@ export interface SquadResult {
   frames: SquadFrame[];
   cover: Piece[];
 }
-export interface SquadSetup { teams: [Warrior[], Warrior[]]; sliders: DuelSliders }
+export interface SquadSetup {
+  teams: [Warrior[], Warrior[]];
+  sliders: DuelSliders;
+  /** Brackets only: this team is having the day of its life. Its blows hurt `by` times as much, and the other team's that much less. */
+  luck?: { team: Team; by: number };
+}
 /** Which team man `i` is in. */
 export const teamOf = (i: number, teams: [unknown[], unknown[]]): Team => (i < teams[0].length ? 0 : 1);

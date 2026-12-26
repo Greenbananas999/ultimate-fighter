@@ -502,3 +502,25 @@ body.battle-mode::before { display: none; }
 .squad-table .out td { opacity: .6; }
 /* The teams stay in sight while you scroll through the cards. */
 @media (min-height: 600px) and (min-width: 761px) { .squad-teams { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; } }
+/* ── Bracket ── */
+.bracket-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin: 16px 0; }
+.bracket-pair { display: flex; flex-direction: column; gap: 4px; border: 1px dashed var(--line); padding: 6px 8px 8px; } .bracket-pair .meta { margin: 0; font-size: 10px; }
+.bracket-tile { font: inherit; text-align: left; cursor: pointer; background: var(--panel); color: var(--green); border: 1px solid var(--line); padding: 8px 10px; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 4px; align-content: start; min-height: 58px; }
+.bracket-tile .meta { margin: 0; } .bracket-tile strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .bracket-tile span:last-child { grid-column: 2; font-size: 11px; color: var(--dim); }
+.bracket-tile:hover, .bracket-tile.on { border-color: var(--green); } .bracket-tile.on { box-shadow: 0 0 12px rgba(77,255,138,.3); } .bracket-tile.empty strong { color: var(--dim); font-weight: normal; }
+.bracket-editor { cursor: default; margin-bottom: 16px; } .bracket-editor .squad-head div { display: flex; gap: 6px; }
+.bracket-name { display: flex; flex-wrap: wrap; gap: 8px; } .bracket-name input, .bracket-name select { font: inherit; font-size: 14px; background: #050b07; color: var(--green); border: 1px solid var(--line); padding: 6px 8px; flex: 1 1 240px; min-width: 0; }
+.bracket-men { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0 20px; }
+.bracket-now { background: var(--panel); border: 1px solid var(--line); padding: 10px 18px 16px; margin-bottom: 22px; }
+.bracket-now > .meta { text-align: center; } .bracket-now .tape-name.out { opacity: .4; } .bracket-now .actions { justify-content: center; margin: 14px 0 0; }
+.bracket-odds { position: relative; margin-top: 12px; } .bracket-mark { position: absolute; top: -7px; bottom: -7px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 10px #fff; }
+.bracket-die { text-align: center; font-size: 46px; font-weight: bold; color: #fff; line-height: 1.1; } .bracket-die.side-a-text { color: var(--green); } .bracket-die.side-b-text { color: var(--amber); } .bracket-won { text-align: center; color: #fff; letter-spacing: .08em; margin: 4px 0 0; }
+.bracket-tree { display: grid; grid-template-columns: repeat(var(--rounds), minmax(200px, 1fr)); column-gap: 28px; overflow-x: auto; padding: 0 2px 8px; margin-bottom: 18px; } .bracket-tree h2 { margin: 0 0 8px; }
+.bracket-crown:not(:empty) { margin-bottom: 26px; }
+.bracket-cell { position: relative; display: flex; align-items: center; min-height: 34px; padding: 4px 0; }
+.bracket-match { position: relative; font: inherit; width: 100%; text-align: left; padding: 0; background: var(--panel); color: var(--green); border: 1px solid var(--line); cursor: pointer; } .bracket-match:disabled { cursor: default; }
+.bracket-match:hover:enabled, .bracket-match.on { border-color: var(--amber); }
+.bracket-cell::before, .bracket-cell::after { position: absolute; width: 14px; border: 0 solid var(--dim); } .bracket-cell.fed::before { content: ""; right: 100%; top: 50%; border-top-width: 1px; }
+.bracket-cell.down::after { content: ""; left: 100%; top: 50%; bottom: 0; border-width: 1px 1px 0 0; } .bracket-cell.up::after { content: ""; left: 100%; top: 0; bottom: 50%; border-width: 0 1px 1px 0; } .bracket-cell.straight::after { content: ""; left: 100%; top: 50%; border-top-width: 1px; }
+.bracket-side { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px; padding: 5px 8px; font-size: 13px; } .bracket-side + .bracket-side { border-top: 1px solid var(--line); }
+.bracket-team { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .bracket-seed, .bracket-chance { color: var(--dim); font-size: 12px; } .bracket-side.won { background: #123322; font-weight: bold; } .bracket-side.lost { opacity: .5; text-decoration: line-through; } .bracket-side.open { color: var(--dim); }

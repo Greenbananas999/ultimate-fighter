@@ -12,6 +12,8 @@ export interface SquadSummary {
   /** Men still standing at the end, when that team wins. */
   leftStanding: [number, number];
   men: ManStats[];
+  /** For each team, the seed of a typical fight that it won, or null if it never did. */
+  typical: [number | null, number | null];
   /** A fight that shows the typical outcome, with everything that happened in it. */
   representative: SquadResult;
   ms: number;
@@ -39,8 +41,11 @@ export function runSquadBatch(setup: SquadSetup, runs: number, baseSeed: number,
     if (onProgress && (i + 1) % 10 === 0) onProgress(i + 1);
   }
   const avgDuration = total / runs, leftStanding: [number, number] = [standing[0] / Math.max(1, wins[0]), standing[1] / Math.max(1, wins[1])];
-  // The one to watch: won by the team that usually wins, of about the usual length and with about the usual number left.
-  const usual: Team = wins[0] >= wins[1] ? 0 : 1, pool = seen.filter((r) => r.winner === usual), odd = (r: (typeof seen)[number]) => Math.abs(r.duration / avgDuration - 1) * 2 + Math.abs(r.left - leftStanding[usual]);
-  const pick = (pool.length ? pool : seen).reduce((a, b) => (odd(b) < odd(a) ? b : a));
-  return { runs, wins, draws, avgDuration, leftStanding, men, representative: simulateSquads(setup, pick.seed, true), ms: performance.now() - start };
+  // The one to watch: of about the usual length for all fights, and with about the usual number left for that winner.
+  const typical = (team: Team | null) => {
+    const pool = seen.filter((r) => r.winner === team), odd = (r: (typeof seen)[number]) => Math.abs(r.duration / avgDuration - 1) * 2 + (team === null ? 0 : Math.abs(r.left - leftStanding[team]));
+    return pool.length ? pool.reduce((a, b) => (odd(b) < odd(a) ? b : a)).seed : null;
+  };
+  const each: SquadSummary["typical"] = [typical(0), typical(1)], usual: Team = wins[0] >= wins[1] ? 0 : 1;
+  return { runs, wins, draws, avgDuration, leftStanding, men, typical: each, representative: simulateSquads(setup, each[usual] ?? typical(null)!, true), ms: performance.now() - start };
 }

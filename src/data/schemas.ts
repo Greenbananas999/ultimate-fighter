@@ -252,6 +252,15 @@ export const ArmyFileSchema = z.object({
   notes: z.string(),
 });
 
+/** Ready-made squads for the bracket: a name, and warriors by id with how many of each. One to five men. */
+export const SquadsSchema = z.array(z.object({
+  name: z.string().min(1).max(28),
+  men: z.record(z.string(), z.number().int().min(1).max(5)).refine((m) => {
+    const n = Object.values(m).reduce((a, b) => a + b, 0);
+    return n >= 1 && n <= 5;
+  }, "a squad has one to five men"),
+}));
+
 export type Weapon = z.infer<typeof WeaponSchema>;
 export type Warrior = z.infer<typeof WarriorSchema>;
 export type Firearm = z.infer<typeof FirearmSchema>;

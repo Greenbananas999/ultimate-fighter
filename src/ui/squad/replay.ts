@@ -24,7 +24,7 @@ function line(e: SquadEvent, names: string[]): string | null {
 }
 
 /** One squad duel in full-screen 3D. It is put together behind the loading screen. `onDone` gets the reason if it couldn't be shown. */
-export function renderReplay(root: HTMLElement, fight: SquadResult, teams: SquadState["teams"], place: Place, loading: Loading, onDone: (problem?: string) => void) {
+export function renderReplay(root: HTMLElement, fight: SquadResult, teams: SquadState["teams"], place: Place, loading: Loading, onDone: (problem?: string) => void, labels = TEAMS, doneLabel = "FINAL STATS ▶") {
   document.body.classList.add("battle-mode");
   const men = teams.flat(), names = namesOf(teams), stage = el("div", { class: "stage" }), popups = el("div", { class: "popups" }), clock = el("span", { class: "clock" }, "0.0 s"), feed = el("div", { class: "feed-box duel-feed" }), endBox = el("div", { class: "end-box squad-end", hidden: "" });
   const cardName = el("div", { class: "card-name" }), cardSub = el("div", { class: "card-sub" }), card = el("div", { class: "name-card" }, cardName, cardSub);
@@ -58,7 +58,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   root.replaceChildren(
     el("div", { class: "battle-wrap" }, stage, el("div", { class: "vignette" }), popups, card,
       el("div", { class: "hud-top" }, side(0),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button("FINAL STATS ▶", () => close())), el("div", { class: "speed" }, director, slow, skip)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button(doneLabel, () => close())), el("div", { class: "speed" }, director, slow, skip)),
         side(1)),
       feed, el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"), endBox));
 
@@ -111,7 +111,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
     const team = scene.presenting(time);
     card.classList.toggle("show", team !== null);
     if (team !== null) {
-      cardName.textContent = TEAMS[team];
+      cardName.textContent = labels[team];
       cardName.style.color = FIGHTER_COLORS[team];
       cardSub.textContent = teamLine(teams[team]);
       card.classList.toggle("right", team === 1);
@@ -138,10 +138,10 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
     const w = fight.winner, best = bestOf(fight.tally);
     endBox.replaceChildren(
       el("h2", {}, "FIGHT OVER"),
-      el("div", { class: "banner", style: w === null ? "" : `color:${FIGHTER_COLORS[w]}` }, w === null ? "DRAW" : `${TEAMS[w]} WINS`),
+      el("div", { class: "banner", style: w === null ? "" : `color:${FIGHTER_COLORS[w]}` }, w === null ? "DRAW" : `${labels[w].toUpperCase()} WINS`),
       el("p", {}, `Best fighter: ${names[best]}, ${fight.tally[best].kills} ${fight.tally[best].kills === 1 ? "kill" : "kills"}`),
-      killTable(fight, teams),
-      el("div", { class: "actions" }, button("FINAL STATS ▶", () => close(), "", "back"), button("↺ WATCH AGAIN", again, "", "back")));
+      killTable(fight, teams, labels),
+      el("div", { class: "actions" }, button(doneLabel, () => close(), "", "back"), button("↺ WATCH AGAIN", again, "", "back")));
     endBox.hidden = false;
   };
   void start();

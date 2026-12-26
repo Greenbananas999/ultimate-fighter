@@ -1883,3 +1883,16 @@ export const FRONT = {
   /** A Firefight you watched: how far it moves the tug of war when one side wins it. */
   WATCHED_PUSH: 0.7, WATCHED_NERVE: 6,
 };
+
+/** Brackets: squads in a knockout tournament (see src/sim/bracket). A match is fought many times over for the odds, and then one roll of a hundred-sided die decides it. */
+export const BRACKET = {
+  /** Nobody is ever a hopeless case: the weaker team wins at least this many times in a hundred, whatever the simulated fights say. */
+  LONGEST_SHOT: 10,
+  /** A win counts as an upset when the winner had at most this many chances in a hundred. */
+  UPSET: 35,
+  /** To seed the teams, every team fights every other team this many times. */
+  SEEDING_FIGHTS: 10,
+  /** When the dice pick a team that never won a simulated fight, look for one it does win: this many tries, then its blows count this much more (and the enemy's less), and again. */
+  TRIES: 12,
+  LUCKIER: 1.25,
+};

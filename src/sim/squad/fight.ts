@@ -71,11 +71,11 @@ function flee(f: Fight, me: Man, dt: number) {
   f.log({ actor: me.i, action: "away" });
 }
 
-export function simulateSquads({ teams, sliders }: SquadSetup, seed: number, record = true): SquadResult {
+export function simulateSquads({ teams, sliders, luck }: SquadSetup, seed: number, record = true): SquadResult {
   const rng = makeRng(seed), half = sliders.distance / 2, all = teams.flat(), guns = all.some((w) => w.weapons.some((x) => x.firearm));
   const pieces = guns ? groundFor(sliders.distance, all.length, rng) : [];
   const result: SquadResult = { seed, winner: null, duration: 0, decided: 0, tally: [], events: [], frames: [], cover: pieces };
-  const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], lost: [0, 0], decided: null, log: (e) => void (record && result.events.push({ t: f.t, ...e })) };
+  const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], lost: [0, 0], luck, decided: null, log: (e) => void (record && result.events.push({ t: f.t, ...e })) };
   for (const team of [0, 1] as const) for (const w of teams[team]) f.men.push(makeMan(f.men.length, team, w, { x: 0, z: 0 }, sliders, rng));
   // They start in their places: shields in front, archers behind.
   for (const m of f.men) {
