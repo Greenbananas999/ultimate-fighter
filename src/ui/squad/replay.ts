@@ -3,24 +3,13 @@ import type { Place } from "../../render/arena/places";
 import { FIGHTER_COLORS } from "../../render/duelScene";
 import { loadHuman } from "../../render/human/data";
 import { INTRO_SECONDS, SquadScene } from "../../render/squad/scene";
-import { teamOf, type SquadEvent, type SquadResult, type Team } from "../../sim/squad/types";
+import { teamOf, type SquadResult, type Team } from "../../sim/squad/types";
 import type { Loading } from "../duel/loading";
 import { el } from "../dom";
 import { soundButton } from "../soundButton";
 import { bestOf, namesOf, TEAMS, teamLine, type SquadState } from "./state";
 import { killTable } from "./table";
-
-const PART = { head: "head", torso: "body", arms: "arm", legs: "leg" };
-function line(e: SquadEvent, names: string[]): string | null {
-  const who = names[e.actor], foe = names[e.target ?? 0];
-  switch (e.action) {
-    case "hit": return `${who} hits ${foe} ${e.rounds && e.rounds > 1 ? `${e.rounds} times ` : ""}${e.part ? `in the ${PART[e.part]} ` : e.from === "behind" ? "from behind " : ""}with the ${e.weapon} for ${e.damage}${e.crit ? " — CRITICAL!" : ""}`;
-    case "kill": return `☠ ${who.toUpperCase()} KILLS ${foe.toUpperCase()}!`;
-    case "misfire": return `Click! ${who}'s ${e.weapon} misfires.`;
-    case "charge": return `${who} charges!`;
-    default: return null;
-  }
-}
+import { watchCard } from "./watchCard";
 
 /** A match in a bracket: the teams have names, and at the end there is a result to show and a bar with the way on. */
 export interface BracketMatch {
@@ -33,7 +22,7 @@ export interface BracketMatch {
 export function renderReplay(root: HTMLElement, fight: SquadResult, teams: SquadState["teams"], place: Place, loading: Loading, onDone: (problem?: string) => void, match?: BracketMatch) {
   document.body.classList.add("battle-mode");
   const labels = match?.labels ?? TEAMS;
-  const men = teams.flat(), names = namesOf(teams), stage = el("div", { class: "stage" }), popups = el("div", { class: "popups" }), clock = el("span", { class: "clock" }, "0.0 s"), feed = el("div", { class: "feed-box duel-feed" }), endBox = el("div", { class: "end-box squad-end", hidden: "" });
+  const men = teams.flat(), names = namesOf(teams), stage = el("div", { class: "stage" }), popups = el("div", { class: "popups" }), clock = el("span", { class: "clock" }, "0.0 s"), watch = watchCard(teams, labels), endBox = el("div", { class: "end-box squad-end", hidden: "" });
   const cardName = el("div", { class: "card-name" }), cardSub = el("div", { class: "card-sub" }), card = el("div", { class: "name-card" }, cardName, cardSub);
   // One line for every man: his name, his kills and his health.
   const rows = men.map((_, i) => {
@@ -73,7 +62,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
       el("div", { class: "hud-top" }, side(0),
         el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), ...(match ? [button("TO THE END ▶", toEnd), button("BRACKET", () => close())] : [button("FINAL STATS ▶", () => close())])), el("div", { class: "speed" }, director, slow, soundButton(), skip)),
         side(1)),
-      feed, el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"), endBox));
+      watch.box, el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"), endBox));
 
   const step = (share: number, doing: string) => {
     loading.step(share, doing);
@@ -88,7 +77,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
       await loadArena(place);
       await step(0.7, "PUTTING ON THE ARMOR");
       if (closed) return;
-      const ready = (scene = new SquadScene(stage, fight, teams, place));
+      const ready = (scene = new SquadScene(stage, fight, teams, place, names));
       ready.cam.onAutoChange = (on) => director.classList.toggle("on", on);
       ready.onPopup = (pos, text, crit) => {
         const p = ready.project(pos);
@@ -144,9 +133,9 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
         const kills = events.filter((e) => e.action === "kill" && e.actor === i).length;
         rows[i].kills.textContent = "☠".repeat(kills);
       });
-      feed.replaceChildren(...events.map((e) => ({ e, text: line(e, names) })).filter((x) => x.text).slice(-5).map(({ e, text }) => el("div", { class: `feed-line ${e.action === "kill" ? "k-rout" : e.crit ? "k-charge" : ""}`, style: `border-color:${FIGHTER_COLORS[teamOf(e.actor, teams)]}` }, `${e.t.toFixed(1).padStart(5)}s  ${text}`)));
     }
     if (before < end && time >= end) finish();
+    watch.update(scene, time, !endBox.hidden);
     frameId = requestAnimationFrame((next) => frame(next, scene));
   };
   /** Who won, and what every man did. It stays until a button is pressed, because there is something to read. */

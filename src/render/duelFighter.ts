@@ -168,6 +168,11 @@ export class Fighter {
     this.current = "";
   }
 
+  /** The name of the weapon he is using now. */
+  get using(): string {
+    return this.current;
+  }
+
   /** Every weapon he carries. */
   get arms(): WeaponModel[] {
     return [...this.models.values()];
