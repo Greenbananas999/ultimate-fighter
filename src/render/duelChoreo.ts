@@ -116,18 +116,30 @@ const HANG_BACK = 0.32;
 /** How much further each backs off (on average) during a breather between exchanges. */
 const REST_BACK = 0.5;
 /** How far a feint steps in, and how far the other man gives way. */
-const FEINT_STEP = 0.75;
+const FEINT_STEP = 0.55;
 const FLINCH_STEP = 0.22;
 /** How far a blocked attacker is shoved back, and how far a shield-bearer steps into his block. */
 const SHOVE = 0.28;
 const BLOCK_STEP = 0.1;
-/** Extra circling speed during a breather (radians per second; 1 radian is about a sixth of a full circle). */
-const PROWL = 0.75;
+/**
+ * How fast a man goes sideways round the other (metres a second): the quickest of his restless shuffle while they trade
+ * blows, and his steady prowl during a breather. A man stepping sideways on guard takes short steps, about two a second;
+ * much over half a metre a second and he has to bound along, which looks like hopping.
+ */
+const SHUFFLE = 0.45, PROWL = 0.6;
 /** Among cover, how far they pace to either side of a straight line between them (radians). */
 const PACING = 0.7;
 /** How far the attacker steps in past his waiting spot (hand weapons / long weapons). */
 const STEP_IN = 0.3;
 const STEP_IN_LONG = 0.5;
+/**
+ * How long these steps take (seconds). A body has weight: it goes in with one driving step and comes back out more
+ * slowly, and even a man who is hit or leaps aside needs a quarter of a second to get going. Any quicker and his legs
+ * can't keep up, so he seems to bounce over the ground.
+ */
+/** How long before and after a blow the two take to drift to the distance it needs, and back (seconds). */
+const DRIFT_TAKES = 2;
+const IN_TAKES = 0.45, OUT_TAKES = 0.8, KNOCKED_TAKES = 0.28, DODGE_TAKES = 0.3;
 // Striking distance = how far a striking body carries the shoulder forward + a comfortably extended arm
 // + the weapon from hand to point + how far in front of the other man the thing being hit is.
 export const LUNGE = 0.42;
@@ -179,6 +191,8 @@ export class Choreo implements Script {
   private stage: CoverStage | null = null;
   /** The blows that set their own striking distance, widest first. */
   private spaced: Beat[] = [];
+  /** How much wider or closer than the fight's own distance each of those needs them to stand. */
+  private drifts: { at: number; by: number }[] | null = null;
   /** Their paths and every step they take, once the distances of the blows are settled. */
   private walk: { tracks: [Track, Track]; steps: [Steps, Steps] } | null = null;
 
@@ -262,11 +276,13 @@ export class Choreo implements Script {
     for (let k = 1; k < n; k++) {
       const t = k * TICK_SECONDS;
       const lull = this.lull(t);
-      const shuffle = 0.6 * Math.sin(t * 0.9 + this.phase) + 0.4 * Math.sin(t * 0.37 + this.phase * 2.1) + 0.25;
+      const shuffle = ((0.6 * Math.sin(t * 0.9 + this.phase) + 0.4 * Math.sin(t * 0.37 + this.phase * 2.1) + 0.25) / 1.25) * SHUFFLE;
       const roomy = this.clearAround(t);
       const prowl = (hash(fight.seed + lull.k * 613) % 2 ? 1 : -1) * PROWL;
       const alive = this.killTime === null || t < this.killTime ? 1 : 0;
-      this.angles[k] = this.angles[k - 1] + this.closeness(t) * alive * roomy * (shuffle * (1 - 0.6 * lull.rest) + prowl * lull.rest) * TICK_SECONDS;
+      // The further apart they stand, the bigger the circle each walks, so the turning is slower: it is his speed over the ground that is set.
+      const radius = (this.gap(t) + this.room) / 2 + HANG_BACK + REST_BACK * lull.rest;
+      this.angles[k] = this.angles[k - 1] + ((this.closeness(t) * alive * roomy * (shuffle * (1 - 0.6 * lull.rest) + prowl * lull.rest)) / radius) * TICK_SECONDS;
     }
   }
 
@@ -381,11 +397,11 @@ export class Choreo implements Script {
     let across = 0;
     for (const b of this.beats) {
       const dt = time - b.impact;
-      if (dt < -0.6 || (dt > 1.2 && !b.kill)) continue;
+      if (dt < -0.6 || (dt > 1.3 && !b.kill)) continue;
       const stopped = !b.hit && !b.ranged && isStopped(b.reaction);
       if (b.actor === who) {
-        if (!b.ranged) along += (HANG_BACK + (b.kind === "spear" || b.kind === "polearm" || b.kind === "bayonet" ? STEP_IN_LONG : STEP_IN)) * bump(time, b.impact - 0.34, b.impact, b.impact + 0.55);
-        if (stopped) along -= SHOVE * bump(time, b.impact, b.impact + 0.2, b.impact + 0.9); // his blow is turned and he is shoved off
+        if (!b.ranged) along += (HANG_BACK + (b.kind === "spear" || b.kind === "polearm" || b.kind === "bayonet" ? STEP_IN_LONG : STEP_IN)) * bump(time, b.impact - IN_TAKES, b.impact, b.impact + OUT_TAKES);
+        if (stopped) along -= SHOVE * bump(time, b.impact, b.impact + KNOCKED_TAKES, b.impact + 1); // his blow is turned and he is shoved off
         if (b.kill) along -= 0.5 * smoothstep(b.impact + 0.7, b.impact + 2, time); // the winner steps back from the body
         continue;
       }
@@ -396,16 +412,16 @@ export class Choreo implements Script {
         along -= d.back * (0.35 * smoothstep(0, 0.3, u) + 0.65 * u);
         across += d.aside * smoothstep(0, 1, u);
       }
-      else if (b.hit) along -= (b.crit ? 0.6 : 0.35) * bump(time, b.impact, b.impact + 0.16, b.impact + 0.95);
-      else if (b.reaction === "dodge") along -= 0.5 * bump(time, b.impact - 0.22, b.impact, b.impact + 0.7);
-      else if (b.reaction === "sidestep") across += side * 0.6 * bump(time, b.impact - 0.24, b.impact, b.impact + 0.8);
+      else if (b.hit) along -= (b.crit ? 0.5 : 0.35) * bump(time, b.impact, b.impact + KNOCKED_TAKES, b.impact + 1.1);
+      else if (b.reaction === "dodge") along -= 0.5 * bump(time, b.impact - DODGE_TAKES, b.impact, b.impact + 0.9);
+      else if (b.reaction === "sidestep") across += side * 0.55 * bump(time, b.impact - DODGE_TAKES, b.impact, b.impact + 0.9);
       else if (b.reaction === "block" || b.reaction === "blockHigh") along += (b.ranged ? 0 : BLOCK_STEP) * bump(time, b.impact - 0.2, b.impact + 0.05, b.impact + 0.5); // meets the blow with the shield
       else if (stopped) along -= 0.12 * bump(time, b.impact, b.impact + 0.1, b.impact + 0.5);
     }
     for (const f of this.feints) {
-      if (time < f.at - 0.5 || time > f.at + 0.8) continue;
-      if (f.actor === who) along += FEINT_STEP * bump(time, f.at - 0.42, f.at, f.at + 0.5);
-      else along -= FLINCH_STEP * bump(time, f.at - 0.12, f.at + 0.12, f.at + 0.7);
+      if (time < f.at - 0.5 || time > f.at + 0.9) continue;
+      if (f.actor === who) along += FEINT_STEP * bump(time, f.at - 0.45, f.at, f.at + 0.7);
+      else along -= FLINCH_STEP * bump(time, f.at - 0.12, f.at + 0.16, f.at + 0.8);
     }
     return { along, across };
   }
@@ -430,6 +446,7 @@ export class Choreo implements Script {
   /** Call after changing any blow's `spacing`. */
   respace() {
     this.walk = null;
+    this.drifts = null;
     this.spaced = this.beats.filter((b) => b.spacing > 0).sort((x, y) => y.spacing - x.spacing);
   }
 
@@ -461,22 +478,45 @@ export class Choreo implements Script {
       const { x, z } = eased[i];
       for (let k = 0; k < n; k++) ({ x: x[k], z: z[k] } = stage.outside({ x: x[k], z: z[k] }, stage.at(i, this.toFight(k * STEP_DT))));
     });
-    const blows = this.beats.filter((b) => !b.ranged).map((b) => b.impact).sort((x, y) => x - y);
-    const steps = eased.map((t, i) => new Steps(t, (time) => plans[Math.max(0, Math.min(n - 1, Math.round(time / STEP_DT)))][i], blows, this.loser === i ? this.killTime! + this.death!.gives + 0.2 : Infinity, stage ? (body, foot) => stage.foothold(body, foot) : undefined)) as [Steps, Steps];
+    // The moments a step has to be down by: every blow, and the end of being knocked or shoved back by one.
+    const blows = (i: number) => this.beats.filter((b) => !b.ranged).flatMap((b) => ((b.target === i && b.hit && !b.kill) || (b.actor === i && !b.hit && isStopped(b.reaction)) ? [b.impact, b.impact + KNOCKED_TAKES] : [b.impact])).sort((x, y) => x - y);
+    const steps = eased.map((t, i) => new Steps(t, (time) => plans[Math.max(0, Math.min(n - 1, Math.round(time / STEP_DT)))][i], blows(i), this.loser === i ? this.killTime! + this.death!.gives + 0.2 : Infinity, stage ? (body, foot) => stage.foothold(body, foot) : undefined)) as [Steps, Steps];
     return { tracks: eased, steps };
   }
-  /** The same straight from the plan, before the footwork is worked out (for rehearsing the blows). */
-  plan(time: number): [Stance, Stance] {
-    const t = Math.max(0, time);
+  /** How far each man is from the middle between them, going by the fight and their footwork alone. */
+  private reach(t: number) {
     const [a, b] = this.easedPos(this.toFight(t));
-    const mid = (a + b) / 2 - this.origin;
     const men = this.stage && ([0, 1] as const).map((i) => this.stage!.at(i, this.toFight(t)));
     const f0 = this.footwork(0, t), f1 = this.footwork(1, t);
     // Each fighter's own distance from the middle, so a lunge moves the man who lunges and nobody else.
     // (With cover the extra room between them only opens up once they are close.)
     const near = men ? this.closeness(t) : 1, apart = men ? Math.hypot(men[1].x - men[0].x, men[1].z - men[0].z) : Math.abs(b - a);
     const base = (apart + this.room * near) / 2;
-    let h0 = base - f0.along, h1 = base - f1.along;
+    return { a, b, men, f0, f1, near, h0: base - f0.along, h1: base - f1.along };
+  }
+  /**
+   * Their weapons decide how far apart they fight: two spearmen stand well back, a man with a dagger has to come close.
+   * So around each blow both drift, unhurriedly, towards the distance that blow needs. This is how much wider (+) or
+   * closer (-) than the fight's own distance they stand at a moment (metres).
+   */
+  private drift(t: number): number {
+    this.drifts ??= this.spaced.map((b) => {
+      const r = this.reach(b.impact);
+      return { at: b.impact, by: b.spacing - (r.h0 + r.h1) };
+    });
+    let sum = 0, all = 0;
+    for (const d of this.drifts) {
+      const w = 1 - smoothstep(0, DRIFT_TAKES, Math.abs(t - d.at));
+      sum += w * d.by;
+      all += w;
+    }
+    return sum / Math.max(1, all);
+  }
+  /** The same straight from the plan, before the footwork is worked out (for rehearsing the blows). */
+  plan(time: number): [Stance, Stance] {
+    const t = Math.max(0, time);
+    const { a, b, men, f0, f1, near, ...r } = this.reach(t), mid = (a + b) / 2 - this.origin, drift = this.drift(t) / 2;
+    let h0 = r.h0 + drift, h1 = r.h1 + drift;
     // As a blow comes in, the attacker judges his distance so the point arrives on its target, not short of it or through it.
     // (When two blows land together the closer distance wins: a long weapon can be drawn back, a short one can't be stretched.)
     // (Among cover he may still be running up, so he starts sooner and closes the gap without a lurch.)

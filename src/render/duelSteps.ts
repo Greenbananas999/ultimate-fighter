@@ -37,6 +37,13 @@ const TOO_FAR = 0.62;
  * blow lands: how long that foot is in the air, how soon before the blow it is down, and how far beyond him it reaches.
  */
 const LUNGE_FROM = 0.2, LUNGE_AIR = 0.25, LUNGE_EARLY = 0.03, LUNGE_REACH = 0.1;
+/**
+ * Before a long lunge he gathers himself: the back foot is brought up under him first (this many seconds in the air), if
+ * the lunge would otherwise leave it further behind than this (metres). Then the back leg has something to push from.
+ */
+const GATHER = 0.2, GATHER_FROM = 0.55;
+/** A foot hurried to the ground, because the other is being left behind, is still in the air this long (seconds). */
+const HURRY = 0.14;
 
 export const STEP_DT = 1 / 60;
 
@@ -92,7 +99,7 @@ export class Steps {
   private dashes: Dash[] = [];
   private n: number;
 
-  /** `stance` tells how he carries himself at a moment, `blows` when he strikes or is struck at; after `last` he takes no more steps (he is going down); `foothold` keeps his feet out of walls. */
+  /** `stance` tells how he carries himself at a moment, `blows` when he strikes, is struck at or has been knocked back; after `last` he takes no more steps (he is going down); `foothold` keeps his feet out of walls. */
   constructor(private track: Track, private stance: (time: number) => Stance, private blows: number[], last = Infinity, private foothold = (_body: Spot, foot: Spot): Spot => foot) {
     this.n = track.x.length;
     this.findDashes();
@@ -166,7 +173,7 @@ export class Steps {
   private plan(end: number) {
     const now = [0, 1].map((i) => this.plants[i][0] = { ...this.home(i, 0), ...this.foothold(this.at(0), this.home(i, 0)), on: -Infinity, off: Infinity, dash: null, roll: 0 }) as [Plant, Plant];
     const put = (i: number, p: Plant) => { this.plants[i].push(p); now[i] = p; };
-    let busyTill = 0, dash = 0, blow = 0;
+    let busyTill = 0, dash = 0, blow = 0, gathered = -1;
     for (let t = 0; t < end; t += STEP_DT) {
       const d = this.dashes[dash];
       if (d && t >= d.from - 1e-6) {
@@ -190,9 +197,22 @@ export class Steps {
       // A blow coming up: be ready for the step that goes with it, and take it on time.
       while (this.blows[blow] !== undefined && this.blows[blow] - LUNGE_EARLY - LUNGE_AIR < t - STEP_DT) blow++;
       const lunge = this.lunge(this.blows[blow]), go = (this.blows[blow] ?? Infinity) - LUNGE_EARLY - LUNGE_AIR;
+      if (lunge && gathered !== blow && t >= go - GATHER && t < go - 0.08 && now[0].on <= t && now[1].on <= t) {
+        gathered = blow;
+        const back = (now[0].x - now[1].x) * lunge.x + (now[0].z - now[1].z) * lunge.z > 0 ? 1 : 0, then = this.at(this.blows[blow]);
+        if (Math.hypot(then.x - now[back].x, then.z - now[back].z) > GATHER_FROM) {
+          this.lift(back, now, t);
+          put(back, this.landing(back, now[back], go - 0.01, LUNGE_AIR / 2, now[1 - back], true));
+          busyTill = go - 0.01;
+          continue;
+        }
+      }
       if (lunge && t >= go) {
         blow++;
-        const i = (now[0].x - now[1].x) * lunge.x + (now[0].z - now[1].z) * lunge.z > 0 ? 0 : 1, land = t + LUNGE_AIR;
+        // The leading foot goes, as a fencer's does. But if the other is already so far behind that it would be left
+        // there, that one comes through instead, as in walking.
+        const front = (now[0].x - now[1].x) * lunge.x + (now[0].z - now[1].z) * lunge.z > 0 ? 0 : 1, then = this.at(this.blows[blow - 1]), land = t + LUNGE_AIR;
+        const i = now[1 - front].on <= t && now[front].on <= t && Math.hypot(then.x - now[1 - front].x, then.z - now[1 - front].z) > GATHER_FROM + 0.1 ? 1 - front : front;
         if (now[1 - i].on <= t + 0.08) {
           // (If that foot was on its way somewhere else it goes here instead.)
           if (now[i].on > t) {
@@ -210,16 +230,19 @@ export class Steps {
       }
       const inAir = [0, 1].map((i) => t < now[i].on);
       if (t < busyTill) {
-        // Thrown further than his standing leg reaches: he has to hop.
-        const i = inAir[0] ? 1 : 0;
-        if (inAir[i] || !inAir[1 - i] || t - now[i].on < 0.1 || Math.hypot(here.x - now[i].x, here.z - now[i].z) < TOO_FAR) continue;
-        this.lift(i, now, t);
-        const land = Math.max(t + 0.16, now[1 - i].on + 0.06);
-        put(i, this.landing(i, now[i], land, 0.08, now[1 - i]));
-        busyTill = land + 0.03;
+        // Thrown further than his standing leg reaches: the foot in the air comes down at once, so that this one can
+        // follow. (He never has both off the ground unless he is running.)
+        const i = inAir[0] ? 1 : 0, j = 1 - i;
+        if (inAir[i] || !inAir[j] || t - now[i].on < 0.1 || Math.hypot(here.x - now[i].x, here.z - now[i].z) < TOO_FAR) continue;
+        const from = this.plants[j][this.plants[j].length - 2], land = Math.max(t + 0.05, from.off + HURRY);
+        if (land > now[j].on - 0.03) continue;
+        this.plants[j].pop();
+        now[j] = from;
+        put(j, this.landing(j, from, land, 0.08, now[i]));
+        busyTill = land;
         continue;
       }
-      if (Math.max(...far) < FIDGET || (lunge && t + air > go + 0.03)) continue;
+      if (Math.max(...far) < FIDGET || (lunge && t + air > go + 0.03 - (lunge.far > GATHER_FROM - 0.15 ? GATHER : 0))) continue;
       // Which foot? The one further out of place. If there is little in it, the one on the side he is going to,
       // for a short step, or else the one that is left behind.
       let i = far[0] > far[1] ? 0 : 1;
@@ -238,7 +261,7 @@ export class Steps {
   private lunge(at: number | undefined) {
     if (at === undefined) return null;
     const a = this.at(at - LUNGE_EARLY - LUNGE_AIR), b = this.at(at), x = b.x - a.x, z = b.z - a.z, d = Math.hypot(x, z);
-    return d > LUNGE_FROM ? { x: x / d, z: z / d } : null;
+    return d > LUNGE_FROM ? { x: x / d, z: z / d, far: d } : null;
   }
 
   private lift(i: number, now: [Plant, Plant], t: number) {
