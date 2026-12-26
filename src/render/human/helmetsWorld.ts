@@ -124,9 +124,9 @@ export function headcloth(k: Kit, color: string, stripe: string) {
 }
 
 /** Open steel cap of the Scottish isles and Ireland with a mail hood to the shoulders. */
-export function mailHood(k: Kit) {
+export function mailHood(k: Kit, crown = 9) {
   const h = k.headSize, mail = M.mail("#8f959b", true);
-  k.wear("mail-hood", { parts: ["head", "torso"], neck: 0.6, bottom: h.chinY - 0.09, also: (_i, x, y, z) => (z > h.midZ + 0.03 ? (Math.hypot(x / 0.058, (y - h.eyeY + 0.012) / 0.074) - 1) * 0.055 : 1) }, mail, { off: 0.009, smooth: 5, hem: 0.004 });
+  k.wear("mail-hood", { parts: ["head", "torso"], neck: 0.6, bottom: h.chinY - 0.09, also: (_i, x, y, z) => Math.min(crown - y, z > h.midZ + 0.03 ? (Math.hypot(x / 0.058, (y - h.eyeY + 0.012) / 0.074) - 1) * 0.055 : 1) }, mail, { off: 0.009, smooth: 5, hem: 0.004 });
 }
 
 /** Dark-tipped feathers standing in the hair at the back of the head. */

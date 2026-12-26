@@ -1,0 +1,95 @@
+{
+  "id": "copper-age-hunter",
+  "name": "Copper Age Hunter",
+  "era": "Copper Age, about 3250 BC",
+  "origin": "Ötztal Alps, between Italy and Austria",
+  "continent": "europe",
+  "year": -3250,
+  "blurb": "A mountain man from the time of Ötzi the Iceman: a yew bow taller than he is, a flint knife, and an axe of almost pure copper that few men could own.",
+  "stats": {
+    "strength": 68,
+    "speed": 72,
+    "endurance": 88,
+    "training": 62,
+    "armor": 12,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Yew longbow",
+      "range": "long",
+      "damage": 56,
+      "accuracy": 72,
+      "speed": 46,
+      "armorPiercing": 40,
+      "notes": "A plain bow of yew, as long as a man is tall, shooting flint-tipped arrows. Ötzi himself was killed by a flint arrow in the shoulder."
+    },
+    {
+      "name": "Copper-headed axe",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 71,
+      "speed": 60,
+      "armorPiercing": 34,
+      "notes": "A blade of 99.7% pure copper on a 60 cm yew handle. Softer than bronze, but it still splits a skull."
+    },
+    {
+      "name": "Flint dagger",
+      "range": "short",
+      "damage": 52,
+      "accuracy": 68,
+      "speed": 76,
+      "armorPiercing": 16,
+      "notes": "A short flint blade in an ash handle, 13 cm in all. Very sharp, easily broken."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Mountain legs",
+      "effect": "stamina",
+      "value": 8
+    },
+    {
+      "name": "Lifelong hunter",
+      "effect": "accuracy",
+      "value": 6
+    }
+  ],
+  "sneaks": true,
+  "confidence": "medium",
+  "sources": [
+    "https://www.iceman.it/en/equipment/",
+    "https://en.wikipedia.org/wiki/Otzi",
+    "https://www.penn.museum/sites/expedition/otzi-the-iceman/"
+  ],
+  "notes": "Clothes, axe, bow, arrows and dagger all follow the things found with Ötzi, so his kit is very well known; how men of his time really fought is not. Ötzi's own bow was unfinished, so this one is shown as he meant it to be. Training 62 is a guess for a hunter and raider rather than a soldier. Armour 12 is for a coat of goat and sheep hide. Copper is soft, so the axe has less armour-piercing than a bronze or steel one.",
+  "addedBy": "claude",
+  "look": {
+    "people": "mediterranean",
+    "age": 0.55,
+    "build": "lean",
+    "skin": "#a9754f",
+    "hair": "#1d1511",
+    "hairStyle": "long",
+    "beardStyle": "full",
+    "cloth": "#8a6a48",
+    "trim": "#33251a",
+    "metal": "#b9683a",
+    "legCloth": "#a98a63",
+    "clothes": "tunic",
+    "weave": "strips",
+    "sleeves": "long",
+    "trousers": false,
+    "torso": "none",
+    "arms": "bare",
+    "legs": "hides",
+    "feet": "shoes",
+    "helmet": "bearcap",
+    "crest": "#3a271a",
+    "cape": null,
+    "necklace": null,
+    "shield": "none",
+    "armor": "none",
+    "style": "agile"
+  }
+}

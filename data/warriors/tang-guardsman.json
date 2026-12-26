@@ -1,0 +1,93 @@
+{
+  "id": "tang-guardsman",
+  "name": "Tang Guardsman",
+  "era": "Tang dynasty, about AD 755",
+  "origin": "Chang’an, China",
+  "continent": "asia",
+  "year": 755,
+  "blurb": "Heavy infantry of the greatest empire of its day, with two mirror-bright discs on his chest and a two-handed blade taller than he is.",
+  "stats": {
+    "strength": 80,
+    "speed": 52,
+    "endurance": 80,
+    "training": 88,
+    "armor": 72,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Tang horn bow",
+      "range": "long",
+      "damage": 56,
+      "accuracy": 74,
+      "speed": 62,
+      "armorPiercing": 48,
+      "notes": "Every soldier in the army lists was issued a bow, whatever else he carried."
+    },
+    {
+      "name": "Modao long blade",
+      "range": "mid",
+      "damage": 82,
+      "accuracy": 68,
+      "speed": 46,
+      "armorPiercing": 58,
+      "notes": "A straight blade of about a metre on a grip just as long. Ranks of these were set in the front line to stop cavalry."
+    },
+    {
+      "name": "Hengdao sabre",
+      "range": "short",
+      "damage": 72,
+      "accuracy": 76,
+      "speed": 70,
+      "armorPiercing": 34,
+      "notes": "A straight single-edged sword, the ancestor of the Japanese sword."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Wall of blades",
+      "effect": "attack",
+      "value": 6
+    },
+    {
+      "name": "Bright armour",
+      "effect": "defense",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Changdao",
+    "https://en.wikipedia.org/wiki/Chinese_armour",
+    "https://dragonsarmory.blogspot.com/2017/01/tang-military-overview.html"
+  ],
+  "notes": "The armour is the 'bright armour' of Tang tomb guardians: two polished plates tied on with cords over laced iron scales. Those statues are partly show, so how common it was in the field is uncertain; about six soldiers in ten had armour of some kind. No long blade survives, so its size comes from old texts, which describe about seven feet in all. Speed is low for the weight, training high for a professional guard.",
+  "addedBy": "claude",
+  "look": {
+    "people": "eastasian",
+    "age": 0.35,
+    "build": "strong",
+    "skin": "#cfa078",
+    "hair": "#0e0d0f",
+    "hairStyle": "topknot",
+    "beardStyle": "goatee",
+    "cloth": "#a5381f",
+    "trim": "#2f6b5a",
+    "metal": "#9ba1a6",
+    "legCloth": "#d8c8a4",
+    "bootColor": "#1d1a19",
+    "clothes": "robe",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "mingguang",
+    "arms": "metal",
+    "legs": "trousers",
+    "feet": "boots",
+    "helmet": "tang",
+    "crest": "#a5281c",
+    "cape": null,
+    "shield": "none",
+    "armor": "heavy",
+    "style": "disciplined"
+  }
+}

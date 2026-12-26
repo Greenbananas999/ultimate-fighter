@@ -248,7 +248,7 @@ export function bracers(k: Kit, color: string, o: { metal?: boolean; from?: numb
 }
 
 /** A cloak from the shoulders. Returns the function that makes it stream and ripple. */
-export function cloak(k: Kit, color: string, trim: string | null, o: { length?: number; stuff?: Stuff } = {}) {
+export function cloak(k: Kit, color: string, trim: string | null, o: { length?: number; stuff?: Stuff; yoke?: number } = {}) {
   const COLS = 26, ROWS = 20, y = k.t.y, len = o.length ?? y.neck - 0.28, stuff = o.stuff ?? M.cloth(color, "wool", true);
   const chest = k.bone("chest"), half = Math.abs(k.body.at("upper.L").x) + 0.035, backZ = k.body.at("neck").z;
   // Rest shape: gathered round the neck and over the shoulders, then falling in folds down the back.
@@ -277,7 +277,7 @@ export function cloak(k: Kit, color: string, trim: string | null, o: { length?: 
   const g = s.geometry(), pos = g.attributes.position as THREE.BufferAttribute;
   k.pieces.push({ name: "cloak", geometry: g, material: stuff.mat });
   // Where the cloak goes over the shoulders it is a fitted yoke.
-  k.wear("cloak-yoke", { neck: 0.03, scoop: 0.05, sleeve: 0.045, also: (_i, _x, h, z) => Math.min(h - (y.shoulder - 0.05) - Math.max(0, z - backZ) * 0.9, 0.2) }, stuff, { off: 0.034, smooth: 9, hem: 0.008, see: true });
+  k.wear("cloak-yoke", { neck: 0.03, scoop: 0.05, sleeve: 0.045, also: (_i, _x, h, z) => Math.min(h - (y.shoulder - 0.05) - Math.max(0, z - backZ) * 0.9, 0.2) }, stuff, { off: o.yoke ?? 0.034, smooth: 9, hem: 0.008, see: true });
   const pin = M.metal(trim ?? "#c9a24a", 0.8);
   eachSide((_s, sign) => k.stud("chest", new THREE.CylinderGeometry(0.021, 0.024, 0.009, 18).rotateX(Math.PI / 2), pin, sign * 0.115, y.neck - 0.062, k.body.at("clavicle.L").z + 0.062, [-0.5, 0, 0]));
   return (swing: number, time: number) => {

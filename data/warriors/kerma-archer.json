@@ -1,0 +1,92 @@
+{
+  "id": "kerma-archer",
+  "name": "Nubian Archer of Kerma",
+  "era": "Kingdom of Kerma, about 1700 BC",
+  "origin": "Kerma, Nubia (modern Sudan)",
+  "continent": "africa",
+  "year": -1700,
+  "blurb": "Egypt called his country the Land of the Bow. He was buried with his bow in his hand, and Egypt built giant forts to keep men like him out.",
+  "stats": {
+    "strength": 72,
+    "speed": 80,
+    "endurance": 82,
+    "training": 80,
+    "armor": 6,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Kerma bow",
+      "range": "long",
+      "damage": 60,
+      "accuracy": 84,
+      "speed": 72,
+      "armorPiercing": 36,
+      "notes": "A double-curved wooden bow about 1.2 m long with an ostrich plume at the tip, shooting reed arrows edged with chips of quartz and carnelian."
+    },
+    {
+      "name": "Nubian spear",
+      "range": "mid",
+      "damage": 58,
+      "accuracy": 68,
+      "speed": 64,
+      "armorPiercing": 36,
+      "notes": "A light spear with a bronze head."
+    },
+    {
+      "name": "Kerma dagger",
+      "range": "short",
+      "damage": 66,
+      "accuracy": 72,
+      "speed": 74,
+      "armorPiercing": 30,
+      "notes": "A long bronze dagger with a broad ivory pommel, found again and again in the graves of Kerma's fighting men."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Land of the Bow",
+      "effect": "accuracy",
+      "value": 9
+    },
+    {
+      "name": "Quick on his feet",
+      "effect": "speed",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://pages.sandpoints.org/dotawo/article/honegger",
+    "https://en.wikipedia.org/wiki/Military_of_ancient_Nubia"
+  ],
+  "notes": "The bow, wrist guard, reed arrows, two-coloured sheepskin loincloth and shell earrings come from excavated archers' graves at Kerma. Accuracy is the highest of any archer because Egypt itself hired Nubians as its best bowmen for a thousand years. Armour 6: he wears almost nothing. The spear is the least certain item; daggers are common in the graves of Kerma's later centuries.",
+  "addedBy": "claude",
+  "look": {
+    "people": "african",
+    "age": 0.2,
+    "build": "lean",
+    "skin": "#4e3122",
+    "hair": "#0d0b0a",
+    "hairStyle": "curly",
+    "beardStyle": "none",
+    "cloth": "#e2d3b0",
+    "trim": "#a5672f",
+    "metal": "#b98445",
+    "clothes": "fleece",
+    "sleeves": "none",
+    "trousers": false,
+    "torso": "none",
+    "arms": "wristguard",
+    "legs": "bare",
+    "feet": "sandals",
+    "helmet": "ostrich",
+    "crest": "#f0eadc",
+    "cape": null,
+    "necklace": "#efe6d0",
+    "neckwear": "beads",
+    "shield": "none",
+    "armor": "none",
+    "style": "agile"
+  }
+}

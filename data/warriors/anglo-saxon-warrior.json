@@ -1,0 +1,94 @@
+{
+  "id": "anglo-saxon-warrior",
+  "name": "Anglo-Saxon Warrior",
+  "era": "Early Anglo-Saxon England, about AD 625",
+  "origin": "Sutton Hoo, East Anglia, England",
+  "continent": "europe",
+  "year": 625,
+  "blurb": "The man from the ship at Sutton Hoo: a masked helmet with a dragon across the face, a sword of twisted steel, and a king's gold at his belt.",
+  "stats": {
+    "strength": 78,
+    "speed": 60,
+    "endurance": 76,
+    "training": 82,
+    "armor": 68,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Angon",
+      "range": "long",
+      "damage": 64,
+      "accuracy": 62,
+      "speed": 42,
+      "armorPiercing": 66,
+      "notes": "A barbed javelin with a long iron neck that sticks in a shield and drags it down."
+    },
+    {
+      "name": "Ash spear",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 74,
+      "speed": 64,
+      "armorPiercing": 46,
+      "notes": "The everyday weapon of every Anglo-Saxon freeman, king or farmer."
+    },
+    {
+      "name": "Pattern-welded sword",
+      "range": "short",
+      "damage": 76,
+      "accuracy": 74,
+      "speed": 64,
+      "armorPiercing": 36,
+      "notes": "Rods of iron and steel twisted and hammered together, with a gold and garnet hilt."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Ring-giver's oath",
+      "effect": "morale",
+      "value": 7
+    },
+    {
+      "name": "Shield-wall man",
+      "effect": "defense",
+      "value": 6
+    }
+  ],
+  "confidence": "high",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Sutton_Hoo_helmet",
+    "https://en.wikipedia.org/wiki/Sutton_Hoo",
+    "https://abdn.ac.uk/sll/disciplines/english/beowulf/armour.htm"
+  ],
+  "notes": "Every piece he wears was found in the ship burial of about AD 620 to 625: helmet, mail coat, big round shield with an iron boss, sword, spears and barbed angons. That is the kit of a king; an ordinary warrior had a spear, a shield and little else, which is why the armour figure is well above a typical Saxon's. Armour 68 sits just under the Norman's, who had longer mail.",
+  "addedBy": "claude",
+  "look": {
+    "people": "northern",
+    "age": 0.4,
+    "build": "strong",
+    "skin": "#dbb08c",
+    "hair": "#9a6a34",
+    "hairStyle": "long",
+    "beardStyle": "full",
+    "cloth": "#3e5a48",
+    "trim": "#c9973c",
+    "metal": "#a9adb0",
+    "legCloth": "#5a4a38",
+    "wrapColor": "#7d6b4c",
+    "clothes": "tunic",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "mail",
+    "arms": "bare",
+    "legs": "wraps",
+    "feet": "shoes",
+    "helmet": "suttonhoo",
+    "crest": "#d0a047",
+    "cape": "#6b2320",
+    "shield": "linden",
+    "shieldColor": "#7a2e22",
+    "armor": "medium",
+    "style": "disciplined"
+  }
+}

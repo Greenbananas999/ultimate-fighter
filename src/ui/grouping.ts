@@ -16,7 +16,8 @@ const OTHER = "OTHER";
 const CONTINENTS: Record<string, string> = { europe: "EUROPE", asia: "ASIA", africa: "AFRICA", "north-america": "NORTH AMERICA", "south-america": "SOUTH AMERICA", oceania: "OCEANIA" };
 /** Each period runs up to (not including) `until`. */
 const PERIODS = [
-  { until: 500, label: "ANCIENT WORLD · BEFORE AD 500" },
+  { until: -1000, label: "STONE AGE AND BRONZE AGE · BEFORE 1000 BC" },
+  { until: 500, label: "ANCIENT WORLD · 1000 BC TO AD 500" },
   { until: 1450, label: "MIDDLE AGES · 500 TO 1450" },
   { until: 1750, label: "EARLY GUNPOWDER AGE · 1450 TO 1750" },
   { until: 1900, label: "AGE OF MUSKETS AND RIFLES · 1750 TO 1900" },
