@@ -12,6 +12,7 @@ export function loadRoster(): Roster {
     armies: files(import.meta.glob("/data/armies/*.json", { query: "?raw", import: "default", eager: true })),
     battles: files(import.meta.glob("/data/battles/*.json", { query: "?raw", import: "default", eager: true })),
     maps: files(import.meta.glob("/data/maps/*.json", { query: "?raw", import: "default", eager: true })),
+    squads: files(import.meta.glob("/data/squads.json", { query: "?raw", import: "default", eager: true })),
     troops: files(import.meta.glob("/data/troops.json", { query: "?raw", import: "default", eager: true })),
   });
 }

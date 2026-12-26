@@ -41,11 +41,11 @@ function act(f: Fight, me: Man, dt: number) {
   else fightByHand(f, me, dt);
 }
 
-export function simulateSquads({ teams, sliders }: SquadSetup, seed: number, record = true): SquadResult {
+export function simulateSquads({ teams, sliders, luck }: SquadSetup, seed: number, record = true): SquadResult {
   const rng = makeRng(seed), half = sliders.distance / 2, all = teams.flat(), guns = all.some((w) => w.weapons.some((x) => x.firearm));
   const pieces = guns ? groundFor(sliders.distance, all.length, rng) : [];
   const result: SquadResult = { seed, winner: null, duration: 0, decided: 0, tally: [], events: [], frames: [], cover: pieces };
-  const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], decided: null, struck: 0, log: (e) => {
+  const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], luck, decided: null, struck: 0, log: (e) => {
     if (e.action === "attack") f.struck = f.t;
     if (record) result.events.push({ t: f.t, ...e });
   } };

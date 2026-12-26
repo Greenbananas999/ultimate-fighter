@@ -7,7 +7,7 @@ import type { Body, Part, Piece, Spot } from "../cover/ground";
 import { boldness, type Arm } from "../cover/man";
 import type { Rng } from "../rng";
 import type { DuelSliders } from "../sliders";
-import type { SquadEvent, State, Team } from "./types";
+import type { SquadEvent, SquadSetup, State, Team } from "./types";
 
 export interface Man extends Body {
   i: number;
@@ -66,6 +66,7 @@ export interface Fight {
   /** How far forward each team's front rank stands, and whether it is standing there to shoot. */
   line: [number, number];
   holds: [boolean, boolean];
+  luck: SquadSetup["luck"];
   decided: number | null;
   /** The last time anybody struck or shot at anybody. */
   struck: number;
