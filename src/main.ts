@@ -4,6 +4,7 @@ import { loadModern } from "./data/modernFiles";
 import { runBoot } from "./ui/boot";
 import { startBattle } from "./ui/battle/flow";
 import { takePending } from "./ui/battle/maps";
+import { startBracket } from "./ui/bracket/flow";
 import { startDuel } from "./ui/duel/flow";
 import { startFront } from "./ui/front/flow";
 import { reopenGeneral, startHistory } from "./ui/history/flow";
@@ -24,6 +25,7 @@ function showMenu() {
   bindMenu(app, {
     duel: () => startDuel(app, roster.warriors, showMenu),
     squad: () => startSquad(app, roster.warriors, showMenu),
+    bracket: () => startBracket(app, roster.warriors, roster.squads, showMenu),
     battle: () => startBattle(app, roster.armies, maps, showMenu),
     firefight: () => startFirefight(app, modern, showMenu),
     front: () => startFront(app, front.fronts, modern, showMenu),
