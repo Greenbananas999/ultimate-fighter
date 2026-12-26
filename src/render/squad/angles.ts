@@ -38,6 +38,8 @@ const BEHIND = [2.6, 3.4, 4.4], BESIDE = [0.75, 1.1, 1.5], SHOULDER = [1.6, 2.1]
 const SNAP_IN = 0.4, SNAP_HOLD = 0.15, SNAP_OUT = 1.1;
 /** A camera travelling from one shot to the next takes this long (seconds). */
 export const GLIDE = 1.3;
+/** Where a man stands and where his body falls are worked out apart, and don't quite meet. The camera goes from one to the other over this time (seconds). */
+const PASSES = 1;
 /** What it costs to swap left and right, and to cut to nearly the same picture. A cut needs a turn of this much (radians, 30 degrees) or men this many times as large. */
 const SWAPPED = 1.6, JUMP = 2.2, TURN = Math.PI / 6, SIZE = 1.5;
 
@@ -81,15 +83,47 @@ export function near(p: Spot, a: Spot, b: Spot): [number, number] {
 
 export class Angles {
   private all: number[];
+  /** For everyone who dies: when his body takes over, and how far that is from where he stood (metres). */
+  private leaps: ({ at: number; x: number; z: number } | null)[];
   constructor(private choreo: SquadChoreo, private cover: Piece[], private solid: Solid | null, private reach = 30, private big = 1) {
     this.all = choreo.men.map((_, i) => i);
+    this.leaps = this.all.map((i) => this.leap(i));
+  }
+
+  /** Finds the moment, soon after the blow that kills him, at which he is suddenly somewhere else. */
+  private leap(who: number) {
+    const death = this.choreo.dies(who), step = 1 / 240;
+    if (!death) return null;
+    let most = 0.02, found: { at: number; x: number; z: number } | null = null, a = this.choreo.at(who, death.at);
+    for (let t = death.at + step; t < death.at + 2; t += step) {
+      const b = this.choreo.at(who, t), far = Math.hypot(b.x - a.x, b.z - a.z);
+      if (far > most) [most, found] = [far, { at: t, x: b.x - a.x, z: b.z - a.z }];
+      a = b;
+    }
+    if (!found) return null;
+    // Now exactly when: halve the time in which it happens, over and over.
+    let before = found.at - step, after = found.at;
+    const from = this.choreo.at(who, before), half = Math.hypot(found.x, found.z) / 2;
+    for (let i = 0; i < 40; i++) {
+      const mid = (before + after) / 2, m = this.choreo.at(who, mid);
+      if (Math.hypot(m.x - from.x, m.z - from.z) > half) after = mid;
+      else before = mid;
+    }
+    return { ...found, at: before };
+  }
+  /** Where a man is as the camera sees it: without the leap when he falls, which would jolt the picture. */
+  private seen(who: number, t: number): Spot {
+    const m = this.choreo.at(who, t), l = this.leaps[who];
+    if (!l || Math.abs(t - l.at) >= PASSES / 2) return m;
+    const u = ease((t - l.at) / PASSES + 0.5) - (t > l.at ? 1 : 0);
+    return { x: m.x + l.x * u, z: m.z + l.z * u };
   }
 
   /** The middle of the men a shot is about. (Averaged over a second, so the camera doesn't follow every step.) */
   middle(men: number[], t: number): Spot {
     let x = 0, z = 0, n = 0;
     for (let k = -4; k <= 4; k++) for (const i of men) {
-      const at = Math.max(0, t + k * 0.16), m = this.choreo.at(i, at), w = 5 - Math.abs(k);
+      const at = Math.max(0, t + k * 0.16), m = this.seen(i, at), w = 5 - Math.abs(k);
       x += m.x * w;
       z += m.z * w;
       n += w;
@@ -113,7 +147,7 @@ export class Angles {
   private field(men: number[], t: number): Spot {
     let x = 0, z = 0;
     for (const at of [-0.8, -0.4, 0, 0.4, 0.8].map((k) => Math.max(0, t + k))) {
-      const all = men.map((i) => this.choreo.at(i, at)), xs = all.map((m) => m.x), zs = all.map((m) => m.z);
+      const all = men.map((i) => this.seen(i, at)), xs = all.map((m) => m.x), zs = all.map((m) => m.z);
       x += (Math.min(...xs) + Math.max(...xs)) / 10;
       z += (Math.min(...zs) + Math.max(...zs)) / 10;
     }
