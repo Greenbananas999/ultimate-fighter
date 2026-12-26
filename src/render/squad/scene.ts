@@ -28,6 +28,7 @@ import { FightSound } from "../../sound/fightSound";
 import { SquadCamera } from "./camera";
 import { SquadChoreo } from "./choreo";
 import { Lighter } from "./lighter";
+import { OnCamera, type Watched } from "./onCamera";
 import { Film } from "./shots";
 
 /** Seconds of build-up: the camera goes past each team in turn. */
@@ -46,6 +47,7 @@ export class SquadScene {
   readonly cam: SquadCamera;
   readonly choreo: SquadChoreo;
   readonly sound: FightSound;
+  private onCamera: OnCamera;
   slowMotion = true;
   onPopup?: (pos: THREE.Vector3, text: string, crit: boolean) => void;
   private scene = new THREE.Scene();
@@ -71,7 +73,7 @@ export class SquadScene {
   private v2 = new THREE.Vector3();
   private resizeObs: ResizeObserver;
 
-  constructor(private container: HTMLElement, private fight: SquadResult, teams: SquadSetup["teams"], place: Place) {
+  constructor(private container: HTMLElement, private fight: SquadResult, teams: SquadSetup["teams"], place: Place, names: string[]) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.shadowMap.enabled = true;
@@ -105,7 +107,9 @@ export class SquadScene {
     this.effects.popup = (at, text, crit) => this.onPopup?.(at, text, crit);
     this.pickSlows();
 
-    this.cam = new SquadCamera(this.camera, this.renderer.domElement, new Film(ch, [...fight.cover, ...this.arena.scenery], this.arena.solid, INTRO_SECONDS, this.endTime, this.room(place)), ch);
+    const film = new Film(ch, [...fight.cover, ...this.arena.scenery], this.arena.solid, INTRO_SECONDS, this.endTime, this.room(place));
+    this.cam = new SquadCamera(this.camera, this.renderer.domElement, film, ch);
+    this.onCamera = new OnCamera(ch, film, names);
     this.cam.controls.maxDistance = 17 * this.arena.scale;
     this.effects.shake = (amount) => this.cam.addShake(amount * 0.8);
     ch.stances(0); // (works out the footsteps)
@@ -193,6 +197,19 @@ export class SquadScene {
   /** Which team the introduction is showing (null once the fight is on). */
   presenting(time: number): Team | null {
     return time >= -0.3 ? null : time < -INTRO_SECONDS / 2 ? 0 : 1;
+  }
+
+  /** The men in the picture (null: the whole field, or somebody has taken the camera). */
+  watched(time: number): Watched | null {
+    return this.cam.auto ? this.onCamera.at(time) : null;
+  }
+  /** What he has in his hands in the picture. */
+  weapon(who: number): string {
+    return this.fighters[who].using;
+  }
+  /** What he is doing, in a few words. */
+  doing(who: number, time: number): string {
+    return this.onCamera.doing(who, time);
   }
 
   render(time: number) {
