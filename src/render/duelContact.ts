@@ -20,9 +20,9 @@ const HOME_IN = 0.16;
 const HOLD = 0.1;
 const LET_GO = 0.32;
 /**
- * A spear in one hand is different: his whole body drives it forward in the last instant, and rocks back straight after.
- * It is only pulled onto its target along with the body, or his arm would be dragged across his face and out again.
- * These match the moves in duelPose: when the drive begins, and how long he stays pressed and by when he has let go
+ * His whole body drives a weapon forward in the last instant. It is only pulled onto its target along with the body, or
+ * his arm would be dragged across his face and out again. This matches the moves in duelPose: when the drive begins.
+ * With a spear in one hand he also rocks back straight after: how long he stays pressed and by when he has let go
  * (for a stab over the shoulder that is stopped, any other blow that is stopped, and one that lands).
  */
 const DRIVE = 0.13;
@@ -141,8 +141,11 @@ export class Contacts {
         letGo = hold + 0.12;
       }
       const pull = smoothstep(-HOME_IN, -0.02, at) * (1 - smoothstep(hold, letGo, at)); // 0 = leave the swing alone, 1 = on the target
-      const reach = spear && at < 0 ? Math.max(0, 1 + at / DRIVE) ** 3 : pull; // the same, for moving the weapon rather than turning it
-      const aim = spear === "one" ? reach : pull * (attacker.kind === "butt" ? BUTT_TURN : 1);
+      // On the way in it follows the swing: a blade that is still behind his shoulder is hardly turned at all. Turned early,
+      // it would take the short way round, across his own face, and the arm would be flung after it.
+      const reach = at < 0 ? Math.max(0, 1 + at / DRIVE) ** 3 : pull;
+      // (A spear over the shoulder already points at the enemy, so it can be lined up sooner than it is moved.)
+      const aim = over ? pull : reach * (attacker.kind === "butt" ? BUTT_TURN : 1);
       if (pull <= 0 || !attacker.steerable || !this.target(beat, attacker, defender, this.goal)) continue;
       const along = this.along(beat);
       // Aim: turn the weapon in the hand towards the target...
