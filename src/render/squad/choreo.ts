@@ -52,7 +52,7 @@ export class SquadChoreo implements Script {
   private lying: ({ from: number; down: number; spot(t: number): { x: number; z: number } } | null)[] = [];
   private walk: { tracks: Track[]; steps: Steps[] } | null = null;
   private wins: (number | null)[];
-  /** How much each man stands in a phalanx or shield wall, picture by picture of the fight. */
+  /** How much each man stands in a shield wall, picture by picture of the fight. */
   private walls: number[][];
 
   constructor(readonly fight: SquadResult, readonly teams: SquadSetup["teams"], looks: Look[], private place: string) {
@@ -72,7 +72,7 @@ export class SquadChoreo implements Script {
     this.wins = this.men.map((_, i) => this.celebrates(i));
     this.walls = this.men.map((_, i) => {
       let w = 1;
-      return fight.frames.map((f) => (w = Math.max(0, Math.min(1, w + (f.men[i].drill && f.men[i].drill !== "volley" ? 1 : -1) * SQUAD.TICK * 2.5))));
+      return fight.frames.map((f) => (w = Math.max(0, Math.min(1, w + (f.men[i].drill === "shieldwall" ? 1 : -1) * SQUAD.TICK * 2.5))));
     });
   }
 
@@ -95,7 +95,7 @@ export class SquadChoreo implements Script {
     const fr = this.fight.frames;
     return fr[Math.max(0, Math.min(fr.length - 1, Math.floor(t / SQUAD.TICK)))].men[who].drill;
   }
-  /** How much he stands in a phalanx or shield wall (0 to 1). */
+  /** How much he stands in a shield wall (0 to 1). */
   private wall(who: number, t: number): number {
     const w = this.walls[who], f = Math.max(0, Math.min(w.length - 1, t / SQUAD.TICK)), k = Math.floor(f);
     return w[k] + ((w[k + 1] ?? w[k]) - w[k]) * (f - k);

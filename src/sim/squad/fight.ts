@@ -10,6 +10,7 @@ import { between, makeRng, type Rng } from "../rng";
 import { count } from "../tally";
 import { hasGun, makeMan, shoots, standing, type Fight, type Man } from "./man";
 import { chooseFoe, fightByHand, shootFrom, teamPlan } from "./mind";
+import { inHalves, takeTurns } from "./halves";
 import { settle } from "./move";
 import { drill, formUp, lead, wing } from "./tactics";
 import type { ManAt, SquadResult, SquadSetup, Team } from "./types";
@@ -50,7 +51,7 @@ export function simulateSquads({ teams, sliders, luck, loose }: SquadSetup, seed
   // (The big maps have cover of their own, which is there whether or not anybody has a gun.)
   const pieces = sliders.map ? layMap(sliders.map, sliders.distance, rng) : guns ? groundFor(sliders.distance, all.length, rng) : [];
   const result: SquadResult = { seed, winner: null, duration: 0, decided: 0, tally: [], arms: all.map(() => ({})), events: [], frames: [], cover: pieces };
-  const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], groups: [null, null], luck, decided: null, struck: 0, log: (e) => {
+  const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], groups: [null, null], halves: [null, null], luck, decided: null, struck: 0, log: (e) => {
     if (e.action === "attack") f.struck = f.t;
     count(result.arms[e.actor], e);
     if (record) result.events.push({ t: f.t, ...e });
@@ -64,13 +65,17 @@ export function simulateSquads({ teams, sliders, luck, loose }: SquadSetup, seed
   }
   if (!loose) for (const team of [0, 1] as const) {
     const g = (f.groups[team] = formUp(f, team));
+    if (!g) f.halves[team] = inHalves(f, team);
     // The others stand on its wings, archers and gunmen behind.
     if (g) f.men.filter((m) => m.team === team && !m.group).forEach((m, k) => Object.assign(m, shoots(m) && !hasGun(m) ? { x: m.x + (team ? 1 : -1) * S.SECOND_RANK } : wing(g, k)));
   }
   const dt = S.TICK;
   for (let tick = 0; ; tick++) {
     f.t = tick * dt;
-    if (tick % 2 === 0) for (const team of [0, 1] as const) lead(f, team, dt * 2);
+    if (tick % 2 === 0) for (const team of [0, 1] as const) {
+      lead(f, team, dt * 2);
+      takeTurns(f, team);
+    }
     if (tick % 2 === 0) teamPlan(f, dt * 2);
     // Who acts first is drawn afresh every time, so neither team has an edge.
     const order = [...f.men];

@@ -56,7 +56,6 @@
     { "name": "Sworn to his lord", "effect": "morale", "value": 8 },
     { "name": "Shield to shield", "effect": "defense", "value": 5 }
   ],
-  "tactic": "shieldwall",
   "confidence": "medium",
   "sources": [
     "https://en.wikipedia.org/wiki/Housecarl",

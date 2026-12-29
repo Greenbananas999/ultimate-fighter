@@ -1771,7 +1771,7 @@ export const TACTICS = {
   ENOUGH: 3,
   LEAST: 2,
   /** Metres from one man to the next, and the nearest they are ever pushed together. */
-  FILE: { volley: 0.95, phalanx: 0.95, shieldwall: 0.9 },
+  FILE: { volley: 0.95, shieldwall: 0.9, arrows: 1.25, charge: 1.3 },
   ROOM: 0.8,
   /** Neighbours this close (metres) cover each other. */
   BESIDE: 1.35,
@@ -1785,24 +1785,28 @@ export const TACTICS = {
   WING: 1.7,
   WING_BACK: 0.8,
 
-  // ── Phalanx and shield wall ──
+  // ── Shield wall ──
+  /** Spearmen without a shield stand this far behind it (metres) and stab over it. */
+  SECOND_RANK: 0.85,
   /** How fast it walks, as a share of its slowest man's jog; DOUBLE when it is shot at; and at most PRESS (metres a second) once it is close. */
-  MARCH: { phalanx: 0.6, shieldwall: 0.55 },
+  MARCH: 0.57,
   DOUBLE: 0.95,
   PRESS: 1.1,
   /** How fast it gives ground when it is pressed (metres a second). */
   GIVES: 0.35,
   /** Every neighbour makes a man this much harder to hit from the front (0.12 = 12% better defence). Without a shield only this share of it. */
-  COVERED: { phalanx: 0.12, shieldwall: 0.2 },
+  COVERED: 0.16,
   NO_SHIELD: 0.4,
   /** Two or three men in a line striking at the same enemy get in each other's way less than men in a brawl: skill times this, for each other man. */
   IN_STEP: 0.88,
   /** Arrows and javelins hit a man behind these shields this often, compared with a man in the open. Bullets go through as always. */
-  ARROWS: { phalanx: 0.4, shieldwall: 0.28 },
-  /** An enemy this close (metres) who stands further round than SIDE (radians from straight ahead) has got round it. After this many seconds of that it falls apart. */
+  ARROWS: 0.32,
+  /** An enemy this close (metres) who stands further round than SIDE (radians from straight ahead) has got round it. After so many seconds of that it falls apart: the first number for untrained men, the second for the best (training 95). */
   AT_ITS_SIDE: 2.6,
   SIDE: 1.25,
-  TURNED: { phalanx: 3, shieldwall: 4 },
+  TURNED: [2, 4] as [number, number],
+  /** A man with a pistol in the wall fires it at this distance (metres). */
+  PISTOL: 8,
   /** Enemies like to go for the end of a line: they walk this much further for it (metres). They aim for this far round from its front, turning at most so far at a time (radians). */
   END_OF_LINE: 1.5,
   ROUND_THE_END: 1.7,
@@ -1817,7 +1821,32 @@ export const TACTICS = {
   SHOVE_STUNS: 1,
   SHOVE_LINE: 0.45,
 
-  // ── Musket line ──
+  // ── Archers ──
+  /** They need at least this long to draw (seconds), wait for the slowest, and all loose within so many seconds. */
+  DRAWS: 0.5,
+  LOOSE_IN: 0.5,
+  /** Shooting together, at men who can't watch every arrow, each shoots this much better. */
+  TOGETHER: 1.12,
+  /** With an enemy this close (metres) every man looks after himself. */
+  ARROWS_UNTIL: 7,
+
+  // ── Cover fire (modern guns) ──
+  /** The halves change places after this many seconds. */
+  TURN: 5,
+  /** The half that shoots keeps its head down only this share of the usual time, and the half that moves waits only this share before it runs on. */
+  KEEPS_UP: 0.6,
+  BOUNDS: 0.45,
+
+  // ── Wild charge ──
+  /** They come on together until this near (metres), and then run in, for at most so many seconds. */
+  RUSH_FROM: 9,
+  RUSH_LASTS: 4,
+  /** The first blow of the run does this many times the damage, puts the man it meets off his stroke (seconds), and counts as so many seconds of being got round for a shield wall. */
+  IMPACT: 1.35,
+  IMPACT_STUNS: 0.6,
+  IMPACT_SPLITS: 0.9,
+
+  // ── Firing line ──
   /** It walks up until the enemy is this near (metres; not against archers, who would like that), and within this share of its guns' reach, at this share of a jog, and takes at most so many seconds to dress its ranks. */
   VOLLEY_AT: 22,
   VOLLEY_REACH: 0.6,

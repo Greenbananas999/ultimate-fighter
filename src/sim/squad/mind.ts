@@ -5,15 +5,16 @@ import { behind, offLine, roundTheSide, showing, type Piece, type Spot } from ".
 import { between } from "../rng";
 import { blocked, shoot, strike, take } from "./blows";
 import { armed, aside, empty, foes, friends, gap, hasGun, jog, longReach, nearest, ready, shoots, standing, type Fight, type Man } from "./man";
+import { covering, moves } from "./halves";
 import { arrive, away, goTo, turnTo } from "./move";
-import { wing } from "./tactics";
+import { tell, wing } from "./tactics";
 
 const pick = (range: [number, number], m: Man) => range[0] + (range[1] - range[0]) * (1 - m.bold);
 /** Is somebody close to him with a friend of his already dealing with it? */
 const heldBy = (f: Fight, foe: Man, not: Man) => f.men.filter((m) => m !== not && m.team !== foe.team && standing(m) && m.foe === foe && gap(m, foe) < 4);
 
-/** Is he the first or the last man of a phalanx or a shield wall? */
-const atTheEnd = (m: Man) => !!m.group && m.group.tactic !== "volley" && (m === m.group.men[0] || m === m.group.men[m.group.men.length - 1]);
+/** Is he the first or the last man of a shield wall? */
+const atTheEnd = (m: Man) => m.group?.tactic === "shieldwall" && (m === m.group.men[0] || m === m.group.men[m.group.men.length - 1]);
 
 /** Whom to fight. Near ones first, but they share them out, look after their archers, and take a man from behind when they can. */
 export function chooseFoe(f: Fight, me: Man): Man | null {
@@ -48,8 +49,8 @@ export function teamPlan(f: Fight, dt: number) {
   for (const team of [0, 1] as const) {
     const g = f.groups[team];
     if (g) {
-      // Everybody else goes by the musket line, phalanx or shield wall.
-      f.holds[team] = g.tactic === "volley";
+      // Everybody else goes by the men who fight together.
+      f.holds[team] = g.tactic === "volley" || g.tactic === "arrows";
       f.line[team] = g.x;
       continue;
     }
@@ -85,6 +86,7 @@ export function fightByHand(f: Fight, me: Man, dt: number) {
 
   // ── Still coming on: in line, together. Against guns there is no time for that.
   if (!touch && d > S.CONTACT) {
+    if (f.t < me.rush) return rush(f, me, foe, dt);
     turnTo(me, foe, dt);
     const guns = against.some((m) => hasGun(m) && armed(m)), arm = ready(me, d);
     if (arm && !arm.spec && me.cooldown === 0 && d < arm.reach * 0.8 && !blocked(f, me, foe)) return shoot(f, me, foe, arm);
@@ -308,7 +310,7 @@ export function shootFrom(f: Fight, me: Man, dt: number) {
   take(f, me, arm.weapon);
   const duck = (long: number) => {
     if (!covered) return;
-    me.until = f.t + pick(C.STAY_DOWN, me) * long * (helped ? S.COVERING : 1);
+    me.until = f.t + pick(C.STAY_DOWN, me) * long * (covering(f, me) ? T.KEEPS_UP : helped ? S.COVERING : 1);
     pose("down");
   };
   if (covered && me.pin > C.PIN_STOPS) return duck(1);
@@ -354,13 +356,17 @@ function goIn(f: Fight, me: Man, foe: Man, load: number): boolean {
 function moveUp(f: Fight, me: Man, foe: Man): boolean {
   const mates = friends(f, me).filter(shoots), against = foes(f, me).filter(armed);
   if (f.t > S.RESTLESS[1] || (f.t > S.RESTLESS[0] && f.rng() < me.bold * 0.1)) return (me.charging = true);
-  if (f.t - me.arrived < pick(C.FED_UP, me) * (mates.length ? S.BOLDER : 1) || mates.some((m) => m.to)) return false;
+  if (f.t - me.arrived < pick(C.FED_UP, me) * (moves(f, me) ? T.BOUNDS : mates.length ? S.BOLDER : 1) || (moves(f, me) ? false : covering(f, me) || mates.some((m) => m.to))) return false;
   const safe = mates.some((m) => m.behind && !m.loading && m.pin < C.PIN_RESUMES && m.arms.some((a) => a.loaded > 0)) || against.every((m) => m.loading || m.pin > C.PIN_STOPS || !m.arms.some((a) => a.loaded > 0));
   if (!safe) return false;
   const p = chooseCover(f, me, foe, "advance", Math.max(C.SURE_SHOT, Math.min(16, Math.max(...me.arms.map((a) => a.reach)) * 0.5)));
   me.arrived = f.t;
-  if (p) dash(f, me, p);
-  return !!p;
+  if (!p) return false;
+  dash(f, me, p);
+  const h = f.halves[me.team];
+  if (h && !h.called) tell(f, h, "bound");
+  if (h) h.called = true;
+  return true;
 }
 
 function aimTime(f: Fight, me: Man, plenty: boolean): number {

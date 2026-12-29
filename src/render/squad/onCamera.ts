@@ -126,14 +126,15 @@ export class OnCamera {
     if (ch.guns?.at(i, t)?.busy?.what === "load") return "Reloading";
     const pace = this.pace(i, t), foe = this.nearest(i, t);
     if (aimed && pace < RUNS) return `Taking aim at ${names[aimed.target]}`;
-    if (drill && drill !== "volley") return drill === "phalanx" ? "Holding the phalanx" : "Holding the shield wall";
+    if (drill === "shieldwall") return "Holding the shield wall";
+    if (drill === "charge") return "Coming on with the others";
     if (pace > MOVES) {
       if (ch.at(i, t).creep) return "Creeping forward";
       if (pace < RUNS) return "On the move";
       return foe && foe.far < CHARGES && this.nearest(i, t + 0.4, foe.who)!.far < foe.far - 0.4 ? `Charging ${names[foe.who]}` : "Running across the field";
     }
     if (ch.at(i, t).crouch > 0.5) return "Taking cover";
-    if (drill) return "Holding fire";
+    if (drill) return drill === "arrows" ? "Waiting for the word" : "Holding fire";
     return foe ? `Watching ${names[foe.who]}` : "Catching breath";
   }
 

@@ -226,7 +226,7 @@ export class Film {
   /** Each time a line of muskets fires together: when, and the men who fire. */
   private volleys(): { at: number; men: number[] }[] {
     const ch = this.choreo;
-    return ch.fight.events.filter((e) => e.action === "tactic" && e.what === "volley").map((e) => ({ at: e.t, men: this.all.filter((i) => ch.team(i) === ch.team(e.actor) && ch.men[i].tactic === "volley" && ch.up(i, e.t)) }));
+    return ch.fight.events.filter((e) => e.action === "tactic" && e.what === "volley").map((e) => ({ at: e.t, men: this.all.filter((i) => ch.team(i) === ch.team(e.actor) && ch.drill(i, e.t) === e.tactic && ch.up(i, e.t)) }));
   }
 
   private add(kind: Plan["kind"], men: number[], from: number, to: number, key?: number) {

@@ -14,9 +14,9 @@ export interface SquadEvent {
   /** The man he strikes or shoots at. */
   target?: number;
   action: "attack" | "hit" | "miss" | "kill" | "misfire" | "reload" | "reloaded" | "switchWeapon" | "dash" | "arrive" | "duck" | "up" | "charge" | "tactic" | "shove";
-  /** A line forms, fires together, shoves, charges, is broken, or is let loose to finish the fight. (The actor is one of its men.) */
+  /** A line forms, fires together, shoves, charges, half of it moves up, is broken, or is let loose to finish the fight. (The actor is one of its men.) */
   tactic?: Tactic;
-  what?: "forms" | "volley" | "shove" | "charge" | "broken" | "loose";
+  what?: "forms" | "volley" | "shove" | "charge" | "bound" | "broken" | "loose";
   weapon?: string;
   damage?: number;
   crit?: boolean;

@@ -47,7 +47,6 @@
     { "name": "Agoge training", "effect": "defense", "value": 10 },
     { "name": "Never retreat", "effect": "morale", "value": 10 }
   ],
-  "tactic": "phalanx",
   "confidence": "medium",
   "sources": [
     "https://en.wikipedia.org/wiki/Hoplite",

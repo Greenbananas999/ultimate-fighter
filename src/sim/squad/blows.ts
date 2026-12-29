@@ -8,7 +8,7 @@ import { partAt } from "../cover/shots";
 import { misfires, type Gun } from "../duelGuns";
 import { between } from "../rng";
 import { armed, aside, fitness, foes, friends, gap, standing, type Fight, type Man } from "./man";
-import { beside } from "./tactics";
+import { beside, impact } from "./tactics";
 import type { SquadEvent } from "./types";
 
 export function take(f: Fight, m: Man, weapon: Weapon) {
@@ -43,7 +43,7 @@ function wound(f: Fight, me: Man, foe: Man, weapon: Weapon, amount: number, more
 function guard(f: Fight, foe: Man, me: Man): { share: number; from?: "side" | "behind" } {
   const round = aside(foe, me), others = foes(f, foe).filter((m) => m !== me && gap(m, foe) < S.SPEAR_REACH).length;
   // In a line the men beside him look after the rest, and their shields and spears cover him too. But only from the front.
-  if (foe.group && foe.group.tactic !== "volley" && round <= S.SIDE) return { share: 1 + T.COVERED[foe.group.tactic] * beside(foe) * (foe.shield ? 1 : T.NO_SHIELD) };
+  if (foe.group?.tactic === "shieldwall" && round <= S.SIDE) return { share: 1 + T.COVERED * beside(foe) * (foe.shield ? 1 : T.NO_SHIELD) };
   const share = S.DISTRACTED ** others;
   return round > S.BEHIND ? { share: share * S.FROM_BEHIND, from: "behind" } : round > S.SIDE ? { share: share * S.FROM_SIDE, from: "side" } : { share };
 }
@@ -63,6 +63,7 @@ export function strike(f: Fight, me: Man, foe: Man): boolean {
   const { rng, sliders: s } = f, d = gap(me, foe), pick = handWeapon(me, d);
   if (!pick || me.cooldown > 0 || aside(me, foe) > S.SIDE) return false;
   const { weapon } = pick, { share, from } = guard(f, foe, me);
+  const rush = impact(f, me, foe);
   take(f, me, weapon);
   me.cooldown = B.attackCooldown(weapon);
   me.stamina = Math.max(0, me.stamina - B.STAMINA_COST_PER_ATTACK);
@@ -74,7 +75,7 @@ export function strike(f: Fight, me: Man, foe: Man): boolean {
     return true;
   }
   const spread = B.damageSpread(s.randomness), crit = rng() < B.CRIT_CHANCE;
-  wound(f, me, foe, weapon, weapon.damage * B.DAMAGE_SCALE * B.strengthMultiplier(me.w.stats.strength) * (1 + B.xFactor(me.w, "attack", s) * B.X_ATTACK_PER_POINT) * between(rng, 1 - spread, 1 + spread) *
+  wound(f, me, foe, weapon, rush * weapon.damage * B.DAMAGE_SCALE * B.strengthMultiplier(me.w.stats.strength) * (1 + B.xFactor(me.w, "attack", s) * B.X_ATTACK_PER_POINT) * between(rng, 1 - spread, 1 + spread) *
     (1 - B.armorBlock(foe.w.stats.armor, weapon.armorPiercing)) * (crit ? B.CRIT_MULTIPLIER : 1), { crit, from });
   return true;
 }
@@ -119,9 +120,9 @@ export function shoot(f: Fight, me: Man, mark: Man, arm: Arm) {
   if (me.wounds.arms) steady *= C.ARM_WOUND;
   // (Under fire himself, he aims worse.)
   // (Drilled men load and fire on command, whatever comes their way.)
-  if (me.group) steady *= T.ON_COMMAND;
+  if (me.group) steady *= me.group.tactic === "arrows" ? T.TOGETHER : T.ON_COMMAND;
   else if (foes(f, me).some((m) => armed(m) && m.foe === me && m.arms.some((a) => a.loaded > 0 && a.spec))) steady *= C.SHOT_AT;
-  if (foe.shield && aside(foe, me) < S.SIDE) steady *= spec ? S.SHIELD_BULLETS : foe.group && foe.group.tactic !== "volley" ? T.ARROWS[foe.group.tactic] : S.SHIELD_ARROWS;
+  if (foe.shield && aside(foe, me) < S.SIDE) steady *= spec ? S.SHIELD_BULLETS : foe.group?.tactic === "shieldwall" ? T.ARROWS : S.SHIELD_ARROWS;
   steady *= 1 - C.PIN_AIM * me.pin;
 
   const spread = B.damageSpread(s.randomness), pierces = view.by?.stuff === "wood" && spec?.lock === "cartridge" && weapon.armorPiercing >= C.THROUGH_WOOD_PIERCING;
