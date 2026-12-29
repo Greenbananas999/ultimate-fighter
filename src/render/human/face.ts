@@ -6,6 +6,7 @@ import type { Kit } from "./kit";
 import * as M from "./materials";
 import { Surface, type Hold } from "./surface";
 import { eachSide } from "./tailor";
+import { cluster } from "./worldwear";
 
 const smooth = THREE.MathUtils.smoothstep;
 
@@ -34,8 +35,8 @@ export function eyeMaterial(colour: "brown" | "blue") {
   return new THREE.MeshPhysicalMaterial({ map: picture(`eyes-${colour}`), roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
 }
 
-export type HairStyle = "none" | "shaved" | "cropped" | "short" | "long" | "tied" | "topknot" | "braids" | "sidebraids" | "curly" | "tail";
-export type BeardStyle = "none" | "stubble" | "short" | "full" | "long" | "moustache" | "goatee";
+export type HairStyle = "none" | "shaved" | "cropped" | "short" | "long" | "tied" | "topknot" | "braids" | "sidebraids" | "curly" | "tail" | "wildtail";
+export type BeardStyle = "none" | "stubble" | "short" | "full" | "long" | "moustache" | "goatee" | "handlebar" | "chincurtain" | "fuses";
 
 /** A braid or ponytail: a tapering rope of hair along a path, swinging from the head. */
 function rope(k: Kit, color: string, pts: [number, number, number][], thick: number, plaits: number) {
@@ -119,6 +120,19 @@ export function hairdo(k: Kit, style: HairStyle, color: string) {
       longHair(k, color);
       break;
     case "tied": strands("ponytail01"); break;
+    case "wildtail": {
+      // Never cut: tied up roughly behind, with loose ends round the face and nape.
+      strands("ponytail01");
+      const list: Lock[] = [];
+      for (let i = 0; i < 44; i++) {
+        const side = i % 2 ? 1 : -1, u = Math.floor(i / 2) / 21, wild = Math.sin(i * 9.1), a = side * (0.55 + u * 2.4), r = h.half + 0.006, deep = (h.front - h.back) / 2 + 0.006, top = h.browY + 0.05 + 0.012 * wild;
+        const len = (Math.abs(a) < 0.9 ? 0.085 : 0.15) + 0.035 * wild, out = new THREE.Vector3(Math.sin(a), 0.1, Math.cos(a)).normalize();
+        const at = (down: number, off: number) => new THREE.Vector3(Math.sin(a + wild * down * 0.8) * (r + off), top - down, h.midZ + Math.cos(a + wild * down * 0.8) * (deep + off));
+        list.push({ path: [at(-0.02, -0.004), at(len * 0.35, 0.011), at(len * 0.7, 0.012 + 0.008 * wild), at(len, 0.018 + 0.012 * wild)], out: [out, out], width: 0.0095 + 0.004 * wild, shade: 0.8 + 0.25 * wild });
+      }
+      locks(k, "loose-hair", color, list, () => head);
+      break;
+    }
     case "topknot": {
       k.fur("scalp", scalp(), color, { length: 0.006, layers: 5, off: 0.001, droop: 0.1, hold: head });
       rope(k, color, [[0, h.top - 0.012, h.midZ - 0.05], [0, h.top + 0.034, h.midZ - 0.05], [0, h.top + 0.04, h.midZ - 0.01], [0, h.top + 0.014, h.midZ + 0.03]], 0.016, 0);
@@ -153,31 +167,59 @@ export function beard(k: Kit, style: BeardStyle, color: string) {
     const tash = noseY - 0.001 - 0.02 * smooth(a, 0.012, 0.042), cheek = mouthY + 0.002 + (noseY + 0.05 - mouthY) * Math.max(0, (a - 0.028) / 0.042) ** 1.35;
     const upper = Math.max(tash - (a > 0.05 ? 1 : 0), cheek), lower = y - (h.chinY - 0.03 + 0.022 * smooth(d, 0.35, 0));
     let f = Math.min(upper - y, lower, (d + 0.02) * 0.09, (Math.hypot(a / 0.026, (y - mouthY) / 0.0085) - 1) * 0.0085);
-    if (style === "moustache" || style === "goatee") {
+    if (style === "moustache" || style === "goatee" || style === "handlebar") {
       const lip = Math.min(tash - y, y - mouthY - 0.002 + a * 0.5, 0.04 - a), chin = Math.min(0.02 - a - 0.25 * Math.max(0, y - h.chinY - 0.012), mouthY - 0.012 - y, y - h.chinY + 0.018);
       f = style === "goatee" ? Math.max(lip, chin) : lip;
     }
+    // A beard along the jaw and under the chin, with the lips and cheeks shaved clean.
+    if (style === "chincurtain") f = Math.min(f, mouthY - 0.013 + Math.max(0, a - 0.026) * 5 - y);
     return f;
   } });
   if (style === "stubble") {
     k.shadow = field;
     return;
   }
-  const [long, layers, fade] = { short: [0.008, 9, 0.011], full: [0.016, 10, 0.012], long: [0.018, 10, 0.012], moustache: [0.008, 9, 0.006], goatee: [0.014, 11, 0.007] }[style];
+  const [long, layers, fade] = { short: [0.008, 9, 0.011], full: [0.016, 10, 0.012], long: [0.018, 10, 0.012], moustache: [0.008, 9, 0.006], goatee: [0.014, 11, 0.007], handlebar: [0.009, 9, 0.006], chincurtain: [0.017, 11, 0.009], fuses: [0.018, 10, 0.012] }[style];
   k.fur("beard", field, color, { length: long, layers, off: 0.0006, droop: 0.85, fade, hold: head });
-  if (style === "full" || style === "long") {
+  if (style === "handlebar") {
+    // Thick locks combed out from under the nose, down past the mouth and up again at the tips.
+    const list: Lock[] = [], z = (x: number) => h.eyeZ + 0.017 - (Math.abs(x) / 0.05) ** 2 * 0.017;
+    for (const side of [-1, 1]) for (let i = 0; i < 11; i++) {
+      const u = i / 10, wild = Math.sin(i * 7.7 + side), x0 = 0.003 + u * 0.019, low = noseY - 0.007 - u * 0.004, end = 0.053 + 0.006 * wild;
+      const at = (x: number, y: number, lift: number) => new THREE.Vector3(side * x, y, z(x) + lift);
+      list.push({ path: [at(x0, low, 0), at(x0 + 0.014, low - 0.012 - (1 - u) * 0.006, 0.006), at(0.043, mouthY - 0.004 - (1 - u) * 0.008, 0.008), at(end, mouthY - 0.004 + wild * 0.003, 0.009)], out: [new THREE.Vector3(0, 0.4, 1).normalize(), new THREE.Vector3(side * 0.6, 0.3, 1).normalize()], width: 0.014, shade: 0.85 + 0.25 * wild });
+    }
+    locks(k, "moustache-locks", color, list, () => head);
+  }
+  if (style === "full" || style === "long" || style === "fuses") {
     // Loose locks over the fur, falling from the jaw and gathering at the chin.
     const p = k.body.pos, nor = k.body.normal, list: Lock[] = [];
     let turn = 0;
     for (let i = 0; i < k.t.n; i++) {
       if (field[i] < 0.004 || (turn = (turn + 0.37) % 1) > 0.42) continue;
       const root = new THREE.Vector3().fromArray(p, i * 3), out = new THREE.Vector3().fromArray(nor, i * 3), a = Math.abs(root.x), low = smooth(mouthY - root.y, -0.02, 0.03), wild = Math.sin(i * 7.7);
-      const len = (style === "long" ? 0.05 + 0.075 * low * (1 - a * 9) : 0.026 + 0.026 * low * (1 - a * 7)) * (0.85 + 0.25 * wild);
+      const len = (style === "fuses" ? 0.07 + 0.12 * low * (1 - a * 8) : style === "long" ? 0.05 + 0.075 * low * (1 - a * 9) : 0.026 + 0.026 * low * (1 - a * 7)) * (0.85 + 0.25 * wild);
       if (len < 0.012) continue;
       const tip = new THREE.Vector3(root.x * (1 - 0.35 * low) + wild * 0.004, root.y - len, root.z + 0.012 * low + out.z * 0.006), mid = root.clone().lerp(tip, 0.45).addScaledVector(out, 0.009 + 0.005 * low);
       list.push({ path: [root.clone().addScaledVector(out, 0.001), mid, tip], out: [out, new THREE.Vector3(out.x, 0.1, out.z + 0.4).normalize()], width: 0.0125, shade: 0.8 + 0.3 * wild });
     }
     locks(k, "beard-locks", color, list, () => head);
+  }
+  if (style === "fuses") {
+    // Plaited into tails tied with ribbon; slow fuses hang smouldering from under the hat.
+    const ribbon = cluster(k, "head", M.cloth("#8c2a22", "silk")), cord = cluster(k, "head", M.cloth("#7a6a4c", "linen")), embers = cluster(k, "head", new THREE.MeshStandardMaterial({ color: "#2a0d04", emissive: "#ff5a14", emissiveIntensity: 2.6, roughness: 1 }));
+    for (const [x, len] of [[-0.05, 0.13], [-0.027, 0.17], [0, 0.2], [0.027, 0.16], [0.05, 0.14]]) {
+      const z = h.eyeZ - Math.abs(x) * 0.5, y0 = h.chinY + Math.abs(x) * 0.5, pts: [number, number, number][] = [[x, y0 - 0.004, z - 0.01], [x * 1.15, y0 - 0.04, z + 0.012], [x * 1.3, y0 - 0.04 - len * 0.5, z + 0.016], [x * 1.45, y0 - 0.04 - len, z + 0.01]];
+      rope(k, color, pts, 0.0165, 5);
+      ribbon.put(new THREE.TorusGeometry(0.0085, 0.0042, 8, 16).rotateX(Math.PI / 2), x * 1.4, y0 - 0.03 - len * 0.8, z + 0.0125);
+      for (const s of [-1, 1]) ribbon.put(new THREE.SphereGeometry(0.0065, 8, 6).scale(1.5, 0.8, 0.5), x * 1.4 + s * 0.012, y0 - 0.028 - len * 0.8, z + 0.021, [0, 0, s * 0.5]);
+    }
+    for (const s of [-1, 1]) for (const [d, len] of [[0.02, 0.13], [-0.012, 0.1]]) {
+      const x = s * (h.half + 0.008), z = h.midZ + 0.03 + d, end = new THREE.Vector3(x + s * 0.018, h.browY - len, z + 0.02);
+      cord.put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(x, h.browY + 0.03, z), new THREE.Vector3(x + s * 0.012, h.browY - len * 0.4, z + 0.004), end]), 16, 0.0032, 7), 0, 0, 0);
+      embers.put(new THREE.SphereGeometry(0.0042, 10, 8), end.x, end.y, end.z);
+    }
+    for (const c of [ribbon, cord, embers]) c.done();
   }
   if (style === "long") {
     for (const [x, len] of [[-0.022, 0.1], [0, 0.15], [0.022, 0.1]]) rope(k, color, [[x, h.chinY - 0.004, h.eyeZ - 0.012], [x * 1.1, h.chinY - 0.035, h.eyeZ + 0.004], [x * 0.9, h.chinY - 0.035 - len * 0.5, h.eyeZ + 0.004], [x * 0.7, h.chinY - 0.035 - len, h.eyeZ - 0.004]], x ? 0.0145 : 0.018, x ? 3 : 5);

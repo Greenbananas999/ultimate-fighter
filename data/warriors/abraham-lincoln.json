@@ -1,0 +1,95 @@
+{
+  "id": "abraham-lincoln",
+  "name": "Abraham Lincoln",
+  "era": "President and frontiersman, 1863",
+  "origin": "Kentucky and Illinois",
+  "continent": "north-america",
+  "year": 1863,
+  "blurb": "Six foot four and raised with an axe in his hand. Challenged to a duel in 1842, he chose the biggest cavalry broadswords he could get.",
+  "history": "Lincoln was born in a one-room log cabin in Kentucky in 1809 and had less than a year of schooling. He worked as a storekeeper, postmaster and lawyer before he became President in 1861. He led the Union through the Civil War and helped end slavery. He was assassinated in April 1865.",
+  "stats": {
+    "strength": 86,
+    "speed": 60,
+    "endurance": 82,
+    "training": 56,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Woodsman's felling axe",
+      "range": "mid",
+      "damage": 84,
+      "accuracy": 70,
+      "speed": 54,
+      "armorPiercing": 58,
+      "notes": "He split rails for years as a young man, and is said to have held an axe straight out at arm's length for soldiers in 1865."
+    },
+    {
+      "name": "Great cavalry broadsword",
+      "range": "short",
+      "damage": 78,
+      "accuracy": 68,
+      "speed": 62,
+      "armorPiercing": 46,
+      "notes": "The weapon he picked for his duel with James Shields, because of his very long arms."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Longest arms in Illinois",
+      "effect": "attack",
+      "value": 10
+    },
+    {
+      "name": "Frontier wrestler",
+      "effect": "defense",
+      "value": 8
+    },
+    {
+      "name": "Resolve",
+      "effect": "morale",
+      "value": 15
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://battlefields.org/learn/articles/abraham-lincolns-duel",
+    "https://presidentlincoln.illinois.gov/Blog/Posts/141/Abraham-Lincoln/2021/8/Lincolns-avoided-duel/blog-post/",
+    "https://www.smithsonianmag.com/history/duel-104161025/",
+    "https://www.wearethemighty.com/popular/abraham-lincoln-strong/"
+  ],
+  "addedBy": "claude",
+  "notes": "The duel of 22 September 1842 never came to blows: Lincoln reached up and cut a high branch, Shields saw how long his arms were, and friends made peace. He is shown as he looked as President, with the beard and the tall hat, although he had neither the beard nor the office in 1842. He had practised a little with the sword, so training is modest. His wrestling is well known; the strength figure is a guess.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#121214",
+    "necklace": null,
+    "kit": "none",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "stovepipe",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "people": "northern",
+    "age": 0.6,
+    "build": "lean",
+    "skin": "#c99b78",
+    "hair": "#1b1512",
+    "hairStyle": "short",
+    "beardStyle": "chincurtain",
+    "cloth": "#1d1d20",
+    "trim": "#15151a",
+    "metal": "#c9a24a",
+    "legCloth": "#1d1d20",
+    "wrapColor": "#18181b",
+    "bootColor": "#141210",
+    "torso": "frockcoat",
+    "legs": "trousers",
+    "feet": "shoes",
+    "style": "disciplined"
+  }
+}

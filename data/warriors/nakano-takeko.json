@@ -1,0 +1,88 @@
+{
+  "id": "nakano-takeko",
+  "name": "Nakano Takeko",
+  "era": "Boshin War, 1868",
+  "origin": "Aizu, Japan",
+  "continent": "asia",
+  "year": 1868,
+  "blurb": "At twenty-one she led the women of Aizu against rifles with a naginata in her hands.",
+  "history": "Nakano was born in Edo, now Tokyo, and taught the naginata before the civil war of 1868 reached her clan's home at Aizu. The clan did not officially let women fight, so she and others formed a band of their own. She was killed in battle, and Aizu still honors her at its autumn festival.",
+  "stats": {
+    "strength": 58,
+    "speed": 84,
+    "endurance": 76,
+    "training": 90,
+    "armor": 0,
+    "health": 94
+  },
+  "weapons": [
+    {
+      "name": "Naginata",
+      "range": "mid",
+      "damage": 80,
+      "accuracy": 84,
+      "speed": 78,
+      "armorPiercing": 40,
+      "notes": "A curved blade on a long shaft. She taught others to use it."
+    },
+    {
+      "name": "Wakizashi short sword",
+      "range": "short",
+      "damage": 62,
+      "accuracy": 74,
+      "speed": 82,
+      "armorPiercing": 28,
+      "notes": "The companion sword, for when a man gets past the long blade."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Leader of the women's army",
+      "effect": "morale",
+      "value": 18
+    },
+    {
+      "name": "Reach and footwork",
+      "effect": "defense",
+      "value": 10
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Nakano_Takeko",
+    "https://www.mlit.go.jp/tagengo-db/en/R4-00520.html",
+    "https://royalarmouries.org/sites/default/files/2025-03/Warrior%20Women%20-%20Nakano%20Takeko%20transcript.docx"
+  ],
+  "addedBy": "claude",
+  "notes": "She held a teaching licence in a school of swordsmanship and died on 16 October 1868 at Yanagi bridge, shot after cutting down several soldiers. No reliable description of her clothes was found, so the hakama, the sleeves tied back and the white headband are what a woman training with the naginata would sensibly have worn. Strength is a guess.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#f0ece2",
+    "necklace": null,
+    "kit": "none",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "hachimaki",
+    "clothes": "hakama",
+    "sleeves": "long",
+    "trousers": false,
+    "woman": true,
+    "people": "eastasian",
+    "age": 0.05,
+    "build": "average",
+    "skin": "#e0b793",
+    "hair": "#0e0d0f",
+    "hairStyle": "tied",
+    "beardStyle": "none",
+    "cloth": "#ded6c8",
+    "trim": "#7a2430",
+    "metal": "#c9a24a",
+    "legCloth": "#2d2a44",
+    "torso": "none",
+    "legs": "bare",
+    "feet": "tabi",
+    "style": "disciplined"
+  }
+}

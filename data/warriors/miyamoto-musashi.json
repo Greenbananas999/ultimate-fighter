@@ -1,0 +1,92 @@
+{
+  "id": "miyamoto-musashi",
+  "name": "Miyamoto Musashi",
+  "era": "Duelling swordsman, 1612",
+  "origin": "Japan",
+  "continent": "asia",
+  "year": 1612,
+  "blurb": "The most famous swordsman of Japan: more than sixty duels by his own count, and not one lost.",
+  "history": "Musashi wrote that he won his first duel at 13. He wandered Japan for years testing himself against other swordsmen, and later became a respected ink painter. In his last years he withdrew to a cave near Kumamoto to write \"The Book of Five Rings\", which is still read today. He died in 1645.",
+  "stats": {
+    "strength": 82,
+    "speed": 84,
+    "endurance": 82,
+    "training": 99,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Katana and wakizashi, one in each hand",
+      "range": "short",
+      "damage": 80,
+      "accuracy": 86,
+      "speed": 78,
+      "armorPiercing": 32,
+      "notes": "His own school taught the long and the short sword together."
+    },
+    {
+      "name": "Bokken carved from an oar",
+      "range": "mid",
+      "damage": 74,
+      "accuracy": 82,
+      "speed": 70,
+      "armorPiercing": 36,
+      "notes": "A wooden sword longer than any blade. The story says he cut it in the boat on the way to his greatest duel."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Sixty duels unbeaten",
+      "effect": "defense",
+      "value": 12
+    },
+    {
+      "name": "Reads the other man",
+      "effect": "accuracy",
+      "value": 8
+    },
+    {
+      "name": "The Void",
+      "effect": "morale",
+      "value": 10
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Miyamoto_Musashi",
+    "https://www.nationalgeographic.com/history/article/miyamoto-musashi-ghost-of-yotei",
+    "https://www.mlit.go.jp/tagengo-db/R5-00678.html"
+  ],
+  "addedBy": "claude",
+  "notes": "The sixty duels are his own claim. The fight with the wooden sword on Ganryu island in 1612 is told in later books, and it is not certain that his opponent existed as described. He is drawn in plain, travel-worn clothes with uncut hair, as the stories have him. Training is near the top of the scale because of the school and the book he left behind.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "necklace": null,
+    "kit": "none",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "none",
+    "clothes": "hakama",
+    "sleeves": "long",
+    "trousers": false,
+    "people": "eastasian",
+    "age": 0.2,
+    "build": "average",
+    "skin": "#c99a70",
+    "hair": "#0e0d0f",
+    "hairStyle": "wildtail",
+    "beardStyle": "stubble",
+    "cloth": "#5a4a3c",
+    "trim": "#2b2522",
+    "metal": "#8a8d92",
+    "legCloth": "#33302e",
+    "torso": "none",
+    "legs": "bare",
+    "feet": "sandals",
+    "style": "disciplined"
+  }
+}

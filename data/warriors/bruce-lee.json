@@ -1,0 +1,91 @@
+{
+  "id": "bruce-lee",
+  "name": "Bruce Lee",
+  "era": "Martial artist and film star, 1973",
+  "origin": "Hong Kong and San Francisco",
+  "continent": "asia",
+  "year": 1973,
+  "blurb": "The founder of Jeet Kune Do. Smaller than nearly everyone he meets and faster than all of them.",
+  "history": "Lee was born in San Francisco in 1940 and grew up in Hong Kong, where he acted in films as a child and studied Wing Chun. Back in America he taught martial arts to anyone who wanted to learn. He died in 1973, aged 32, days before \"Enter the Dragon\" made him a worldwide star.",
+  "stats": {
+    "strength": 76,
+    "speed": 99,
+    "endurance": 90,
+    "training": 98,
+    "armor": 0,
+    "health": 96
+  },
+  "weapons": [
+    {
+      "name": "Fists and kicks",
+      "range": "short",
+      "damage": 66,
+      "accuracy": 88,
+      "speed": 99,
+      "armorPiercing": 36,
+      "notes": "Straight punches down the middle, and the side kick he used to stop a man who was coming forward."
+    },
+    {
+      "name": "Nunchaku",
+      "range": "mid",
+      "damage": 68,
+      "accuracy": 80,
+      "speed": 92,
+      "armorPiercing": 34,
+      "notes": "Two sticks and a short chain. His films made them famous all over the world."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Be like water",
+      "effect": "defense",
+      "value": 18
+    },
+    {
+      "name": "Lightning hands",
+      "effect": "speed",
+      "value": 10
+    },
+    {
+      "name": "Focus",
+      "effect": "morale",
+      "value": 10
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Bruce_Lee",
+    "https://entertainment.howstuffworks.com/bruce-lee.htm"
+  ],
+  "addedBy": "claude",
+  "notes": "Height 172 cm and weight about 64 kg are on record. He was a teacher and film actor who fought few recorded contests, so how he would do in a real duel is guesswork, and his numbers are pushed up on purpose for fun. The nunchaku are the weapon of his films, and count as a middle-distance weapon because of the chain. The one-inch punch is real: he showed it at Long Beach in 1964. The face is a general one, not a copy of a photograph.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "necklace": null,
+    "kit": "none",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "none",
+    "clothes": "none",
+    "sleeves": "none",
+    "trousers": true,
+    "people": "eastasian",
+    "age": 0.12,
+    "build": "lean",
+    "skin": "#d2a479",
+    "hair": "#0c0b0d",
+    "hairStyle": "short",
+    "beardStyle": "none",
+    "cloth": "#17171a",
+    "trim": "#17171a",
+    "metal": "#8a8d92",
+    "legCloth": "#17171a",
+    "torso": "none",
+    "legs": "trousers",
+    "feet": "slippers",
+    "style": "agile"
+  }
+}

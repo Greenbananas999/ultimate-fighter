@@ -311,9 +311,10 @@ export function painted(name: string, w: number, h: number, draw: (g: CanvasRend
   return new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness });
 }
 
+export type SkinKind = "caucasian" | "weathered" | "african" | "asian" | "woman-caucasian" | "woman-asian" | "woman-african";
 /** Real skin, tinted from the picture's own colour towards `tone`. */
-export function skin(kind: "caucasian" | "weathered" | "african" | "asian", tone: string): THREE.MeshPhysicalMaterial {
-  const own = { caucasian: "#dcb094", weathered: "#e0b083", african: "#63402c", asian: "#dab394" }[kind];
+export function skin(kind: SkinKind, tone: string): THREE.MeshPhysicalMaterial {
+  const own = { caucasian: "#dcb094", weathered: "#e0b083", african: "#63402c", asian: "#dab394", "woman-caucasian": "#d8b196", "woman-asian": "#dfb798", "woman-african": "#71432e" }[kind];
   const a = new THREE.Color(tone), b = new THREE.Color(own);
   const tint = new THREE.Color(Math.min(1.6, a.r / b.r), Math.min(1.6, a.g / b.g), Math.min(1.6, a.b / b.b));
   const pores = makeTile("pores", 256, 1.1, (u, v, s) => {
@@ -323,7 +324,7 @@ export function skin(kind: "caucasian" | "weathered" | "african" | "asian", tone
   const normal = pores.normal.clone();
   normal.repeat.set(9, 9);
   normal.needsUpdate = true;
-  const m = new THREE.MeshPhysicalMaterial({ map: picture(`skin-${kind}`), color: tint, normalMap: normal, roughness: kind === "african" ? 0.52 : 0.58, metalness: 0, sheen: 0.3, sheenRoughness: 0.5, sheenColor: new THREE.Color("#a03a20") });
+  const m = new THREE.MeshPhysicalMaterial({ map: picture(`skin-${kind}`), color: tint, normalMap: normal, roughness: kind.endsWith("african") ? 0.52 : 0.58, metalness: 0, sheen: 0.3, sheenRoughness: 0.5, sheenColor: new THREE.Color("#a03a20") });
   m.normalScale.setScalar(0.16);
   return m;
 }

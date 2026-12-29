@@ -1,0 +1,93 @@
+{
+  "id": "mike-tyson",
+  "name": "Mike Tyson",
+  "era": "Heavyweight boxing champion, 1988",
+  "origin": "Brooklyn, New York",
+  "continent": "north-america",
+  "year": 1988,
+  "blurb": "The youngest heavyweight champion there has ever been, at his very best. No blade, no armor, no fear: he slips under the blow and answers with the hook.",
+  "history": "Tyson grew up in Brooklyn and learned to box in Catskill, New York, under the old trainer Cus D'Amato. In 1986, aged 20, he became the youngest heavyweight champion in history. In 1988 he knocked out the unbeaten Michael Spinks in 91 seconds. James \"Buster\" Douglas finally beat him in Tokyo in 1990.",
+  "stats": {
+    "strength": 97,
+    "speed": 92,
+    "endurance": 84,
+    "training": 96,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Boxing fists",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 86,
+      "speed": 96,
+      "armorPiercing": 44,
+      "notes": "Jabs, hooks, uppercuts and body shots in combinations, from the crouching peek-a-boo guard Cus D'Amato taught him."
+    },
+    {
+      "name": "Leaping left hook (fists)",
+      "range": "mid",
+      "damage": 80,
+      "accuracy": 72,
+      "speed": 72,
+      "armorPiercing": 46,
+      "notes": "He crosses the gap in one bound with his whole weight behind his left hand."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Slips and weaves under blows",
+      "effect": "defense",
+      "value": 18
+    },
+    {
+      "name": "Iron Mike",
+      "effect": "morale",
+      "value": 15
+    },
+    {
+      "name": "Knockout power",
+      "effect": "attack",
+      "value": 10
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Mike_Tyson",
+    "https://boxrec.com/wiki/index.php/Mike_Tyson"
+  ],
+  "addedBy": "claude",
+  "notes": "Shown as he was in 1988: 178 cm tall, 35 wins from 35 fights, 31 of them by knockout. Bare fists against swords is not a fair fight, so his numbers are pushed up on purpose for fun: without that he would lose to almost everybody. The record supports his speed, power and head movement, but how gloves fare against a shield or a breastplate is pure guesswork. Black trunks, black shoes and no socks were his habit. The face is a general one, not a copy of a photograph.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "necklace": null,
+    "kit": "none",
+    "arms": "gloves",
+    "armor": "none",
+    "helmet": "none",
+    "clothes": "none",
+    "sleeves": "none",
+    "trousers": true,
+    "people": "african",
+    "age": 0.05,
+    "build": "heavy",
+    "skin": "#6b452f",
+    "hair": "#0d0b0a",
+    "hairStyle": "shaved",
+    "beardStyle": "none",
+    "cloth": "#141416",
+    "trim": "#1d1d20",
+    "metal": "#8a8d92",
+    "legCloth": "#141416",
+    "torso": "none",
+    "wrapColor": "#a01818",
+    "legs": "trunks",
+    "feet": "boxingboots",
+    "bootColor": "#17171a",
+    "style": "agile"
+  }
+}

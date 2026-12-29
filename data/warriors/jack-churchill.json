@@ -1,0 +1,93 @@
+{
+  "id": "jack-churchill",
+  "name": "\"Mad Jack\" Churchill",
+  "era": "British Commando officer, 1941",
+  "origin": "England",
+  "continent": "europe",
+  "year": 1941,
+  "blurb": "He went ashore in the Second World War with a longbow, a broadsword and a set of bagpipes, and said that any officer who goes into action without his sword is improperly dressed.",
+  "history": "Churchill had been a soldier, a film extra and an archer for Great Britain before the war. He became a commando, was captured in Yugoslavia in 1944, escaped from a German camp and was caught again. After the war he took up surfing, and rode the tidal wave that runs up the River Severn.",
+  "stats": {
+    "strength": 78,
+    "speed": 76,
+    "endurance": 82,
+    "training": 86,
+    "armor": 12,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "English yew longbow",
+      "range": "long",
+      "damage": 60,
+      "accuracy": 82,
+      "speed": 50,
+      "armorPiercing": 44,
+      "notes": "He shot for Great Britain at the 1939 world archery championships and took his bow to France in 1940."
+    },
+    {
+      "name": "Basket-hilted broadsword",
+      "range": "short",
+      "damage": 76,
+      "accuracy": 78,
+      "speed": 68,
+      "armorPiercing": 46,
+      "notes": "A Scottish sword with a steel basket round the hand. He carried it ashore in Norway and Italy."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Mad Jack",
+      "effect": "morale",
+      "value": 18
+    },
+    {
+      "name": "Commando training",
+      "effect": "stamina",
+      "value": 8
+    },
+    {
+      "name": "Sheer nerve",
+      "effect": "attack",
+      "value": 5
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Jack_Churchill",
+    "https://www.historynet.com/the-daring-exploits-of-mad-jack-churchill.htm",
+    "https://warfarehistorynetwork.com/mad-jack-churchill-a-rare-breed-of-warrior/"
+  ],
+  "addedBy": "claude",
+  "notes": "Lieutenant Colonel John Churchill, no relation to the Prime Minister. That he carried the bow, the sword and the pipes is well recorded. The famous story that he killed a German with an arrow in 1940 is disputed: he himself is said to have told people that his bows were crushed by a lorry. He gets no gun here on purpose, although he used them. At Molina in Italy he and a corporal brought in 42 prisoners in one night. Strength and speed are guesses.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": null,
+    "necklace": null,
+    "kit": "webbing",
+    "arms": "bare",
+    "armor": "light",
+    "helmet": "brodie",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "people": "northern",
+    "age": 0.25,
+    "build": "average",
+    "skin": "#d9ab86",
+    "hair": "#a07a48",
+    "hairStyle": "cropped",
+    "beardStyle": "moustache",
+    "cloth": "#6b6244",
+    "trim": "#5a5238",
+    "metal": "#575a42",
+    "legCloth": "#6b6244",
+    "wrapColor": "#8a8160",
+    "torso": "fieldjacket",
+    "legs": "gaiters",
+    "feet": "shoes",
+    "style": "wild"
+  }
+}
