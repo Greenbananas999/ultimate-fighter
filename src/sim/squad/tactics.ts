@@ -11,7 +11,7 @@ import { SQUAD as S, TACTICS as T } from "../balance";
 import { offLine, showing, type Spot } from "../cover/ground";
 import { between } from "../rng";
 import { blocked, frighten, shoot, strike, take } from "./blows";
-import { aside, foes, gap, hasGun, jog, longReach, nearest, ready, spearman, standing, type Fight, type Man } from "./man";
+import { aside, foes, gap, hasGun, jog, longReach, nearest, ready, standing, type Fight, type Man } from "./man";
 import { arrive, goTo, turnTo } from "./move";
 import type { SquadEvent, Team } from "./types";
 
@@ -20,8 +20,6 @@ export interface Group extends Spot {
   tactic: Exclude<Tactic, "coverfire">;
   /** From his left to his right as he looks at the enemy. The fallen are taken out and the others close up. */
   men: Man[];
-  /** Shield wall: spearmen without a shield, who stab over the shoulders of the men in front and step up when one falls. */
-  rear: Man[];
   /** Which way the line faces. */
   yaw: number;
   /** Seconds an enemy has been at its side or back. */
@@ -45,11 +43,7 @@ const seen = (g: Group, p: Spot) => {
   return { ahead: dx * sin + dz * cos, right: dz * sin - dx * cos };
 };
 const spotIn = (g: Group, ahead: number, right: number): Spot => ({ x: g.x + Math.sin(g.yaw) * ahead - Math.cos(g.yaw) * right, z: g.z + Math.cos(g.yaw) * ahead + Math.sin(g.yaw) * right });
-export const slot = (g: Group, m: Man): Spot => {
-  const k = g.rear.indexOf(m);
-  // (The second rank looks between the men in front.)
-  return k < 0 ? spotIn(g, 0, (g.men.indexOf(m) - (g.men.length - 1) / 2) * fileOf(g)) : spotIn(g, -T.SECOND_RANK, (k - (g.rear.length - 1) / 2 + ((g.men.length - g.rear.length) % 2 ? 0 : 0.5)) * fileOf(g));
-};
+export const slot = (g: Group, m: Man): Spot => spotIn(g, 0, (g.men.indexOf(m) - (g.men.length - 1) / 2) * fileOf(g));
 /** Where the men of the team who aren't in it stand: on its wings, a step back, to keep enemies off its sides. */
 export function wing(g: Group, k: number): Spot {
   const side = k % 2 ? 1 : -1;
@@ -63,9 +57,9 @@ const quickGuns = (men: Man[]) => men.some((m) => m.arms.some((a) => a.spec?.loc
 export function formUp(f: Fight, team: Team): Group | null {
   const mine = f.men.filter((m) => m.team === team), found = teamTactic(mine.map((m) => m.w)), against = foes(f, mine[0]);
   if (!found || found.tactic === "coverfire" || (found.tactic !== "volley" && quickGuns(against)) || (found.tactic === "charge" && against.some(hasGun))) return null;
-  const tactic = found.tactic, men = found.who.map((k) => mine[k]), rear = tactic === "shieldwall" ? mine.filter((m) => !men.includes(m) && spearman(m) && !m.far.length) : [];
-  const g: Group = { team, tactic, men, rear, x: team ? f.half : -f.half, z: 0, yaw: team ? -Math.PI / 2 : Math.PI / 2, turned: 0, stage: "form", since: 0, volleys: 0, shove: 0 };
-  for (const m of [...men, ...rear]) {
+  const tactic = found.tactic, men = found.who.map((k) => mine[k]);
+  const g: Group = { team, tactic, men, x: team ? f.half : -f.half, z: 0, yaw: team ? -Math.PI / 2 : Math.PI / 2, turned: 0, stage: "form", since: 0, volleys: 0, shove: 0 };
+  for (const m of men) {
     m.group = g;
     Object.assign(m, slot(g, m));
   }
@@ -77,7 +71,7 @@ export const tell = (f: Fight, g: { men: Man[]; tactic: Tactic }, what: SquadEve
 /** From now on every man fights for himself: broken by the enemy, let loose to finish it, or charging. */
 function end(f: Fight, g: Group, what: "charge" | "broken" | "loose") {
   if (g.men.length) tell(f, g, what);
-  for (const m of [...g.men, ...g.rear]) {
+  for (const m of g.men) {
     m.group = null;
     m.rethink = 0;
     if (what === "charge") {
@@ -96,9 +90,6 @@ export function lead(f: Fight, team: Team, dt: number) {
   if (!g) return;
   const before = g.men;
   g.men = before.filter(standing);
-  g.rear = g.rear.filter(standing);
-  // A man of the second rank steps into the gap.
-  for (let k = g.men.length; k < before.length && g.rear.length; k++) g.men.splice(before.findIndex((m) => !standing(m)), 0, g.rear.shift()!);
   if (g.men.length < T.LEAST) {
     if (!g.men.length) g.men = before.slice(0, 1);
     return end(f, g, "broken");
@@ -127,7 +118,7 @@ function toPlace(f: Fight, g: Group, m: Man, speed: number, dt: number) {
   else arrive(f, m, at, speed, dt);
 }
 /** How far the man who is most out of place still has to go. */
-const untidy = (f: Fight, g: Group) => Math.max(...[...g.men, ...g.rear].map((m) => gap(m, place(f, g, m))));
+const untidy = (f: Fight, g: Group) => Math.max(...g.men.map((m) => gap(m, place(f, g, m))));
 function step(f: Fight, g: Group, by: number, dt: number) {
   g.x += Math.sin(g.yaw) * by * dt;
   g.z += Math.cos(g.yaw) * by * dt;
@@ -154,7 +145,7 @@ function wall(f: Fight, g: Group, against: Man[], dt: number) {
 
 /** All together, with the whole weight behind the shields. */
 function shove(f: Fight, g: Group, against: Man[]) {
-  const pairs = g.men.filter((m) => m.shield).flatMap((m) => {
+  const pairs = g.men.flatMap((m) => {
     const e = nearest(m, against.filter((x) => gap(m, x) < T.SHOVE_REACH && aside(m, x) < S.SIDE));
     return e ? [{ m, e }] : [];
   });
@@ -292,16 +283,21 @@ function onTheWord(f: Fight, g: Group, me: Man, dt: number) {
   toPlace(f, g, me, jog(f, me), dt);
   const arm = ready(me, gap(me, me.foe));
   if (g.stage !== "fire" || !arm || arm.spec || me.cooldown > 0 || f.t - g.since < ((me.i * 7) % 5) * (T.LOOSE_IN / 8) || blocked(f, me, me.foe)) return;
-  // (Only the first volley is called out: there are many.)
-  if (!g.called) tell(f, g, "volley");
-  g.called = true;
+  // (There are many volleys. Only one is called out, once the camera has shown the field.)
+  if (!g.called && f.t > T.CALLED_AT) {
+    tell(f, g, "volley");
+    g.called = true;
+  }
   shoot(f, me, me.foe, arm);
 }
 
 // ── Wild charge ────────────────────────────────────────────────────────
 /** They come on together, and from a few steps away they all run in at once. */
 function pack(f: Fight, g: Group, near: Man, dt: number) {
-  if (gap(g, near) < T.RUSH_FROM) return end(f, g, "charge");
+  const far = gap(g, near), pistols = g.men.some((m) => m.arms.some((a) => a.spec && a.loaded > 0));
+  // (Men with pistols fire them first, and then go in.)
+  if (far < (pistols ? T.PISTOLS_UNTIL : T.RUSH_FROM)) return end(f, g, "charge");
+  if (pistols && far < T.PISTOL) return;
   if (untidy(f, g) < T.TIDY * 1.5) step(f, g, Math.min(...g.men.map((m) => jog(f, m))) * T.DOUBLE, dt);
 }
 /** The first blow of a man who comes in at a run: harder, and it knocks a hole in a wall. How many times as hard? */

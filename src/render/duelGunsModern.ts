@@ -294,6 +294,29 @@ function autoPistol(kind: keyof typeof PISTOLS): WeaponModel {
   return { object: g, edge: [o.long - 0.05, muzzle], offhand: 0, handle: V(0, 0.32, -0.95), gun: { muzzle: V(0, muzzle, z), lock: V(0, 0.04, z), butt: null, load: "mag", pan: false, smoke: 0, slide, mag, feed: V(0, -0.04, 0.085), quiet: !!o.silencer } };
 }
 
+/** A coach gun: two short barrels side by side, two hammers, two triggers. It breaks open at the breech. */
+function coachGun(): WeaponModel {
+  const g = new THREE.Group(), z = -0.046, from = 0.1, muzzle = 0.6, steel = blued(), hard = shared("casehardened", () => M.metal("#8d8478", 0.55));
+  add(g, loft([[-0.33, 0.062, 0.06, 0.019], [-0.27, 0.056, 0.056, 0.0215], [-0.14, 0.028, 0.034, 0.02], [-0.03, -0.006, 0.0215, 0.0165], [0.03, -0.014, 0.024, 0.02]]), walnut());
+  add(g, loft([[-0.337, 0.062, 0.061, 0.02], [-0.328, 0.062, 0.061, 0.02]]), steel);
+  add(g, plate([[0.01, -0.034], [0.05, -0.05], [from, -0.058], [from, 0.0], [0.02, 0.004]], 0.036), hard);
+  for (const s of [-1, 1]) {
+    const x = s * 0.0118;
+    add(g, tube(from, muzzle, 0.0125, 0.0106, 24), steel, x, 0, z);
+    mouth(g, muzzle, z, 0.0088);
+    const bore = g.children[g.children.length - 1];
+    bore.position.x += x;
+    // The hammers stand up outside the breech, each with its spur.
+    add(g, plate([[0.03, -0.028], [0.052, -0.05], [0.066, -0.074], [0.056, -0.082], [0.046, -0.066], [0.02, -0.036]], 0.006), hard, s * 0.02);
+    add(g, box(0.004, 0.04, 0.026), hard, s * 0.0195, 0.055, -0.024);
+  }
+  add(g, box(0.006, muzzle - from - 0.01, 0.004), steel, 0, (from + muzzle) / 2, z - 0.011); // the rib between them
+  add(g, new THREE.SphereGeometry(0.0028, 10, 8), brass(), 0, muzzle - 0.012, z - 0.015);
+  add(g, loft([[0.11, z + 0.024, 0.017, 0.022], [0.14, z + 0.026, 0.0175, 0.0225], [0.29, z + 0.02, 0.012, 0.017], [0.31, z + 0.016, 0.007, 0.012]]), walnut());
+  trigger(g, steel, 0.048, -0.004);
+  return { object: g, edge: [muzzle - 0.1, muzzle], offhand: 0.22, handle: V(0, 0.8, -0.6), gun: { muzzle: V(0, muzzle, z), lock: V(-0.016, 0.1, z), butt: V(0, -0.337, 0.062), load: "shells", pan: false, smoke: 0.5, feed: V(0, 0.1, -0.06) } };
+}
+
 /** Every gun in this file, by name. Null = not one of these. */
 export function modernGun(n: string): WeaponModel | null {
   if (/pistol/.test(n) && !/flintlock|steel|wheel/.test(n)) return autoPistol(/silenc|suppress|high standard/.test(n) ? "standard" : /1911|\.45|colt/.test(n) ? "colt" : /browning|hi-power|tokarev|luger|makarov|tariq/.test(n) ? "browning" : /sig|p226|beretta/.test(n) ? "sig" : "plastic");
@@ -302,6 +325,7 @@ export function modernGun(n: string): WeaponModel | null {
   if (/\bak\b|ak-?\d|kalash|\bakm\b/.test(n)) return kalashnikov(/74|10\d|12/.test(n));
   if (/mk ?18|\bm4|\bhk ?416/.test(n)) return shortM4();
   if (/\bsks\b|simonov/.test(n)) return simonov();
+  if (/coach|double-barrel/.test(n)) return coachGun();
   if (/shotgun|trench gun/.test(n)) return pumpGun(/trench|1897/.test(n));
   if (/lee-enfield/.test(n)) return leeEnfield(/no\.? ?4/.test(n));
   return null;

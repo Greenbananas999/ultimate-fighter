@@ -13,7 +13,7 @@ Follow these steps in order.
    - `armor`: ~10 bare skin/cloth, ~40 leather/padded, ~70 bronze or mail plus shield, ~90 full plate.
    - `training`: ~50 levy or militia, ~75 seasoned warrior class, ~90+ lifelong professional.
    - `health`: 100 for a normal adult fighter. Only change it with a strong reason.
-   - `tactic`: only if his people really drilled that way: `volley` (muskets in line), `phalanx` or `shieldwall`. Leave it out otherwise. See `docs/team-tactics.md`.
+   - `tactic`: leave it out. How he fights together with others follows from his gear. Only for a man whose people fought differently (see `docs/team-tactics.md`).
    - Weapon `range`: `long` = thrown/shot, `mid` = spears and polearms, `short` = swords, axes, clubs, shields, `special` = odd stuff (fire, nets, poison).
    - Weapon `armorPiercing`: high for heavy points, picks and bows at close range; low for slashing edges and blunt bashes.
    - `"sneaks": true` only for lightly clothed spies, scouts and raiders. In a gun duel they creep from cover to cover and are harder to hit meanwhile; everyone else runs.
@@ -23,6 +23,7 @@ Follow these steps in order.
    - `confidence`: `high` if well documented, `medium` for normal best guesses, `low` if sources are thin or legendary.
    - `sources`: the URLs from step 2.
    - `notes`: 2–4 plain-English sentences on how you picked the key numbers.
+   - `history`: 40 to 55 words in plain English on who these men really were (where they came from, a famous moment, what became of them). It is shown while a fight loads. True facts only, nothing that could offend, and don't repeat the `blurb`.
    - `addedBy`: `"claude"`.
 5. **Validate:** `npm run validate data/warriors/<id>.json`. Fix every problem it reports and re-run until it passes.
 6. **Balance check.** Compare the new warrior's stats with the 2 most similar existing warriors (same era or same role). If any stat is more than ~20 points off from what those comparisons suggest, either fix it or explain why in `notes`.

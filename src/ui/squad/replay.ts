@@ -22,7 +22,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   const { labels } = match;
   const men = teams.flat(), names = namesOf(teams), stage = el("div", { class: "stage" }), popups = el("div", { class: "popups" }), clock = el("span", { class: "clock" }, "0.0 s"), watch = watchCard(teams, labels), endBox = el("div", { class: "end-box squad-end", hidden: "" });
   const cardName = el("div", { class: "card-name" }), cardSub = el("div", { class: "card-sub" }), card = el("div", { class: "name-card" }, cardName, cardSub);
-  // What a musket line, a phalanx or a shield wall does, for a moment, under the clock.
+  // What men who fight together do, for a moment, under the clock.
   const calls = [0, 1].map((t) => el("div", { class: "tactic-call", style: `color:${FIGHTER_COLORS[t as Team]}` })), said = fight.events.flatMap((e) => ((text) => (text ? [{ t: e.t, team: teamOf(e.actor, teams), text }] : []))(announce(e)));
   // One line for every man: his name, his kills and his health.
   const rows = men.map((_, i) => {

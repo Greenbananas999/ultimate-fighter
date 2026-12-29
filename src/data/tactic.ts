@@ -16,7 +16,8 @@ export function tacticsOf(w: Warrior): Tactic[] {
   if (guns.some((g) => !g.pistol)) return ["volley"];
   if (carriesShield(w)) out.push("shieldwall");
   if (w.weapons.some((x) => x.range === "long" && BOW.test(x.name))) out.push("arrows");
-  return out.length ? out : ["charge"];
+  // (Pirates with a brace of pistols do best on their own, from behind cover.)
+  return out.length || guns.length ? out : ["charge"];
 }
 
 /** What a team does together, and which of its men: whatever the most of them fit into, if they are enough. */

@@ -6,7 +6,7 @@
 import type { Warrior, Weapon } from "../data/schemas";
 import type { BeardStyle, HairStyle } from "./human/face";
 
-export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "gladiator" | "gallic" | "turbanhelm" | "kulah" | "lamellar" | "headcloth" | "openbascinet" | "feathers" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm" | "conical" | "pileus" | "coral" | "cane" | "plumedhat" | "bork" | "lionmane" | "hood" | "szyszak" | "roach" | "bonnet" | "mahiole" | "stetson" | "sombrero" | "fedora" | "flatcap" | "turban" | "morion" | "bearskin" | "conehat" | "jingasa" | "ushanka" | "brodie" | "opshelmet" | "truckercap" | "roundcap" | "kellyhelm" | "balaclava" | "gasmask" | "snowhood" | "kevlar" | "domehelmet" | "beret" | "pakol" | "fieldcap" | "whitekepi" | "bearcap" | "sumerian" | "ostrich" | "tusk" | "taotie" | "phrygian" | "sasanian" | "huncap" | "suttonhoo" | "quetzal" | "tang" | "norman" | "gatorhat";
+export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "gladiator" | "gallic" | "turbanhelm" | "kulah" | "lamellar" | "headcloth" | "openbascinet" | "feathers" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm" | "conical" | "pileus" | "coral" | "cane" | "plumedhat" | "bork" | "lionmane" | "hood" | "szyszak" | "roach" | "bonnet" | "mahiole" | "stetson" | "sombrero" | "fedora" | "flatcap" | "turban" | "morion" | "bearskin" | "conehat" | "jingasa" | "ushanka" | "brodie" | "opshelmet" | "truckercap" | "roundcap" | "kellyhelm" | "balaclava" | "gasmask" | "snowhood" | "kevlar" | "domehelmet" | "beret" | "pakol" | "fieldcap" | "whitekepi" | "bearcap" | "sumerian" | "ostrich" | "tusk" | "taotie" | "phrygian" | "sasanian" | "huncap" | "suttonhoo" | "quetzal" | "tang" | "norman" | "gatorhat" | "keffiyeh" | "hachimaki";
 export type Shield = "none" | "round" | "roundwood" | "tower" | "kite" | "oval" | "feathered" | "wicker" | "arched" | "thureos" | "dhal" | "lacquer" | "hide" | "cone" | "screen" | "square" | "gasha" | "targe" | "spined" | "pelta" | "linden" | "mat" | "trashlid";
 /** How they carry themselves: drilled and economical, wild and heavy, or light on their feet. */
 export type FightStyle = "disciplined" | "wild" | "agile";
@@ -17,6 +17,8 @@ export type People = "neanderthal" | "northern" | "mediterranean" | "neareastern
 export interface Look {
   // ── The man ──
   people: People;
+  /** A woman: her own body, face and skin; clothes are cut to fit whoever wears them. */
+  woman: boolean;
   /** 0 = mid twenties, 1 = old. 0.3 is a weathered veteran. */
   age: number;
   build: "lean" | "average" | "strong" | "heavy";
@@ -36,17 +38,19 @@ export interface Look {
   wrapColor: string;
   bootColor: string;
   // ── Clothes, from the skin outwards ──
-  clothes: "none" | "tunic" | "robe" | "loincloth" | "kilt" | "linenkilt" | "flax" | "wrapper" | "plaid" | "kaunakes" | "skins" | "fleece";
+  clothes: "none" | "tunic" | "robe" | "loincloth" | "kilt" | "linenkilt" | "flax" | "wrapper" | "plaid" | "kaunakes" | "skins" | "fleece" | "hakama";
   /** Pattern of tunic and trousers: checks and chessboard squares use `trim` as the second colour. Camouflage, desert chips and pinstripe are for modern clothes; strips are sewn hides, studs are metal discs on the cloak. */
   weave: "plain" | "check" | "chess" | "camo" | "pinstripe" | "chips" | "strips" | "studs";
   sleeves: "none" | "short" | "long";
   /** Covered legs (trousers, hakama, leg armour) instead of bare. */
   trousers: boolean;
-  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast" | "surcoat" | "mailplates" | "mirrors" | "coat" | "sackcoat" | "fieldjacket" | "shirt" | "leopard" | "yoke" | "slashed" | "wrapfront" | "hussar" | "suit" | "greatcoat" | "combat" | "tanktop" | "kameez" | "workshirt" | "huntingshirt" | "kelly" | "telogreika" | "fatigues" | "parka" | "capote" | "dendra" | "rawhide" | "clibanarius" | "jaguarvest" | "mingguang" | "hauberk";
-  arms: "bare" | "bracers" | "metal" | "splints" | "plate" | "wraps" | "rings" | "tufts" | "manica" | "wristguard" | "laminae" | "jade";
-  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts" | "mail" | "gladiator" | "leggings" | "breeches" | "gaiters" | "fringes" | "hose" | "stockings" | "shorts" | "hides" | "laminae" | "jade";
-  feet: "bare" | "sandals" | "shoes" | "boots" | "tabi" | "flipflops";
+  torso: "none" | "muscle" | "linen" | "banded" | "laced" | "lacquered" | "mail" | "scale" | "padded" | "plate" | "pelt" | "beast" | "surcoat" | "mailplates" | "mirrors" | "coat" | "sackcoat" | "fieldjacket" | "shirt" | "leopard" | "yoke" | "slashed" | "wrapfront" | "hussar" | "suit" | "greatcoat" | "combat" | "tanktop" | "kameez" | "workshirt" | "huntingshirt" | "kelly" | "telogreika" | "fatigues" | "parka" | "capote" | "dendra" | "rawhide" | "clibanarius" | "jaguarvest" | "mingguang" | "hauberk" | "showdress" | "frockcoat";
+  arms: "bare" | "bracers" | "metal" | "splints" | "plate" | "wraps" | "rings" | "tufts" | "manica" | "wristguard" | "laminae" | "jade" | "gloves";
+  legs: "bare" | "trousers" | "wraps" | "greaves" | "splints" | "plate" | "tufts" | "mail" | "gladiator" | "leggings" | "breeches" | "gaiters" | "fringes" | "hose" | "stockings" | "shorts" | "hides" | "laminae" | "jade" | "trunks";
+  feet: "bare" | "sandals" | "shoes" | "boots" | "tabi" | "flipflops" | "boxingboots" | "slippers";
   helmet: Helmet;
+  /** Pince-nez spectacles. */
+  glasses: boolean;
   /** Colour of the crest, plume, horns or feathers (null = none). */
   crest: string | null;
   cape: string | null;
@@ -59,7 +63,7 @@ export interface Look {
   /** What is painted on the shield or coat. */
   emblem: "none" | "cross" | "lambda" | "wings" | "spiral" | "steps" | "sun" | "dragon";
   /** Belts and pouches: white crossbelts, a cartridge box on a sling, canvas webbing, a strap full of pistols, a gunman's holster belt, cartridge belts, a plate carrier, magazine pouches, a nylon field belt, a flak vest over it, leather cartridge boxes, sacks of grenades... */
-  kit: "none" | "crossbelts" | "cartridge" | "webbing" | "baldric" | "holster" | "bandolier" | "bandoliers" | "platecarrier" | "chestrig" | "apostles" | "drumpouch" | "powderhorn" | "fieldbelt" | "flakvest" | "cartridgeboxes" | "grenadebags";
+  kit: "none" | "crossbelts" | "cartridge" | "webbing" | "baldric" | "holster" | "bandolier" | "bandoliers" | "platecarrier" | "chestrig" | "apostles" | "drumpouch" | "powderhorn" | "fieldbelt" | "flakvest" | "cartridgeboxes" | "grenadebags" | "marshal";
   // ── Everything else ──
   armor: Armor;
   style: FightStyle;
@@ -135,7 +139,7 @@ function hashHue(id: string): number {
 const SHIELD_WORD = /shield|aspis|scutum|buckler|chimalli|isihlangu|pavise|targe|dhal/;
 
 /** The way a weapon is drawn and swung. */
-export type WeaponKind = "sword" | "saber" | "shortsword" | "axe" | "greataxe" | "club" | "spear" | "shortspear" | "polearm" | "bow" | "javelin" | "shield" | "longgun" | "pistol" | "bayonet" | "butt";
+export type WeaponKind = "sword" | "saber" | "shortsword" | "axe" | "greataxe" | "club" | "spear" | "shortspear" | "polearm" | "bow" | "javelin" | "shield" | "longgun" | "pistol" | "bayonet" | "butt" | "fists";
 
 export function weaponKind(name: string, range: Weapon["range"]): WeaponKind {
   const n = name.toLowerCase();
@@ -144,6 +148,9 @@ export function weaponKind(name: string, range: Weapon["range"]): WeaponKind {
   if (range === "long" && /musket|rifle|carbine|arquebus|matchlock|tanegashima|submachine|blunderbuss|shotgun|flintlock|\b(smg|gun)\b/.test(n)) return "longgun";
   if (/bayonet/.test(n)) return "bayonet";
   if (/\bbutt\b/.test(n)) return "butt";
+  if (/\bfists?\b/.test(n)) return "fists";
+  if (/nunchaku/.test(n)) return "club";
+  if (/bokken/.test(n)) return "sword";
   if (/shield bash|\bbash\b/.test(n) || (SHIELD_WORD.test(n) && range !== "long")) return "shield";
   if (/bow(?!ie)|yumi/.test(n)) return "bow";
   if (range === "long") return "javelin"; // thrown: javelins, darts, assegai, sling stones
@@ -156,7 +163,7 @@ export function weaponKind(name: string, range: Weapon["range"]): WeaponKind {
   if (/tewhatewha|patu|\bmere\b/.test(n)) return "club";
   if (/mace|club|hammer|leiomano|knobkerrie|iwisa|macuahuitl|morning ?star|flail|cudgel|\bbat\b/.test(n)) return "club";
   if (/katana|sabre|cutlass|saber|scimitar|tachi|shamshir|szabla|yatagan|shotel|falchion|kopis|kilij|khopesh|talwar|machete|\bdao\b/.test(n)) return "saber";
-  if (/gladius|xiphos|seax|dagger|knife|short sword|wakizashi|tanto|akinakes|katar|pugio|sica|dirk|kunai|kukri/.test(n)) return "shortsword";
+  if (/gladius|xiphos|seax|dagger|jambiya|knife|short sword|wakizashi|tanto|akinakes|katar|pugio|sica|dirk|kunai|kukri/.test(n)) return "shortsword";
   return "sword";
 }
 
@@ -203,6 +210,8 @@ export function lookFor(w: Warrior): Look {
     necklace: null,
     neckwear: "teeth",
     weave: "plain",
+    woman: false,
+    glasses: false,
     beard: false,
     trousers: armor !== "none",
     armor,

@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1944,
   "blurb": "An infantryman of the 1944 German army with the bolt-action Kar98k: accurate and sturdy, but a turn of the bolt for every shot.",
+  "history": "By 1944 the German army was fighting in Italy, in the east and, after D-Day, in France. A squad was built around its machine gun, and most of the other men carried a bolt-action rifle designed before the war. Many were teenagers or older men called up to fill the gaps. Germany surrendered in May 1945.",
   "stats": {
     "strength": 68,
     "speed": 60,

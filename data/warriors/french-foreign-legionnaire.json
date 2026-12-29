@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1903,
   "blurb": "A hard-marching soldier of no country in a white kepi, with a needle bayonet longer than his forearm.",
+  "history": "France founded the Foreign Legion in 1831 so that foreigners could serve in its army. Recruits could join under a new name, and few questions were asked. The Legion still honours the 1863 fight at Camarón in Mexico, where some 65 legionnaires held off about 2,000 men for a day.",
   "stats": {
     "strength": 74,
     "speed": 64,

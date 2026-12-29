@@ -1,61 +1,70 @@
 # Team tactics in squad duels
 
-Three or more men on a team who were trained to fight the same way do it together, whatever army they come from. A
-Redcoat, a Continental and a Grenadier of the Old Guard make one musket line. Keep this file in step with
-`src/sim/squad/tactics.ts`. Every number is under `TACTICS` in `src/sim/balance.ts`.
+Three or more men who carry the same kind of thing fight together, whatever army or century they come from. A Redcoat, a
+Confederate and a Samurai Musketeer make one firing line. Keep this file in step with `src/sim/squad/tactics.ts` and
+`halves.ts`. Every number is under `TACTICS` in `src/sim/balance.ts`.
 
 ![Team tactics](team-tactics.jpg)
 
-## Who knows what
+## Who fits where
 
-A warrior's file says so: `"tactic": "volley"`, `"phalanx"` or `"shieldwall"`. Leave it out for everybody else.
+It goes by gear, worked out in `src/data/tactic.ts`, so a new warrior needs nothing in his file.
 
-| Tactic | Who | What they do | What it is weak against |
+| Group | Who | What they do | What it is weak against |
 |---|---|---|---|
-| **Musket volley** | Redcoat, Continental, Old Guard, Union, Confederate | Line up, hold fire until the enemy is close, shoot within half a second of each other. Then load again if there is time, or charge with the bayonet. | Loading takes long. Archers shoot faster. Quick guns: after one volley each man looks for cover. |
-| **Phalanx** | Spartan, Hypaspist, Sumerian | Walk forward shoulder to shoulder. Each neighbour makes a man harder to hit from the front, and the spears strike together. | Slow to turn. An enemy at its side for three seconds breaks it. |
-| **Shield wall** | Viking Huscarl, Anglo-Saxon, Norman | Locked shields stop most arrows and javelins. Every few seconds they all shove, which throws enemies back and off their stroke. | Bullets go through. An enemy at its side for four seconds breaks it. |
+| **Shield wall** | Anyone with a shield | Lock shields and walk forward. Neighbours make a man harder to hit from the front. Every few seconds they all shove. | Bullets go through. An enemy at its side for two to four seconds breaks it: the better trained the men, the longer they stand it. |
+| **Firing line** | A slow gun with one shot: musket, matchlock, rifle musket | Line up, hold fire, shoot within half a second of each other. Then load again if there is time, or charge. | Loading takes long, and archers shoot faster. |
+| **Arrow volley** | Anyone with a bow | Stand back, wait for the slowest, and loose together. | Shield walls stop two arrows in three. Once somebody is near, every man looks after himself. |
+| **Cover fire** | A modern gun, or an early one that fires many times | Split into two halves. One shoots while the other runs to better cover, and every five seconds they change places. | It needs something to hide behind. |
+| **Wild charge** | No shield, no bow, no long gun | Come on together and all run in from nine metres. The first blow is harder and helps to break a wall. | Not used against guns. |
 
-- It starts by itself. The set-up screen and the team card say when a team has one.
-- The others on the team stand on its wings and keep enemies off its sides.
-- Enemies try to get round the end of a wall.
-- When a man falls the rest close up. With one man left, or once broken, everybody fights for himself again.
-- When the enemy is down to half the line's number, a wall lets go and hunts down the rest.
-- Nobody walks in a phalanx or a shield wall towards guns that fire quickly.
+- A team uses what most of its men fit into. A man with a shield and a bow counts for both; if it is a tie he stands in the wall.
+- The others on the team stand on the wings and keep enemies off the sides.
+- Against modern guns nobody lines up in the open except a firing line, which fires once and then looks for cover.
+- The Scottish Highlander has a shield, but `"tactic": "charge"` in his file, because the Highland charge is what he was famous for. That
+  field is only for such exceptions.
+- Pirates with a brace of pistols (the Caribbean Pirate and Blackbeard) have no tactic: they do better alone, from behind cover.
 
 ## What it is worth
 
-Average wins of five of a kind against fifteen other teams of five (50 fights each), before and after:
+Average wins of five of a kind against fifteen other teams of five (40 or 50 fights each), with tactics off and on for **both** teams:
 
-| | Before | After |
-|---|---|---|
-| British Redcoats | 43% | 46% |
-| Continentals | 20% | 23% |
-| Old Guard | 59% | 56% |
-| Union infantry | 31% | 38% |
-| Confederate infantry | 21% | 26% |
-| Spartans | 65% | 63% |
-| Hypaspists | 60% | 68% |
-| Sumerians | 11% | 12% |
-| Anglo-Saxons | 48% | 61% |
-| Normans | 64% | 71% |
+| Group | Five of | Off | On |
+|---|---|---|---|
+| Firing line | British Redcoat | 47% | 51% |
+| Firing line | Continental | 20% | 26% |
+| Firing line | Old Guard | 60% | 63% |
+| Firing line | Union infantry | 32% | 45% |
+| Firing line | Samurai Musketeer | 48% | 49% |
+| Shield wall | Roman Legionary | 44% | 53% |
+| Shield wall | Spartan | 62% | 59% |
+| Shield wall | Viking Huscarl | 35% | 42% |
+| Shield wall | Zulu | 35% | 41% |
+| Shield wall | Persian Immortal | 64% | 57% |
+| Arrow volley | Samurai (bow) | 68% | 59% |
+| Arrow volley | Mongol | 47% | 43% |
+| Wild charge | Viking Berserker | 11% | 10% |
+| Wild charge | Landsknecht | 47% | 46% |
+| Wild charge | Scottish Highlander | 37% | 37% |
+| Cover fire | American Rifleman, 1944 | 96% | 96% |
 
-A tactic helps, but doesn't turn a weak team into a strong one. The Viking Huscarl is new, at 56%.
-Add `--no-tactics` to `npx tsx scripts/squad.ts` to see a match-up without them, and `--log` to see when lines form, fire, shove and break.
+Archers lose a little because more of their enemies now have a shield wall. A difference of three points or less is luck.
+Add `--no-tactics` to `npx tsx scripts/squad.ts` to see a match-up without them, and `--log` to see when they form, fire, shove and break.
+
+Tried and dropped: spearmen without a shield in a second rank behind the wall. The wall got narrower, was got round sooner, and won less
+than with those men on its wings.
 
 ## What is history and what is a guess
 
 - **Muskets** were aimed at a mass of men at under about 80 metres, and a good soldier fired three or four rounds a minute. Our field is
   smaller and our men load faster than that, or there would be one shot in a fight. [1]
-- **The Greek phalanx** gave each man just under two metres, or half of that in close order. It walked, it was weak at its sides, and it lost its order
-  when it gave chase. [2]
-- **The Sumerian phalanx** is on the Stele of the Vultures, from about 2450 BC, with large shields. Our Sumerian carries none, so his phalanx
-  covers him less. [3]
-- **The shield wall** is in many old poems, but how tightly Vikings locked their shields is disputed. Some researchers think they fought in looser order. [4]
-- **Huscarls** were the household troops of the Danish kings, Cnut's among them. The Bayeux Tapestry shows English ones in mail and helmets with a
-  nose guard. [5]
-- **Five men are not a phalanx.** Real ones were hundreds of men and many ranks deep. The shove of the shield wall, and the idea that men from different
-  centuries could drill together, are for fun.
+- **Shoulder to shoulder:** the Greek phalanx gave each man just under two metres, or half of that in close order. It walked, it was weak at its
+  sides, and it lost its order when it gave chase. [2] The game treats a phalanx and a shield wall as one thing.
+- **The Sumerians** had a phalanx with large shields, on the Stele of the Vultures. Ours carries no shield, so he goes with the chargers. [3]
+- **The Vikings:** the shield wall is in many old poems, but how tightly they locked their shields is disputed. [4]
+- **Huscarls** were the household troops of the Danish kings. The Bayeux Tapestry shows English ones in mail and helmets with a nose guard. [5]
+- **Five men are not an army.** Real lines were hundreds of men and many ranks deep. The shove, and men from different centuries drilling
+  together, are for fun.
 
 ## Sources
 

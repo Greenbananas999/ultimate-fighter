@@ -1,6 +1,6 @@
 // Headless squad duels. Usage: npx tsx scripts/squad.ts <id[,id...]> <id[,id...]> [runs] [--log] [--distance=30] [--map=noman] [--no-tactics]
 // --map: one of the twelve bigger maps, with its own distance and cover (MAP_COVER in src/sim/balance.ts). Up to five a side; "samurai*5" means five of the same.
-// --no-tactics: every man for himself, without musket lines, phalanxes and shield walls, to see what they are worth.
+// --no-tactics: every man for himself, without shield walls, firing lines and the rest, to see what they are worth.
 import type { Warrior } from "../src/data/schemas";
 import { SQUAD } from "../src/sim/balance";
 import { DEFAULT_SLIDERS } from "../src/sim/sliders";

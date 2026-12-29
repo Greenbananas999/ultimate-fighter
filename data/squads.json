@@ -42,5 +42,7 @@
   {"name": "Shields of the North", "men": {"viking-huscarl": 4, "viking-berserker": 1}},
   {"name": "Powder and Drums", "men": {"british-redcoat": 2, "continental-soldier": 2, "old-guard-grenadier": 1}},
   {"name": "Bronze Brawlers", "men": {"mycenaean-warrior": 2, "sumerian-spearman": 2, "shang-warrior": 1}},
-  {"name": "Whistling Rain", "men": {"kerma-archer": 3, "hun-warrior": 2}}
+  {"name": "Whistling Rain", "men": {"kerma-archer": 3, "hun-warrior": 2}},
+  {"name": "Hall of Fame", "men": {"mike-tyson": 1, "bruce-lee": 1, "miyamoto-musashi": 1, "nakano-takeko": 1, "blackbeard": 1}},
+  {"name": "Straight Shooters", "men": {"annie-oakley": 1, "doc-holliday": 1, "bass-reeves": 1, "theodore-roosevelt": 1, "lawrence-of-arabia": 1}}
 ]

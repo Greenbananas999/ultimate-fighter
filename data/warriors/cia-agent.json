@@ -6,6 +6,7 @@
   "continent": "north-america",
   "year": 1962,
   "blurb": "A Cold War field officer in a grey suit, with a silenced pistol for quiet work and a bigger one for when it goes wrong.",
+  "history": "The Central Intelligence Agency was founded in 1947, as the Cold War began. Its officers worked in cities like Berlin and Vienna, recruiting informants and passing messages in secret. In 1962 it was photographs from its spy planes that revealed the Soviet missiles in Cuba.",
   "stats": {
     "strength": 64,
     "speed": 72,

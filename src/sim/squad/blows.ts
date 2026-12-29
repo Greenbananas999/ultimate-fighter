@@ -43,7 +43,7 @@ function wound(f: Fight, me: Man, foe: Man, weapon: Weapon, amount: number, more
 function guard(f: Fight, foe: Man, me: Man): { share: number; from?: "side" | "behind" } {
   const round = aside(foe, me), others = foes(f, foe).filter((m) => m !== me && gap(m, foe) < S.SPEAR_REACH).length;
   // In a line the men beside him look after the rest, and their shields and spears cover him too. But only from the front.
-  if (foe.group?.tactic === "shieldwall" && round <= S.SIDE) return { share: 1 + T.COVERED * beside(foe) * (foe.shield ? 1 : T.NO_SHIELD) };
+  if (foe.group?.tactic === "shieldwall" && round <= S.SIDE) return { share: 1 + T.COVERED * beside(foe) };
   const share = S.DISTRACTED ** others;
   return round > S.BEHIND ? { share: share * S.FROM_BEHIND, from: "behind" } : round > S.SIDE ? { share: share * S.FROM_SIDE, from: "side" } : { share };
 }

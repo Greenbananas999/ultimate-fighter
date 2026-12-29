@@ -6,6 +6,7 @@
   "continent": "asia",
   "year": -2500,
   "blurb": "One of the first soldiers in history to fight in ranks: copper helmet, studded cloak, woollen skirt and a long spear held in both hands.",
+  "history": "Sumer, in what is now southern Iraq, had some of the world's first cities, first writing and first wheels. Its cities often fought over water and farmland. The Standard of Ur, a decorated box about 4,500 years old, shows soldiers in cloaks and helmets like his.",
   "stats": {
     "strength": 68,
     "speed": 56,
@@ -55,7 +56,6 @@
       "value": 5
     }
   ],
-  "tactic": "shieldwall",
   "confidence": "medium",
   "sources": [
     "https://en.wikipedia.org/wiki/Warfare_in_Sumer",

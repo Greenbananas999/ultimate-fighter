@@ -1,0 +1,113 @@
+{
+  "id": "bass-reeves",
+  "name": "Bass Reeves",
+  "era": "Deputy U.S. Marshal, 1884",
+  "origin": "Arkansas and Indian Territory",
+  "continent": "north-america",
+  "year": 1884,
+  "blurb": "Born into slavery, he became one of the greatest lawmen of the West: more than three thousand arrests, and never once wounded.",
+  "history": "Reeves was born enslaved in Arkansas in 1838 and escaped to Indian Territory during the Civil War. In 1875 he became one of the first Black deputy marshals west of the Mississippi. He could not read, so he learned his warrants by heart. He served for 32 years and died in 1910.",
+  "stats": {
+    "strength": 90,
+    "speed": 72,
+    "endurance": 86,
+    "training": 80,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Winchester 1873 lever-action rifle",
+      "range": "long",
+      "damage": 72,
+      "accuracy": 82,
+      "speed": 78,
+      "armorPiercing": 70,
+      "notes": "His main weapon. He was a crack shot with either hand.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 15,
+        "reload": 20,
+        "reloads": 2,
+        "reach": 150
+      }
+    },
+    {
+      "name": "Colt Single Action revolver",
+      "range": "long",
+      "damage": 64,
+      "accuracy": 76,
+      "speed": 80,
+      "armorPiercing": 60,
+      "notes": "He wore two, butts forward.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 6,
+        "reload": 16,
+        "reloads": 2,
+        "reach": 35,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Bare fists",
+      "range": "short",
+      "damage": 52,
+      "accuracy": 70,
+      "speed": 82,
+      "armorPiercing": 20,
+      "notes": "Six foot two, very broad in the shoulder, and known for strong hands."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Never wounded",
+      "effect": "defense",
+      "value": 8
+    },
+    {
+      "name": "The law",
+      "effect": "morale",
+      "value": 10
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Bass_Reeves",
+    "https://www.nps.gov/fosm/learn/historyculture/bass_reeves.htm",
+    "https://www.okhistory.org/publications/enc/entry?entry=RE020"
+  ],
+  "addedBy": "claude",
+  "notes": "Arrests, height and marksmanship are well attested; some of the wilder stories are family lore. He is said to have shot 14 or more men in the line of duty and to have had his hat and belt shot off without a scratch. Endurance comes from months at a time on the trail.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#17150f",
+    "necklace": null,
+    "kit": "marshal",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "stetson",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "people": "african",
+    "age": 0.4,
+    "build": "strong",
+    "skin": "#5b3b29",
+    "hair": "#12100f",
+    "hairStyle": "cropped",
+    "beardStyle": "handlebar",
+    "cloth": "#3a3430",
+    "trim": "#5b2a22",
+    "metal": "#c3c6ca",
+    "wrapColor": "#6b5a40",
+    "legCloth": "#4b4640",
+    "bootColor": "#2a1b12",
+    "torso": "frockcoat",
+    "legs": "trousers",
+    "feet": "boots",
+    "style": "disciplined"
+  }
+}

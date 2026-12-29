@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1187,
   "blurb": "A monk in mail. The white coat and red cross mean he has given up everything he owned, and his Rule forbids him to leave the field while the banner still flies.",
+  "history": "The order began around 1119 with a handful of knights who vowed to protect pilgrims on the road to Jerusalem. It grew rich and ran something like an early bank across Europe. In 1307 the King of France, deep in debt to them, had them arrested, and the order was dissolved in 1312.",
   "stats": {
     "strength": 76,
     "speed": 52,

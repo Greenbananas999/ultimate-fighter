@@ -13,7 +13,7 @@ import { TICK_SECONDS } from "../sim/balance";
 import type { DuelResult } from "../sim/duel";
 import { weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { planDeath, type Death } from "./duelDeath";
-import { attackFor, isStopped, type AttackClip, type Reaction } from "./duelPose";
+import { answer, attackFor, isStopped, type AttackClip, type Reaction } from "./duelPose";
 import { CoverStage } from "./coverStage";
 import type { Place } from "./arena/places";
 import { Gunplay } from "./duelGunplay";
@@ -104,9 +104,12 @@ export interface Stance {
   creep?: boolean;
   /** 1 = close up against his cover, so a long gun is held across the body. */
   tuck?: number;
-  /** Squad duels: how much he stands in a phalanx or shield wall, shield up beside his neighbour's (0 to 1). */
+  /** Squad duels: how much he stands in a shield wall, shield up beside his neighbour's (0 to 1). */
   wall?: number;
 }
+
+/** Blows that go in at the belly or the ribs. */
+export const LOW: AttackClip[] = ["thrust", "bash", "bodyhook", "sidekick"];
 
 // ── Acting room (metres). None of this feeds back into the fight. ──
 /** Extra space between the two so limbs and weapons don't overlap at the sim's 1 metre clinch. */
@@ -209,15 +212,16 @@ export class Choreo implements Script {
       const shield = looks[foe].shield !== "none";
       const release = this.tempo.toStage(e.t) + (ranged ? 0 : BLOW_DELAY);
       const impact = shot ? release + Math.max(0.03, this.simGap(e.t) / BULLET_SPEED) : ranged ? release + Math.max(0.25, Math.min(1.1, this.simGap(e.t) / MISSILE_SPEED)) : release;
-      const clip = attackFor(kind, looks[e.actor].shield !== "none", pick);
+      const clip = attackFor(kind, looks[e.actor].shield !== "none", pick, e.weapon ?? "");
       // A blow coming down from above is met high; a thrust or a rising cut is met in front and knocked aside.
       const high = clip === "slash" || clip === "heavy" || clip === "overarm" || clip === "throw";
       const block: Reaction = high ? "blockHigh" : "block", parry: Reaction = high ? "parry" : "parrySide";
       let reaction: Reaction;
-      if (outcome.action === "hit") reaction = clip === "thrust" || clip === "bash" ? "gut" : "wound";
+      if (outcome.action === "hit") reaction = LOW.includes(clip) ? "gut" : "wound";
       else if (shot) reaction = "flinch";
       else if (ranged) reaction = shield ? (pick % 3 ? block : "sidestep") : pick % 2 ? "sidestep" : "duck";
       else reaction = shield ? ([block, block, "dodge", parry] as Reaction[])[pick % 4] : ([parry, "dodge", "duck", "sidestep", parry] as Reaction[])[pick % 5];
+      reaction = answer(reaction, kind, this.kindAt(foe, impact), shield, pick);
       let spacing = 0;
       if (!ranged && clip !== "bash" && (outcome.action === "hit" || isStopped(reaction))) {
         const length = lengthOf(kind, e.weapon ?? "");
@@ -514,6 +518,10 @@ export class Choreo implements Script {
     ];
   }
 
+  private kindAt(who: 0 | 1, time: number): WeaponKind {
+    const name = this.weaponAt(who, time), def = this.warriors[who].weapons.find((w) => w.name === name);
+    return weaponKind(name, def?.range ?? "short");
+  }
   /** The weapon a fighter has in hand at a moment. */
   weaponAt(who: number, time: number): string {
     const w = this.warriors[who].weapons;

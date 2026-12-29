@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1745,
   "blurb": "One shot, a scream in Gaelic, and then three feet of broadsword coming downhill at a run.",
+  "history": "In 1745 Charles Edward Stuart, \"Bonnie Prince Charlie\", landed in Scotland to win back his family's throne, and many Highland clans rose for him. They got as far south as Derby. The rising ended in 1746 at Culloden, the last pitched battle fought on British soil.",
   "stats": {
     "strength": 80,
     "speed": 76,
@@ -72,6 +73,7 @@
       "value": 5
     }
   ],
+  "tactic": "charge",
   "confidence": "high",
   "sources": [
     "https://www.jacobitetrail.co.uk/jacobite-weapons",
