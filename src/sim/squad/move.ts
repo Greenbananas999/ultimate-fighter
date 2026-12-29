@@ -1,5 +1,5 @@
 /** Getting about: nobody turns, starts or stops in an instant, and nobody walks through anybody else. */
-import { SQUAD as S, spreadOut } from "../balance";
+import { SQUAD as S, spreadOut, TACTICS as T } from "../balance";
 import { offLine, type Spot } from "../cover/ground";
 import { gap, type Fight, type Man } from "./man";
 
@@ -57,7 +57,7 @@ export function settle(f: Fight, dt: number) {
     m.z += m.vz * dt;
   }
   for (let pass = 0; pass < 2; pass++) for (let i = 0; i < about.length; i++) for (let j = i + 1; j < about.length; j++) {
-    const a = about[i], b = about[j], d = gap(a, b) || 0.01, mates = a.behind && a.behind === b.behind, room = mates ? 0.85 : a.team === b.team ? S.ROOM_FRIEND : S.ROOM_FOE;
+    const a = about[i], b = about[j], d = gap(a, b) || 0.01, mates = a.behind && a.behind === b.behind, room = mates ? 0.85 : a.group && a.group === b.group ? T.ROOM : a.team === b.team ? S.ROOM_FRIEND : S.ROOM_FOE;
     if (d >= room) continue;
     const push = Math.min((room - d) / 2, 2.2 * dt), ux = d > 0.02 ? (a.x - b.x) / d : 1, uz = d > 0.02 ? (a.z - b.z) / d : 0;
     a.x += ux * push; a.z += uz * push;

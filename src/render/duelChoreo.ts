@@ -104,6 +104,8 @@ export interface Stance {
   creep?: boolean;
   /** 1 = close up against his cover, so a long gun is held across the body. */
   tuck?: number;
+  /** Squad duels: how much he stands in a shield wall, shield up beside his neighbour's (0 to 1). */
+  wall?: number;
 }
 
 /** Blows that go in at the belly or the ribs. */

@@ -1,0 +1,98 @@
+{
+  "id": "viking-huscarl",
+  "name": "Viking Huscarl",
+  "era": "Late Viking Age, about AD 1016",
+  "origin": "Denmark, Scandinavia",
+  "continent": "europe",
+  "year": 1016,
+  "blurb": "A household warrior of the Danish king: paid in silver, dressed in iron rings, and used to standing with his round shield against his neighbour's.",
+  "stats": {
+    "strength": 80,
+    "speed": 60,
+    "endurance": 78,
+    "training": 80,
+    "armor": 64,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Light throwing spear",
+      "range": "long",
+      "damage": 58,
+      "accuracy": 60,
+      "speed": 45,
+      "armorPiercing": 50,
+      "notes": "A lighter spear with a narrow head, thrown before the lines met."
+    },
+    {
+      "name": "Winged spear",
+      "range": "mid",
+      "damage": 66,
+      "accuracy": 72,
+      "speed": 62,
+      "armorPiercing": 47,
+      "notes": "Two to three metres of ash with a broad head. The main weapon of nearly every Viking, held in one hand beside the shield."
+    },
+    {
+      "name": "Double-edged sword",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 72,
+      "speed": 66,
+      "armorPiercing": 36,
+      "notes": "One-handed, with a blade of up to about 90 centimetres. Costly enough to be a sign of rank."
+    },
+    {
+      "name": "Shield bash",
+      "range": "short",
+      "damage": 30,
+      "accuracy": 62,
+      "speed": 55,
+      "armorPiercing": 18,
+      "notes": "The iron boss in the middle of the shield, driven forward with the fist behind it."
+    }
+  ],
+  "xFactors": [
+    { "name": "Sworn to his lord", "effect": "morale", "value": 8 },
+    { "name": "Shield to shield", "effect": "defense", "value": 5 }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Housecarl",
+    "https://en.wikipedia.org/wiki/Viking_helmet",
+    "https://hurstwic.com/history/articles/manufacturing/text/viking_shields.htm",
+    "https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-viking-age/weapons/shields/",
+    "https://sciencenordic.com/a/1448665"
+  ],
+  "addedBy": "claude",
+  "notes": "The berserker carries no shield, so this is the ordinary well-equipped professional beside him. Stats sit close to the Anglo-Saxon and Norman files, who had much the same kit: armor 64 is a mail shirt, an iron helmet and a wooden shield, a little under theirs because his mail was shorter. The shield is 80 to 90 centimetres across and black and yellow, like those from the Gokstad ship. The helmet with a nose guard is a guess for this date; only one Viking helmet has survived well enough to be put together again. Whether Vikings really stood in a tight shield wall is disputed: the sources use the word, but some archaeologists read it as a figure of speech.",
+  "look": {
+    "people": "northern",
+    "age": 0.36,
+    "build": "strong",
+    "skin": "#dbb08c",
+    "hair": "#b5853f",
+    "hairStyle": "sidebraids",
+    "beardStyle": "long",
+    "cloth": "#35506b",
+    "trim": "#b98a3a",
+    "metal": "#9aa0a5",
+    "legCloth": "#4b3f33",
+    "wrapColor": "#7f7256",
+    "clothes": "tunic",
+    "sleeves": "long",
+    "trousers": true,
+    "torso": "mail",
+    "arms": "bare",
+    "legs": "wraps",
+    "feet": "shoes",
+    "helmet": "nasal",
+    "crest": null,
+    "cape": null,
+    "shield": "roundwood",
+    "shieldColor": "#c79a2e",
+    "emblem": "spiral",
+    "armor": "medium",
+    "style": "disciplined"
+  }
+}
