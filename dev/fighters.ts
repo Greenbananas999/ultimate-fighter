@@ -38,7 +38,7 @@ const VIEWS: Record<string, [number, number, number, number]> = {
   hand: [-0.6, 1.1, 0, 0.15],
   lefthand: [0.6, 1.1, 0, 0.15],
 };
-const ATTACKS = ["slash", "backhand", "heavy", "thrust", "overarm", "bash", "shoot", "throw", "fire", "butt"];
+const ATTACKS = ["slash", "backhand", "heavy", "thrust", "overarm", "bash", "shoot", "throw", "fire", "butt", "jab", "cross", "hook", "uppercut", "bodyhook", "sidekick"];
 /** A move for him to act out: the blow falls at ten seconds. */
 const act = (side: 0 | 1, weapon: string): Beat[] => {
   const move = q.get("move"), strikes = ATTACKS.includes(move ?? "");

@@ -1,0 +1,118 @@
+{
+  "id": "doc-holliday",
+  "name": "Doc Holliday",
+  "era": "Tombstone, Arizona, 1881",
+  "origin": "Georgia and the American West",
+  "continent": "north-america",
+  "year": 1881,
+  "blurb": "A dentist, a gambler and a dying man, which made him a dangerous one. He walked to the O.K. Corral with a shotgun under his long grey coat.",
+  "history": "John Henry Holliday came from Georgia and trained as a dentist in Philadelphia. When he fell ill with tuberculosis he moved west for the dry air, and took to playing cards for a living. In October 1881 he stood beside the Earp brothers in Tombstone. He died in bed in Colorado in 1887.",
+  "stats": {
+    "strength": 48,
+    "speed": 80,
+    "endurance": 44,
+    "training": 74,
+    "armor": 0,
+    "health": 84
+  },
+  "weapons": [
+    {
+      "name": "Short coach shotgun",
+      "range": "long",
+      "damage": 94,
+      "accuracy": 68,
+      "speed": 64,
+      "armorPiercing": 38,
+      "notes": "The double-barrelled gun Virgil Earp handed him on the way to the O.K. Corral.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 2,
+        "reload": 7,
+        "reloads": 4,
+        "reach": 35
+      }
+    },
+    {
+      "name": "Nickel-plated Colt revolver",
+      "range": "long",
+      "damage": 64,
+      "accuracy": 70,
+      "speed": 88,
+      "armorPiercing": 60,
+      "notes": "His own pistol, drawn once the shotgun was empty.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 6,
+        "reload": 16,
+        "reloads": 2,
+        "reach": 35,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Long knife",
+      "range": "short",
+      "damage": 56,
+      "accuracy": 66,
+      "speed": 78,
+      "armorPiercing": 30,
+      "notes": "He was said to carry one on a cord and to practise with it."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Nothing to lose",
+      "effect": "morale",
+      "value": 20
+    },
+    {
+      "name": "Quick draw",
+      "effect": "speed",
+      "value": 8
+    },
+    {
+      "name": "Tuberculosis",
+      "effect": "stamina",
+      "value": -15
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Doc_Holliday",
+    "https://www.historynet.com/doc-hollidays-life-and-death-were-the-stuff-of-legend-the-facts-are-even-more-amazing/",
+    "https://www.legendsofamerica.com/we-docholliday/"
+  ],
+  "addedBy": "claude",
+  "notes": "His legend says he killed dozens; the record supports between one and three. He was very ill with tuberculosis, which killed him at 36, so endurance and strength are low. The stories of his knife fights are doubtful. Speed with a pistol rests on what Wyatt Earp and others said of him.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#24211f",
+    "necklace": null,
+    "kit": "none",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "stetson",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "people": "northern",
+    "age": 0.2,
+    "build": "lean",
+    "skin": "#dfbda2",
+    "hair": "#a88a5c",
+    "hairStyle": "short",
+    "beardStyle": "moustache",
+    "cloth": "#6e7178",
+    "trim": "#5a1f26",
+    "metal": "#c9a24a",
+    "wrapColor": "#4b3a3c",
+    "legCloth": "#4a4c52",
+    "bootColor": "#1c1815",
+    "torso": "frockcoat",
+    "legs": "trousers",
+    "feet": "shoes",
+    "style": "agile"
+  }
+}

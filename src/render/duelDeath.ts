@@ -48,6 +48,9 @@ function styleOf(b: Beat, crouch: number): DeathStyle {
   const choose = (...of: DeathStyle[]) => of[(b.pick >>> 5) % of.length];
   if (b.shot) return b.kind === "longgun" ? choose("thrown", "dropped", "spun", "knees", "reeling") : choose("reeling", "knees", "dropped", "spun");
   if (b.ranged) return b.kind === "javelin" ? choose("thrown", "reeling", "knees") : choose("reeling", "knees", "reeling", "dropped");
+  if (b.clip === "uppercut" || b.clip === "sidekick") return choose("thrown", "thrown", "reeling");
+  if (b.clip === "hook") return choose("spun", "dropped", "spun");
+  if (b.clip === "jab" || b.clip === "cross") return choose("reeling", "dropped", "thrown");
   if (b.clip === "heavy" || b.clip === "bash" || b.clip === "butt") return choose("thrown", "spun", "thrown", "reeling");
   if (b.clip === "slash" || b.clip === "backhand") return b.crit ? choose("spun", "thrown") : choose("spun", "knees", "reeling");
   return b.crit ? choose("thrown", "knees") : choose("knees", "reeling", "knees");
@@ -64,7 +67,7 @@ export function planDeath(b: Beat, crouch: number): Death {
       };
     case "spun": {
       // A cut from his left turns him to his right, and the other way about.
-      const way = b.clip === "backhand" ? 1 : b.clip === "slash" || b.clip === "heavy" ? -1 : side;
+      const way = b.clip === "backhand" || b.clip === "hook" ? 1 : b.clip === "slash" || b.clip === "heavy" ? -1 : side;
       return {
         style, gives: 0.17, back: 0.12, aside: 0, clutch: 0, clip: way > 0 ? SPUN : mirrored(SPUN),
         fall: { chest: [1.5 + 0.3 * dice(1), 0.9 * way, 0.8], hips: [1.0, 0.4 * way, 0.9], feet: [0.2, 0, 0.3], spin: (7.5 + dice(2)) * way, legs: [0.9, 0.75], uneven: 0.6, upright: 0.15, arms: "wide", armsUntil: 0.5, topple: [0.9, 0.3 * way] },

@@ -122,8 +122,8 @@ function leverGun(short: boolean): WeaponModel {
 }
 
 /** A revolver. Colt's Peacemaker, the cap-and-ball Navy, or the big top-break Webley. */
-function revolver(kind: "peacemaker" | "navy" | "webley"): WeaponModel {
-  const g = new THREE.Group(), z = -0.058, muzzle = kind === "webley" ? 0.215 : kind === "navy" ? 0.255 : 0.235, steel = kind === "webley" ? blued() : kind === "navy" ? blued() : blued(), start = 0.095;
+function revolver(kind: "peacemaker" | "navy" | "webley", nickel = false): WeaponModel {
+  const g = new THREE.Group(), z = -0.058, muzzle = kind === "webley" ? 0.215 : kind === "navy" ? 0.255 : 0.235, steel = nickel ? shared("nickel", () => M.metal("#d6d3cb", 0.95)) : blued(), start = 0.095;
   // Plough-handle grip that rolls back in the hand (the Webley's is a bird's head).
   add(g, loft(kind === "webley" ? [[-0.066, 0.052, 0.018, 0.0145], [-0.05, 0.035, 0.022, 0.0165], [-0.018, 0.0, 0.021, 0.015], [0.012, -0.034, 0.02, 0.0125]] : [[-0.058, 0.066, 0.017, 0.0165], [-0.044, 0.046, 0.021, 0.0165], [-0.02, 0.008, 0.019, 0.014], [0.006, -0.028, 0.018, 0.0125]]), kind === "webley" ? shared("vulcanite", () => M.plain("#201a17", 0.5)) : walnut());
   if (kind === "navy") guard(g, brass(), 0.05, -0.024, 0.03);
@@ -156,7 +156,7 @@ function revolver(kind: "peacemaker" | "navy" | "webley"): WeaponModel {
 
 /** Every gun in this file, by name. Null = not one of these. */
 export function oldGun(n: string): WeaponModel | null {
-  if (/revolver|peacemaker|six-?shooter/.test(n)) return revolver(/webley|enfield/.test(n) ? "webley" : /navy|brace|cap/.test(n) ? "navy" : "peacemaker");
+  if (/revolver|peacemaker|six-?shooter/.test(n)) return revolver(/webley|enfield/.test(n) ? "webley" : /navy|brace|cap/.test(n) ? "navy" : "peacemaker", /nickel/.test(n));
   if (/tanegashima|teppo/.test(n)) return tanegashima();
   if (/arquebus|hackbut|caliver/.test(n)) return arquebus();
   if (/long rifle|kentucky|pennsylvania/.test(n)) return longRifle();

@@ -46,9 +46,13 @@ export interface Pose {
   /** Shield tipped back to face upwards (+), and swung round to the fighter's left (+) to knock a blow aside. */
   shieldTilt: number;
   shieldTurn: number;
+  /** Right foot off the ground in a kick (0 to 1), and how high and how far towards the enemy it is then. */
+  kick: number;
+  kickY: number;
+  kickZ: number;
 }
 
-export const POSE_KEYS: (keyof Pose)[] = ["hipsY", "hipsZ", "hipsX", "turn", "lean", "bend", "twist", "headPitch", "headYaw", "rRaise", "rSweep", "rOut", "rElbow", "lRaise", "lSweep", "lOut", "lElbow", "blade", "bladeRoll", "aim", "shieldTilt", "shieldTurn"];
+export const POSE_KEYS: (keyof Pose)[] = ["hipsY", "hipsZ", "hipsX", "turn", "lean", "bend", "twist", "headPitch", "headYaw", "rRaise", "rSweep", "rOut", "rElbow", "lRaise", "lSweep", "lOut", "lElbow", "blade", "bladeRoll", "aim", "shieldTilt", "shieldTurn", "kick", "kickY", "kickZ"];
 
 interface Limb {
   side: Side;
@@ -88,6 +92,8 @@ export interface Holding {
   grip: GripStyle;
   /** "bow": the weapon is in the left hand. */
   kind: "normal" | "bow";
+  /** Nothing in either hand: the arms stay just as the pose has them. */
+  bare?: boolean;
   /** The left hand is on the weapon too, this far along it (metres from the right). */
   both: boolean;
   along: number;
@@ -119,6 +125,9 @@ const bone = (parent: THREE.Object3D, name: string, p: THREE.Vector3) => {
   parent.add(g);
   return g;
 };
+/** From the wrist to the knuckles of a fist (metres). */
+const KNUCKLES = 0.1;
+
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export class Figure {
@@ -260,7 +269,7 @@ export class Figure {
    * (x sideways, y up, z forward, measured from the spot on the ground under him).
    * `turnOut` points the toes, and the knee with them, away from straight ahead.
    */
-  placeFoot(leg: Limb, x: number, y: number, z: number, toePitch: number, turnOut = 0) {
+  placeFoot(leg: Limb, x: number, y: number, z: number, toePitch: number, turnOut = 0, roll = 0) {
     const to = this.tmp.set(x, y, z).sub(this.hips.position).sub(leg.upper.position);
     const d = clamp(to.length(), 0.2, leg.a + leg.b - 0.002), dir = to.normalize();
     const pole = new THREE.Vector3(Math.sin(turnOut * 0.7), 0, Math.cos(turnOut * 0.7));
@@ -273,7 +282,7 @@ export class Figure {
     leg.lower.rotation.set(knee, 0, 0);
     // The sole stays flat on the ground (or tips onto the toes), whatever the leg is doing.
     this.q1.copy(leg.upper.quaternion).multiply(leg.lower.quaternion).invert();
-    leg.end.quaternion.copy(this.q1.multiply(this.q2.setFromEuler(EULER.set(toePitch, turnOut, 0, "YXZ"))));
+    leg.end.quaternion.copy(this.q1.multiply(this.q2.setFromEuler(EULER.set(toePitch, turnOut, roll, "YXZ"))));
     EULER.order = "XYZ";
   }
 
@@ -425,7 +434,11 @@ export class Figure {
       under.aside = grip.aside;
       task.hands.push(under);
     }
-    if (task.hands.length) {
+    if (o.bare) {
+      this.makeFist(this.armR);
+      if (!o.left) this.makeFist(this.armL);
+      rightDoes = leftDoes = "fist";
+    } else if (task.hands.length) {
       const list = o.kind === "bow" ? [left] : o.right ? [left] : [right, left];
       solvers.main.solve(task, list, o.dt, again);
       if (o.kind !== "bow" && !o.right) {
@@ -510,6 +523,45 @@ export class Figure {
   /** An empty hand hangs in line with the forearm. */
   private relax(arm: Limb) {
     this.setHand(arm, this.q1.setFromEuler(EULER.set(0.12, 0, 0)));
+  }
+
+  /** A bare fist, in line with the forearm. The straighter the arm, the more the back of the hand is turned up. */
+  private makeFist(arm: Limb) {
+    const bent = Math.acos(clamp(arm.lower.quaternion.w, -1, 1)) * 2, over = (arm.side === "R" ? 1 : -1) * 1.1 * (1 - clamp(bent / 1.5, 0, 1));
+    this.setHand(arm, this.q1.setFromEuler(EULER.set(0.04, over, 0)));
+  }
+  /** Bend one arm so that its knuckles come to a point in the world. The elbow stays on the side where it is. */
+  punchTo(arm: Limb, knuckles: THREE.Vector3) {
+    this.chest.updateWorldMatrix(true, false);
+    const to = this.chest.worldToLocal(knuckles.clone()).sub(arm.upper.position), b = arm.b + KNUCKLES, d = clamp(to.length(), 0.25, arm.a + b - 0.004), dir = to.normalize();
+    const elbow = new THREE.Vector3(0, -1, 0).applyQuaternion(arm.upper.quaternion), out = elbow.addScaledVector(dir, -elbow.dot(dir));
+    if (out.lengthSq() < 1e-6) out.set(0, -1, 0);
+    out.normalize();
+    const cos = clamp((arm.a * arm.a + d * d - b * b) / (2 * arm.a * d), -1, 1), at = dir.clone().multiplyScalar(cos * arm.a).addScaledVector(out, Math.sqrt(1 - cos * cos) * arm.a);
+    const y = at.clone().normalize().negate(), fore = dir.multiplyScalar(d).sub(at).normalize(), z = fore.clone().addScaledVector(y, -fore.dot(y));
+    if (z.lengthSq() < 1e-6) z.copy(out).negate();
+    z.normalize();
+    arm.upper.quaternion.setFromRotationMatrix(this.m1.makeBasis(new THREE.Vector3().crossVectors(y, z), y, z));
+    arm.lower.rotation.set(-Math.acos(clamp(-fore.dot(y), -1, 1)), 0, 0);
+    this.makeFist(arm);
+    arm.upper.updateMatrixWorld(true);
+  }
+  /** Where the knuckles of a fist, or the sole of the foot, are in the world. */
+  striker(limb: "L" | "R" | "foot", out: THREE.Vector3) {
+    if (limb === "foot") return this.legR.end.localToWorld(out.set(0, -this.ankle, 0.03));
+    const arm = limb === "R" ? this.armR : this.armL;
+    return arm.lower.localToWorld(out.set(0, -arm.b - KNUCKLES, 0));
+  }
+  /** A second weapon for his left hand (null = nothing). */
+  leftHand(object: THREE.Object3D | null) {
+    const hand = this.bones.get("hand.L")!;
+    if (object?.parent === hand) return;
+    hand.getObjectByName("second")?.removeFromParent();
+    if (!object) return;
+    object.name = "second";
+    object.position.copy(this.human.fist.L);
+    object.quaternion.copy(seatOf(UP, new THREE.Vector3(0, 0, 1))).invert();
+    hand.add(object);
   }
 
   /** Both hands go from however they are to hanging limp (`amount` 0 to 1). */

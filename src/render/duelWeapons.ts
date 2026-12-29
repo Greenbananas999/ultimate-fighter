@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { buildGun, type GunParts } from "./duelGuns";
 import type { WeaponKind } from "./duelLook";
+import { peopleWeapon } from "./duelWeaponsPeople";
 import { modernWeapon } from "./duelWeaponsModern";
 import { worldWeapon } from "./duelWeaponsWorld";
 import { worldWeapon2 } from "./duelWeaponsWorld2";
@@ -124,6 +125,10 @@ export interface WeaponModel {
   missile?: THREE.Object3D;
   /** Which way the handle runs through the main hand, thumb end first, if not straight along the weapon. */
   handle?: THREE.Vector3;
+  /** A second weapon, for the left hand (built like the first, pointing up from the fist). */
+  left?: THREE.Object3D;
+  /** Moves by itself: called every picture with the seconds passed. `taut` = pulled out straight by a blow (0 to 1). */
+  swing?: (dt: number, taut: number) => void;
   /** Guns only: where the muzzle, lock and butt are. */
   gun?: GunParts;
 }
@@ -140,6 +145,8 @@ export function axeHead(outline: [number, number][], thickAt: (z: number) => num
 }
 
 export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
+  const theirs = peopleWeapon(name);
+  if (theirs) return theirs;
   const special = (kind === "longgun" || kind === "pistol" || kind === "bayonet" || kind === "butt" ? null : modernWeapon(name)) ?? worldWeapon3(name) ?? worldWeapon2(name) ?? worldWeapon(kind, name);
   if (special) return special;
   const g = new THREE.Group();

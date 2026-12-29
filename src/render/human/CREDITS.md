@@ -1,6 +1,6 @@
 # Where the fighters' bodies come from
 
-The body, face shapes, skin pictures, eyes, eyebrows, eyelashes and two hairstyles in `assets/` are made from
+The bodies (men and women), face shapes, skin pictures, eyes, eyebrows, eyelashes and two hairstyles in `assets/` are made from
 [MakeHuman](http://www.makehumancommunity.org) data, released under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain) in September 2020 by Data Collection AB,
 Joel Palmius and Jonas Hauquier. Some hairstyles come from MakeHuman community packs, also CC0. They were packed for the
