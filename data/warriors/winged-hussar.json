@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1683,
   "blurb": "The cavalryman who broke armies many times his own number, here on his own two feet with wings on his back.",
+  "history": "For more than a century Poland's hussars were the finest heavy cavalry in Europe. At Kircholm in 1605 they beat a Swedish army about three times their number. In 1683 they led the great charge that saved Vienna. The feathered wings were probably meant mostly to impress.",
   "stats": {
     "strength": 80,
     "speed": 54,

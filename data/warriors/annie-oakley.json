@@ -1,0 +1,113 @@
+{
+  "id": "annie-oakley",
+  "name": "Annie Oakley",
+  "era": "Buffalo Bill's Wild West, 1889",
+  "origin": "Darke County, Ohio",
+  "continent": "north-america",
+  "year": 1889,
+  "blurb": "Little Sure Shot. She could split a playing card edge-on at thirty paces, and she does not miss.",
+  "history": "Oakley was born in Ohio in 1860 and hunted as a girl to feed her family. She beat the travelling marksman Frank Butler in a shooting match, and then married him. They toured with Buffalo Bill's Wild West for years, performed for Queen Victoria, and she taught thousands of women to shoot.",
+  "stats": {
+    "strength": 42,
+    "speed": 72,
+    "endurance": 68,
+    "training": 90,
+    "armor": 0,
+    "health": 88
+  },
+  "weapons": [
+    {
+      "name": "Winchester 1873 lever-action rifle",
+      "range": "long",
+      "damage": 70,
+      "accuracy": 97,
+      "speed": 82,
+      "armorPiercing": 68,
+      "notes": "Fifteen shots as fast as she can work the lever.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 15,
+        "reload": 18,
+        "reloads": 2,
+        "reach": 160
+      }
+    },
+    {
+      "name": "Smith & Wesson target revolver",
+      "range": "long",
+      "damage": 54,
+      "accuracy": 92,
+      "speed": 78,
+      "armorPiercing": 52,
+      "notes": "For close work. She was as sure with a pistol as with a rifle.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 6,
+        "reload": 12,
+        "reloads": 2,
+        "reach": 45,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Rifle butt",
+      "range": "short",
+      "damage": 40,
+      "accuracy": 48,
+      "speed": 56,
+      "armorPiercing": 22,
+      "notes": "A last resort: she was about five feet tall."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Little Sure Shot",
+      "effect": "accuracy",
+      "value": 15
+    },
+    {
+      "name": "Steady nerves",
+      "effect": "morale",
+      "value": 8
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Annie_Oakley",
+    "https://nrafamily.org/content/throwback-thursday-annie-oakley-s-guns",
+    "https://www.pbs.org/wgbh/americanexperience/films/oakley/"
+  ],
+  "addedBy": "claude",
+  "notes": "Her shooting is documented: cards split edge-on at thirty paces, coins hit in the air, and a hundred clay targets in a row at the age of 62. She was a performer and hunter who never fought anyone, so everything that is not marksmanship is low. She owned many guns; the Winchester 1873 is one of them, the revolver is a typical one of the day. About 152 cm tall, although the game draws everybody at nearly the same height.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#8c7a5c",
+    "necklace": null,
+    "kit": "none",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "slouch",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": false,
+    "woman": true,
+    "people": "northern",
+    "age": 0.1,
+    "build": "lean",
+    "skin": "#e2b594",
+    "hair": "#3a2416",
+    "hairStyle": "long",
+    "beardStyle": "none",
+    "cloth": "#8a6f4c",
+    "trim": "#e0d2ae",
+    "metal": "#c9a24a",
+    "legCloth": "#6b5236",
+    "bootColor": "#3a2417",
+    "torso": "showdress",
+    "legs": "bare",
+    "feet": "boots",
+    "style": "disciplined"
+  }
+}

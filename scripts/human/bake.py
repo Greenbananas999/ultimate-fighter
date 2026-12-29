@@ -74,6 +74,7 @@ del JOINTS["root"]
 # ── Body shapes kept (short name: MakeHuman targets added together) ──
 MACRO = "macrodetails/"
 UNI = MACRO + "universal-male-"
+UNI_F = MACRO + "universal-female-"
 FACE = "expression/units/caucasian/"
 both = lambda p: [p.format("l"), p.format("r")]
 lr = lambda p: [p.format("left"), p.format("right")]
@@ -82,6 +83,9 @@ SHAPES = {
     "young-average": [UNI + "young-averagemuscle-averageweight"], "young-lean": [UNI + "young-averagemuscle-minweight"], "young-heavy": [UNI + "young-averagemuscle-maxweight"],
     "young-strong": [UNI + "young-maxmuscle-averageweight"], "young-stronglean": [UNI + "young-maxmuscle-minweight"], "young-strongheavy": [UNI + "young-maxmuscle-maxweight"],
     "old-average": [UNI + "old-averagemuscle-averageweight"], "old-strong": [UNI + "old-maxmuscle-averageweight"],
+    # women (young only; the game's women are all in their twenties)
+    **{f"woman-{r}": [f"{MACRO}{r}-female-young"] for r in ("caucasian", "african", "asian")},
+    "woman-average": [UNI_F + "young-averagemuscle-averageweight"], "woman-lean": [UNI_F + "young-averagemuscle-minweight"], "woman-strong": [UNI_F + "young-maxmuscle-averageweight"],
     "ideal": [MACRO + "proportions/male-young-maxmuscle-averageweight-idealproportions"],
     "vshape": ["torso/torso-vshape-incr"], "pecs": ["torso/torso-muscle-pectoral-incr"],
     # face shapes: each fighter gets his own mix
@@ -96,7 +100,8 @@ SHAPES = {
 
 HAIR = ["short02", "ponytail01"]
 BROWS = ["eyebrow001", "eyebrow007", "eyebrow010"]
-SKINS = {"caucasian": "skin_middleage_caucasian_male_bare.jpg", "weathered": "skin_old_caucasian_male_bare.jpg", "african": "skin_middleage_african_male_bare.jpg", "asian": "skin_middleage_asian_male_bare.jpg"}
+SKINS = {"caucasian": "skin_middleage_caucasian_male_bare.jpg", "weathered": "skin_old_caucasian_male_bare.jpg", "african": "skin_middleage_african_male_bare.jpg", "asian": "skin_middleage_asian_male_bare.jpg",
+         "woman-caucasian": "skin_young_caucasian_female_bare.jpg", "woman-asian": "skin_young_asian_female_bare.jpg", "woman-african": "skin_young_african_female_bare.jpg"}
 
 meta, base = load("base.pack")
 tmeta, tdata = load("targets.pack")

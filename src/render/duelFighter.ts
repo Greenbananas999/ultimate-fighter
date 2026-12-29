@@ -11,7 +11,8 @@ import { between, boltStroke, drill, lettingGo, pointing, quickStroke, ready, re
 import { seatOf, type Pin } from "./duelGrip";
 import { holdAs } from "./duelGuns";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
-import { AIMING, attackMoves, FEINTS, FLINCH, FLOURISH, guardPose, holdOf, isStopped, LOADING, mix, playClip, reactionMoves, STAND, standPose, VICTORY } from "./duelPose";
+import { COVER_UP, FIST_FEINT, limbOf, SHADOWBOX, type Limb } from "./duelFists";
+import { AIMING, attackMoves, FEINTS, FIST_VICTORY, FLINCH, FLOURISH, guardPose, holdOf, isStopped, LOADING, mix, playClip, reactionMoves, STAND, standPose, VICTORY } from "./duelPose";
 import { FallenMan } from "./duelFallen";
 import { drop, outline, type Dropped } from "./duelDropped";
 import { jointsOf, Ragdoll, type Obstacles } from "./duelRagdoll";
@@ -104,6 +105,9 @@ export class Fighter {
   private guard: Pose = { ...STAND };
   private changing = 0;
   private thrown = false;
+  /** Fighting bare-handed: the fist or foot that strikes, and where his right foot was put last. */
+  private limb: Limb = "R";
+  private kicking = { x: 0, y: 0, z: 0, toe: 0, turn: 0, roll: 0 };
   /** How far his hips have moved over the foot that carries him, sideways and ahead, and how far he had to sink to reach. */
   private over = { x: 0, z: 0, sink: 0, sinking: 0 };
   private snap = true;
@@ -167,7 +171,7 @@ export class Fighter {
   /** `face` gives him his own face; without it every one of these warriors looks the same. */
   constructor(readonly who: number, readonly warrior: Warrior, sideColor: string, private choreo: Script, look?: Look, face = warrior.id) {
     this.look = look ?? lookFor(warrior);
-    const kinds = warrior.weapons.map((w) => weaponKind(w.name, w.range)), twoHands = this.look.shield !== "none" || warrior.weapons.some((w, i) => kinds[i] === "bow" || this.usesBothHands(kinds[i], w.name));
+    const kinds = warrior.weapons.map((w) => weaponKind(w.name, w.range)), twoHands = this.look.shield !== "none" || warrior.weapons.some((w, i) => kinds[i] === "bow" || kinds[i] === "fists" || !!/one in each hand/i.test(w.name) || this.usesBothHands(kinds[i], w.name));
     // The bayonet and the butt belong to the gun he carries, so they share its model.
     const gun = warrior.weapons.find((w) => weaponKind(w.name, w.range) === "longgun"), gunModel = gun && buildWeapon("longgun", gun.name);
     // (A soldier's left hand lies open under his gun, unless it has an upright handle.)
@@ -230,10 +234,11 @@ export class Fighter {
       model.object.rotation.set(0, 0, 0);
       fig.gripR.add(model.object);
     }
+    fig.leftHand(model.left ?? null);
   }
 
   private usesBothHands(kind: WeaponKind, name: string) {
-    return this.look.shield === "none" && kind !== "bow" && (TWO_HANDED.includes(kind) || /katana|longsword|claymore|two-hand|nodachi|zweih/i.test(name));
+    return this.look.shield === "none" && kind !== "bow" && (TWO_HANDED.includes(kind) || (/katana|longsword|claymore|two-hand|nodachi|zweih|bokken/i.test(name) && !/one in each hand/i.test(name)));
   }
 
   /** The blade's two ends in world space (for the trail). */
@@ -251,6 +256,7 @@ export class Fighter {
   }
   /** A point on the weapon in world space: 0 = where the striking part starts, 1 = the very tip. */
   strikePoint(out: THREE.Vector3, along = 1) {
+    if (this.bare) return this.figure.striker(this.limb, out);
     const [from, to] = this.weapon.edge;
     return this.weapon.object.localToWorld(out.set(0, from + (to - from) * along, 0));
   }
@@ -260,7 +266,17 @@ export class Fighter {
   }
   /** World position of the weapon hand. */
   hand(out: THREE.Vector3) {
+    // (With bare hands: where the limb that strikes is joined to him.)
+    if (this.bare) return (this.limb === "foot" ? this.figure.legR : this.limb === "L" ? this.figure.armL : this.figure.armR).upper.getWorldPosition(out);
     return this.figure.gripR.getWorldPosition(out);
+  }
+  /** Nothing in his hands but his fists. */
+  get bare() {
+    return this.kind === "fists";
+  }
+  /** Which fist or foot this blow is struck with. */
+  strikeWith(clip: Beat["clip"]) {
+    this.limb = limbOf(clip) ?? "R";
   }
   /** True when the weapon is in the right hand and can be steered (a bow sits in the left). */
   get steerable() {
@@ -282,6 +298,13 @@ export class Fighter {
   /** Shift the weapon by `delta` (world metres); it keeps pointing the same way. The arm follows in `finish`. */
   moveWeapon(delta: THREE.Vector3) {
     const fig = this.figure, grip = fig.gripR, arm = fig.armR;
+    if (this.bare) {
+      const to = this.strikePoint(new THREE.Vector3()).add(delta);
+      if (this.limb !== "foot") return fig.punchTo(this.limb === "L" ? fig.armL : fig.armR, to);
+      const k = this.kicking, by = delta.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, -fig.root.rotation.y);
+      fig.placeFoot(fig.legR, (k.x += by.x), (k.y += by.y), (k.z += by.z), k.toe, k.turn, k.roll);
+      return fig.legR.upper.updateMatrixWorld(true);
+    }
     // Not further than the arm can stretch.
     const at = grip.getWorldPosition(this.tmp).add(delta), shoulder = arm.upper.getWorldPosition(new THREE.Vector3()), far = at.distanceTo(shoulder), most = arm.a + arm.b + REACH[this.oneHandSpear ?? "other"];
     if (far > most) at.sub(shoulder).multiplyScalar(most / far).add(shoulder);
@@ -291,6 +314,7 @@ export class Fighter {
   }
   /** Turn the weapon about the hand by a world-space rotation. */
   turnWeapon(turn: THREE.Quaternion) {
+    if (this.bare) return;
     const fig = this.figure;
     fig.gripR.getWorldQuaternion(this.q1).premultiply(turn);
     fig.gripR.quaternion.copy(fig.gripR.parent!.getWorldQuaternion(this.q2).invert().multiply(this.q1));
@@ -299,6 +323,7 @@ export class Fighter {
   }
   /** The weapon is meeting something at this point of it: keep it there while the arms are fitted. `firmly` runs 0 to 1. */
   hold(point: THREE.Vector3, firmly: number) {
+    if (this.bare) return;
     if (!this.pin || firmly >= this.pin.hold) this.pin = { at: point.distanceTo(this.hand(this.tmp)), hold: firmly };
   }
 
@@ -356,7 +381,7 @@ export class Fighter {
     const ready = time < 0 ? Math.max(0, 1 + time / 0.5) : 1; // drop into guard over the last half second of the intro
     mix(standPose(this.kind), guard, ready * ready * (3 - 2 * ready), pose);
     let showing = time < 0 && introFlourish >= 0 && introFlourish < 1.8; // arms are busy with a flourish or a victory pose
-    if (showing) playClip(FLOURISH[style], introFlourish, { ...pose }, pose);
+    if (showing) playClip(this.bare ? SHADOWBOX : FLOURISH[style], introFlourish, { ...pose }, pose);
     const run = Math.max(0, Math.min(1, (this.speed - 1.6) / 2.5)) * (1 - ch.closeness(time, this.who));
     const beatRate = style === "agile" ? 5.2 : style === "wild" ? 3.4 : 2.6;
     const tired = 1 - stamina, hurt = 1 - hp;
@@ -426,7 +451,7 @@ export class Fighter {
           const stopped = !beat.hit && !beat.ranged && isStopped(beat.reaction);
           // One that lands bites and is pulled back. Only a clean miss swings all the way through, and so does his arm after a throw.
           if (playClip(attackMoves(beat.clip, hold, stopped ? "stopped" : beat.hit && !beat.ranged ? "landed" : "missed"), at, base, out)) Object.assign(pose, out);
-          if (!beat.ranged && at > -0.1 && at < 0.12) this.swinging = true;
+          if (!beat.ranged && !this.bare && at > -0.1 && at < 0.12) this.swinging = true;
           if (beat.clip === "shoot") {
             this.aim = Math.max(this.aim, smooth((at + 0.72) / 0.24) * (1 - smooth((at - 0.22) / 0.35)));
             this.nocked = at > -0.72 && at < 0;
@@ -497,7 +522,7 @@ export class Fighter {
         if (at < -0.45 || at > 0.7) continue;
         Object.assign(base, pose);
         const thrusts = this.kind === "spear" || this.kind === "bayonet" || this.kind === "shortspear" || this.kind === "polearm" || (this.kind === "shortsword" && f.pick % 2 === 0);
-        const clip = f.actor === this.who ? FEINTS[!thrusts ? "cut" : hold === "over" ? "over" : hold === "pole" ? "pole" : "jab"] : FLINCH[shield ? "shield" : hold === "pole" ? "pole" : "blade"];
+        const clip = this.bare ? (f.actor === this.who ? FIST_FEINT : COVER_UP) : f.actor === this.who ? FEINTS[!thrusts ? "cut" : hold === "over" ? "over" : hold === "pole" ? "pole" : "jab"] : FLINCH[shield ? "shield" : hold === "pole" ? "pole" : "blade"];
         if (playClip(clip, at, base, out)) Object.assign(pose, out);
       }
     }
@@ -512,7 +537,14 @@ export class Fighter {
     // ── Legs ──
     [fig.legL, fig.legR].forEach((leg, i) => {
       const f = feet[i];
-      fig.placeFoot(leg, f.x, f.y, f.z, f.toe, f.turn);
+      const k = i ? pose.kick : 0;
+      if (k > 0) {
+        // The kicking foot comes off the ground and goes out towards the enemy, sole first.
+        const off = stance.yaw - facing, x = Math.sin(off) * pose.kickZ, z = Math.cos(off) * pose.kickZ, mix = THREE.MathUtils.lerp;
+        this.kicking = { x: mix(f.x, x, k), y: mix(f.y, pose.kickY, k), z: mix(f.z, z, k), toe: mix(f.toe, 0, k), turn: mix(f.turn, off + 1.5, k), roll: -1.35 * k };
+        const c = this.kicking;
+        fig.placeFoot(leg, c.x, c.y, c.z, c.toe, c.turn, c.roll);
+      } else fig.placeFoot(leg, f.x, f.y, f.z, f.toe, f.turn);
     });
 
     // ── Guns: level at the enemy, or go through the loading drill ──
@@ -545,11 +577,12 @@ export class Fighter {
       this.capeSwing += (target - this.capeSwing) * Math.min(1, dt * 6 + (this.snap ? 1 : 0));
       fig.setCape(this.capeSwing, time);
     }
-    if (this.kind !== "bow" && !this.gunPlaced) this.offGround();
+    if (this.kind !== "bow" && !this.gunPlaced && !this.bare) this.offGround();
     this.lastDt = dt;
     this.pin = null;
     this.settle(dt, this.kind === "bow" ? this.drawBow() : null, false);
     fig.root.updateMatrixWorld(true);
+    this.weapon.swing?.(dt, this.swinging ? 1 : 0);
     this.snap = false;
   }
 
@@ -577,7 +610,7 @@ export class Fighter {
     }
     const root = { at: fig.root.position.clone(), turn: fig.root.rotation.y }, away = new THREE.Vector3(root.at.x - from.x, 0, root.at.z - from.z).normalize();
     const body = new Ragdoll(fig, before, dt, fall, away, this.wound(new THREE.Vector3()), obstacles), dropped: Dropped[] = [], left = new THREE.Vector3(away.z, 0, -away.x);
-    if (!this.thrown) {
+    if (!this.thrown && !this.bare) {
       const box = boxOf(this.weapon.object);
       dropped.push(drop(this.weapon.object, outline(box, false), weapon().clone(), weaponWas, dt, body.balls, left.clone().multiplyScalar(-1.5).setY(fall.spin * 0.4), obstacles));
     }
@@ -585,7 +618,13 @@ export class Fighter {
       const size = SHIELD_SIZE[this.look.shield], box = new THREE.Box3(new THREE.Vector3(-size.hw, -size.hh, -0.03), new THREE.Vector3(size.hw, size.hh, size.front));
       dropped.push(drop(shield, outline(box, size.round), shield.matrixWorld.clone(), shieldWas, dt, body.balls, left.clone().multiplyScalar(-1).setY(1.5), obstacles));
     }
-    this.fallen = new FallenMan(fig, begins, root, body, dropped, this.current, this.thrown);
+    const second = this.weapon.left;
+    if (second) {
+      second.updateWorldMatrix(true, false);
+      second.userData.weapon = true;
+      dropped.push(drop(second, outline(boxOf(second), false), second.matrixWorld.clone(), second.matrixWorld.clone(), dt, body.balls, left.clone().multiplyScalar(-1).setY(0.6), obstacles));
+    }
+    this.fallen = new FallenMan(fig, begins, root, body, dropped, this.current, this.thrown || this.bare);
     this.reset();
   }
 
@@ -623,7 +662,7 @@ export class Fighter {
       const up = THREE.MathUtils.smoothstep(this.hand(new THREE.Vector3()).y - shoulder.y, -0.12, 0.03);
       if (up > 0) elbows.R = { at: shoulder.addScaledVector(right, 0.3).setY(shoulder.y - ELBOW_HANGS), pull: ELBOW_OUT * up };
     }
-    this.figure.settle({ dt, elbows, weapon: o, grip: this.grip, kind: bow ? "bow" : "normal", both: this.bothHands && !this.loadLeft, left: this.loadLeft, along: this.leftAt, firm: bow ? this.aim : this.firm, aiming: this.seated, pin: this.pin, right: string ?? this.loadHand }, again);
+    this.figure.settle({ dt, elbows, weapon: o, grip: this.grip, kind: bow ? "bow" : "normal", bare: this.bare, both: this.bothHands && !this.loadLeft, left: this.loadLeft, along: this.leftAt, firm: bow ? this.aim : this.firm, aiming: this.seated, pin: this.pin, right: string ?? this.loadHand }, again);
     this.pushed = false;
   }
 
@@ -861,7 +900,7 @@ export class Fighter {
   private victory(since: number, pose: Pose, base: Pose, out: Pose) {
     if (since < 0.5) return;
     Object.assign(base, pose);
-    if (playClip(VICTORY[this.look.style], since, base, out)) Object.assign(pose, out);
+    if (playClip(this.bare ? FIST_VICTORY : VICTORY[this.look.style], since, base, out)) Object.assign(pose, out);
   }
 }
 

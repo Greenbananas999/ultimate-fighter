@@ -10,11 +10,11 @@ import type { Piece } from "../../sim/cover/ground";
 import { teamOf, type SquadResult, type SquadSetup, type Team } from "../../sim/squad/types";
 import { bulkOf, surface } from "../coverShapes";
 import { carry, FINE_STEP, type Placed } from "../coverStage";
-import { ARM, BLOW_DELAY, bump, BULLET_SPEED, COVER_BLADE, COVER_BODY, COVER_SHIELD, LUNGE, MISSILE_SPEED, smoothstep, type Beat, type Script, type Stance } from "../duelChoreo";
+import { LOW, ARM, BLOW_DELAY, bump, BULLET_SPEED, COVER_BLADE, COVER_BODY, COVER_SHIELD, LUNGE, MISSILE_SPEED, smoothstep, type Beat, type Script, type Stance } from "../duelChoreo";
 import { Gunplay } from "../duelGunplay";
 import { weaponKind, type Look } from "../duelLook";
 import { planDeath, type Death } from "../duelDeath";
-import { attackFor, isStopped, type Reaction } from "../duelPose";
+import { answer, attackFor, isStopped, type Reaction } from "../duelPose";
 import { STEP_DT, Steps, weighty, type Track } from "../duelSteps";
 import { hash } from "../duelTempo";
 import { buildWeapon } from "../duelWeapons";
@@ -92,16 +92,18 @@ export class SquadChoreo implements Script {
       const pick = hash(this.fight.seed + i * 7919), hit = outcome.action === "hit", kill = ev.slice(i + 1, i + 6).some((o) => o.actor === e.actor && o.t === e.t && o.action === "kill" && o.target === target);
       const a = this.at(e.actor, e.t), b = this.at(target, e.t), gap = Math.hypot(a.x - b.x, a.z - b.z), release = e.t + (ranged ? 0 : BLOW_DELAY);
       const impact = shot ? release + Math.max(0.03, gap / BULLET_SPEED) : ranged ? release + Math.max(0.25, Math.min(1.1, gap / MISSILE_SPEED)) : release;
-      const clip = attackFor(kind, looks[e.actor].shield !== "none", pick), shield = looks[target].shield !== "none";
+      const clip = attackFor(kind, looks[e.actor].shield !== "none", pick, def.name), shield = looks[target].shield !== "none";
       const high = clip === "slash" || clip === "heavy" || clip === "overarm" || clip === "throw", block: Reaction = high ? "blockHigh" : "block", parry: Reaction = high ? "parry" : "parrySide";
       // (A man struck at from behind, or running for his life, stops nothing with his shield or sword.)
       const unaware = !!e.from;
       let reaction: Reaction;
-      if (hit) reaction = clip === "thrust" || clip === "bash" ? "gut" : "wound";
+      if (hit) reaction = LOW.includes(clip) ? "gut" : "wound";
       else if (shot) reaction = "flinch";
       else if (unaware) reaction = pick % 2 ? "sidestep" : "dodge";
       else if (ranged) reaction = shield ? (pick % 3 ? block : "sidestep") : pick % 2 ? "sidestep" : "duck";
       else reaction = shield ? ([block, block, "dodge", parry] as Reaction[])[pick % 4] : ([parry, "dodge", "duck", "sidestep", parry] as Reaction[])[pick % 5];
+      const theirs = this.men[target].weapons.find((w) => w.name === this.weaponAt(target, impact))!;
+      reaction = answer(reaction, kind, weaponKind(theirs.name, theirs.range), shield, pick);
       let spacing = 0;
       if (!ranged && clip !== "bash" && (hit || isStopped(reaction))) {
         const long = lengths.get(def.name) ?? lengths.set(def.name, buildWeapon(kind, def.name).edge[1]).get(def.name)!;

@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 80,
   "blurb": "A long-service professional who marched 30 km a day, built a fort every night and fought as part of the most organised army of the ancient world.",
+  "history": "A legionary was a Roman citizen who signed on for about 25 years. He carried his armour, tools and food on the march, and he built roads, bridges and walls as well as fighting. If he lived to retire he was given land or money. At its height Rome had about thirty legions.",
   "stats": {
     "strength": 70,
     "speed": 55,

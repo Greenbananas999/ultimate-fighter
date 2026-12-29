@@ -12,6 +12,8 @@ export interface BodySpec {
   ancestry: Partial<Record<Ancestry, number>>;
   /** 0 = about 25 years old, 1 = old. 0.3 is a weathered veteran. */
   age: number;
+  /** A woman (always young: age is left out). */
+  woman?: boolean;
   /** 0 = ordinary, 1 = as muscular as people get. */
   muscle: number;
   /** -1 = lean, 0 = average, 1 = heavy. */
@@ -60,19 +62,17 @@ export class Body {
       }
     };
     const total = Object.values(spec.ancestry).reduce((a, b) => a + (b ?? 0), 0) || 1;
-    for (const [race, share] of Object.entries(spec.ancestry)) {
+    if (spec.woman) {
+      for (const [race, share] of Object.entries(spec.ancestry)) add(`woman-${race}`, (share ?? 0) / total);
+      const thin = Math.max(0, -spec.weight);
+      add("woman-average", (1 - spec.muscle) * (1 - thin));
+      add("woman-lean", (1 - spec.muscle) * thin);
+      add("woman-strong", spec.muscle);
+    } else for (const [race, share] of Object.entries(spec.ancestry)) {
       add(`${race}-young`, ((share ?? 0) / total) * (1 - spec.age));
       add(`${race}-old`, ((share ?? 0) / total) * spec.age);
     }
-    const lean = Math.max(0, -spec.weight), heavy = Math.max(0, spec.weight), mid = 1 - lean - heavy, y = 1 - spec.age;
-    add("young-average", y * (1 - spec.muscle) * mid);
-    add("young-lean", y * (1 - spec.muscle) * lean);
-    add("young-heavy", y * (1 - spec.muscle) * heavy);
-    add("young-strong", y * spec.muscle * mid);
-    add("young-stronglean", y * spec.muscle * lean);
-    add("young-strongheavy", y * spec.muscle * heavy);
-    add("old-average", spec.age * (1 - spec.muscle));
-    add("old-strong", spec.age * spec.muscle);
+    if (!spec.woman) build(spec, add);
     for (const [name, amount] of Object.entries(spec.shapes)) add(name, amount);
 
     // Into metres: soles on the ground, hips over the origin, everyone's hips at the same height.
@@ -211,6 +211,19 @@ export class Body {
     }
     return n;
   }
+}
+
+/** A man's muscle and weight, young and old. */
+function build(spec: BodySpec, add: (name: string, amount: number) => void) {
+  const lean = Math.max(0, -spec.weight), heavy = Math.max(0, spec.weight), mid = 1 - lean - heavy, y = 1 - spec.age;
+  add("young-average", y * (1 - spec.muscle) * mid);
+  add("young-lean", y * (1 - spec.muscle) * lean);
+  add("young-heavy", y * (1 - spec.muscle) * heavy);
+  add("young-strong", y * spec.muscle * mid);
+  add("young-stronglean", y * spec.muscle * lean);
+  add("young-strongheavy", y * spec.muscle * heavy);
+  add("old-average", spec.age * (1 - spec.muscle));
+  add("old-strong", spec.age * spec.muscle);
 }
 
 /** Which way each joint of a gripping thumb points: out from the palm, on towards the knuckles, up towards the thumb's side. */

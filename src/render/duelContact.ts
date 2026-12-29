@@ -12,6 +12,7 @@ import * as THREE from "three";
 import type { Beat, Script } from "./duelChoreo";
 import type { Fighter } from "./duelFighter";
 import { isStopped } from "./duelPose";
+import { limbOf } from "./duelFists";
 import { SHIELD_SIZE } from "./duelShields";
 
 /** Seconds before the blow that the weapon starts homing in on its target. */
@@ -29,6 +30,8 @@ const DRIVE = 0.13;
 const OVER_STOPPED = [0.06, 0.2], SPEAR_STOPPED = [0.02, 0.13], SPEAR_LANDED = [0.1, 0.24];
 /** A man hit within this long of landing his own blow (seconds) lets it go at once. */
 const STRUCK_TOO = 0.25;
+/** A fist or a foot is snapped back at once. */
+const FIST_LANDED = [0.05, 0.2];
 /** How thick a body is for collisions (radius in metres), and how deep a cut or a thrust bites into it. */
 const BODY = 0.17;
 const BITE_CUT = 0.03;
@@ -88,7 +91,7 @@ export class Contacts {
     const known = new Map<string, number>();
     for (const beat of this.choreo.beats) {
       if (!beat.spacing) continue;
-      const attacker = this.fighters[beat.actor], defender = this.fighters[beat.target], both = [attacker, defender], closest = 1 + 0.2 * both.filter((f) => f.look.shield !== "none").length;
+      const attacker = this.fighters[beat.actor], defender = this.fighters[beat.target], both = [attacker, defender], closest = (attacker.kind === "fists" || limbOf(beat.clip) ? 0.75 : 1) + 0.2 * both.filter((f) => f.look.shield !== "none").length;
       const alike = this.choreo.alike?.(beat), before = alike === undefined ? undefined : known.get(alike);
       if (before !== undefined) {
         beat.spacing = before;
@@ -100,6 +103,7 @@ export class Contacts {
           f.reset();
           f.update(beat.impact, 0, stances[i], 1, 1, -1);
         });
+        attacker.strikeWith(beat.clip);
         if (!attacker.steerable || !this.target(beat, attacker, defender, this.goal)) break;
         const [a, d] = stances;
         const apart = Math.hypot(d.x - a.x, d.z - a.z);
@@ -136,8 +140,9 @@ export class Contacts {
       const stopped = !beat.hit && isStopped(beat.reaction);
       if (!beat.hit && !stopped) continue;
       const attacker = this.fighters[beat.actor], defender = this.fighters[beat.target];
+      attacker.strikeWith(beat.clip);
       const spear = attacker.oneHandSpear, over = spear === "over";
-      let [hold, letGo] = !spear ? [HOLD, LET_GO] : !stopped ? SPEAR_LANDED : over ? OVER_STOPPED : SPEAR_STOPPED;
+      let [hold, letGo] = attacker.bare ? FIST_LANDED : !spear ? [HOLD, LET_GO] : !stopped ? SPEAR_LANDED : over ? OVER_STOPPED : SPEAR_STOPPED;
       // Struck himself at about the same moment, he is knocked away from his own blow: the weapon comes out with him
       // at once. Kept pressed on its target, it would drag his arm after it.
       const struck = this.choreo.beats.find((o) => o.target === beat.actor && o.hit && Math.abs(o.impact - beat.impact) < STRUCK_TOO);
@@ -186,6 +191,15 @@ export class Contacts {
 
   /** Where this blow should touch: the body for a hit, the shield for a block, the other weapon for a parry. */
   private target(beat: Beat, attacker: Fighter, defender: Fighter, out: THREE.Vector3): boolean {
+    const head = beat.hit && (beat.clip === "jab" || beat.clip === "cross" || beat.clip === "hook" || beat.clip === "uppercut");
+    if (head) {
+      // A punch to the head lands on the cheek or the jaw, on whichever side it comes from. An uppercut comes in under the chin.
+      const up = beat.clip === "uppercut";
+      defender.figure.head.localToWorld(out.set(0, up ? 0.0 : 0.05, 0.03));
+      const toward = attacker.strikePoint(this.v3).sub(out).setY(0);
+      out.addScaledVector(toward, (up ? 0.06 : 0.08) / (toward.length() || 1));
+      return true;
+    }
     if (beat.hit) {
       // The middle of the chest, or lower for a blow to the gut. A man with a shield is hit on his
       // open side, by the sword-arm shoulder, where the shield doesn't cover him.
@@ -238,7 +252,7 @@ export class Contacts {
 
   /** Swing `who`'s weapon back out of the other man's shield and body if it has gone into either. */
   private keepOut(who: Fighter, other: Fighter, buried: boolean) {
-    if (buried) return; // the blow has landed on him: it got past his guard
+    if (buried || who.bare) return; // the blow has landed on him: it got past his guard
     // (A rifle takes both arms. Swung aside as fast as a sword it would tie them in a knot, so it is held back instead.)
     if (who.kind === "bayonet" || (who.kind === "butt" && this.held[who.who] > 0)) this.holdBack(who, other);
     const shield = other.figure.shieldObject;

@@ -45,8 +45,8 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The random buttons fill all places at once (`src/ui/bracket/fills.ts`), or click the cards: with 1 on 1 every click fills the next place. The ready-made teams of five are in `data/squads.json`. A man on his own goes by what he is ("Samurai"). Every other team gets a made-up name that hints at who is in it, like "Winged Hussars" or "Bare-Knuckle Whales", and no two in a bracket are alike (`src/ui/bracket/names.ts`; the words are in `nameWords.ts`, where a new warrior can be given his own).
 - **A single fight** starts straight from that screen. Afterwards: a rematch with new dice, other teams, or the final stats. It goes by the plain odds, so the underdog wins as often as he does on paper.
 - The draw is seeded (everybody first fights everybody a few times, and the strongest are kept apart), out of a hat, or in your own order.
-- Every match is fought 300 times on paper for the odds (1 on 1: at least 1,000 times), and then a roll of 1 to 100 decides it: with odds of 60 to 40, a roll of 1 to 60 is a win for the first team. In a bracket the weaker team always has at least a 10% chance. The numbers for that and for what counts as an upset are under BRACKET in `src/sim/balance.ts`.
-- It is made for watching one fight after another: one big button (or Enter) goes on to the next, and while that loads you see the bracket with the last winner moving on, and the next two teams at a glance. Then the fight begins by itself, with the introduction of both teams. The dice fall in secret, the fight shown is one that ends that way, and the odds come out only when it is over. The next match's odds are worked out meanwhile. If the dice pick a team that never won on paper, its blows are made to count for more until it does.
+- Every match is fought 300 times on paper for the odds (1 on 1: at least 1,000 times), and then a roll of 1 to 100 decides it: with odds of 60 to 40, a roll of 1 to 60 is a win for the first team. In a bracket the weaker team always has at least a 5% chance, so the favourite never has more than 95%. The numbers for that and for what counts as an upset are under BRACKET in `src/sim/balance.ts`.
+- It is made for watching one fight after another: one big button (or Enter) goes on to the next, and while that loads you see the bracket with the last winner moving on, and the next two teams at a glance. A short piece of history tells who one fighter of each team, picked at random, really was (`history` in the warrior files). That screen stays up for at least 8 seconds, or until you click it. Then the fight begins by itself, with the introduction of both teams. The dice fall in secret, the fight shown is one that ends that way, and the odds come out only when it is over. The next match's odds are worked out meanwhile. If the dice pick a team that never won on paper, its blows are made to count for more until it does.
 - The browser remembers the last bracket, so you can go on with it later. The rules are in `src/sim/bracket/`, the screens in `src/ui/bracket/`.
 - `npx tsx scripts/bracket.ts [2|4|8|16] [brackets] [runs per match] [--old|--guns] [--duels]` plays brackets without the screen.
 
@@ -85,7 +85,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 **Milestone 3 — lab UI**
 - Skippable fake boot sequence (once per browser tab).
-- Duel flow: pick fighters from cards, with the tale of the tape (side-by-side stats, weapons by range, X-factors, confidence and notes) and the battle conditions on the same page → a loading screen with the tale of the tape → the fight in 3D → final stats with win split, kills by weapon, fight-length chart and a play-by-play.
+- Duel flow: pick fighters from cards, with the tale of the tape (side-by-side stats, weapons by range, X-factors, confidence and notes) and the battle conditions on the same page → a loading screen with the tale of the tape and a little history of both fighters → the fight in 3D → final stats with win split, kills by weapon, fight-length chart and a play-by-play.
 - The duel and army select screens can group their cards by continent, time period, fighting style, and armor (duels) or army size (battles), all on one page (`src/ui/grouping.ts`). Continent and period come from the optional `continent` and `year` in the data files.
 - Random match-ups (`src/ui/random.ts`): the duel and battle screens have "Same type" (guns against guns, blades against blades; for armies, the same main troops) and "Anyone v anyone". Firefight has one button per unit size: battalion, company or platoon, from any war.
 - Rematch, change conditions or pick a new matchup from the results.
@@ -268,6 +268,17 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - Their pieces are in `worldwear3.ts` and `helmetsWorld3.ts` in `src/render/human/`, and `duelWeaponsWorld3.ts` and `duelShieldsWorld3.ts` in `src/render/`. Bows can now have their own shape (`bowShape`).
 - The time period menu has a new first group, "Stone Age and Bronze Age".
 - Guesses: how the Caveman fought and dressed, the bronze face on the Shang breastplate and the training of the three oldest. Nobody rides, so the Persian, the Hun and the Norman fight on foot.
+
+**10 famous people, 95 fighters in all**
+
+![The ten famous fighters lined up, and punches and kicks landing in duels](docs/duel-famous.jpg)
+
+- Real people from history, each with a short true history on the loading screen: Mike Tyson (1988), Bruce Lee (1973), Lawrence of Arabia (1917), Theodore Roosevelt (1898), Annie Oakley (1889), Bass Reeves (1884), Doc Holliday (1881), Nakano Takeko (1868), Blackbeard (1718) and Miyamoto Musashi (1612). Garibaldi and Ned Kelly were already in.
+- Fighting with bare hands is new (`src/render/duelFists.ts`): jabs, crosses, hooks, uppercuts, body shots and a side kick, a boxer's guard, slipping blows instead of parrying them, and fists that land on the head, the ribs or the shield. A weapon with "fist" in its name uses it, "hook" always throws the hook, and "kick" adds the kick.
+- Also new: women (`"woman": true` in a fighter's `look`), nunchaku whose loose stick swings by itself, a sword in each hand, a side-by-side coach gun, a nickel-plated revolver, spectacles, boxing gloves, frock coats, hakama and a desert headcloth. The pieces are in `src/render/human/peoplewear.ts` and `src/render/duelWeaponsPeople.ts`.
+- Tyson and Lee have boosted numbers, because fists against swords is no fair fight: each wins about 60% against warriors without guns and about 30% against gunmen. Musashi wins 74% and 30%.
+- Two ready-made squads: Hall of Fame and Straight Shooters.
+- Gaps: everyone is drawn at nearly the same height, women cry out with the men's recordings played higher, and the faces are general ones, not portraits.
 
 **Taking cover in gun duels**
 

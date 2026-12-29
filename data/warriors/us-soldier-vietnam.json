@@ -6,6 +6,7 @@
   "continent": "north-america",
   "year": 1968,
   "blurb": "A drafted infantryman in jungle fatigues, with a light, fast-firing rifle and one eye on the tree line.",
+  "history": "About 2.7 million Americans served in Vietnam. Most stayed for a single year, and their average age was in the low twenties. In the jungle, heat, rain and hidden traps were as hard on them as the fighting. Helicopters carried them in and brought the wounded out, often within the hour.",
   "stats": {
     "strength": 70,
     "speed": 68,

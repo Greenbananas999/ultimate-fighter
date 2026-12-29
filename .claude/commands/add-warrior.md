@@ -22,6 +22,7 @@ Follow these steps in order.
    - `confidence`: `high` if well documented, `medium` for normal best guesses, `low` if sources are thin or legendary.
    - `sources`: the URLs from step 2.
    - `notes`: 2–4 plain-English sentences on how you picked the key numbers.
+   - `history`: 40 to 55 words in plain English on who these men really were (where they came from, a famous moment, what became of them). It is shown while a fight loads. True facts only, nothing that could offend, and don't repeat the `blurb`.
    - `addedBy`: `"claude"`.
 5. **Validate:** `npm run validate data/warriors/<id>.json`. Fix every problem it reports and re-run until it passes.
 6. **Balance check.** Compare the new warrior's stats with the 2 most similar existing warriors (same era or same role). If any stat is more than ~20 points off from what those comparisons suggest, either fix it or explain why in `notes`.

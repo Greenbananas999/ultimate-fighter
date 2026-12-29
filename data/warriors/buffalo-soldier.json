@@ -6,6 +6,7 @@
   "continent": "north-america",
   "year": 1875,
   "blurb": "A trooper of the Black cavalry regiments that rode the hardest postings in the West and rarely lost a man to desertion.",
+  "history": "In 1866 Congress created the first Black regiments of the peacetime US Army, and many of their men had been enslaved or had fought in the Civil War. They guarded settlers, mail and railroads across the West. The nickname is said to have come from the Plains tribes they met there.",
   "stats": {
     "strength": 74,
     "speed": 68,

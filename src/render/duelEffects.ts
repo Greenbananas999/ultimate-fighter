@@ -95,7 +95,7 @@ export class Effects {
     const rand = this.rand, p = this.particles;
     if (b.hit) {
       // A short spray away from the attacker.
-      const n = b.crit || b.kill ? 16 : 9;
+      const n = b.kind === "fists" ? (b.crit || b.kill ? 5 : 2) : b.crit || b.kill ? 16 : 9;
       for (let i = 0; i < n; i++) {
         const sp = 0.6 + rand() * 1.6;
         p.spawn(at.x, at.y + (rand() - 0.3) * 0.3, at.z, (dx / d) * sp + (rand() - 0.5) * 1.2, rand() * 1.2 - 0.3, (dz / d) * sp + (rand() - 0.5) * 1.2, 0.16 + rand() * 0.2, 0.04, 0.02, 0.42, 0.02, 0.02, 0.85);
@@ -105,7 +105,7 @@ export class Effects {
     } else if (stopped) {
       // Steel on steel (or on a shield): a burst of sparks right where they met.
       const sx = touched || b.ranged ? at.x : at.x - (dx / d) * 0.45, sz = touched || b.ranged ? at.z : at.z - (dz / d) * 0.45;
-      for (let i = 0; i < 14; i++) p.spawn(sx, at.y + (touched ? 0 : 0.1), sz, (rand() - 0.5) * 6, rand() * 4, (rand() - 0.5) * 6, 0.12 + rand() * 0.2, 0.06, 0, 1, 0.85, 0.5, 1);
+      for (let i = 0; i < (b.kind === "fists" ? 0 : 14); i++) p.spawn(sx, at.y + (touched ? 0 : 0.1), sz, (rand() - 0.5) * 6, rand() * 4, (rand() - 0.5) * 6, 0.12 + rand() * 0.2, 0.06, 0, 1, 0.85, 0.5, 1);
       this.shake(0.25);
     }
     if (!b.ranged) this.puffAt({ x: at.x, z: at.z }, 3);

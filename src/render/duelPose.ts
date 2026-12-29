@@ -5,6 +5,7 @@
  * listed; everything else stays in the fighter's guard. Pure numbers, no 3D objects.
  */
 import { POSE_KEYS, type Pose } from "./duelFigure";
+import { ARMS_UP, HIGH_GUARD, limbOf, LOW_GUARD, punchFor, punchMoves, type Punch } from "./duelFists";
 import type { FightStyle, WeaponKind } from "./duelLook";
 
 type Part = Partial<Pose>;
@@ -24,7 +25,7 @@ const JOLT = 0.8;
  */
 export const STAND: Pose = {
   hipsY: 0.93, hipsZ: 0, hipsX: 0, turn: 0, lean: 0, bend: 0, twist: 0, headPitch: 0, headYaw: 0,
-  rRaise: 0.08, rSweep: 0, rOut: 0.16, rElbow: 0.3, lRaise: 0.1, lSweep: 0, lOut: 0.14, lElbow: 0.3, blade: 2.1, bladeRoll: 0, aim: 0, shieldTilt: 0, shieldTurn: 0,
+  rRaise: 0.08, rSweep: 0, rOut: 0.16, rElbow: 0.3, lRaise: 0.1, lSweep: 0, lOut: 0.14, lElbow: 0.3, blade: 2.1, bladeRoll: 0, aim: 0, shieldTilt: 0, shieldTurn: 0, kick: 0, kickY: 0.15, kickZ: 0,
 };
 /** How a weapon is held: in one hand, over the shoulder in one hand, in both close together, or in both spread along a shaft. */
 export type Hold = "one" | "over" | "two" | "pole";
@@ -59,6 +60,7 @@ export function guardPose(kind: WeaponKind, shield: boolean, style: FightStyle, 
   else if (kind === "longgun") p = { ...p, hipsY: 0.89, lean: 0.06, twist: -0.35, rRaise: -0.12, rOut: 0.22, rSweep: 0, rElbow: 1.35, blade: 0.75, bladeRoll: -0.45, aim: 0 }; // held ready across the body
   else if (kind === "bayonet" || kind === "butt") p = { ...p, twist: -0.62, rRaise: -0.5, rOut: 0.12, rSweep: 0, rElbow: 1.5, blade: 1.36, bladeRoll: -0.35, aim: kind === "butt" ? 0 : 0.85 }; // on guard: point at the enemy's chest
   else if (kind === "pistol") p = { ...p, hipsY: 0.88, twist: 0.1, rRaise: 0.35, rOut: 0.15, rElbow: 1.5, blade: 0.5, aim: 0, lRaise: 0.25, lOut: 0.35, lElbow: 0.7 };
+  else if (kind === "fists") p = { ...p, hipsY: 0.85, aim: 0, ...(style === "agile" ? LOW_GUARD : HIGH_GUARD) };
   else if (kind === "saber" && !shield) p = { ...p, twist: -0.05, blade: 0.85 }; // point towards the enemy's eyes
   // Temperament shows in the stance.
   if (style === "wild") p = { ...p, hipsY: p.hipsY - 0.03, lean: p.lean + 0.1, rOut: p.rOut + 0.15 };
@@ -186,16 +188,17 @@ const THROW: Clip = [
   [0.6, {}],
 ];
 
-export type AttackClip = "slash" | "backhand" | "heavy" | "thrust" | "overarm" | "bash" | "shoot" | "throw" | "fire" | "butt";
-const ATTACKS: Record<AttackClip, Clip> = { slash: SLASH, backhand: BACKHAND, heavy: HEAVY, thrust: THRUST, overarm: OVERARM, bash: BASH, shoot: SHOOT, throw: THROW, fire: FIRE, butt: BUTT };
+export type AttackClip = "slash" | "backhand" | "heavy" | "thrust" | "overarm" | "bash" | "shoot" | "throw" | "fire" | "butt" | Punch;
+const ATTACKS: Record<Exclude<AttackClip, Punch>, Clip> = { slash: SLASH, backhand: BACKHAND, heavy: HEAVY, thrust: THRUST, overarm: OVERARM, bash: BASH, shoot: SHOOT, throw: THROW, fire: FIRE, butt: BUTT };
 
 /** The same moves for weapons held in both hands, where the shoulders have to stay squarer to reach. */
 const TWO: Partial<Record<AttackClip, Clip>> = { slash: SLASH_TWO, thrust: THRUST_TWO, backhand: BACKHAND_TWO };
 const POLE: Partial<Record<AttackClip, Clip>> = { thrust: THRUST_POLE, heavy: HEAVY_POLE };
 
 /** Which move a weapon uses. `pick` is a steady number from the fight seed so the same fight replays the same way. */
-export function attackFor(kind: WeaponKind, shield: boolean, pick: number): AttackClip {
+export function attackFor(kind: WeaponKind, shield: boolean, pick: number, name: string): AttackClip {
   switch (kind) {
+    case "fists": return punchFor(name, pick);
     case "bow": return "shoot";
     case "longgun": case "pistol": return "fire";
     case "bayonet": return "thrust";
@@ -250,8 +253,9 @@ const LANDED = new Map([...STOPPED.keys()].map((clip) => [clip, landedVersion(cl
 
 /** The moves of a blow: missed (swings right through), stopped by a shield or a blade, or landed on the man. */
 export function attackMoves(name: AttackClip, hold: Hold, outcome: "missed" | "stopped" | "landed"): Clip {
+  if (limbOf(name)) return punchMoves(name as Punch, outcome === "missed");
   // (A short stabbing spear is never turned over in the hand: from above it chops.)
-  const clip = (hold === "two" ? TWO[name] : hold === "pole" ? POLE[name] : hold === "one" && name === "overarm" ? SLASH : null) ?? ATTACKS[name];
+  const clip = (hold === "two" ? TWO[name] : hold === "pole" ? POLE[name] : hold === "one" && name === "overarm" ? SLASH : null) ?? ATTACKS[name as Exclude<AttackClip, Punch>];
   return outcome === "missed" ? clip : (outcome === "stopped" ? STOPPED : LANDED).get(clip)!;
 }
 
@@ -432,4 +436,13 @@ function through(before: number, after: number, took: number, takes: number): nu
   if (before * after <= 0) return 0;
   const v = (before * takes + after * took) / (took + takes), most = 3 * Math.min(Math.abs(before), Math.abs(after));
   return Math.abs(v) > most ? Math.sign(v) * most : v;
+}
+
+/** The victory pose of a man with nothing in his hands: both fists in the air. */
+export const FIST_VICTORY: Clip = [[0.5, {}], [1.4, { hipsY: 0.9, lean: 0.05, twist: 0 }], [2.2, { hipsY: 0.93, lean: -0.14, twist: 0, headPitch: -0.3, ...ARMS_UP }]];
+
+/** Nobody stops a fist with a sword, or a sword with a fist: with bare hands in it he slips the blow (or takes the fist on his shield). */
+export function answer(r: Reaction, kind: WeaponKind, foe: WeaponKind, shield: boolean, pick: number): Reaction {
+  if ((r !== "parry" && r !== "parrySide") || (kind !== "fists" && foe !== "fists")) return r;
+  return shield ? "block" : (["duck", "sidestep", "dodge"] as Reaction[])[(pick >>> 4) % 3];
 }

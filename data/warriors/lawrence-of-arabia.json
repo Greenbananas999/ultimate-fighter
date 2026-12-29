@@ -1,0 +1,94 @@
+{
+  "id": "lawrence-of-arabia",
+  "name": "Lawrence of Arabia",
+  "era": "Arab Revolt, 1917",
+  "origin": "Britain and Arabia",
+  "continent": "asia",
+  "year": 1917,
+  "blurb": "T. E. Lawrence, the archaeologist who became a desert raider, in the white robes his Arab friends gave him.",
+  "history": "Lawrence studied history at Oxford and dug up ancient cities in Syria before the war. In 1916 he was sent to help the Arab Revolt against the Ottoman Empire, and in 1917 he rode with the men who took Aqaba from the desert side. He died after a motorcycle crash in 1935.",
+  "stats": {
+    "strength": 62,
+    "speed": 76,
+    "endurance": 92,
+    "training": 68,
+    "armor": 0,
+    "health": 96
+  },
+  "weapons": [
+    {
+      "name": "Lee-Enfield rifle (Mk III)",
+      "range": "long",
+      "damage": 92,
+      "accuracy": 76,
+      "speed": 54,
+      "armorPiercing": 95,
+      "notes": "Captured at Gallipoli and given to him by Emir Faisal. He cut notches in the stock.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 10,
+        "reload": 5,
+        "reloads": 3,
+        "reach": 450
+      }
+    },
+    {
+      "name": "Jambiya dagger",
+      "range": "short",
+      "damage": 58,
+      "accuracy": 68,
+      "speed": 80,
+      "armorPiercing": 28,
+      "notes": "The curved dagger worn at the front of the belt, a gift after the capture of Aqaba."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Desert endurance",
+      "effect": "stamina",
+      "value": 15
+    },
+    {
+      "name": "Willpower",
+      "effect": "morale",
+      "value": 10
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.rct.uk/collection/69430/t-e-lawrences-rifle",
+    "https://www.nam.ac.uk/explore/lawrence-arabia-man-behind-robes",
+    "https://www.iwm.org.uk/history/first-world-war/middle-east/t-e-lawrence"
+  ],
+  "addedBy": "claude",
+  "notes": "His rifle survives in the Royal Collection and carries his initials and the date 4.12.16. He was a small man with great stamina and no parade-ground training, so strength is low and endurance high. How well he shot is a guess. The gold cord on his headcloth and the white robes follow the photographs described by the National Army Museum.",
+  "look": {
+    "paint": "none",
+    "cape": "#d8cfb8",
+    "shield": "none",
+    "crest": "#eee8d8",
+    "necklace": null,
+    "kit": "none",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "keffiyeh",
+    "clothes": "robe",
+    "sleeves": "long",
+    "trousers": true,
+    "people": "northern",
+    "age": 0.15,
+    "build": "lean",
+    "skin": "#cf9a72",
+    "hair": "#b98f55",
+    "hairStyle": "cropped",
+    "beardStyle": "none",
+    "cloth": "#e6dfcd",
+    "trim": "#c9a24a",
+    "metal": "#c9a24a",
+    "legCloth": "#e2dac6",
+    "torso": "none",
+    "legs": "trousers",
+    "feet": "sandals",
+    "style": "disciplined"
+  }
+}
