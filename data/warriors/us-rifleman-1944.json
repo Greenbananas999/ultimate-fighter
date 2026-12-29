@@ -6,6 +6,7 @@
   "continent": "north-america",
   "year": 1944,
   "blurb": "A drafted GI in Normandy with the best infantry rifle of the war: eight shots as fast as he can pull the trigger.",
+  "history": "About ten million American men were drafted in the Second World War. The US was the only country to give nearly all its riflemen a self-loading rifle, the M1 Garand. From the beaches of D-Day in June 1944 they fought through the hedgerows of Normandy and on into Germany.",
   "stats": {
     "strength": 68,
     "speed": 62,

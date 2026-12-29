@@ -6,6 +6,7 @@
   "continent": "asia",
   "year": 2009,
   "blurb": "A lightly equipped mountain fighter with a worn rifle, endless patience, and poor aim.",
+  "history": "The Taliban emerged in southern Afghanistan in 1994, during a civil war, and took Kabul two years later. They lost power in 2001 when a US-led coalition intervened, then fought on as guerrillas for twenty years. They returned to power in August 2021.",
   "stats": {
     "strength": 64,
     "speed": 68,

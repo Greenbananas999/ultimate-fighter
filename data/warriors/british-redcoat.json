@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1777,
   "blurb": "A long-service regular who stood in line at sixty paces, fired on command, and then finished it with the bayonet.",
+  "history": "Britain's soldiers wore red from the 1600s until khaki took over in the late 1800s. Most joined for long service, and constant drill taught them to load and fire three or four times a minute. In the American Revolution they won many of the battles but lost the war at Yorktown in 1781.",
   "stats": {
     "strength": 68,
     "speed": 58,

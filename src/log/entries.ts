@@ -31,7 +31,7 @@ const winsOf = (winner: Side | null): Pick<FightEntry, "runs" | "wins" | "draws"
 // ── Everybody's numbers ─────────────────────────────────────────────────
 
 /** Words and looks don't decide fights, so they are left out. */
-const WORDS = new Set(["look", "notes", "sources", "blurb", "confidence", "addedBy", "record", "basis", "style", "lessons", "kin", "campaign"]);
+const WORDS = new Set(["look", "notes", "sources", "blurb", "history", "confidence", "addedBy", "record", "basis", "style", "lessons", "kin", "campaign"]);
 /** Collects the numbers a fighter had on the day, so that later changes to his file don't muddle the data. The key is made from the numbers themselves. */
 class Numbers {
   readonly all: Entry["numbers"] = {};

@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1525,
   "blurb": "A German mercenary on double pay, dressed as loudly as he fought, with a sword nearly as tall as himself.",
+  "history": "Landsknechts were German soldiers for hire, first raised in the 1480s to match the famous Swiss pikemen. The emperor let them ignore the laws on plain dress, so they slashed their bright clothes and wore huge hats. The best swordsmen stood in front and drew double pay.",
   "stats": {
     "strength": 82,
     "speed": 56,
