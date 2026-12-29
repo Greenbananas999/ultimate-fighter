@@ -104,6 +104,8 @@ export interface Stance {
   creep?: boolean;
   /** 1 = close up against his cover, so a long gun is held across the body. */
   tuck?: number;
+  /** Squad duels: how much he stands in a phalanx or shield wall, shield up beside his neighbour's (0 to 1). */
+  wall?: number;
 }
 
 // ── Acting room (metres). None of this feeds back into the fight. ──

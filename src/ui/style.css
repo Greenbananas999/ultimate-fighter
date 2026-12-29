@@ -477,6 +477,10 @@ body.battle-mode::before { display: none; }
 .front-clash { animation-name: none; }
 
 /* ── Squad duel ── */
+.tactic-calls { position: absolute; top: 25vh; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 7vw; pointer-events: none; }
+.tactic-call { font-size: clamp(22px, 3vw, 40px); font-weight: bold; letter-spacing: 3px; text-transform: uppercase; opacity: 0; transition: opacity .35s; text-shadow: 0 2px 12px #000, 0 0 4px #000; }
+.tactic-call.show { opacity: 1; }
+.tactic-tag { margin: 4px 0; font-size: 12px; letter-spacing: .06em; color: #fff; cursor: help; }
 .squad-slot { cursor: pointer; gap: 6px; }
 .squad-slot.slot-a.on { border-color: var(--green); box-shadow: 0 0 12px rgba(77,255,138,.3); }
 .squad-slot.slot-b.on { border-color: var(--amber); box-shadow: 0 0 12px rgba(255,181,71,.3); }

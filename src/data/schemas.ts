@@ -12,6 +12,10 @@ export const SITUATIONS = ["outnumbered", "outnumbering", "stronger-horse", "wea
 export const CONTINENTS = ["africa", "asia", "europe", "north-america", "south-america", "oceania"] as const;
 export const placeInTime = { continent: z.enum(CONTINENTS).optional(), year: z.number().int().optional() }; // year = their peak; negative for BC
 
+/** Ways of fighting shoulder to shoulder that men of different armies share. Three or more of a kind in a squad use it (see src/sim/squad/tactics.ts). */
+export const TACTIC_NAMES = ["volley", "phalanx", "shieldwall"] as const;
+export type Tactic = (typeof TACTIC_NAMES)[number];
+
 /** What a gun needs on top of the usual weapon numbers. Here the weapon's `speed` is how fast it fires again while still loaded. */
 export const DuelFirearmSchema = z.object({
   /** Flintlocks and matchlocks hate rain; percussion caps mind it a little; cartridge guns don't care. */
@@ -114,6 +118,8 @@ export const WarriorSchema = z.object({
   xFactors: z.array(XFactorSchema).default([]),
   /** Spies, scouts and raiders in light clothes: between pieces of cover they creep low, and are harder to hit while they do. Left out = he runs. */
   sneaks: z.boolean().optional(),
+  /** What he was drilled to do together with others: fire by volley, keep a phalanx, or lock shields. */
+  tactic: z.enum(TACTIC_NAMES).optional(),
   confidence,
   sources: z.array(z.string()).min(1, "list at least one source"),
   addedBy: z.string().default("claude"),

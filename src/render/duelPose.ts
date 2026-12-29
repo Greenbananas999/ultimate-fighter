@@ -62,6 +62,9 @@ export function guardPose(kind: WeaponKind, shield: boolean, style: FightStyle, 
   return p;
 }
 
+/** Shield arm and shoulders of a man in a shield wall. */
+export const WALL: Partial<Pose> = { lRaise: 1.2, lOut: -0.05, lElbow: 1.2, twist: -0.3, headPitch: 0.1 };
+
 const SLASH: Clip = [
   [-0.4, {}],
   [-0.15, { rRaise: 1.75, rOut: 0.75, rSweep: 0, rElbow: 1.2, blade: -0.75, aim: 0, twist: -0.8, lean: -0.08, hipsY: 0.88, hipsZ: -0.06 }],

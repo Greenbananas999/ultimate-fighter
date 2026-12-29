@@ -1,15 +1,19 @@
 /** What the men of a squad do and why: keeping the line, choosing an enemy, helping each other, covering each other. */
 import * as B from "../balance";
-import { DUEL_COVER as C, SQUAD as S } from "../balance";
+import { DUEL_COVER as C, SQUAD as S, TACTICS as T } from "../balance";
 import { behind, offLine, roundTheSide, showing, type Piece, type Spot } from "../cover/ground";
 import { between } from "../rng";
 import { blocked, shoot, strike, take } from "./blows";
 import { armed, aside, empty, foes, friends, gap, hasGun, jog, longReach, nearest, ready, shoots, standing, type Fight, type Man } from "./man";
 import { arrive, away, goTo, turnTo } from "./move";
+import { wing } from "./tactics";
 
 const pick = (range: [number, number], m: Man) => range[0] + (range[1] - range[0]) * (1 - m.bold);
 /** Is somebody close to him with a friend of his already dealing with it? */
 const heldBy = (f: Fight, foe: Man, not: Man) => f.men.filter((m) => m !== not && m.team !== foe.team && standing(m) && m.foe === foe && gap(m, foe) < 4);
+
+/** Is he the first or the last man of a phalanx or a shield wall? */
+const atTheEnd = (m: Man) => !!m.group && m.group.tactic !== "volley" && (m === m.group.men[0] || m === m.group.men[m.group.men.length - 1]);
 
 /** Whom to fight. Near ones first, but they share them out, look after their archers, and take a man from behind when they can. */
 export function chooseFoe(f: Fight, me: Man): Man | null {
@@ -28,6 +32,8 @@ export function chooseFoe(f: Fight, me: Man): Man | null {
       const victim = m.foe;
       if (victim && victim !== me && victim.team === me.team && gap(victim, m) < 5 && (shoots(victim) || victim.hp < victim.w.stats.health * 0.35)) cost -= S.RESCUE;
       if (d < 6 && aside(m, me) > S.SIDE) cost -= S.OPENING;
+      // The end of a line is its weak spot.
+      if (atTheEnd(m)) cost -= T.END_OF_LINE;
       // The one who is on him already comes first.
       if (m.foe === me && d < S.SPEAR_REACH) cost -= 2;
     }
@@ -40,6 +46,13 @@ export function chooseFoe(f: Fight, me: Man): Man | null {
 export function teamPlan(f: Fight, dt: number) {
   const power = [0, 1].map((team) => f.men.filter((m) => m.team === team && standing(m) && shoots(m)).reduce((n, m) => n + Math.max(...m.arms.map((a) => (a.loaded || a.reloads ? B.gunScore(a.weapon) * (a.spec ? B.GUN_DAMAGE_SCALE / B.DAMAGE_SCALE : 1) : 0))), 0));
   for (const team of [0, 1] as const) {
+    const g = f.groups[team];
+    if (g) {
+      // Everybody else goes by the musket line, phalanx or shield wall.
+      f.holds[team] = g.tactic === "volley";
+      f.line[team] = g.x;
+      continue;
+    }
     f.holds[team] = power[team] > power[1 - team] * S.STAND_AND_SHOOT;
     if (f.holds[team]) continue;
     const men = f.men.filter((m) => m.team === team && standing(m) && !shoots(m)), way = team ? -1 : 1;
@@ -52,7 +65,9 @@ export function teamPlan(f: Fight, dt: number) {
 
 /** His place in the line: shields and spears in the front rank, others in the gaps behind them, archers well back. */
 function placeInLine(f: Fight, me: Man): Spot {
-  const way = me.team ? -1 : 1, all = f.men.filter((m) => m.team === me.team && standing(m)), line = all.filter((m) => !shoots(m)), shields = line.filter((m) => m.shield);
+  const g = f.groups[me.team];
+  if (g && !shoots(me)) return wing(g, f.men.filter((m) => m.team === me.team && standing(m) && !m.group).indexOf(me));
+  const way = me.team ? -1 : 1, all = f.men.filter((m) => m.team === me.team && standing(m)), line = all.filter((m) => !shoots(m) || (m.group && m !== me)), shields = line.filter((m) => m.shield);
   const front = shields.length && shields.length < line.length ? shields : line, back = line.filter((m) => !front.includes(m)), rank = shoots(me) ? all.filter(shoots) : front.includes(me) ? front : back;
   // (Archers with nobody in front of them are the line.)
   const behindBy = shoots(me) ? (line.length ? S.SHOOTERS_BACK : 0) : rank === back ? S.SECOND_RANK : 0, k = rank.indexOf(me) - (rank.length - 1) / 2;
@@ -73,6 +88,7 @@ export function fightByHand(f: Fight, me: Man, dt: number) {
     turnTo(me, foe, dt);
     const guns = against.some((m) => hasGun(m) && armed(m)), arm = ready(me, d);
     if (arm && !arm.spec && me.cooldown === 0 && d < arm.reach * 0.8 && !blocked(f, me, foe)) return shoot(f, me, foe, arm);
+    if (f.groups[me.team]) return goTo(f, me, placeInLine(f, me), pace * (guns ? C.DASH : 1), dt);
     if (guns && f.pieces.length && !f.holds[me.team] && !me.charging) return stealUp(f, me, foe, dt);
     if (guns && !f.holds[me.team]) return rush(f, me, foe, dt);
     // (Once the line has gone past that enemy there is no line to keep: straight for him.)
@@ -99,6 +115,11 @@ export function fightByHand(f: Fight, me: Man, dt: number) {
   for (const o of others) {
     const off = Math.atan2(Math.sin(turn - Math.atan2(o.x - foe.x, o.z - foe.z)), Math.cos(turn - Math.atan2(o.x - foe.x, o.z - foe.z)));
     if (Math.abs(off) < 2) turn += (off >= 0 ? 1 : -1) * 0.55 * (2 - Math.abs(off)) / Math.max(1, d / 3);
+  }
+  // Round the end of a line, when the man there is busy with somebody else.
+  if (atTheEnd(foe) && foe.foe !== me) {
+    const g = foe.group!, out = g.yaw + (foe === g.men[0] ? 1 : -1) * T.ROUND_THE_END, off = Math.atan2(Math.sin(out - turn), Math.cos(out - turn));
+    turn += Math.max(-T.SLIPS_ROUND, Math.min(T.SLIPS_ROUND, off));
   }
   let goal: Spot = { x: foe.x + Math.sin(turn) * want, z: foe.z + Math.cos(turn) * want }, speed = pace;
   if (d < want) speed *= 0.55; // backwards

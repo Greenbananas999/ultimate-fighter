@@ -1,5 +1,5 @@
 /** What comes out of a squad duel. Men are numbered through: team one first, then team two. */
-import type { Warrior } from "../../data/schemas";
+import type { Tactic, Warrior } from "../../data/schemas";
 import type { Part, Piece, Pose } from "../cover/ground";
 import type { DuelSliders } from "../sliders";
 import type { Arms } from "../tally";
@@ -13,7 +13,10 @@ export interface SquadEvent {
   actor: number;
   /** The man he strikes or shoots at. */
   target?: number;
-  action: "attack" | "hit" | "miss" | "kill" | "misfire" | "reload" | "reloaded" | "switchWeapon" | "dash" | "arrive" | "duck" | "up" | "charge";
+  action: "attack" | "hit" | "miss" | "kill" | "misfire" | "reload" | "reloaded" | "switchWeapon" | "dash" | "arrive" | "duck" | "up" | "charge" | "tactic" | "shove";
+  /** A line forms, fires together, shoves, charges, is broken, or is let loose to finish the fight. (The actor is one of its men.) */
+  tactic?: Tactic;
+  what?: "forms" | "volley" | "shove" | "charge" | "broken" | "loose";
   weapon?: string;
   damage?: number;
   crit?: boolean;
@@ -37,6 +40,8 @@ export interface ManAt {
   /** The piece he is behind, or -1. */
   behind: number;
   creep?: true;
+  /** The line he stands in. */
+  drill?: Tactic;
 }
 export interface SquadFrame { t: number; men: ManAt[] }
 /** How each man did. */
@@ -59,6 +64,8 @@ export interface SquadResult {
 export interface SquadSetup {
   teams: [Warrior[], Warrior[]];
   sliders: DuelSliders;
+  /** Without team tactics, to see what they change. */
+  loose?: boolean;
   /** Brackets only: this team is having the day of its life. Its blows hurt `by` times as much, and the other team's that much less. */
   luck?: { team: Team; by: number };
 }

@@ -73,6 +73,7 @@ export const WARRIOR_WORDS: Record<string, string> = {
   "us-rifleman-1944": "Easy,Normandy,Chewing-Gum | Garands,Jeeps,Paperboys",
   "us-soldier-vietnam": "Monsoon,Rock 'n' Roll,Jungle | Choppers,Pointmen,Guitars",
   "viet-cong-guerrilla": "Bamboo,Jungle,Riverside | Water Buffaloes,Vines,Fireflies",
+  "viking-huscarl": "Longship,Silver,Fjord | Huscarls,Oars,Round Shields",
   "viking-berserker": "Raven,Frostbitten,Howling | Ravens,Longships,Berserkers",
   "wild-west-cowboy": "High Noon,Tumbleweed,Lonesome | Cowboys,Spurs,Rattlesnakes",
   "winged-hussar": "Winged,Thundering,Gleaming | Wings,Hussars,Falcons",

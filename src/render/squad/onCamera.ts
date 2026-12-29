@@ -115,7 +115,7 @@ export class OnCamera {
 
   /** What a man is doing, in a few words. */
   doing(i: number, t: number): string {
-    const ch = this.choreo, { names } = this, won = ch.wonAt(i), own = ch.beatsOf(i);
+    const ch = this.choreo, { names } = this, won = ch.wonAt(i), own = ch.beatsOf(i), drill = ch.drill(i, t);
     if (ch.fallen(i, t)) return `Killed by ${names[own.find((b) => b.kill && b.target === i)!.actor]}`;
     if (won !== null && t >= won) return "Victorious";
     const blow = own.find((b) => !b.ranged && t > b.impact - FIGHTS[0] && t < b.impact + FIGHTS[1]);
@@ -126,12 +126,14 @@ export class OnCamera {
     if (ch.guns?.at(i, t)?.busy?.what === "load") return "Reloading";
     const pace = this.pace(i, t), foe = this.nearest(i, t);
     if (aimed && pace < RUNS) return `Taking aim at ${names[aimed.target]}`;
+    if (drill && drill !== "volley") return drill === "phalanx" ? "Holding the phalanx" : "Holding the shield wall";
     if (pace > MOVES) {
       if (ch.at(i, t).creep) return "Creeping forward";
       if (pace < RUNS) return "On the move";
       return foe && foe.far < CHARGES && this.nearest(i, t + 0.4, foe.who)!.far < foe.far - 0.4 ? `Charging ${names[foe.who]}` : "Running across the field";
     }
     if (ch.at(i, t).crouch > 0.5) return "Taking cover";
+    if (drill) return "Holding fire";
     return foe ? `Watching ${names[foe.who]}` : "Catching breath";
   }
 

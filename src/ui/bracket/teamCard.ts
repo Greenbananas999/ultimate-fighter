@@ -1,6 +1,7 @@
 import type { Warrior } from "../../data/schemas";
 import type { Team } from "../../sim/squad/types";
 import { el } from "../dom";
+import { tacticOf } from "../squad/tactic";
 import { nameOf, pairOf, winnerSide, type Tournament } from "./state";
 
 const BARS: { key: "strength" | "speed" | "training" | "armor"; label: string }[] = [{ key: "strength", label: "STRENGTH" }, { key: "speed", label: "SPEED" }, { key: "training", label: "TRAINING" }, { key: "armor", label: "ARMOR" }];
@@ -18,9 +19,11 @@ export function teamCard(t: Tournament, team: number, side: Team): HTMLElement {
     const n = men.filter((o) => o.id === w.id).length, arms = w.weapons.slice(0, 2).map((x) => x.name).join(", ");
     return el("li", { title: arms }, el("b", {}, n > 1 ? `${n} × ${w.name}` : w.name), el("span", {}, arms));
   };
+  const tactic = tacticOf(men);
   return el("article", { class: `team-card side-${side ? "b" : "a"}` },
     el("h3", {}, nameOf(t.teams[team])), el("p", { class: "meta", title: about }, about),
     el("ul", {}, ...[...new Set(men)].map(row)),
+    ...(tactic ? [el("p", { class: "tactic-tag", title: tactic.about }, `⚑ ${tactic.name.toUpperCase()} · ${tactic.men} MEN`)] : []),
     el("div", { class: "team-bars" }, ...BARS.map(({ key, label }) => {
       const mean = Math.round(men.reduce((sum, w) => sum + w.stats[key], 0) / men.length);
       return el("div", {}, el("span", {}, `${label} ${mean}`), el("div", { class: "bar" }, el("div", { class: `fill side-${side}`, style: `width:${mean}%` })));

@@ -27,6 +27,8 @@ const FRIENDS_APART = 0.8, FOES_APART = 0.9;
 const CLEAR = 0.32;
 /** No man moves faster than this (metres a second), and he goes round a piece of cover that is in his way at this pace. */
 const FASTEST = 7.5, AROUND = 5;
+/** A shove lands this long after the fight has it (seconds). */
+const SHOVE_LANDS = 0.25;
 /** The step in for a blow starts this long before it lands, and he is back this long after (seconds). */
 const STEP_IN = 0.55, STEP_OUT = 0.6;
 /** Times the step in is worked out again, because the man he goes for is moving too. */
@@ -50,6 +52,8 @@ export class SquadChoreo implements Script {
   private lying: ({ from: number; down: number; spot(t: number): { x: number; z: number } } | null)[] = [];
   private walk: { tracks: Track[]; steps: Steps[] } | null = null;
   private wins: (number | null)[];
+  /** How much each man stands in a phalanx or shield wall, picture by picture of the fight. */
+  private walls: number[][];
 
   constructor(readonly fight: SquadResult, readonly teams: SquadSetup["teams"], looks: Look[], private place: string) {
     this.men = teams.flat();
@@ -66,6 +70,10 @@ export class SquadChoreo implements Script {
     });
     this.guns = this.men.some((w) => w.weapons.some((x) => x.firearm)) ? new Gunplay(fight, this.men, (t) => t, (t) => t) : null;
     this.wins = this.men.map((_, i) => this.celebrates(i));
+    this.walls = this.men.map((_, i) => {
+      let w = 1;
+      return fight.frames.map((f) => (w = Math.max(0, Math.min(1, w + (f.men[i].drill && f.men[i].drill !== "volley" ? 1 : -1) * SQUAD.TICK * 2.5))));
+    });
   }
 
   team(who: number): Team {
@@ -82,9 +90,26 @@ export class SquadChoreo implements Script {
     return out;
   }
 
+  /** The line he stands in, if it still holds. */
+  drill(who: number, t: number) {
+    const fr = this.fight.frames;
+    return fr[Math.max(0, Math.min(fr.length - 1, Math.floor(t / SQUAD.TICK)))].men[who].drill;
+  }
+  /** How much he stands in a phalanx or shield wall (0 to 1). */
+  private wall(who: number, t: number): number {
+    const w = this.walls[who], f = Math.max(0, Math.min(w.length - 1, t / SQUAD.TICK)), k = Math.floor(f);
+    return w[k] + ((w[k + 1] ?? w[k]) - w[k]) * (f - k);
+  }
+
   private findBeats(looks: Look[]) {
     const ev = this.fight.events, lengths = new Map<string, number>();
     ev.forEach((e, i) => {
+      if (e.action === "shove") {
+        // The whole wall drives its shields forward at once, and the man in front staggers.
+        const release = e.t + SHOVE_LANDS, pick = hash(this.fight.seed + i * 7919);
+        this.beats.push({ actor: e.actor, target: e.target!, impact: release, release, weapon: this.weaponAt(e.actor, e.t), kind: "shield", clip: "bash", ranged: false, shot: false, hit: false, crit: false, kill: false, damage: 0, rounds: 1, hits: 0, reaction: looks[e.target!].shield !== "none" ? "block" : "dodge", pick, spacing: 0 });
+        return;
+      }
       if (e.action !== "attack") return;
       const outcome = ev.slice(i + 1, i + 4).find((o) => o.actor === e.actor && o.t === e.t && (o.action === "hit" || o.action === "miss"));
       if (!outcome) return;
@@ -215,7 +240,7 @@ export class SquadChoreo implements Script {
   /** How everyone stands at a moment. */
   stances(t: number): Stance[] {
     const { tracks } = (this.walk ??= this.workOutSteps()), f = Math.max(0, Math.min(tracks[0].x.length - 1, t / STEP_DT)), k = Math.floor(f), u = f - k, at = (a: Float64Array) => a[k] + ((a[k + 1] ?? a[k]) - a[k]) * u;
-    return tracks.map((tr, i) => ({ ...this.at(i, t), x: at(tr.x), z: at(tr.z), yaw: at(tr.yaw), ...this.body(i, t) }));
+    return tracks.map((tr, i) => ({ ...this.at(i, t), x: at(tr.x), z: at(tr.z), yaw: at(tr.yaw), wall: this.wall(i, t), ...this.body(i, t) }));
   }
 
   /** The spot `m`, moved clear of any cover it is inside. */

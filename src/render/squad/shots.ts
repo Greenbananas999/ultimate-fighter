@@ -16,8 +16,8 @@ import { direct } from "./direct";
 export interface Plan {
   from: number;
   to: number;
-  /** "track" runs alongside men on the move, "face" is a marksman from in front. */
-  kind: "team" | "kill" | "group" | "aim" | "face" | "track" | "wide" | "winners";
+  /** "track" runs alongside men on the move, "face" is a marksman from in front, "volley" is a whole line of muskets as it fires. */
+  kind: "team" | "kill" | "group" | "aim" | "face" | "track" | "volley" | "wide" | "winners";
   /** The men it is about. The camera looks at the middle of them and moves along with it. */
   men: number[];
   /** What matters most happens at this moment. */
@@ -61,6 +61,8 @@ const BEFORE = 1.7, AFTER = 1.5;
 const AFTER_LAST = 2.4;
 /** A marksman gets a look of his own if there are this many seconds left before he kills. */
 const SHOOTER = 1.6;
+/** A line of muskets is in the picture this long before it fires, at least this long if something else comes first, and this long after the first shot, until the last man has fired (seconds). */
+const PRESENT = 2, PRESENT_LEAST = 1, SMOKE = 0.75;
 /** Men this close together (metres) belong to the same knot. */
 const KNOT = 3.4;
 /** Further apart than this (metres) the attacker and his target don't fit in one close picture. */
@@ -132,11 +134,29 @@ export class Film {
     const winners = winner === null ? [] : this.all.filter((i) => ch.wonAt(i) !== null), finish = Math.min(end - 3, Math.max(last + AFTER_LAST, winners.length ? Math.min(...winners.map((i) => ch.wonAt(i)!)) + 0.2 : ch.end));
     /** Until the body is down. */
     const lasts = (m: { at: number; men: number[] }) => Math.max(m.at + (m.at === last ? AFTER_LAST : AFTER), ch.fallen(m.men[0], m.at) ? ch.down(m.men[0]) + 0.4 : 0);
+    const volleys = this.volleys();
     let t = 0, k = 0, broad = 0;
     while (t < finish - 0.05) {
       while (marks[k] && marks[k].at < t + 0.2) k++;
-      const next = marks[k], due = next ? next.at - (next.shooter === undefined ? BEFORE : SHOOTER + 0.6) : Infinity;
-      if (next && due - t < SHORT) {
+      const next = marks[k];
+      while (volleys[0] && volleys[0].at < t + PRESENT_LEAST) volleys.shift();
+      // The whole line as it fires, and then everybody it brought down.
+      const volley = volleys[0] && !(next && next.at < volleys[0].at - 0.1) ? volleys[0] : null;
+      if (volley && volley.at - PRESENT - t < SHORT) {
+        if (t === 0 && volley.at - PRESENT > HURRY) this.wide(0, (t = broad = volley.at - PRESENT));
+        this.add("volley", volley.men, t, volley.at + SMOKE, volley.at);
+        t = volley.at + SMOKE;
+        const fell = marks.filter((m) => m.at >= volley.at - 0.1 && m.at < t + 0.2);
+        if (fell.length) {
+          const men = [...new Set(fell.flatMap((m) => m.men))], to = Math.min(finish, Math.max(...fell.map(lasts)));
+          if (men.some((m) => gap(m, men[0], t) > BOTH)) this.wide(t, (broad = to));
+          else this.add("kill", men, t, to, t + 0.2);
+          t = to;
+        }
+        continue;
+      }
+      const due = volley ? volley.at - PRESENT : next ? next.at - (next.shooter === undefined ? BEFORE : SHOOTER + 0.6) : Infinity;
+      if (next && !volley && due - t < SHORT) {
         // Shot from far off: first over the shoulder of the man who fires, if there is time, and at the shot we are with the man he hits.
         if (next.shooter !== undefined && next.at - t >= SHOOTER) {
           const cut = next.at - 0.03;
@@ -201,6 +221,12 @@ export class Film {
     // And the men who are left, cheering.
     const best = [...winners].sort((a, b) => ch.fight.tally[b].kills - ch.fight.tally[a].kills)[0], cheer = best === undefined ? this.all.filter((i) => ch.up(i, finish)) : winners.filter((i) => gap(i, best, finish) < 5);
     this.add("winners", cheer.length ? cheer : this.all, finish, end);
+  }
+
+  /** Each time a line of muskets fires together: when, and the men who fire. */
+  private volleys(): { at: number; men: number[] }[] {
+    const ch = this.choreo;
+    return ch.fight.events.filter((e) => e.action === "tactic" && e.what === "volley").map((e) => ({ at: e.t, men: this.all.filter((i) => ch.team(i) === ch.team(e.actor) && ch.men[i].tactic === "volley" && ch.up(i, e.t)) }));
   }
 
   private add(kind: Plan["kind"], men: number[], from: number, to: number, key?: number) {

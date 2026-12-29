@@ -1761,6 +1761,93 @@ export const SQUAD = {
   STANDOFF: 20,
 };
 
+// ── Team tactics in squad fights ────────────────────────────────────────
+/**
+ * Three or more men with the same training form a line: a musket line (volley), a phalanx or a shield wall. Which warrior
+ * has which is the `tactic` in his file. The history behind it is in docs/team-tactics.md.
+ */
+export const TACTICS = {
+  /** This many men make a line. It breaks when fewer than LEAST are left. */
+  ENOUGH: 3,
+  LEAST: 2,
+  /** Metres from one man to the next, and the nearest they are ever pushed together. */
+  FILE: { volley: 0.95, phalanx: 0.95, shieldwall: 0.9 },
+  ROOM: 0.8,
+  /** Neighbours this close (metres) cover each other. */
+  BESIDE: 1.35,
+  /** How fast the whole line turns (radians a second; 1.57 is a quarter turn). Slow, so it can be got round. */
+  WHEEL: 0.45,
+  /** It waits for a man who is further out of place than this (metres). */
+  TIDY: 0.8,
+  /** A tree or rock in the way: he stands this far from its edge (metres). */
+  CLEAR: 0.4,
+  /** The other men of the team stand this far out from the end of the line, and this far back (metres). */
+  WING: 1.7,
+  WING_BACK: 0.8,
+
+  // ── Phalanx and shield wall ──
+  /** How fast it walks, as a share of its slowest man's jog; DOUBLE when it is shot at; and at most PRESS (metres a second) once it is close. */
+  MARCH: { phalanx: 0.6, shieldwall: 0.55 },
+  DOUBLE: 0.95,
+  PRESS: 1.1,
+  /** How fast it gives ground when it is pressed (metres a second). */
+  GIVES: 0.35,
+  /** Every neighbour makes a man this much harder to hit from the front (0.12 = 12% better defence). Without a shield only this share of it. */
+  COVERED: { phalanx: 0.12, shieldwall: 0.2 },
+  NO_SHIELD: 0.4,
+  /** Two or three men in a line striking at the same enemy get in each other's way less than men in a brawl: skill times this, for each other man. */
+  IN_STEP: 0.88,
+  /** Arrows and javelins hit a man behind these shields this often, compared with a man in the open. Bullets go through as always. */
+  ARROWS: { phalanx: 0.4, shieldwall: 0.28 },
+  /** An enemy this close (metres) who stands further round than SIDE (radians from straight ahead) has got round it. After this many seconds of that it falls apart. */
+  AT_ITS_SIDE: 2.6,
+  SIDE: 1.25,
+  TURNED: { phalanx: 3, shieldwall: 4 },
+  /** Enemies like to go for the end of a line: they walk this much further for it (metres). They aim for this far round from its front, turning at most so far at a time (radians). */
+  END_OF_LINE: 1.5,
+  ROUND_THE_END: 1.7,
+  SLIPS_ROUND: 0.8,
+  /** When the enemy has no more than this share of the line's number left, or nothing has happened for so many seconds, the line lets go and hunts them down. */
+  FINISH: 0.5,
+  PATIENCE: 14,
+  /** The shove of a shield wall: every so many seconds, at enemies this close (metres). It throws them back (metres a second) and off their stroke (seconds). Men in a line of their own feel only a share of it. */
+  SHOVE_EVERY: [4.5, 7] as [number, number],
+  SHOVE_REACH: 2.7,
+  SHOVE_SPEED: 4.2,
+  SHOVE_STUNS: 1,
+  SHOVE_LINE: 0.45,
+
+  // ── Musket line ──
+  /** It walks up until the enemy is this near (metres; not against archers, who would like that), and within this share of its guns' reach, at this share of a jog, and takes at most so many seconds to dress its ranks. */
+  VOLLEY_AT: 22,
+  VOLLEY_REACH: 0.6,
+  ADVANCE: 0.7,
+  FORMS_IN: 2.5,
+  /** If it still isn't within reach after this long (seconds), it gives up and every man fights for himself. */
+  STUCK: 25,
+  /** Seconds to level the guns. Then it holds its fire until the enemy is this close (metres), unless he can shoot too, or until it has waited this long. */
+  AIM: 2.2,
+  WHITES_OF_EYES: 15,
+  WAITS: 7,
+  /** The shots of one volley all fall within this many seconds. */
+  RIPPLE: 0.375,
+  /** Every friend who has the same target counts as this many metres when a man picks his. */
+  SHARE_OUT: 1.6,
+  /** A man in the ranks shoots this well compared with a man on his own who isn't being shot at. */
+  ON_COMMAND: 1.2,
+  /** The shock: enemies in the open this near (metres) are frightened by every gun that went off, and slow down to this share of their speed for up to so many seconds. */
+  SHOCK_REACH: 35,
+  SHOCK: 0.1,
+  REELS: 2.2,
+  REELING: 0.45,
+  /** It loads again only if the enemy, coming at this pace (metres a second), can't be there before it is done. After this many volleys, or with an enemy this close, it goes in with the bayonet. */
+  THEY_COME: 3,
+  VOLLEYS: 2,
+  /** Loading to the beat of a drum takes this share of the usual time. */
+  LOADS: 0.75,
+  TOO_CLOSE: 7,
+};
+
 // ── Front: whole divisions on a map ─────────────────────────────────────
 /**
  * Front mode moves regiments hour by hour. An attack is a tug of war for one piece of ground: the attacker's weight
