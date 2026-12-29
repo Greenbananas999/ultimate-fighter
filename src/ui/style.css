@@ -518,8 +518,8 @@ body.battle-mode::before { display: none; }
 .squad-table th { font-size: 11px; font-weight: normal; letter-spacing: .1em; color: var(--dim); }
 .squad-table th, .squad-table td { border-bottom: 1px solid var(--line); padding: 5px 6px; }
 .squad-table .out td { opacity: .6; }
-/* The teams stay in sight while you scroll through the cards. */
-@media (min-height: 600px) and (min-width: 761px) { .squad-teams { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; } }
+/* The two teams stay in sight, under the bar at the top, while you scroll through the cards. */
+@media (min-height: 760px) and (min-width: 761px) { .squad-teams { position: sticky; top: 100px; z-index: 3; background: var(--bg); padding: 8px 0; } }
 /* ── Bracket ── */
 .bracket-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin: 16px 0; }
 .bracket-pair { display: flex; flex-direction: column; gap: 4px; border: 1px dashed var(--line); padding: 6px 8px 8px; } .bracket-pair .meta { margin: 0; font-size: 10px; }
@@ -528,6 +528,8 @@ body.battle-mode::before { display: none; }
 .bracket-tile:hover, .bracket-tile.on { border-color: var(--green); } .bracket-tile.on { box-shadow: 0 0 12px rgba(77,255,138,.3); } .bracket-tile.empty strong { color: var(--dim); font-weight: normal; }
 .bracket-editor { cursor: default; margin-bottom: 16px; } .bracket-editor .squad-head div { display: flex; gap: 6px; }
 .bracket-name { display: flex; flex-wrap: wrap; gap: 8px; } .bracket-name button { padding: 6px 12px; } .bracket-name input, .bracket-name select { font: inherit; font-size: 14px; background: #050b07; color: var(--green); border: 1px solid var(--line); padding: 6px 8px; flex: 1 1 240px; min-width: 0; }
+.ground-pick:has(+ .ground-pick) { margin-bottom: 0; } .ground-pick + .ground-pick { margin-top: 10px; }
+.versus.squad-teams { align-items: stretch; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } @media (max-width: 760px) { .versus.squad-teams { grid-template-columns: minmax(0, 1fr); } } .squad-teams .vs { align-self: center; } .squad-teams .bracket-men { grid-template-columns: 1fr; } .slot-b .bracket-name input, .slot-b .bracket-name select { color: var(--amber); }
 .bracket-men { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0 20px; }
 .bracket-now { background: var(--panel); border: 1px solid var(--line); padding: 10px 18px 16px; margin-bottom: 22px; } .bracket-now > .meta { text-align: center; } .bracket-now .actions { justify-content: center; margin: 14px 0 0; }
 .bracket-odds { position: relative; margin-top: 12px; } .bracket-mark { position: absolute; top: -7px; bottom: -7px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 10px #fff; }

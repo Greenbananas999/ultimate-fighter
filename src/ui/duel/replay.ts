@@ -12,8 +12,13 @@ import { el, say } from "../dom";
 import { soundButton } from "../soundButton";
 import type { Loading } from "./loading";
 
-/** How long the winner is shown before the final stats come up by themselves, in milliseconds. */
-const WINNER_MS = 5000;
+/** What a replay needs to know about the match it shows: what the teams are called, what the button that leaves early says, and, for the end, a result to show and a bar with the way on. */
+export interface MatchEnds {
+  labels: [string, string];
+  exit: string;
+  onStart: () => void;
+  ending: (close: () => void) => { result: HTMLElement; bar: HTMLElement; main: HTMLButtonElement };
+}
 
 const PART = { head: "head", torso: "body", arms: "arm", legs: "leg" };
 function line(e: DuelEvent, names: [string, string], cover: Piece[] = []): string | null {
@@ -35,9 +40,9 @@ function line(e: DuelEvent, names: [string, string], cover: Piece[] = []): strin
 }
 
 /** One duel in full-screen 3D, fought at `place`. It is put together behind the loading screen. `onDone` gets the reason if it couldn't be shown. */
-export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b: Warrior, place: Place, loading: Loading, onDone: (problem?: string) => void) {
+export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b: Warrior, place: Place, loading: Loading, onDone: (problem?: string) => void, match: MatchEnds) {
   document.body.classList.add("battle-mode");
-  const names: [string, string] = [a.name, b.name];
+  const names = match.labels;
   const stage = el("div", { class: "stage" });
   const popups = el("div", { class: "popups" });
   const hp = [0, 1].map((s) => el("div", { class: "fill", style: `background:${FIGHTER_COLORS[s]}` }));
@@ -52,9 +57,9 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   const card = el("div", { class: "name-card" }, cardName, cardSub);
   let speed = 1, time = -INTRO_SECONDS;
 
-  const fighterBar = (s: 0 | 1, w: Warrior) =>
+  const fighterBar = (s: 0 | 1) =>
     el("div", { class: `fighter-bar ${s ? "right" : ""}` },
-      el("strong", { style: `color:${FIGHTER_COLORS[s]}` }, w.name),
+      el("strong", { style: `color:${FIGHTER_COLORS[s]}` }, names[s]),
       el("div", { class: "bar" }, hp[s]),
       el("div", { class: "bar thin" }, st[s]),
       hpText[s]);
@@ -70,9 +75,9 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   const restart = el("button", {}, "↺");
   restart.title = "Replay from the start";
   restart.addEventListener("click", () => {
-    clearTimeout(toStats);
     time = -INTRO_SECONDS;
     endBox.hidden = true;
+    ending?.bar.remove();
     popups.replaceChildren();
   });
   // Director camera (film-style shots) and slow motion on the big blows. Dragging the view turns the director off.
@@ -90,7 +95,13 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   skipBtn.addEventListener("click", () => {
     time = Math.max(time, -0.3);
   });
-  const back = el("button", {}, "FINAL STATS ▶");
+  const toEnd = el("button", {}, "TO THE END ▶");
+  toEnd.addEventListener("click", () => {
+    if (!scene || !endBox.hidden) return;
+    time = scene.endTime;
+    finish();
+  });
+  const back = el("button", {}, match.exit);
   back.addEventListener("click", () => close());
 
   root.replaceChildren(
@@ -100,21 +111,20 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       popups,
       card,
       el("div", { class: "hud-top" },
-        fighterBar(0, a),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, back), el("div", { class: "speed" }, directorBtn, slowBtn, soundButton(), skipBtn)),
-        fighterBar(1, b)),
+        fighterBar(0),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, toEnd, back), el("div", { class: "speed" }, directorBtn, slowBtn, soundButton(), skipBtn)),
+        fighterBar(1)),
       pbp,
       el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"),
       endBox),
   );
 
-  let scene: DuelScene | null = null, closed = false, toStats = 0;
+  let scene: DuelScene | null = null, closed = false, ending: ReturnType<MatchEnds["ending"]> | null = null;
   /** Say what comes next, and give the browser a moment to draw it. */
   const step = (share: number, doing: string) => {
     loading.step(share, doing);
     return new Promise((done) => setTimeout(done, 50));
   };
-  loading.onSkip(() => close());
   const start = async () => {
     try {
       await step(0.25, "CALLING THE FIGHTERS");
@@ -138,6 +148,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       if (closed) return;
       ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain
       loading.close();
+      match.onStart();
       frameId = requestAnimationFrame((now) => frame(now, ready));
     } catch (e) {
       console.error(e);
@@ -167,7 +178,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
     const who = scene.presenting(time);
     if (who !== null) {
       const w = who ? b : a;
-      say(cardName, w.name);
+      say(cardName, names[who]);
       cardName.style.color = FIGHTER_COLORS[who];
       say(cardSub, `${w.origin} · ${w.era}`);
     }
@@ -187,18 +198,23 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       const lines = evs.map((e) => ({ e, text: line(e, names, fight.cover) })).filter((x) => x.text).slice(-5);
       pbp.replaceChildren(...lines.map(({ e, text }) => el("div", { class: `feed-line ${e.action === "kill" ? "k-rout" : e.crit ? "k-charge" : ""}`, style: `border-color:${FIGHTER_COLORS[e.actor]}` }, `${e.t.toFixed(1).padStart(5)}s  ${text}`)));
     }
-    if (!wasEnd && time >= end) {
-      const w = fight.winner;
-      endBox.replaceChildren(
-        el("h2", {}, "FIGHT OVER"),
-        el("div", { class: "banner", style: w === null ? "" : `color:${FIGHTER_COLORS[w]}` }, w === null ? "DRAW" : `${names[w].toUpperCase()} WINS`),
-        el("p", {}, w === null ? "Time ran out with both still standing." : `Killing blow: ${fight.killWeapon} after ${fight.duration.toFixed(1)} s`),
-        el("div", { class: "actions" }, btnEl("FINAL STATS ▶", () => close()), btnEl("↺ WATCH AGAIN", () => restart.click())),
-      );
-      endBox.hidden = false;
-      toStats = window.setTimeout(close, WINNER_MS);
-    }
+    if (!wasEnd && time >= end) finish();
     frameId = requestAnimationFrame((next) => frame(next, scene));
+  };
+  /** Who won, and with what. It stays until a button is pressed. */
+  const finish = () => {
+    const w = fight.winner;
+    ending ??= match.ending(() => close());
+    endBox.replaceChildren(
+      el("h2", {}, "FIGHT OVER"),
+      el("div", { class: "banner", style: w === null ? "" : `color:${FIGHTER_COLORS[w]}` }, w === null ? "DRAW" : `${names[w].toUpperCase()} WINS`),
+      ending.result,
+      el("p", {}, w === null ? "Time ran out with both still standing." : `Killing blow: ${fight.killWeapon} after ${fight.duration.toFixed(1)} s`),
+      el("div", { class: "actions" }, btnEl("↺ WATCH AGAIN", () => restart.click())),
+    );
+    endBox.hidden = false;
+    root.querySelector(".battle-wrap")?.append(ending.bar);
+    ending.main.focus({ preventScroll: true }); // Enter goes on, too
   };
   void start();
 
@@ -210,7 +226,6 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   function close(problem?: string) {
     if (closed) return;
     closed = true;
-    clearTimeout(toStats);
     loading.close();
     cancelAnimationFrame(frameId);
     window.removeEventListener("keydown", onKey);

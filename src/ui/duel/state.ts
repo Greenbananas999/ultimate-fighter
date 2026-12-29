@@ -1,4 +1,3 @@
-import type { Warrior } from "../../data/schemas";
 import { mapName, PLACES, startGap, type Place } from "../../render/arena/places";
 import { DEFAULT_SLIDERS, type DuelSliders, type Terrain } from "../../sim/sliders";
 
@@ -9,12 +8,6 @@ export interface Conditions {
   place: Place | null;
   runs: number;
 }
-/** Everything the duel flow remembers between screens. */
-export interface DuelState extends Conditions {
-  a: Warrior | null;
-  b: Warrior | null;
-}
-
 /** The map this fight happens on also says how far apart they start, and what cover there is. Call it before the fight is worked out. */
 export function fightAt(state: Conditions, place: Place) {
   state.sliders.distance = startGap(place);
@@ -34,5 +27,3 @@ export function newConditions(runs: number): Conditions {
   if (asked && PLACES.some((p) => p.id === asked)) setTerrain(state, asked);
   return state;
 }
-
-export const newDuelState = (): DuelState => ({ a: null, b: null, ...newConditions(1000) });

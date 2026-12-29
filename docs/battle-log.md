@@ -35,6 +35,7 @@ Win rates are worked out against each opponent first and then averaged, so playi
 - **`rules`** is a fingerprint of everything in `src/sim/`, so fights from before and after a balance change can be told apart. Comments don't change it. A changed warrior or army shows in `numbers` instead.
 - **`a_planner`, `b_planner`**: `ai`, `standing` (built-in orders) or `history` (what they really did). An AI's good or bad plan says as much about the plan as about the army, so the army report uses standing orders only.
 - `mode` also has `history` (History Lab) and `front-firefight` (a clash inside a Front battle, between worn-down battalions). They are kept apart because the sides are not meant to be even.
+- One man against one man is always logged as `duel`, also inside a bracket, because it goes by the duel's rules. A single fight between two squads is `squad`. Only its odds are logged, not the one fight that was shown.
 - In battles `kills` are killed and wounded together. Duels keep totals and not each of the 1,000 fights: `seed` is enough to fight them all again with the same rules and numbers.
 - A Front battle is logged when it reaches its end. Fights you skip or leave are logged too, because they are worked out before they are shown.
 
