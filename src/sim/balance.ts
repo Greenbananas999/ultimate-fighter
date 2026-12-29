@@ -1987,7 +1987,7 @@ export const FRONT = {
 /** Duels and brackets: two teams in a single fight, or up to 16 in a knockout tournament (see src/sim/bracket). A match is fought many times over for the odds, and then one roll of a hundred-sided die decides it. */
 export const BRACKET = {
   /** Nobody is ever a hopeless case: the weaker team wins at least this many times in a hundred, whatever the simulated fights say. (Not in a single fight between two teams: that goes by the plain odds.) */
-  LONGEST_SHOT: 10,
+  LONGEST_SHOT: 5,
   /** A win counts as an upset when the winner had at most this many chances in a hundred. */
   UPSET: 35,
   /** One man against one man is quick to work out, so it is fought at least this many times for the odds. */
