@@ -13,6 +13,7 @@ Follow these steps in order.
    - `armor`: ~10 bare skin/cloth, ~40 leather/padded, ~70 bronze or mail plus shield, ~90 full plate.
    - `training`: ~50 levy or militia, ~75 seasoned warrior class, ~90+ lifelong professional.
    - `health`: 100 for a normal adult fighter. Only change it with a strong reason.
+   - `tactic`: leave it out. How he fights together with others follows from his gear. Only for a man whose people fought differently (see `docs/team-tactics.md`).
    - Weapon `range`: `long` = thrown/shot, `mid` = spears and polearms, `short` = swords, axes, clubs, shields, `special` = odd stuff (fire, nets, poison).
    - Weapon `armorPiercing`: high for heavy points, picks and bows at close range; low for slashing edges and blunt bashes.
    - `"sneaks": true` only for lightly clothed spies, scouts and raiders. In a gun duel they creep from cover to cover and are harder to hit meanwhile; everyone else runs.

@@ -7,6 +7,7 @@ import { el } from "../dom";
 import { groupedCards, WARRIOR_GROUPINGS } from "../grouping";
 import { rollUp } from "../rollUp";
 import { teamLine } from "../squad/state";
+import { tacticOf } from "../squad/tactic";
 import { bottomBar } from "./bar";
 import { fillsFor, type Fill } from "./fills";
 import { LONGEST_NAME, makeName, usualName } from "./names";
@@ -106,7 +107,7 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
     refresh();
   };
   const panel = (i: number): HTMLElement => {
-    const team = state.teams[i], { men } = team, two = state.size === 2, lit = state.editing === i, name = el("input", { maxlength: String(LONGEST_NAME), placeholder: "Name", "aria-label": `Name of team ${i + 1}` });
+    const team = state.teams[i], { men } = team, tactic = tacticOf(men), two = state.size === 2, lit = state.editing === i, name = el("input", { maxlength: String(LONGEST_NAME), placeholder: "Name", "aria-label": `Name of team ${i + 1}` });
     name.value = team.name;
     name.addEventListener("click", (e) => e.stopPropagation()); // (drawing the panel again would take the cursor out of the box)
     name.addEventListener("input", () => {
@@ -129,6 +130,7 @@ export function renderSetup(root: HTMLElement, warriors: Warrior[], squads: Squa
       el("div", { class: "squad-head" }, el("span", {}, `${who}${lit && (state.most === 1 || !full(team)) ? " · CLICK A WARRIOR BELOW" : ""}`),
         el("div", {}, ...(!two && next >= 0 && next !== i ? [button("NEXT EMPTY TEAM ▶", "Go on with the next team that has nobody in it", () => edit(next))] : []), button("CLEAR", "Empty this place", () => { state.teams[i] = NOBODY(); changed(i); }))),
       el("div", { class: "bracket-name" }, name, another, offers.length ? pick : ""),
+      ...(tactic ? [el("p", { class: "tactic-tag", title: tactic.about }, `⚑ TEAM TACTIC: ${tactic.name.toUpperCase()} · ${tactic.men} MEN`)] : []),
       el("div", { class: "bracket-men" }, ...Array.from({ length: state.most }, (_, k) => {
         const w = men[k];
         if (!w) return el("div", { class: "squad-man empty" }, "—");

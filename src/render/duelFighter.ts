@@ -12,7 +12,7 @@ import { seatOf, type Pin } from "./duelGrip";
 import { holdAs } from "./duelGuns";
 import { lookFor, TWO_HANDED, weaponKind, type Look, type WeaponKind } from "./duelLook";
 import { COVER_UP, FIST_FEINT, limbOf, SHADOWBOX, type Limb } from "./duelFists";
-import { AIMING, attackMoves, FEINTS, FIST_VICTORY, FLINCH, FLOURISH, guardPose, holdOf, isStopped, LOADING, mix, playClip, reactionMoves, STAND, standPose, VICTORY } from "./duelPose";
+import { AIMING, attackMoves, FEINTS, FIST_VICTORY, FLINCH, FLOURISH, guardPose, holdOf, isStopped, LOADING, mix, playClip, reactionMoves, STAND, standPose, VICTORY, WALL } from "./duelPose";
 import { FallenMan } from "./duelFallen";
 import { drop, outline, type Dropped } from "./duelDropped";
 import { jointsOf, Ragdoll, type Obstacles } from "./duelRagdoll";
@@ -382,7 +382,10 @@ export class Fighter {
     mix(standPose(this.kind), guard, ready * ready * (3 - 2 * ready), pose);
     let showing = time < 0 && introFlourish >= 0 && introFlourish < 1.8; // arms are busy with a flourish or a victory pose
     if (showing) playClip(this.bare ? SHADOWBOX : FLOURISH[style], introFlourish, { ...pose }, pose);
-    const run = Math.max(0, Math.min(1, (this.speed - 1.6) / 2.5)) * (1 - ch.closeness(time, this.who));
+    // In a shield wall: square to the front, the shield high and flat towards the enemy, eyes over the rim. It walks, so nobody swings his arms.
+    const wall = stance.wall ?? 0;
+    if (wall > 0) mix(pose, { ...pose, ...(shield ? WALL : {}), lean: 0.18, hipsY: 0.82 }, wall, pose);
+    const run = Math.max(0, Math.min(1, (this.speed - 1.6) / 2.5)) * (1 - ch.closeness(time, this.who)) * (1 - wall);
     const beatRate = style === "agile" ? 5.2 : style === "wild" ? 3.4 : 2.6;
     const tired = 1 - stamina, hurt = 1 - hp;
     if (run > 0) {

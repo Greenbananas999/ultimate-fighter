@@ -274,7 +274,7 @@ export class Angles {
     const ch = this.choreo, wide = kind === "wide", count = Math.max(3, Math.min(10, Math.ceil((to - from) / 0.6))), times = Array.from({ length: count }, (_, k) => from + ((to - from) * (k + 0.5)) / count);
     times.push(key, key, key);
     const spots = times.map((t) => ({ along: (t - from) / Math.max(1, to - from), mid: this.centre(kind, men, t), men: this.all.map((i) => ({ ...ch.at(i, t), i, down: ch.fallen(i, t) })), fits: wide || kind === "track" || Math.abs(t - key) < FITS }));
-    const pair = men.length > 1 && !wide && kind !== "track" ? Math.atan2(ch.at(men[1], key).x - ch.at(men[0], key).x, ch.at(men[1], key).z - ch.at(men[0], key).z) : null, facing = kind === "winners" && ch.fight.winner !== null ? (ch.team(men[0]) ? -Math.PI / 2 : Math.PI / 2) : ch.at(men[0], key).yaw;
+    const pair = men.length > 1 && !wide && kind !== "track" && kind !== "volley" ? Math.atan2(ch.at(men[1], key).x - ch.at(men[0], key).x, ch.at(men[1], key).z - ch.at(men[0], key).z) : null, facing = kind === "winners" && ch.fight.winner !== null ? (ch.team(men[0]) ? -Math.PI / 2 : Math.PI / 2) : ch.at(men[0], key).yaw;
     let best: Shot | null = null, most = -Infinity;
     for (const lens of style.lenses) for (let a = 0; a < 24; a++) for (const high of style.heights) {
       const tan = half(lens), longer = HALF / tan;

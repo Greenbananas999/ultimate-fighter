@@ -10,7 +10,9 @@ import { between, makeRng, type Rng } from "../rng";
 import { count } from "../tally";
 import { hasGun, makeMan, shoots, standing, type Fight, type Man } from "./man";
 import { chooseFoe, fightByHand, shootFrom, teamPlan } from "./mind";
+import { inHalves, takeTurns } from "./halves";
 import { settle } from "./move";
+import { drill, formUp, lead, wing } from "./tactics";
 import type { ManAt, SquadResult, SquadSetup, Team } from "./types";
 
 /** Cover for a fight with guns: what two men would get, and something more for every two men beyond that. */
@@ -33,6 +35,7 @@ function act(f: Fight, me: Man, dt: number) {
   me.cooldown = Math.max(0, me.cooldown - dt);
   me.rising = Math.max(0, me.rising - dt);
   me.pin = Math.max(0, me.pin - C.PIN_FADES * dt);
+  if (me.group) return drill(f, me, dt);
   if (!me.foe || me.foe.state === "down" || f.t >= me.rethink) {
     me.foe = chooseFoe(f, me);
     me.rethink = f.t + between(f.rng, ...S.RETHINK);
@@ -43,12 +46,12 @@ function act(f: Fight, me: Man, dt: number) {
   else fightByHand(f, me, dt);
 }
 
-export function simulateSquads({ teams, sliders, luck }: SquadSetup, seed: number, record = true): SquadResult {
+export function simulateSquads({ teams, sliders, luck, loose }: SquadSetup, seed: number, record = true): SquadResult {
   const rng = makeRng(seed), half = sliders.distance / 2, all = teams.flat(), guns = all.some((w) => w.weapons.some((x) => x.firearm));
   // (The big maps have cover of their own, which is there whether or not anybody has a gun.)
   const pieces = sliders.map ? layMap(sliders.map, sliders.distance, rng) : guns ? groundFor(sliders.distance, all.length, rng) : [];
   const result: SquadResult = { seed, winner: null, duration: 0, decided: 0, tally: [], arms: all.map(() => ({})), events: [], frames: [], cover: pieces };
-  const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], luck, decided: null, struck: 0, log: (e) => {
+  const f: Fight = { t: 0, rng, sliders, men: [], half, pieces, line: [-half, half], holds: [false, false], groups: [null, null], halves: [null, null], luck, decided: null, struck: 0, log: (e) => {
     if (e.action === "attack") f.struck = f.t;
     count(result.arms[e.actor], e);
     if (record) result.events.push({ t: f.t, ...e });
@@ -60,9 +63,19 @@ export function simulateSquads({ teams, sliders, luck }: SquadSetup, seed: numbe
     m.x = (half + ranks.indexOf(rank(m)) * S.SECOND_RANK) * (m.team ? 1 : -1);
     m.z = k * S.FILE + (ranks.indexOf(rank(m)) && row.length % 2 ? S.FILE / 2 : 0);
   }
+  if (!loose) for (const team of [0, 1] as const) {
+    const g = (f.groups[team] = formUp(f, team));
+    if (!g) f.halves[team] = inHalves(f, team);
+    // The others stand on its wings, archers and gunmen behind.
+    if (g) f.men.filter((m) => m.team === team && !m.group).forEach((m, k) => Object.assign(m, shoots(m) && !hasGun(m) ? { x: m.x + (team ? 1 : -1) * S.SECOND_RANK } : wing(g, k)));
+  }
   const dt = S.TICK;
   for (let tick = 0; ; tick++) {
     f.t = tick * dt;
+    if (tick % 2 === 0) for (const team of [0, 1] as const) {
+      lead(f, team, dt * 2);
+      takeTurns(f, team);
+    }
     if (tick % 2 === 0) teamPlan(f, dt * 2);
     // Who acts first is drawn afresh every time, so neither team has an edge.
     const order = [...f.men];
@@ -72,7 +85,7 @@ export function simulateSquads({ teams, sliders, luck }: SquadSetup, seed: numbe
     }
     for (const m of order) if (standing(m)) act(f, m, dt);
     settle(f, dt);
-    if (record) result.frames.push({ t: f.t, men: f.men.map((m): ManAt => ({ x: m.x, z: m.z, yaw: m.yaw, hp: m.hp, stamina: Math.round(m.stamina), state: m.state, pose: m.pose, behind: m.behind ? pieces.indexOf(m.behind) : -1, ...(m.w.sneaks && m.pose === "run" && m.to ? { creep: true as const } : {}) })) });
+    if (record) result.frames.push({ t: f.t, men: f.men.map((m): ManAt => ({ x: m.x, z: m.z, yaw: m.yaw, hp: m.hp, stamina: Math.round(m.stamina), state: m.state, pose: m.pose, behind: m.behind ? pieces.indexOf(m.behind) : -1, ...(m.group ? { drill: m.group.tactic } : {}), ...(m.w.sneaks && m.pose === "run" && m.to ? { creep: true as const } : {}) })) });
     if (f.t >= S.MAX_SECONDS) break;
     if (f.decided !== null) break;
   }

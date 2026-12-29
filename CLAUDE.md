@@ -6,7 +6,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - `npm run dev` — run the app locally
 - `npm run validate [file ...]` — zod-validate warrior/army/map/company/battalion/front JSON (all files if none given)
 - `npx tsx scripts/duel.ts <id> <id> [runs]` — headless test duel; `npx tsx scripts/matrix.ts` — win rates for every pair
-- `npx tsx scripts/squad.ts <id[,id*N...]> <...> [runs] [--log] [--distance=30]` — duels between teams of one to five, for example `"samurai*3,shinobi" "spartan-hoplite*2"` (rules in `src/sim/squad/`)
+- `npx tsx scripts/squad.ts <id[,id*N...]> <...> [runs] [--log] [--distance=30] [--no-tactics]` — duels between teams of one to five, for example `"samurai*3,shinobi" "spartan-hoplite*2"` (rules in `src/sim/squad/`)
 - `npx tsx scripts/bracket.ts [2|4|8|16] [brackets] [runs per match] [--old|--guns] [--duels]` — headless brackets of the ready-made squads in `data/squads.json`, or of single warriors with `--duels` (rules in `src/sim/bracket/`)
 - `npm run featured [-- <id> ...]` — re-checks the odds of the ready-made fights on the home page (`data/featured.json`); run it after changing duel or squad rules, or a warrior
 - `npx tsx scripts/coverduel.ts <id> <id> [runs]` — gun duel with and without cover (rules in `src/sim/cover/`); add `--town=medieval|hamlet|ww2|iraq` to fight it from house to house (`src/sim/town/`), or `--map=noman` for one of the bigger maps with its own distance and cover (also in the squad script)
@@ -26,6 +26,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - Sims must be deterministic from a seed (`src/sim/rng.ts`). Rendering only replays sim output and never changes outcomes.
 - Army combat should be as realistic as possible: when choices are otherwise equal, pick the more realistic one. How regiments move and keep together follows `docs/how-armies-move.md`; keep that file and `src/sim/ranks.ts` in step. How the front line of whole divisions moves follows `docs/how-front-lines-move.md`; keep that and `src/sim/front/line.ts` in step.
 - The squad duel's camera follows `docs/how-fights-are-filmed.md`; keep that and `src/render/squad/direct.ts` in step.
+- Team tactics (shield wall, firing line, arrow volley, cover fire, wild charge) go by what men carry and follow `docs/team-tactics.md`; keep that, `src/data/tactic.ts` and `src/sim/squad/tactics.ts` in step.
 - Every new warrior/army file must pass `npm run validate` and include `confidence`, `sources` and `notes`. Use `/add-warrior`, `/add-army` and `/add-map`.
 - Generals live in `data/generals/`; armies and battles name them by id. Real battles are in `data/battles/`, and the stats of troop types shared by them in `data/troops.json`. Don't bend a battle file or the shared numbers to make one battle come out right.
 - What each unit's flag and men look like is in `src/render/units/book/` (firefight flags in `src/render/units/modern.ts`); check them at `/dev/units.html` while `npm run dev` runs.

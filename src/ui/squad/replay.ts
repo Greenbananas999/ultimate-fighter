@@ -14,6 +14,7 @@ import { bestOf, namesOf, teamLine, type SquadState } from "./state";
 import { killTable } from "./table";
 import { watchCard } from "./watchCard";
 
+
 /** One squad duel in full-screen 3D. It is put together behind the loading screen. `onDone` gets the reason if it couldn't be shown. */
 export function renderReplay(root: HTMLElement, fight: SquadResult, teams: SquadState["teams"], place: Place, loading: Loading, onDone: (problem?: string) => void, match: MatchEnds) {
   document.body.classList.add("battle-mode");

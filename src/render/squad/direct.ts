@@ -29,7 +29,7 @@ const WORTH = 0.6;
 const PROUD = 2.6;
 
 const FIELD: Style = { lenses: [38, 28, 21], heights: [2.4, 4, 6], tall: 6.2, low: 0, drift: 0.05, push: 0.08, rise: 0 };
-const STYLES: Record<"master" | "field" | "group" | "duel" | "kill" | "last" | "face" | "track" | "winners" | "farewell", Style> = {
+const STYLES: Record<"master" | "field" | "group" | "duel" | "kill" | "last" | "face" | "track" | "volley" | "winners" | "farewell", Style> = {
   // The whole field: first of all from above, coming down to the men.
   master: { ...FIELD, push: 0.16, rise: -1.4 },
   field: FIELD,
@@ -42,6 +42,8 @@ const STYLES: Record<"master" | "field" | "group" | "duel" | "kill" | "last" | "
   last: { lenses: [32], heights: [0.95, 1.4, 1.9], tall: 2.9, low: 0.5, drift: 0.11, push: 0, rise: 0 },
   face: { lenses: [27], heights: [1.15, 1.6], tall: 1.7, low: 0, drift: 0.03, push: 0.1, rise: 0 },
   track: { lenses: [27], heights: [0.75, 1.15], tall: 2.9, low: 0.3, drift: 0.03, push: 0, rise: 0 },
+  // A line of muskets from in front, from the side a little: all the faces, and then all the flashes.
+  volley: { lenses: [30], heights: [1.15, 1.6, 2.1], tall: 2.7, low: 0, drift: 0.03, push: 0.08, rise: 0 },
   winners: { lenses: [32], heights: [0.85, 1.2], tall: 2.5, low: 0.8, drift: 0.05, push: 0.1, rise: 0 },
   farewell: { ...FIELD, push: -0.22, rise: 2 },
 };
@@ -74,7 +76,7 @@ export function direct(plans: Plan[], ch: SquadChoreo, angles: Angles): Shot[] {
 function styleOf(p: Plan, k: number, cuts: Plan[], last: Beat | undefined): Style {
   if (p.kind === "wide") return k === 0 ? STYLES.master : k === cuts.length - 1 ? STYLES.farewell : STYLES.field;
   if (p.kind === "kill") return last && p.men.includes(last.target) && last.impact < p.to ? STYLES.last : STYLES.kill;
-  if (p.kind === "face" || p.kind === "track" || p.kind === "winners") return STYLES[p.kind];
+  if (p.kind === "face" || p.kind === "track" || p.kind === "volley" || p.kind === "winners") return STYLES[p.kind];
   return p.men.length === 2 ? STYLES.duel : STYLES.group;
 }
 
@@ -97,7 +99,7 @@ function retime(cuts: Plan[], ch: SquadChoreo) {
   for (let k = 1; k < cuts.length; k++) {
     const a = cuts[k - 1], b = cuts[k], at = b.from;
     // (These cuts were made to fit the shot that is fired, or the end.)
-    if (a.kind === "face" || a.kind === "winners" || b.kind === "winners" || (a.kind === "aim" && b.kind === "kill")) continue;
+    if (a.kind === "face" || a.kind === "volley" || a.kind === "winners" || b.kind === "winners" || (a.kind === "aim" && b.kind === "kill")) continue;
     const has = (p: Plan, o: Beat) => p.kind === "wide" || p.men.includes(o.actor) || p.men.includes(o.target), close = ch.beats.filter((o) => Math.abs(o.impact - at) < 2 && (has(a, o) || has(b, o)));
     const kill = b.kind === "kill" ? Math.min(...ch.beats.filter((o) => o.kill && b.men.includes(o.target) && o.impact > at).map((o) => o.impact)) - KILL_LEAD : Infinity;
     let best = at, most = -Infinity;
