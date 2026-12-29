@@ -8,6 +8,7 @@ A fun historical warrior/army battle simulator. Vite + TypeScript, no backend ex
 - `npx tsx scripts/duel.ts <id> <id> [runs]` — headless test duel; `npx tsx scripts/matrix.ts` — win rates for every pair
 - `npx tsx scripts/squad.ts <id[,id*N...]> <...> [runs] [--log] [--distance=30]` — duels between teams of one to five, for example `"samurai*3,shinobi" "spartan-hoplite*2"` (rules in `src/sim/squad/`)
 - `npx tsx scripts/bracket.ts [2|4|8|16] [brackets] [runs per match] [--old|--guns] [--duels]` — headless brackets of the ready-made squads in `data/squads.json`, or of single warriors with `--duels` (rules in `src/sim/bracket/`)
+- `npm run featured [-- <id> ...]` — re-checks the odds of the ready-made fights on the home page (`data/featured.json`); run it after changing duel or squad rules, or a warrior
 - `npx tsx scripts/coverduel.ts <id> <id> [runs]` — gun duel with and without cover (rules in `src/sim/cover/`); add `--town=medieval|hamlet|ww2|iraq` to fight it from house to house (`src/sim/town/`), or `--map=noman` for one of the bigger maps with its own distance and cover (also in the squad script)
 - `npx tsx scripts/battle.ts <army> <army> [runs] [--log]` — headless battles with win odds (and a play-by-play with --log)
 - Add `--field=hill|river|woods|walls|mixed`, `--sky=clear|heat|rain|mud|fog,morning|noon|evening` or `--no-plans` to the battle script; `npx tsx scripts/plans.ts [runs] [field]` compares every pair with and without the built-in plans

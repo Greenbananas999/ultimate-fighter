@@ -18,6 +18,14 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ## What works now
 
+**Featured fights — for whoever opens the game for the first time**
+![Featured fights](docs/featured.jpg)
+- A big box at the top of the home page holds ready-made fights, one card at a time: five duels, six odd match-ups like 1 Navy SEAL vs 5 Samurai, and four brackets (blades, muskets, automatic guns, and teams of five). One click and they fight, with nothing to set up. Everything else on the home page is below it.
+- The cards turn by themselves until the mouse is over the box. Arrows, dots and the arrow keys turn them too. "Set up my own" goes to the Duel screen.
+- When a fight is over, the big button is the next one in the list, be it a fight or a bracket: three duels, the SEAL, then the first bracket. What has been watched goes to the back, so whoever returns sees something new first.
+- The list is `data/featured.json`, in the order newcomers see it. All of them are picked to be close: `npm run featured` fights each one hundreds of times and says which have become lopsided. Run it after any change to the rules or to a warrior.
+- The pictures on the cards are in `src/ui/featured/pictures/`. `scripts/portraits.mjs` takes the missing ones after a new fight is added. The code is in `src/ui/featured/`.
+
 **Battle log — data for balancing**
 - Every fight in every mode is written into a small SQL database on your own computer: who fought, who won, what each man, regiment and weapon did, where, and with which stats and rules. Nothing is sent anywhere, and there is nothing to install (it needs Node 22.13 or newer).
 - `npm run stats` shows win rates, kinds of troops and weapons. Bracket matches decided by the dice are kept but left out of the win rates.
@@ -39,7 +47,7 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - **A single fight** starts straight from that screen. Afterwards: a rematch with new dice, other teams, or the final stats. It goes by the plain odds, so the underdog wins as often as he does on paper.
 - The draw is seeded (everybody first fights everybody a few times, and the strongest are kept apart), out of a hat, or in your own order.
 - Every match is fought 300 times on paper for the odds (1 on 1: at least 1,000 times), and then a roll of 1 to 100 decides it: with odds of 60 to 40, a roll of 1 to 60 is a win for the first team. In a bracket the weaker team always has at least a 5% chance, so the favourite never has more than 95%. The numbers for that and for what counts as an upset are under BRACKET in `src/sim/balance.ts`.
-- It is made for watching one fight after another: one big button (or Enter) goes on to the next, and while that loads you see the bracket with the last winner moving on, and the next two teams at a glance. A short piece of history tells who one fighter of each team, picked at random, really was (`history` in the warrior files). That screen stays up for at least 8 seconds, or until you click it. Then the fight begins by itself, with the introduction of both teams. The dice fall in secret, the fight shown is one that ends that way, and the odds come out only when it is over. The next match's odds are worked out meanwhile. If the dice pick a team that never won on paper, its blows are made to count for more until it does.
+- It is made for watching one fight after another: one big button (or Enter) goes on to the next, and while that loads you see the bracket with the last winner moving on, and the next two teams at a glance. A short piece of history tells who one fighter of each team, picked at random, really was (`history` in the warrior files). The fight loads behind that screen at once and begins by itself as soon as it is ready (after at least 4 seconds), with the introduction of both teams. The dice fall in secret, the fight shown is one that ends that way, and the odds come out only when it is over. The next match's odds are worked out meanwhile. If the dice pick a team that never won on paper, its blows are made to count for more until it does.
 - The browser remembers the last bracket, so you can go on with it later. The rules are in `src/sim/bracket/`, the screens in `src/ui/bracket/`.
 - `npx tsx scripts/bracket.ts [2|4|8|16] [brackets] [runs per match] [--old|--guns] [--duels]` plays brackets without the screen.
 
