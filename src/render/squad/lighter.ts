@@ -83,7 +83,7 @@ export class Lighter {
       else {
         m.castShadow = false;
         solid.push(plain(m.geometry));
-        coloured.push(plain(m.geometry, undefined, 0, tintOf(m.material)));
+        coloured.push(plain(m.geometry, undefined, 0, paintOf(m.material)));
         this.detail.push(m);
       }
     }
@@ -97,7 +97,7 @@ export class Lighter {
         }
         m.castShadow = false;
         solid.push(plain(m.geometry, m.matrixWorld.clone().premultiply(into), k));
-        coloured.push(plain(m.geometry, m.matrixWorld.clone().premultiply(into), k, tintOf(m.material)));
+        coloured.push(plain(m.geometry, m.matrixWorld.clone().premultiply(into), k, paintOf(m.material)));
         this.detail.push(m);
       }
     }
@@ -251,48 +251,64 @@ function indexed(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return g;
 }
 
-/** The one colour a material comes closest to: its own colour times the middle colour of its picture. */
-const tints = new Map<THREE.Material, THREE.Color>(), dab = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
-function tintOf(m: THREE.Material): THREE.Color {
-  if (tints.has(m)) return tints.get(m)!;
-  const stuff = m as THREE.MeshStandardMaterial, tint = stuff.color ? stuff.color.clone() : new THREE.Color(1, 1, 1), map = stuff.map;
+/** The colour of a material at each place on its picture: its own colour times a small copy of the picture, so white breeches and black boots on one picture each keep their colour. */
+type Paint = (u: number, v: number, into: number[]) => void;
+const SMALL = 32, paints = new Map<THREE.Material, Paint>(), dab = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+function paintOf(m: THREE.Material): Paint {
+  if (paints.has(m)) return paints.get(m)!;
+  const stuff = m as THREE.MeshStandardMaterial, own = stuff.color ? stuff.color.clone() : new THREE.Color(1, 1, 1), map = stuff.map;
+  // (Polished metal mostly shows what is round it, which a plain colour can't: it is made darker instead of white.)
+  own.multiplyScalar(1 - 0.45 * (stuff.metalness ?? 0));
   const picture = map?.image as (CanvasImageSource & { data?: undefined }) | { data: ArrayLike<number>; width: number; height: number } | undefined;
+  let paint: Paint = (_u, _v, into) => void own.toArray(into);
   try {
     if (map && picture) {
-      let dots: ArrayLike<number>, full = 255;
+      let dots: ArrayLike<number>, full = 255, w = SMALL, h = SMALL;
       if (picture.data) {
         // (A picture made of numbers: every dot has four of them.)
         dots = picture.data;
         full = picture.data instanceof Float32Array ? 1 : 255;
+        w = picture.width;
+        h = picture.height;
       } else {
-        dab.canvas.width = dab.canvas.height = 8;
-        dab.drawImage(picture, 0, 0, 8, 8);
-        dots = dab.getImageData(0, 0, 8, 8).data;
+        dab.canvas.width = dab.canvas.height = SMALL;
+        dab.drawImage(picture, 0, 0, SMALL, SMALL);
+        dots = dab.getImageData(0, 0, SMALL, SMALL).data;
       }
-      const sum = [0, 0, 0], step = 4 * Math.max(1, Math.floor(dots.length / 4 / 256));
-      let n = 0;
-      for (let i = 0; i + 2 < dots.length; i += step, n++) for (let c = 0; c < 3; c++) sum[c] += dots[i + c] / full;
-      tint.multiply(new THREE.Color().setRGB(sum[0] / n, sum[1] / n, sum[2] / n, map.colorSpace === THREE.SRGBColorSpace ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace));
+      const space = map.colorSpace === THREE.SRGBColorSpace ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace, dot = new THREE.Color();
+      // (A picture read from a canvas has its top row first; one made of numbers, or not flipped, its bottom row.)
+      const topFirst = !picture.data && map.flipY, wrap = (x: number) => x - Math.floor(x);
+      paint = (u, v, into) => {
+        const x = Math.min(w - 1, Math.floor(wrap(u * map.repeat.x + map.offset.x) * w)), up = wrap(v * map.repeat.y + map.offset.y);
+        const y = Math.min(h - 1, Math.floor((topFirst ? 1 - up : up) * h)), i = 4 * (y * w + x);
+        dot.setRGB(dots[i] / full, dots[i + 1] / full, dots[i + 2] / full, space).multiply(own).toArray(into);
+      };
+      paint(0.5, 0.5, []);
     }
   } catch {
     // (A picture that can't be read this way: his own colour will do.)
+    paint = (_u, _v, into) => void own.toArray(into);
   }
-  // (Polished metal mostly shows what is round it, which a plain colour can't: it is made darker instead of white.)
-  tint.multiplyScalar(1 - 0.45 * (stuff.metalness ?? 0));
-  tints.set(m, tint);
-  return tint;
+  paints.set(m, paint);
+  return paint;
 }
 
 /** Just the points of a piece and the bones they follow (all of them bone `k`, for a hard one). */
-function plain(g: THREE.BufferGeometry, at?: THREE.Matrix4, k = 0, tint?: THREE.Color): THREE.BufferGeometry {
+function plain(g: THREE.BufferGeometry, at?: THREE.Matrix4, k = 0, paint?: Paint): THREE.BufferGeometry {
   const n = g.attributes.position.count, out = new THREE.BufferGeometry(), copy = (name: string, type: typeof Float32Array | typeof Uint16Array) => {
     const a = g.attributes[name], all = new type(n * a.itemSize);
     for (let i = 0; i < n; i++) for (let c = 0; c < a.itemSize; c++) all[i * a.itemSize + c] = a.getComponent(i, c);
     out.setAttribute(name, new THREE.BufferAttribute(all, a.itemSize));
   };
   copy("position", Float32Array);
-  const rgb = tint?.toArray() ?? [];
-  if (tint) out.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => rgb[i % 3]), 3));
+  if (paint) {
+    const uv = g.attributes.uv, all = new Float32Array(n * 3), rgb: number[] = [];
+    for (let i = 0; i < n; i++) {
+      paint(uv ? uv.getX(i) : 0.5, uv ? uv.getY(i) : 0.5, rgb);
+      all.set(rgb, i * 3);
+    }
+    out.setAttribute("color", new THREE.BufferAttribute(all, 3));
+  }
   if (at) {
     out.attributes.position.applyMatrix4(at);
     out.setAttribute("skinIndex", new THREE.BufferAttribute(new Uint16Array(n * 4).map((_, i) => (i % 4 ? 0 : k)), 4));
