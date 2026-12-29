@@ -4,6 +4,7 @@ import { aiEnabled, scout, showLoading } from "./ai";
 import { el } from "./dom";
 
 const MODES = [
+  { label: "Featured Fights", sub: "Ready-made match-ups and brackets · one click and they fight", ready: true },
   { label: "Duel", sub: "1 on 1 to 5 on 5 · one fight, or a bracket of up to 16 teams", ready: true },
   { label: "Battle", sub: "army vs army · 3D field", ready: true },
   { label: "History Lab", sub: "16 real battles · train the generals", ready: true },
@@ -82,7 +83,8 @@ export function renderMenu(root: HTMLElement, roster: Roster) {
 }
 
 // Wire up the one live menu button.
-export function bindMenu(root: HTMLElement, go: { duel: () => void; battle: () => void; firefight: () => void; front: () => void; history: () => void }) {
+export function bindMenu(root: HTMLElement, go: { featured: () => void; duel: () => void; battle: () => void; firefight: () => void; front: () => void; history: () => void }) {
+  root.querySelector('[data-mode="Featured Fights"]')?.addEventListener("click", go.featured);
   root.querySelector('[data-mode="Battle"]')?.addEventListener("click", go.battle);
   root.querySelector('[data-mode="History Lab"]')?.addEventListener("click", go.history);
   root.querySelector('[data-mode="Firefight"]')?.addEventListener("click", go.firefight);
@@ -95,6 +97,8 @@ export function bindMenu(root: HTMLElement, go: { duel: () => void; battle: () =
 }
 
 const SCOUTED = "scouted";
+/** Is there news of a new warrior to read on the menu? */
+export const justScouted = () => sessionStorage.getItem(SCOUTED) !== null;
 
 function bindScout(root: HTMLElement) {
   const box = root.querySelector<HTMLElement>(".scout");

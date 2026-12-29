@@ -18,6 +18,14 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 
 ## What works now
 
+**Featured fights — for whoever opens the game for the first time**
+![Featured fights](docs/featured.jpg)
+- A big window opens over the home page with ready-made fights, one card at a time: five duels, six odd match-ups like 1 Navy SEAL vs 5 Samurai, and four brackets (blades, muskets, automatic guns, and teams of five). One click and they fight, with nothing to set up.
+- The cards turn by themselves until the mouse is over the window. Arrows, dots and the arrow keys turn them too. "Set up my own" closes the window, and "Featured Fights" on the main menu opens it again.
+- When a fight is over, the big button goes to the next ready-made one, and a smaller one to a bracket. After three fights in a row it is the other way round. What has been watched goes to the back, so whoever returns sees something new first.
+- The list is `data/featured.json`, in the order newcomers see it. All of them are picked to be close: `npm run featured` fights each one hundreds of times and says which have become lopsided. Run it after any change to the rules or to a warrior.
+- The pictures on the cards are in `src/ui/featured/pictures/`. `scripts/portraits.mjs` takes the missing ones after a new fight is added. The code is in `src/ui/featured/`.
+
 **Battle log — data for balancing**
 - Every fight in every mode is written into a small SQL database on your own computer: who fought, who won, what each man, regiment and weapon did, where, and with which stats and rules. Nothing is sent anywhere, and there is nothing to install (it needs Node 22.13 or newer).
 - `npm run stats` shows win rates, kinds of troops and weapons. Bracket matches decided by the dice are kept but left out of the win rates.

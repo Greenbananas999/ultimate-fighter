@@ -4,7 +4,7 @@ import { PLACES, type Place } from "../../render/arena/places";
 const KEY = "duel-places-2";
 
 /** The bigger maps are still being tried out: they can be picked, but are not dealt at random. */
-const DEALT = PLACES.filter((p) => !p.size);
+export const DEALT = PLACES.filter((p) => !p.size);
 
 /** The places still to come, in order, and the one fought in last. Kept between visits. */
 interface Queue {
