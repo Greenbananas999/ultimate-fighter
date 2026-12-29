@@ -54,6 +54,8 @@ export class SquadScene {
   private fighters: Fighter[];
   private contacts: Contacts;
   private lighter: Lighter[];
+  /** Who was left alone in this picture because nobody could see him. */
+  private idle: boolean[] = [];
   private trails: Trail[];
   private tags: THREE.Sprite[];
   private particles = new Particles();
@@ -210,12 +212,16 @@ export class SquadScene {
       const won = ch.wonAt(i);
       this.tags[i].visible = time > 0 && !ch.fallen(i, time) && (won === null || time < won);
       const flourish = time < 0 ? time - this.saluteAt(i) : -1;
-      f.update(time, dt, stances[i], v[i].hp / f.warrior.stats.health, v[i].stamina / 100, flourish);
+      // A man out of the picture is not worked out at all, only moved along (unless that changes below). Not a man who is dying or dead: where he lies is not where he stood.
+      const dies = ch.dies(i);
+      this.idle[i] = f.figure.unseen && time > 0 && !(dies && time > dies.at - 1);
+      if (this.idle[i]) f.drift(stances[i]);
+      else f.update(time, dt, stances[i], v[i].hp / f.warrior.stats.health, v[i].stamina / 100, flourish);
       f.chest(this.chests[i]);
     });
     if (time > 0) this.contacts.apply(time);
     this.fighters.forEach((f, i) => {
-      f.finish();
+      if (!this.idle[i]) f.finish();
       if (f.swinging) {
         f.edge(this.v1, this.v2);
         this.trails[i].update(time, this.v1, this.v2);
@@ -230,7 +236,16 @@ export class SquadScene {
       this.lens = this.camera.fov;
       this.particles.setScale(this.container.clientHeight * this.renderer.getPixelRatio(), this.lens);
     }
-    this.lighter.forEach((l) => l.update(this.camera));
+    this.camera.updateMatrixWorld();
+    this.lighter.forEach((l, i) => {
+      l.update(this.camera, this.arena.sun, this.sharpness.struggling);
+      // The camera has just turned to a man who was left alone: he is worked out after all, before anybody sees him.
+      if (!this.idle[i] || this.fighters[i].figure.unseen) return;
+      const f = this.fighters[i];
+      f.update(time, dt, stances[i], v[i].hp / f.warrior.stats.health, v[i].stamina / 100, -1);
+      f.finish();
+      f.chest(this.chests[i]);
+    });
     this.arena.update(time, this.cam.look, this.camera.position, stances);
     this.camera.updateMatrixWorld();
     this.sound.update(time, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);

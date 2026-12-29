@@ -125,7 +125,7 @@ export class DuelScene {
     this.choreo.place(0); // (works out the footsteps)
     this.sound = new FightSound(planCues(this.choreo, this.fighters, fight.events.map((e) => ({ ...e, at: this.choreo.toStage(e.t) })), this.arena.place, fight.cover ?? [], fight.seed, { cards: [0, 1].map((i) => ({ at: -INTRO_SECONDS + (i * INTRO_SECONDS) / 2, men: [i] })), salutes: [0, 1].map(saluteAt), end: this.endTime }), this.arena.place, this.endTime);
 
-    this.sharpness = new Sharpness(this.renderer, () => this.resize());
+    this.sharpness = new Sharpness(this.renderer, () => this.resize(), 1);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();
@@ -248,7 +248,7 @@ export class DuelScene {
       const near = stances.reduce((p, q) => (Math.hypot(p.x - this.camera.position.x, p.z - this.camera.position.z) < Math.hypot(q.x - this.camera.position.x, q.z - this.camera.position.z) ? p : q));
       this.focus.set(near.x, 0, near.z);
     }
-    for (const l of this.lighter) l.update(this.camera);
+    for (const l of this.lighter) l.update(this.camera, undefined, this.sharpness.struggling);
     this.arena.update(time, this.focus, this.camera.position, stances);
     this.camera.updateMatrixWorld();
     this.sound.update(time, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);

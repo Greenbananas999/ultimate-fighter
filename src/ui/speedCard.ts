@@ -85,6 +85,7 @@ export function speedCard(now: number, began: number, renderer: THREE.WebGLRende
     `drawing commands    ${calls}`,
     `triangles           ${Math.round(triangles / 1000)} thousand`,
     `picture size        ${canvas.width} x ${canvas.height}  (sharpness ${renderer.getPixelRatio().toFixed(2)}, screen ${window.devicePixelRatio.toFixed(2)})`,
+    `small men plain     step ${canvas.dataset.plain ?? 0} of 3`,
     `graphics card       ${card}`,
     results,
   ].filter(Boolean).join("\n");

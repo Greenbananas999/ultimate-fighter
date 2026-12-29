@@ -30,6 +30,8 @@ export interface Arena {
   solid: Solid | null;
   /** The big scenery round the fight (boulders, lanterns, ruins), for a camera that has to look past it. */
   scenery: Piece[];
+  /** The way to the sun, for working out where shadows fall. */
+  sun: THREE.Vector3;
   /** Keep the shadow area, the fires, the wind and the weather up to date. */
   update(time: number, focus: THREE.Vector3, camera: THREE.Vector3, men: { x: number; z: number }[]): void;
 }
@@ -102,7 +104,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
 
   const drift = new THREE.Vector3();
   return {
-    mood, place, scale, solid: built?.solid ?? null, scenery: stones.taken.map(([x, z, r]) => ({ x, z, r, tall: true, stuff: "stone" })),
+    mood, place, scale, sun: keyDir, solid: built?.solid ?? null, scenery: stones.taken.map(([x, z, r]) => ({ x, z, r, tall: true, stuff: "stone" })),
     update(time, focus, camera, men) {
       ground.men.forEach((pair, i) => pair.set(men[i * 2]?.x ?? 99, men[i * 2]?.z ?? 99, men[i * 2 + 1]?.x ?? 99, men[i * 2 + 1]?.z ?? 99));
       blow.time.value = time + 20; // never below zero, not even in the introduction

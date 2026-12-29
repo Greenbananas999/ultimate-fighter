@@ -667,6 +667,19 @@ export class Fighter {
   }
 
   /** Last step of each frame, once blows have been steered onto their targets: the arms follow the weapon. */
+  /**
+   * For a man nobody can see: he is only moved to where he stands, as he was when last seen. The next `update` puts
+   * him straight into what he is doing by then, with no easing in.
+   */
+  drift(stance: Stance) {
+    this.figure.root.position.set(stance.x, 0, stance.z);
+    this.px = stance.x;
+    this.pz = stance.z;
+    this.speed = 0;
+    this.swinging = this.pushed = false;
+    this.snap = true;
+  }
+
   finish() {
     if (this.pushed) this.settle(this.lastDt, null, true);
     this.figure.finish(this.speed);

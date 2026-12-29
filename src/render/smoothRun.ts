@@ -2,12 +2,16 @@
 import type * as THREE from "three";
 
 // ── Knobs ──
-/** Below this many pictures a second the replay is drawn a little coarser, down to one dot for every dot of the screen... */
+/** Below this many pictures a second the replay is drawn more simply and, if that helps, a little coarser... */
 const SMOOTH_FPS = 50;
 /** ...and below this many, coarser still, but never coarser than this. */
 const JERKY_FPS = 30, COARSEST = 0.6;
+/** Between the two, no coarser than this. */
+const COARSE = 0.8;
 /** A picture never moves the fight on by more than this (seconds), however long the computer was busy with something else. */
 const LONGEST = 0.1;
+/** A coarser picture is kept only if pictures then take less than this share of the time they took before. */
+const HELPS = 0.93;
 
 /**
  * The time from one picture to the next. A screen shows its pictures at an even beat, 60 a second say, but the browser reports
@@ -44,22 +48,57 @@ export class SteadyClock {
   }
 }
 
-/** Slower computers get a coarser picture instead of a jerky one. */
+/**
+ * Slower computers get a simpler picture instead of a jerky one. First the men who are small in the picture are drawn
+ * plainly, in three steps (`struggling`, see squad/lighter.ts). If that is not enough the picture gets coarser, one step at a time, but only for as
+ * long as that helps: where it is the processor that can't keep up, fewer dots change nothing, and they are given back.
+ */
 export class Sharpness {
-  /** Average real seconds per picture lately, and how many were drawn since the sharpness last changed. */
+  /** How far the computer is from keeping up, 0 to 3: the higher, the more of the men are drawn simply. */
+  struggling = 0;
+  /** Average real seconds per picture lately, and how many were drawn since anything last changed. */
   private time = 1 / 60;
   private drawn = 0;
+  /** The last step to a coarser picture: how sharp it was before, and how long a picture took then. */
+  private tried: { sharp: number; time: number } | null = null;
+  /** A coarser picture was tried and made no difference. */
+  private noUse = false;
 
-  constructor(private renderer: THREE.WebGLRenderer, private resize: () => void) {}
+  /** `plainest`: how far `struggling` may go. A 1 on 1 is about its two men, so there only a man far off is ever drawn plainly. */
+  constructor(private renderer: THREE.WebGLRenderer, private resize: () => void, private plainest = 3) {}
 
   keepUp(dt: number) {
     if (++this.drawn < 20) return; // the first few are always slow
     this.time += (dt - this.time) * 0.04;
-    const sharp = this.renderer.getPixelRatio(), least = this.time > 1 / JERKY_FPS ? COARSEST : 1;
-    if (this.drawn < 70 || this.time < 1 / SMOOTH_FPS || sharp <= least) return;
-    this.renderer.setPixelRatio(Math.max(least, sharp * 0.8));
+    if (this.drawn < 70) return;
+    const sharp = this.renderer.getPixelRatio();
+    if (this.tried && this.time > this.tried.time * HELPS) {
+      // That last step bought nothing: back to how it was, and no more of them.
+      this.noUse = true;
+      this.set(this.tried.sharp);
+      return;
+    }
+    this.tried = null;
+    if (this.time < 1 / SMOOTH_FPS) return;
+    if (this.struggling < this.plainest) {
+      this.struggling++;
+      this.renderer.domElement.dataset.plain = String(this.struggling); // (for the speed readout)
+      this.drawn = 20;
+      return;
+    }
+    const least = this.time > 1 / JERKY_FPS ? COARSEST : COARSE;
+    if (this.noUse || sharp <= least) return;
+    this.tried = { sharp, time: this.time };
+    this.set(Math.max(least, sharp * 0.8));
+  }
+
+  private set(sharp: number) {
+    const time = this.time;
+    this.renderer.setPixelRatio(sharp);
     this.resize();
-    this.time = 1 / 60;
     this.drawn = 0;
+    // (The average starts again from what it was, so that the next look at it compares like with like.)
+    this.time = time;
+    if (this.noUse) this.tried = null;
   }
 }

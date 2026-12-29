@@ -17,6 +17,14 @@ const COARSE = 0.02;
 const HAIR_NEAR = 5;
 /** Nothing on his body is further than this from his hips (metres). */
 const REACH = 1.7;
+/**
+ * On a computer that can't keep up, a man who stands less tall in the picture than this share of its height is drawn as one
+ * plain piece, coloured but without his cloth, leather and metal. The worse the computer is struggling (1, 2 or 3), the bigger
+ * the men that are drawn so. Once plain, he has to be this much taller again to be himself.
+ */
+const PLAIN_BELOW = [0, 0.3, 0.45, 0.62], DETAIL_AGAIN = 1.2;
+/** That plain copy is made of points this far apart (metres). */
+const PLAIN = 0.022;
 /** Things on this layer are only seen by the sun, not by the camera. */
 export const SHADOW_ONLY = 1;
 
@@ -26,12 +34,22 @@ type Bending = THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Material>;
 const BENDING = new THREE.MeshDepthMaterial();
 /** What the shapes that are only there for their shadow are made of. */
 const OUTLINE = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+/** What the plain copy of a far-off man is made of: every point has its own colour, and all the men share it. */
+const FAR_OFF = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+
+const view = new THREE.Frustum(), both = new THREE.Matrix4(), seen = new THREE.Sphere();
+/** What the camera can see. */
+const inView = (camera: THREE.Camera) => view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
 
 export class Lighter {
   /** Hair, fur and feathers: cut out of pictures, so their shadows need the pictures too. */
   private hair: THREE.Mesh[] = [];
   private round = new THREE.Sphere(new THREE.Vector3(), REACH);
   private hips = new THREE.Vector3();
+  /** The plain copy of him, the detailed pieces it stands in for, and those of them that are put away while it shows. */
+  private plain: THREE.SkinnedMesh;
+  private detail: THREE.Object3D[] = [];
+  private away: THREE.Object3D[] = [];
 
   /** `hairNear`: how near (metres) the camera has to be for hair to throw a shadow. */
   constructor(private fighter: Fighter, private hairNear = HAIR_NEAR) {
@@ -47,7 +65,7 @@ export class Lighter {
     }
     if (fig.shieldObject) oneShadow(fig.shieldObject, join(fig.shieldObject, rigidIn(fig.shieldObject)));
 
-    const bending: Bending[] = [], solid: THREE.BufferGeometry[] = [];
+    const bending: Bending[] = [], solid: THREE.BufferGeometry[] = [], coloured: THREE.BufferGeometry[] = [];
     fig.root.traverse((o) => {
       if (o instanceof THREE.SkinnedMesh) bending.push(o);
     });
@@ -58,11 +76,15 @@ export class Lighter {
       m.boundingSphere = this.round;
       m.frustumCulled = true;
       if (m.name === "cloak") m.customDepthMaterial = BENDING;
-      if (!m.castShadow || m.name === "cloak") continue; // (a cloak changes its shape as it flies)
-      if (m.material.alphaTest > 0) this.hair.push(m);
+      if (m.name === "cloak") continue; // (a cloak changes its shape as it flies)
+      // (Eyes, brows and lashes are too small to see from afar.)
+      if (!m.castShadow) this.detail.push(m);
+      else if (m.material.alphaTest > 0) this.hair.push(m);
       else {
         m.castShadow = false;
         solid.push(plain(m.geometry));
+        coloured.push(plain(m.geometry, undefined, 0, tintOf(m.material)));
+        this.detail.push(m);
       }
     }
     // Helmets, buckles and pouches ride on one bone each.
@@ -75,8 +97,16 @@ export class Lighter {
         }
         m.castShadow = false;
         solid.push(plain(m.geometry, m.matrixWorld.clone().premultiply(into), k));
+        coloured.push(plain(m.geometry, m.matrixWorld.clone().premultiply(into), k, tintOf(m.material)));
+        this.detail.push(m);
       }
     }
+    this.plain = new THREE.SkinnedMesh(coarse(coloured, PLAIN, true), FAR_OFF);
+    this.plain.visible = false;
+    this.plain.receiveShadow = true;
+    this.plain.boundingSphere = this.round;
+    fig.root.add(this.plain);
+    this.plain.bind(skeleton, new THREE.Matrix4());
     const shadow = new THREE.SkinnedMesh(coarse(solid, COARSE), OUTLINE);
     shadow.layers.set(SHADOW_ONLY);
     shadow.castShadow = true;
@@ -86,12 +116,31 @@ export class Lighter {
     shadow.bind(skeleton, new THREE.Matrix4());
   }
 
-  /** After he has been put in his place for this picture. */
-  update(camera: THREE.Camera) {
+  /** After he has been put in his place for this picture. Also notes whether anybody can see him or his shadow (`sun`: the way to the sun). `struggling`: how far the computer is from keeping up, 0 to 3. */
+  update(camera: THREE.Camera, sun?: THREE.Vector3, struggling = 0) {
     const { root, hips } = this.fighter.figure;
     hips.getWorldPosition(this.hips);
-    this.hairShadows(this.hips.distanceTo(camera.position) < this.hairNear);
+    const far = this.hips.distanceTo(camera.position);
+    this.hairShadows(far < this.hairNear);
+    const lens = camera instanceof THREE.PerspectiveCamera ? Math.tan((camera.fov * Math.PI) / 360) : 0.3, tall = 1.8 / (2 * far * lens);
+    this.simple(tall < PLAIN_BELOW[struggling] * (this.plain.visible ? DETAIL_AGAIN : 1));
+    // (A little before he comes into the picture, his hands are worked out again.)
+    this.fighter.figure.unseen = !inView(camera).intersectsSphere(seen.set(this.hips, REACH + 0.6));
+    if (this.fighter.figure.unseen && sun) {
+      // (Nor his shadow: it lies on the ground away from the sun, longer when the sun is low.)
+      const long = Math.min(4, 0.9 / Math.max(0.15, sun.y));
+      seen.center.set(this.hips.x - sun.x * long, 0, this.hips.z - sun.z * long);
+      this.fighter.figure.unseen = !view.intersectsSphere(seen);
+    }
     this.round.center.copy(root.worldToLocal(this.hips));
+  }
+
+  /** Show the plain copy of him in place of his detailed pieces, or the other way round. */
+  private simple(on: boolean) {
+    if (on === this.plain.visible) return;
+    this.plain.visible = this.fighter.figure.small = on;
+    if (on) this.away = this.detail.filter((m) => m.visible);
+    for (const m of this.away) m.visible = !on;
   }
 
   hairShadows(on: boolean) {
@@ -202,14 +251,48 @@ function indexed(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return g;
 }
 
+/** The one colour a material comes closest to: its own colour times the middle colour of its picture. */
+const tints = new Map<THREE.Material, THREE.Color>(), dab = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+function tintOf(m: THREE.Material): THREE.Color {
+  if (tints.has(m)) return tints.get(m)!;
+  const stuff = m as THREE.MeshStandardMaterial, tint = stuff.color ? stuff.color.clone() : new THREE.Color(1, 1, 1), map = stuff.map;
+  const picture = map?.image as (CanvasImageSource & { data?: undefined }) | { data: ArrayLike<number>; width: number; height: number } | undefined;
+  try {
+    if (map && picture) {
+      let dots: ArrayLike<number>, full = 255;
+      if (picture.data) {
+        // (A picture made of numbers: every dot has four of them.)
+        dots = picture.data;
+        full = picture.data instanceof Float32Array ? 1 : 255;
+      } else {
+        dab.canvas.width = dab.canvas.height = 8;
+        dab.drawImage(picture, 0, 0, 8, 8);
+        dots = dab.getImageData(0, 0, 8, 8).data;
+      }
+      const sum = [0, 0, 0], step = 4 * Math.max(1, Math.floor(dots.length / 4 / 256));
+      let n = 0;
+      for (let i = 0; i + 2 < dots.length; i += step, n++) for (let c = 0; c < 3; c++) sum[c] += dots[i + c] / full;
+      tint.multiply(new THREE.Color().setRGB(sum[0] / n, sum[1] / n, sum[2] / n, map.colorSpace === THREE.SRGBColorSpace ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace));
+    }
+  } catch {
+    // (A picture that can't be read this way: his own colour will do.)
+  }
+  // (Polished metal mostly shows what is round it, which a plain colour can't: it is made darker instead of white.)
+  tint.multiplyScalar(1 - 0.45 * (stuff.metalness ?? 0));
+  tints.set(m, tint);
+  return tint;
+}
+
 /** Just the points of a piece and the bones they follow (all of them bone `k`, for a hard one). */
-function plain(g: THREE.BufferGeometry, at?: THREE.Matrix4, k = 0): THREE.BufferGeometry {
+function plain(g: THREE.BufferGeometry, at?: THREE.Matrix4, k = 0, tint?: THREE.Color): THREE.BufferGeometry {
   const n = g.attributes.position.count, out = new THREE.BufferGeometry(), copy = (name: string, type: typeof Float32Array | typeof Uint16Array) => {
     const a = g.attributes[name], all = new type(n * a.itemSize);
     for (let i = 0; i < n; i++) for (let c = 0; c < a.itemSize; c++) all[i * a.itemSize + c] = a.getComponent(i, c);
     out.setAttribute(name, new THREE.BufferAttribute(all, a.itemSize));
   };
   copy("position", Float32Array);
+  const rgb = tint?.toArray() ?? [];
+  if (tint) out.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => rgb[i % 3]), 3));
   if (at) {
     out.attributes.position.applyMatrix4(at);
     out.setAttribute("skinIndex", new THREE.BufferAttribute(new Uint16Array(n * 4).map((_, i) => (i % 4 ? 0 : k)), 4));
@@ -223,16 +306,21 @@ function plain(g: THREE.BufferGeometry, at?: THREE.Matrix4, k = 0): THREE.Buffer
 }
 
 /** One rough copy of all the pieces: points that are nearly in the same place become one, and what is left of the surface between them stays. */
-function coarse(pieces: THREE.BufferGeometry[], cell: number): THREE.BufferGeometry {
-  const all = mergeGeometries(pieces), p = all.attributes.position, bone = all.attributes.skinIndex, weight = all.attributes.skinWeight, cells = new Map<number, number>(), to = new Uint32Array(p.count);
-  const pos: number[] = [], bones: number[] = [], weights: number[] = [], count: number[] = [], at = (v: number) => Math.round(v / cell) + 512;
-  for (let i = 0; i < p.count; i++) {
-    const key = (at(p.getX(i)) * 1024 + at(p.getY(i))) * 1024 + at(p.getZ(i));
+function coarse(pieces: THREE.BufferGeometry[], cell: number, apart = false): THREE.BufferGeometry {
+  const all = mergeGeometries(pieces), p = all.attributes.position, bone = all.attributes.skinIndex, weight = all.attributes.skinWeight, tint = all.attributes.color, cells = new Map<number, number>(), to = new Uint32Array(p.count);
+  const pos: number[] = [], bones: number[] = [], weights: number[] = [], count: number[] = [], tints: number[] = [], at = (v: number) => Math.round(v / cell) + 512;
+  // (`apart`: the pieces stay separate, so that the colour of a coat doesn't run into the skin under it.)
+  let sum = 0;
+  const ends = pieces.map((g) => (sum += g.attributes.position.count));
+  for (let i = 0, piece = 0; i < p.count; i++) {
+    while (apart && i >= ends[piece]) piece++;
+    const key = ((at(p.getX(i)) * 1024 + at(p.getY(i))) * 1024 + at(p.getZ(i))) * 256 + piece;
     let c = cells.get(key);
     if (c === undefined) {
       cells.set(key, (c = count.length));
       count.push(0);
       pos.push(0, 0, 0);
+      if (tint) tints.push(tint.getX(i), tint.getY(i), tint.getZ(i));
       for (let j = 0; j < 4; j++) bones.push(bone.getComponent(i, j)), weights.push(weight.getComponent(i, j));
     }
     to[i] = c;
@@ -255,5 +343,9 @@ function coarse(pieces: THREE.BufferGeometry[], cell: number): THREE.BufferGeome
   out.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(bones, 4));
   out.setAttribute("skinWeight", new THREE.Float32BufferAttribute(weights, 4));
   out.setIndex(index);
+  if (tint) {
+    out.setAttribute("color", new THREE.Float32BufferAttribute(tints, 3));
+    out.computeVertexNormals();
+  }
   return out;
 }
