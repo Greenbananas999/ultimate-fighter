@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 950,
   "blurb": "A 'bear-shirt' warrior who threw off his mail and charged in a frenzy, biting his shield and ignoring wounds that would drop an ordinary man.",
+  "history": "Old Norse poems tell of warriors who fought in a trance, howling and biting their shields. The name probably means \"bear shirt\". Nobody knows how much is true, or what caused the rage. The Lewis chessmen, carved in the 1100s, include rooks shown biting their shields like berserkers.",
   "stats": {
     "strength": 85,
     "speed": 70,

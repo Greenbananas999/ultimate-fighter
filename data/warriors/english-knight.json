@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1356,
   "blurb": "A noble warrior in a full harness of steel plate, trained since boyhood to fight on horse and on foot. In the 1300s English knights often dismounted to fight.",
+  "history": "Knights were landed men who owed their king service in war. In the Hundred Years' War the English often got off their horses and fought beside their longbowmen, and at Crécy in 1346 and Poitiers in 1356 they beat larger French armies that way. A full suit of plate was fitted to its owner.",
   "stats": {
     "strength": 80,
     "speed": 45,

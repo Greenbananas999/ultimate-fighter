@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 2010,
   "blurb": "A masked Russian special forces soldier who trains to fight with a rifle, a knife, or the sharpened edge of his shovel.",
+  "history": "Spetsnaz is short for \"special purpose\" in Russian. The first of the military intelligence units were set up in 1950, to scout deep behind enemy lines. They later fought in Afghanistan and Chechnya. Their spade is an ordinary army digging tool with its edges sharpened.",
   "stats": {
     "strength": 82,
     "speed": 78,

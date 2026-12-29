@@ -102,6 +102,8 @@ export const WarriorSchema = z.object({
   origin: z.string().min(1),
   ...placeInTime,
   blurb: z.string().min(1),
+  /** Two to four sentences on who these men really were, shown while a fight loads. Left out = the blurb is shown. */
+  history: z.string().min(1).optional(),
   stats: z.object({
     strength: stat,
     speed: stat,
