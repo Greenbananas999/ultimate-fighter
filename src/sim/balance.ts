@@ -1771,6 +1771,14 @@ export const TACTICS = {
   /** This many men make a line. It breaks when fewer than LEAST are left. */
   ENOUGH: 3,
   LEAST: 2,
+  /**
+   * Discipline is the average training of the men in the group: RAW or less is none at all, DRILLED or more is the best. Every time one
+   * of them falls, there is this chance that the rest stop fighting as one: the first number without discipline (0.65 = about two times in
+   * three), the second with the best (one time in twenty).
+   */
+  RAW: 40,
+  DRILLED: 95,
+  SCATTER: [0.65, 0.05] as [number, number],
   /** Metres from one man to the next, and the nearest they are ever pushed together. */
   FILE: { volley: 0.95, shieldwall: 0.9, arrows: 1.25, charge: 1.3 },
   ROOM: 0.8,
@@ -1799,10 +1807,10 @@ export const TACTICS = {
   IN_STEP: 0.88,
   /** Arrows and javelins hit a man behind these shields this often, compared with a man in the open. Bullets go through as always. */
   ARROWS: 0.32,
-  /** An enemy this close (metres) who stands further round than SIDE (radians from straight ahead) has got round it. After so many seconds of that it falls apart: the first number for untrained men, the second for the best (training 95). */
+  /** An enemy this close (metres) who stands further round than SIDE (radians from straight ahead) has got round it. After so many seconds of that it falls apart: the first number for undisciplined men, the second for the most disciplined. */
   AT_ITS_SIDE: 2.6,
   SIDE: 1.25,
-  TURNED: [2, 4] as [number, number],
+  TURNED: [1.2, 4.8] as [number, number],
   /** A man with a pistol in a wall or a pack fires it at this distance (metres). */
   PISTOL: 11,
   /** Enemies like to go for the end of a line: they walk this much further for it (metres). They aim for this far round from its front, turning at most so far at a time (radians). */
@@ -1823,7 +1831,7 @@ export const TACTICS = {
   /** They need at least this long to draw (seconds), wait for the slowest, and all loose within so many seconds. */
   DRAWS: 0.3,
   LOOSE_IN: 0.5,
-  /** Seconds into the fight before a volley is called out on the screen. (It changes nothing in the fight.) */
+  /** Seconds into the fight before the camera films a volley of arrows. (It changes nothing in the fight.) */
   CALLED_AT: 3.5,
   /** Shooting together, at men who can't watch every arrow, each shoots this much better. */
   TOGETHER: 1.35,

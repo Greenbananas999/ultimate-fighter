@@ -6,7 +6,7 @@ import type { Tactic } from "../../data/schemas";
 import { teamTactic } from "../../data/tactic";
 import { TACTICS as T } from "../balance";
 import { standing, type Fight, type Man } from "./man";
-import { tell } from "./tactics";
+import { loses, tell } from "./tactics";
 import type { Team } from "./types";
 
 export interface Halves {
@@ -15,8 +15,6 @@ export interface Halves {
   /** Which half moves now, and since when. */
   turn: 0 | 1;
   since: number;
-  /** Whether the first move has been called out. */
-  called?: boolean;
 }
 
 export function inHalves(f: Fight, team: Team): Halves | null {
@@ -29,14 +27,18 @@ export function inHalves(f: Fight, team: Team): Halves | null {
 export function takeTurns(f: Fight, team: Team) {
   const h = f.halves[team];
   if (!h) return;
-  if (h.men.filter(standing).length < T.LEAST) f.halves[team] = null;
-  else if (f.t - h.since > T.TURN) {
+  const before = h.men;
+  h.men = before.filter(standing);
+  if (h.men.length < T.LEAST || loses(f, before, h.men)) {
+    if (h.men.length) tell(f, h, "broken");
+    f.halves[team] = null;
+  } else if (f.t - h.since > T.TURN) {
     h.turn = h.turn ? 0 : 1;
     h.since = f.t;
   }
 }
-/** (Counted among those still standing, so that neither half dies out.) */
-const half = (h: Halves, m: Man) => h.men.filter(standing).indexOf(m) % 2;
+/** (The fallen are taken out, so that neither half dies out.) */
+const half = (h: Halves, m: Man) => h.men.indexOf(m) % 2;
 export function moves(f: Fight, m: Man): boolean {
   const h = f.halves[m.team];
   return !!h && h.men.includes(m) && half(h, m) === h.turn;

@@ -7,7 +7,7 @@ import { blocked, shoot, strike, take } from "./blows";
 import { armed, aside, empty, foes, friends, gap, hasGun, jog, longReach, nearest, ready, shoots, standing, type Fight, type Man } from "./man";
 import { covering, moves } from "./halves";
 import { arrive, away, goTo, turnTo } from "./move";
-import { tell, wing } from "./tactics";
+import { wing } from "./tactics";
 
 const pick = (range: [number, number], m: Man) => range[0] + (range[1] - range[0]) * (1 - m.bold);
 /** Is somebody close to him with a friend of his already dealing with it? */
@@ -363,9 +363,6 @@ function moveUp(f: Fight, me: Man, foe: Man): boolean {
   me.arrived = f.t;
   if (!p) return false;
   dash(f, me, p);
-  const h = f.halves[me.team];
-  if (h && !h.called) tell(f, h, "bound");
-  if (h) h.called = true;
   return true;
 }
 

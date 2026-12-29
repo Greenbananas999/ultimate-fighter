@@ -10,11 +10,8 @@ import { el } from "../dom";
 import { soundButton } from "../soundButton";
 import { bestOf, namesOf, teamLine, type SquadState } from "./state";
 import { killTable } from "./table";
-import { announce } from "./tactic";
 import { watchCard } from "./watchCard";
 
-/** How long a tactic is called out (seconds of the fight). */
-const CALL_SECONDS = 2;
 
 /** One squad duel in full-screen 3D. It is put together behind the loading screen. `onDone` gets the reason if it couldn't be shown. */
 export function renderReplay(root: HTMLElement, fight: SquadResult, teams: SquadState["teams"], place: Place, loading: Loading, onDone: (problem?: string) => void, match: MatchEnds) {
@@ -22,8 +19,6 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   const { labels } = match;
   const men = teams.flat(), names = namesOf(teams), stage = el("div", { class: "stage" }), popups = el("div", { class: "popups" }), clock = el("span", { class: "clock" }, "0.0 s"), watch = watchCard(teams, labels), endBox = el("div", { class: "end-box squad-end", hidden: "" });
   const cardName = el("div", { class: "card-name" }), cardSub = el("div", { class: "card-sub" }), card = el("div", { class: "name-card" }, cardName, cardSub);
-  // What men who fight together do, for a moment, under the clock.
-  const calls = [0, 1].map((t) => el("div", { class: "tactic-call", style: `color:${FIGHTER_COLORS[t as Team]}` })), said = fight.events.flatMap((e) => ((text) => (text ? [{ t: e.t, team: teamOf(e.actor, teams), text }] : []))(announce(e)));
   // One line for every man: his name, his kills and his health.
   const rows = men.map((_, i) => {
     const fill = el("div", { class: "fill", style: `background:${FIGHTER_COLORS[teamOf(i, teams)]}` }), kills = el("span", { class: "squad-kills" });
@@ -58,7 +53,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   const slow = button("◷ SLOW-MO", () => scene && slow.classList.toggle("on", (scene.slowMotion = !scene.slowMotion)), "Slow motion on the biggest kills and the last one.", "on");
   const skip = button("SKIP INTRO ▶", () => (time = Math.max(time, -0.3)));
   root.replaceChildren(
-    el("div", { class: "battle-wrap" }, stage, el("div", { class: "vignette" }), popups, card, el("div", { class: "tactic-calls" }, ...calls),
+    el("div", { class: "battle-wrap" }, stage, el("div", { class: "vignette" }), popups, card,
       el("div", { class: "hud-top" }, side(0),
         el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button("TO THE END ▶", toEnd), button(match.exit, () => close())), el("div", { class: "speed" }, director, slow, soundButton(), skip)),
         side(1)),
@@ -121,11 +116,6 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
       card.classList.toggle("right", team === 1);
     }
     skip.hidden = time >= 0;
-    calls.forEach((c, t) => {
-      const now = said.filter((s) => s.team === t && s.t <= time && time < s.t + CALL_SECONDS).pop();
-      if (now) c.textContent = now.text;
-      c.classList.toggle("show", !!now);
-    });
     const events = scene.eventsUntil(time);
     scene.vitals(time).forEach((m, i) => {
       rows[i].fill.style.width = `${(m.hp / men[i].stats.health) * 100}%`;

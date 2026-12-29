@@ -28,7 +28,7 @@ export interface Group extends Spot {
   stage: "form" | "aim" | "fire" | "load";
   since: number;
   volleys: number;
-  /** ...and whether this one has been called out. */
+  /** ...and whether this one has been noted down, for the camera. */
   called?: boolean;
   /** Shield wall: when it shoves next. */
   shove: number;
@@ -84,6 +84,14 @@ function end(f: Fight, g: Group, what: "charge" | "broken" | "loose") {
   f.groups[g.team] = null;
 }
 
+/** How disciplined these men are together, from 0 (hardly trained) to 1 (the best there are). */
+const discipline = (men: Man[]) => clamp((men.reduce((n, m) => n + m.w.stats.training, 0) / men.length - T.RAW) / (T.DRILLED - T.RAW), 0, 1);
+/** When one of them falls: do the others lose their nerve and stop fighting as one? */
+export function loses(f: Fight, before: Man[], now: Man[]): boolean {
+  const risk = T.SCATTER[0] + (T.SCATTER[1] - T.SCATTER[0]) * discipline(before);
+  return before.some((m) => !now.includes(m) && f.rng() < risk);
+}
+
 /** A few times a second each line looks at itself and at the enemy, and moves. */
 export function lead(f: Fight, team: Team, dt: number) {
   const g = f.groups[team];
@@ -96,6 +104,8 @@ export function lead(f: Fight, team: Team, dt: number) {
   }
   const against = foes(f, g.men[0]), near = nearest(g, against);
   if (!near) return;
+  // (Men in a wild charge who lose their nerve run in too early.)
+  if (loses(f, before, g.men)) return end(f, g, g.tactic === "charge" ? "charge" : "broken");
   // The line comes round to face whoever is nearest, slowly: that is its weak spot.
   const close = against.filter((m) => gap(g, m) < gap(g, near) + 4), at = { x: close.reduce((n, m) => n + m.x, 0) / close.length, z: close.reduce((n, m) => n + m.z, 0) / close.length };
   g.yaw = wrap(g.yaw + clamp(wrap(Math.atan2(at.x - g.x, at.z - g.z) - g.yaw), -T.WHEEL * dt, T.WHEEL * dt));
@@ -130,9 +140,7 @@ function wall(f: Fight, g: Group, against: Man[], dt: number) {
   // An enemy at its side or back for too long, and it falls apart.
   const round = against.some((e) => g.men.some((m) => gap(m, e) < T.AT_ITS_SIDE && Math.abs(wrap(Math.atan2(e.x - m.x, e.z - m.z) - g.yaw)) > T.SIDE));
   g.turned = Math.max(0, g.turned + (round ? dt : -dt * 0.5));
-  // (The better they are trained, the longer they stand it.)
-  const drilled = clamp((g.men.reduce((n, m) => n + m.w.stats.training, 0) / g.men.length - 40) / 55, 0, 1);
-  if (g.turned > T.TURNED[0] + (T.TURNED[1] - T.TURNED[0]) * drilled) return end(f, g, "broken");
+  if (g.turned > T.TURNED[0] + (T.TURNED[1] - T.TURNED[0]) * discipline(g.men)) return end(f, g, "broken");
   // Few enemies left, or nobody can get at anybody: after them, every man for himself.
   if (against.length <= g.men.length * T.FINISH || f.t - f.struck > T.PATIENCE) return end(f, g, "loose");
   const half = ((g.men.length - 1) / 2) * fileOf(g) + 1.5, front = Math.min(...against.map((m) => seen(g, m)).filter((s) => s.ahead > -0.5 && Math.abs(s.right) < half).map((s) => s.ahead), 99);
@@ -224,7 +232,7 @@ function muskets(f: Fight, g: Group, against: Man[], near: Man, dt: number) {
   } else if (g.men.every((m) => gunOf(m)!.loaded > 0) || (waited > Math.max(...g.men.map((m) => gunOf(m)!.spec!.reload)) * T.LOADS + 1 && g.men.some((m) => gunOf(m)!.loaded))) next("aim"); // (it doesn't wait long for a man with a bad arm)
 }
 
-/** A man in the musket line: in his place, and everything on the word of command. */
+/** A man in the firing line: in his place, and everything on the word of command. */
 function inTheRanks(f: Fight, g: Group, me: Man, dt: number) {
   const arm = gunOf(me)!, against = foes(f, me), right = seen(g, me).right;
   me.pose = "stand";
@@ -283,7 +291,7 @@ function onTheWord(f: Fight, g: Group, me: Man, dt: number) {
   toPlace(f, g, me, jog(f, me), dt);
   const arm = ready(me, gap(me, me.foe));
   if (g.stage !== "fire" || !arm || arm.spec || me.cooldown > 0 || f.t - g.since < ((me.i * 7) % 5) * (T.LOOSE_IN / 8) || blocked(f, me, me.foe)) return;
-  // (There are many volleys. Only one is called out, once the camera has shown the field.)
+  // (There are many volleys. Only one is noted down for the camera, once the camera has shown the field.)
   if (!g.called && f.t > T.CALLED_AT) {
     tell(f, g, "volley");
     g.called = true;

@@ -12,7 +12,7 @@ It goes by gear, worked out in `src/data/tactic.ts`, so a new warrior needs noth
 
 | Group | Who | What they do | What it is weak against |
 |---|---|---|---|
-| **Shield wall** | Anyone with a shield | Lock shields and walk forward. Neighbours make a man harder to hit from the front. Every few seconds they all shove. | Bullets go through. An enemy at its side for two to four seconds breaks it: the better trained the men, the longer they stand it. |
+| **Shield wall** | Anyone with a shield | Lock shields and walk forward. Neighbours make a man harder to hit from the front. Every few seconds they all shove. | Bullets go through. An enemy at its side for one to five seconds breaks it, depending on discipline. |
 | **Firing line** | A slow gun with one shot: musket, matchlock, rifle musket | Line up, hold fire, shoot within half a second of each other. Then load again if there is time, or charge. | Loading takes long, and archers shoot faster. |
 | **Arrow volley** | Anyone with a bow | Stand back, wait for the slowest, and loose together. | Shield walls stop two arrows in three. Once somebody is near, every man looks after himself. |
 | **Cover fire** | A modern gun, or an early one that fires many times | Split into two halves. One shoots while the other runs to better cover, and every five seconds they change places. | It needs something to hide behind. |
@@ -25,28 +25,37 @@ It goes by gear, worked out in `src/data/tactic.ts`, so a new warrior needs noth
   field is only for such exceptions.
 - Pirates with a brace of pistols (the Caribbean Pirate and Blackbeard) have no tactic: they do better alone, from behind cover.
 
+## Discipline
+
+How soon a group breaks depends on how disciplined it is: the average training of its men. Every time one of them falls, the rest may
+stop fighting as one. With the best men that happens one time in twenty, with hardly trained ones about two times in three. Discipline
+also decides how long a shield wall stands an enemy at its side. Once broken, every man fights for himself. Chargers who lose their nerve run in too early.
+
+In 80 fights, five Old Guard broke in 3% (against Samurai Musketeers) and five Confederates in 35%. Five Spartans held their wall
+until 1.5 men were left on average (against Romans), and five Florida Men with trash can lids broke with 3.6 left.
+
 ## What it is worth
 
-Average wins of five of a kind against fifteen other teams of five (40 or 50 fights each), with tactics off and on for **both** teams:
+Average wins of five of a kind against fifteen other teams of five (40 fights each), with tactics off and on for **both** teams:
 
 | Group | Five of | Off | On |
 |---|---|---|---|
-| Firing line | British Redcoat | 47% | 51% |
-| Firing line | Continental | 20% | 26% |
-| Firing line | Old Guard | 60% | 63% |
-| Firing line | Union infantry | 32% | 45% |
-| Firing line | Samurai Musketeer | 48% | 49% |
-| Shield wall | Roman Legionary | 44% | 53% |
-| Shield wall | Spartan | 62% | 59% |
-| Shield wall | Viking Huscarl | 35% | 42% |
-| Shield wall | Zulu | 35% | 41% |
-| Shield wall | Persian Immortal | 64% | 57% |
-| Arrow volley | Samurai (bow) | 68% | 59% |
-| Arrow volley | Mongol | 47% | 43% |
+| Firing line | British Redcoat | 48% | 54% |
+| Firing line | Continental | 21% | 25% |
+| Firing line | Old Guard | 60% | 65% |
+| Firing line | Union infantry | 33% | 46% |
+| Firing line | Samurai Musketeer | 49% | 50% |
+| Shield wall | Roman Legionary | 44% | 52% |
+| Shield wall | Spartan | 63% | 59% |
+| Shield wall | Viking Huscarl | 36% | 43% |
+| Shield wall | Zulu | 35% | 39% |
+| Shield wall | Persian Immortal | 65% | 55% |
+| Arrow volley | Samurai (bow) | 68% | 58% |
+| Arrow volley | Mongol | 47% | 42% |
 | Wild charge | Viking Berserker | 11% | 10% |
 | Wild charge | Landsknecht | 47% | 46% |
-| Wild charge | Scottish Highlander | 37% | 37% |
-| Cover fire | American Rifleman, 1944 | 96% | 96% |
+| Wild charge | Scottish Highlander | 37% | 36% |
+| Cover fire | American Rifleman, 1944 | 97% | 97% |
 
 Archers lose a little because more of their enemies now have a shield wall. A difference of three points or less is luck.
 Add `--no-tactics` to `npx tsx scripts/squad.ts` to see a match-up without them, and `--log` to see when they form, fire, shove and break.
