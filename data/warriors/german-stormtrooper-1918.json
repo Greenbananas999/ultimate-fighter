@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1918,
   "blurb": "A picked trench fighter with the first real submachine gun, a nailed club and two sacks of grenades.",
+  "history": "To break the deadlock of the trenches, the German army trained small assault teams to slip past strongpoints instead of charging in lines. In March 1918 they made the deepest advances the Western Front had seen in years. The advance ran out of men and supplies, and the war was lost by November.",
   "stats": {
     "strength": 76,
     "speed": 70,

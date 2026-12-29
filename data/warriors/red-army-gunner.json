@@ -6,6 +6,7 @@
   "continent": "europe",
   "year": 1942,
   "blurb": "A Stalingrad street fighter in a quilted jacket, with a drum of seventy-one and a sharpened spade.",
+  "history": "In the autumn and winter of 1942 Soviet soldiers fought for Stalingrad house by house, sometimes floor by floor. Millions of the cheap and sturdy PPSh submachine gun were made, some in workshops close to the front. The German army trapped there surrendered in February 1943, a turning point of the war.",
   "stats": {
     "strength": 72,
     "speed": 64,

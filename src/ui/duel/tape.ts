@@ -129,8 +129,8 @@ export function sliders(state: Conditions) {
   );
 }
 
-/** Tale of the tape: two warriors side by side, with their stats, weapons and special traits. */
-export const tape = (a: Warrior, b: Warrior): HTMLElement =>
+/** Tale of the tape: two warriors side by side, with their stats, weapons and special traits. `underNames` goes between the names and the stats. */
+export const tape = (a: Warrior, b: Warrior, underNames?: HTMLElement): HTMLElement =>
   el(
     "section",
     { class: "tape" },
@@ -141,6 +141,7 @@ export const tape = (a: Warrior, b: Warrior): HTMLElement =>
       el("span", { class: "vs" }, "VS"),
       el("div", { class: "tape-name side-b" }, el("strong", {}, b.name), el("span", {}, `${b.era} · ${b.origin}`)),
     ),
+    underNames,
     ...STATS.map(([k, label]) => tapeRow(label, a.stats[k], b.stats[k])),
     el("div", { class: "tape-arsenals" }, arsenal(a), arsenal(b)),
   );
