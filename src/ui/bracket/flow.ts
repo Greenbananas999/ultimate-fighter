@@ -121,7 +121,7 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
     };
     let then = () => leaveTo(t, m);
     try {
-      await Promise.all([workOut(t, m), loading.seen]);
+      await Promise.all([workOut(t, m), loading.moved]);
       const roll = rollDie(seed), winner = winnerSide({ ...p, roll })!;
       // (Give the curtain a moment to be drawn: finding a long shot's win can take a second.)
       await new Promise((done) => setTimeout(done, 50));

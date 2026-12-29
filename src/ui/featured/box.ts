@@ -30,10 +30,10 @@ const about = (f: Featured): string => {
   return `${f.teams.length} ${most > 1 ? `teams of ${most}` : "fighters"} · ${f.teams.length - 1} fights · a new map every time`;
 };
 
-/** The big window over the home page: ready-made fights, one card at a time. The cards turn by themselves until somebody shows interest in one. */
-export function openFeatured(all: Featured[], play: (f: Featured) => void) {
-  if (!all.length) return;
-  const sorted = inOrder(all), box = el("dialog", { class: "featured", "aria-label": "Featured fights" });
+/** The big box at the top of the home page: ready-made fights, one card at a time. The cards turn by themselves until somebody shows interest in one. */
+export function featuredBox(all: Featured[], play: (f: Featured) => void, own: () => void): HTMLElement | null {
+  if (!all.length) return null;
+  const sorted = inOrder(all), box = el("section", { class: "featured", "aria-label": "Featured fights" });
   let list = sorted, at = 0, since = performance.now(), held = false;
   const button = (label: string, cls: string, go: () => void, name?: string) => {
     const b = el("button", { class: cls, type: "button", ...(name && { "aria-label": name }) }, label);
@@ -49,28 +49,24 @@ export function openFeatured(all: Featured[], play: (f: Featured) => void) {
     });
     return b;
   });
-  const start = () => {
-    const f = list[at];
-    box.close();
-    play(f);
-  };
+  const start = () => play(list[at]);
   const show = (n: number) => {
     at = (n + list.length) % list.length;
     since = performance.now();
     const f = list[at], picture = scene(f);
     picture.addEventListener("click", start);
     card.replaceChildren(picture, el("div", { class: "featured-words" }, el("h2", {}, f.title), el("p", {}, f.hook), el("p", { class: "meta" }, about(f))));
-    fight.replaceChildren(f.kind === "bracket" ? "START THE BRACKET ▶" : "FIGHT ▶");
+    fight.replaceChildren(f.kind === "bracket" ? "START BRACKET ▶" : "FIGHT ▶");
     dots.replaceChildren(...list.map((x, i) => button("", i === at ? "on" : "", () => show(i), x.title)));
   };
   tabs[0].classList.add("on");
   box.append(
-    el("header", {}, el("strong", {}, "PICK A FIGHT"), el("div", { class: "featured-tabs" }, ...tabs), button("✕", "featured-x", () => box.close(), "Close")),
+    el("header", {}, el("strong", {}, "PICK A FIGHT"), el("div", { class: "featured-tabs" }, ...tabs)),
     el("div", { class: "featured-row" }, button("‹", "featured-arrow", () => show(at - 1), "The one before"), card, button("›", "featured-arrow", () => show(at + 1), "The next one")),
     dots,
-    el("footer", {}, fight, button("SET UP MY OWN", "featured-own", () => box.close())),
+    el("footer", {}, fight, button("SET UP MY OWN", "featured-own", own)),
   );
-  // Somebody using the keyboard or a finger decides for himself when the card changes; a mouse only holds it while it is over the window.
+  // Somebody using the keyboard or a finger decides for himself when the card changes; a mouse only holds it while it is over the box.
   box.addEventListener("keydown", (e) => {
     held = true;
     if (e.key === "ArrowLeft") show(at - 1);
@@ -78,19 +74,13 @@ export function openFeatured(all: Featured[], play: (f: Featured) => void) {
   });
   box.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse") held = true;
-    if (e.target === box) box.close(); // (a click beside the window)
   });
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const timer = setInterval(() => {
+    if (!box.isConnected) return clearInterval(timer); // (the home page has made way for something else)
     if (held || still || document.hidden || box.matches(":hover")) since = performance.now();
     else if (performance.now() - since > TURN) show(at + 1);
   }, 250);
-  box.addEventListener("close", () => {
-    clearInterval(timer);
-    box.remove();
-  });
   show(0);
-  document.body.append(box);
-  box.showModal();
-  fight.focus({ preventScroll: true }); // Enter starts it
+  return box;
 }
