@@ -262,14 +262,25 @@ export const ArmyFileSchema = z.object({
   notes: z.string(),
 });
 
-/** Ready-made squads for the bracket: a name, and warriors by id with how many of each. One to five men. */
-export const SquadsSchema = z.array(z.object({
-  name: z.string().min(1).max(28),
-  men: z.record(z.string(), z.number().int().min(1).max(5)).refine((m) => {
-    const n = Object.values(m).reduce((a, b) => a + b, 0);
-    return n >= 1 && n <= 5;
-  }, "a squad has one to five men"),
-}));
+/** Warriors by id with how many of each. One to five men. */
+const MenSchema = z.record(z.string(), z.number().int().min(1).max(5)).refine((m) => {
+  const n = Object.values(m).reduce((a, b) => a + b, 0);
+  return n >= 1 && n <= 5;
+}, "a squad has one to five men");
+/** Ready-made squads for the bracket: a name, and who is in it. */
+export const SquadsSchema = z.array(z.object({ name: z.string().min(1).max(28), men: MenSchema }));
+
+/** Ready-made fights for the window on the home page, in the order newcomers see them. A team without a name gets one by itself. `map` left out: a random one for every fight. */
+export const FeaturedSchema = z.array(z.object({
+  id: z.string().min(1),
+  /** duel: one on one. odd: an unusual match-up of teams. bracket: a whole tournament. */
+  kind: z.enum(["duel", "odd", "bracket"]),
+  title: z.string().min(1).max(40),
+  hook: z.string().min(1).max(90),
+  map: z.string().optional(),
+  teams: z.array(z.object({ name: z.string().min(1).max(28).optional(), men: MenSchema })),
+}).refine((f) => (f.kind === "bracket" ? [4, 8, 16] : [2]).includes(f.teams.length), "a bracket has 4, 8 or 16 teams, and any other fight has 2"));
+export type FeaturedKind = z.infer<typeof FeaturedSchema>[number]["kind"];
 
 export type Weapon = z.infer<typeof WeaponSchema>;
 export type Warrior = z.infer<typeof WarriorSchema>;

@@ -1,10 +1,11 @@
 /** Turns the raw data files into armies and battles. Shared by the app (loader.ts) and the scripts (scripts/data.ts). */
 import { z } from "zod";
+import { PLACES, type Place } from "../render/arena/places";
 import { parsePlan } from "../sim/plan";
 import { BattleFileSchema, type BattleFile, type HistoricalBattle } from "./history";
 import { BattlefieldSchema, fieldOf, type Battlefield } from "./mapSchema";
 import { checkIdMatchesFile, parseDataFile, type LoadError } from "./parse";
-import { ArmyFileSchema, GeneralSchema, RegimentSchema, SquadsSchema, TroopsSchema, WarriorSchema, type Army, type General, type Regiment, type Warrior } from "./schemas";
+import { ArmyFileSchema, FeaturedSchema, GeneralSchema, RegimentSchema, SquadsSchema, TroopsSchema, WarriorSchema, type Army, type FeaturedKind, type General, type Regiment, type Warrior } from "./schemas";
 
 export interface Roster {
   warriors: Warrior[];
@@ -14,11 +15,15 @@ export interface Roster {
   maps: Battlefield[];
   /** Ready-made squads for the bracket. */
   squads: Squad[];
+  /** Ready-made fights for the window on the home page. */
+  featured: Featured[];
   errors: LoadError[];
 }
 export interface Squad { name: string; men: Warrior[] }
+/** `place` null: a random map for every fight. A team may have no name yet (""). */
+export interface Featured { id: string; kind: FeaturedKind; title: string; hook: string; place: Place | null; teams: Squad[] }
 /** File path to raw text, for each folder of data. */
-export type RawFiles = Record<"warriors" | "generals" | "armies" | "battles" | "maps" | "troops" | "squads", Record<string, string>>;
+export type RawFiles = Record<"warriors" | "generals" | "armies" | "battles" | "maps" | "troops" | "squads" | "featured", Record<string, string>>;
 
 export function buildRoster(raw: RawFiles): Roster {
   const errors: LoadError[] = [];
@@ -56,6 +61,8 @@ export function buildRoster(raw: RawFiles): Roster {
   }
   for (const a of armies) for (const r of a.regiments) troops[`${a.id}/${r.name}`] = r;
   const battles = assemble(read<BattleFile>(raw.battles, BattleFileSchema as z.ZodType<BattleFile>), (b) => setUp(b, generals, troops, maps)).sort((a, b) => a.year - b.year);
+  const missingFrom = (men: Record<string, number>) => Object.keys(men).filter((id) => !warriors.some((w) => w.id === id));
+  const gather = (men: Record<string, number>) => Object.keys(men).flatMap((id) => Array<Warrior>(men[id]).fill(warriors.find((w) => w.id === id)!));
   const squads: Squad[] = [];
   for (const [file, text] of Object.entries(raw.squads)) {
     const r = parseDataFile(file, text, SquadsSchema);
@@ -65,13 +72,30 @@ export function buildRoster(raw: RawFiles): Roster {
     }
     const problems: string[] = [];
     for (const { name, men } of r.value) {
-      const ids = Object.keys(men), missing = ids.filter((id) => !warriors.some((w) => w.id === id));
+      const missing = missingFrom(men);
       if (missing.length) problems.push(`"${name}": no usable warrior ${missing.join(", ")}`);
-      else squads.push({ name, men: ids.flatMap((id) => Array<Warrior>(men[id]).fill(warriors.find((w) => w.id === id)!)) });
+      else squads.push({ name, men: gather(men) });
     }
     if (problems.length) errors.push({ file, problems });
   }
-  return { warriors, generals, armies, battles, maps, squads, errors };
+  const featured: Featured[] = [];
+  for (const [file, text] of Object.entries(raw.featured)) {
+    const r = parseDataFile(file, text, FeaturedSchema);
+    if (!r.ok) {
+      errors.push(r.error);
+      continue;
+    }
+    const problems: string[] = [];
+    for (const { map, teams, ...rest } of r.value) {
+      const missing = teams.flatMap((t) => missingFrom(t.men)), place = PLACES.find((p) => p.id === map) ?? null;
+      if (missing.length) problems.push(`"${rest.id}": no usable warrior ${missing.join(", ")}`);
+      else if (map && !place) problems.push(`"${rest.id}": no map "${map}"`);
+      else if (featured.some((f) => f.id === rest.id)) problems.push(`"${rest.id}" is there twice`);
+      else featured.push({ ...rest, place, teams: teams.map((t) => ({ name: t.name ?? "", men: gather(t.men) })) });
+    }
+    if (problems.length) errors.push({ file, problems });
+  }
+  return { warriors, generals, armies, battles, maps, squads, featured, errors };
 }
 
 /** A general who fought differently with this army plans that way, whatever the usual habit. The general's own file is left as it is. */
