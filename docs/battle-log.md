@@ -31,7 +31,7 @@ Win rates are worked out against each opponent first and then averaged, so playi
 
 - `side` is 0 for `a` and 1 for `b`. `fighters` and `weapons` are **added up over all the runs**: divide by `fights.runs` for one fight. `men` is for one fight. In `runs`, `winner` is empty for a draw.
 - **`kind`**: `odds` is a batch fought on paper, `watched` one fight on screen, `seeding` a bracket ranking its teams, `dice` a bracket match as it was shown.
-- **`fair`** is 0 when something besides the fighters decided it. That is so for `dice`: the dice pick the winner, and the weaker team always gets at least a 10% chance. Leave those out when balancing (`npm run stats` does). The odds behind each match are logged separately and are fair.
+- **`fair`** is 0 when something besides the fighters decided it. That is so for `dice`: the dice pick the winner, and the weaker team always gets at least a 5% chance (10% before 29 December 2026). Leave those out when balancing (`npm run stats` does). The odds behind each match are logged separately and are fair.
 - **`rules`** is a fingerprint of everything in `src/sim/`, so fights from before and after a balance change can be told apart. Comments don't change it. A changed warrior or army shows in `numbers` instead.
 - **`a_planner`, `b_planner`**: `ai`, `standing` (built-in orders) or `history` (what they really did). An AI's good or bad plan says as much about the plan as about the army, so the army report uses standing orders only.
 - `mode` also has `history` (History Lab) and `front-firefight` (a clash inside a Front battle, between worn-down battalions). They are kept apart because the sides are not meant to be even.
