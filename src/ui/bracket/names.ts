@@ -39,9 +39,16 @@ export function makeName(men: Warrior[], others: string[]): string {
   return `Team ${others.length + 1}`;
 }
 
+/** What a team is called if nobody names it. A man on his own goes by what he is ("Samurai", and the next one "Samurai 2"), a team by a made-up name. */
+export function usualName(men: Warrior[], others: string[]): string {
+  if (men.length !== 1) return makeName(men, others);
+  const taken = new Set(others.map(plain)), [{ name }] = men;
+  for (let n = 1; ; n++) if (!taken.has(plain(n > 1 ? `${name} ${n}` : name))) return n > 1 ? `${name} ${n}` : name;
+}
+
 /** Gives a name to every team that has none, or the same one as a team before it. */
 export function nameAll(teams: Squad[]) {
   teams.forEach((s, i) => {
-    if (s.men.length && (!s.name.trim() || teams.slice(0, i).some((o) => plain(o.name) === plain(s.name)))) s.name = makeName(s.men, teams.filter((o) => o !== s).map((o) => o.name));
+    if (s.men.length && (!s.name.trim() || teams.slice(0, i).some((o) => plain(o.name) === plain(s.name)))) s.name = usualName(s.men, teams.filter((o) => o !== s).map((o) => o.name));
   });
 }

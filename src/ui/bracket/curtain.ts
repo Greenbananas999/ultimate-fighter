@@ -1,7 +1,8 @@
 import { roundName } from "../../sim/bracket/tree";
 import type { Loading } from "../duel/loading";
+import { tape } from "../duel/tape";
 import { el } from "../dom";
-import { pairOf, type Tournament } from "./state";
+import { duelAt, pairOf, type Tournament } from "./state";
 import { teamCard } from "./teamCard";
 import { drawTree, fitTree, treeFor } from "./treeView";
 
@@ -13,27 +14,25 @@ export interface Curtain extends Loading {
   seen: Promise<void>;
 }
 
-/** Between two fights: the bracket, with the last winner moving on, and who meets next, while that fight loads. It lies over the page. */
+/** Between two fights: the bracket, with the last winner moving on, and who meets next, while that fight loads. It lies over the page. A single fight has no bracket to show, only the two teams, or two men side by side with their stats and weapons. */
 export function bracketCurtain(t: Tournament, m: number, justPlayed: number | null): Curtain {
   const pair = pairOf(t, m)!, tree = treeFor(t), fill = el("div", { class: "fill" });
   const bar = el("div", { class: "loading-line", role: "progressbar", "aria-label": "The fight is loading" }, fill);
   const screen = el("div", { class: "duel-loading-screen bracket-curtain" }, el("div", { class: "curtain-page" },
-    el("p", { class: "meta" }, `UP NEXT · ${roundName(t.matches[m].round, t.matches)}`),
-    el("div", { class: "team-cards" }, teamCard(t, pair[0], 0), el("span", { class: "vs" }, "VS"), teamCard(t, pair[1], 1)),
-    tree),
+    el("p", { class: "meta" }, t.size === 2 ? "UP NEXT" : `UP NEXT · ${roundName(t.matches[m].round, t.matches)}`),
+    t.size === 2 && duelAt(t, m) ? tape(t.teams[pair[0]].men[0], t.teams[pair[1]].men[0]) : el("div", { class: "team-cards" }, teamCard(t, pair[0], 0), el("span", { class: "vs" }, "VS"), teamCard(t, pair[1], 1)),
+    t.size === 2 ? "" : tree),
     bar);
   // First as it was before the last fight, then as it is now.
   const before: Tournament = justPlayed === null ? t : { ...t, played: t.played.map((p, i) => (i === justPlayed ? { ...p, roll: null } : p)) };
   drawTree(tree, before);
   document.body.append(screen);
-  fitTree(tree, bar, SMALLEST);
+  if (t.size > 2) fitTree(tree, bar, SMALLEST);
   const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
   if (justPlayed !== null) void wait(MOVE_AFTER).then(() => drawTree(tree, t, { fresh: justPlayed }));
   return {
     seen: wait(LOOK),
     step: (share) => void (fill.style.width = `${share * 100}%`),
-    count: () => undefined,
-    onSkip: () => undefined, // the next fight starts by itself
     close: () => screen.remove(),
   };
 }

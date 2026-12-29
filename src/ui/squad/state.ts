@@ -1,17 +1,8 @@
 import type { Warrior } from "../../data/schemas";
-import type { SquadResult, Team } from "../../sim/squad/types";
-import { newConditions, type Conditions } from "../duel/state";
+import type { SquadResult } from "../../sim/squad/types";
 
-/** Everything the squad duel remembers between screens. */
-export interface SquadState extends Conditions {
-  teams: [Warrior[], Warrior[]];
-  /** The team that the next card goes to. */
-  adding: Team;
-}
-export const SIMULATIONS = [100, 300, 1000];
-export const newSquadState = (): SquadState => ({ teams: [[], []], adding: 0, ...newConditions(300) });
-
-export const TEAMS = ["TEAM A", "TEAM B"];
+/** The two teams of one fight. */
+export interface SquadState { teams: [Warrior[], Warrior[]] }
 
 /** What everybody is called. Men of the same kind on one team are numbered: "Samurai 1", "Samurai 2". */
 export const namesOf = (teams: SquadState["teams"]): string[] =>

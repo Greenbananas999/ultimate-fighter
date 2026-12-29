@@ -1,7 +1,9 @@
 import type { Squad } from "../../data/roster";
 import type { Warrior } from "../../data/schemas";
 import { mapName, PLACES, startGap, type Place as Ground } from "../../render/arena/places";
+import { isDuel } from "../../sim/bracket/fights";
 import { matchesFor, SIZES, type Entry, type Match, type Size } from "../../sim/bracket/tree";
+import { SQUAD } from "../../sim/balance";
 import type { SquadSetup, Team } from "../../sim/squad/types";
 import { nextPlace } from "../duel/rotation";
 import { newConditions, type Conditions } from "../duel/state";
@@ -32,21 +34,44 @@ export interface Tournament {
 }
 /** A team being put together. `madeUp` is there if its name was made up for it, and says for which warriors: with others it gets a new one. */
 export interface Place extends Squad { madeUp?: string }
-/** Everything the set-up screen remembers. `teams` always has room for 16; a smaller bracket uses the first ones. */
+/** Everything the set-up screen remembers. `teams` always has room for 16; a smaller bracket uses the first ones. Two teams are a single fight. */
 export interface BracketState extends Conditions {
   size: Size;
+  /** The most fighters a team can have: 1 is for duels, man against man. */
+  most: number;
   draw: Draw;
   teams: Place[];
   editing: number;
+  /** The random button that filled the teams last (empty: none was pressed yet), or null once somebody has changed them by hand. */
+  dealt: string | null;
 }
 export const MOST = Math.max(...SIZES);
-export const newBracketState = (): BracketState => ({ size: 8, draw: "SEEDED", teams: Array.from({ length: MOST }, () => ({ name: "", men: [] })), editing: 0, ...newConditions(300) });
+/** The number of teams and fighters is remembered from last time. */
+const SHAPE = "bracket-shape";
+export function newBracketState(): BracketState {
+  const state: BracketState = { size: 2, most: 1, draw: "SEEDED", teams: Array.from({ length: MOST }, () => ({ name: "", men: [] })), editing: 0, dealt: null, ...newConditions(300) };
+  try {
+    const { size, most } = JSON.parse(localStorage.getItem(SHAPE) ?? "{}");
+    if (SIZES.includes(size)) state.size = size;
+    if (Number.isInteger(most) && most >= 1 && most <= SQUAD.MAX_TEAM) state.most = most;
+  } catch {
+    // Nothing remembered: a single duel.
+  }
+  return state;
+}
+export function keepShape({ size, most }: BracketState) {
+  try {
+    localStorage.setItem(SHAPE, JSON.stringify({ size, most }));
+  } catch {
+    // Not remembered: next time starts with a single duel.
+  }
+}
 
 /** (Every team has a name by the time the bracket starts; see names.ts.) */
 export const nameOf = (s: Squad): string => s.name.trim() || teamLine(s.men) || "Empty team";
 
 /** Who is in it, for under the name. Nothing if the name already says so. */
-export const membersOf = (s: Squad): string => (s.name.trim() ? teamLine(s.men) : "");
+export const membersOf = (s: Squad): string => (s.name.trim() && !(s.men.length === 1 && s.name.startsWith(s.men[0].name)) ? teamLine(s.men) : "");
 
 export const newTournament = (size: Size, draw: Draw, teams: Squad[], conditions: Conditions, seed: number): Tournament => {
   const matches = matchesFor(size);
@@ -77,6 +102,8 @@ export function setupOf(t: Tournament, m: number): SquadSetup {
   const place = placeOf(t, m);
   return { teams: [t.teams[a].men, t.teams[b].men], sliders: { ...t.conditions.sliders, distance: startGap(place), map: mapName(place) } };
 }
+/** Is this match one man against one man? Then it is fought and shown as a duel. */
+export const duelAt = (t: Tournament, m: number): boolean => isDuel(pairOf(t, m)!.map((n) => t.teams[n].men) as SquadSetup["teams"]);
 /** The next match to watch, or null when all are played. */
 export const nextMatch = (t: Tournament): number | null => {
   const m = t.played.findIndex((p) => p.roll === null);
@@ -90,7 +117,9 @@ export const champion = (t: Tournament): number | null => {
 
 // ── The bracket is kept in the browser, so that closing the page doesn't lose it. ──
 const KEY = "bracket";
+/** (A single fight is not worth keeping, and must not push out a bracket that is still going on.) */
 export function save(t: Tournament) {
+  if (t.size === 2) return;
   const { matches: _, teams, conditions, ...rest } = t;
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...rest, teams: teams.map((s) => ({ name: s.name, men: s.men.map((w) => w.id) })), conditions: { ...conditions, place: conditions.place?.id ?? null } }));

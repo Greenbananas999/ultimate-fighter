@@ -27,6 +27,8 @@ export interface BatchSummary {
   /** How many fights ended in each 10-second bucket (0–10 s, 10–20 s, …). */
   durationBuckets: number[];
   baseSeed: number;
+  /** For each man, the seed of a typical fight that he won, or null if he never did. */
+  typical: [number | null, number | null];
   /** A fight that shows the typical outcome, with its full event log. */
   representative: DuelResult;
   ms: number;
@@ -70,14 +72,15 @@ export function runBatch(
   const durationBuckets = new Array(12).fill(0);
   for (const r of results) durationBuckets[Math.min(11, Math.floor(r.duration / 10))]++;
 
-  // Representative fight: won by the overall winner, with their most common killing weapon,
-  // and a length close to the average. Re-run it with the event log switched on.
-  const overall: 0 | 1 = wins[0] >= wins[1] ? 0 : 1;
-  const topWeapon = Object.entries(kills[overall]).sort((x, y) => y[1] - x[1])[0]?.[0];
-  const candidates = results.filter((r) => r.winner === overall && r.killWeapon === topWeapon);
-  const pool = candidates.length ? candidates : results;
-  const pick = pool.reduce((best, r) => (Math.abs(r.duration - avgDuration) < Math.abs(best.duration - avgDuration) ? r : best));
-  const representative = simulateDuel(a, b, sliders, pick.seed, true, where);
+  // A typical win: with the man's most common killing weapon, and a length close to the average.
+  const nearest = (pool: typeof results) => pool.reduce((best, r) => (Math.abs(r.duration - avgDuration) < Math.abs(best.duration - avgDuration) ? r : best));
+  const typicalWin = (side: 0 | 1): number | null => {
+    const topWeapon = Object.entries(kills[side]).sort((x, y) => y[1] - x[1])[0]?.[0];
+    return topWeapon === undefined ? null : nearest(results.filter((r) => r.winner === side && r.killWeapon === topWeapon)).seed;
+  };
+  const typical: BatchSummary["typical"] = [typicalWin(0), typicalWin(1)];
+  // Representative fight: a typical win of the overall winner. Re-run it with the event log switched on.
+  const representative = simulateDuel(a, b, sliders, typical[wins[0] >= wins[1] ? 0 : 1] ?? nearest(results).seed, true, where);
 
-  return { runs, wins, draws, killsByWeapon: kills, arms, hpLeft, avgDuration, durationBuckets, baseSeed, representative, ms: performance.now() - start };
+  return { runs, wins, draws, killsByWeapon: kills, arms, hpLeft, avgDuration, durationBuckets, baseSeed, typical, representative, ms: performance.now() - start };
 }

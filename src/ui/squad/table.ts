@@ -1,12 +1,12 @@
 import type { SquadResult, Team } from "../../sim/squad/types";
 import { teamOf } from "../../sim/squad/types";
 import { el } from "../dom";
-import { bestOf, namesOf, TEAMS, type SquadState } from "./state";
+import { bestOf, namesOf, type SquadState } from "./state";
 
 const ENDED = { fighting: "standing", down: "fell" };
 
 /** What every man did in one fight, team by team, with the best fighter marked. */
-export function killTable(fight: SquadResult, teams: SquadState["teams"], labels = TEAMS): HTMLElement {
+export function killTable(fight: SquadResult, teams: SquadState["teams"], labels: string[]): HTMLElement {
   const names = namesOf(teams), best = bestOf(fight.tally);
   const team = (t: Team) =>
     el("table", { class: `squad-table side-${t ? "b" : "a"}-text` },
