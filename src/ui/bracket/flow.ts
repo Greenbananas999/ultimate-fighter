@@ -1,4 +1,4 @@
-import type { Squad } from "../../data/roster";
+import type { Featured, Squad } from "../../data/roster";
 import type { Warrior } from "../../data/schemas";
 import { loadArena } from "../../render/arena/load";
 import { diceEntry, seedingEntry } from "../../log/entries";
@@ -14,10 +14,10 @@ import type { SquadResult } from "../../sim/squad/types";
 import { el } from "../dom";
 import { renderReplay as renderDuel, type MatchEnds } from "../duel/replay";
 import { renderResults as renderDuelStats } from "../duel/results";
-import { fightAt } from "../duel/state";
+import { fightAt, setTerrain } from "../duel/state";
 import { renderReplay as renderSquads } from "../squad/replay";
 import { renderResults as renderSquadStats } from "../squad/results";
-import { bottomBar } from "./bar";
+import { bottomBar, type Choice } from "./bar";
 import { renderBoard } from "./board";
 import { bracketCurtain } from "./curtain";
 import type { Exit } from "./exits";
@@ -27,21 +27,27 @@ import { outcome } from "./outcome";
 import { duelAt, keepShape, labelsOf, nameOf, newBracketState, newTournament, nextMatch, placeOf, restore, save, setupOf, versus, winnerSide, type Draw, type Tournament } from "./state";
 import { renderSetup } from "./setup";
 
+/** A ready-made fight from the home page, and where to go after it: first the way on that is offered most, then the other ones. */
+export interface ReadyMade { fight: Featured; onward: () => Choice[] }
+
 const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
 
-/** Duels of every size. Two teams: pick them → the fight in 3D → rematch or final stats. More teams: pick them → the draw → fight after fight in 3D → a champion. */
-export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squad[], toMenu: () => void) {
+/** Duels of every size. Two teams: pick them → the fight in 3D → rematch or final stats. More teams: pick them → the draw → fight after fight in 3D → a champion. A ready-made fight skips the picking and begins at once. */
+export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squad[], toMenu: () => void, ready?: ReadyMade) {
   const state = newBracketState();
+  /** Set as long as the ready-made fight is the one being watched. */
+  let deck = ready;
 
   function setup(problem?: string) {
     const old = restore(warriors);
     renderSetup(root, warriors, squads, state, {
       back: toMenu,
       start: () => {
+        deck = undefined;
         keepShape(state);
         void draw(state.teams.slice(0, state.size), state.size === 2 ? "LISTED" : state.draw);
       },
-      resume: old && (() => (nameAll(old.teams), board(old))),
+      resume: old && (() => ((deck = undefined), nameAll(old.teams), board(old))),
     }, problem);
     window.scrollTo(0, 0);
   }
@@ -69,14 +75,14 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
     const t = newTournament(size, how, order.map((i) => ({ name: teams[i].name, men: [...teams[i].men] })), conditions, newSeed());
     nameAll(t.teams);
     save(t);
-    size === 2 ? void watch(t, 0) : board(t);
+    size === 2 || deck ? void watch(t, 0) : board(t);
   }
 
   /** The same teams once more, with new dice. (A listed bracket keeps its pairs, so put them back in the listed order first.) */
   const again = (t: Tournament) => void draw(t.draw === "LISTED" ? topToBottom(t.size).map((seed) => t.teams[seed]) : t.teams, t.draw, t.conditions);
 
   function board(t: Tournament, look: number | null = null, problem?: string) {
-    renderBoard(root, t, look, { watch: (m) => void watch(t, m), setup: () => setup(), again: () => again(t), stats: (m) => (summaryOf(t, m) ? () => stats(t, m) : null), menu: toMenu }, problem);
+    renderBoard(root, t, look, { watch: (m) => void watch(t, m), setup: () => setup(), again: () => again(t), stats: (m) => (summaryOf(t, m) ? () => stats(t, m) : null), menu: toMenu, onward: deck?.onward }, problem);
     // (Get ahead with the next fight while the bracket is being looked at.)
     const next = nextMatch(t);
     if (next !== null) void workOut(t, next).catch(() => undefined);
@@ -86,7 +92,7 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
   /** The full stats of a match: the odds in detail, and everything that happened in the fight that was shown. They are there until the page is closed. */
   function stats(t: Tournament, m: number, problem?: string) {
     const s = summaryOf(t, m), { teams } = setupOf(t, m), names = labelsOf(t, m), watchIt: Exit = { label: "▶ WATCH THE FIGHT AGAIN", go: () => void watch(t, m), main: true };
-    const exits: Exit[] = t.size === 2 ? [watchIt, { label: "↻ REMATCH", go: () => again(t) }, { label: "⚙ CHANGE THE TEAMS", go: () => setup() }, { label: "◀ MAIN MENU", go: toMenu }] : [{ ...watchIt, main: false }, { label: "◀ BACK TO THE BRACKET", go: () => board(t, m), main: true }];
+    const exits: Exit[] = t.size === 2 ? [...(deck ? deck.onward().map(({ label, sub, go }, i) => ({ label: `${label}${sub ? ` · ${sub}` : ""}`, go, main: !i })) : []), { ...watchIt, main: !deck }, { label: "↻ REMATCH", go: () => again(t) }, { label: "⚙ CHANGE THE TEAMS", go: () => setup() }, { label: "◀ MAIN MENU", go: toMenu }] : [{ ...watchIt, main: false }, { label: "◀ BACK TO THE BRACKET", go: () => board(t, m), main: true }];
     if (!s) return t.size === 2 ? setup(problem) : board(t, m, problem);
     if ("duel" in s) renderDuelStats(root, s.duel, teams[0][0], teams[1][0], names, exits, problem);
     else renderSquadStats(root, s.squads, { teams }, names, exits, problem);
@@ -115,7 +121,7 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
     };
     let then = () => leaveTo(t, m);
     try {
-      await Promise.all([workOut(t, m), loading.seen]);
+      await Promise.all([workOut(t, m), loading.moved]);
       const roll = rollDie(seed), winner = winnerSide({ ...p, roll })!;
       // (Give the curtain a moment to be drawn: finding a long shot's win can take a second.)
       await new Promise((done) => setTimeout(done, 50));
@@ -134,7 +140,10 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
             then = to;
             close();
           };
-          const { bar, main } = t.size === 2
+          const [first, ...others] = deck?.onward() ?? [], away = (c: Choice): Choice => ({ ...c, go: leave(c.go) });
+          const { bar, main } = t.size === 2 && first
+            ? bottomBar(away(first), ...others.map(away), { label: "◀ MAIN MENU", go: leave(toMenu) }, { label: "↻ REMATCH", go: leave(() => again(t)) }, { label: "FINAL STATS", go: leave(() => stats(t, m)) })
+            : t.size === 2
             ? bottomBar({ label: "↻ REMATCH", sub: "the same teams, with new dice", go: leave(() => again(t)) }, { label: "⚙ CHANGE THE TEAMS", go: leave(() => setup()) }, { label: "FINAL STATS", go: leave(() => stats(t, m)) })
             : next !== null
               ? bottomBar({ label: "NEXT FIGHT ▶", sub: versus(t, next), go: leave(() => void watch(t, next, m)) }, { label: "PAUSE AT THE BRACKET", go: leave(() => board(t)) })
@@ -159,5 +168,13 @@ export function startBracket(root: HTMLElement, warriors: Warrior[], squads: Squ
       leaveTo(t, m, `The fight could not be shown: ${err instanceof Error ? err.message : String(err)} Press the button to try again.`);
     }
   }
-  setup();
+  if (!ready) return setup();
+  // (The set-up screen gets these teams too, for whoever wants to change them afterwards.)
+  const { teams, place } = ready.fight;
+  state.size = teams.length as Tournament["size"];
+  state.most = Math.max(...teams.map((s) => s.men.length));
+  teams.forEach((s, i) => (state.teams[i] = { name: "", men: [...s.men] }));
+  state.dealt = null;
+  setTerrain(state, place?.id ?? "open");
+  void draw(teams.map((s) => ({ name: s.name, men: [...s.men] })), teams.length === 2 ? "LISTED" : "RANDOM");
 }

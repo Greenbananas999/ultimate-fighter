@@ -147,6 +147,8 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       await step(0.9, "TAKING THEIR PLACES");
       if (closed) return;
       ready.render(time); // the first picture is the slowest, so draw it before lifting the curtain
+      await loading.seen;
+      if (closed) return;
       loading.close();
       match.onStart();
       frameId = requestAnimationFrame((now) => frame(now, ready));

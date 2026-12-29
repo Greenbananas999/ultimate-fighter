@@ -1,10 +1,13 @@
 import { loadRoster } from "./data/loader";
+import type { Featured } from "./data/roster";
 import { loadFronts } from "./data/frontFiles";
 import { loadModern } from "./data/modernFiles";
 import { runBoot } from "./ui/boot";
 import { startBattle } from "./ui/battle/flow";
 import { takePending } from "./ui/battle/maps";
 import { startBracket } from "./ui/bracket/flow";
+import { onwardFrom, started } from "./ui/featured/order";
+import { featuredBox } from "./ui/featured/box";
 import { startFront } from "./ui/front/flow";
 import { reopenGeneral, startHistory } from "./ui/history/flow";
 import { bindMenu, renderMenu } from "./ui/menu";
@@ -18,10 +21,18 @@ const front = loadFronts(modern.battalions.map((b) => b.id));
 // Files that don't load are simply left out. The reasons go to the browser console and `npm run validate`.
 for (const e of [...roster.errors, ...modern.errors, ...front.errors]) console.warn(`Left out ${e.file}: ${e.problems.join("; ")}`);
 
+/** A ready-made fight begins at once. When it is over, a button leads straight to the next one. */
+function playFeatured(fight: Featured) {
+  started(fight);
+  startBracket(app, roster.warriors, roster.squads, showMenu, { fight, onward: () => onwardFrom(roster.featured, fight, playFeatured) });
+}
+
 function showMenu() {
-  renderMenu(app, roster);
+  const duel = () => startBracket(app, roster.warriors, roster.squads, showMenu);
+  renderMenu(app, roster, featuredBox(roster.featured, playFeatured, duel));
+  window.scrollTo(0, 0);
   bindMenu(app, {
-    duel: () => startBracket(app, roster.warriors, roster.squads, showMenu),
+    duel,
     battle: () => startBattle(app, roster.armies, maps, showMenu),
     firefight: () => startFirefight(app, modern, showMenu),
     front: () => startFront(app, front.fronts, modern, showMenu),

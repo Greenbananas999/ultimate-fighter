@@ -6,7 +6,7 @@ import { champion, membersOf, nameOf, nextMatch, pairOf, versus, winnerSide, typ
 import { drawTree, fitTree, treeFor } from "./treeView";
 
 /** The bracket itself: who beat whom, and who is next. The odds of a match show only once it has been fought. `look` is a played match to show the result of. */
-export function renderBoard(root: HTMLElement, t: Tournament, look: number | null, go: { watch: (match: number) => void; setup: () => void; again: () => void; stats: (match: number) => (() => void) | null; menu: () => void }, problem?: string) {
+export function renderBoard(root: HTMLElement, t: Tournament, look: number | null, go: { watch: (match: number) => void; setup: () => void; again: () => void; stats: (match: number) => (() => void) | null; menu: () => void; onward?: () => Choice[] }, problem?: string) {
   const top = el("section", {}), tree = treeFor(t);
   const name = (n: number) => nameOf(t.teams[n]);
   let shown = look;
@@ -36,8 +36,10 @@ export function renderBoard(root: HTMLElement, t: Tournament, look: number | nul
       ...(big.chance < 50 ? [el("p", { class: "meta" }, `BIGGEST SURPRISE: ${name(pair[big.w])} beat ${name(pair[1 - big.w])} with a ${big.chance}% chance`)] : []));
   }
   const change: Choice = { label: "⚙ CHANGE THE TEAMS", go: go.setup };
+  const [first, ...others] = go.onward?.() ?? [];
   const { bar } = next !== null
     ? bottomBar({ label: "START FIGHT ▶", sub: versus(t, next), go: () => go.watch(next) }, change)
+    : first ? bottomBar(first, ...others, { label: "↻ SAME TEAMS AGAIN", go: go.again })
     : bottomBar({ label: "↻ SAME TEAMS AGAIN", sub: "a new draw and new dice", go: go.again }, change);
   const back = el("button", { class: "back", title: "The bracket is kept, and you can go on with it later" }, "◀ MAIN MENU");
   back.addEventListener("click", go.menu);

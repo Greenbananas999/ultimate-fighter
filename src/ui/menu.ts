@@ -39,7 +39,8 @@ function warriorCard(w: Warrior) {
   );
 }
 
-export function renderMenu(root: HTMLElement, roster: Roster) {
+/** `featured` is the box with the ready-made fights, which comes before everything else. */
+export function renderMenu(root: HTMLElement, roster: Roster, featured: HTMLElement | null) {
   root.replaceChildren(
     el(
       "header",
@@ -47,6 +48,7 @@ export function renderMenu(root: HTMLElement, roster: Roster) {
       el("h1", {}, "CLASH OF AGES"),
       el("p", {}, "// HISTORICAL COMBAT SIMULATION LAB · BUILD 0.1"),
     ),
+    ...(featured ? [featured] : []),
     el(
       "nav",
       { class: "modes" },
