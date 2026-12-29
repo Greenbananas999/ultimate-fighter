@@ -6,6 +6,7 @@
   "continent": "south-america",
   "year": 1480,
   "blurb": "A soldier of the largest empire in the Americas, with a sling that could break a sword and a bronze star on a stick.",
+  "history": "In less than a century the Incas built an empire that ran some 4,000 km down the Andes. Soldiers marched on stone roads with storehouses and rope bridges along the way. They had no iron, no horses and no writing, but kept careful records with knotted strings.",
   "stats": {
     "strength": 72,
     "speed": 72,

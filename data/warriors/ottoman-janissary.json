@@ -6,6 +6,7 @@
   "continent": "asia",
   "year": 1600,
   "blurb": "Taken as a boy and raised to be the sultan's soldier: the best-drilled musketeer of his age, with a yatagan in his sash.",
+  "history": "Janissary means \"new soldier\". The first were taken as boys from Christian families in the Balkans, brought up as Muslims and trained as the sultan's own infantry. They marched to one of the first military bands. In time they grew powerful enough to topple sultans, and were abolished in 1826.",
   "stats": {
     "strength": 72,
     "speed": 64,

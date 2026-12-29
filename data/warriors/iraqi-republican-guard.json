@@ -6,6 +6,7 @@
   "continent": "asia",
   "year": 1991,
   "blurb": "One of Saddam Hussein's best-paid and best-armed soldiers, hardened by eight years of war with Iran.",
+  "history": "The Republican Guard began as a unit to protect Iraq's leaders and grew into the best-equipped part of the army during the long war with Iran in the 1980s. Its tanks led the invasion of Kuwait in 1990. It was dissolved in 2003.",
   "stats": {
     "strength": 68,
     "speed": 64,
