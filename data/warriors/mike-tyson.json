@@ -8,10 +8,10 @@
   "blurb": "The youngest heavyweight champion there has ever been, at his very best. No blade, no armor, no fear: he slips under the blow and answers with the hook.",
   "history": "Tyson grew up in Brooklyn and learned to box in Catskill, New York, under the old trainer Cus D'Amato. In 1986, aged 20, he became the youngest heavyweight champion in history. In 1988 he knocked out the unbeaten Michael Spinks in 91 seconds. James \"Buster\" Douglas finally beat him in Tokyo in 1990.",
   "stats": {
-    "strength": 97,
-    "speed": 92,
-    "endurance": 84,
-    "training": 96,
+    "strength": 95,
+    "speed": 90,
+    "endurance": 80,
+    "training": 92,
     "armor": 0,
     "health": 100
   },
@@ -19,19 +19,19 @@
     {
       "name": "Boxing fists",
       "range": "short",
-      "damage": 74,
-      "accuracy": 86,
-      "speed": 96,
-      "armorPiercing": 44,
+      "damage": 56,
+      "accuracy": 78,
+      "speed": 86,
+      "armorPiercing": 30,
       "notes": "Jabs, hooks, uppercuts and body shots in combinations, from the crouching peek-a-boo guard Cus D'Amato taught him."
     },
     {
       "name": "Leaping left hook (fists)",
       "range": "mid",
-      "damage": 80,
-      "accuracy": 72,
-      "speed": 72,
-      "armorPiercing": 46,
+      "damage": 56,
+      "accuracy": 60,
+      "speed": 54,
+      "armorPiercing": 30,
       "notes": "He crosses the gap in one bound with his whole weight behind his left hand."
     }
   ],
@@ -39,7 +39,7 @@
     {
       "name": "Slips and weaves under blows",
       "effect": "defense",
-      "value": 18
+      "value": 8
     },
     {
       "name": "Iron Mike",

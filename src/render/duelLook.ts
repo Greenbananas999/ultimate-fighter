@@ -6,7 +6,7 @@
 import type { Warrior, Weapon } from "../data/schemas";
 import type { BeardStyle, HairStyle } from "./human/face";
 
-export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "gladiator" | "gallic" | "turbanhelm" | "kulah" | "lamellar" | "headcloth" | "openbascinet" | "feathers" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm" | "conical" | "pileus" | "coral" | "cane" | "plumedhat" | "bork" | "lionmane" | "hood" | "szyszak" | "roach" | "bonnet" | "mahiole" | "stetson" | "sombrero" | "fedora" | "flatcap" | "turban" | "morion" | "bearskin" | "conehat" | "jingasa" | "ushanka" | "brodie" | "opshelmet" | "truckercap" | "roundcap" | "kellyhelm" | "balaclava" | "gasmask" | "snowhood" | "kevlar" | "domehelmet" | "beret" | "pakol" | "fieldcap" | "whitekepi" | "bearcap" | "sumerian" | "ostrich" | "tusk" | "taotie" | "phrygian" | "sasanian" | "huncap" | "suttonhoo" | "quetzal" | "tang" | "norman" | "gatorhat" | "keffiyeh" | "hachimaki" | "stovepipe";
+export type Helmet = "none" | "cap" | "softcap" | "crested" | "imperial" | "kabuto" | "greathelm" | "bascinet" | "nasal" | "furcap" | "headdress" | "headband" | "gladiator" | "gallic" | "turbanhelm" | "kulah" | "lamellar" | "headcloth" | "openbascinet" | "feathers" | "tricorne" | "kepi" | "slouch" | "bandana" | "steelpot" | "stahlhelm" | "conical" | "pileus" | "coral" | "cane" | "plumedhat" | "bork" | "lionmane" | "hood" | "szyszak" | "roach" | "bonnet" | "mahiole" | "stetson" | "sombrero" | "fedora" | "flatcap" | "turban" | "morion" | "bearskin" | "conehat" | "jingasa" | "ushanka" | "brodie" | "opshelmet" | "truckercap" | "roundcap" | "kellyhelm" | "balaclava" | "gasmask" | "snowhood" | "kevlar" | "domehelmet" | "beret" | "pakol" | "fieldcap" | "whitekepi" | "bearcap" | "sumerian" | "ostrich" | "tusk" | "taotie" | "phrygian" | "sasanian" | "huncap" | "suttonhoo" | "quetzal" | "tang" | "norman" | "gatorhat" | "keffiyeh" | "hachimaki";
 export type Shield = "none" | "round" | "roundwood" | "tower" | "kite" | "oval" | "feathered" | "wicker" | "arched" | "thureos" | "dhal" | "lacquer" | "hide" | "cone" | "screen" | "square" | "gasha" | "targe" | "spined" | "pelta" | "linden" | "mat" | "trashlid";
 /** How they carry themselves: drilled and economical, wild and heavy, or light on their feet. */
 export type FightStyle = "disciplined" | "wild" | "agile";
@@ -149,7 +149,6 @@ export function weaponKind(name: string, range: Weapon["range"]): WeaponKind {
   if (/bayonet/.test(n)) return "bayonet";
   if (/\bbutt\b/.test(n)) return "butt";
   if (/\bfists?\b/.test(n)) return "fists";
-  if (/felling axe/.test(n)) return "greataxe";
   if (/nunchaku/.test(n)) return "club";
   if (/bokken/.test(n)) return "sword";
   if (/shield bash|\bbash\b/.test(n) || (SHIELD_WORD.test(n) && range !== "long")) return "shield";

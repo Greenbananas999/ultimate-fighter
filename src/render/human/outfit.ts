@@ -250,7 +250,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     case "jaguarvest": W3.jaguarVest(k, look.cloth, "#c88a35", look.metal); waist = 0.034; break;
     case "mingguang": W3.mingguang(k, look.metal, look.trim, look.crest ?? look.cloth); waist = 0.034; break;
     case "hauberk": W3.hauberk(k, look.metal, look.trim); waist = 0.026; break;
-    case "frockcoat": waist = P.frockCoat(k, suiting(look.cloth), look.wrapColor, look.trim, look.metal, look.helmet === "stovepipe"); break;
+    case "frockcoat": waist = P.frockCoat(k, suiting(look.cloth), look.wrapColor, look.trim, look.metal); break;
     case "showdress": waist = P.showDress(k, look.cloth, look.trim, look.legCloth, look.metal); break;
     case "none":
       break;
@@ -442,13 +442,12 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
     case "norman": HW3.normanHelmet(k, bronze, look.trim); break;
     case "keffiyeh": P.keffiyeh(k, look.crest ?? "#eee8d8", look.metal); break;
     case "hachimaki": P.hachimaki(k, look.crest ?? "#f0ece2"); break;
-    case "stovepipe": P.stovepipe(k, look.crest ?? "#121214", "#0c0c0e"); break;
     case "none": break;
   }
   if (look.glasses) P.spectacles(k, look.metal);
   if (look.torso === "showdress") P.hatStar(k, look.metal);
   const head = k.bone("head");
-  const hat = ["tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm", "stetson", "sombrero", "fedora", "flatcap", "morion", "conehat", "jingasa", "ushanka", "brodie", "opshelmet", "truckercap", "roundcap", "kevlar", "domehelmet", "beret", "pakol", "fieldcap", "whitekepi", "stovepipe"].includes(look.helmet);
+  const hat = ["tricorne", "kepi", "slouch", "bandana", "steelpot", "stahlhelm", "stetson", "sombrero", "fedora", "flatcap", "morion", "conehat", "jingasa", "ushanka", "brodie", "opshelmet", "truckercap", "roundcap", "kevlar", "domehelmet", "beret", "pakol", "fieldcap", "whitekepi"].includes(look.helmet);
   const style: HairStyle = hat ? (look.hairStyle === "tied" || look.hairStyle === "long" ? "tail" : "none") : hidden || look.helmet === "cap" || look.helmet === "softcap" ? (look.hairStyle === "long" && (["crested", "gallic", "conical", "pileus"].includes(look.helmet)) || (look.hairStyle === "tied" && look.helmet === "bonnet") ? "tail" : "none") : look.helmet === "furcap" || look.helmet === "nasal" ? (look.hairStyle === "braids" ? "sidebraids" : "none") : look.hairStyle;
   if (style === "tail" && (hat || look.helmet === "bonnet" || look.helmet === "pileus")) hairdo(k, "cropped", look.hair);
   // Under a plain cap the hair still shows at the sides and nape.

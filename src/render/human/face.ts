@@ -36,7 +36,7 @@ export function eyeMaterial(colour: "brown" | "blue") {
 }
 
 export type HairStyle = "none" | "shaved" | "cropped" | "short" | "long" | "tied" | "topknot" | "braids" | "sidebraids" | "curly" | "tail" | "wildtail";
-export type BeardStyle = "none" | "stubble" | "short" | "full" | "long" | "moustache" | "goatee" | "handlebar" | "chincurtain" | "fuses";
+export type BeardStyle = "none" | "stubble" | "short" | "full" | "long" | "moustache" | "goatee" | "handlebar" | "fuses";
 
 /** A braid or ponytail: a tapering rope of hair along a path, swinging from the head. */
 function rope(k: Kit, color: string, pts: [number, number, number][], thick: number, plaits: number) {
@@ -172,14 +172,13 @@ export function beard(k: Kit, style: BeardStyle, color: string) {
       f = style === "goatee" ? Math.max(lip, chin) : lip;
     }
     // A beard along the jaw and under the chin, with the lips and cheeks shaved clean.
-    if (style === "chincurtain") f = Math.min(f, mouthY - 0.013 + Math.max(0, a - 0.026) * 5 - y);
     return f;
   } });
   if (style === "stubble") {
     k.shadow = field;
     return;
   }
-  const [long, layers, fade] = { short: [0.008, 9, 0.011], full: [0.016, 10, 0.012], long: [0.018, 10, 0.012], moustache: [0.008, 9, 0.006], goatee: [0.014, 11, 0.007], handlebar: [0.009, 9, 0.006], chincurtain: [0.017, 11, 0.009], fuses: [0.018, 10, 0.012] }[style];
+  const [long, layers, fade] = { short: [0.008, 9, 0.011], full: [0.016, 10, 0.012], long: [0.018, 10, 0.012], moustache: [0.008, 9, 0.006], goatee: [0.014, 11, 0.007], handlebar: [0.009, 9, 0.006], fuses: [0.018, 10, 0.012] }[style];
   k.fur("beard", field, color, { length: long, layers, off: 0.0006, droop: 0.85, fade, hold: head });
   if (style === "handlebar") {
     // Thick locks combed out from under the nose, down past the mouth and up again at the tips.

@@ -59,7 +59,7 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look; fa
   const cry = (at: number, who: number, what: "effort" | "hurt" | "die", loud = 1) => {
     if (what === "effort" ? at - spoke[who] < BREATH : at > down[who] + 0.5) return;
     spoke[who] = at;
-    add(at, `${what}-${VOICES[(first + who) % VOICES.length]}`, who, loud, { rate: 0.9 + (hash(seed + who * 31) % 17) / 100 });
+    add(at, `${what}-${VOICES[(first + who) % VOICES.length]}`, who, loud, { rate: (0.9 + (hash(seed + who * 31) % 17) / 100) * (men[who].look.woman ? WOMAN : 1) });
   };
 
   for (const b of [...script.beats].sort((p, q) => p.impact - q.impact)) {
@@ -193,4 +193,6 @@ export function planCues(script: Script, men: { warrior: Warrior; look: Look; fa
 
   return cues;
 }
+/** The recorded voices are men's: a woman's is played this much higher. */
+const WOMAN = 1.28;
 const fallsLikeMetal = (kind: WeaponKind, name: string) => ["sword", "saber", "shortsword", "pistol", "axe"].includes(kind) || /mace|hammer/i.test(name);

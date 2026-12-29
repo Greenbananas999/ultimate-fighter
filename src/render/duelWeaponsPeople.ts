@@ -1,7 +1,6 @@
-/** Weapons of the famous people: bare fists, nunchaku, a felling axe, duelling broadsword, curved Arab dagger, wooden sword and a pair of swords. */
+/** Weapons of the famous people: bare fists, nunchaku, a curved Arab dagger, wooden sword and a pair of swords. */
 import * as THREE from "three";
-import { add, axeHead, ball, blade, bone, brass, buildWeapon, cord, hide, iron, point, rod, shared, steel, turned, wound, type WeaponModel } from "./duelWeapons";
-import { grip } from "./duelWeaponsWorld";
+import { add, ball, blade, bone, brass, buildWeapon, cord, iron, point, rod, shared, steel, turned, wound, type WeaponModel } from "./duelWeapons";
 import * as M from "./human/materials";
 
 const PI = Math.PI, UP = new THREE.Vector3(0, 1, 0);
@@ -17,28 +16,6 @@ export function peopleWeapon(name: string): WeaponModel | null {
     return { object: g, edge: [0.02, 0.1], offhand: 0 };
   }
   if (/nunchaku/.test(n)) return nunchaku();
-  if (/felling axe/.test(n)) {
-    // An American axe: a long hickory haft, slightly curved, and a square four-pound head with a flat poll.
-    const line = new THREE.CatmullRomCurve3([V(0, -0.4, 0.03), V(0, -0.34, 0.006), V(0, -0.1, -0.004), V(0, 0.2, 0.004), V(0, 0.5, 0)]), haft = new THREE.TubeGeometry(line, 60, 0.0165, 14);
-    add(g, haft.scale(0.82, 1, 1), shared("hickory", () => M.wood("#a97f4c")));
-    add(g, ball(0.021, 0.8, 1, 1.35), shared("hickory", () => M.wood("#a97f4c")), 0, -0.4, 0.03);
-    const head: [number, number][] = [[-0.052, 0.036], [0.0, 0.041], [0.05, 0.043], [0.115, 0.062], [0.124, 0.03], [0.127, 0], [0.124, -0.03], [0.113, -0.064], [0.05, -0.043], [0, -0.041], [-0.052, -0.036]];
-    add(g, axeHead(head, (z) => (z < 0.02 ? 0.034 : 0.034 * Math.max(0.05, 1 - (z - 0.02) / 0.106))), iron(), 0, 0.46, 0);
-    const bit: [number, number][] = [[0.098, 0.057], [0.116, 0.0625], [0.125, 0.03], [0.1285, 0], [0.125, -0.03], [0.114, -0.0645], [0.097, -0.059]];
-    add(g, axeHead(bit, (z) => 0.0135 * Math.max(0.05, (0.129 - z) / 0.031)), steel(), 0, 0.46, 0);
-    return { object: g, edge: [0.38, 0.55], offhand: -0.3 };
-  }
-  if (/great cavalry broadsword/.test(n)) {
-    // "Cavalry broadswords of the largest size", as Lincoln asked for: a dragoon's straight heavy blade and a brass hilt with three bars.
-    grip(g, -0.1, 0.05, 0.0135, hide());
-    wound(g, -0.09, 0.045, 0.0145, brass(), 14);
-    add(g, turned([[0.002, -0.128], [0.018, -0.12], [0.019, -0.104], [0.0135, -0.096]]).scale(0.9, 1, 1.15), brass());
-    add(g, new THREE.CylinderGeometry(0.046, 0.05, 0.005, 36).scale(0.78, 1, 1.15), brass(), 0, 0.058, 0);
-    add(g, new THREE.TorusGeometry(0.048, 0.0035, 8, 36).rotateX(PI / 2).scale(0.78, 1, 1.15), brass(), 0, 0.058, 0);
-    for (const x of [-0.022, 0, 0.022]) add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(x, 0.058, 0.035), V(x * 1.1, 0.045, 0.062), V(x * 0.8, -0.03, 0.07), V(x * 0.2, -0.1, 0.045), V(0, -0.112, 0.012)]), 30, 0.0036, 8), brass());
-    add(g, blade({ from: 0.06, to: 1.0, width: (v) => (0.04 - 0.009 * v) * point(v, 0.93, 0.7), thick: (v) => 0.008 - 0.004 * v, groove: 0.45, grooveTo: 0.75 }, 44), steel());
-    return { object: g, edge: [0.15, 1.0], offhand: -0.1 };
-  }
   if (/jambiya/.test(n)) {
     // Wasp-waisted hilt with silver caps, and a short, sharply curved blade with a rib down each side.
     add(g, turned([[0.003, -0.082], [0.027, -0.078], [0.026, -0.062], [0.013, -0.035], [0.0125, 0.0], [0.015, 0.03], [0.026, 0.05], [0.027, 0.062], [0.012, 0.066]]).scale(0.62, 1, 1.15), bone());

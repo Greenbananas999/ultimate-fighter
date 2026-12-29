@@ -8,30 +8,30 @@
   "blurb": "The founder of Jeet Kune Do. Smaller than nearly everyone he meets and faster than all of them.",
   "history": "Lee was born in San Francisco in 1940 and grew up in Hong Kong, where he acted in films as a child and studied Wing Chun. Back in America he taught martial arts to anyone who wanted to learn. He died in 1973, aged 32, days before \"Enter the Dragon\" made him a worldwide star.",
   "stats": {
-    "strength": 76,
-    "speed": 99,
-    "endurance": 90,
-    "training": 98,
+    "strength": 72,
+    "speed": 97,
+    "endurance": 86,
+    "training": 94,
     "armor": 0,
-    "health": 96
+    "health": 94
   },
   "weapons": [
     {
       "name": "Fists and kicks",
       "range": "short",
-      "damage": 66,
-      "accuracy": 88,
-      "speed": 99,
-      "armorPiercing": 36,
+      "damage": 50,
+      "accuracy": 80,
+      "speed": 90,
+      "armorPiercing": 26,
       "notes": "Straight punches down the middle, and the side kick he used to stop a man who was coming forward."
     },
     {
       "name": "Nunchaku",
       "range": "mid",
-      "damage": 68,
-      "accuracy": 80,
-      "speed": 92,
-      "armorPiercing": 34,
+      "damage": 50,
+      "accuracy": 68,
+      "speed": 72,
+      "armorPiercing": 24,
       "notes": "Two sticks and a short chain. His films made them famous all over the world."
     }
   ],
@@ -39,12 +39,12 @@
     {
       "name": "Be like water",
       "effect": "defense",
-      "value": 18
+      "value": 8
     },
     {
       "name": "Lightning hands",
       "effect": "speed",
-      "value": 10
+      "value": 6
     },
     {
       "name": "Focus",

@@ -6,7 +6,6 @@
 
 /** For every warrior, by id. One without words of his own (a new one, for example) uses the lists further down. */
 export const WARRIOR_WORDS: Record<string, string> = {
-  "abraham-lincoln": "Honest,Stovepipe,Towering | Rail Splitters,Top Hats,Log Cabins",
   "afghan-mujahideen": "Mountain,Highland,Dusty | Passes,Ridges,Falcons",
   "american-frontiersman": "Buckskin,Backwoods,Coonskin | Longrifles,Trailblazers,Pathfinders",
   "annie-oakley": "Sharpshooting,Bullseye,Little | Sure Shots,Trick Shots,Aces",
@@ -43,7 +42,6 @@ export const WARRIOR_WORDS: Record<string, string> = {
   "inca-warrior": "Andean,Condor,Sun | Condors,Llamas,Slingers",
   "ira-volunteer": "Emerald,Trenchcoat,Misty | Shamrocks,Hedgerows,Fiddlers",
   "iraqi-republican-guard": "Tigris,Desert,Palace | Sandstorms,Scorpions,Date Palms",
-  "jack-churchill": "Mad,Bagpiping,Longbow | Commandos,Broadswords,Bagpipers",
   "japanese-soldier-ww2": "Island,Bamboo,Pacific | Typhoons,Palms,Cranes",
   "knight-templar": "Shining,Gallant,Cloaked | Knights,Towers,Chargers",
   "lakota-warrior": "Plains,Thunder,Prairie | Horses,Bison,Thunderstorms",

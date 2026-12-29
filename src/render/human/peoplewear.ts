@@ -1,7 +1,7 @@
-/** Clothes, hats and small things for the real people in the game: a boxer's trunks and gloves, frock coats, a show dress, hakama, a stovepipe hat, spectacles. */
+/** Clothes, hats and small things for the real people in the game: a boxer's trunks and gloves, frock coats, a show dress, hakama, spectacles. */
 import * as THREE from "three";
 import { boots, tunic } from "./clothes";
-import { brim, size } from "./hats";
+import { size } from "./hats";
 import { bowl } from "./helmets";
 import type { Kit } from "./kit";
 import * as M from "./materials";
@@ -66,7 +66,7 @@ export function boxingBoots(k: Kit, color: string) {
 }
 
 /** A knee-length frock coat of the 1800s over a waistcoat, white shirt and tie. */
-export function frockCoat(k: Kit, stuff: Stuff, waistcoat: string, tie: string, metal: string, bow: boolean) {
+export function frockCoat(k: Kit, stuff: Stuff, waistcoat: string, tie: string, metal: string) {
   const y = k.t.y, L = k.t.length, front = k.body.at("chest").z, white = M.cloth("#e6e2d6", "linen"), silk = M.cloth(tie, "silk"), vest = M.cloth(waistcoat, "wool", true), gold = M.metal(metal, 0.85), knee = y.belt - y.knee;
   k.wear("shirt", { neck: 0.03, armhole: -0.03, bottom: y.belt - 0.03 }, white, { off: 0.008, smooth: 12, hem: 0.003 });
   k.wear("shirt-collar", { neck: 0.058, bottom: y.neck - 0.018, armhole: -0.085, also: (_i, x, h, z) => (z > front ? Math.abs(x) - 0.004 - Math.max(0, h - y.neck - 0.02) * 0.5 : 0.3) }, white, { off: 0.0105, smooth: 6, hem: 0.0025, see: true });
@@ -80,14 +80,8 @@ export function frockCoat(k: Kit, stuff: Stuff, waistcoat: string, tie: string, 
   // Watch chain from a buttonhole to the pocket on his left.
   const a = onTrunk(k, y.belt + 0.1, 0.02, 0.023), b = onTrunk(k, y.belt + 0.085, 0.52, 0.022), mid = a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, -0.032, 0.006));
   k.stud("spine", new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 24, 0.0019, 6), gold, 0, 0, 0);
-  if (bow) {
-    const p = onTrunk(k, y.neck - 0.005, 0, 0.022);
-    for (const s of [-1, 1]) k.stud("neck", new THREE.SphereGeometry(0.017, 14, 10).scale(1.35, 0.65, 0.4), silk, p.x + s * 0.02, p.y + 0.004, p.z - 0.004, [0, s * 0.35, s * 0.12]);
-    k.stud("neck", new THREE.SphereGeometry(0.009, 12, 8), silk, p.x, p.y + 0.012, p.z + 0.004);
-  } else {
-    cutOut(k, "cravat", { neck: 0.02, armhole: -0.08, bottom: y.neck - 0.24 }, silk, 0.0128, [(_x, _h, z) => z - front, (x, h) => 0.014 + 0.022 * smooth(y.neck - h, 0.02, 0.16) - Math.abs(x), (_x, h) => y.neck + 0.006 - h], 0.0045);
-    cutOut(k, "cravat-knot", { neck: 0.03, armhole: -0.08, bottom: y.belt }, silk, 0.02, [(_x, _h, z) => z - front, (x) => 0.019 - Math.abs(x), (_x, h) => h - y.neck + 0.022, (_x, h) => y.neck + 0.01 - h], 0.009);
-  }
+  cutOut(k, "cravat", { neck: 0.02, armhole: -0.08, bottom: y.neck - 0.24 }, silk, 0.0128, [(_x, _h, z) => z - front, (x, h) => 0.014 + 0.022 * smooth(y.neck - h, 0.02, 0.16) - Math.abs(x), (_x, h) => y.neck + 0.006 - h], 0.0045);
+  cutOut(k, "cravat-knot", { neck: 0.03, armhole: -0.08, bottom: y.belt }, silk, 0.02, [(_x, _h, z) => z - front, (x) => 0.019 - Math.abs(x), (_x, h) => h - y.neck + 0.022, (_x, h) => y.neck + 0.01 - h], 0.009);
   // The coat hangs open.
   stuff.mat.side = THREE.DoubleSide;
   const gap = (h: number) => 0.066 + 0.018 * smooth(h, y.belt + 0.04, y.neck - 0.18) - 0.034 * smooth(h, y.neck - 0.12, y.neck), low = y.belt + 0.1;
@@ -129,7 +123,7 @@ export function showDress(k: Kit, color: string, trim: string, leather: string, 
   // Bands of ribbon near the hem follow the same pleats a hair further out.
   const at = (v: number) => y.belt + 0.02 + (bottom - y.belt - 0.02) * v;
   for (const [v0, v1] of [[0.84, 0.88], [0.92, 0.97]]) {
-    const s = k.t.skirt({ ...skirt, top: y.belt + 0.02, bottom, rows: 100, off: 0.034, tile: ribbon.size });
+    const s = k.t.skirt({ ...skirt, top: y.belt + 0.02, bottom, rows: 18, off: 0.0285, tile: ribbon.size });
     s.clip(Array.from({ length: s.count }, (_, i) => Math.min(s.pos[i * 3 + 1] - at(v1), at(v0) - s.pos[i * 3 + 1])));
     k.add("skirt-ribbon", s, ribbon);
   }
@@ -197,26 +191,6 @@ export function hachimaki(k: Kit, color: string) {
   const z = h.midZ - deep - 0.006, low = at - 0.03;
   k.stud("head", new THREE.SphereGeometry(0.014, 12, 8).scale(1.3, 0.85, 0.8), stuff, 0, low, z);
   for (const [s, len] of [[-1, 0.2], [1, 0.16]]) k.add("hachimaki-tail", k.sheet(4, 10, (u, v) => [s * (0.008 + v * 0.045) + (u - 0.5) * 0.026, low - v * len, z - 0.008 - Math.sin(v * PI) * 0.03 - v * 0.03], (_u, v) => [[k.t.bone("head"), 1 - v * 0.6], [k.t.bone("neck"), v * 0.6]]).hem(0.002), stuff);
-}
-
-/** The tall silk hat. */
-export function stovepipe(k: Kit, color: string, band: string) {
-  const silk = M.cloth(color, "silk", true), pad = 0.015, { wide, deep, brow, z, head, h } = size(k, pad), tall = h.top + 0.115 - brow;
-  silk.mat.roughness = 0.42;
-  const wall = (v: number): [number, number, number, number] => {
-    const s = 1 - 0.05 * Math.sin(v * PI) + 0.015 * v;
-    return [wide * s, brow - 0.004 + tall * v, deep * s, z - 0.018 * v];
-  };
-  k.add("hat", k.ring(88, 16, PI, -PI, (v) => wall(v), head, 0.32), silk);
-  k.add("hat-top", k.ring(72, 7, PI, -PI, (v) => {
-    const [x, y, d, c] = wall(1);
-    return [x * (1 - v), y + 0.004 * Math.sin(v * PI), d * (1 - v), c];
-  }, head, 0.32), silk);
-  brim(k, silk, pad, brow, (v) => v * 0.05, (v, a) => v * v * (0.024 * Math.abs(Math.sin(a)) ** 1.5 - 0.004));
-  k.add("hat-band", k.ring(88, 4, -PI, PI, (v) => {
-    const [x, y, d, c] = wall(0.2 * (1 - v) + 0.01);
-    return [x + 0.0035, y, d + 0.0035, c];
-  }, head, 0.32).hem(0.003), M.cloth(band, "silk", true));
 }
 
 /** Pince-nez: two small round lenses and a spring that grips the nose. */

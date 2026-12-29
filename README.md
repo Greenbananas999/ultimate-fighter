@@ -262,6 +262,17 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The time period menu has a new first group, "Stone Age and Bronze Age".
 - Guesses: how the Caveman fought and dressed, the bronze face on the Shang breastplate and the training of the three oldest. Nobody rides, so the Persian, the Hun and the Norman fight on foot.
 
+**10 famous people, 95 fighters in all**
+
+![The ten famous fighters lined up, and punches and kicks landing in duels](docs/duel-famous.jpg)
+
+- Real people from history, each with a short true history on the loading screen: Mike Tyson (1988), Bruce Lee (1973), Lawrence of Arabia (1917), Theodore Roosevelt (1898), Annie Oakley (1889), Bass Reeves (1884), Doc Holliday (1881), Nakano Takeko (1868), Blackbeard (1718) and Miyamoto Musashi (1612). Garibaldi and Ned Kelly were already in.
+- Fighting with bare hands is new (`src/render/duelFists.ts`): jabs, crosses, hooks, uppercuts, body shots and a side kick, a boxer's guard, slipping blows instead of parrying them, and fists that land on the head, the ribs or the shield. A weapon with "fist" in its name uses it, "hook" always throws the hook, and "kick" adds the kick.
+- Also new: women (`"woman": true` in a fighter's `look`), nunchaku whose loose stick swings by itself, a sword in each hand, a side-by-side coach gun, a nickel-plated revolver, spectacles, boxing gloves, frock coats, hakama and a desert headcloth. The pieces are in `src/render/human/peoplewear.ts` and `src/render/duelWeaponsPeople.ts`.
+- Tyson and Lee have boosted numbers, because fists against swords is no fair fight: each wins about 60% against warriors without guns and about 30% against gunmen. Musashi wins 74% and 30%.
+- Two ready-made squads: Hall of Fame and Straight Shooters.
+- Gaps: everyone is drawn at nearly the same height, women cry out with the men's recordings played higher, and the faces are general ones, not portraits.
+
 **Taking cover in gun duels**
 
 ![Men with guns shooting, loading and running between logs, boulders and trees](docs/duel-cover.jpg)
