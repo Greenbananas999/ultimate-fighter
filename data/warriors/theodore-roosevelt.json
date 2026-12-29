@@ -1,0 +1,100 @@
+{
+  "id": "theodore-roosevelt",
+  "name": "Theodore Roosevelt",
+  "era": "Rough Riders, 1898",
+  "origin": "New York",
+  "continent": "north-america",
+  "year": 1898,
+  "blurb": "The colonel of the Rough Riders, spectacles and all, with a revolver brought up from the wreck of the battleship Maine.",
+  "history": "Roosevelt was a sickly boy with asthma who built himself up by boxing, riding and ranching. In 1898 he led his volunteers up the heights outside Santiago in Cuba. Three years later, at 42, he became the youngest President of the United States. He won the Nobel Peace Prize in 1906.",
+  "stats": {
+    "strength": 78,
+    "speed": 68,
+    "endurance": 84,
+    "training": 66,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Colt 1892 revolver from the USS Maine",
+      "range": "long",
+      "damage": 60,
+      "accuracy": 64,
+      "speed": 78,
+      "armorPiercing": 56,
+      "notes": "A double-action navy revolver, raised from the sunken battleship and given to him by his brother-in-law.",
+      "firearm": {
+        "lock": "cartridge",
+        "shots": 6,
+        "reload": 12,
+        "reloads": 3,
+        "reach": 35,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Officer's cavalry sabre",
+      "range": "short",
+      "damage": 70,
+      "accuracy": 64,
+      "speed": 68,
+      "armorPiercing": 38,
+      "notes": "He wore one into his first fight in Cuba, where it kept getting between his legs in the jungle. He never wore it in action again."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "The strenuous life",
+      "effect": "stamina",
+      "value": 12
+    },
+    {
+      "name": "Crowded hour",
+      "effect": "morale",
+      "value": 18
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://standardebooks.org/ebooks/theodore-roosevelt/the-rough-riders/text/chapter-3",
+    "https://www.nps.gov/thrb/learn/historyculture/tr-rr-spanamwar.htm",
+    "https://www.fbi.gov/news/stories/2006/june/roosevelt_revolver061406",
+    "https://www.rockislandauction.com/riac-blog/theodore-roosevelt-guns"
+  ],
+  "addedBy": "claude",
+  "notes": "The revolver is real: it was stolen from his house in 1990 and the FBI returned it in 2006. He was a keen boxer and hunter but a new soldier, so training is middling and spirit is very high. The story about his sword is from his own book about the war. He thought sabres a waste of time for his men, so having him fight with one here is for the sake of the game. Eyesight was his weak point; accuracy is a guess.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#7a6747",
+    "necklace": "#2c4574",
+    "kit": "holster",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "slouch",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "people": "northern",
+    "age": 0.35,
+    "build": "heavy",
+    "skin": "#dba885",
+    "hair": "#6a4a2c",
+    "hairStyle": "cropped",
+    "beardStyle": "moustache",
+    "glasses": true,
+    "cloth": "#a08a5e",
+    "trim": "#33507a",
+    "metal": "#b8924a",
+    "legCloth": "#8f7b54",
+    "wrapColor": "#7a6846",
+    "bootColor": "#4a2c1a",
+    "torso": "fieldjacket",
+    "legs": "gaiters",
+    "feet": "shoes",
+    "neckwear": "scarf",
+    "style": "wild"
+  }
+}

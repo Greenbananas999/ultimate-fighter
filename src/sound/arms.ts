@@ -33,6 +33,7 @@ export function gunSound({ name, firearm }: Weapon): [sound: string, rate: numbe
 type Edge = "blade" | "light" | "heavy" | "mace" | "wood";
 const isMetal = (name: string) => /mace|hammer|nadziak|steel|iron|bronze/i.test(name);
 function edge(kind: WeaponKind, name: string): Edge {
+  if (kind === "fists" || /bokken/i.test(name)) return "wood";
   if (kind === "club") return isMetal(name) ? "mace" : "wood";
   if (kind === "butt" || /staff|taiaha/i.test(name)) return "wood";
   if (kind === "shield") return "mace";
@@ -56,5 +57,5 @@ export const inMetal = (look: Look) => METAL_COATS.includes(look.torso);
 
 export const swingSound: Record<WeaponKind, string> = {
   sword: "swing-blade", saber: "swing-blade", shortsword: "swing-light", shortspear: "swing-light", bayonet: "swing-spear", spear: "swing-spear", polearm: "swing-spear", javelin: "swing-spear",
-  axe: "swing-heavy", greataxe: "swing-heavy", club: "swing-heavy", butt: "swing-heavy", shield: "swing-heavy", bow: "swing-light", longgun: "swing-heavy", pistol: "swing-light",
+  fists: "swing-light", axe: "swing-heavy", greataxe: "swing-heavy", club: "swing-heavy", butt: "swing-heavy", shield: "swing-heavy", bow: "swing-light", longgun: "swing-heavy", pistol: "swing-light",
 };

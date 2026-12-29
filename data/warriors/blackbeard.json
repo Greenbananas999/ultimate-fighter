@@ -1,0 +1,101 @@
+{
+  "id": "blackbeard",
+  "name": "Blackbeard",
+  "era": "Golden age of piracy, 1718",
+  "origin": "England and the Caribbean",
+  "continent": "north-america",
+  "year": 1718,
+  "blurb": "Edward Teach, who went into battle with slow fuses smoking under his hat and three pairs of pistols across his chest.",
+  "history": "Blackbeard probably came from Bristol in England. In 1717 he took a French slave ship, armed it with 40 guns and renamed it Queen Anne's Revenge. The next year he blockaded Charleston, and asked for a chest of medicine as ransom. The Royal Navy killed him off North Carolina in November 1718.",
+  "stats": {
+    "strength": 88,
+    "speed": 62,
+    "endurance": 80,
+    "training": 66,
+    "armor": 0,
+    "health": 100
+  },
+  "weapons": [
+    {
+      "name": "Three brace of flintlock pistols",
+      "range": "long",
+      "damage": 72,
+      "accuracy": 50,
+      "speed": 70,
+      "armorPiercing": 68,
+      "notes": "Six single shots, one after another. There is no time to load again.",
+      "firearm": {
+        "lock": "flintlock",
+        "shots": 6,
+        "reload": 40,
+        "reloads": 0,
+        "reach": 20,
+        "pistol": true
+      }
+    },
+    {
+      "name": "Boarding cutlass",
+      "range": "short",
+      "damage": 74,
+      "accuracy": 68,
+      "speed": 68,
+      "armorPiercing": 32,
+      "notes": "A short heavy blade for fighting on a crowded deck."
+    }
+  ],
+  "xFactors": [
+    {
+      "name": "Terrifying to look at",
+      "effect": "attack",
+      "value": 10
+    },
+    {
+      "name": "Took five shots and twenty cuts",
+      "effect": "stamina",
+      "value": 12
+    },
+    {
+      "name": "Fury",
+      "effect": "morale",
+      "value": 20
+    }
+  ],
+  "confidence": "medium",
+  "sources": [
+    "https://www.rmg.co.uk/stories/maritime-history/who-was-blackbeard",
+    "https://www.worldhistory.org/Blackbeard/"
+  ],
+  "addedBy": "claude",
+  "notes": "The beard tied with ribbons, the burning fuses and the six pistols come from accounts written soon after his death, and may have grown in the telling. That he fell with five bullets and about twenty sword cuts in him was reported by the men who killed him. His strength is a guess from descriptions of a very big man.",
+  "look": {
+    "paint": "none",
+    "cape": null,
+    "shield": "none",
+    "crest": "#17120f",
+    "necklace": null,
+    "kit": "baldric",
+    "arms": "bare",
+    "armor": "none",
+    "helmet": "tricorne",
+    "clothes": "none",
+    "sleeves": "long",
+    "trousers": true,
+    "people": "northern",
+    "age": 0.35,
+    "build": "heavy",
+    "skin": "#c08c66",
+    "hair": "#100d0c",
+    "hairStyle": "long",
+    "beardStyle": "fuses",
+    "cloth": "#2a2022",
+    "trim": "#8c2a22",
+    "metal": "#c9a24a",
+    "legCloth": "#3b3230",
+    "bootColor": "#1e1612",
+    "wrapColor": "#1e1612",
+    "torso": "coat",
+    "legs": "trousers",
+    "feet": "boots",
+    "style": "wild"
+  }
+}
