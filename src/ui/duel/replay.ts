@@ -10,6 +10,7 @@ import { SteadyClock } from "../../render/smoothRun";
 import { loadHuman } from "../../render/human/data";
 import { el, say } from "../dom";
 import { soundButton } from "../soundButton";
+import { detailButton } from "../detailButton";
 import type { Loading } from "./loading";
 
 /** What a replay needs to know about the match it shows: what the teams are called, what the button that leaves early says, and, for the end, a result to show and a bar with the way on. */
@@ -112,7 +113,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       card,
       el("div", { class: "hud-top" },
         fighterBar(0),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, toEnd, back), el("div", { class: "speed" }, directorBtn, slowBtn, soundButton(), skipBtn)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, toEnd, back), el("div", { class: "speed" }, directorBtn, slowBtn, soundButton(), detailButton(), skipBtn)),
         fighterBar(1)),
       pbp,
       el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"),

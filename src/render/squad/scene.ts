@@ -113,7 +113,7 @@ export class SquadScene {
     this.effects.shake = (amount) => this.cam.addShake(amount * 0.8);
     ch.stances(0); // (works out the footsteps)
     this.sound = new FightSound(planCues(ch, this.fighters, fight.events.map((e) => ({ ...e, at: e.t })), this.arena.place, fight.cover, fight.seed, { cards: [0, 1].map((team) => ({ at: -INTRO_SECONDS + (team * INTRO_SECONDS) / 2, men: this.fighters.map((_, i) => i).filter((i) => ch.team(i) === team) })), salutes: this.fighters.map((_, i) => this.saluteAt(i)), end: this.endTime }), this.arena.place, this.endTime);
-    this.sharpness = new Sharpness(this.renderer, () => this.resize());
+    this.sharpness = new Sharpness(this.renderer, () => this.resize(), this.fighters.length);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();
@@ -238,7 +238,7 @@ export class SquadScene {
     }
     this.camera.updateMatrixWorld();
     this.lighter.forEach((l, i) => {
-      l.update(this.camera, this.arena.sun, this.sharpness.struggling);
+      l.update(this.camera, this.arena.sun, this.sharpness.plain);
       // The camera has just turned to a man who was left alone: he is worked out after all, before anybody sees him.
       if (!this.idle[i] || this.fighters[i].figure.unseen) return;
       const f = this.fighters[i];

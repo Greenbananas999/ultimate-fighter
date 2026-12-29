@@ -5,6 +5,7 @@
  */
 import type * as THREE from "three";
 import { SpeedTest } from "./speedTest";
+import { getDetail } from "../render/detail";
 
 // ── Knobs ──
 /** The numbers are worked out over this many seconds, and written this often. */
@@ -85,7 +86,7 @@ export function speedCard(now: number, began: number, renderer: THREE.WebGLRende
     `drawing commands    ${calls}`,
     `triangles           ${Math.round(triangles / 1000)} thousand`,
     `picture size        ${canvas.width} x ${canvas.height}  (sharpness ${renderer.getPixelRatio().toFixed(2)}, screen ${window.devicePixelRatio.toFixed(2)})`,
-    `small men plain     step ${canvas.dataset.plain ?? 0} of 3`,
+    `men drawn           ${canvas.dataset.plain ? "plainly" : "in full"}  (Detail: ${getDetail()})`,
     `graphics card       ${card}`,
     results,
   ].filter(Boolean).join("\n");

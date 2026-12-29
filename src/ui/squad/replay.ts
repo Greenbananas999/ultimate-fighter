@@ -10,6 +10,7 @@ import type { Loading } from "../duel/loading";
 import type { MatchEnds } from "../duel/replay";
 import { el, say } from "../dom";
 import { soundButton } from "../soundButton";
+import { detailButton } from "../detailButton";
 import { bestOf, namesOf, teamLine, type SquadState } from "./state";
 import { killTable } from "./table";
 import { watchCard } from "./watchCard";
@@ -58,7 +59,7 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   root.replaceChildren(
     el("div", { class: "battle-wrap" }, stage, el("div", { class: "vignette" }), popups, card,
       el("div", { class: "hud-top" }, side(0),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button("TO THE END ▶", toEnd), button(match.exit, () => close())), el("div", { class: "speed" }, director, slow, soundButton(), skip)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, button("↺", again, "Replay from the start"), button("TO THE END ▶", toEnd), button(match.exit, () => close())), el("div", { class: "speed" }, director, slow, soundButton(), detailButton(), skip)),
         side(1)),
       watch.box, el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"), endBox));
 

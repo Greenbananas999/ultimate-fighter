@@ -1,8 +1,9 @@
 /** Two small helpers that keep a replay running evenly: a steady clock, and a picture that gets coarser when the computer can't keep up. */
 import type * as THREE from "three";
+import { getDetail, plainFor, tooSlowInFull } from "./detail";
 
 // ── Knobs ──
-/** Below this many pictures a second the replay is drawn more simply and, if that helps, a little coarser... */
+/** Below this many pictures a second the men are drawn plainly (if the Detail setting leaves that to us) and then, if that helps, the picture a little coarser... */
 const SMOOTH_FPS = 50;
 /** ...and below this many, coarser still, but never coarser than this. */
 const JERKY_FPS = 30, COARSEST = 0.6;
@@ -49,13 +50,16 @@ export class SteadyClock {
 }
 
 /**
- * Slower computers get a simpler picture instead of a jerky one. First the men who are small in the picture are drawn
- * plainly, in three steps (`struggling`, see squad/lighter.ts). If that is not enough the picture gets coarser, one step at a time, but only for as
- * long as that helps: where it is the processor that can't keep up, fewer dots change nothing, and they are given back.
+ * Slower computers get a simpler picture instead of a jerky one. First all the men are drawn plainly (see detail.ts and
+ * squad/lighter.ts), once and for the rest of the fight, and from the start in later fights as big. If that is not enough the
+ * picture gets coarser, one step at a time, but only for as long as that helps: where it is the processor that can't keep up,
+ * fewer dots change nothing, and they are given back.
  */
 export class Sharpness {
-  /** How far the computer is from keeping up, 0 to 3: the higher, the more of the men are drawn simply. */
-  struggling = 0;
+  /** Are the men drawn plainly? (Asked every picture, so the Detail button works at once.) */
+  get plain(): boolean {
+    return plainFor(this.men);
+  }
   /** Average real seconds per picture lately, and how many were drawn since anything last changed. */
   private time = 1 / 60;
   private drawn = 0;
@@ -64,10 +68,11 @@ export class Sharpness {
   /** A coarser picture was tried and made no difference. */
   private noUse = false;
 
-  /** `plainest`: how far `struggling` may go. A 1 on 1 is about its two men, so there only a man far off is ever drawn plainly. */
-  constructor(private renderer: THREE.WebGLRenderer, private resize: () => void, private plainest = 3) {}
+  /** `men`: how many fight here. What is too much for this computer is remembered by that number. */
+  constructor(private renderer: THREE.WebGLRenderer, private resize: () => void, private men: number) {}
 
   keepUp(dt: number) {
+    this.renderer.domElement.dataset.plain = this.plain ? "1" : ""; // (for the speed readout)
     if (++this.drawn < 20) return; // the first few are always slow
     this.time += (dt - this.time) * 0.04;
     if (this.drawn < 70) return;
@@ -80,9 +85,8 @@ export class Sharpness {
     }
     this.tried = null;
     if (this.time < 1 / SMOOTH_FPS) return;
-    if (this.struggling < this.plainest) {
-      this.struggling++;
-      this.renderer.domElement.dataset.plain = String(this.struggling); // (for the speed readout)
+    if (getDetail() === "auto" && !this.plain) {
+      tooSlowInFull(this.men);
       this.drawn = 20;
       return;
     }

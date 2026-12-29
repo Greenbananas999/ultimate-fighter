@@ -18,11 +18,11 @@ const HAIR_NEAR = 5;
 /** Nothing on his body is further than this from his hips (metres). */
 const REACH = 1.7;
 /**
- * On a computer that can't keep up, a man who stands less tall in the picture than this share of its height is drawn as one
- * plain piece, coloured but without his cloth, leather and metal. The worse the computer is struggling (1, 2 or 3), the bigger
- * the men that are drawn so. Once plain, he has to be this much taller again to be himself.
+ * On a computer that can't keep up (or when the Detail setting says so) every man is drawn as one plain piece, coloured but
+ * without his cloth, leather and metal. A plain man who stands less tall in the picture than this share of its height also
+ * has his hands worked out only every third picture.
  */
-const PLAIN_BELOW = [0, 0.3, 0.45, 0.62], DETAIL_AGAIN = 1.2;
+const SMALL_BELOW = 0.3;
 /** That plain copy is made of points this far apart (metres). */
 const PLAIN = 0.022;
 /** Things on this layer are only seen by the sun, not by the camera. */
@@ -116,14 +116,15 @@ export class Lighter {
     shadow.bind(skeleton, new THREE.Matrix4());
   }
 
-  /** After he has been put in his place for this picture. Also notes whether anybody can see him or his shadow (`sun`: the way to the sun). `struggling`: how far the computer is from keeping up, 0 to 3. */
-  update(camera: THREE.Camera, sun?: THREE.Vector3, struggling = 0) {
+  /** After he has been put in his place for this picture. Also notes whether anybody can see him or his shadow (`sun`: the way to the sun). `plain`: draw him plainly. */
+  update(camera: THREE.Camera, sun?: THREE.Vector3, plain = false) {
     const { root, hips } = this.fighter.figure;
     hips.getWorldPosition(this.hips);
     const far = this.hips.distanceTo(camera.position);
     this.hairShadows(far < this.hairNear);
     const lens = camera instanceof THREE.PerspectiveCamera ? Math.tan((camera.fov * Math.PI) / 360) : 0.3, tall = 1.8 / (2 * far * lens);
-    this.simple(tall < PLAIN_BELOW[struggling] * (this.plain.visible ? DETAIL_AGAIN : 1));
+    this.simple(plain);
+    this.fighter.figure.small = plain && tall < SMALL_BELOW;
     // (A little before he comes into the picture, his hands are worked out again.)
     this.fighter.figure.unseen = !inView(camera).intersectsSphere(seen.set(this.hips, REACH + 0.6));
     if (this.fighter.figure.unseen && sun) {
@@ -138,7 +139,7 @@ export class Lighter {
   /** Show the plain copy of him in place of his detailed pieces, or the other way round. */
   private simple(on: boolean) {
     if (on === this.plain.visible) return;
-    this.plain.visible = this.fighter.figure.small = on;
+    this.plain.visible = on;
     if (on) this.away = this.detail.filter((m) => m.visible);
     for (const m of this.away) m.visible = !on;
   }
