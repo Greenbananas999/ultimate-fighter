@@ -142,6 +142,8 @@ export class Lighter {
       for (const m of made) if (m instanceof THREE.SkinnedMesh) m.boundingSphere = this.round;
       this[list] = [...all.filter((m) => m.parent), ...made];
     }
+    // His skin comes after his clothes, so that what they cover is not worked out for nothing.
+    for (const m of this.detail) if (skin.has(m.material as THREE.Material)) m.renderOrder = 1;
   }
 
   /** After he has been put in his place for this picture. Also notes whether anybody can see him or his shadow (`sun`: the way to the sun). `plain`: draw him plainly. */

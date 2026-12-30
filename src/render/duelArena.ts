@@ -43,6 +43,9 @@ const TOWN_SHADOWS = 25;
 /** Round a squad: enough for everybody in the picture. */
 const SQUAD_SHADOWS = 13;
 
+/** The shadow picture is this many dots wide. (It was 4096 for squads as well, which is four times the work, and built-in graphics feel it.) */
+const SHADOW_DOTS = 2048, TOWN_DOTS = 4096;
+
 /** `clear` is how far from the centre the fighters start, so nothing is built in their way. Await loadArena(place) first.
  * `squad`: more than two men, so the shadows reach further; and in a town they fight on the open green, where the cover stands as well. */
 export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, place: Place, seed: number, clear: number, cover: Piece[] = [], town: Town | null = null, squad = false): Arena {
@@ -61,7 +64,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   const key = new THREE.DirectionalLight(mood.key, mood.keyPower);
   key.castShadow = true;
   key.shadow.camera.layers.enable(SHADOW_ONLY);
-  key.shadow.mapSize.setScalar(town || squad ? 4096 : 2048);
+  key.shadow.mapSize.setScalar(town ? TOWN_DOTS : SHADOW_DOTS);
   Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: town ? 90 : 60 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
@@ -91,6 +94,10 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
     standing.add(object);
     for (const l of leaves) scene.add(l);
   }
+  // Solid scenery is drawn after the men, so that what they hide of it is not worked out for nothing.
+  standing.traverse((o) => {
+    if (o instanceof THREE.Mesh && !(o.material as THREE.Material).transparent) o.renderOrder = 2;
+  });
   scene.add(standing, torches.object);
 
   const shadeSize = 56 * scale, shade = bakeShade(renderer, standing, keyDir, shadeSize);

@@ -1,4 +1,4 @@
-import { speedCard } from "../speedCard";
+import { holdsStill, speedCard } from "../speedCard";
 import { loadArena } from "../../render/arena/load";
 import type { Place } from "../../render/arena/places";
 import { FIGHTER_COLORS } from "../../render/duelScene";
@@ -107,9 +107,9 @@ export function renderReplay(root: HTMLElement, fight: SquadResult, teams: Squad
   window.addEventListener("keydown", onKey);
 
   const frame = (now: number, scene: SquadScene) => {
-    const began = performance.now(), dt = steady.next(now), end = scene.endTime, before = time;
-    time = Math.min(end, time + dt * speed * scene.pace(time));
-    scene.render(time, dt);
+    const began = performance.now(), dt = steady.next(now), still = holdsStill(), end = scene.endTime, before = time;
+    time = Math.min(end, time + (still ? 0 : dt * speed * scene.pace(time)));
+    scene.render(time, still ? 0 : dt);
     speedCard(now, began, scene.renderer);
     say(clock, `${Math.max(0, Math.min(fight.duration, time)).toFixed(1)} s`);
     const team = scene.presenting(time);

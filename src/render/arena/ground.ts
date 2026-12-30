@@ -90,6 +90,7 @@ export function buildGround(place: Place, scale: number, shade: THREE.Texture, s
   };
   const mesh = new THREE.Mesh(g, mat);
   mesh.receiveShadow = true;
+  mesh.renderOrder = 4; // after the men and the stones, so that only the part that shows is worked out: it is the dearest thing in the picture
   return { mesh, men };
 }
 

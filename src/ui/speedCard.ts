@@ -4,6 +4,8 @@
  * the fight ran without each, which shows what this computer finds hard. Nothing here changes how a fight comes out.
  */
 import type * as THREE from "three";
+import { Camera } from "three";
+import { ChipClock } from "./chipClock";
 import { SpeedTest } from "./speedTest";
 import { getDetail } from "../render/detail";
 
@@ -18,6 +20,7 @@ let box: HTMLElement | null = null, shown = false, card = "", test: SpeedTest | 
 const came: number[] = [], worked: number[] = [], drew: number[] = [];
 let wrote = 0, drawing = 0, results = "";
 /** The renderer whose drawing is being timed, and what it was last asked to draw. */
+let chip: ChipClock | null = null, bare: ((o: THREE.Object3D) => void) | null = null;
 let timed: THREE.WebGLRenderer | null = null, world: THREE.Object3D | null = null;
 
 window.addEventListener("keydown", (e) => {
@@ -42,14 +45,23 @@ function cardName(renderer: THREE.WebGLRenderer): string {
 /** From now on, note how long this renderer takes over each picture and what it draws. */
 function time(renderer: THREE.WebGLRenderer) {
   timed = renderer;
+  chip = new ChipClock(renderer);
   const draw = renderer.render.bind(renderer);
+  const eye = new Camera();
+  bare = (o) => draw(o, eye);
   renderer.render = (scene, camera) => {
     const from = performance.now();
-    draw(scene, camera);
+    chip?.start();
+    if (test) test.draw(() => draw(scene, camera));
+    else draw(scene, camera);
+    chip?.stop();
     drawing += performance.now() - from;
     world = scene;
   };
 }
+
+/** While the F4 test runs the fight stands still, so that every step is measured on the same picture. */
+export const holdsStill = () => test !== null;
 
 const mean = (all: number[]) => all.reduce((a, b) => a + b, 0) / Math.max(1, all.length);
 
@@ -66,11 +78,11 @@ export function speedCard(now: number, began: number, renderer: THREE.WebGLRende
   drawing = 0;
   while (came.length > 2 && now - came[0] > OVER * 1000) came.shift(), worked.shift(), drew.shift();
   if (wanted && world) {
-    test ??= new SpeedTest(renderer, world);
+    test ??= new SpeedTest(renderer, world, (o) => bare?.(o));
     wanted = false;
   }
   if (test) {
-    results = test.picture(now, worked[worked.length - 1], drew[drew.length - 1]);
+    results = test.picture(now, worked[worked.length - 1], drew[drew.length - 1], chip!);
     if (test.done) test = null;
   }
   if (now - wrote < 500 || came.length < 3) return;
@@ -83,6 +95,7 @@ export function speedCard(now: number, began: number, renderer: THREE.WebGLRende
     `usual / slowest     ${gaps[n >> 1].toFixed(1)} / ${gaps[n - 1].toFixed(1)} ms`,
     `stutters in ${OVER} s     ${gaps.filter((g) => g > STUTTER).length}`,
     `program's own work  ${mean(worked).toFixed(1)} ms a picture, of which drawing ${mean(drew).toFixed(1)}`,
+    `graphics chip       ${chip?.say() ?? ""} ms a picture`,
     `drawing commands    ${calls}`,
     `triangles           ${Math.round(triangles / 1000)} thousand`,
     `picture size        ${canvas.width} x ${canvas.height}  (sharpness ${renderer.getPixelRatio().toFixed(2)}, screen ${window.devicePixelRatio.toFixed(2)})`,

@@ -1,4 +1,4 @@
-import { speedCard } from "../speedCard";
+import { holdsStill, speedCard } from "../speedCard";
 import type { Warrior } from "../../data/schemas";
 import type { Piece } from "../../sim/cover/ground";
 import type { DuelEvent, DuelResult } from "../../sim/duel";
@@ -170,11 +170,11 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   const steady = new SteadyClock();
   let frameId = 0, shownEvents = -1;
   const frame = (now: number, scene: DuelScene) => {
-    const began = performance.now(), dt = steady.next(now);
+    const began = performance.now(), dt = steady.next(now), still = holdsStill();
     const end = scene.endTime;
     const wasEnd = time >= end;
-    time = Math.min(end, time + dt * speed * scene.pace(time));
-    scene.render(time, dt);
+    time = Math.min(end, time + (still ? 0 : dt * speed * scene.pace(time)));
+    scene.render(time, still ? 0 : dt);
     speedCard(now, began, scene.renderer);
     say(clock, `${scene.fightClock(time).toFixed(1)} s`);
     // Intro name cards.

@@ -15,14 +15,14 @@ export interface Ride {
   at: THREE.Matrix4;
   bone: number;
 }
-/** What is drawn in one go: seen from the front only, from both sides, or cut out of a picture (hair, fur, feathers). */
-type Kind = "front" | "both" | "cut";
+/** What is drawn in one go: seen from the front only, from both sides, cut out of a picture (hair, fur, feathers), or with a big painted picture on it (shields, shirts). */
+type Kind = "front" | "both" | "cut" | "bigFront" | "bigBoth" | "bigCut";
 /** The numbers for shine and bumps are kept as whole ones up to 65535, which stands for this much. */
 const MOST = 4;
 /** A page is this many dots wide and high. The patterns that repeat all fit; bigger painted ones (shields, shirts) go on bigger pages of their own. */
 const PAGE = 512, BIGGEST = 2048;
-/** Pages from this number on are the big ones. */
-const BIG = 128;
+/** How carefully the pictures are read where a surface is seen at a slant. More is sharper and slower; bumps and shine can do with less than colour. */
+const SLANT = { colour: 4, other: 2 };
 
 type Picture = { width: number; height: number; data?: Uint8Array };
 /** Pictures that are already the right size for a page, kept for later fights. */
@@ -89,7 +89,7 @@ class Book {
     book.magFilter = THREE.LinearFilter;
     book.minFilter = THREE.LinearMipmapLinearFilter;
     book.generateMipmaps = true;
-    book.anisotropy = 8;
+    book.anisotropy = colour ? SLANT.colour : SLANT.other;
     if (colour) book.colorSpace = THREE.SRGBColorSpace;
     // (The card has its own copy from then on.)
     book.onUpdate = () => void ((book.image as { data: Uint8Array | null }).data = null);
@@ -114,7 +114,7 @@ export class Sheet {
   /** Bending and hard things have their own: one material drawn in two ways has to be set up again at every change. */
   private stuff = { bends: this.kinds(), hard: this.kinds() };
   /** Hair throws the shadow of its picture. */
-  private cutShadow = { bends: this.shadow(), hard: this.shadow() };
+  private cutShadow = { cut: { bends: this.shadow(false), hard: this.shadow(false) }, bigCut: { bends: this.shadow(true), hard: this.shadow(true) } };
 
   /**
    * Draw these pieces of one man (or one part of his weapon) in as few goes as possible. The ones that fit are taken away and
@@ -125,7 +125,8 @@ export class Sheet {
     const groups = new Map<Kind, Piece[]>(), made: Piece[] = [];
     for (const p of pieces) {
       if (!fits(p)) continue;
-      const m = p.material as Std, kind: Kind = m.alphaTest > 0 ? "cut" : m.side === THREE.DoubleSide ? "both" : "front";
+      const m = p.material as Std, big = m.map !== null && isBig(m.map), both = m.side === THREE.DoubleSide;
+      const kind: Kind = m.alphaTest > 0 ? (big ? "bigCut" : "cut") : both ? (big ? "bigBoth" : "both") : big ? "bigFront" : "front";
       groups.set(kind, [...(groups.get(kind) ?? []), p]);
     }
     for (const [kind, g] of groups) {
@@ -133,7 +134,7 @@ export class Sheet {
       const one: Piece = skeleton ? new THREE.SkinnedMesh(shape, stuff) : new THREE.Mesh(shape, stuff);
       one.receiveShadow = true;
       one.castShadow = g.some((p) => p.castShadow);
-      if (kind === "cut") one.customDepthMaterial = this.cutShadow[side];
+      if (kind === "cut" || kind === "bigCut") one.customDepthMaterial = this.cutShadow[kind][side];
       parent.add(one);
       if (one instanceof THREE.SkinnedMesh) one.bind(skeleton!, new THREE.Matrix4());
       one.updateMatrixWorld(true);
@@ -174,7 +175,7 @@ export class Sheet {
     }
     const own = [...m.color.toArray(), 1], tint = m.vertexColors ? g.attributes.color : undefined;
     put("color", 4, Float32Array, (i, c) => own[c] * (tint && c < tint.itemSize ? tint.getComponent(i, c) : 1));
-    const colour = m.map && isBig(m.map) ? BIG + this.bigs.find(m.map) : this.colours.find(m.map), which = [colour, this.bumps.find(m.normalMap), this.shines.find(m.roughnessMap), 0];
+    const colour = m.map && isBig(m.map) ? this.bigs.find(m.map) : this.colours.find(m.map), which = [colour, this.bumps.find(m.normalMap), this.shines.find(m.roughnessMap), 0];
     put("pages", 4, Uint8Array, (_, c) => which[c]);
     const how = [m.roughness, m.metalness, m.normalScale.x, m.alphaTest].map((x) => Math.round((Math.min(MOST, x) / MOST) * 65535));
     put("how", 4, Uint16Array, (_, c) => how[c], true);
@@ -190,42 +191,38 @@ export class Sheet {
   }
 
   private kinds(): Record<Kind, Std> {
-    const make = (side: THREE.Side, cut: boolean) => {
+    const make = (side: THREE.Side, cut = false, big = false) => {
       // (The dot only tells the library that there are pictures; the real ones come from the books.)
       const m = new THREE.MeshStandardMaterial({ map: DOT, normalMap: DOT, roughnessMap: DOT, metalnessMap: DOT, roughness: 1, metalness: 1, vertexColors: true, side, alphaTest: cut ? 0.5 : 0 });
       m.onBeforeCompile = (s) => {
-        this.open(s, cut);
+        this.open(s, cut, big);
         s.fragmentShader = swap(s.fragmentShader, "#include <roughnessmap_fragment>", chunk("roughnessmap_fragment", "texture2D( roughnessMap, vRoughnessMapUv )", "texture( pShine, vec3( vMapUv, vPages.z ) )").replace("#endif", "roughnessFactor *= vHow.x;\n#endif"));
         s.fragmentShader = swap(s.fragmentShader, "#include <metalnessmap_fragment>", chunk("metalnessmap_fragment", "texture2D( metalnessMap, vMetalnessMapUv )", "texelRoughness * vHow.y"));
         s.fragmentShader = swap(s.fragmentShader, "#include <normal_fragment_maps>", swap(chunk("normal_fragment_maps", "texture2D( normalMap, vNormalMapUv )", "texture( pBump, vec3( vMapUv, vPages.y ) )"), "mapN.xy *= normalScale", "mapN.xy *= vHow.z"));
       };
-      m.customProgramCacheKey = () => `sheet ${cut}`;
+      m.customProgramCacheKey = () => `sheet ${cut} ${big}`;
       return m;
     };
-    return { front: make(THREE.FrontSide, false), both: make(THREE.DoubleSide, false), cut: make(THREE.DoubleSide, true) };
+    return { front: make(THREE.FrontSide), both: make(THREE.DoubleSide), cut: make(THREE.DoubleSide, true), bigFront: make(THREE.FrontSide, false, true), bigBoth: make(THREE.DoubleSide, false, true), bigCut: make(THREE.DoubleSide, true, true) };
   }
 
-  private shadow(): THREE.MeshDepthMaterial {
+  private shadow(big: boolean): THREE.MeshDepthMaterial {
     const m = new THREE.MeshDepthMaterial({ map: DOT, alphaTest: 0.5 });
-    m.onBeforeCompile = (s) => this.open(s, true);
-    m.customProgramCacheKey = () => "sheet shadow";
+    m.onBeforeCompile = (s) => this.open(s, true, big);
+    m.customProgramCacheKey = () => `sheet shadow ${big}`;
     return m;
   }
 
   /** What every program needs: the page numbers, the books, and the colour from its page. */
-  private open(s: THREE.WebGLProgramParametersWithUniforms, cut: boolean) {
+  private open(s: THREE.WebGLProgramParametersWithUniforms, cut: boolean, big: boolean) {
     Object.assign(s.uniforms, this.books);
     s.vertexShader = swap(s.vertexShader, "#include <common>", "#include <common>\nattribute vec4 pages;\nattribute vec4 how;\nflat varying vec4 vPages;\nflat varying vec4 vHow;");
     s.vertexShader = swap(s.vertexShader, "#include <begin_vertex>", `#include <begin_vertex>\nvPages = pages;\nvHow = how * ${MOST.toFixed(1)};`);
     s.fragmentShader = swap(s.fragmentShader, "#include <common>", `#include <common>
       uniform highp sampler2DArray pColour, pBig, pBump, pShine;
       flat varying vec4 vPages;
-      flat varying vec4 vHow;
-      vec4 fromPage( vec2 at ) {
-        vec2 dx = dFdx( at ), dy = dFdy( at );
-        return vPages.x < ${BIG.toFixed(1)} ? textureGrad( pColour, vec3( at, vPages.x ), dx, dy ) : textureGrad( pBig, vec3( at, vPages.x - ${BIG.toFixed(1)} ), dx, dy );
-      }`);
-    s.fragmentShader = swap(s.fragmentShader, "#include <map_fragment>", chunk("map_fragment", "texture2D( map, vMapUv )", "fromPage( vMapUv )"));
+      flat varying vec4 vHow;`);
+    s.fragmentShader = swap(s.fragmentShader, "#include <map_fragment>", chunk("map_fragment", "texture2D( map, vMapUv )", `texture( ${big ? "pBig" : "pColour"}, vec3( vMapUv, vPages.x ) )`));
     if (cut) s.fragmentShader = swap(s.fragmentShader, "#include <alphatest_fragment>", "if ( diffuseColor.a < vHow.w ) discard;");
   }
 }
