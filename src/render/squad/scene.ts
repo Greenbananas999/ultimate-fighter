@@ -30,6 +30,7 @@ import { FightSound } from "../../sound/fightSound";
 import { SquadCamera } from "./camera";
 import { SquadChoreo } from "./choreo";
 import { Lighter } from "./lighter";
+import { Sheet } from "./sheet";
 import { OnCamera, type Watched } from "./onCamera";
 import { Film } from "./shots";
 
@@ -92,7 +93,9 @@ export class SquadScene {
     this.contacts = new Contacts(this.fighters, ch);
     this.contacts.rehearse();
     this.rehearseDeaths();
-    this.lighter = this.fighters.map((f) => new Lighter(f));
+    const sheet = new Sheet();
+    this.lighter = this.fighters.map((f) => new Lighter(f, sheet));
+    sheet.close();
     this.chests = men.map(() => new THREE.Vector3());
     this.trails = men.map(() => new Trail("#ffffff"));
     this.tags = men.map((_, i) => tag(ch.team(i)));

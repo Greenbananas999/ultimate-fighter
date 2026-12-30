@@ -2,8 +2,11 @@
 export type Detail = "auto" | "full" | "plain";
 
 const KEY = "clash-detail";
-/** `slowAt`: with "auto", the fewest men in a fight that this computer could not draw in full fast enough. */
-type Kept = { choice: Detail; slowAt?: number };
+/**
+ * `slowFrom`: with "auto", the fewest men in a fight that this computer could not draw in full fast enough. (It was called slowAt
+ * before the men shared their pictures, see squad/sheet.ts. That made full detail much cheaper, so what was found out then no longer counts.)
+ */
+type Kept = { choice: Detail; slowFrom?: number };
 let kept: Kept | null = null;
 
 function read(): Kept {
@@ -33,12 +36,12 @@ export const setDetail = (choice: Detail) => keep({ choice });
 
 /** Are the men of a fight with this many in it drawn plainly? All of them, all the time: a man who changes his look in the middle of a fight is worse than a plain one. */
 export function plainFor(men: number): boolean {
-  const { choice, slowAt } = read();
-  return choice === "plain" || (choice === "auto" && slowAt !== undefined && men >= slowAt);
+  const { choice, slowFrom } = read();
+  return choice === "plain" || (choice === "auto" && slowFrom !== undefined && men >= slowFrom);
 }
 
 /** "Auto" has seen that a fight with this many men is too much in full. From now on, and in later fights as big or bigger, they are plain. */
 export function tooSlowInFull(men: number) {
-  const { choice, slowAt } = read();
-  if (choice === "auto" && !(slowAt !== undefined && slowAt <= men)) keep({ choice, slowAt: men });
+  const { choice, slowFrom } = read();
+  if (choice === "auto" && !(slowFrom !== undefined && slowFrom <= men)) keep({ choice, slowFrom: men });
 }

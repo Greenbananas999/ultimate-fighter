@@ -121,6 +121,8 @@ export interface WeaponModel {
   offhand: number;
   /** Bows: pull the string to a point in the bow's own frame (null = let it go straight). */
   draw?: (to: THREE.Vector3 | null) => void;
+  /** Bows: the pieces that `draw` moves (the string and the arrow). */
+  drawn?: THREE.Object3D[];
   /** Thrown weapons: the part that leaves the hand (a spear-thrower stays behind). */
   missile?: THREE.Object3D;
   /** Which way the handle runs through the main hand, thumb end first, if not straight along the weapon. */
@@ -425,7 +427,7 @@ export function buildWeapon(kind: WeaponKind, name: string): WeaponModel {
         }
       };
       draw(null);
-      return { object: g, edge: [0, 0], offhand: 0, draw };
+      return { object: g, edge: [0, 0], offhand: 0, draw, drawn: [...string, arrow] };
     }
     default: {
       const norse = /double-edged|viking|ulfberht|spatha/.test(n);
