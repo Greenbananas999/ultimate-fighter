@@ -144,7 +144,7 @@ export class Sheet {
     return made;
   }
 
-  /** All the men are in: bind the books. */
+  /** All the men are in: bind the books. Also when the graphics card has lost them (see restore.ts): the pictures they were made of are still here. */
   close() {
     this.books.pColour.value = this.colours.print(true);
     this.books.pBig.value = this.bigs.print(true);

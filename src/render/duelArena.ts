@@ -32,6 +32,8 @@ export interface Arena {
   scenery: Piece[];
   /** The way to the sun, for working out where shadows fall. */
   sun: THREE.Vector3;
+  /** Paint again what the graphics card has lost. */
+  restore(): void;
   /** Keep the shadow area, the fires, the wind and the weather up to date. */
   update(time: number, focus: THREE.Vector3, camera: THREE.Vector3, men: { x: number; z: number }[]): void;
 }
@@ -100,7 +102,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   });
   scene.add(standing, torches.object);
 
-  const shadeSize = 56 * scale, shade = bakeShade(renderer, standing, keyDir, shadeSize);
+  const shadeSize = 56 * scale, baked = bakeShade(renderer, standing, keyDir, shadeSize), shade = baked.texture;
   const ground = buildGround(place, scale, shade, shadeSize, noiseMap);
   scene.add(ground.mesh);
   const free = built ? (x: number, z: number) => built.open(x, z) && (Math.abs(z) > place.worn + 0.2 || rand() < 0.03) : (x: number, z: number, from: number) => Math.hypot(x, z) > from && !(from > 0 && Math.abs(z) < 2.5 * size && Math.abs(x) < clear + 4) && !stones.taken.some(([tx, tz, r]) => Math.hypot(x - tx, z - tz) < r * 0.8) && cover.every((p) => Math.hypot(x - p.x, z - p.z) > p.r * 0.7);
@@ -112,6 +114,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   const drift = new THREE.Vector3();
   return {
     mood, place, scale, sun: keyDir, solid: built?.solid ?? null, scenery: stones.taken.map(([x, z, r]) => ({ x, z, r, tall: true, stuff: "stone" })),
+    restore: () => void bakeShade(renderer, standing, keyDir, shadeSize, baked),
     update(time, focus, camera, men) {
       ground.men.forEach((pair, i) => pair.set(men[i * 2]?.x ?? 99, men[i * 2]?.z ?? 99, men[i * 2 + 1]?.x ?? 99, men[i * 2 + 1]?.z ?? 99));
       blow.time.value = time + 20; // never below zero, not even in the introduction

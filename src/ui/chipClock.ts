@@ -10,6 +10,7 @@ export class ChipClock {
   private waiting: WebGLQuery[] = [];
   private all: number[] = [];
   private running = false;
+  private lost = false;
 
   constructor(renderer: THREE.WebGLRenderer) {
     this.gl = renderer.getContext() as WebGL2RenderingContext;
@@ -17,6 +18,14 @@ export class ChipClock {
   }
 
   start() {
+    if (this.gl.isContextLost()) {
+      // (The card was taken away: questions asked before that are never answered.)
+      this.waiting = [];
+      this.lost = true;
+      return;
+    }
+    if (this.lost) this.ext = this.gl.getExtension("EXT_disjoint_timer_query_webgl2");
+    this.lost = false;
     if (!this.ext || this.waiting.length > 8) return;
     const q = this.gl.createQuery();
     if (!q) return;
@@ -26,7 +35,7 @@ export class ChipClock {
   }
 
   stop() {
-    if (!this.ext) return;
+    if (!this.ext || this.lost) return;
     if (this.running) this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);
     this.running = false;
     // (When the chip was busy with something else in between, its answers mean nothing.)

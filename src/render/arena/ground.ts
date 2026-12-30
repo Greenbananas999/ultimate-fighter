@@ -96,10 +96,9 @@ export function buildGround(place: Place, scale: number, shade: THREE.Texture, s
 
 /**
  * The soft shadow picture: squash everything that stands about flat onto the ground, away from the light,
- * and look at it from above. White is lit, black is shadow.
+ * and look at it from above. White is lit, black is shadow. `target`: paint it again on the one from last time.
  */
-export function bakeShade(renderer: THREE.WebGLRenderer, standing: THREE.Object3D, toLight: THREE.Vector3, size: number): THREE.Texture {
-  const target = new THREE.WebGLRenderTarget(2048, 2048, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false });
+export function bakeShade(renderer: THREE.WebGLRenderer, standing: THREE.Object3D, toLight: THREE.Vector3, size: number, target = new THREE.WebGLRenderTarget(2048, 2048, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false })): THREE.WebGLRenderTarget {
   const flat = new THREE.Scene(), squash = new THREE.Group(), above = new THREE.OrthographicCamera(-size / 2, size / 2, size / 2, -size / 2, 0, 20);
   above.position.y = 10;
   above.up.set(0, 0, -1);
@@ -119,5 +118,5 @@ export function bakeShade(renderer: THREE.WebGLRenderer, standing: THREE.Object3
   flat.overrideMaterial.dispose();
   squash.remove(standing);
   home?.add(standing);
-  return target.texture;
+  return target;
 }
