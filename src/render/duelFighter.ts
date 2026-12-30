@@ -22,6 +22,19 @@ import { BALL } from "./duelSteps";
 import { buildWeapon, type WeaponModel } from "./duelWeapons";
 
 const smooth = (v: number) => THREE.MathUtils.smoothstep(v, 0, 1);
+/** A man who is hit as he strikes shows it this long after his own blow has landed (seconds). */
+const STRUCK_LATE = 0.1;
+/** Holding a spear or javelin up by his head, how firmly his elbow is kept out to the side (0 = wherever is easiest, 1 = always), and how far below the shoulder it hangs (metres). */
+const ELBOW_OUT = 1, ELBOW_HANGS = 0.08;
+/**
+ * Struck while his weight is still going forward behind his own blow, he has to be stopped before he can be thrown
+ * back: it takes him this much longer (seconds), and his hips go only this share of the way.
+ */
+const STOPPING = 0.12, STOPPED_SHORT = 0.55;
+/** A reaction whose first key pose (0.08 s after the blow) is reached `longer` seconds late; the rest follows on. */
+const slower = (at: number, longer: number) => (at <= -0.02 ? at : at < 0.08 + longer ? -0.02 + ((at + 0.02) * 0.1) / (0.1 + longer) : at - longer);
+/** The parts of a pose that place the weapon arm. */
+const WEAPON_ARM = ["rRaise", "rSweep", "rOut", "rElbow", "blade", "bladeRoll", "aim"] as const;
 
 /** Where a weapon starts and ends, measured along itself. */
 function boxOf(object: THREE.Object3D): THREE.Box3 {
@@ -340,8 +353,10 @@ export class Fighter {
       return;
     }
     const shield = this.look.shield !== "none";
-    // He changes weapon in good time for the next blow, but not in the middle of this one.
-    const beats = ch.beatsOf(this.who), blow = beats.find((b) => b.actor === this.who && time > b.release - 0.5 && time < b.release + 0.3);
+    // He changes weapon in good time for the next blow, but not in the middle of this one (a gun is quicker done with).
+    const beats = ch.beatsOf(this.who);
+    let blow: Beat | undefined;
+    for (const b of beats) if (b.actor === this.who && time > b.release - 0.5 && time < b.release + (b.shot ? 0.3 : 0.62)) blow = b;
     this.arm(blow?.weapon ?? ch.weaponAt(this.who, time + 0.5));
 
     // How fast is he actually moving over the ground?
@@ -437,8 +452,8 @@ export class Fighter {
           Object.assign(base, pose);
           // A blow that is blocked or parried bounces off instead of following through.
           const stopped = !beat.hit && !beat.ranged && isStopped(beat.reaction);
-          // One that lands bites and is pulled back. Only a clean miss swings all the way through.
-          if (playClip(attackMoves(beat.clip, hold, stopped ? "stopped" : beat.hit ? "landed" : "missed"), at, base, out)) Object.assign(pose, out);
+          // One that lands bites and is pulled back. Only a clean miss swings all the way through, and so does his arm after a throw.
+          if (playClip(attackMoves(beat.clip, hold, stopped ? "stopped" : beat.hit && !beat.ranged ? "landed" : "missed"), at, base, out)) Object.assign(pose, out);
           if (!beat.ranged && !this.bare && at > -0.1 && at < 0.12) this.swinging = true;
           if (beat.clip === "shoot") {
             this.aim = Math.max(this.aim, smooth((at + 0.72) / 0.24) * (1 - smooth((at - 0.22) / 0.35)));
@@ -456,9 +471,15 @@ export class Fighter {
           Object.assign(base, pose);
           playClip(ch.dies(this.who)!.death.clip, at, base, pose);
           flush = Math.max(flush, 1 - at / 0.4);
-        } else if (at > -0.4 && at < 0.8) {
+        } else if (!beat.kill && at > -0.4 && at < 0.8 + STRUCK_LATE + STOPPING) {
           Object.assign(base, pose);
-          if (playClip(reactionMoves(beat.reaction, hold), at, base, out)) {
+          // Hit just as his own blow goes in, he finishes it first: the blow shows on him a moment late.
+          const mine = beat.hit ? beats.find((o) => o.actor === this.who && !o.ranged && beat.impact > o.release - 0.15 && beat.impact < o.release + STRUCK_LATE) : undefined;
+          // How far he still is into a blow of his own when it shows (1 = right behind it, 0 = back on guard).
+          const shows = mine ? mine.release + STRUCK_LATE : beat.impact;
+          const forward = beat.hit ? beats.reduce((most, o) => (o.actor === this.who && !o.ranged && shows > o.release ? Math.max(most, 1 - THREE.MathUtils.smoothstep(shows - o.release, 0.15, 0.5)) : most), 0) : 0;
+          if (playClip(reactionMoves(beat.reaction, hold), forward > 0 ? slower(time - shows, STOPPING * forward) : time - shows, base, out)) {
+            out.hipsZ += (pose.hipsZ - out.hipsZ) * (1 - STOPPED_SHORT) * forward;
             // Mirror dodges so he doesn't always lean the same way; hit harder on a critical.
             const side = beat.pick % 2 ? 1 : -1;
             if (beat.reaction === "sidestep" || beat.reaction === "wound") {
@@ -467,6 +488,15 @@ export class Fighter {
               if (beat.reaction === "wound") out.twist = pose.twist + (out.twist - pose.twist) * side;
             }
             if (beat.hit && beat.crit) mix(pose, out, 1.35, out);
+            // Struck in the middle of his own blow, his weapon arm finishes what it was doing: only his body gives.
+              // (If he was still parrying as he began it, the arm goes over from one to the other as he winds up.)
+            const busy = beats.find((o) => o.actor === this.who && !o.ranged && time > o.release - 0.4 && time < o.release + 0.45);
+            if (busy) {
+              const since = time - busy.release, keeps = THREE.MathUtils.smoothstep(since, -0.4, -0.25) * (1 - THREE.MathUtils.smoothstep(since, 0.2, 0.45));
+              for (const k of WEAPON_ARM) out[k] += (pose[k] - out[k]) * keeps;
+              // (His arm hangs from his chest, so when the blow rocks him back the arm lifts by as much to stay on its line.)
+              out.rRaise += (out.lean - pose.lean) * keeps;
+            }
             Object.assign(pose, out);
           }
           if (beat.hit && at >= 0) flush = Math.max(flush, 1 - at / 0.35);
@@ -630,11 +660,29 @@ export class Fighter {
       else if (this.levelled > 0.5) elbows.R = { at: shoulder.add(right).setY(shoulder.y - 0.3), pull: 1 };
       if (!this.loadLeft) elbows.L = { at: o.localToWorld(new THREE.Vector3(0, this.leftAt, 0)).setY(shoulder.y - 0.4), pull: this.firm };
     }
+    else if (this.grip.flips && !this.bothHands && !this.thrown) {
+      // A spear or javelin held up over the shoulder: the elbow stands out to the side, not folded in front of his chest.
+      const up = THREE.MathUtils.smoothstep(this.hand(new THREE.Vector3()).y - shoulder.y, -0.12, 0.03);
+      if (up > 0) elbows.R = { at: shoulder.addScaledVector(right, 0.3).setY(shoulder.y - ELBOW_HANGS), pull: ELBOW_OUT * up };
+    }
     this.figure.settle({ dt, elbows, weapon: o, grip: this.grip, kind: bow ? "bow" : "normal", bare: this.bare, both: this.bothHands && !this.loadLeft, left: this.loadLeft, along: this.leftAt, firm: bow ? this.aim : this.firm, aiming: this.seated, pin: this.pin, right: string ?? this.loadHand }, again);
     this.pushed = false;
   }
 
   /** Last step of each frame, once blows have been steered onto their targets: the arms follow the weapon. */
+  /**
+   * For a man nobody can see: he is only moved to where he stands, as he was when last seen. The next `update` puts
+   * him straight into what he is doing by then, with no easing in.
+   */
+  drift(stance: Stance) {
+    this.figure.root.position.set(stance.x, 0, stance.z);
+    this.px = stance.x;
+    this.pz = stance.z;
+    this.speed = 0;
+    this.swinging = this.pushed = false;
+    this.snap = true;
+  }
+
   finish() {
     if (this.pushed) this.settle(this.lastDt, null, true);
     this.figure.finish(this.speed);

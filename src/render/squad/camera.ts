@@ -5,6 +5,9 @@ import { LENS } from "./angles";
 import type { SquadChoreo } from "./choreo";
 import type { Film } from "./shots";
 
+/** Once the mouse has it: how closely the camera goes along with the fight (higher = closer). */
+const KEEPS_UP = 4;
+
 export class SquadCamera {
   readonly controls: OrbitControls;
   auto = true;
@@ -14,6 +17,7 @@ export class SquadCamera {
   private pos = new THREE.Vector3();
   private want = new THREE.Vector3();
   private last = new THREE.Vector3();
+  private by = new THREE.Vector3();
   private shake = 0;
   private clock = 0;
 
@@ -48,11 +52,11 @@ export class SquadCamera {
     this.want.set(mid.x, 1.1, mid.z);
     if (!this.auto) {
       this.zoom(this.camera.fov + (LENS - this.camera.fov) * (1 - Math.exp(-realDt * 4)));
-      // Taken over: it keeps up with the fight, the rest is the mouse's.
-      const by = this.want.clone().sub(this.last).clampLength(0, 1);
+      // Taken over: it keeps up with the fight, the rest is the mouse's. (Gently: the middle of the men leaps when one of them dies.)
+      const by = this.by.subVectors(this.want, this.last).multiplyScalar(1 - Math.exp(-realDt * KEEPS_UP));
       this.controls.target.add(by);
       this.camera.position.add(by);
-      this.last.copy(this.want);
+      this.last.add(by);
       this.controls.update();
       this.look.copy(this.controls.target);
       return;

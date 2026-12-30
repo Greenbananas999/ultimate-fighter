@@ -1,3 +1,4 @@
+import { speedCard } from "../speedCard";
 import type { Warrior } from "../../data/schemas";
 import type { Piece } from "../../sim/cover/ground";
 import type { DuelEvent, DuelResult } from "../../sim/duel";
@@ -5,9 +6,11 @@ import { isPost } from "../../sim/town/posts";
 import { loadArena } from "../../render/arena/load";
 import type { Place } from "../../render/arena/places";
 import { DuelScene, FIGHTER_COLORS, INTRO_SECONDS } from "../../render/duelScene";
+import { SteadyClock } from "../../render/smoothRun";
 import { loadHuman } from "../../render/human/data";
-import { el } from "../dom";
+import { el, say } from "../dom";
 import { soundButton } from "../soundButton";
+import { detailButton } from "../detailButton";
 import type { Loading } from "./loading";
 
 /** What a replay needs to know about the match it shows: what the teams are called, what the button that leaves early says, and, for the end, a result to show and a bar with the way on. */
@@ -110,7 +113,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       card,
       el("div", { class: "hud-top" },
         fighterBar(0),
-        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, toEnd, back), el("div", { class: "speed" }, directorBtn, slowBtn, soundButton(), skipBtn)),
+        el("div", { class: "hud-mid" }, el("span", { class: "meta" }, `SEED ${fight.seed}`), clock, el("div", { class: "speed" }, ...speedBtns, restart, toEnd, back), el("div", { class: "speed" }, directorBtn, slowBtn, soundButton(), detailButton(), skipBtn)),
         fighterBar(1)),
       pbp,
       el("p", { class: "hud-hint" }, "DRAG TO TAKE THE CAMERA · SCROLL TO ZOOM · SPACE TO PAUSE"),
@@ -149,7 +152,6 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       if (closed) return;
       loading.close();
       match.onStart();
-      last = performance.now();
       frameId = requestAnimationFrame((now) => frame(now, ready));
     } catch (e) {
       console.error(e);
@@ -165,22 +167,23 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
   };
   window.addEventListener("keydown", onKey);
 
-  let last = performance.now(), frameId = 0, shownEvents = -1;
+  const steady = new SteadyClock();
+  let frameId = 0, shownEvents = -1;
   const frame = (now: number, scene: DuelScene) => {
-    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
-    last = now;
+    const began = performance.now(), dt = steady.next(now);
     const end = scene.endTime;
     const wasEnd = time >= end;
     time = Math.min(end, time + dt * speed * scene.pace(time));
-    scene.render(time);
-    clock.textContent = `${scene.fightClock(time).toFixed(1)} s`;
+    scene.render(time, dt);
+    speedCard(now, began, scene.renderer);
+    say(clock, `${scene.fightClock(time).toFixed(1)} s`);
     // Intro name cards.
     const who = scene.presenting(time);
     if (who !== null) {
       const w = who ? b : a;
-      cardName.textContent = names[who];
+      say(cardName, names[who]);
       cardName.style.color = FIGHTER_COLORS[who];
-      cardSub.textContent = `${w.origin} · ${w.era}`;
+      say(cardSub, `${w.origin} · ${w.era}`);
     }
     card.classList.toggle("show", who !== null);
     if (who !== null) card.classList.toggle("right", who === 1);
@@ -190,7 +193,7 @@ export function renderReplay(root: HTMLElement, fight: DuelResult, a: Warrior, b
       const max = s ? b.stats.health : a.stats.health;
       hp[s].style.width = `${(v.hp[s] / max) * 100}%`;
       st[s].style.width = `${v.stamina[s]}%`;
-      hpText[s].textContent = `HP ${Math.ceil(v.hp[s])} · STAMINA ${v.stamina[s]}`;
+      say(hpText[s], `HP ${Math.ceil(v.hp[s])} · STAMINA ${v.stamina[s]}`);
     });
     const evs = scene.eventsUntil(time);
     if (evs.length !== shownEvents) {

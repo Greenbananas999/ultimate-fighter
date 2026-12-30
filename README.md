@@ -26,6 +26,14 @@ In Claude Code, run `/add-warrior <name>` or `/add-army <name>`. Claude research
 - The list is `data/featured.json`, in the order newcomers see it. All of them are picked to be close: `npm run featured` fights each one hundreds of times and says which have become lopsided. Run it after any change to the rules or to a warrior.
 - The pictures on the cards are in `src/ui/featured/pictures/`. `scripts/portraits.mjs` takes the missing ones after a new fight is added. The code is in `src/ui/featured/`.
 
+**Smoother duels and a steadier picture**
+- Fighters circle each other at a walking pace with real steps instead of hopping sideways, and their feet keep up with their bodies in a lunge (`src/render/duelChoreo.ts`, `duelSteps.ts`).
+- Poses flow into each other, so bodies, heads and arms no longer jolt between moves or when a man is hit (`playClip` in `src/render/duelPose.ts`). The overarm spear stab drives past the face, and the arm keeps its line when the man dodges or is struck in the middle of his own blow.
+- A javelin leaves from the hand that threw it, and a weapon that meets a shield is pushed aside instead of flicked aside.
+- Frame rate: a 1v1 duel sends about half as many drawing commands to the graphics card, everything is prepared before the fight starts so nothing stutters the first time blood or sparks appear (`src/render/warmUp.ts`), men and camera run on one steady clock (`src/render/smoothRun.ts`), and the cameras no longer jolt when a man falls or when they swing round a tree.
+- The DETAIL button on the fight screen chooses how the men are drawn: FULL, PLAIN (each man one plain coloured piece instead of about 35, much faster on a slow computer, `src/render/squad/lighter.ts`) or AUTO. Auto draws them in full until the computer can't keep up, then plainly for the rest of that fight and from the start of later fights as big, so nobody changes his look back and forth (`src/render/detail.ts`). Men out of the picture are not worked out at all, and the picture is only made coarser if that actually makes it faster (`src/render/smoothRun.ts`).
+- Press F2 during a duel or squad duel for a small readout of how smoothly it is being drawn on your computer: pictures a second, stutters, drawing commands and the graphics card in use (`src/ui/speedCard.ts`). F4 runs a 20 second test that switches parts of the picture off in turn and lists the speed without each.
+
 **Battle log — data for balancing**
 - Every fight in every mode is written into a small SQL database on your own computer: who fought, who won, what each man, regiment and weapon did, where, and with which stats and rules. Nothing is sent anywhere, and there is nothing to install (it needs Node 22.13 or newer).
 - `npm run stats` shows win rates, kinds of troops and weapons. Bracket matches decided by the dice are kept but left out of the win rates.

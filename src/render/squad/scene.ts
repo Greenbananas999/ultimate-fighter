@@ -23,6 +23,8 @@ import { surroundings } from "../duelLight";
 import { lookFor } from "../duelLook";
 import { FIGHTER_COLORS } from "../duelScene";
 import { GunSmoke } from "../duelSmoke";
+import { Sharpness } from "../smoothRun";
+import { warmUp } from "../warmUp";
 import { planCues } from "../../sound/cues";
 import { FightSound } from "../../sound/fightSound";
 import { SquadCamera } from "./camera";
@@ -37,10 +39,6 @@ export const INTRO_SECONDS = 6;
 const OUTRO_SECONDS = 7.5;
 /** At least this long (seconds) between two slow-downs. */
 const SLOW_APART = 6;
-/** Below this many pictures a second the replay is drawn a little coarser, down to one dot for every dot of the screen... */
-const SMOOTH_FPS = 50;
-/** ...and below this many, coarser still. */
-const JERKY_FPS = 30;
 
 export class SquadScene {
   readonly renderer: THREE.WebGLRenderer;
@@ -56,6 +54,8 @@ export class SquadScene {
   private fighters: Fighter[];
   private contacts: Contacts;
   private lighter: Lighter[];
+  /** Who was left alone in this picture because nobody could see him. */
+  private idle: boolean[] = [];
   private trails: Trail[];
   private tags: THREE.Sprite[];
   private particles = new Particles();
@@ -65,8 +65,7 @@ export class SquadScene {
   private slows: SlowMoment[] = [];
   private lastTime = -INTRO_SECONDS;
   private lastReal = performance.now();
-  private pictureTime = 1 / 60;
-  private drawn = 0;
+  private sharpness: Sharpness;
   private warm = false;
   private lens = 0;
   private v1 = new THREE.Vector3();
@@ -114,6 +113,7 @@ export class SquadScene {
     this.effects.shake = (amount) => this.cam.addShake(amount * 0.8);
     ch.stances(0); // (works out the footsteps)
     this.sound = new FightSound(planCues(ch, this.fighters, fight.events.map((e) => ({ ...e, at: e.t })), this.arena.place, fight.cover, fight.seed, { cards: [0, 1].map((team) => ({ at: -INTRO_SECONDS + (team * INTRO_SECONDS) / 2, men: this.fighters.map((_, i) => i).filter((i) => ch.team(i) === team) })), salutes: this.fighters.map((_, i) => this.saluteAt(i)), end: this.endTime }), this.arena.place, this.endTime);
+    this.sharpness = new Sharpness(this.renderer, () => this.resize(), this.fighters.length);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.resize();
@@ -156,18 +156,6 @@ export class SquadScene {
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
     this.particles.setScale(h * this.renderer.getPixelRatio(), this.camera.fov);
-  }
-  /** Slower computers get a coarser picture instead of a jerky one. */
-  private keepUp(realDt: number) {
-    if (++this.drawn < 20) return;
-    this.pictureTime += (realDt - this.pictureTime) * 0.04;
-    const sharp = this.renderer.getPixelRatio();
-    const least = this.pictureTime > 1 / JERKY_FPS ? 0.6 : 1;
-    if (this.drawn < 70 || this.pictureTime < 1 / SMOOTH_FPS || sharp <= least) return;
-    this.renderer.setPixelRatio(Math.max(least, sharp * 0.8));
-    this.resize();
-    this.pictureTime = 1 / 60;
-    this.drawn = 0;
   }
 
   /** When each man has his moment in the introduction: one team, then the other, man after man. */
@@ -212,10 +200,11 @@ export class SquadScene {
     return this.onCamera.doing(who, time);
   }
 
-  render(time: number) {
-    const now = performance.now(), realDt = Math.min(0.1, (now - this.lastReal) / 1000), ch = this.choreo;
-    this.lastReal = now;
-    this.keepUp(realDt);
+  /** `realDt` is the real seconds since the last picture: the camera moves by the same clock as the men. */
+  render(time: number, realDt = Math.min(0.1, (performance.now() - this.lastReal) / 1000)) {
+    const ch = this.choreo;
+    this.lastReal = performance.now();
+    this.sharpness.keepUp(realDt);
     if (time < this.lastTime || time - this.lastTime > 2) this.reset();
     const dt = Math.max(0, time - this.lastTime), stances = ch.stances(time), v = this.vitals(time);
 
@@ -223,12 +212,16 @@ export class SquadScene {
       const won = ch.wonAt(i);
       this.tags[i].visible = time > 0 && !ch.fallen(i, time) && (won === null || time < won);
       const flourish = time < 0 ? time - this.saluteAt(i) : -1;
-      f.update(time, dt, stances[i], v[i].hp / f.warrior.stats.health, v[i].stamina / 100, flourish);
+      // A man out of the picture is not worked out at all, only moved along (unless that changes below). Not a man who is dying or dead: where he lies is not where he stood.
+      const dies = ch.dies(i);
+      this.idle[i] = f.figure.unseen && time > 0 && !(dies && time > dies.at - 1);
+      if (this.idle[i]) f.drift(stances[i]);
+      else f.update(time, dt, stances[i], v[i].hp / f.warrior.stats.health, v[i].stamina / 100, flourish);
       f.chest(this.chests[i]);
     });
     if (time > 0) this.contacts.apply(time);
     this.fighters.forEach((f, i) => {
-      f.finish();
+      if (!this.idle[i]) f.finish();
       if (f.swinging) {
         f.edge(this.v1, this.v2);
         this.trails[i].update(time, this.v1, this.v2);
@@ -243,7 +236,16 @@ export class SquadScene {
       this.lens = this.camera.fov;
       this.particles.setScale(this.container.clientHeight * this.renderer.getPixelRatio(), this.lens);
     }
-    this.lighter.forEach((l) => l.update(this.camera));
+    this.camera.updateMatrixWorld();
+    this.lighter.forEach((l, i) => {
+      l.update(this.camera, this.arena.sun, this.sharpness.plain);
+      // The camera has just turned to a man who was left alone: he is worked out after all, before anybody sees him.
+      if (!this.idle[i] || this.fighters[i].figure.unseen) return;
+      const f = this.fighters[i];
+      f.update(time, dt, stances[i], v[i].hp / f.warrior.stats.health, v[i].stamina / 100, -1);
+      f.finish();
+      f.chest(this.chests[i]);
+    });
     this.arena.update(time, this.cam.look, this.camera.position, stances);
     this.camera.updateMatrixWorld();
     this.sound.update(time, realDt, this.pace(time), this.chests, this.camera, time >= this.endTime);
@@ -252,22 +254,11 @@ export class SquadScene {
     this.renderer.render(this.scene, this.camera);
   }
 
-  /** Send every man and every weapon to the graphics card once, before the curtain goes up, so nothing has to be fetched in the middle of the fight. */
   private warmUp() {
     this.warm = true;
-    const spare = this.fighters.flatMap((f) => f.arms.map((w) => w.object).filter((o) => !o.parent)), hidden: THREE.Object3D[] = [], culled: THREE.Object3D[] = [];
-    this.scene.add(...spare);
-    this.scene.traverse((o) => {
-      if (o instanceof THREE.Light) return;
-      if (!o.visible) hidden.push(o);
-      if (o.frustumCulled) culled.push(o);
-      o.visible = true;
-      o.frustumCulled = false;
-    });
-    this.renderer.render(this.scene, this.camera);
-    for (const o of hidden) o.visible = false;
-    for (const o of culled) o.frustumCulled = true;
-    this.scene.remove(...spare);
+    for (const l of this.lighter) l.hairShadows(true);
+    warmUp(this.renderer, this.scene, this.camera, this.fighters.flatMap((f) => f.arms.map((w) => w.object).filter((o) => !o.parent)));
+    for (const l of this.lighter) l.update(this.camera);
   }
 
   /** Screen position (px) of a world point, for HTML popups. */

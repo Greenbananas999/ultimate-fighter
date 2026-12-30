@@ -359,6 +359,10 @@ export class Figure {
 
   // ── Hands ──
   private solvers = { main: new Grip(), left: new Grip(), right: new Grip() };
+  /** He is out of the picture, so his hands needn't be worked out afresh for every one. */
+  unseen = false;
+  /** He is small in the picture and drawn plainly (see squad/lighter.ts). */
+  small = false;
   private places: [ArmPlace, ArmPlace] = [newPlace(), newPlace()];
   /** What each arm did last, so that letting go and taking hold are movements and not jumps. */
   private habits = { R: newHabit(), L: newHabit() };
@@ -389,6 +393,7 @@ export class Figure {
     if (again) this.flip = this.flipWas;
     else this.flipWas = this.flip;
     const solvers = this.solvers, [right, left] = this.places;
+    for (const g of Object.values(solvers)) (g.unseen = this.unseen), (g.small = this.small);
     const inChest = (m: THREE.Matrix4, at: THREE.Vector3, turn: THREE.Quaternion) => this.m2.copy(this.chest.matrixWorld).invert().multiply(m).decompose(at, turn, this.tmp);
     const task: GripTask = { at: new THREE.Vector3(), turn: new THREE.Quaternion(), give: LOOSE, pin: null, ends: null, hands: [] };
     const job = (arm: Limb, seat: THREE.Quaternion, turn: number, at = 0, slide: [number, number] = [0, 0], flip = 0): HandJob => ({ arm: this.shape(arm), seat, turn, at, slide, flip, hinge: new THREE.Vector3(1, 0, 0).applyQuaternion(arm.upper.quaternion) });

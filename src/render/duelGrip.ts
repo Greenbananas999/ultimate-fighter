@@ -93,6 +93,12 @@ const UNIT = 0.1;
 const RATE = [25, 25, 25, 10, 10, 10, 14, 0, 6, 12, 14, 0, 6, 12];
 /** And the fastest an elbow swings round the line from shoulder to wrist (radians a second). */
 const ELBOW_RATE = 14;
+/** A round of nudging that takes away less than this share of the discomfort left is the last one for this picture. */
+const ENOUGH = 0.05;
+/** And when all the rounds of one picture took away less than this share, the hold is kept as it is for the next picture. */
+const SETTLED = 0.01;
+/** The hold of a man who is small in the picture is worked out once in this many pictures. */
+const SELDOM = 3;
 
 const over = (v: number, limit: number) => (v > limit ? v - limit : v < -limit ? v + limit : 0);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -109,6 +115,15 @@ export class Grip {
   /** What was really shown in this picture and the last one: it follows the answer, but no faster than an arm can move. */
   private shown = new Float64Array(MOST);
   private before = new Float64Array(MOST);
+  /** The answer found for the last picture. */
+  private last = new Float64Array(MOST);
+  /** Nobody can see him (he is out of the picture): the hold is left as it is until he comes back. */
+  unseen = false;
+  /** He is small in the picture and drawn plainly: his hold is only worked out every few pictures. */
+  small = false;
+  private turn = 0;
+  private settled = false;
+  private gained = 0;
   /** Which way each elbow stuck out, now and in the last picture (null = not known). */
   private elbows: (THREE.Vector3 | null)[] = [null, null];
   private elbowsBefore: (THREE.Vector3 | null)[] = [null, null];
@@ -145,13 +160,17 @@ export class Grip {
     if (!again) {
       this.before.set(this.shown);
       this.elbowsBefore = [...this.elbows];
-    }
+      this.last.set(this.x);
+    } else if (!first) this.x.set(this.last); // (a second go starts from the last picture's hold too, not from the first go's: two starts can end in two different holds)
     // The elbow is measured from where the move would put it. Start from where it really was.
     this.measure(task, this.x, this.r0, out);
     task.hands.forEach((hand, i) => (this.x[WEAPON + HAND * i + 1] -= this.turned(hand, out[i], this.elbowsBefore[i])));
-    let best = first ? Infinity : this.improve(task, this.x, size, 5);
+    // A hold that was already as good as it gets is kept for one picture, and for as long as nobody can see him.
+    const rests = !first && !again && (this.unseen || this.settled || (this.small && ++this.turn % SELDOM > 0));
+    let best = first ? Infinity : rests ? this.measure(task, this.x, this.r0) : this.improve(task, this.x, size, 5);
+    this.settled = !rests && !first && !task.pin && this.gained < SETTLED * (1 + best);
     this.tried = Math.min(this.tried, best);
-    if (best > 14 && best > this.tried * 1.3) {
+    if (!rests && best > 14 && best > this.tried * 1.3) {
       // Nothing to go on, or he has got himself into a knot: try a few quite different holds and keep the best.
       const keep = this.x.slice(), from = this.x.slice();
       let found = first ? Infinity : best * 0.6 - 2;
@@ -214,6 +233,7 @@ export class Grip {
   private improve(task: GripTask, x: Float64Array, size: number, rounds: number): number {
     const { r0, r1, j, m, b, mm, bb, xx } = this;
     let cost = this.measure(task, x, r0), damp = 0.02;
+    this.gained = 0;
     for (let round = 0; round < rounds; round++) {
       for (let c = 0; c < size; c++) {
         const was = x[c];
@@ -250,7 +270,8 @@ export class Grip {
           const gain = cost - next;
           cost = next;
           damp = Math.max(1e-4, damp * 0.3);
-          if (gain < 1e-5) return cost;
+          this.gained += gain;
+          if (gain < Math.max(1e-5, ENOUGH * cost)) return cost;
         } else damp *= 8;
       }
       if (!better) break;
