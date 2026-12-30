@@ -384,7 +384,12 @@ export class Fighter {
     if (showing) playClip(this.bare ? SHADOWBOX : FLOURISH[style], introFlourish, { ...pose }, pose);
     // In a shield wall: square to the front, the shield high and flat towards the enemy, eyes over the rim. It walks, so nobody swings his arms.
     const wall = stance.wall ?? 0;
-    if (wall > 0) mix(pose, { ...pose, ...(shield ? WALL : {}), lean: 0.18, hipsY: 0.82 }, wall, pose);
+    if (wall > 0) {
+      // (No two hold it quite alike: one a hand higher, one more bent, and none of them keeps perfectly still.)
+      const own = (k: number, rate: number) => 0.6 * Math.sin(this.who * k + 1) + 0.4 * Math.sin(time * rate * (1 + 0.09 * (this.who % 5)) + this.who * k);
+      const held = shield ? { ...WALL, lRaise: WALL.lRaise! + 0.11 * own(2.4, 0.9), lOut: WALL.lOut! + 0.09 * own(4.1, 0.7), twist: WALL.twist! + 0.12 * own(3.3, 0.6), headPitch: WALL.headPitch! + 0.05 * own(5.7, 1.1) } : {};
+      mix(pose, { ...pose, ...held, lean: 0.18 + 0.07 * own(1.9, 0.8), hipsY: 0.82 + 0.02 * own(2.9, 0.5) }, wall, pose);
+    }
     const run = Math.max(0, Math.min(1, (this.speed - 1.6) / 2.5)) * (1 - ch.closeness(time, this.who)) * (1 - wall);
     const beatRate = style === "agile" ? 5.2 : style === "wild" ? 3.4 : 2.6;
     const tired = 1 - stamina, hurt = 1 - hp;

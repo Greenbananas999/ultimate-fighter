@@ -8,6 +8,7 @@ import { boldness, type Arm } from "../cover/man";
 import type { Rng } from "../rng";
 import type { DuelSliders } from "../sliders";
 import type { Halves } from "./halves";
+import type { Own } from "./ragged";
 import type { Group } from "./tactics";
 import type { SquadEvent, SquadSetup, State, Team } from "./types";
 
@@ -57,6 +58,13 @@ export interface Man extends Body {
   decided: boolean;
   /** The line he stands in, and until when a volley has knocked the run out of him. */
   group: Group | null;
+  /** In a line: what sets him apart from the others, how long after an order he acts (seconds), when his part of a shove comes, and whether an enemy is within reach. */
+  own: Own | null;
+  word: number;
+  shoves: number;
+  met: boolean;
+  /** The charge has been called, but he only sets off then. */
+  setsOff: number;
   reels: number;
   /** Until when he is running in with the others: his first blow is harder. */
   rush: number;
@@ -97,7 +105,7 @@ export function makeMan(i: number, team: Team, w: Warrior, at: Spot, s: DuelSlid
     i, team, w, ...at, arms, far: arms.filter((a) => a.spec || BOW.test(a.weapon.name)), decided: false, shield: carriesShield(w), pose: "stand", behind: null, hp: w.stats.health, stamina: 100, state: "fighting",
     form: 1 + (rng() + rng() - 1) * S.FORM,
     yaw: team ? -Math.PI / 2 : Math.PI / 2, vx: 0, vz: 0, cooldown: rng() * 0.6, holding: null, foe: null, rethink: 0, rest: 0, wounds: {}, kills: 0, damage: 0,
-    aim: -1, rising: 0, pin: 0, bold: boldness(w, s, rng), loading: null, to: null, left: [], arrived: 0, until: 0, shots: 0, charging: false, group: null, reels: 0, rush: 0,
+    aim: -1, rising: 0, pin: 0, bold: boldness(w, s, rng), loading: null, to: null, left: [], arrived: 0, until: 0, shots: 0, charging: false, group: null, own: null, word: 0, shoves: Infinity, met: false, setsOff: 0, reels: 0, rush: 0,
   };
 }
 

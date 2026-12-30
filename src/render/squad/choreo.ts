@@ -33,6 +33,8 @@ const SHOVE_LANDS = 0.25;
 const STEP_IN = 0.55, STEP_OUT = 0.6;
 /** Times the step in is worked out again, because the man he goes for is moving too. */
 const PASSES = 5;
+/** One man's steps are up to this share quicker or slower than another's (0.12 = 12%), so a line doesn't walk like one man. */
+const GAIT = 0.12;
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -331,7 +333,7 @@ export class SquadChoreo implements Script {
     });
     const steps = tracks.map((tr, i) => {
       const stances = Array.from({ length: n }, (_, k) => this.at(i, k * STEP_DT)), blows = this.byMan[i].filter((b) => !b.ranged).map((b) => b.impact);
-      return new Steps(tr, (t) => stances[index(t)], blows, this.deaths[i] ? this.falls[i] + this.deaths[i].death.gives + 0.2 : Infinity);
+      return new Steps(tr, (t) => stances[index(t)], blows, this.deaths[i] ? this.falls[i] + this.deaths[i].death.gives + 0.2 : Infinity, undefined, 1 + GAIT * ((hash(this.fight.seed + i * 131) % 201) / 100 - 1));
     });
     return { tracks, steps };
   }

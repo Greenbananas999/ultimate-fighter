@@ -1794,6 +1794,28 @@ export const TACTICS = {
   WING: 1.7,
   WING_BACK: 0.8,
 
+  // ── Nobody is a machine ──
+  /**
+   * How far from perfect the men in a line are. All the numbers below are for a man who is hardly trained; the best trained man is
+   * out by only this share of them (0.45 = a bit under half). Where there are two numbers in brackets, the first is for hardly trained men and the second for the best.
+   */
+  RAGGED: [1, 0.45] as [number, number],
+  /** Each drifts this far out of his place and back again: forwards or backwards, and sideways (metres). And he looks this far to the side (radians; 0.2 is about 11 degrees). */
+  DRIFTS: [0.34, 0.16] as [number, number],
+  LOOKS: 0.24,
+  /** With an enemy within reach he is careful: he drifts forwards and backwards, and lags behind, only this share as much. */
+  MINDS_HIS_PLACE: 0.2,
+  /** When the line starts, stops or turns, each is up to so many seconds behind it. */
+  LAGS: 0.55,
+  /** The enemy comes within reach: the first blow comes up to so many seconds later. After that the time between his blows is up to this share longer or shorter (0.35 = about a third). The same goes for loading a gun in the ranks. */
+  PICKS_HIS_MOMENT: [0.9, 0.5] as [number, number],
+  RHYTHM: 0.35,
+  /** In a shove the last shield comes up to so many seconds after the first. */
+  HEAVES: [0.5, 0.25] as [number, number],
+  /** When a charge is called, the last man sets off up to so many seconds after the first; until then he jogs at this share of his pace. */
+  SETS_OFF: [0.8, 0.4] as [number, number],
+  GETS_GOING: 0.7,
+
   // ── Shield wall ──
   /** How fast it walks, as a share of its slowest man's jog; DOUBLE when it is shot at; and at most PRESS (metres a second) once it is close. */
   MARCH: 0.57,
@@ -1828,9 +1850,9 @@ export const TACTICS = {
   SHOVE_LINE: 0.45,
 
   // ── Archers ──
-  /** They need at least this long to draw (seconds), wait for the slowest, and all loose within so many seconds. */
+  /** They need at least this long to draw (seconds), wait for the slowest, and all loose within so many seconds (hardly trained men, then the best). */
   DRAWS: 0.3,
-  LOOSE_IN: 0.5,
+  LOOSE_IN: [1.1, 0.6] as [number, number],
   /** Seconds into the fight before the camera films a volley of arrows. (It changes nothing in the fight.) */
   CALLED_AT: 3.5,
   /** Shooting together, at men who can't watch every arrow, each shoots this much better. */
@@ -1868,8 +1890,8 @@ export const TACTICS = {
   AIM: 2.2,
   WHITES_OF_EYES: 15,
   WAITS: 7,
-  /** The shots of one volley all fall within this many seconds. */
-  RIPPLE: 0.375,
+  /** The shots of one volley all fall within this many seconds: hardly trained men, then the best. */
+  RIPPLE: [1.5, 0.8] as [number, number],
   /** Every friend who has the same target counts as this many metres when a man picks his. */
   SHARE_OUT: 1.6,
   /** A man in the ranks shoots this well compared with a man on his own who isn't being shot at. */
