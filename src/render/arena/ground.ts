@@ -76,19 +76,26 @@ export function buildGround(place: Place, scale: number, shade: THREE.Texture, s
         float shade = texture2D(shadeMap, vec2(vSpot.x, -vSpot.z) / shadeSize + 0.5, 2.0).r;
         float under = 1.0;
         for (int i = 0; i < 5; i++) {
-          vec2 one = vSpot.xz - men[i].xy, two = vSpot.xz - men[i].zw;
-          under -= 0.5 * exp(-dot(one, one) * 4.5) + 0.5 * exp(-dot(two, two) * 4.5);
+          // (Two men at once. A soft bell shape, without the costly exp().)
+          vec4 off = vSpot.xzxz - men[i], sq = off * off;
+          vec2 bell = max(1.0 - vec2(sq.x + sq.y, sq.z + sq.w) * 0.75, 0.0);
+          bell *= bell * bell;
+          under -= 0.5 * dot(bell, bell);
         }
         under = max(under, 0.3);
         reflectedLight.directDiffuse *= mix(0.25, 1.0, shade) * sun.x * under;
         reflectedLight.indirectDiffuse *= mix(0.7, 1.0, shade) * sun.y * under;`)
       .replace("#include <opaque_fragment>", /* glsl */ `#include <opaque_fragment>
         // Further out, show the painted ground instead, laid flat where it was painted from.
-        float down = degrees(atan(eye, max(far, 0.1)));
-        vec3 view = texture2D(painted, vec2(vTurn, (-down - ${FAR.low.toFixed(1)}) / ${(FAR.high - FAR.low).toFixed(1)})).rgb;
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, view, painting);`);
+        // (Not looked up where it doesn't show, which is most of the ground. It is always seen about as large as it is, so its finest version will do.)
+        if (painting > 0.0) {
+          float down = degrees(atan(eye, max(far, 0.1)));
+          vec3 view = textureLod(painted, vec2(vTurn, (-down - ${FAR.low.toFixed(1)}) / ${(FAR.high - FAR.low).toFixed(1)}), 0.0).rgb;
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, view, painting);
+        }`);
   };
   const mesh = new THREE.Mesh(g, mat);
+  mesh.name = "ground";
   mesh.receiveShadow = true;
   mesh.renderOrder = 4; // after the men and the stones, so that only the part that shows is worked out: it is the dearest thing in the picture
   return { mesh, men };

@@ -40,6 +40,7 @@ export function buildDome(place: Place, radius: number): THREE.Mesh {
     s.fragmentShader = s.fragmentShader.replace("#include <dithering_fragment>", "gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.011;");
   };
   const dome = new THREE.Mesh(geo, mat);
+  dome.name = "sky";
   dome.renderOrder = 5; // after the solid things, so only the part that shows is drawn
   dome.frustumCulled = false;
   return dome;
@@ -53,9 +54,10 @@ export function buildBackdrop(place: Place, scale: number) {
   const tilts = Array.from({ length: 26 }, (_, i) => NEAR.low + (i / 25) * (NEAR.high - NEAR.low));
   const ring = place.bare ? null : new THREE.Mesh(
     wrapped(tilts, NEAR, (turn, tilt) => [Math.sin(turn) * RING * scale, (EYE + Math.tan(tilt * RAD) * RING) * scale, -Math.cos(turn) * RING * scale]),
-    new THREE.MeshBasicMaterial({ map: picture(`${place.id}-near`), side: THREE.DoubleSide, fog: false, transparent: true, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ map: picture(`${place.id}-near`), side: THREE.DoubleSide, forceSinglePass: true, fog: false, transparent: true, depthWrite: false }),
   );
   if (ring) {
+    ring.name = "sky";
     ring.renderOrder = -5; // before smoke and mist
     object.add(ring);
   }

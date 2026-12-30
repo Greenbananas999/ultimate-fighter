@@ -37,7 +37,7 @@ const loadPicture = (name: string) => once(name, async () => {
   t.colorSpace = name.endsWith("-n") ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   t.wrapS = THREE.RepeatWrapping;
   t.wrapT = /-(far|near)$/.test(name) ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
-  t.anisotropy = 4;
+  t.anisotropy = name.endsWith("-n") ? 2 : 4; // how carefully it is read where it is seen at a slant
   pictures.set(name, t);
 });
 const loadRocks = () => once("rocks.bin", async () => {
