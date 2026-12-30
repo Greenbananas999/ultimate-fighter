@@ -99,8 +99,8 @@ export class Steps {
   private dashes: Dash[] = [];
   private n: number;
 
-  /** `stance` tells how he carries himself at a moment, `blows` when he strikes, is struck at or has been knocked back; after `last` he takes no more steps (he is going down); `foothold` keeps his feet out of walls. */
-  constructor(private track: Track, private stance: (time: number) => Stance, private blows: number[], last = Infinity, private foothold = (_body: Spot, foot: Spot): Spot => foot) {
+  /** `stance` tells how he carries himself at a moment, `blows` when he strikes, is struck at or has been knocked back; after `last` he takes no more steps (he is going down); `foothold` keeps his feet out of walls; `gait` is his own rhythm (above 1 = slower, longer steps), so that men side by side don't walk in step. */
+  constructor(private track: Track, private stance: (time: number) => Stance, private blows: number[], last = Infinity, private foothold = (_body: Spot, foot: Spot): Spot => foot, private gait = 1) {
     this.n = track.x.length;
     this.findDashes();
     this.plan(Math.min(last, (this.n - 1) * STEP_DT));
@@ -189,7 +189,7 @@ export class Steps {
         }
         continue;
       }
-      const g = this.going(t, t + 0.35), beat = BEAT_SLOW + (BEAT_FAST - BEAT_SLOW) * clamp(g.speed / 3, 0, 1), air = beat * IN_AIR;
+      const g = this.going(t, t + 0.35), beat = this.gait * (BEAT_SLOW + (BEAT_FAST - BEAT_SLOW) * clamp(g.speed / 3, 0, 1)), air = beat * IN_AIR;
       const here = this.at(t), far = [0, 1].map((i) => {
         const h = this.home(i, t + AHEAD), turned = Math.abs(wrap(h.yaw - now[i].yaw));
         return Math.hypot(h.x - now[i].x, h.z - now[i].z) + Math.max(0, turned - 0.3) * 0.35;
@@ -242,7 +242,7 @@ export class Steps {
         busyTill = land;
         continue;
       }
-      if (Math.max(...far) < FIDGET || (lunge && t + air > go + 0.03 - (lunge.far > GATHER_FROM - 0.15 ? GATHER : 0))) continue;
+      if (Math.max(...far) < FIDGET * this.gait || (lunge && t + air > go + 0.03 - (lunge.far > GATHER_FROM - 0.15 ? GATHER : 0))) continue;
       // Which foot? The one further out of place. If there is little in it, the one on the side he is going to,
       // for a short step, or else the one that is left behind.
       let i = far[0] > far[1] ? 0 : 1;

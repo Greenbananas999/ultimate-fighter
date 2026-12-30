@@ -86,8 +86,10 @@ export function fightByHand(f: Fight, me: Man, dt: number) {
 
   // ── Still coming on: in line, together. Against guns there is no time for that.
   if (!touch && d > S.CONTACT) {
-    if (f.t < me.rush) return rush(f, me, foe, dt);
     turnTo(me, foe, dt);
+    // (The charge has been called. The first are off already, and he is just getting going.)
+    if (f.t < me.setsOff) return void goTo(f, me, foe, pace * T.GETS_GOING, dt);
+    if (f.t < me.rush) return rush(f, me, foe, dt);
     const guns = against.some((m) => hasGun(m) && armed(m)), arm = ready(me, d);
     if (arm && !arm.spec && me.cooldown === 0 && d < arm.reach * 0.8 && !blocked(f, me, foe)) return shoot(f, me, foe, arm);
     if (f.groups[me.team]) return goTo(f, me, placeInLine(f, me), pace * (guns ? C.DASH : 1), dt);
