@@ -456,7 +456,7 @@ export function dress(look: Look, sideColor: string, strength: number, seed: str
   k.add("eyes", fitted(body, "eyes/low-poly", head), eyeMaterial(PEOPLES[look.people].eyes), false);
   const brow = look.people === "eastasian" || look.people === "steppe" ? "eyebrow007" : look.people === "northern" ? "eyebrow010" : "eyebrow001";
   k.add("brows", fitted(body, `brows/${brow}`, head), new THREE.MeshStandardMaterial({ map: picture(`brows-${brow}`), color: new THREE.Color(look.hair).multiplyScalar(0.8), transparent: true, depthWrite: false, roughness: 0.8 }), false);
-  k.add("lashes", fitted(body, "lashes/eyelashes02", head), new THREE.MeshStandardMaterial({ map: picture("lashes"), color: "#1a120c", transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }), false);
+  k.add("lashes", fitted(body, "lashes/eyelashes02", head), new THREE.MeshStandardMaterial({ map: picture("lashes"), color: "#1a120c", transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), false);
 
   if (look.cape && look.torso !== "pelt") cape = C.cloak(k, look.cape, look.trim, look.torso === "linen" ? { yoke: 0.05 } : look.weave === "studs" ? { stuff: M.studded(look.cape, look.metal, true) } : look.helmet === "mahiole" ? { length: 0.62, stuff: M.fur(look.cape, "none", true) } : {});
 

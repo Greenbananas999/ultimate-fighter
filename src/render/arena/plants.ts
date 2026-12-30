@@ -91,6 +91,7 @@ export function scatter(geo: THREE.BufferGeometry, mat: THREE.Material, list: { 
     mesh.setColorAt(i, p.color);
   });
   geo.setAttribute("cell", new THREE.InstancedBufferAttribute(Float32Array.from(list, (p) => p.cell), 1));
+  mesh.name = "plants";
   mesh.frustumCulled = false;
   mesh.receiveShadow = true;
   return mesh;

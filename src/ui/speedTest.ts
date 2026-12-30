@@ -1,5 +1,5 @@
 /**
- * The F4 test of the speed readout: the fight stands still for about 20 seconds while parts of the picture are switched off in
+ * The F4 test of the speed readout: the fight stands still for about 30 seconds while parts of the picture are switched off in
  * turn, and the speed without each is listed. Whatever makes the biggest difference is what this computer finds hard.
  */
 import * as THREE from "three";
@@ -7,16 +7,22 @@ import type { ChipClock } from "./chipClock";
 
 // ── Knobs ──
 /** Each step lasts this long (seconds), and its first part is left out of the count while things settle. */
-const LASTS = 2.5, SETTLES = 0.7;
+const LASTS = 2.4, SETTLES = 1;
 
-type Step = { name: string; hides?: (o: THREE.Object3D, man: boolean) => boolean; shadows?: false; size?: number; rough?: true };
+type Step = { name: string; hides?: (o: THREE.Object3D, man: boolean) => boolean; flat?: (o: THREE.Object3D, man: boolean) => boolean; lamps?: (l: THREE.DirectionalLight) => void; shadows?: false; size?: number; rough?: true };
 const solid = (o: THREE.Object3D) => o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.Line;
 const STEPS: Step[] = [
   { name: "everything" },
   { name: "no new shadows", shadows: false },
+  { name: "no shadows at all", lamps: (l) => void (l.castShadow = false) },
+  { name: "no light from behind", lamps: (l) => void (l.visible = l.castShadow) },
+  { name: "men in one flat colour", flat: (_, man) => man },
+  { name: "ground in a flat colour", flat: (o) => o.name === "ground" },
+  { name: "no ground", hides: (o) => o.name === "ground" },
+  { name: "no grass or leaves", hides: (o) => o.name === "plants" },
+  { name: "no sky or far trees", hides: (o) => o.name === "sky" },
   { name: "half the dots", size: 0.5 },
   { name: "no edge smoothing", rough: true },
-  { name: "no hair or beards", hides: (o, man) => man && o instanceof THREE.Mesh && !!(o.material as THREE.Material).alphaTest },
   { name: "no men at all", hides: (o, man) => man && solid(o) },
   { name: "no scenery", hides: (o, man) => !man && solid(o) },
   { name: "nothing drawn", hides: solid },
@@ -30,11 +36,16 @@ const SHEET = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
 }));
 SHEET.frustumCulled = false;
 
+/** One colour, no light, no pictures: what is left is the cost of the shape itself. */
+const FLAT = new THREE.MeshBasicMaterial({ color: "#777777", side: THREE.DoubleSide });
+
 export class SpeedTest {
   done = false;
   private step = -1;
   private since = 0;
   private hidden: THREE.Object3D[] = [];
+  private flat: { mesh: THREE.Mesh; own: THREE.Material | THREE.Material[] }[] = [];
+  private lamps: { lamp: THREE.DirectionalLight; shadow: boolean; on: boolean }[] = [];
   private sharp: number;
   private gaps: number[] = [];
   private work: number[] = [];
@@ -51,9 +62,11 @@ export class SpeedTest {
   /** Draws one picture without the parts of this step. (They are only put away while drawing, so the fight itself never notices.) */
   draw(picture: () => void) {
     for (const o of this.hidden) o.visible = false;
+    for (const f of this.flat) f.mesh.material = FLAT;
     if (STEPS[this.step]?.rough) this.drawRough(picture);
     else picture();
     for (const o of this.hidden) o.visible = true;
+    for (const f of this.flat) f.mesh.material = f.own;
   }
 
   /** The smoothing of the screen itself can't be switched off, so the picture is drawn aside and then laid on the screen. */
@@ -94,6 +107,9 @@ export class SpeedTest {
     }
     // Put back what the last step took away.
     this.hidden = [];
+    this.flat = [];
+    for (const { lamp, shadow, on } of this.lamps) Object.assign(lamp, { castShadow: shadow, visible: on });
+    this.lamps = [];
     this.aside?.dispose();
     this.aside = null;
     this.renderer.shadowMap.autoUpdate = true;
@@ -107,15 +123,21 @@ export class SpeedTest {
       this.done = true;
       return;
     }
-    if (step.hides) {
+    if (step.hides || step.flat) {
       for (const top of this.world.children) {
         // A man and everything he wears and holds hang together, and something of him always bends.
         let man = false;
         top.traverse((o) => void (man ||= o instanceof THREE.SkinnedMesh));
         top.traverse((o) => {
-          if (o.visible && step.hides!(o, man)) this.hidden.push(o);
+          if (o.visible && step.hides?.(o, man)) this.hidden.push(o);
+          if (o instanceof THREE.Mesh && step.flat?.(o, man)) this.flat.push({ mesh: o, own: o.material });
         });
       }
+    }
+    if (step.lamps) for (const lamp of this.world.children) {
+      if (!(lamp instanceof THREE.DirectionalLight)) continue;
+      this.lamps.push({ lamp, shadow: lamp.castShadow, on: lamp.visible });
+      step.lamps(lamp);
     }
     if (step.shadows === false) this.renderer.shadowMap.autoUpdate = false;
     if (step.size) this.renderer.setPixelRatio(this.sharp * step.size);

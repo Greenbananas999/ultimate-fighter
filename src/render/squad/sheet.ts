@@ -7,6 +7,7 @@
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { outsideFirst } from "./outside";
 import { thin } from "./thin";
 
 type Std = THREE.MeshStandardMaterial;
@@ -131,7 +132,7 @@ export class Sheet {
       groups.set(kind, [...(groups.get(kind) ?? []), p]);
     }
     for (const [kind, g] of groups) {
-      const shape = thin(mergeGeometries(g.map((p) => this.dress(p, !!skeleton, ride?.get(p))))), side = skeleton ? "bends" : "hard", stuff = this.stuff[side][kind];
+      const shape = outsideFirst(thin(mergeGeometries(g.map((p) => this.dress(p, !!skeleton, ride?.get(p)))))), side = skeleton ? "bends" : "hard", stuff = this.stuff[side][kind];
       const one: Piece = skeleton ? new THREE.SkinnedMesh(shape, stuff) : new THREE.Mesh(shape, stuff);
       one.receiveShadow = true;
       one.castShadow = g.some((p) => p.castShadow);
