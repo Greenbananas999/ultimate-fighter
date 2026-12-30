@@ -32,6 +32,8 @@ export interface Arena {
   scenery: Piece[];
   /** The way to the sun, for working out where shadows fall. */
   sun: THREE.Vector3;
+  /** Paint again what the graphics card has lost. */
+  restore(): void;
   /** Keep the shadow area, the fires, the wind and the weather up to date. */
   update(time: number, focus: THREE.Vector3, camera: THREE.Vector3, men: { x: number; z: number }[]): void;
 }
@@ -42,6 +44,9 @@ const SHADOW_REACH = 7;
 const TOWN_SHADOWS = 25;
 /** Round a squad: enough for everybody in the picture. */
 const SQUAD_SHADOWS = 13;
+
+/** The shadow picture is this many dots wide. (It was 4096 for squads as well, which is four times the work, and built-in graphics feel it.) */
+const SHADOW_DOTS = 2048, TOWN_DOTS = 4096;
 
 /** `clear` is how far from the centre the fighters start, so nothing is built in their way. Await loadArena(place) first.
  * `squad`: more than two men, so the shadows reach further; and in a town they fight on the open green, where the cover stands as well. */
@@ -61,7 +66,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   const key = new THREE.DirectionalLight(mood.key, mood.keyPower);
   key.castShadow = true;
   key.shadow.camera.layers.enable(SHADOW_ONLY);
-  key.shadow.mapSize.setScalar(town || squad ? 4096 : 2048);
+  key.shadow.mapSize.setScalar(town ? TOWN_DOTS : SHADOW_DOTS);
   Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: town ? 90 : 60 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
@@ -91,9 +96,13 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
     standing.add(object);
     for (const l of leaves) scene.add(l);
   }
+  // Solid scenery is drawn after the men, so that what they hide of it is not worked out for nothing.
+  standing.traverse((o) => {
+    if (o instanceof THREE.Mesh && !(o.material as THREE.Material).transparent) o.renderOrder = 2;
+  });
   scene.add(standing, torches.object);
 
-  const shadeSize = 56 * scale, shade = bakeShade(renderer, standing, keyDir, shadeSize);
+  const shadeSize = 56 * scale, baked = bakeShade(renderer, standing, keyDir, shadeSize), shade = baked.texture;
   const ground = buildGround(place, scale, shade, shadeSize, noiseMap);
   scene.add(ground.mesh);
   const free = built ? (x: number, z: number) => built.open(x, z) && (Math.abs(z) > place.worn + 0.2 || rand() < 0.03) : (x: number, z: number, from: number) => Math.hypot(x, z) > from && !(from > 0 && Math.abs(z) < 2.5 * size && Math.abs(x) < clear + 4) && !stones.taken.some(([tx, tz, r]) => Math.hypot(x - tx, z - tz) < r * 0.8) && cover.every((p) => Math.hypot(x - p.x, z - p.z) > p.r * 0.7);
@@ -105,6 +114,7 @@ export function buildArena(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pl
   const drift = new THREE.Vector3();
   return {
     mood, place, scale, sun: keyDir, solid: built?.solid ?? null, scenery: stones.taken.map(([x, z, r]) => ({ x, z, r, tall: true, stuff: "stone" })),
+    restore: () => void bakeShade(renderer, standing, keyDir, shadeSize, baked),
     update(time, focus, camera, men) {
       ground.men.forEach((pair, i) => pair.set(men[i * 2]?.x ?? 99, men[i * 2]?.z ?? 99, men[i * 2 + 1]?.x ?? 99, men[i * 2 + 1]?.z ?? 99));
       blow.time.value = time + 20; // never below zero, not even in the introduction

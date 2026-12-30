@@ -29,6 +29,8 @@ import { lookFor } from "./duelLook";
 import { GunSmoke } from "./duelSmoke";
 import { Sharpness } from "./smoothRun";
 import { Lighter } from "./squad/lighter";
+import { onRestore } from "./restore";
+import { Sheet } from "./squad/sheet";
 import { planCues } from "../sound/cues";
 import { FightSound } from "../sound/fightSound";
 import { planShots } from "./town/shots";
@@ -110,7 +112,14 @@ export class DuelScene {
       if (this.cam.plan.some((s) => s.kind === "fallen")) this.edit.cutsToKill();
     }
     // (Joined up only now: how the hands and the fall work out is measured on the separate pieces.)
-    this.lighter = this.fighters.map((f) => new Lighter(f, Infinity));
+    const sheet = new Sheet();
+    this.lighter = this.fighters.map((f) => new Lighter(f, sheet, Infinity));
+    sheet.close();
+    onRestore(this.renderer, () => {
+      sheet.close();
+      this.arena.restore();
+      surroundings(this.renderer, this.scene, this.arena.place);
+    });
     this.trails = [new Trail("#ffffff"), new Trail("#ffffff")];
     for (const f of this.fighters) this.scene.add(f.figure.root);
     for (const t of this.trails) this.scene.add(t.mesh);

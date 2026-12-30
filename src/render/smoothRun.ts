@@ -13,6 +13,8 @@ const COARSE = 0.8;
 const LONGEST = 0.1;
 /** A coarser picture is kept only if pictures then take less than this share of the time they took before. */
 const HELPS = 0.93;
+/** One look can be wrong, because the camera may just have turned to something harder to draw. So it is tried this often in a fight, with this many pictures in between. */
+const TRIES = 3, REST = 240;
 
 /**
  * The time from one picture to the next. A screen shows its pictures at an even beat, 60 a second say, but the browser reports
@@ -65,8 +67,9 @@ export class Sharpness {
   private drawn = 0;
   /** The last step to a coarser picture: how sharp it was before, and how long a picture took then. */
   private tried: { sharp: number; time: number } | null = null;
-  /** A coarser picture was tried and made no difference. */
-  private noUse = false;
+  /** How often a coarser picture was tried and made no difference, and how many pictures to wait before the next try. */
+  private noUse = 0;
+  private rest = 0;
 
   /** `men`: how many fight here. What is too much for this computer is remembered by that number. */
   constructor(private renderer: THREE.WebGLRenderer, private resize: () => void, private men: number) {}
@@ -78,12 +81,16 @@ export class Sharpness {
     if (this.drawn < 70) return;
     const sharp = this.renderer.getPixelRatio();
     if (this.tried && this.time > this.tried.time * HELPS) {
-      // That last step bought nothing: back to how it was, and no more of them.
-      this.noUse = true;
-      this.set(this.tried.sharp);
+      // That last step bought nothing: back to how it was.
+      const { sharp: before } = this.tried;
+      this.noUse++;
+      this.rest = REST;
+      this.tried = null;
+      this.set(before);
       return;
     }
     this.tried = null;
+    if (this.rest > 0) this.rest--;
     if (this.time < 1 / SMOOTH_FPS) return;
     if (getDetail() === "auto" && !this.plain) {
       tooSlowInFull(this.men);
@@ -91,7 +98,7 @@ export class Sharpness {
       return;
     }
     const least = this.time > 1 / JERKY_FPS ? COARSEST : COARSE;
-    if (this.noUse || sharp <= least) return;
+    if (this.noUse >= TRIES || this.rest > 0 || sharp <= least) return;
     this.tried = { sharp, time: this.time };
     this.set(Math.max(least, sharp * 0.8));
   }
@@ -103,6 +110,5 @@ export class Sharpness {
     this.drawn = 0;
     // (The average starts again from what it was, so that the next look at it compares like with like.)
     this.time = time;
-    if (this.noUse) this.tried = null;
   }
 }

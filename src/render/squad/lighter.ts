@@ -1,7 +1,8 @@
 /**
  * Makes detailed fighters cheap enough to draw. A fighter is made of 25 to 120 pieces, and each one used to be
  * sent to the graphics card twice for every picture: once to be seen and once for the shadow. Here
- *   - the pieces that are made of the same stuff are joined together,
+ *   - the pieces that are made of the same stuff are joined together, and then nearly all of them, whatever they are made
+ *     of, by way of the shared stack of pictures in sheet.ts,
  *   - all his clothes, armour and skin throw one simple shadow between them, from a coarse copy of him,
  *   - and nothing of him is drawn while he is out of the picture (his shadow still is).
  * Both the duel and the squad duel use this. It changes nothing about how he moves.
@@ -9,6 +10,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Fighter } from "../duelFighter";
+import type { Piece, Ride, Sheet } from "./sheet";
+import { thin } from "./thin";
 
 // ── Knobs ──
 /** The coarse copy that throws the shadow is made of points this far apart (metres). A dot of the shadow map is about 0.6 cm. */
@@ -48,22 +51,31 @@ export class Lighter {
   private hips = new THREE.Vector3();
   /** The plain copy of him, the detailed pieces it stands in for, and those of them that are put away while it shows. */
   private plain: THREE.SkinnedMesh;
-  private detail: THREE.Object3D[] = [];
+  private detail: THREE.Mesh[] = [];
   private away: THREE.Object3D[] = [];
 
-  /** `hairNear`: how near (metres) the camera has to be for hair to throw a shadow. */
-  constructor(private fighter: Fighter, private hairNear = HAIR_NEAR) {
+  /** `sheet`: the stack of pictures all the men of this fight share. `hairNear`: how near (metres) the camera has to be for hair to throw a shadow. */
+  constructor(private fighter: Fighter, sheet: Sheet, private hairNear = HAIR_NEAR) {
     const fig = fighter.figure;
     fig.root.updateMatrixWorld(true);
     // Weapons first: only pieces that hang on the same part of it, and nothing that moves by itself (a bolt, a ramrod, a bowstring).
     for (const w of fighter.arms) {
-      if (w.draw) continue;
-      const moving = new Set<unknown>(Object.values(w.gun ?? {}));
+      if (w.swing) continue;
+      const moving = new Set<unknown>([...Object.values(w.gun ?? {}), ...(w.drawn ?? []), w.missile]);
       const parts: THREE.Object3D[] = [];
       w.object.traverse((o) => void parts.push(o));
-      for (const p of parts) oneShadow(p, join(p, p.children.filter((c) => isRigid(c) && !c.children.length && !moving.has(c)) as Rigid[]));
+      for (const p of parts) {
+        const still = join(p, p.children.filter((c) => isRigid(c) && !c.children.length && !moving.has(c)) as Rigid[]);
+        oneShadow(p, still);
+        sheet.take(p, still);
+      }
     }
-    if (fig.shieldObject) oneShadow(fig.shieldObject, join(fig.shieldObject, rigidIn(fig.shieldObject)));
+    if (fig.shieldObject) {
+      const still = join(fig.shieldObject, rigidIn(fig.shieldObject));
+      oneShadow(fig.shieldObject, still);
+      // (Those that hang deeper in it, tassels say, stay by themselves.)
+      sheet.take(fig.shieldObject, still.filter((m) => m.parent === fig.shieldObject));
+    }
 
     const bending: Bending[] = [], solid: THREE.BufferGeometry[] = [], coloured: THREE.BufferGeometry[] = [];
     fig.root.traverse((o) => {
@@ -101,6 +113,7 @@ export class Lighter {
         this.detail.push(m);
       }
     }
+    this.share(sheet, skeleton);
     this.plain = new THREE.SkinnedMesh(coarse(coloured, PLAIN, true), FAR_OFF);
     this.plain.visible = false;
     this.plain.receiveShadow = true;
@@ -114,6 +127,28 @@ export class Lighter {
     shadow.frustumCulled = false;
     fig.root.add(shadow);
     shadow.bind(skeleton, new THREE.Matrix4());
+  }
+
+  /** What he wears, and what rides on one bone of his, goes onto the shared pictures. (After the plain copy and the shadow were made from it.) */
+  private share(sheet: Sheet, skeleton: THREE.Skeleton) {
+    const { root, fixtures, outfit } = this.fighter.figure, skin = new Set<THREE.Material>(outfit.skin), rides = new Map<Piece, Ride>();
+    for (const [bone, holders] of fixtures) {
+      // From the piece to the bone as it is now, and from there to where the bone was when the man was made.
+      const k = skeleton.bones.indexOf(bone), made = skeleton.boneInverses[k].clone().invert().multiply(bone.matrixWorld.clone().invert());
+      for (const h of holders) for (const m of rigidIn(h)) rides.set(m, { at: made.clone().multiply(m.matrixWorld), bone: k });
+    }
+    const wanted = (m: THREE.Object3D): m is Piece => (rides.has(m as Piece) || m instanceof THREE.SkinnedMesh) && !skin.has((m as Piece).material);
+    for (const list of ["detail", "hair"] as const) {
+      const all: THREE.Mesh[] = this[list], made = sheet.take(root, all.filter(wanted), skeleton, rides);
+      for (const m of made) if (m instanceof THREE.SkinnedMesh) m.boundingSphere = this.round;
+      this[list] = [...all.filter((m) => m.parent), ...made];
+    }
+    // His skin comes after his clothes, so that what they cover is not worked out for nothing.
+    for (const m of this.detail) {
+      if (!skin.has(m.material as THREE.Material)) continue;
+      m.renderOrder = 1;
+      m.geometry = thin(m.geometry);
+    }
   }
 
   /** After he has been put in his place for this picture. Also notes whether anybody can see him or his shadow (`sun`: the way to the sun). `plain`: draw him plainly. */

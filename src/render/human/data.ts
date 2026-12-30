@@ -4,6 +4,7 @@
  * The files come from MakeHuman and are public domain (see CREDITS.md); scripts/human/bake.py packs them.
  */
 import * as THREE from "three";
+import { thinReady } from "../squad/thin";
 import packUrl from "./assets/human.bin.gz?url&no-inline";
 
 /** Something fitted onto the body (hair, eyes, eyebrows): every point is pinned to three skin points. */
@@ -73,6 +74,7 @@ export function loadHuman(): Promise<void> {
   return loading;
 }
 async function load(): Promise<void> {
+  await thinReady();
   const body = await fetch(packUrl);
   if (!body.ok) throw new Error(`Could not load the fighter model (${body.status}).`);
   // Some servers unpack .gz files on the way; only unpack it here if that hasn't happened.
