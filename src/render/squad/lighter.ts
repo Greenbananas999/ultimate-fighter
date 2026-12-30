@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Fighter } from "../duelFighter";
 import type { Piece, Ride, Sheet } from "./sheet";
+import { thin } from "./thin";
 
 // ── Knobs ──
 /** The coarse copy that throws the shadow is made of points this far apart (metres). A dot of the shadow map is about 0.6 cm. */
@@ -143,7 +144,11 @@ export class Lighter {
       this[list] = [...all.filter((m) => m.parent), ...made];
     }
     // His skin comes after his clothes, so that what they cover is not worked out for nothing.
-    for (const m of this.detail) if (skin.has(m.material as THREE.Material)) m.renderOrder = 1;
+    for (const m of this.detail) {
+      if (!skin.has(m.material as THREE.Material)) continue;
+      m.renderOrder = 1;
+      m.geometry = thin(m.geometry);
+    }
   }
 
   /** After he has been put in his place for this picture. Also notes whether anybody can see him or his shadow (`sun`: the way to the sun). `plain`: draw him plainly. */
